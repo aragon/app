@@ -114,7 +114,6 @@ describe('<WorkspaceMemberList /> component', () => {
         props?: Partial<IWorkspaceMemberListProps>,
     ) => {
         const completeProps: IWorkspaceMemberListProps = {
-            workspaceId: 'demo',
             accounts: [buildAccount(nextAddress())],
             pageSize: 18,
             ...props,

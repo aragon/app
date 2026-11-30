@@ -11,6 +11,7 @@ import {
 import { WorkspaceGate } from '@/modules/workspace/components/workspaceGate';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import workspaceDemoFixture from '@/modules/workspace/fixtures/workspaceDemo.fixture.json';
+import { useWorkspaceUrlParams } from '@/modules/workspace/hooks/useWorkspaceUrlParams';
 import { workspaceWelcomeUtils } from '@/modules/workspace/utils/workspaceWelcomeUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -19,10 +20,6 @@ import { LayoutSidebar } from '../layoutSidebar';
 
 export interface ILayoutWorkspaceContentProps {
     /**
-     * ID of the workspace of the pages.
-     */
-    workspaceId: string;
-    /**
      * Pages of the workspace, held back by `WorkspaceGate` until the workspace has loaded.
      */
     children?: ReactNode;
@@ -30,6 +27,9 @@ export interface ILayoutWorkspaceContentProps {
 
 /**
  * Workspace navigation beside the gated pages, once the workspace read has answered and the workspace exists.
+ *
+ * The workspace is resolved like the gate does (`useWorkspaceUrlParams`): until the default workspace is read, there
+ * is no workspace to show, so the spinner shows alone.
  *
  * While the read is pending the gate shows its spinner alone: the navigation would otherwise paint and then vanish
  * for a workspace that does not exist. A workspace that does not exist has nothing to navigate — its selectors would be
@@ -42,17 +42,20 @@ export interface ILayoutWorkspaceContentProps {
 export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     props,
 ) => {
-    const { workspaceId, children } = props;
+    const { children } = props;
     const queryClient = useQueryClient();
     const { open } = useDialogContext();
-    const isDemoWorkspace = Object.hasOwn(workspaceDemoFixture, workspaceId);
+    const { workspaceId } = useWorkspaceUrlParams();
+    const isDemoWorkspace =
+        workspaceId != null && Object.hasOwn(workspaceDemoFixture, workspaceId);
     const [readyWorkspaceId, setReadyWorkspaceId] = useState<
         string | undefined
     >(() => (isDemoWorkspace ? undefined : workspaceId));
-    const isRegistryReady = readyWorkspaceId === workspaceId;
+    const isRegistryReady =
+        workspaceId != null && readyWorkspaceId === workspaceId;
 
     useEffect(() => {
-        if (isRegistryReady) {
+        if (workspaceId == null || isRegistryReady) {
             return;
         }
 
@@ -94,7 +97,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
 
     // Same query and options as the gate, so this observes its read rather than adding one.
     const { status, error } = useWorkspace(
-        { urlParams: { id: workspaceId } },
+        { urlParams: { id: workspaceId ?? '' } },
         { enabled: isRegistryReady, retry: false },
     );
 
@@ -125,7 +128,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
         (status === 'error' &&
             !AragonBackendServiceError.isNotFoundError(error));
 
-    if (!isRegistryReady) {
+    if (workspaceId == null || !isRegistryReady) {
         return (
             <LayoutSidebar navigation={null}>
                 {/* biome-ignore lint/plugin/noPrimitiveSpacing: loading placeholder, 80 px above and below the spinner */}
@@ -144,7 +147,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
                 ) : null
             }
         >
-            <WorkspaceGate workspaceId={workspaceId}>{children}</WorkspaceGate>
+            <WorkspaceGate>{children}</WorkspaceGate>
         </LayoutSidebar>
     );
 };

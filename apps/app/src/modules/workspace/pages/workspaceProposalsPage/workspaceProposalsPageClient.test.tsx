@@ -108,7 +108,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
     };
 
     /**
-     * Mocks the hook as an account-scoped route resolves it, i.e. with the option of that account active.
+     * Mocks the hook as a scoped URL resolves it, i.e. with the option of that account active.
      */
     const mockAccountScope = () =>
         mockAccountOptions({
@@ -205,7 +205,17 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             | IWorkspaceProposalsAsideCardProps
             | undefined;
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
+
     beforeEach(() => {
+        mockSearchParams('ws=demo');
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         getDaoSpy.mockResolvedValue(generateDao({ id: daoAccount.id }));
         mockAccountOptions();
@@ -217,6 +227,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
     });
 
     afterEach(() => {
+        useSearchParamsSpy.mockReset();
         getWorkspaceSpy.mockReset();
         getDaoSpy.mockReset();
         useDialogContextSpy.mockReset();
@@ -230,7 +241,6 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         props?: Partial<IWorkspaceProposalsPageClientProps>,
     ) => {
         const completeProps: IWorkspaceProposalsPageClientProps = {
-            workspaceId: 'demo',
             pageSize: 10,
             ...props,
         };
@@ -252,14 +262,6 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             expect(lastListProps()?.accounts).toEqual([daoAccount]),
         );
         expect(screen.getByTestId('list-mock')).toBeInTheDocument();
-    });
-
-    it('passes the workspace id to the list, which links each row into the workspace', async () => {
-        render(createTestComponent({ workspaceId: 'demo' }));
-
-        await waitFor(() =>
-            expect(lastListProps()?.workspaceId).toEqual('demo'),
-        );
     });
 
     it('passes the page size to the list and the aside card, so both read under one key', async () => {
@@ -314,7 +316,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             }),
         ).not.toBeInTheDocument();
     });
-    it('narrows the list and the aside to the account the route names', async () => {
+    it('narrows the list and the aside to the account the scope names', async () => {
         getWorkspaceSpy.mockResolvedValue(
             buildWorkspace({ accounts: [daoAccount, safeAccount] }),
         );
@@ -328,7 +330,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         expect(lastAsideCardProps()?.activeOption).toEqual(daoOption);
     });
 
-    // The route has already answered which account, so the selection starts at the process.
+    // The scope has already answered which account, so the selection starts at the process.
     it('skips the account step when creating a proposal under an account scope', async () => {
         mockAccountScope();
         render(createTestComponent());
@@ -371,6 +373,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
                 result: true,
             });
         mockAccountScope();
+        mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
         render(createTestComponent());
 
         await userEvent.click(
@@ -385,13 +388,13 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         pluginDialog?.params.onPluginSelected(plugin);
 
         expect(pushMock).toHaveBeenCalledWith(
-            `/workspace/demo/${daoAccount.id}/create/${plugin.address}/proposal`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/${plugin.address}/proposal?ws=demo&scope=${daoAccount.id}`,
         );
         useRouterSpy.mockRestore();
         usePermissionCheckGuardSpy.mockRestore();
     });
 
-    it('still aggregates every DAO account on the all-accounts route', async () => {
+    it('still aggregates every DAO account on "All accounts"', async () => {
         getWorkspaceSpy.mockResolvedValue(
             buildWorkspace({
                 accounts: [daoAccount, otherDaoAccount, safeAccount],
@@ -433,7 +436,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
 
     // Until the type of an external account is resolved there is no account to narrow to, and the page must not
     // widen to every DAO account of the workspace in the meantime.
-    it('lists no account while the account the route names is being resolved', async () => {
+    it('lists no account while the account the scope names is being resolved', async () => {
         getWorkspaceSpy.mockResolvedValue(
             buildWorkspace({ accounts: [daoAccount, otherDaoAccount] }),
         );
@@ -457,9 +460,6 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
 
     // The gate only proves on the server that the DAO loads; the client lookup is a request of its own.
     it('renders the state of an external account the lookup cannot place, without a retry', async () => {
-        const useParamsSpy = jest
-            .spyOn(NextNavigation, 'useParams')
-            .mockReturnValue({ workspaceId: 'demo' });
         mockAccountOptions({
             accountId: daoAccount.id,
             activeOption: {
@@ -482,10 +482,9 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         ).not.toBeInTheDocument();
         expect(proposalListMock).not.toHaveBeenCalled();
         expect(screen.queryByTestId('aside-card-mock')).not.toBeInTheDocument();
-        useParamsSpy.mockRestore();
     });
 
-    it('narrows to the account of a lowercased route ID', async () => {
+    it('narrows to the account of a lowercased scope', async () => {
         getWorkspaceSpy.mockResolvedValue(
             buildWorkspace({ accounts: [daoAccount, otherDaoAccount] }),
         );
@@ -505,7 +504,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         expect(lastAsideCardProps()?.activeOption).toEqual(daoOption);
     });
     // A Telegram subscription is bound to one DAO, so the card needs exactly one account in view.
-    it('offers the notifications of the account the route names', async () => {
+    it('offers the notifications of the account the scope names', async () => {
         mockAccountScope();
         render(createTestComponent());
 
@@ -515,8 +514,8 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         expect(lastTelegramCardProps()?.daoId).toEqual(daoAccount.id);
     });
 
-    // One DAO in view is one DAO to subscribe to, whether or not the route is the one that narrowed it: on a
-    // workspace holding a single DAO the aggregated route shows exactly that DAO's proposals.
+    // One DAO in view is one DAO to subscribe to, whether or not the scope is the one that narrowed it: on a
+    // workspace holding a single DAO "All accounts" shows exactly that DAO's proposals.
     it('offers the notifications of the only DAO of the workspace under the aggregated scope', async () => {
         render(createTestComponent());
 

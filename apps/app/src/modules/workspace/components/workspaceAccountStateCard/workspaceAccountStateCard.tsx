@@ -6,14 +6,10 @@ import {
     type IEmptyStateBaseProps,
     type IllustrationObjectType,
 } from '@aragon/gov-ui-kit';
-import { useParams } from 'next/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceAccountStateCardProps {
     /**
@@ -51,8 +47,8 @@ const translationNamespace = 'app.workspace.workspaceAccountStateCard';
  * later (reloading the page retries it), and anything else is the generic error.
  *
  * Rendered by the assets, transactions and proposals pages for an account the workspace does not hold that the lookup
- * could not place, which is never a DAO or a Safe. The workspace ID is read from the route, which every caller sits
- * under.
+ * could not place, which is never a DAO or a Safe. Its way out is the overview on "All accounts" of the same
+ * workspace.
  */
 export const WorkspaceAccountStateCard: React.FC<
     IWorkspaceAccountStateCardProps
@@ -60,8 +56,7 @@ export const WorkspaceAccountStateCard: React.FC<
     const { accountState } = props;
 
     const { t } = useTranslations();
-    const { workspaceId } =
-        useParams<Pick<IWorkspaceAccountPageParams, 'workspaceId'>>();
+    const { ws } = useWorkspaceUrlParams();
 
     const errorState: IWorkspaceAccountStateCardState = {
         namespace: 'error',
@@ -76,11 +71,7 @@ export const WorkspaceAccountStateCard: React.FC<
             illustration: 'NOT_FOUND',
             primaryButton: {
                 label: t(`${translationNamespace}.notFound.action`),
-                href: workspaceUtils.getAccountScopeUrl(
-                    workspaceId,
-                    workspaceAllAccountsSegment,
-                    'overview',
-                ),
+                href: workspaceUrlUtils.getSectionUrl('overview', { ws }),
             },
         },
         [WorkspaceAccountState.UNAVAILABLE]: {

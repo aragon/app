@@ -7,6 +7,7 @@ import * as WorkspaceServiceModule from '@/modules/workspace/api/workspaceServic
 import { workspaceService } from '@/modules/workspace/api/workspaceService';
 import type { IWorkspaceGateProps } from '@/modules/workspace/components/workspaceGate';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
+import * as useWorkspaceUrlParamsModule from '@/modules/workspace/hooks/useWorkspaceUrlParams';
 import { workspaceWelcomeUtils } from '@/modules/workspace/utils/workspaceWelcomeUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
@@ -51,6 +52,10 @@ jest.mock('@/modules/workspace/components/workspaceGate', () => ({
 describe('<LayoutWorkspace /> component', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
     const useWorkspaceSpy = jest.spyOn(WorkspaceServiceModule, 'useWorkspace');
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
     const fetchQuerySpy = jest.spyOn(QueryClient.prototype, 'fetchQuery');
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
     const activateSessionRegistrySpy = jest.spyOn(
@@ -61,7 +66,14 @@ describe('<LayoutWorkspace /> component', () => {
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const openMock = jest.fn();
 
+    const mockWorkspaceId = (workspaceId?: string) =>
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: workspaceId,
+            workspaceId,
+        });
+
     beforeEach(() => {
+        mockWorkspaceId('demo');
         fetchQuerySpy.mockResolvedValue({});
         isEnabledSpy.mockResolvedValue(true);
         useWorkspaceSpy.mockReturnValue({
@@ -79,6 +91,7 @@ describe('<LayoutWorkspace /> component', () => {
         fetchQuerySpy.mockReset();
         isEnabledSpy.mockReset();
         useWorkspaceSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
         notFoundMock.mockClear();
         activateSessionRegistrySpy.mockReset();
         useDialogContextSpy.mockReset();
@@ -96,10 +109,7 @@ describe('<LayoutWorkspace /> component', () => {
     const createTestComponent = async (
         props?: Partial<ILayoutWorkspaceProps>,
     ) => {
-        const completeProps: ILayoutWorkspaceProps = {
-            params: Promise.resolve({ workspaceId: 'demo' }),
-            ...props,
-        };
+        const completeProps: ILayoutWorkspaceProps = { ...props };
 
         return (
             <ReactQueryWrapper client={new QueryClient()}>
@@ -119,7 +129,7 @@ describe('<LayoutWorkspace /> component', () => {
         expect(fetchQuerySpy).not.toHaveBeenCalled();
     });
 
-    it('renders the workspace navigation for the workspace of the url parameters', async () => {
+    it('renders the workspace navigation for the workspace the url resolves to', async () => {
         render(await createTestComponent());
 
         expect(
@@ -127,12 +137,25 @@ describe('<LayoutWorkspace /> component', () => {
         ).toHaveTextContent('demo');
     });
 
-    it('installs the session fixture for a fresh direct demo link', async () => {
-        render(
-            await createTestComponent({
-                params: Promise.resolve({ workspaceId: 'aragon-demo' }),
-            }),
+    it('renders a spinner alone, without the gate, while the default workspace is being read', async () => {
+        mockWorkspaceId(undefined);
+        render(await createTestComponent());
+
+        expect(
+            screen.queryByTestId('navigation-workspace-mock'),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('workspace-gate-mock'),
+        ).not.toBeInTheDocument();
+        expect(useWorkspaceSpy).toHaveBeenCalledWith(
+            { urlParams: { id: '' } },
+            { enabled: false, retry: false },
         );
+    });
+
+    it('installs the session fixture for a fresh direct demo link', async () => {
+        mockWorkspaceId('aragon-demo');
+        render(await createTestComponent());
         expect(useWorkspaceSpy).toHaveBeenCalledWith(
             { urlParams: { id: 'aragon-demo' } },
             { enabled: false, retry: false },
@@ -292,12 +315,9 @@ describe('<LayoutWorkspace /> component', () => {
 
         it('does not greet the demo workspace, keeping the welcome owed', async () => {
             workspaceWelcomeUtils.markPendingWelcome();
+            mockWorkspaceId('aragon-demo');
 
-            render(
-                await createTestComponent({
-                    params: Promise.resolve({ workspaceId: 'aragon-demo' }),
-                }),
-            );
+            render(await createTestComponent());
 
             await waitFor(() =>
                 expect(

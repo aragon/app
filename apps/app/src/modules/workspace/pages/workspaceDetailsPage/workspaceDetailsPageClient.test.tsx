@@ -2,6 +2,7 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as NextNavigation from 'next/navigation';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
@@ -22,6 +23,7 @@ import {
     WorkspaceAccountType,
     workspaceService,
 } from '../../api/workspaceService';
+import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import * as useWorkspaceAddAccountsDialogModule from '../../hooks/useWorkspaceAddAccountsDialog';
 import * as useWorkspaceDaosModule from '../../hooks/useWorkspaceDaos';
 import * as useWorkspaceTodoDataModule from '../../hooks/useWorkspaceTodoData';
@@ -100,6 +102,11 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
             hasUnreadableAccounts: false,
         });
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams('ws=test-workspace') as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
     });
 
     afterEach(() => {
@@ -108,22 +115,26 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         useWalletAccountSpy.mockReset();
         useWorkspaceTodoDataSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useSearchParamsSpy.mockReset();
     });
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    // The gate above provides the ID of the workspace it resolved.
     const createTestComponent = (
         props?: Partial<IWorkspaceDetailsPageClientProps>,
+        workspaceId = 'test-workspace',
     ) => {
-        const completeProps: IWorkspaceDetailsPageClientProps = {
-            workspaceId: 'test-workspace',
-            ...props,
-        };
+        const completeProps: IWorkspaceDetailsPageClientProps = { ...props };
 
         // The query client must sit inside the gov-ui-kit provider, which carries a query client of its own that
         // would otherwise shadow this one.
         return (
             <GukModulesProvider>
                 <ReactQueryWrapper client={new QueryClient(queryClientConfig)}>
-                    <WorkspaceDetailsPageClient {...completeProps} />
+                    <CurrentWorkspaceIdContext.Provider value={workspaceId}>
+                        <WorkspaceDetailsPageClient {...completeProps} />
+                    </CurrentWorkspaceIdContext.Provider>
                 </ReactQueryWrapper>
             </GukModulesProvider>
         );
@@ -133,7 +144,7 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
     const renderWorkspace = (workspace: IWorkspace) => {
         getWorkspaceSpy.mockResolvedValue(workspace);
 
-        return render(createTestComponent({ workspaceId: workspace.id }));
+        return render(createTestComponent(undefined, workspace.id));
     };
 
     it('renders nothing until the workspace resolves, the gate above owning that state', () => {

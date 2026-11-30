@@ -12,7 +12,6 @@ import {
     generateWorkspaceQueryResponse,
 } from '../../testUtils';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     type IWorkspaceAccountMemberDetailsPageProps,
     WorkspaceAccountMemberDetailsPage,
@@ -38,7 +37,7 @@ jest.mock(
 
 describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
+    const scope = `${Network.ETHEREUM_SEPOLIA}-0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419`;
     const memberAddress = '0x1234567890123456789012345678901234567890';
     const governanceAddress = '0x2222222222222222222222222222222222222222';
 
@@ -98,9 +97,9 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
     ) => {
         const completeProps: IWorkspaceAccountMemberDetailsPageProps = {
             params: Promise.resolve({
-                workspaceId: 'demo',
-                accountId,
-                address: memberAddress,
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+                memberAddress,
             }),
             ...props,
         };
@@ -143,8 +142,8 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         });
     });
 
-    // The account ID carries the network and the address, so no workspace registry read is needed to ask.
-    it('looks the member up on the account of the URL alone', async () => {
+    // The path carries the network and the address, so no workspace registry read is needed to ask.
+    it('looks the member up on the account of the path alone', async () => {
         render(await createTestComponent());
 
         expect(getMemberListSpy).toHaveBeenCalledWith({
@@ -165,17 +164,31 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         });
     });
 
-    // The rule the account selector applies when switching account, applied here to a stale or hand-edited URL.
-    it('redirects to the account members page when the address is a member of nothing', async () => {
+    // The rule the account selector applies on a member page, applied here to a stale or hand-edited URL.
+    it('redirects to the members of the scope the reader is on when the address is a member of nothing', async () => {
+        getMemberListSpy.mockResolvedValue(
+            generateWorkspaceQueryResponse({ data: [] }),
+        );
+        await expect(
+            createTestComponent({
+                searchParams: Promise.resolve({ ws: 'abc', scope }),
+            }),
+        ).rejects.toThrow('NEXT_REDIRECT');
+
+        expect(redirectMock).toHaveBeenCalledWith(
+            `/members?ws=abc&scope=${scope}`,
+        );
+        expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
+    });
+
+    // Opening a member page never changes the scope, so "All accounts" stays "All accounts" on the way back.
+    it('redirects to the members of "All accounts" when the URL has no scope', async () => {
         getMemberListSpy.mockResolvedValue(
             generateWorkspaceQueryResponse({ data: [] }),
         );
         await expect(createTestComponent()).rejects.toThrow('NEXT_REDIRECT');
 
-        expect(redirectMock).toHaveBeenCalledWith(
-            `/workspace/demo/${accountId}/members`,
-        );
-        expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
+        expect(redirectMock).toHaveBeenCalledWith('/members');
     });
 
     // A failed lookup is not an answer: the page renders as it did before the lookup existed.
@@ -262,20 +275,18 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
     });
 
     describe('Safe account', () => {
-        const safeMembersUrl = workspaceUtils.getAccountScopeUrl(
-            'demo',
-            accountId,
-            'members',
-        );
+        const safeMembersUrl = `/members?ws=abc&scope=${scope}`;
 
         beforeEach(() => {
             resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.SAFE);
         });
 
-        it('redirects a Safe account to its members page', async () => {
-            await expect(createTestComponent()).rejects.toThrow(
-                'NEXT_REDIRECT',
-            );
+        it('redirects a Safe account to the members of the scope the reader is on', async () => {
+            await expect(
+                createTestComponent({
+                    searchParams: Promise.resolve({ ws: 'abc', scope }),
+                }),
+            ).rejects.toThrow('NEXT_REDIRECT');
 
             expect(redirectMock).toHaveBeenCalledWith(safeMembersUrl);
             expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
@@ -289,11 +300,15 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
             expect(getMemberListSpy).not.toHaveBeenCalled();
         });
 
-        // Called with the members URL alone, so the body parameter of the original URL does not carry over.
+        // Only the workspace selection carries over, so the body parameter of the original URL does not.
         it('drops the body parameter when redirecting a Safe account', async () => {
             await expect(
                 createTestComponent({
-                    searchParams: Promise.resolve({ vote: 'x' }),
+                    searchParams: Promise.resolve({
+                        ws: 'abc',
+                        scope,
+                        vote: 'x',
+                    }),
                 }),
             ).rejects.toThrow('NEXT_REDIRECT');
 

@@ -26,7 +26,6 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
 
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
     const pluginAddress = '0x9fc3dc011b461664c835f2527fffb1169b3c213e';
 
     beforeEach(() => {
@@ -43,8 +42,8 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
     ) => {
         const completeProps: IWorkspaceCreateProposalPageProps = {
             params: Promise.resolve({
-                workspaceId: 'demo',
-                accountId,
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
                 pluginAddress,
             }),
             ...props,
@@ -61,12 +60,12 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
         return { gate, page };
     };
 
-    // The page sits under the wizard layout rather than `LayoutWorkspace`, so it renders the gate itself.
+    // The page sits under the wizard layout rather than `LayoutWorkspace`, so it renders the gate itself, which
+    // resolves the workspace from the URL.
     it('renders the workspace gate', async () => {
         const { gate } = await createTestComponent();
 
         expect(gate.type).toBe(WorkspaceGate);
-        expect(gate.props.workspaceId).toEqual('demo');
     });
 
     it('renders the DAO proposal page inside the gate for the DAO of the account', async () => {

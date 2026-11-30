@@ -2,15 +2,9 @@
 
 import { Button, Dropdown, IconType } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-    useParams,
-    usePathname,
-    useRouter,
-    useSearchParams,
-} from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Banner } from '@/shared/components/banner';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import {
     type IWorkspace,
     useAddWorkspaceAccount,
@@ -19,6 +13,8 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceExternalAccountBannerProps {}
@@ -36,13 +32,13 @@ export const WorkspaceExternalAccountBanner: React.FC<
     const searchParams = useSearchParams();
     const queryClient = useQueryClient();
 
-    const { workspaceId } =
-        useParams<Pick<IWorkspaceAccountPageParams, 'workspaceId'>>();
+    const { workspaceId, scope } = useWorkspaceUrlParams();
     const { activeOption, accountId } = useWorkspaceAccountOptions();
 
-    const { data: currentWorkspace } = useWorkspace({
-        urlParams: { id: workspaceId },
-    });
+    const { data: currentWorkspace } = useWorkspace(
+        { urlParams: { id: workspaceId ?? '' } },
+        { enabled: workspaceId != null },
+    );
     const { data: workspaces = [] } = useWorkspaceList();
 
     const {
@@ -55,7 +51,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
 
     // Until the API resolves the address as a DAO or a Safe there is nothing to add: the lookup is pending, the
     // address is not found or unavailable (both said by the page), or the lookup resolved nothing.
-    if (!activeOption?.isExternal || account == null) {
+    if (!activeOption?.isExternal || account == null || workspaceId == null) {
         return null;
     }
 
@@ -78,12 +74,12 @@ export const WorkspaceExternalAccountBanner: React.FC<
             }),
         ]);
 
+        // The same page in the other workspace: only `ws` changes.
         if (target.id !== workspaceId) {
             router.push(
-                workspaceUtils.getWorkspaceSwapUrl(
-                    pathname,
-                    target.id,
-                    searchParams.toString(),
+                workspaceUrlUtils.withWorkspaceParams(
+                    `${pathname}?${searchParams.toString()}`,
+                    { ws: target.id, scope },
                 ),
             );
         }

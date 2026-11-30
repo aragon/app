@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation-server';
+import { notFound } from 'next/navigation-server';
 import type { ReactNode } from 'react';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import {
@@ -9,15 +9,11 @@ import {
 
 export interface IWorkspaceSectionGuardProps {
     /**
-     * ID of the workspace on the route.
-     */
-    workspaceId: string;
-    /**
-     * ID of the account on the route.
+     * ID of the account on the path, `{network}-{address}`.
      */
     accountId: string;
     /**
-     * Section of the route.
+     * Section of the route, e.g. `permissions`.
      */
     section: WorkspaceAccountSection;
     /**
@@ -31,18 +27,19 @@ export interface IWorkspaceSectionGuardProps {
 }
 
 /**
- * Redirects an account to its overview when its type does not have the section (a Safe on proposals or permissions) or
- * the subsection (a Safe on `create/execute`). Reads `workspaceUtils.isSectionServed`, like the navigation and the
- * account selector.
+ * 404s an account page or a wizard the account type does not have: a Safe on permissions or on a proposal, a DAO on
+ * `create/transaction`. Reads `workspaceUtils.isSectionServed`, like the navigation and the account selector. The
+ * account is a required path param, so there is no other page to fall back to; a section page with a scope its type
+ * lacks redirects instead (`workspaceAccountInfoUtils.resolveSectionScope`).
  *
- * Under `LayoutWorkspaceAccount` it wraps the page, as a layout does not see its child segment, and reuses the layout's
- * cached lookup. A create wizard has no `LayoutWorkspaceAccount`, so its layout renders the guard, and the guard's
- * lookup is the existence check: a 404 for an unknown account, a throw when the lookup cannot tell.
+ * Under the account layout it wraps the page, as a layout does not see its child segment, and reuses the layout's
+ * cached lookup. A wizard has no account layout, so its layout renders the guard, and the guard's lookup is the
+ * existence check: a 404 for an unknown account, a throw when the lookup cannot tell.
  */
 export const WorkspaceSectionGuard: React.FC<
     IWorkspaceSectionGuardProps
 > = async (props) => {
-    const { workspaceId, accountId, section, subsection, children } = props;
+    const { accountId, section, subsection, children } = props;
 
     const accountType =
         await workspaceAccountInfoUtils.resolveAccountType(accountId);
@@ -54,13 +51,7 @@ export const WorkspaceSectionGuard: React.FC<
             subsection,
         })
     ) {
-        redirect(
-            workspaceUtils.getAccountScopeUrl(
-                workspaceId,
-                accountId,
-                'overview',
-            ),
-        );
+        notFound();
     }
 
     return children;

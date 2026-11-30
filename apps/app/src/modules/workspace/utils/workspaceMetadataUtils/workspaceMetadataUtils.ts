@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { governanceMetadataUtils } from '@/modules/governance/utils/governanceMetadataUtils';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountProposalPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface IGenerateWorkspaceProposalMetadataParams {
     /**
@@ -13,12 +12,12 @@ export interface IGenerateWorkspaceProposalMetadataParams {
 
 class WorkspaceMetadataUtils {
     /**
-     * Metadata of one proposal of one account of a workspace.
+     * Metadata of one proposal of one account, `/account/{network}/{address}/proposals/{proposalSlug}`.
      *
      * `governanceMetadataUtils.generateProposalMetadata` cannot be re-exported as it stands: it destructures
-     * `{ proposalSlug, addressOrEns, network }`, which the workspace route does not carry, so it would resolve
-     * `undefined` and fall into `resolveDaoId`'s `notFound()`. An account ID is a network and an address, which is
-     * exactly what it wants, so this adapts the shape and reuses the whole function.
+     * `{ proposalSlug, addressOrEns, network }`, and the account route names the address `address`, so it would
+     * resolve `undefined` and fall into `resolveDaoId`'s `notFound()`. This adapts the shape and reuses the whole
+     * function.
      *
      * The card it builds names the account rather than the workspace since a proposal lives on the account.
      * @param params - Path parameters of the workspace proposal details page.
@@ -35,8 +34,7 @@ class WorkspaceMetadataUtils {
             return {};
         }
 
-        const { accountId, proposalSlug } = await params;
-        const { network, address } = daoUtils.parseDaoId(accountId);
+        const { network, address, proposalSlug } = await params;
 
         return governanceMetadataUtils.generateProposalMetadata({
             params: Promise.resolve({

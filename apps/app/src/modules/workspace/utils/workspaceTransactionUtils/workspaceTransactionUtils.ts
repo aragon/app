@@ -5,6 +5,10 @@ import {
     type IWorkspaceTransactionPendingExecution,
     WorkspaceTransactionStatus,
 } from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '../workspaceUrlUtils';
 import { workspaceUtils } from '../workspaceUtils';
 
 /**
@@ -97,29 +101,19 @@ class WorkspaceTransactionUtils {
     };
 
     /**
-     * URL of a Safe transaction inside a workspace: the transactions of its account, which expand the transaction
-     * named by `workspaceSafeTransactionParam`.
-     * @param workspaceId - ID of the workspace.
-     * @param accountId - ID of the Safe account the transaction belongs to.
+     * URL of a Safe transaction: the transactions of the scope, which hold the transaction of an account in scope and
+     * expand the one named by `workspaceSafeTransactionParam`. A transaction has no page of its own.
      * @param safeTxHash - Hash of the Safe transaction.
+     * @param params - Workspace selection of the current URL.
      * @returns The URL of the transaction.
      */
     getSafeTransactionUrl = (
-        workspaceId: string,
-        accountId: string,
         safeTxHash: string,
-    ): string => {
-        const transactionsUrl = workspaceUtils.getAccountScopeUrl(
-            workspaceId,
-            accountId,
-            'transactions',
-        );
-        const searchParams = new URLSearchParams({
+        params: IWorkspaceUrlParams,
+    ): string =>
+        workspaceUrlUtils.getSectionUrl('transactions', params, {
             [workspaceSafeTransactionParam]: safeTxHash,
         });
-
-        return `${transactionsUrl}?${searchParams.toString()}`;
-    };
 }
 
 export const workspaceTransactionUtils = new WorkspaceTransactionUtils();

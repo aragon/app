@@ -1,7 +1,14 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { notFound } from 'next/navigation-original';
+import type { ReactElement } from 'react';
+import { Network } from '@/shared/api/daoService';
 import { featureFlags } from '@/shared/featureFlags';
+import { WorkspaceAccountType } from '../../api/workspaceService';
+import {
+    type IWorkspaceScopeAccount,
+    workspaceAccountInfoUtils,
+} from '../../utils/workspaceAccountInfoUtils';
 import {
     type IWorkspaceAssetsPageProps,
     WorkspaceAssetsPage,
@@ -22,34 +29,48 @@ jest.mock('./workspaceAssetsPageClient', () => ({
 }));
 
 describe('<WorkspaceAssetsPage /> component', () => {
+    const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
+    const scopeAccount: IWorkspaceScopeAccount = {
+        accountId,
+        network: Network.ETHEREUM_SEPOLIA,
+        address,
+        type: WorkspaceAccountType.DAO,
+    };
+
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
+    const resolveSectionScopeSpy = jest.spyOn(
+        workspaceAccountInfoUtils,
+        'resolveSectionScope',
+    );
 
     beforeEach(() => {
         isEnabledSpy.mockResolvedValue(true);
+        resolveSectionScopeSpy.mockResolvedValue(undefined);
     });
 
     afterEach(() => {
         isEnabledSpy.mockReset();
+        resolveSectionScopeSpy.mockReset();
         notFoundMock.mockClear();
         jest.mocked(WorkspaceAssetsPageClient).mockClear();
     });
 
-    const createTestComponent = async (
-        props?: Partial<IWorkspaceAssetsPageProps>,
-    ) => {
+    const renderPage = async (props?: Partial<IWorkspaceAssetsPageProps>) => {
         const completeProps: IWorkspaceAssetsPageProps = {
-            params: Promise.resolve({ workspaceId: 'demo' }),
+            searchParams: Promise.resolve({}),
             ...props,
         };
-        const Component = await WorkspaceAssetsPage(completeProps);
 
-        return <GukModulesProvider>{Component}</GukModulesProvider>;
+        return await WorkspaceAssetsPage(completeProps);
     };
 
-    it('renders the assets page when the feature is enabled', async () => {
-        isEnabledSpy.mockResolvedValue(true);
+    const createTestComponent = async (
+        props?: Partial<IWorkspaceAssetsPageProps>,
+    ) => <GukModulesProvider>{await renderPage(props)}</GukModulesProvider>;
 
+    it('renders the client on "All accounts" when the workspaces feature is enabled', async () => {
         render(await createTestComponent());
 
         expect(isEnabledSpy).toHaveBeenCalledWith('workspaces');
@@ -61,31 +82,41 @@ describe('<WorkspaceAssetsPage /> component', () => {
         );
     });
 
-    // The page serves the account-scoped route too, and the scope is resolved on the client: the aggregated route
-    // spells the account as a static segment, so there is no account parameter for the server to read there.
-    it('passes nothing but the page size under an account-scoped route', async () => {
-        render(
-            await createTestComponent({
-                params: Promise.resolve({
-                    workspaceId: 'demo',
-                    accountId:
-                        'ethereum-sepolia-0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
-                }),
-            }),
-        );
+    it('resolves the scope of the assets section from the search parameters', async () => {
+        const searchParams = { ws: 'abc', scope: accountId };
 
-        expect(WorkspaceAssetsPageClient).toHaveBeenCalledWith(
-            { pageSize: workspaceAssetsCount },
-            undefined,
+        await renderPage({ searchParams: Promise.resolve(searchParams) });
+
+        expect(resolveSectionScopeSpy).toHaveBeenCalledWith(
+            'assets',
+            searchParams,
         );
     });
 
-    it('renders the 404 page when the workspaces feature is disabled', async () => {
+    it('keys the client by the account in scope, so its state starts over on a scope change', async () => {
+        resolveSectionScopeSpy.mockResolvedValue(scopeAccount);
+
+        const page = (await renderPage()) as ReactElement<{
+            children: ReactElement;
+        }>;
+
+        expect(page.props.children.key).toEqual(accountId);
+    });
+
+    it('lets the redirect of a scope it cannot serve through, rendering nothing', async () => {
+        resolveSectionScopeSpy.mockRejectedValue(new Error('NEXT_REDIRECT'));
+
+        await expect(createTestComponent()).rejects.toThrow('NEXT_REDIRECT');
+        expect(WorkspaceAssetsPageClient).not.toHaveBeenCalled();
+    });
+
+    it('renders the 404 page without resolving the scope when the workspaces feature is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);
 
         await expect(createTestComponent()).rejects.toThrow(
             'NEXT_HTTP_ERROR_FALLBACK;404',
         );
         expect(notFoundMock).toHaveBeenCalled();
+        expect(resolveSectionScopeSpy).not.toHaveBeenCalled();
     });
 });

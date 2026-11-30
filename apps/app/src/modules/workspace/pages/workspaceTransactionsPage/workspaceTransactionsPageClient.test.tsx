@@ -55,7 +55,14 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         useWorkspaceAccountsExecutePermissionModule,
         'useWorkspaceAccountsExecutePermission',
     );
-    const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
 
@@ -118,8 +125,8 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     });
 
     /**
-     * Mocks the hook as the aggregated route does, the overrides standing in for an account-scoped route. On the
-     * aggregated route the DAO account is an option to switch to rather than the one being looked at.
+     * Mocks the hook as "All accounts" does, the overrides standing in for an account scope. On "All accounts"
+     * the DAO account is an option to switch to rather than the one being looked at.
      */
     const mockAccountOptions = (
         result?: Partial<IUseWorkspaceAccountOptionsResult>,
@@ -193,7 +200,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         mockAccountOptions();
         mockExecutePermissions();
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
+        mockSearchParams('ws=demo');
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ open: openMock, close: closeMock }),
         );
@@ -206,7 +213,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         getWorkspaceSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         useWorkspaceAccountsExecutePermissionSpy.mockReset();
-        useParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         useDialogContextSpy.mockReset();
         useRouterSpy.mockReset();
         asideCardMock.mockClear();
@@ -295,7 +302,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     // Until the type of an external account is resolved there is no account to narrow to, and the page must not
     // widen to every account of the workspace in the meantime. The aside card waits too, so the aggregated card
     // does not flash before the card of the account.
-    it('lists no account and renders no aside card while the account the route names is being resolved', async () => {
+    it('lists no account and renders no aside card while the account the scope names is being resolved', async () => {
         mockAccountOptions({
             accountId: daoAccount.id,
             activeOption: {
@@ -419,12 +426,13 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             WorkspaceDialogId.SELECT_ACCOUNT,
         );
         expect(pushMock).toHaveBeenCalledWith(
-            `/workspace/demo/${daoAccount.id}/create/execute`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo`,
         );
     });
 
-    // The account is on the path already, so there is nothing to ask and the action is a plain link.
+    // The account is in scope already, so there is nothing to ask and the action is a plain link.
     it('links straight to the create flow of the account under an account scope', async () => {
+        mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
         mockAccountOptions({
             accountId: daoAccount.id,
             activeOption: daoOption,
@@ -439,7 +447,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
         expect(action).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/create/execute`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo&scope=${daoAccount.id}`,
         );
         // A link rather than the button the aggregated scope renders, so there is no selection step to open.
         expect(
@@ -448,7 +456,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         expect(openMock).not.toHaveBeenCalled();
     });
 
-    // What keeps an account-scoped route from reading the permission of every account of the workspace.
+    // What keeps an account scope from reading the permission of every account of the workspace.
     it('checks the permission of the account in scope only', async () => {
         mockAccountOptions({
             accountId: daoAccount.id,
@@ -515,7 +523,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             await screen.findByRole('link', { name: createActionName }),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${safeAccount.id}/create/transaction`,
+            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo`,
         );
     });
 
@@ -553,7 +561,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             WorkspaceDialogId.SELECT_ACCOUNT,
         );
         expect(pushMock).toHaveBeenCalledWith(
-            `/workspace/demo/${safeAccount.id}/create/transaction`,
+            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo`,
         );
     });
 
@@ -578,10 +586,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
     // There is nothing to list for an account the lookup cannot place, so the page says what the account is instead.
     it('renders the state of an external account the lookup cannot place', async () => {
-        useParamsSpy.mockReturnValue({
-            workspaceId: 'demo',
-            accountId: daoAccount.id,
-        });
+        mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
         mockAccountOptions({
             accountId: daoAccount.id,
             activeOption: {

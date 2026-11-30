@@ -1,12 +1,11 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
-import { workspaceQueryService } from '../../api/workspaceQueryService';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
 
@@ -16,14 +15,7 @@ describe('<WorkspaceGate /> component', () => {
         workspaceService,
         'ensureDefaultWorkspace',
     );
-    const getWorkspaceListSpy = jest.spyOn(
-        workspaceService,
-        'getWorkspaceList',
-    );
-    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
-    const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
-    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
 
     const notFoundError = new AragonBackendServiceError(
@@ -33,8 +25,8 @@ describe('<WorkspaceGate /> component', () => {
     );
 
     // The gate only cares whether the workspace resolves, not what it holds.
-    const buildWorkspace = (): IWorkspace => ({
-        id: 'demo',
+    const buildWorkspace = (id = 'demo'): IWorkspace => ({
+        id,
         name: 'Test Workspace',
         description: '',
         avatar: null,
@@ -43,41 +35,38 @@ describe('<WorkspaceGate /> component', () => {
         targets: [],
     });
 
-    beforeEach(() => {
-        ensureDefaultWorkspaceSpy.mockResolvedValue({
-            workspace: buildWorkspace(),
-            isCreated: false,
-        });
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
-        getWorkspaceListSpy.mockResolvedValue([]);
-        getAccountsSpy.mockResolvedValue([]);
-        useRouterSpy.mockReturnValue({
-            replace: jest.fn(),
-        } as unknown as AppRouterInstance);
-        usePathnameSpy.mockReturnValue('/workspace/demo');
+    const mockSearchParams = (query: string) =>
         useSearchParamsSpy.mockReturnValue(
-            new URLSearchParams() as unknown as ReturnType<
+            new URLSearchParams(query) as unknown as ReturnType<
                 typeof NextNavigation.useSearchParams
             >,
         );
+
+    // Renders the workspace ID the gate provides, so the tests can tell which workspace it resolved.
+    const CurrentWorkspace: React.FC = () => (
+        <p>page of {useCurrentWorkspaceId()}</p>
+    );
+
+    beforeEach(() => {
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace('default'),
+            isCreated: false,
+        });
+        useParamsSpy.mockReturnValue({});
+        mockSearchParams('ws=demo');
     });
 
     afterEach(() => {
         getWorkspaceSpy.mockReset();
         ensureDefaultWorkspaceSpy.mockReset();
-        getWorkspaceListSpy.mockReset();
-        getAccountsSpy.mockReset();
         useParamsSpy.mockReset();
-        useRouterSpy.mockReset();
-        usePathnameSpy.mockReset();
         useSearchParamsSpy.mockReset();
         localStorage.clear();
     });
 
     const createTestComponent = (props?: Partial<IWorkspaceGateProps>) => {
         const completeProps: IWorkspaceGateProps = {
-            workspaceId: 'demo',
-            children: <p>page</p>,
+            children: <CurrentWorkspace />,
             ...props,
         };
 
@@ -90,11 +79,33 @@ describe('<WorkspaceGate /> component', () => {
         );
     };
 
-    it('renders the page once the workspace has loaded', async () => {
+    it('renders the page once the workspace ws names has loaded, providing its ID', async () => {
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         render(createTestComponent());
 
-        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(getWorkspaceSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ urlParams: { id: 'demo' } }),
+        );
+    });
+
+    it('resolves the workspace on the path of a workspace page over ws', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'path' });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('path'));
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of path')).toBeInTheDocument();
+    });
+
+    it('resolves the default workspace when the URL names none', async () => {
+        mockSearchParams('');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('default'));
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of default')).toBeInTheDocument();
+        expect(getWorkspaceSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ urlParams: { id: 'default' } }),
+        );
     });
 
     it('holds the page back behind a loading state while the workspace loads', () => {
@@ -102,14 +113,14 @@ describe('<WorkspaceGate /> component', () => {
         render(createTestComponent());
 
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
     it('ensures the default workspace before rendering the page', async () => {
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         render(createTestComponent());
 
-        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
         expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -121,7 +132,7 @@ describe('<WorkspaceGate /> component', () => {
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         render(createTestComponent());
 
-        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
         expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
     });
 
@@ -131,7 +142,7 @@ describe('<WorkspaceGate /> component', () => {
         render(createTestComponent());
 
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
     it('renders an error instead of the page when the default workspace cannot be ensured', async () => {
@@ -142,15 +153,17 @@ describe('<WorkspaceGate /> component', () => {
         expect(
             await screen.findByText(/workspaceGate\.error\.title$/),
         ).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
     it('leaves the persistent registry alone on a demo workspace', async () => {
-        useParamsSpy.mockReturnValue({ workspaceId: 'aragon-demo' });
-        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
-        render(createTestComponent({ workspaceId: 'aragon-demo' }));
+        mockSearchParams('ws=aragon-demo');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('aragon-demo'));
+        render(createTestComponent());
 
-        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(
+            await screen.findByText('page of aragon-demo'),
+        ).toBeInTheDocument();
         expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
@@ -161,42 +174,19 @@ describe('<WorkspaceGate /> component', () => {
         expect(
             await screen.findByText(/workspaceGate\.error\.title$/),
         ).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
-    it.each([
-        { scope: 'a route with no account', params: {} },
-        { scope: 'the aggregated scope', params: { accountId: 'all' } },
-        {
-            scope: 'an invalid account segment',
-            params: { accountId: 'unknown' },
-        },
-    ])(
-        'renders the not-found state for an unknown workspace on $scope',
-        async ({ params }) => {
-            useParamsSpy.mockReturnValue({ workspaceId: 'demo', ...params });
-            getWorkspaceSpy.mockRejectedValue(notFoundError);
-            render(createTestComponent());
-
-            expect(
-                await screen.findByText(/workspaceGateNotFound\.heading$/),
-            ).toBeInTheDocument();
-            expect(screen.queryByText('page')).not.toBeInTheDocument();
-        },
-    );
-
-    it('offers to open the page in another workspace for an unknown workspace on an account scope', async () => {
-        useParamsSpy.mockReturnValue({
-            workspaceId: 'demo',
-            accountId:
-                'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
-        });
+    it('renders the not-found state for an unknown workspace', async () => {
+        mockSearchParams(
+            'ws=demo&scope=ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
+        );
         getWorkspaceSpy.mockRejectedValue(notFoundError);
         render(createTestComponent());
 
         expect(
-            await screen.findByText(/workspaceGateAccountPrompt\.heading$/),
+            await screen.findByText(/workspaceGateNotFound\.heading$/),
         ).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 });

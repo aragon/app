@@ -20,13 +20,13 @@ import { WorkspaceAssetList } from '../../components/workspaceAssetList';
 import { WorkspaceMemberList } from '../../components/workspaceMemberList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import {
+    type WorkspaceSection,
+    workspaceUrlUtils,
+} from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceSafeDashboardPageClientProps {
-    /**
-     * ID of the workspace the account is looked at in.
-     */
-    workspaceId: string;
     /**
      * Network the Safe is deployed on.
      */
@@ -56,13 +56,14 @@ const dashboardAssetsCount = 3;
 export const WorkspaceSafeDashboardPageClient: React.FC<
     IWorkspaceSafeDashboardPageClientProps
 > = (props) => {
-    const { workspaceId, network, address: rawAddress } = props;
+    const { network, address: rawAddress } = props;
 
     const { t } = useTranslations();
+    const { ws, scope } = useWorkspaceUrlParams();
     const { activeOption, scopedAccounts, isPending } =
         useWorkspaceAccountOptions();
 
-    // The Safe service requires a checksummed address, which the route does not guarantee.
+    // The Safe service requires a checksummed address, which the URL does not guarantee.
     const address = addressUtils.getChecksum(rawAddress);
 
     const isSafeServed = safeShortNameFromNetwork(network) != null;
@@ -79,9 +80,9 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     const avatar =
         ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src;
 
-    const accountId = workspaceUtils.buildAccountId({ network, address });
-    const getSectionUrl = (section: string) =>
-        workspaceUtils.getAccountScopeUrl(workspaceId, accountId, section);
+    // The previews continue on the sections of the same scope.
+    const getSectionUrl = (section: WorkspaceSection) =>
+        workspaceUrlUtils.getSectionUrl(section, { ws, scope });
 
     const assetAccounts = scopedAccounts.map((scopedAccount) => ({
         network: scopedAccount.network,
@@ -152,7 +153,6 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
                             hidePagination={true}
                             isPending={isPending}
                             pageSize={dashboardMembersCount}
-                            workspaceId={workspaceId}
                         />
                         <Button
                             className="self-start"

@@ -17,8 +17,10 @@ import {
     type IWorkspaceTodoTransactionItem,
     WorkspaceTodoType,
 } from '../../hooks/useWorkspaceTodoData';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
+import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
@@ -27,10 +29,6 @@ export interface IWorkspaceTodoPreviewItemProps {
      * To-do to render: a proposal to vote on or a Safe transaction to sign.
      */
     todo: IWorkspaceTodoItem;
-    /**
-     * ID of the workspace, which the button links into.
-     */
-    workspaceId: string;
 }
 
 type TranslationFunction = ReturnType<typeof useTranslations>['t'];
@@ -76,7 +74,7 @@ const metaSeparator = ' · ';
 
 const buildProposalDisplay = (
     todo: IWorkspaceTodoProposalItem,
-    workspaceId: string,
+    params: IWorkspaceUrlParams,
     t: TranslationFunction,
 ): IWorkspaceTodoPreviewDisplay => {
     const { proposal, dao } = todo;
@@ -118,14 +116,14 @@ const buildProposalDisplay = (
         action: {
             label: actionLabel,
             variant: 'primary',
-            href: workspaceTodoUtils.getProposalUrl(workspaceId, todo, slug),
+            href: workspaceTodoUtils.getProposalUrl(todo, params, slug),
         },
     };
 };
 
 const buildTransactionDisplay = (
     todo: IWorkspaceTodoTransactionItem,
-    workspaceId: string,
+    params: IWorkspaceUrlParams,
     t: TranslationFunction,
 ): IWorkspaceTodoPreviewDisplay => {
     const { account, transaction, hasNonceRival } = todo;
@@ -155,9 +153,8 @@ const buildTransactionDisplay = (
             label: t('app.workspace.workspaceTodoPreview.transaction.action'),
             variant: 'secondary',
             href: workspaceTransactionUtils.getSafeTransactionUrl(
-                workspaceId,
-                account.id,
                 transaction.safeTxHash,
+                params,
             ),
         },
     };
@@ -166,19 +163,22 @@ const buildTransactionDisplay = (
 /**
  * A to-do of the connected wallet as a compact row of the overview preview: the avatar of its account, what is
  * waiting, what to do about it and until when, and the button leading to where it is acted on: the proposal page
- * of its account for a vote, and for a signature the transactions of its Safe, with the transaction expanded.
+ * of its account for a vote, and for a signature the transactions of the scope, with the transaction expanded.
  */
 export const WorkspaceTodoPreviewItem: React.FC<
     IWorkspaceTodoPreviewItemProps
 > = (props) => {
-    const { todo, workspaceId } = props;
+    const { todo } = props;
 
     const { t } = useTranslations();
+    // The to-do links keep the workspace selection of the list.
+    const { ws, scope } = useWorkspaceUrlParams();
+    const params = { ws, scope };
 
     const { avatar, title, meta, action } =
         todo.type === WorkspaceTodoType.PROPOSAL
-            ? buildProposalDisplay(todo, workspaceId, t)
-            : buildTransactionDisplay(todo, workspaceId, t);
+            ? buildProposalDisplay(todo, params, t)
+            : buildTransactionDisplay(todo, params, t);
 
     return (
         <div className={rowClassName}>

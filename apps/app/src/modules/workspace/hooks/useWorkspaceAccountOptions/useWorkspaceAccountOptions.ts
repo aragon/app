@@ -1,8 +1,6 @@
 import { addressUtils } from '@aragon/gov-ui-kit';
-import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
@@ -14,6 +12,7 @@ import {
     workspaceAllAccountsSegment,
     workspaceUtils,
 } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
 
 export interface IWorkspaceAccountOption {
     /**
@@ -51,7 +50,7 @@ export interface IUseWorkspaceAccountOptionsResult {
      */
     options: IWorkspaceAccountOption[];
     /**
-     * Account segment of the current URL — an account ID, or `workspaceAllAccountsSegment`.
+     * Scope of the current URL — an account ID, or `workspaceAllAccountsSegment` when the URL has none.
      */
     accountId: string;
     /**
@@ -78,8 +77,8 @@ export interface IUseWorkspaceAccountOptionsResult {
 /**
  * Accounts of the workspace the reader can switch to, plus the account the URL is scoped to.
  *
- * The account is read from the route rather than from a query parameter or from state, so there is nothing to keep
- * in sync: the URL is the selection. That is a hook and not a context because both reads below go through React
+ * The account is read from the `scope` query parameter rather than from state, so there is nothing to keep in sync:
+ * the URL is the selection. On an account page it is the selector's scope, not the page account. That is a hook and not a context because both reads below go through React
  * Query, whose cache already shares them across every component on the page.
  *
  * Every account of the workspace becomes an option, DAO and Safe alike, so a Safe can be scoped to like a DAO.
@@ -91,20 +90,20 @@ export interface IUseWorkspaceAccountOptionsResult {
  * as every consumer branches on it. Pages read `scopedAccounts` instead of re-deriving the selection, so an external
  * account that is pending or unresolvable narrows the page to nothing rather than widening it to every account.
  *
- * `accountId` and `activeOption` are not interchangeable. `accountId` is the raw route segment, read only to build
+ * `accountId` and `activeOption` are not interchangeable. `accountId` is the raw scope, read only to build
  * links (`NavigationWorkspace`). `activeOption` is the resolved account, handed to the selector and the aside cards,
  * while pages narrow their requests by `scopedAccounts`. No page resolves the segment again: two resolvers drift.
  *
- * The account segment is resolved through `workspaceUtils.findAccountById` rather than by comparing ID strings:
- * stored IDs are checksummed by `buildAccountId` while `LayoutWorkspaceAccount` accepts any casing.
+ * The scope is resolved through `workspaceUtils.findAccountById` rather than by comparing ID strings: stored IDs are
+ * checksummed by `buildAccountId` while a URL may carry any casing.
  */
 export const useWorkspaceAccountOptions =
     (): IUseWorkspaceAccountOptionsResult => {
         const { t } = useTranslations();
 
-        // `accountId` is absent on the routes that are not account-scoped, which read as the aggregated segment.
-        const { workspaceId, accountId = workspaceAllAccountsSegment } =
-            useParams<Partial<IWorkspaceAccountPageParams>>();
+        // A URL without a scope is on "All accounts", which reads as the aggregated segment.
+        const { workspaceId, scope } = useWorkspaceUrlParams();
+        const accountId = scope ?? workspaceAllAccountsSegment;
 
         const { data: workspace, isPending: isWorkspacePending } = useWorkspace(
             { urlParams: { id: workspaceId ?? '' } },
@@ -202,7 +201,7 @@ export const useWorkspaceAccountOptions =
                     : undefined;
 
             const externalOption = {
-                // The route segment as is, so the option links to the page being looked at.
+                // The scope as is, so the option links to the page being looked at.
                 id: accountId,
                 label:
                     externalInfo?.name ??

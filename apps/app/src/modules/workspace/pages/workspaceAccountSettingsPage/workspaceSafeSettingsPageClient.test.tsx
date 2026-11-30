@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
 import {
@@ -8,11 +9,13 @@ import {
     generateReactQueryResultSuccess,
     generateSafeInfoResponse,
 } from '@/shared/testUtils';
+import * as workspaceServiceModule from '../../api/workspaceService';
 import {
+    type IWorkspace,
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import * as useWorkspaceAccountOptionsHook from '../../hooks/useWorkspaceAccountOptions';
+import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import {
     type IWorkspaceSafeSettingsPageClientProps,
     WorkspaceSafeSettingsPageClient,
@@ -23,10 +26,8 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
 
     const useSafeInfoSpy = jest.spyOn(safeServiceApi, 'useSafeInfo');
-    const useWorkspaceAccountOptionsSpy = jest.spyOn(
-        useWorkspaceAccountOptionsHook,
-        'useWorkspaceAccountOptions',
-    );
+    const useWorkspaceSpy = jest.spyOn(workspaceServiceModule, 'useWorkspace');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
 
     const safeAccount: IWorkspaceAccount = {
         id: accountId,
@@ -36,31 +37,23 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         metadata: { name: 'Grants Safe', description: 'Pays the grants' },
     };
 
-    const mockActiveOption = (
-        option?: Partial<useWorkspaceAccountOptionsHook.IWorkspaceAccountOption>,
-    ) => {
-        const activeOption: useWorkspaceAccountOptionsHook.IWorkspaceAccountOption =
-            {
-                id: accountId,
-                label: 'Grants Safe',
-                account: safeAccount,
-                isAllAccounts: false,
-                isExternal: false,
-                ...option,
-            };
+    // Another account of the workspace, which the selector may be scoped to while the page shows the Safe.
+    const otherAccountId = `${Network.ETHEREUM_SEPOLIA}-0x2222222222222222222222222222222222222222`;
 
-        useWorkspaceAccountOptionsSpy.mockReturnValue({
-            options: [activeOption],
-            accountId,
-            activeOption,
-            isAllAccounts: false,
-            scopedAccounts: [safeAccount],
-            isPending: false,
-        });
-    };
+    const mockWorkspaceAccounts = (accounts: IWorkspaceAccount[]) =>
+        useWorkspaceSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: { id: 'demo', accounts } as unknown as IWorkspace,
+            }),
+        );
 
     beforeEach(() => {
-        mockActiveOption();
+        mockWorkspaceAccounts([safeAccount]);
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=demo&scope=${otherAccountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateSafeInfoResponse({
@@ -76,14 +69,14 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
 
     afterEach(() => {
         useSafeInfoSpy.mockReset();
-        useWorkspaceAccountOptionsSpy.mockReset();
+        useWorkspaceSpy.mockReset();
+        useSearchParamsSpy.mockReset();
     });
 
     const createTestComponent = (
         props?: Partial<IWorkspaceSafeSettingsPageClientProps>,
     ) => {
         const completeProps: IWorkspaceSafeSettingsPageClientProps = {
-            workspaceId: 'demo',
             network: Network.ETHEREUM_SEPOLIA,
             address,
             ...props,
@@ -91,7 +84,9 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
 
         return (
             <GukModulesProvider>
-                <WorkspaceSafeSettingsPageClient {...completeProps} />
+                <CurrentWorkspaceIdContext.Provider value="demo">
+                    <WorkspaceSafeSettingsPageClient {...completeProps} />
+                </CurrentWorkspaceIdContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -144,10 +139,26 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         );
     });
 
+    it('reads the description of the Safe on the path, whichever account the selector is scoped to', () => {
+        mockWorkspaceAccounts([
+            {
+                ...safeAccount,
+                id: otherAccountId,
+                address: '0x2222222222222222222222222222222222222222',
+                metadata: { name: 'Other', description: 'Not this Safe' },
+            },
+            safeAccount,
+        ]);
+        render(createTestComponent());
+
+        expect(screen.getByText('Pays the grants')).toBeInTheDocument();
+        expect(screen.queryByText('Not this Safe')).not.toBeInTheDocument();
+    });
+
     it('leaves the summary out for an account with no description', () => {
-        mockActiveOption({
-            account: { ...safeAccount, metadata: { name: 'Grants Safe' } },
-        });
+        mockWorkspaceAccounts([
+            { ...safeAccount, metadata: { name: 'Grants Safe' } },
+        ]);
         render(createTestComponent());
 
         expect(
@@ -155,15 +166,8 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('renders the blockchain and address of the Safe while no option resolves the account', () => {
-        useWorkspaceAccountOptionsSpy.mockReturnValue({
-            options: [],
-            accountId,
-            activeOption: undefined,
-            isAllAccounts: false,
-            scopedAccounts: [],
-            isPending: true,
-        });
+    it('renders the blockchain and address of the Safe when the workspace does not hold it', () => {
+        mockWorkspaceAccounts([]);
         render(createTestComponent());
 
         expect(screen.getByText('Ethereum Sepolia')).toBeInTheDocument();
@@ -192,7 +196,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
                 .some(
                     (link) =>
                         link.getAttribute('href') ===
-                        `/workspace/demo/${accountId}/members`,
+                        `/members?ws=demo&scope=${accountId}`,
                 ),
         ).toBeTruthy();
     });
@@ -205,7 +209,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
             .find(
                 (link) =>
                     link.getAttribute('href') ===
-                    `/workspace/demo/${accountId}/members`,
+                    `/members?ws=demo&scope=${accountId}`,
             );
         expect(membersLink).toBeDefined();
         expect(membersLink).not.toHaveAttribute('target');

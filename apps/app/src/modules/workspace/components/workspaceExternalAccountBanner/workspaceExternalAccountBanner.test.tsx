@@ -114,20 +114,15 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
             Promise.resolve(buildWorkspace({ id: urlParams.id })),
         );
         mockAccountOptions();
-        useParamsSpy.mockReturnValue({
-            workspaceId: currentWorkspace.id,
-            accountId: externalAccount.id,
-        });
+        useParamsSpy.mockReturnValue({});
         useRouterSpy.mockReturnValue({
             push: pushMock,
         } as unknown as AppRouterInstance);
-        usePathnameSpy.mockReturnValue(
-            `/workspace/${currentWorkspace.id}/${externalAccount.id}/assets`,
-        );
+        usePathnameSpy.mockReturnValue('/assets');
         useSearchParamsSpy.mockReturnValue(
-            new URLSearchParams('page=2') as unknown as ReturnType<
-                typeof NextNavigation.useSearchParams
-            >,
+            new URLSearchParams(
+                `ws=${currentWorkspace.id}&scope=${externalAccount.id}&page=2`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
         );
     });
 
@@ -237,7 +232,7 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
 
         await waitFor(() =>
             expect(pushMock).toHaveBeenCalledWith(
-                `/workspace/${otherWorkspace.id}/${externalAccount.id}/assets?page=2`,
+                `/assets?page=2&ws=${otherWorkspace.id}&scope=${externalAccount.id}`,
             ),
         );
         expect(addWorkspaceAccountSpy).toHaveBeenCalledWith({

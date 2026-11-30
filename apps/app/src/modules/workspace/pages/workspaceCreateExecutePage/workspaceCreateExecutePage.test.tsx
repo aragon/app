@@ -10,7 +10,6 @@ import {
     type IWorkspaceGateProps,
     WorkspaceGate,
 } from '../../components/workspaceGate';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     type IWorkspaceCreateExecutePageProps,
     WorkspaceCreateExecutePage,
@@ -42,7 +41,10 @@ describe('<WorkspaceCreateExecutePage /> component', () => {
         props?: Partial<IWorkspaceCreateExecutePageProps>,
     ) => {
         const completeProps: IWorkspaceCreateExecutePageProps = {
-            params: Promise.resolve({ workspaceId: 'demo', accountId }),
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+            }),
             ...props,
         };
 
@@ -57,12 +59,12 @@ describe('<WorkspaceCreateExecutePage /> component', () => {
         return { gate, page };
     };
 
-    // The page sits under the wizard layout rather than `LayoutWorkspace`, so it renders the gate itself.
+    // The page sits under the wizard layout rather than `LayoutWorkspace`, so it renders the gate itself, which
+    // resolves the workspace from the URL.
     it('renders the workspace gate', async () => {
         const { gate } = await createTestComponent();
 
         expect(gate.type).toBe(WorkspaceGate);
-        expect(gate.props.workspaceId).toEqual('demo');
     });
 
     it('renders the DAO execute page inside the gate for the DAO of the account', async () => {
@@ -75,16 +77,21 @@ describe('<WorkspaceCreateExecutePage /> component', () => {
         });
     });
 
-    it('redirects an unpermitted wallet to the account workspace transactions', async () => {
+    it('redirects an unpermitted wallet to the transactions scoped to the account', async () => {
         const { page } = await createTestComponent();
 
-        expect(page.props.exitPath).toEqual(
-            workspaceUtils.getAccountScopeUrl(
-                'demo',
-                accountId,
-                'transactions',
-            ),
-        );
+        expect(page.props.exitPath).toEqual(`/transactions?scope=${accountId}`);
+    });
+
+    it('scopes the exit to the checksummed account for a lowercase address on the path', async () => {
+        const { page } = await createTestComponent({
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address: address.toLowerCase(),
+            }),
+        });
+
+        expect(page.props.exitPath).toEqual(`/transactions?scope=${accountId}`);
     });
 
     it('renders the 404 page when the workspaces flag is disabled', async () => {

@@ -1,6 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import * as ensModule from '@/modules/ens';
 import {
     type IDaoPlugin,
@@ -34,6 +35,8 @@ describe('<WorkspaceMemberListDefault /> component', () => {
     const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const safeAddress = '0x5A0b54D5dc17e0AadC383d2db43B0a0D3E029c4c';
     const memberAddress = '0x1234567890123456789012345678901234567890';
+    // The account page the rows link to, carrying the workspace selection of the list.
+    const accountUrl = `/account/${Network.ETHEREUM_SEPOLIA}/${daoAddress}`;
 
     // Default governance of `generateWorkspaceMembership`, i.e. the body the links below are expected to name.
     const governanceAddress = '0x0000000000000000000000000000000000000001';
@@ -105,7 +108,17 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             >,
         );
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
+
     beforeEach(() => {
+        mockSearchParams('ws=demo');
         mockMembers([]);
         useEnsNameSpy.mockReturnValue({
             data: null,
@@ -121,6 +134,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
     });
 
     afterEach(() => {
+        useSearchParamsSpy.mockReset();
         useWorkspaceMemberListSpy.mockReset();
         useEnsNameSpy.mockReset();
         useEnsAvatarSpy.mockReset();
@@ -134,7 +148,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
         props?: Partial<IWorkspaceMemberListDefaultProps>,
     ) => {
         const completeProps: IWorkspaceMemberListDefaultProps = {
-            workspaceId: 'demo',
             accounts: [daoAccount, safeAccount],
             pageSize: 18,
             visiblePluginsByAccountId: buildPlugins([body]),
@@ -175,6 +188,30 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
     // The body travels with the link: membership is body-scoped, and the member page would otherwise pick a body of
     // its own, which for a member of two bodies need not be the one the row stood for.
+    it('keeps the scope of the list in the member link', () => {
+        mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
+        mockMembers([
+            generateWorkspaceMember({
+                network: Network.ETHEREUM_SEPOLIA,
+                address: memberAddress,
+                memberships: [
+                    generateWorkspaceMembership({
+                        account: {
+                            network: Network.ETHEREUM_SEPOLIA,
+                            address: daoAddress,
+                        },
+                    }),
+                ],
+            }),
+        ]);
+        render(createTestComponent());
+
+        expect(screen.getAllByRole('link')[0]).toHaveAttribute(
+            'href',
+            `${accountUrl}/members/${memberAddress}?ws=demo&scope=${daoAccount.id}&vote=${bodyId}`,
+        );
+    });
+
     it('links a member to its member page under its first DAO account, naming the body of that membership', () => {
         mockMembers([
             generateWorkspaceMember({
@@ -201,7 +238,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
         );
     });
 
@@ -231,7 +268,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
         );
     });
 
@@ -318,7 +355,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${encodeURIComponent(`${safeAddress}-safe-${daoAddress}`)}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${encodeURIComponent(`${safeAddress}-safe-${daoAddress}`)}`,
         );
     });
 
@@ -374,7 +411,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${checksummed}?vote=${bodyId}`,
+            `${accountUrl}/members/${checksummed}?ws=demo&vote=${bodyId}`,
         );
     });
 
@@ -420,7 +457,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${tokenBody.address}-${tokenBody.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${tokenBody.address}-${tokenBody.slug}`,
         );
     });
 
@@ -469,7 +506,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${id}&proposals=${id}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${id}&proposals=${id}`,
         );
     });
 
@@ -496,7 +533,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
         );
     });
 
@@ -528,7 +565,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
         );
     });
 
@@ -541,7 +578,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             }),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
         );
     });
 
@@ -552,7 +589,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(governanceAddress, buildPlugins([body])),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
         );
     });
 
@@ -578,7 +615,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${id}&proposals=${id}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${id}&proposals=${id}`,
         );
     });
 
@@ -596,7 +633,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(safeBody.address, buildPlugins([safeBody])),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${safeBody.address}-${safeBody.slug}-${daoAddress}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${safeBody.address}-${safeBody.slug}-${daoAddress}`,
         );
     });
 
@@ -622,7 +659,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             }),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${safeBody.address}-${safeBody.slug}-${resolvedDaoAddress}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${safeBody.address}-${safeBody.slug}-${resolvedDaoAddress}`,
         );
     });
 
@@ -639,7 +676,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(tokenBody.address, buildPlugins([tokenBody])),
         ).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}?vote=${tokenBody.address}-token-voting`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${tokenBody.address}-token-voting`,
         );
     });
 
@@ -698,7 +735,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/workspace/demo/${daoAccount.id}/members/${memberAddress}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo`,
         );
     });
 

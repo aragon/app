@@ -103,7 +103,6 @@ describe('<WorkspaceMembersPageClient /> component', () => {
         props?: Partial<IWorkspaceMembersPageClientProps>,
     ) => {
         const completeProps: IWorkspaceMembersPageClientProps = {
-            workspaceId: 'demo',
             pageSize: 18,
             ...props,
         };
@@ -134,7 +133,6 @@ describe('<WorkspaceMembersPageClient /> component', () => {
         await waitFor(() =>
             expect(memberListMock).toHaveBeenLastCalledWith(
                 {
-                    workspaceId: 'demo',
                     accounts: [daoAccount, safeAccount],
                     pageSize: 18,
                     isPending: false,

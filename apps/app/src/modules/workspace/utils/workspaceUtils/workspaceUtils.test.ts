@@ -846,16 +846,16 @@ describe('workspace utils', () => {
 describe('workspace account routes', () => {
     // biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
     const testDir = __dirname;
-    const workspaceRoutesDir = join(
-        testDir,
-        '../../../../app/workspace/[workspaceId]',
-    );
-    // Account pages live in `(workspacePage)`; account wizards live outside it.
+    const appDir = join(testDir, '../../../../app');
+    // Account pages live in the `(workspace)` route group; account wizards in `(wizard)`, without the workspace shell.
     const accountPagesDir = join(
-        workspaceRoutesDir,
-        '(workspacePage)/[accountId]',
+        appDir,
+        '(workspace)/account/[network]/[address]',
     );
-    const accountWizardsDir = join(workspaceRoutesDir, '[accountId]');
+    const accountWizardsDir = join(
+        appDir,
+        '(wizard)/account/[network]/[address]',
+    );
 
     // Dynamic segments, such as the `[...section]` catch-all, are not sections.
     const readRouteFolders = (dir: string) =>
@@ -864,7 +864,7 @@ describe('workspace account routes', () => {
             .map((entry) => entry.name)
             .filter((name) => !name.startsWith('['));
 
-    it('every route folder under [accountId] is a workspace account section', () => {
+    it('every route folder under an account is a workspace account section', () => {
         const routeFolders = [accountPagesDir, accountWizardsDir].flatMap(
             readRouteFolders,
         );

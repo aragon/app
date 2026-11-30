@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import {
@@ -90,12 +91,25 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
         ...todo,
     });
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    beforeEach(() => {
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=my-workspace&scope=${daoAccountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
+    });
+
+    afterEach(() => {
+        useSearchParamsSpy.mockReset();
+    });
+
     const createTestComponent = (
         props?: Partial<IWorkspaceTodoPreviewItemProps>,
     ) => {
         const completeProps: IWorkspaceTodoPreviewItemProps = {
             todo: buildProposalTodo(),
-            workspaceId: 'my-workspace',
             ...props,
         };
 
@@ -159,11 +173,7 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
                 }),
             ).toHaveAttribute(
                 'href',
-                workspaceUtils.getAccountScopeUrl(
-                    'my-workspace',
-                    daoAccountId,
-                    'proposals/GOV-3',
-                ),
+                `/account/${network}/${daoAddress}/proposals/GOV-3?ws=my-workspace&scope=${daoAccountId}`,
             );
         });
     });
@@ -198,7 +208,7 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
             ).toBeInTheDocument();
         });
 
-        it('links the sign button to the transaction among the ones of its Safe', () => {
+        it('links the sign button to the transaction among the ones of the scope', () => {
             const todo = buildTransactionTodo();
             render(createTestComponent({ todo }));
 
@@ -209,9 +219,8 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
             ).toHaveAttribute(
                 'href',
                 workspaceTransactionUtils.getSafeTransactionUrl(
-                    'my-workspace',
-                    safeAccount.id,
                     todo.transaction.safeTxHash,
+                    { ws: 'my-workspace', scope: daoAccountId },
                 ),
             );
         });

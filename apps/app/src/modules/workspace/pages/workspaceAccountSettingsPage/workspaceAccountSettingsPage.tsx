@@ -7,7 +7,6 @@ import { DaoSettingsPage } from '@/modules/settings/pages/daoSettingsPage/daoSet
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { WorkspaceSafeSettingsPageClient } from './workspaceSafeSettingsPageClient';
@@ -39,8 +38,9 @@ export const WorkspaceAccountSettingsPage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
+    const accountParams = await params;
+    const { network, address } = accountParams;
+    const accountId = workspaceAccountInfoUtils.getAccountId(accountParams);
 
     const accountType =
         await workspaceAccountInfoUtils.resolveAccountType(accountId);
@@ -53,7 +53,6 @@ export const WorkspaceAccountSettingsPage: React.FC<
                         <WorkspaceSafeSettingsPageClient
                             address={address}
                             network={network}
-                            workspaceId={workspaceId}
                         />
                     </Page.Content>
                 </Page.Container>

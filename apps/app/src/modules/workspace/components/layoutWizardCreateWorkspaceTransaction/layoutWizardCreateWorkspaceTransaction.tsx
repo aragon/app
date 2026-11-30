@@ -4,7 +4,7 @@ import { LayoutWizard } from '@/modules/application/components/layouts/layoutWiz
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceSectionGuard } from '../workspaceSectionGuard';
 
 export interface ILayoutWizardCreateWorkspaceTransactionProps {
@@ -19,12 +19,12 @@ export interface ILayoutWizardCreateWorkspaceTransactionProps {
 }
 
 /**
- * Wizard layout of the create-transaction flow of a workspace account, exiting to the transactions of that account.
+ * Wizard layout of the create-transaction flow of a Safe account, exiting to the transactions scoped to that account.
  * Checks the `workspaces` flag itself, so with the flag off the route is a plain 404 rather than a 404 inside the
- * wizard. A segment that is not an account ID is a 404 too: a transaction is always created on one account.
+ * wizard. A path that does not name an account is a 404 too: a transaction is always created on one account.
  *
- * The guard wraps the wizard layout and is the only account check on the route: a DAO is redirected to its overview,
- * an unknown account is a 404.
+ * The guard wraps the wizard layout and is the only account check on the route: a DAO and an unknown account are
+ * both a 404.
  */
 export const LayoutWizardCreateWorkspaceTransaction: React.FC<
     ILayoutWizardCreateWorkspaceTransactionProps
@@ -35,24 +35,25 @@ export const LayoutWizardCreateWorkspaceTransaction: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId } = await params;
+    const accountParams = await params;
+    const { network, address } = accountParams;
+    const accountId = workspaceAccountInfoUtils.getAccountId(accountParams);
 
     if (!workspaceAccountInfoUtils.isValidAccountId(accountId)) {
         notFound();
     }
 
-    const exitPath = workspaceUtils.getAccountScopeUrl(
-        workspaceId,
-        accountId,
-        'transactions',
-    );
+    // The default exit, unless the entry point passed a `returnTo`: a layout has no search parameters, so the exit
+    // is scoped to the path account.
+    const exitPath = workspaceUrlUtils.getSectionUrl('transactions', {
+        scope: workspaceUrlUtils.buildScope({ network, address }),
+    });
 
     return (
         <WorkspaceSectionGuard
             accountId={accountId}
             section="create"
             subsection="transaction"
-            workspaceId={workspaceId}
         >
             <LayoutWizard
                 exitPath={exitPath}
