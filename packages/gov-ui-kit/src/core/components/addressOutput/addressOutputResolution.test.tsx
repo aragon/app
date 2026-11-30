@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { clipboardUtils } from '../../utils';
@@ -56,8 +56,37 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(popover).toHaveTextContent(checksum);
-        expect(popover).toHaveTextContent('Your workspace');
-        expect(popover).toHaveTextContent('Saved for all networks');
+        expect(within(popover).getByText('Name from')).toBeInTheDocument();
+        expect(within(popover).getByText('Your workspace')).toBeInTheDocument();
+        expect(within(popover).getByText('Saved for')).toBeInTheDocument();
+        expect(within(popover).getByText('All networks')).toBeInTheDocument();
+        expect(within(popover).getByRole('separator')).toBeInTheDocument();
+    });
+
+    it('popover copies the full address with its icon button, and says it was copied', async () => {
+        const user = userEvent.setup();
+        const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
+        setup(undefined, { entry: own });
+        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
+        await screen.findByRole('tooltip');
+
+        await user.click(screen.getAllByRole('button', { name: 'Copy address' })[0]);
+
+        expect(copy).toHaveBeenCalledWith(checksum);
+        expect((await screen.findAllByRole('button', { name: 'Copied' })).length).toBeGreaterThan(0);
+        copy.mockRestore();
+    });
+
+    it('popover of a raw address holds only the address and its copy button', async () => {
+        const user = userEvent.setup();
+        setup();
+        await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
+        const popover = await screen.findByRole('tooltip');
+
+        expect(popover).toHaveTextContent(checksum);
+        expect(within(popover).queryByText('Name from')).not.toBeInTheDocument();
+        expect(within(popover).queryByRole('separator')).not.toBeInTheDocument();
+        expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
 
     it('popover shows the network of a bound name', async () => {
@@ -68,7 +97,7 @@ describe('<AddressOutput /> address resolution', () => {
             </AddressResolutionProvider>,
         );
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('Saved for Base');
+        expect(within(await screen.findByRole('tooltip')).getByText('Base')).toBeInTheDocument();
     });
 
     it('draws a chip with the workspace name for another workspace, cut at 12 code points', () => {

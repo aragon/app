@@ -162,7 +162,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:529`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:586`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider

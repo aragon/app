@@ -134,14 +134,44 @@ const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['address
         </span>
     ));
 
+// The full address on one line, in groups of four after `0x` so it is easy to compare. It never wraps: a narrow
+// screen scrolls it sideways. The groups are spaced with margins, so a copied selection holds the address as is.
+// The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
+const popoverClassName = classNames(
+    'w-96 !items-stretch !rounded-xl border border-neutral-100 !bg-neutral-0 !p-2 !text-sm !leading-normal !font-normal',
+    '!break-normal !text-neutral-800 !shadow-neutral-sm [&>span>svg]:fill-neutral-0',
+);
+
+const PopoverAddress: React.FC<{ address: string }> = ({ address }) => {
+    const groups = [address.slice(0, 6), ...(address.slice(6).match(/.{1,4}/g) ?? [])];
+
+    return (
+        <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600">
+            {groups.map((group, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the groups of one address never move.
+                <span className="mr-1 inline-block last:mr-0" key={index}>
+                    {group}
+                </span>
+            ))}
+        </span>
+    );
+};
+
 const PopoverCopy: React.FC<{ value: string }> = ({ value }) => {
     const { isCopied, handleCopy } = useCopy();
     const { copy } = useGukCoreContext();
+    const label = isCopied ? copy.addressOutput.copied : copy.addressOutput.copyAddress;
 
     return (
-        <Button onClick={() => void handleCopy(value)} size="sm" variant="tertiary">
-            {isCopied ? copy.addressOutput.copied : copy.clipboard.copy}
-        </Button>
+        <Button
+            aria-label={label}
+            className="shrink-0"
+            iconLeft={isCopied ? IconType.CHECKMARK : IconType.COPY}
+            onClick={() => void handleCopy(value)}
+            size="sm"
+            title={label}
+            variant="tertiary"
+        />
     );
 };
 
@@ -312,7 +342,16 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const hasPopoverInfo = hasName || warnings.length > 0;
     const hasPopover = reveal && (!text || hasPopoverInfo);
 
-    let popoverContent: React.ReactNode = checksumAddress;
+    // The address always closes the popover, on one line with its copy button. Name, source and warnings come first
+    // when there are any, set apart by a divider.
+    const addressRow = (
+        <span className="flex items-center gap-1.5">
+            <PopoverAddress address={checksumAddress} />
+            <PopoverCopy value={checksumAddress} />
+        </span>
+    );
+
+    let popoverDetails: React.ReactNode = null;
     if (hasPopoverInfo && isValidAddress) {
         const sourceText = {
             workspace: texts.sourceWorkspace,
@@ -322,37 +361,48 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         };
         const isSaved = resolved.source === 'workspace' || resolved.source === 'other-workspace';
         const networkText =
-            resolved.chainId === 0
-                ? texts.savedForAllNetworks
-                : texts.savedForNetwork(resolved.networkLabel ?? `Network ${resolved.chainId}`);
+            resolved.chainId === 0 ? texts.allNetworks : (resolved.networkLabel ?? `Network ${resolved.chainId}`);
+        const nameSource = resolvedLabel == null ? undefined : resolved.source;
 
-        popoverContent = (
-            <span className="flex min-w-0 flex-col gap-y-1 text-left" data-address-popover={true}>
+        popoverDetails = (
+            <>
+                {nameSource != null && (
+                    <>
+                        <span className="flex flex-wrap items-center gap-1.5 text-base leading-tight font-semibold">
+                            {nameSource === 'other-workspace' && <AddressChip name={resolved.sourceLabel ?? ''} />}
+                            <bdi className="break-words">{resolvedLabel}</bdi>
+                        </span>
+                        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs leading-normal">
+                            <dt className="text-neutral-400">{texts.nameFrom}</dt>
+                            <dd className="text-neutral-700">
+                                <bdi>{sourceText[nameSource]}</bdi>
+                            </dd>
+                            {isSaved && (
+                                <>
+                                    <dt className="text-neutral-400">{texts.savedFor}</dt>
+                                    <dd className="text-neutral-700">{networkText}</dd>
+                                </>
+                            )}
+                        </dl>
+                    </>
+                )}
                 {sortWarnings(warnings).map((warning) => (
-                    <span className="flex items-start gap-x-1" key={warning}>
-                        <Icon icon={IconType.WARNING} size="sm" />
+                    <span className="flex items-start gap-1.5 text-xs leading-normal text-warning-800" key={warning}>
+                        <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
                         {texts[warningTextKey[warning]]}
                     </span>
                 ))}
-                {resolvedLabel != null && resolved.source != null && (
-                    <>
-                        <span className="flex flex-wrap items-center gap-1">
-                            {resolved.source === 'other-workspace' && <AddressChip name={resolved.sourceLabel ?? ''} />}
-                            <bdi className="break-words">{resolvedLabel}</bdi>
-                        </span>
-                        <span>
-                            {texts.nameFrom} <bdi>{sourceText[resolved.source]}</bdi>
-                        </span>
-                        {isSaved && <span>{networkText}</span>}
-                    </>
-                )}
-                <span className="flex items-center gap-x-2">
-                    <span className="font-mono break-all">{checksumAddress}</span>
-                    <PopoverCopy value={checksumAddress} />
-                </span>
-            </span>
+                <hr className="-mx-2 border-neutral-100" />
+            </>
         );
     }
+
+    const popoverContent = (
+        <span className="flex w-full min-w-0 flex-col gap-2 text-left" data-address-popover={true}>
+            {popoverDetails}
+            {addressRow}
+        </span>
+    );
 
     // The name says where the label comes from and what to check, since it replaces the content of the trigger.
     const triggerName =
@@ -371,7 +421,14 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     if (hasPopover) {
         output = (
-            <Tooltip content={popoverContent} onOpenChange={handleOpenChange} open={isOpen} triggerAsChild={true}>
+            <Tooltip
+                // The light card of the kit's dropdown, since the popover holds an action.
+                className={popoverClassName}
+                content={popoverContent}
+                onOpenChange={handleOpenChange}
+                open={isOpen}
+                triggerAsChild={true}
+            >
                 {usePassiveTrigger ? (
                     <span
                         className={classNames(

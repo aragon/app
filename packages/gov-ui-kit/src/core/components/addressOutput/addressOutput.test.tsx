@@ -62,7 +62,9 @@ describe('<AddressOutput /> component', () => {
         await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
-        expect(screen.getAllByRole('button')).toHaveLength(2);
+        // The trigger and the copy button beside it; the popover of a raw address holds its own copy button.
+        expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
+        expect(screen.getAllByRole('button', { name: 'Copy address' }).length).toBeGreaterThan(0);
     });
 
     it('reveals the checksummed address on hover when reveal is set', async () => {
