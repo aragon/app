@@ -9,6 +9,8 @@ import {
     Dialog,
     InputText,
     invariant,
+    Radio,
+    RadioGroup,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,6 +31,7 @@ import {
     type IWorkspaceAlias,
     useUpsertWorkspaceAlias,
     useWorkspace,
+    useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
@@ -37,9 +40,10 @@ import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
     /**
-     * ID of the workspace whose address book is edited.
+     * ID of the workspace whose address book is edited. Without it, as from the edit button on a page with no
+     * workspace, the dialog asks which workspace to save the name to.
      */
-    workspaceId: string;
+    workspaceId?: string;
     /**
      * Saved name to edit. Its address and network cannot change: to move a name, remove it and add it again.
      */
@@ -79,10 +83,64 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         'WorkspaceAliasDialog: required parameters must be set.',
     );
 
-    const { workspaceId, alias, address, chainId } = location.params;
-    const { data: workspace } = useWorkspace({
-        urlParams: { id: workspaceId },
+    const {
+        workspaceId: givenWorkspaceId,
+        alias,
+        address,
+        chainId,
+    } = location.params;
+
+    const { t } = useTranslations();
+    const { close } = useDialogContext();
+    // No workspace is picked for the user: nothing is saved to a workspace they did not choose.
+    const [pickedWorkspaceId, setPickedWorkspaceId] = useState<string>();
+    const workspaceId = givenWorkspaceId ?? pickedWorkspaceId;
+
+    const { data: workspaces } = useWorkspaceList({
+        enabled: givenWorkspaceId == null,
     });
+    const { data: workspace } = useWorkspace(
+        { urlParams: { id: workspaceId ?? '' } },
+        { enabled: workspaceId != null },
+    );
+
+    const workspacePicker =
+        givenWorkspaceId == null ? (
+            <RadioGroup
+                label={t(`${namespace}.workspace`)}
+                onValueChange={setPickedWorkspaceId}
+                value={pickedWorkspaceId}
+            >
+                {(workspaces ?? []).map(({ id, name }) => (
+                    <Radio key={id} label={name} value={id} />
+                ))}
+            </RadioGroup>
+        ) : undefined;
+
+    // Until a workspace is picked, the dialog asks only that.
+    if (workspaceId == null) {
+        return (
+            <>
+                <Dialog.Header
+                    onClose={() => close(location.id)}
+                    title={t(`${namespace}.title.add`)}
+                />
+                <Dialog.Content>
+                    <div className="py-4">{workspacePicker}</div>
+                </Dialog.Content>
+                <Dialog.Footer
+                    primaryAction={{
+                        label: t(`${namespace}.action.save`),
+                        disabled: true,
+                    }}
+                    secondaryAction={{
+                        label: t(`${namespace}.action.cancel`),
+                        onClick: () => close(location.id),
+                    }}
+                />
+            </>
+        );
+    }
 
     // The form takes its default values on mount, so it renders once the stored workspace is read.
     if (workspace == null) {
@@ -105,7 +163,10 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
             chainId={chainId}
             dialogId={location.id}
             fixedAddress={address}
+            // A new form for another workspace: its checks and its stored name are that workspace's.
+            key={workspace.id}
             workspace={workspace}
+            workspacePicker={workspacePicker}
         />
     );
 };
@@ -116,12 +177,20 @@ interface IWorkspaceAliasDialogFormProps {
     alias?: IWorkspaceAlias;
     fixedAddress?: string;
     chainId?: number;
+    workspacePicker?: React.ReactNode;
 }
 
 const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     props,
 ) => {
-    const { dialogId, workspace, alias, fixedAddress, chainId } = props;
+    const {
+        dialogId,
+        workspace,
+        alias,
+        fixedAddress,
+        chainId,
+        workspacePicker,
+    } = props;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
@@ -338,6 +407,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     id={formId}
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
+                    {workspacePicker}
                     <InputText
                         disabled={isEdit || fixedAddress != null}
                         placeholder="0x…"

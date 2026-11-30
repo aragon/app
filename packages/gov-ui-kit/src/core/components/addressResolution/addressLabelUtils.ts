@@ -124,7 +124,7 @@ export const isSafeToDisplay = (text: string) => getUnsafeReason(text) == null;
  * that can be. The `same-name-as-yours` check needs the other entries, so the provider adds it.
  */
 export const checkLabel = (
-    entry: Pick<IAddressEntry, 'label' | 'sourceLabel' | 'networkLabel' | 'source'>,
+    entry: Pick<IAddressEntry, 'label' | 'sourceLabel' | 'networkLabel'> & Partial<Pick<IAddressEntry, 'source'>>,
 ): { ok: true; warnings: Extract<AddressWarning, 'looks-like-address'>[] } | { ok: false } => {
     const texts = [entry.label, entry.sourceLabel, entry.networkLabel].filter((text) => text != null);
     const kind = classifyAddressLike(entry.label);

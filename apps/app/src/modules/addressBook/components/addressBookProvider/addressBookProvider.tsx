@@ -40,9 +40,18 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
 
     const { entries, workspace } = useAddressBookEntries();
     const { open } = useDialogContext();
-    const workspaceId = workspace?.id;
     // Null outside the App Router, e.g. in tests that do not mock the route.
-    const params = useParams<{ network?: string; accountId?: string }>();
+    const params = useParams<{
+        network?: string;
+        accountId?: string;
+        workspaceId?: string;
+    }>();
+    // A name is saved to the workspace of the page. With none in the route the dialog asks which one: the first
+    // workspace the entries fall back to is never picked for the user.
+    const routeWorkspaceId =
+        workspace != null && workspace.id === params?.workspaceId
+            ? workspace.id
+            : undefined;
     const chainId = addressBookUtils.getRouteChainId(params ?? {});
     const queryClient = useQueryClient();
 
@@ -62,23 +71,23 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
         return () => window.removeEventListener('storage', handleStorage);
     }, [queryClient]);
 
-    // No workspace, nowhere to save: no edit button.
     const handleEdit = useCallback(
         (address: string, editChainId?: number) => {
             const dialogParams: IWorkspaceAliasDialogParams = {
-                workspaceId: workspaceId!,
+                workspaceId: routeWorkspaceId,
                 address,
                 chainId: editChainId,
             };
             open(WorkspaceDialogId.ALIAS, { params: dialogParams });
         },
-        [open, workspaceId],
+        [open, routeWorkspaceId],
     );
 
     return (
         <AddressResolutionProvider
             entries={entries}
-            onEdit={workspaceId == null ? undefined : handleEdit}
+            // No workspace, nowhere to save: no edit button.
+            onEdit={workspace == null ? undefined : handleEdit}
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>

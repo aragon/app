@@ -24,7 +24,7 @@ const meta: Meta<typeof AddressOutput> = {
         label: {
             control: 'text',
             description:
-                'Optional override of the name. Leave it unset normally: the name comes from the AddressResolutionProvider. An override wins and skips the safety checks.',
+                "Optional override of the name, for an entity's own fixed name. Leave it unset normally: the name comes from the AddressResolutionProvider. An override wins only if it passes the name checks; otherwise the resolved name shows.",
         },
         chainId: {
             control: 'number',

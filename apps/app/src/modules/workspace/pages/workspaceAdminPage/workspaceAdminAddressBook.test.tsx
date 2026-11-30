@@ -56,11 +56,11 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
         );
     };
 
-    it('lists each name with its short address and its network', () => {
+    it('lists each name with its full address and its network', () => {
         render(createTestComponent([treasury, payroll]));
 
         expect(screen.getByText('Treasury')).toBeInTheDocument();
-        expect(screen.getByText('0xd8dA…6045')).toBeInTheDocument();
+        expect(screen.getByText(treasury.address)).toBeInTheDocument();
         expect(screen.getByText(/addressBook.allNetworks/)).toBeInTheDocument();
         expect(screen.getByText('Payroll')).toBeInTheDocument();
         expect(

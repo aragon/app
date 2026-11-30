@@ -162,7 +162,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:513`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:529`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -1152,7 +1152,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **References**
 
-- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:36`
+- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:37`
 - `kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1`
 
 ### MemberDataListItem.Skeleton

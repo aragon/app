@@ -106,6 +106,22 @@ describe('<AddressBookProvider /> component', () => {
         });
     });
 
+    it('leaves the workspace to the dialog when the page has none in its route', async () => {
+        useParamsSpy.mockReturnValue({});
+        getWorkspaceListSpy.mockResolvedValue([
+            { ...workspace('Treasury'), aliases: [] },
+        ]);
+        renderProvider();
+
+        await userEvent.click(
+            await screen.findByRole('button', { name: /Name this address/ }),
+        );
+
+        expect(openSpy).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {
+            params: { workspaceId: undefined, address, chainId: undefined },
+        });
+    });
+
     it('follows the other tabs: a change of the registry in storage reloads the names', async () => {
         getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
         renderProvider();

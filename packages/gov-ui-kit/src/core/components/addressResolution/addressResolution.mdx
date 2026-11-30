@@ -38,5 +38,6 @@ Every name, whatever its source, is checked before it is shown: names that look 
 characters are dropped (`invalid-label`). Names that start with `0x`, or that equal one of your own names for another
 address or network, are shown with a warning.
 
-`label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own name, such as a
-token symbol. Leave it unset normally. An override wins and is shown as is, without these checks.
+`label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own fixed name,
+such as a token symbol. Leave it unset normally. An override wins only if it passes the same checks; otherwise the
+resolved name shows.

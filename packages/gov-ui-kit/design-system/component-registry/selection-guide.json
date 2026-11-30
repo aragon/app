@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "393b7a98f974366c0401a817786d28db8007636ee7d04727f412703aa42a20a4",
+            "sha256": "d6b7c7dc035f82aa1bc9321af832a4a5fcf87c9af16ac77a0cc832f0504ad7ce",
             "totalRecords": 425,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -299,7 +299,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:513",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:529",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -2244,7 +2244,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:36",
+                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:37",
                 "stories": [
                     "kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1"
                 ]

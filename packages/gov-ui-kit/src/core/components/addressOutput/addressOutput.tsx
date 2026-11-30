@@ -11,7 +11,7 @@ import {
 import type { CoreCopy } from '../../assets';
 import { useCopy } from '../../hooks';
 import { addressUtils } from '../../utils';
-import { formatAddressText, formatShortAddress } from '../addressResolution/addressLabelUtils';
+import { checkLabel, formatAddressText, formatShortAddress } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext } from '../addressResolution/addressResolutionProvider';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
@@ -34,9 +34,10 @@ export interface IAddressOutputProps {
      */
     address: string;
     /**
-     * Optional override of the name, for an entity's own name (a token symbol, a DAO's ENS name). Leave it unset
-     * normally: the name then comes from the `AddressResolutionProvider`, or the truncated address shows. An override
-     * wins and is shown as is, without the name safety checks.
+     * Optional override of the name, for an entity's own fixed name (a token symbol, a DAO's ENS name, a contract
+     * name). Leave it unset normally: the name then comes from the `AddressResolutionProvider`, or the truncated address
+     * shows. An override wins only if it passes the checks of a saved name (safe to show, not looking like an address);
+     * otherwise the resolved name shows.
      */
     label?: string;
     /**
@@ -52,7 +53,7 @@ export interface IAddressOutputProps {
      */
     text?: boolean;
     /**
-     * Renders the full checksummed address instead of the truncated one. Ignored when `label` is set.
+     * Renders the full checksummed address instead of the truncated one. Ignored when an override name shows.
      * @default false
      */
     showCompleteAddress?: boolean;
@@ -100,6 +101,20 @@ const warningTextKey = {
     'invalid-label': 'invalidLabel',
     'same-name-as-yours': 'sameNameAsYours',
 } as const;
+
+/**
+ * An override passes the checks of a saved name: safe to show, and not looking like an address. One that fails is
+ * ignored, so the resolved name shows instead.
+ */
+const checkOverride = (label?: string): { label: string; warnings: WarningCode[] } | undefined => {
+    if (label == null) {
+        return undefined;
+    }
+
+    const result = checkLabel({ label });
+
+    return result.ok ? { label, warnings: result.warnings } : undefined;
+};
 
 // `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.
 const sortWarnings = (warnings: WarningCode[]) =>
@@ -155,11 +170,11 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const isLink = href != null && href.length > 0;
     const isValidAddress = addressUtils.isAddress(address);
 
-    // An override passed by the caller wins and is shown as is.
-    const hasLabelProp = label != null;
+    const override = checkOverride(label);
+    const hasLabelProp = override != null;
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
     const hasName = hasLabelProp || resolvedLabel != null;
-    const warnings = hasLabelProp ? [] : resolved.warnings;
+    const warnings = override?.warnings ?? resolved.warnings;
     const isNameDropped = warnings.includes('invalid-label');
 
     // A link label and an interactive container both rule out a focusable trigger of our own.
@@ -245,8 +260,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     // What the label says: the override, the name as is, or the text form for places with no chip.
     let shownLabel: string | undefined;
-    if (hasLabelProp) {
-        shownLabel = label;
+    if (override != null) {
+        shownLabel = override.label;
     } else if (resolvedLabel != null) {
         shownLabel =
             text && resolved.source != null
@@ -462,9 +477,10 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     // The full address keeps the link the address has anywhere else.
     const isLink = href != null && href.length > 0;
     const fullAddress = <span className="font-mono text-sm break-all">{checksumAddress}</span>;
-    const hasLabelProp = label != null;
-    const warnings = hasLabelProp ? [] : resolved.warnings;
-    const name = hasLabelProp ? label : resolved.label;
+    const override = checkOverride(label);
+    const hasLabelProp = override != null;
+    const warnings = override?.warnings ?? resolved.warnings;
+    const name = override?.label ?? resolved.label;
     const chipName = !hasLabelProp && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
 
     let line1: React.ReactNode;

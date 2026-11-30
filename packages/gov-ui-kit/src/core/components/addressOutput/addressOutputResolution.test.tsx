@@ -140,11 +140,22 @@ describe('<AddressOutput /> address resolution', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksum);
     });
 
-    it('an override label wins over the resolved name and skips the check', () => {
-        setup({ label: 'Vault 0x123456' }, { entry: own });
-        expect(screen.getByText('Vault 0x123456')).toBeInTheDocument();
+    it('an override label that passes the name checks wins over the resolved name', () => {
+        setup({ label: 'USDC' }, { entry: own });
+        expect(screen.getByText('USDC')).toBeInTheDocument();
         expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    });
+
+    it('an override label that fails the name checks is ignored for the resolved name', () => {
+        setup({ label: 'Vault 0x123456' }, { entry: own });
+        expect(screen.queryByText('Vault 0x123456')).not.toBeInTheDocument();
+        expect(screen.getByText('Treasury')).toBeInTheDocument();
+    });
+
+    it('an override label that starts with 0x shows with the same warning as a saved name', () => {
+        setup({ label: '0xDAO' }, { entry: own });
+        expect(screen.getByText('0xDAO')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
     });
 
     describe('edit button (inv. 12)', () => {

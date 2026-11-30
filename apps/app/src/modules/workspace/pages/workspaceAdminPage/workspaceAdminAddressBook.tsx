@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    addressUtils,
     Button,
     Card,
     CardEmptyState,
@@ -162,10 +161,10 @@ const WorkspaceAdminAddressBookItem: React.FC<
                     <bdi className="truncate text-base text-neutral-800">
                         {name}
                     </bdi>
-                    {/* The row is the name itself: the address is the plain short one, with copy. */}
+                    {/* This is where names are checked, so the address shows in full: it wraps on a narrow screen. */}
                     <Clipboard copyValue={address} size="sm">
-                        <span className="text-sm text-neutral-500">
-                            {addressUtils.truncateAddress(address)}
+                        <span className="font-mono text-sm break-all text-neutral-500">
+                            {address}
                         </span>
                     </Clipboard>
                 </div>

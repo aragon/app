@@ -243,6 +243,44 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(closeSpy).not.toHaveBeenCalled();
     });
 
+    it('asks which workspace to save to when none is given, and saves the name there', async () => {
+        const other = await workspaceService.createWorkspace({
+            body: {
+                name: 'Other',
+                description: '',
+                avatar: null,
+                links: [],
+                accounts: [],
+                targets: [],
+            },
+        });
+        getBytecodeMock.mockResolvedValue(undefined);
+        render(
+            createTestComponent({ workspaceId: undefined, address: treasury }),
+        );
+
+        expect(
+            await screen.findByText(/workspaceAliasDialog.workspace/),
+        ).toBeInTheDocument();
+        expect(getSaveButton()).toBeDisabled();
+
+        await userEvent.click(
+            await screen.findByRole('radio', { name: 'Other' }),
+        );
+        await userEvent.type(getNameInput(), 'Treasury');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        const saved = await workspaceService.getWorkspace({
+            urlParams: { id: other.id },
+        });
+        expect(saved?.aliases).toEqual([
+            expect.objectContaining({ address: treasury, name: 'Treasury' }),
+        ]);
+        // Nothing went to the other workspace.
+        expect((await readAliases()) ?? []).toEqual([]);
+    });
+
     describe('opened from the edit button beside an address', () => {
         const baseChainId = networkDefinitions[Network.BASE_MAINNET].id;
         const baseName = networkDefinitions[Network.BASE_MAINNET].name;
