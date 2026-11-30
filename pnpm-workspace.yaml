@@ -81,9 +81,9 @@ catalog:
   # at once (7.8.3 -> 7.10.6 surfaced ~1400 findings in gov-ui-kit alone). Bump by hand together
   # with the resulting fixes, and keep it in step with @biomejs/biome.
   ultracite: 8.1.1
-  # vercel: pinned EXACT — releases after 58.4.4 ship without SLSA provenance and trip the
-  # trustPolicy; move by hand once provenance returns (a range would resolve to an untrusted one).
-  vercel: 58.4.4
+  # vercel: pinned EXACT — releases after 58.4.4 ship without SLSA provenance, so each bump also
+  # moves the version in trustPolicyExclude below (a range would resolve to an untrusted one).
+  vercel: 66.6.0
   viem: ^2.57.17
   # vitest: pinned EXACT together with @vitest/coverage-v8 (see there).
   vitest: 5.1.0
@@ -103,6 +103,9 @@ strictDepBuilds: true
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 131400 # skip trust checks for packages published >3 months ago
+# Vercel CLI releases after 58.4.4 ship without SLSA provenance.
+trustPolicyExclude:
+  - vercel@66.6.0
 
 #npm settings
 savePrefix: ^
