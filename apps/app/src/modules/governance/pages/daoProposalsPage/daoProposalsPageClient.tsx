@@ -1,13 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { TelegramSubscriptionCard } from '@/modules/dashboard/components/telegramSubscriptionCard';
-import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
-import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
 import { DaoPluginInfo } from '@/modules/settings/components/daoPluginInfo';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
-import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
-import { useDialogContext } from '@/shared/components/dialogProvider';
+import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPluginFilterUrlParam } from '@/shared/hooks/useDaoPluginFilterUrlParam';
@@ -18,8 +14,7 @@ import { errorUtils } from '@/shared/utils/errorUtils';
 import type { IGetProposalListParams } from '../../api/governanceService';
 import { DaoProposalList } from '../../components/daoProposalList';
 import { ProposalListStats } from '../../components/proposalListStats';
-import { GovernanceDialogId } from '../../constants/governanceDialogId';
-import type { ISelectPluginDialogParams } from '../../dialogs/selectPluginDialog';
+import { useCreateProposalAction } from '../../hooks/useCreateProposalAction';
 
 export interface IDaoProposalsPageClientProps {
     /**
@@ -37,8 +32,6 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
     const { daoId } = initialParams.queryParams;
 
     const { t } = useTranslations();
-    const { open } = useDialogContext();
-    const router = useRouter();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
     const { activePlugin, setActivePlugin, plugins } =
@@ -51,25 +44,11 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
             name: daoProposalsPageFilterParam,
         });
 
-    const buildProposalUrl = (plugin: IDaoPlugin) =>
-        daoUtils.getDaoUrl(dao, `create/${plugin.address}/proposal`)!;
-
-    const handlePermissionGuardSuccess = (plugin?: IDaoPlugin) => {
-        const targetPlugin = plugin ?? activePlugin?.meta;
-
-        if (targetPlugin != null) {
-            router.push(buildProposalUrl(targetPlugin));
-        }
-    };
-
-    const { check: createProposalGuard, result: canCreateProposal } =
-        usePermissionCheckGuard({
-            permissionNamespace: 'proposal',
-            slotId: GovernanceSlotId.GOVERNANCE_PERMISSION_CHECK_PROPOSAL_CREATION,
-            onSuccess: handlePermissionGuardSuccess,
-            plugin: activePlugin?.meta,
-            daoId,
-        });
+    const createProposalAction = useCreateProposalAction({
+        daoId,
+        activePlugin,
+        plugins,
+    });
 
     // No process to list proposals for: every plugin of the DAO is one the app cannot govern
     // with (see isSupportedPlugin) or is hidden through the CMS. The DAO layout dehydrates the
@@ -91,35 +70,6 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
         );
     }
 
-    const handlePluginSelected = (plugin: IDaoPlugin) =>
-        createProposalGuard({
-            plugin,
-            onSuccess: () => handlePermissionGuardSuccess(plugin),
-        });
-
-    const openSelectPluginDialog = () => {
-        const initialPlugin =
-            activePlugin.id === pluginGroupFilter.id ? undefined : activePlugin;
-        const params: ISelectPluginDialogParams = {
-            daoId,
-            initialPlugin,
-            onPluginSelected: handlePluginSelected,
-        };
-        open(GovernanceDialogId.SELECT_PLUGIN, { params });
-    };
-
-    const defaultActionProps = {
-        onClick: canCreateProposal ? undefined : createProposalGuard,
-        href: canCreateProposal
-            ? buildProposalUrl(activePlugin.meta)
-            : undefined,
-    };
-
-    const actionProps =
-        plugins && plugins.length > 1
-            ? { onClick: openSelectPluginDialog }
-            : defaultActionProps;
-
     const allProposalsSelected =
         activePlugin.uniqueId === pluginGroupFilter.uniqueId;
     // Not every plugin the backend returns carries a slug.
@@ -135,7 +85,7 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
             <Page.Main
                 action={{
                     label: t('app.governance.daoProposalsPage.main.action'),
-                    ...actionProps,
+                    ...createProposalAction,
                 }}
                 title={t('app.governance.daoProposalsPage.main.title')}
             >

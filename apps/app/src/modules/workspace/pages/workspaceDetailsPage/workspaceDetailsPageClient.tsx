@@ -1,23 +1,19 @@
 'use client';
 
-import {
-    AddressOutput,
-    Card,
-    DaoAvatar,
-    EmptyState,
-    Link,
-} from '@aragon/gov-ui-kit';
+import { Card, EmptyState, Link } from '@aragon/gov-ui-kit';
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
+import {
+    useWorkspaceAccounts,
+    useWorkspaceAssetList,
+} from '../../api/workspaceQueryService';
 import { useWorkspace } from '../../api/workspaceService';
 import { WorkspaceAccountItem } from '../../components/workspaceAccountItem';
 import { WorkspaceTodoPreview } from '../../components/workspaceTodoPreview';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
+import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import {
     workspaceAllAccountsSegment,
@@ -34,8 +30,7 @@ export interface IWorkspaceDetailsPageClientProps {
 const dashboardTodosCount = 3;
 
 /**
- * Overview of a workspace: its metadata, what is waiting on the connected wallet, the accounts it aggregates and its
- * targets.
+ * Overview of a workspace: its metadata, what is waiting on the connected wallet and the accounts it aggregates.
  *
  * This is the aggregated overview, which is also the state a workspace holding no DAO account is always in; the
  * dashboard of a single account is an account-scoped page of its own.
@@ -64,16 +59,23 @@ export const WorkspaceDetailsPageClient: React.FC<
     const { daos } = useWorkspaceDaos(accounts);
 
     // Resolved once for the whole list to display the DAO names, which the registry does not store.
+    const accountRefs = accounts.map(({ network, address }) => ({
+        network,
+        address,
+    }));
+
     const { data: accountInfos } = useWorkspaceAccounts(
-        {
-            body: {
-                accounts: accounts.map(({ network, address }) => ({
-                    network,
-                    address,
-                })),
-            },
-        },
+        { body: { accounts: accountRefs } },
         { enabled: accounts.length > 0 },
+    );
+
+    // Only the totals of the selection are read, so a single row is enough.
+    const { data: assetListData } = useWorkspaceAssetList(
+        { body: { accounts: accountRefs, pagination: { pageSize: 1 } } },
+        { enabled: accounts.length > 0 },
+    );
+    const { totalValue } = useWorkspaceAssetStats(
+        assetListData?.pages[0].metadata,
     );
 
     // Narrows the type only; the gate above has already resolved the workspace.
@@ -81,31 +83,25 @@ export const WorkspaceDetailsPageClient: React.FC<
         return null;
     }
 
-    const { name, description, avatar, links, targets } = workspace;
+    const { name, description, links } = workspace;
 
     return (
         <>
             <Page.Header
-                avatar={
-                    <DaoAvatar
-                        name={name}
-                        size="2xl"
-                        src={ipfsUtils.cidToSrc(avatar)}
-                    />
-                }
                 description={description}
+                reserveAvatarSpace={true}
                 stats={[
+                    {
+                        label: t(
+                            'app.workspace.workspaceDetailsPage.stat.balances',
+                        ),
+                        value: totalValue,
+                    },
                     {
                         label: t(
                             'app.workspace.workspaceDetailsPage.stat.accounts',
                         ),
                         value: accounts.length,
-                    },
-                    {
-                        label: t(
-                            'app.workspace.workspaceDetailsPage.stat.targets',
-                        ),
-                        value: targets.length,
                     },
                 ]}
                 title={name}
@@ -114,10 +110,6 @@ export const WorkspaceDetailsPageClient: React.FC<
                 <Page.Main>
                     {accounts.length > 0 && (
                         <Page.MainSection
-                            description={t(
-                                'app.workspace.workspaceDetailsPage.section.todosDescription',
-                                { workspace: name },
-                            )}
                             title={t(
                                 'app.workspace.workspaceDetailsPage.section.todos',
                             )}
@@ -182,36 +174,6 @@ export const WorkspaceDetailsPageClient: React.FC<
                             ))}
                         </div>
                     </Page.MainSection>
-                    {targets.length > 0 && (
-                        <Page.MainSection
-                            description={t(
-                                'app.workspace.workspaceDetailsPage.section.targetsDescription',
-                            )}
-                            title={t(
-                                'app.workspace.workspaceDetailsPage.section.targets',
-                            )}
-                        >
-                            <div className="flex flex-col gap-related--12-8">
-                                {targets.map((target) => (
-                                    <Card
-                                        className="flex flex-col gap-tight p-inset-surface shadow-surface-sm"
-                                        key={`${target.network}-${target.address}`}
-                                    >
-                                        <span className="type-body-compact--unstepped text-surface-secondary">
-                                            {
-                                                networkDefinitions[
-                                                    target.network
-                                                ].name
-                                            }
-                                        </span>
-                                        <AddressOutput
-                                            address={target.address}
-                                        />
-                                    </Card>
-                                ))}
-                            </div>
-                        </Page.MainSection>
-                    )}
                 </Page.Main>
                 <Page.Aside>
                     {links.length > 0 && (

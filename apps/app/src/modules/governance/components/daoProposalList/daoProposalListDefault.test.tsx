@@ -115,4 +115,42 @@ describe('<DaoProposalListDefault /> component', () => {
         render(createTestComponent({ children }));
         expect(screen.getByText(children)).toBeInTheDocument();
     });
+
+    it('renders the default empty state when the list is empty', () => {
+        useProposalListDataSpy.mockReturnValue({
+            proposalList: [],
+            onLoadMore: jest.fn(),
+            state: 'idle',
+            pageSize: 10,
+            itemsCount: 0,
+            emptyState: { heading: 'default-empty', description: '' },
+            errorState: { heading: '', description: '' },
+        });
+        render(createTestComponent());
+        expect(screen.getByText('default-empty')).toBeInTheDocument();
+    });
+
+    it('renders the empty state property in place of the default one', () => {
+        const emptyState = {
+            heading: 'custom-empty',
+            objectIllustration: { object: 'MAGNIFYING_GLASS' as const },
+        };
+        render(createTestComponent({ emptyState }));
+        expect(screen.getByText('custom-empty')).toBeInTheDocument();
+    });
+
+    it('calls onItemsCountChange with the total number of proposals', () => {
+        const onItemsCountChange = jest.fn();
+        useProposalListDataSpy.mockReturnValue({
+            proposalList: [],
+            onLoadMore: jest.fn(),
+            state: 'idle',
+            pageSize: 10,
+            itemsCount: 12,
+            emptyState: { heading: '', description: '' },
+            errorState: { heading: '', description: '' },
+        });
+        render(createTestComponent({ onItemsCountChange }));
+        expect(onItemsCountChange).toHaveBeenLastCalledWith(12);
+    });
 });

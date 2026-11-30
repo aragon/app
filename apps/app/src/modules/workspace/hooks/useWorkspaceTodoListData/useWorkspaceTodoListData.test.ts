@@ -104,10 +104,29 @@ describe('useWorkspaceTodoListData hook', () => {
         expect(result.current.emptyState.heading).toMatch(
             /workspaceTodoList\.connect\.heading$/,
         );
+        expect(result.current.emptyState.description).toMatch(
+            /workspaceTodoList\.connect\.description$/,
+        );
+        expect(result.current.emptyState.primaryButton).toBeUndefined();
+        expect(result.current.emptyState.secondaryButton?.label).toMatch(
+            /workspaceTodoList\.connect\.action$/,
+        );
+        expect(
+            result.current.emptyState.secondaryButton?.iconLeft,
+        ).toBeUndefined();
 
         // The handler ignores the click event it is given.
-        result.current.emptyState.primaryButton?.onClick?.({} as never);
+        result.current.emptyState.secondaryButton?.onClick?.({} as never);
         expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+    });
+
+    it('names the account in the connect copy of a list scoped to one account', () => {
+        mockWallet(undefined);
+        const { result } = renderTodoListData({ isSingleAccount: true });
+
+        expect(result.current.emptyState.description).toMatch(
+            /workspaceTodoList\.connect\.descriptionSingle$/,
+        );
     });
 
     it('says that nothing is waiting for a connected wallet', () => {
@@ -117,6 +136,7 @@ describe('useWorkspaceTodoListData hook', () => {
             /workspaceTodoList\.emptyState\.heading$/,
         );
         expect(result.current.emptyState.primaryButton).toBeUndefined();
+        expect(result.current.emptyState.secondaryButton).toBeUndefined();
     });
 
     it.each([

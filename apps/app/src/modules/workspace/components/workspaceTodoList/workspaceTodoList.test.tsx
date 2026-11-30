@@ -96,11 +96,12 @@ describe('<WorkspaceTodoList /> component', () => {
     };
 
     it('reads the to-dos of the accounts, loading while they resolve', () => {
-        render(createTestComponent({ isPending: true }));
+        render(createTestComponent({ isPending: true, isSingleAccount: true }));
 
         expect(useWorkspaceTodoListDataSpy).toHaveBeenCalledWith({
             accounts: [account],
             isPending: true,
+            isSingleAccount: true,
         });
     });
 

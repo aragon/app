@@ -37,6 +37,7 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
 
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
     const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+    const getAssetListSpy = jest.spyOn(workspaceQueryService, 'getAssetList');
     // The real hook subscribes to the wagmi connection, which the page is not rendered under here; the to-do reader
     // is tested on its own.
     const useWalletAccountSpy = jest.spyOn(
@@ -92,6 +93,18 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
                 name: 'Demo DAO',
             },
         ]);
+        getAssetListSpy.mockResolvedValue({
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 1,
+                totalPages: 1,
+                totalRecords: 0,
+                totalAmountUsd: '14350000',
+            },
+            coverage: [],
+            partial: false,
+        });
         mockWallet(undefined);
         useWorkspaceTodoDataSpy.mockReturnValue({
             todos: [],
@@ -105,6 +118,7 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
     afterEach(() => {
         getWorkspaceSpy.mockReset();
         getAccountsSpy.mockReset();
+        getAssetListSpy.mockReset();
         useWalletAccountSpy.mockReset();
         useWorkspaceTodoDataSpy.mockReset();
         useDialogContextSpy.mockReset();
@@ -148,6 +162,49 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
 
         expect(await screen.findByText('Test Workspace')).toBeInTheDocument();
         expect(screen.getByText('A test workspace')).toBeInTheDocument();
+    });
+
+    it('displays the total balance of the accounts, then the account count, on the page header', async () => {
+        renderWorkspace(
+            buildWorkspace({
+                targets: [
+                    { address: targetAddress, network: Network.CITREA_MAINNET },
+                ],
+            }),
+        );
+
+        const balancesLabel = await screen.findByText(
+            /workspaceDetailsPage\.stat\.balances$/,
+        );
+        const accountsLabel = screen.getByText(
+            /workspaceDetailsPage\.stat\.accounts$/,
+        );
+        expect(
+            balancesLabel.compareDocumentPosition(accountsLabel) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(await screen.findByText('$14.35M')).toBeInTheDocument();
+        expect(screen.queryByText('USD')).not.toBeInTheDocument();
+        expect(getAssetListSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: expect.objectContaining({
+                    accounts: [{ network: Network.ETHEREUM_SEPOLIA, address }],
+                }),
+            }),
+        );
+        expect(
+            screen.queryByText(/workspaceDetailsPage\.stat\.targets$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('displays a dash as total balance while it is not known', async () => {
+        getAssetListSpy.mockReturnValue(new Promise(() => undefined));
+        renderWorkspace(buildWorkspace());
+
+        expect(
+            await screen.findByText(/workspaceDetailsPage\.stat\.balances$/),
+        ).toBeInTheDocument();
+        expect(screen.getByText('-')).toBeInTheDocument();
     });
 
     it('displays the accounts with the name resolved by the accounts API', async () => {
@@ -202,6 +259,11 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
             todoTitle.compareDocumentPosition(accountsTitle) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
+        expect(
+            screen.queryByText(
+                /workspaceDetailsPage\.section\.todosDescription/,
+            ),
+        ).not.toBeInTheDocument();
     });
 
     it('asks to connect a wallet in the to-do section when none is connected', async () => {
@@ -220,29 +282,6 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         expect(
             screen.queryByText(/workspaceDetailsPage\.section\.todos$/),
         ).not.toBeInTheDocument();
-    });
-
-    it('hides the targets section when the workspace has no target', async () => {
-        renderWorkspace(buildWorkspace());
-
-        expect(await screen.findByText('Test Workspace')).toBeInTheDocument();
-        expect(
-            screen.queryByText(/workspaceDetailsPage\.section\.targets$/),
-        ).not.toBeInTheDocument();
-    });
-
-    it('displays the targets section when the workspace has targets', async () => {
-        renderWorkspace(
-            buildWorkspace({
-                targets: [
-                    { address: targetAddress, network: Network.CITREA_MAINNET },
-                ],
-            }),
-        );
-
-        expect(
-            await screen.findByText(/workspaceDetailsPage\.section\.targets$/),
-        ).toBeInTheDocument();
     });
 
     it('opens the add accounts dialog from a workspace with no account', async () => {
