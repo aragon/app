@@ -5,7 +5,8 @@ here: the point is to name every place the current implementation assumes "accou
 there today, and separate what the app already has from what is genuinely missing.
 
 Companion notes: [`createWorkspace.md`](./createWorkspace.md) (the implementation of record),
-[`workspaceRouting.md`](./workspaceRouting.md) (the account-scope ADR),
+[`workspaceRouting.md`](./workspaceRouting.md) (the v1 account-scope ADR),
+[`workspaceRoutingV2.md`](./workspaceRoutingV2.md) (the routing in place),
 
 - **Read on:** `app-1140-v1-of-workspaces-supporting-multiple-daos` @ `a64853af3`, plus
   `safe-biz-logic` ([#1397](https://github.com/aragon/app/pull/1397), open) and
@@ -19,6 +20,10 @@ Companion notes: [`createWorkspace.md`](./createWorkspace.md) (the implementatio
   [`createWorkspace.md`](./createWorkspace.md). Sections B1-B7 and F describe the state *before* it and carry a
   status note where it has moved. **Section D was checked against the sandbox backend and two of its rows were
   false** — see there.
+- **Routing has moved to v2 since:** the scope is the `scope` query parameter and the pages of one account live
+  under `/account/{network}/{address}/…`. URLs quoted below in the v1 shape (`/{accountId}/…`,
+  `/workspace/{id}/…`) describe the code the research was written against; `createWorkspace.md` maps the routes
+  in place.
 
 ## TL;DR
 
@@ -59,10 +64,11 @@ Three layers answer "what is this account", and only the first two know a Safe e
 | **Workspace query API** — `POST /v2/workspaces/query/{accounts,assets,transactions,proposals,members}` | yes, per-account `coverage` with a `safe` source in the types; **verified on sandbox, that source never appears for assets or transactions** (section D) | `api/workspaceQueryService/` |
 | **DAO API** — `GET /daos/{daoId}`, plugins, permissions, member lists | no. A Safe has no DAO | `shared/api/daoService` |
 
-The account scope is a path segment, `{network}-{address}`, deliberately identical to a DAO ID
-([`workspaceRouting.md`](./workspaceRouting.md)). That is the load-bearing decision this whole inventory hangs off:
-it is why `LayoutWorkspaceAccount` can resolve an account without reading the registry, and why every page that
-delegates to a DAO page needs nothing but a parameter reshape — *as long as the account is a DAO*.
+An account is named by `{network}-{address}`, deliberately identical to a DAO ID: on the path of an account page, or
+as the `scope` of a section ([`workspaceRoutingV2.md`](./workspaceRoutingV2.md)). That is the load-bearing decision
+this whole inventory hangs off: it is why the server (`LayoutWorkspaceAccount`, `resolveSectionScope`) can resolve an
+account without reading the registry, and why every page that delegates to a DAO page needs nothing but a parameter
+reshape — *as long as the account is a DAO*.
 
 ## A. Already Safe-complete
 
@@ -78,7 +84,7 @@ Worth stating so it is not rebuilt.
 | `WorkspaceAssetList` / `useWorkspaceAssetListData` | Reads the aggregation endpoint for every scope, so a Safe needs no second data path and no list of its own; `unverified` deliberately not warned about. That is the *client* being Safe-complete — what the endpoint returns for a Safe is zero rows (**verified**, section D), so the list is correct and empty |
 | `WorkspaceTransactionList` | Same shape and the same caveat: rows and paging are correct for a Safe, over a response that holds none of its transfers |
 | `WorkspaceMemberList` | Safe **owners** are in the aggregated list — the members endpoint returns them with `role: owner` and `governance.type: 'safe'` *(backend — confirm: unverified, and in question; assets and transactions proved index-only for Safes and the same cause probably applies, see D)* |
-| Account-scope URL shape | `next.config.mjs` matches the account segment on `[^/]+-0x[0-9a-fA-F]{40}`, which a Safe address satisfies. No routing change needed |
+| Account URL shape | `workspaceUrlUtils.parseScope` and `isValidAccountId` accept `{network}-{address}` for any valid address, which a Safe address satisfies. No routing change needed |
 
 ## B. Touch-point inventory
 
@@ -111,10 +117,11 @@ layout resolves the type through `POST /v2/workspaces/query/accounts`, which tak
 and needs no registry read. That is the one new server read the whole feature costs, and it replaces the
 "DAO or nothing" prefetch rather than adding to it.
 
-> **Status.** The gate is type-aware and renders a placeholder for an available Safe on these four routes. It was
-> deliberately *not* merged into `LayoutWorkspaceAccount`, and the sub-question below is answered: a layout cannot
-> withhold a page, so the page's `notFound()` does unwind past it to `app/workspace/[workspaceId]/not-found.tsx` and
-> discards the layout's output. The reasoning is in the gate's doc comment and in `createWorkspace.md`.
+> **Status.** Resolved, and the gate is gone: `LayoutWorkspaceAccount` resolves the type
+> (`workspaceAccountInfoUtils.resolveAccountType`), and the pages switch per type, so a Safe gets its own overview,
+> members and settings. The sub-question below is answered: a layout cannot withhold a page, so the page's
+> `notFound()` does unwind past it to the workspace not-found boundary (today `app/(workspace)/not-found.tsx`) and
+> discards the layout's output. See "Account existence and the account lookup" in `createWorkspace.md`.
 
 **Open sub-question the TODO flags and nobody has answered** *(answered by the note above)*: a DAO page rendered under a layout that withholds
 its children can still surface its own `notFound()` over the layout's error state (`DaoMembersPage` redirects
@@ -176,10 +183,9 @@ Downstream of the same fallback:
 
 See [The proposals question](#the-proposals-question) for what "Safe proposals" should even mean.
 
-> **Status.** The misleading screen is resolved: a Safe's proposals route now renders a "not available yet"
-> placeholder and sends no proposal request, so it no longer answers for a Safe with the totals of every DAO. What
-> stays open is everything above the placeholder — the P1/P2/P3 question of what a Safe proposal *is*, and so what
-> the placeholder is eventually replaced by.
+> **Status.** The misleading screen is resolved: `/proposals?scope={safe}` redirects to the Safe's overview, and a
+> Safe's proposal details URL is a 404, so nothing answers for a Safe with the totals of every DAO. What
+> stays open is the P1/P2/P3 question of what a Safe proposal *is*, and so what would replace the redirect.
 
 ### B4. Members — *breaks*, and its "correct half" is unverified
 
@@ -302,7 +308,7 @@ DAO branch does, it will acquire the same leak. The TODO already proposes the fi
 
 ### B10. Metadata / SEO — *missing*
 
-`workspaceMetadataUtils.generateProposalMetadata` parses `accountId` and delegates to
+`workspaceMetadataUtils.generateProposalMetadata` adapts the account route parameters and delegates to
 `governanceMetadataUtils.generateProposalMetadata`, which resolves a DAO. A Safe account route has no metadata
 generator at all. Low priority, but note the existing one is deliberately flag-gated so a URL probe cannot read
 real data for a disabled feature — a Safe equivalent needs the same gate.

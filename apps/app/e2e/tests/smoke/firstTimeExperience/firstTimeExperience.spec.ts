@@ -120,9 +120,7 @@ test.describe('First-time workspace experience', () => {
             await page
                 .getByRole('link', { name: 'Explore a demo workspace' })
                 .click();
-            await expect(page).toHaveURL(
-                /\/workspace\/aragon-demo\/all\/overview$/,
-            );
+            await expect(page).toHaveURL(/\/overview\?ws=aragon-demo$/);
             await expect(
                 page.getByRole('heading', {
                     level: 1,
@@ -135,7 +133,7 @@ test.describe('First-time workspace experience', () => {
             page,
         }) => {
             await page.goto(
-                '/workspace/aragon-demo/polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B/overview',
+                '/overview?ws=aragon-demo&scope=polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B',
             );
 
             await expect(
@@ -190,7 +188,7 @@ test.describe('First-time workspace experience', () => {
                     },
                 ],
             );
-            await page.goto('/workspace/my-workspace-12345678/all/overview');
+            await page.goto('/overview?ws=my-workspace-12345678');
             await page.locator('button[class*="bottom-18"]').click();
             await expect(
                 page.getByRole('heading', { name: 'Workspace registry' }),
@@ -238,9 +236,8 @@ test.describe('First-time workspace experience', () => {
                 ),
             });
 
-            await expect(page).toHaveURL(
-                /\/workspace\/imported-workspace\/all\/overview$/,
-            );
+            // The entry route opens the default workspace, the first one of the imported registry.
+            await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', {
                     level: 1,
@@ -270,9 +267,7 @@ test.describe('First-time workspace experience', () => {
                 .first()
                 .click();
 
-            await expect(page).toHaveURL(
-                /\/workspace\/aragon-demo\/all\/overview$/,
-            );
+            await expect(page).toHaveURL(/\/overview\?ws=aragon-demo$/);
             await expect(
                 page.getByRole('link', { name: 'Workspace admin' }),
             ).toBeVisible();
@@ -280,9 +275,10 @@ test.describe('First-time workspace experience', () => {
                 .getByRole('link', { name: /Polygon Safe/ })
                 .last();
             await expect(polygonSafe).toBeVisible();
+            // An account of the overview opens the overview scoped to it.
             await polygonSafe.click();
             await expect(page).toHaveURL(
-                /\/workspace\/aragon-demo\/polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B\/overview(?:\?.*)?$/,
+                /\/overview\?ws=aragon-demo&scope=polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B$/,
             );
             await expect(
                 page.getByRole('heading', {
@@ -299,13 +295,17 @@ test.describe('First-time workspace experience', () => {
             await page
                 .getByRole('menuitem', { name: /Aragon X \(Mainnet\)/ })
                 .click();
+            // The account selector keeps the section, here the overview, with the new scope. The DAO dashboard then
+            // writes the tabs it opens on to the query.
             await expect(page).toHaveURL(
-                /\/workspace\/aragon-demo\/ethereum-mainnet-0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482\/overview(?:\?.*)?$/,
+                /\/overview\?ws=aragon-demo&scope=ethereum-mainnet-0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482(?:&|$)/,
             );
             await page.getByRole('link', { name: 'Proposals' }).first().click();
-            // The section opens as a tab of the account overview, named by the query.
+            // The section opens as a tab of the account overview, named by the query, keeping the selection.
+            await expect(page).toHaveURL(/\/overview\?.*proposals=/);
+            await expect(page).toHaveURL(/[?&]ws=aragon-demo(?:&|$)/);
             await expect(page).toHaveURL(
-                /\/workspace\/aragon-demo\/ethereum-mainnet-0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482\/overview\?.*proposals=/,
+                /[?&]scope=ethereum-mainnet-0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482(?:&|$)/,
             );
             await expect(
                 page.getByRole('button', { name: 'New proposal' }),
@@ -332,9 +332,8 @@ test.describe('First-time workspace experience', () => {
             await page
                 .getByRole('menuitem', { name: xmaquinaDemoName })
                 .click();
-            await expect(page).toHaveURL(
-                /\/workspace\/xmaquina-demo\/all\/overview$/,
-            );
+            // Another workspace opens on its overview, on "All accounts".
+            await expect(page).toHaveURL(/\/overview\?ws=xmaquina-demo$/);
             await expect(
                 page.getByRole('heading', {
                     level: 1,
@@ -347,9 +346,8 @@ test.describe('First-time workspace experience', () => {
 
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
-            await expect(page).toHaveURL(
-                /\/workspace\/my-workspace(?:-[a-f0-9]{8})?\/all\/overview$/,
-            );
+            // The default workspace is the one a URL without `ws` opens.
+            await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', {
                     level: 1,
@@ -377,10 +375,26 @@ test.describe('First-time workspace experience', () => {
             });
         });
 
-        test('creates the default workspace for a new visitor opening a link to an unknown workspace, and opens it without a wallet', async ({
+        test('opens a link to an unknown workspace in the default workspace, created for a new visitor', async ({
             page,
         }) => {
-            await page.goto('/workspace/unknown-workspace/all/overview');
+            await page.goto('/overview?ws=unknown-workspace');
+
+            // The unknown `ws` is dropped, so the page opens in the default workspace.
+            await expect(page).toHaveURL(/\/overview$/);
+            await expect(
+                page.getByRole('heading', { level: 1, name: 'My workspace' }),
+            ).toBeVisible();
+            expect(await readStoredState(page)).toEqual({
+                workspaces: ['My workspace'],
+                onboarding: null,
+            });
+        });
+
+        test('shows the settings of an unknown workspace as not found, and opens the default one from there', async ({
+            page,
+        }) => {
+            await page.goto('/workspace/unknown-workspace/settings');
 
             // The empty state renders its title as a paragraph, not a heading.
             await expect(page.getByText('Workspace not found')).toBeVisible();
@@ -393,9 +407,7 @@ test.describe('First-time workspace experience', () => {
                 .getByRole('link', { name: 'Go to my workspaces' })
                 .click();
 
-            await expect(page).toHaveURL(
-                /\/workspace\/[0-9a-f-]{36}\/all\/overview$/,
-            );
+            await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', { level: 1, name: 'My workspace' }),
             ).toBeVisible();
@@ -407,9 +419,7 @@ test.describe('First-time workspace experience', () => {
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
 
-            await expect(page).toHaveURL(
-                /\/workspace\/my-workspace-12345678\/all\/overview$/,
-            );
+            await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', { level: 1, name: 'My workspace' }),
             ).toBeVisible();
@@ -421,9 +431,7 @@ test.describe('First-time workspace experience', () => {
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
 
-            await expect(page).toHaveURL(
-                /\/workspace\/my-workspace(?:-[a-f0-9]{8})?\/all\/overview$/,
-            );
+            await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', { level: 1, name: 'My workspace' }),
             ).toBeVisible();
@@ -440,7 +448,7 @@ test.describe('First-time workspace experience', () => {
             await expect(
                 page.getByRole('dialog', { name: 'Connect wallet' }),
             ).toBeVisible();
-            await expect(page).toHaveURL(/\/all\/overview$/);
+            await expect(page).toHaveURL(/\/overview$/);
         });
 
         test('opens DAO creation from the empty workspace', async ({
