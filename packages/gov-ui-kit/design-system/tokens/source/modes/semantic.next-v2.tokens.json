@@ -1,4 +1,184 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "Preview mode \"next-v2\": overrides on top of v1, written by the v2 review. Empty means identical to v1."
+    "$description": "Preview mode \"next-v2\": overrides on top of v1, written by the v2 review. Every value is a step of the Figma palette, moved to the nearest step that meets WCAG 2.2 contrast in the rendered page (text 4.5:1, marks that carry meaning 3:1) or that keeps a state order or the status step pattern. Empty means identical to v1.",
+    "semantic": {
+        "$type": "color",
+        "icon": {
+            "surface": {
+                "default": {
+                    "$value": "{palette.gray.500}"
+                },
+                "hover": {
+                    "$value": "{palette.gray.600}"
+                },
+                "active": {
+                    "$value": "{palette.gray.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.gray.500}"
+                }
+            },
+            "success": {
+                "primary": {
+                    "$value": "{palette.green.700}"
+                },
+                "default": {
+                    "$value": "{palette.green.600}"
+                },
+                "hover": {
+                    "$value": "{palette.green.700}"
+                },
+                "active": {
+                    "$value": "{palette.green.700}"
+                }
+            },
+            "warning": {
+                "primary": {
+                    "$value": "{palette.orange.700}"
+                },
+                "default": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                }
+            },
+            "critical": {
+                "primary": {
+                    "$value": "{palette.red.700}"
+                },
+                "default": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                }
+            },
+            "info": {
+                "primary": {
+                    "$value": "{palette.blue.700}"
+                }
+            }
+        },
+        "text": {
+            "surface": {
+                "placeholder": {
+                    "$value": "{palette.gray.500}"
+                }
+            },
+            "warning": {
+                "default": {
+                    "$value": "{palette.orange.800}"
+                },
+                "active": {
+                    "$value": "{palette.orange.800}"
+                }
+            }
+        },
+        "bg": {
+            "surface": {
+                "primary-inverse": {
+                    "$value": "{palette.gray.500}"
+                }
+            },
+            "success": {
+                "solid": {
+                    "$value": "{palette.green.600}"
+                },
+                "solid-progress": {
+                    "$value": "{palette.green.700}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.green.300}"
+                }
+            },
+            "warning": {
+                "solid": {
+                    "$value": "{palette.orange.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.orange.300}"
+                }
+            },
+            "critical": {
+                "solid": {
+                    "$value": "{palette.red.600}"
+                }
+            },
+            "info": {
+                "solid": {
+                    "$value": "{palette.blue.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.blue.300}"
+                }
+            }
+        },
+        "border": {
+            "warning": {
+                "default-input": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.orange.900}"
+                }
+            },
+            "critical": {
+                "default-input": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.red.900}"
+                }
+            },
+            "success": {
+                "active": {
+                    "$value": "{palette.green.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.green.900}"
+                }
+            },
+            "accent": {
+                "primary-inverse": {
+                    "$value": "{palette.aragon.300}"
+                }
+            }
+        },
+        "ring": {
+            "success": {
+                "focus": {
+                    "$value": "{palette.green.600}"
+                }
+            },
+            "warning": {
+                "focus": {
+                    "$value": "{palette.orange.600}"
+                }
+            },
+            "critical": {
+                "focus": {
+                    "$value": "{palette.red.600}"
+                }
+            }
+        }
+    }
 }

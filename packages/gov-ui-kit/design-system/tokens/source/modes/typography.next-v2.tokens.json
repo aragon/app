@@ -1,4 +1,493 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "Preview mode \"next-v2\": overrides on top of v1, written by the v2 review. Empty means identical to v1."
+    "$description": "Preview mode \"next-v2\": overrides on top of v1, written by the v2 review. Sizes set by measurement: Sora to the line length of Manrope today, Inter Display to the x-height of what each role mostly renders today, then the hierarchy rules (each title level 1.15x the next or separated by weight; body above supporting above caption; labels at body-compact level). A role not listed keeps its v1 value.",
+    "type": {
+        "$type": "typography",
+        "role": {
+            "display": {
+                "base": {
+                    "$description": "Sora set to the line length Manrope has today (Sora is 9.9% wider); -0.02 em.",
+                    "$value": {
+                        "fontFamily": "{font.family.sora}",
+                        "fontSize": {
+                            "value": 1.75,
+                            "unit": "rem"
+                        },
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": -0.5,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.285715
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 2.8125,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.244445
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": -0.9,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "title-page": {
+                "base": {
+                    "$description": "Line length of today; 1.27x the section title.",
+                    "$value": {
+                        "fontFamily": "{font.family.sora}",
+                        "fontSize": {
+                            "value": 1.375,
+                            "unit": "rem"
+                        },
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": -0.25,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.272728
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 1.75,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.285715
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": -0.5,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "title-section": {
+                "base": {
+                    "$description": "Line length of today on desktop; 1.19x / 1.22x the group title.",
+                    "$value": {
+                        "fontFamily": "{font.family.sora}",
+                        "fontSize": {
+                            "value": 1.1875,
+                            "unit": "rem"
+                        },
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.263158
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 1.375,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.272728
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "title-group": {
+                "base": {
+                    "$description": "Line length of today.",
+                    "$value": {
+                        "fontFamily": "{font.family.sora}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.tight}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.lg}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.333334
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "title-item": {
+                "base": {
+                    "$description": "Body size, separated from body and from the group title by weight.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.semibold}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.tight}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 1.0625,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.294118
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "body": {
+                "base": {
+                    "$description": "Desktop: x-height of the 16 px Manrope most body text renders today.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.normal}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 1.0625,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.529412
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "body-compact": {
+                "base": {
+                    "$description": "Desktop: x-height of the 14 px Manrope most compact text renders today.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.normal}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0.9375,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.466667
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "supporting": {
+                "base": {
+                    "$description": "Desktop: between the 14 and 16 px its uses render today; whole-pixel line boxes.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.285715
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0.9375,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.333334
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "caption": {
+                "base": {
+                    "$description": "Desktop: x-height of the 12 px Manrope most captions render today.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.xs}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.333334
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0.8125,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.384616
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "label": {
+                "base": {
+                    "$description": "Body-compact level, below the 16 px value typed under it; named by weight.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.semibold}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428572
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0.9375,
+                            "unit": "rem"
+                        }
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.333334
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "label-option": {
+                "base": {
+                    "$description": "The text of a control: the control bundle, one step above the supporting line under it.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.tight}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": "{font.leading.tight}"
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "control-sm": {
+                "base": {
+                    "$description": "Line box on the 4 px grid.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428572
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.sm}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.428572
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "stat": {
+                "base": {
+                    "$description": "Phone line box 1.33 for a one-line figure.",
+                    "$value": {
+                        "fontFamily": "{font.family.sora}",
+                        "fontSize": "{font.size.lg}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.333334
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.xl}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.4
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "tooltip": {
+                "base": {
+                    "$description": "Whole-pixel line box.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter-display}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.semibold}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.285715
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.sm}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.285715
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
