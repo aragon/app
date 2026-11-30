@@ -70,6 +70,14 @@ There are no separate phone frames: a prototype is checked at phone width by nar
   `apps/app/src/plugins/<plugin>/index.ts` (`grep -rn registerSlotComponent apps/app/src/plugins/<plugin>`).
 - App components that are not in the kit (anything under `apps/app/src/shared/components`) are rebuilt as markup with
   classes in `app.css`. Search `app.css` for the component's file name before adding rules.
+- Tokens are the kit's semantic roles, as in the app: colour through `--guk-text-*`, `--guk-bg-*`, `--guk-border-*`,
+  `--guk-icon-*` (classes `text-surface-secondary`, `bg-surface-primary`, …), type through `type-<role>` (in CSS,
+  `--guk-type-font-size-<role>` and `--guk-type-line-height-<role>`, with `--guk-type-md-…` in the `md` step), spacing
+  through `--guk-space-<role>` and `--guk-space-md-<role>` (classes `gap-related`, `p-inset-surface`, …). Copy the
+  role the app source uses. Never a palette value (`--color-neutral-500`, `text-neutral-500`) or a number class
+  (`gap-4`) where a role has the value; a number class is the fallback where none has. The bundle ships only the role
+  classes kit components use: a role class it lacks, or one only the app has (its variables are generated in
+  `packages/gov-ui-kit/design-system/tokens/app/`), is defined at the end of `app.css`, in `@layer utilities`.
 - Not on `main`, and used in the test: reference screenshots of the app on mock data, the mock data itself, and
   static screens of every app page. They are on the branch `docs/design-canvas` (`design/reference/`,
   `design/baseline-check/data.cjs`, `design/canvas/`). The DAO pages and the explore page here were made by lifting

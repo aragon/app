@@ -28,7 +28,7 @@ body{margin:0}
         <p class="wizard-nav__name">{{wizardName}}</p>
         <sc-if value="{{hasDao}}" hint-placeholder-val="{{no}}">
           <div class="wizard-nav__dao">
-            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" label="{{daoName}}" copy="{{no}}" class-name="text-sm leading-tight text-nowrap text-neutral-500"></x-import>
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" label="{{daoName}}" copy="{{no}}" class-name="type-supporting--compact-meta text-nowrap text-surface-secondary"></x-import>
             <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="sm"></x-import>
           </div>
         </sc-if>

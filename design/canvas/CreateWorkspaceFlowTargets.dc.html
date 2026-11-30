@@ -25,10 +25,10 @@ body{margin:0}
     <p class="wizard-step__description">Add the addresses this workspace relates to. This step is optional and can be left empty.</p>
   </div>
   <div class="workspace-list">
-    <x-import component-from-global-scope="GovUiKit.InputContainer" id="workspaceTargets" label="Targets" is-optional="{{yes}}" help-text="Addresses this workspace relates to. They are stored as-is for now and will later be used to discover accounts automatically." use-custom-wrapper="{{yes}}" class-name="gap-3">
+    <x-import component-from-global-scope="GovUiKit.InputContainer" id="workspaceTargets" label="Targets" is-optional="{{yes}}" help-text="Addresses this workspace relates to. They are stored as-is for now and will later be used to discover accounts automatically." use-custom-wrapper="{{yes}}" class-name="gap-related">
       <div class="cwf-rows">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="1">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm workspace-target">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-surface-sm workspace-target">
             <div class="cwf-fill"><dc-import name="CreateWorkspaceFlowAddressFields" row="{{row}}" hint-size="100%,100px"></dc-import></div>
             <div class="workspace-account__menu">
               <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{menuTrigger}}" constrain-content-width="{{no}}" size="md">

@@ -71,7 +71,7 @@ body{margin:0}
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting activity</x-import>
               </div>
-              <div class="flex flex-col gap-2 md:gap-3">
+              <div class="flex flex-col gap-related--8-12">
               <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{vbody}}" on-change="{{setVbody}}">
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="NSP Token Holders"></x-import>
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="ms" label="Core Team"></x-import>
@@ -122,7 +122,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" link="{{addressLink}}" children="{{m.checksum}}"></x-import></div>

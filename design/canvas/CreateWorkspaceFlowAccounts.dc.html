@@ -25,10 +25,10 @@ body{margin:0}
     <p class="wizard-step__description">Add the accounts belonging to this workspace. Each one is identified by its network and address. This step is optional and accounts can be added later.</p>
   </div>
   <div class="workspace-list">
-    <x-import component-from-global-scope="GovUiKit.InputContainer" id="workspaceAccounts" label="Accounts" is-optional="{{yes}}" help-text="The accounts whose assets, transactions and members this workspace brings together." use-custom-wrapper="{{yes}}" class-name="gap-3">
+    <x-import component-from-global-scope="GovUiKit.InputContainer" id="workspaceAccounts" label="Accounts" is-optional="{{yes}}" help-text="The accounts whose assets, transactions and members this workspace brings together." use-custom-wrapper="{{yes}}" class-name="gap-related">
       <div class="cwf-rows">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="1">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm cwf-account-card">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-surface-sm cwf-account-card">
             <div class="workspace-account">
               <div class="workspace-account__fields"><dc-import name="CreateWorkspaceFlowAddressFields" row="{{row}}" hint-size="100%,100px"></dc-import></div>
               <div class="workspace-account__menu">

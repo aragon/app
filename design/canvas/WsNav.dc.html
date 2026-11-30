@@ -34,7 +34,7 @@ body{margin:0}
           <a class="ws-menu__item" href="#" aria-current="true" onClick="{{closeMenu}}">
             <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian Ecosystem" size="sm" class-name="shrink-0"></x-import>
             <span class="ws-menu__text"><span class="ws-menu__name">Meridian Ecosystem</span></span>
-            <x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-neutral-800"></x-import>
+            <x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-surface-primary"></x-import>
           </a>
           <div class="ws-menu__sep"></div>
           <a class="ws-menu__item" href="CreateWorkspaceFlow.dc.html">
@@ -79,12 +79,12 @@ body{margin:0}
                 <span class="ws-menu__name">{{o.name}}</span>
                 <sc-if value="{{o.hasAddress}}" hint-placeholder-val="{{true}}"><span class="ws-menu__meta">{{o.address}}</span></sc-if>
               </span>
-              <sc-if value="{{o.selected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-neutral-800"></x-import></sc-if>
+              <sc-if value="{{o.selected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-surface-primary"></x-import></sc-if>
             </a>
           </sc-for>
           <div class="ws-menu__sep"></div>
           <a class="ws-menu__item" href="#" onClick="{{closeMenu}}">
-            <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 text-neutral-300"></x-import></span>
+            <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 text-surface-disabled"></x-import></span>
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add account</span></span>
           </a>
         </div>
@@ -121,7 +121,7 @@ body{margin:0}
       <p class="ws-nav-group__label">Settings</p>
       <div class="app-nav-links">
         <a class="app-nav-link" href="#" onClick="{{stop}}">
-          <x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-neutral-300"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-surface-disabled"></x-import>
           Workspace admin
         </a>
       </div>
@@ -153,7 +153,7 @@ body{margin:0}
       </div>
       <div class="app-sidebar__copyright">
         <p>© 2026 Aragon</p>
-        <x-import component-from-global-scope="GovUiKit.Tag" label="v1.44.0 (LOC)" variant="primary" class-name="shrink-0"></x-import>
+        <x-import component-from-global-scope="GovUiKit.Tag" label="v1.46.0" variant="primary" class-name="shrink-0"></x-import>
       </div>
     </div>
   </div>
@@ -192,7 +192,7 @@ body{margin:0}
           <a class="ws-menu__item" href="#" aria-current="true" onClick="{{closeMenu}}">
             <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian Ecosystem" size="sm" class-name="shrink-0"></x-import>
             <span class="ws-menu__text"><span class="ws-menu__name">Meridian Ecosystem</span></span>
-            <x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-neutral-800"></x-import>
+            <x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-surface-primary"></x-import>
           </a>
           <div class="ws-menu__sep"></div>
           <a class="ws-menu__item" href="CreateWorkspaceFlow.dc.html">
@@ -237,12 +237,12 @@ body{margin:0}
                 <span class="ws-menu__name">{{o.name}}</span>
                 <sc-if value="{{o.hasAddress}}" hint-placeholder-val="{{true}}"><span class="ws-menu__meta">{{o.address}}</span></sc-if>
               </span>
-              <sc-if value="{{o.selected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-neutral-800"></x-import></sc-if>
+              <sc-if value="{{o.selected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 text-surface-primary"></x-import></sc-if>
             </a>
           </sc-for>
           <div class="ws-menu__sep"></div>
           <a class="ws-menu__item" href="#" onClick="{{closeMenu}}">
-            <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 text-neutral-300"></x-import></span>
+            <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 text-surface-disabled"></x-import></span>
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add account</span></span>
           </a>
         </div>
@@ -274,7 +274,7 @@ body{margin:0}
     <div class="ws-nav-group">
       <p class="ws-nav-group__label">Settings</p>
       <div class="app-nav-links">
-        <a class="app-nav-link" href="#" onClick="{{stop}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-neutral-300"></x-import>Workspace admin</a>
+        <a class="app-nav-link" href="#" onClick="{{stop}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-surface-disabled"></x-import>Workspace admin</a>
       </div>
     </div>
   </div>
@@ -335,7 +335,7 @@ class Component extends DCLogic {
     const link = (id, label, icon) => ({
       label, icon,
       current: id === active ? 'page' : undefined,
-      iconClass: id === active ? 'text-neutral-800' : 'text-neutral-300',
+      iconClass: id === active ? 'text-surface-primary' : 'text-surface-disabled',
       go: (e) => { stop(e); closeAll(); go(target(scope, id)); }
     });
     const links = [link('overview', 'Dashboard', 'APP_DASHBOARD')];

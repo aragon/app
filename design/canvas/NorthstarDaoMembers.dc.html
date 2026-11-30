@@ -25,7 +25,7 @@ body{margin:0}
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
             </header>
-            <div class="flex flex-col gap-2 md:gap-3">
+            <div class="flex flex-col gap-related--8-12">
               <sc-if value="{{asTabs}}" hint-placeholder-val="{{yes}}">
               <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{body}}" on-change="{{setBody}}">
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="NSP Token Holders"></x-import>
@@ -100,10 +100,10 @@ body{margin:0}
           <aside class="page-aside">
           <sc-if value="{{is.tv}}" hint-placeholder-val="{{yes}}">
 <div style="display:contents">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">NSP Token Holders</x-import>
-              <div style="display: flex; flex-direction: column; row-gap: 16px;">
-                <div style="display: flex; flex-direction: column; row-gap: 24px;">
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
+                <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
                   <p class="page-aside__text">Every NSP holder and delegate can veto a council-approved proposal during the 7-day community window.</p>
                   <x-import component-from-global-scope="GovUiKit.Link" href="https://docs.northstar.fi/governance/delegates" is-external="{{yes}}" show-url="{{yes}}">Delegate guide</x-import>
                 </div>
@@ -113,15 +113,15 @@ body{margin:0}
                 </x-import>
               </div>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Delegation</x-import>
-              <form class="flex flex-col gap-4" onSubmit="{{submitDelegate}}">
+              <form class="flex flex-col gap-group" onSubmit="{{submitDelegate}}">
                 <x-import component-from-global-scope="GovUiKit.RadioGroup" label="Who would you like to delegate to?" name="selection" value="{{sel}}" on-value-change="{{onSel}}">
                   <x-import component-from-global-scope="GovUiKit.RadioCard" label="Yourself" value="YOURSELF"></x-import>
                   <x-import component-from-global-scope="GovUiKit.RadioCard" label="Someone else" value="OTHER"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.AddressInput" label="Your delegation" help-text="Enter the address where you want to delegate your current or future token balance's voting power." placeholder="ENS or 0x…" disabled="{{isSelf}}" value="{{text}}" on-change="{{onText}}" enforce-checksum="{{no}}" alert="{{alert}}" variant="{{inputVariant}}" chain-id="{{chainId}}"></x-import>
-                <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-related">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="{{delegateVariant}}" size="lg" disabled="{{delegateDisabled}}" on-click="{{delegate}}">{{delegateLabel}}</x-import>
                   <p class="footer-info">Delegating increases the voting power of the address above by your balance.</p>
                 </div>
@@ -131,9 +131,9 @@ body{margin:0}
           </sc-if>
           <sc-if value="{{is.ms}}" hint-placeholder-val="{{no}}">
 <div style="display:contents">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Core Team</x-import>
-              <div style="display: flex; flex-direction: column; row-gap: 16px;">
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">Three core contributors review every proposal for technical soundness. Two approvals clear the council stage.</p>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                   <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" copy-value="0x566805a83e872e67a32d84596b81d16faa7ba6a2" description="Multisig v1.3" link="{{ms.pluginLink}}" children="0x566805a83e872e67a32d84596b81d16faa7ba6a2"></x-import></div>
@@ -145,7 +145,7 @@ body{margin:0}
           </sc-if>
           <sc-if value="{{is.c}}" hint-placeholder-val="{{no}}">
 <div style="display:contents">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Safe 0x515f…02e2</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" copy-value="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" description="Safe 1.4.1" link="{{c.pluginLink}}" children="0x515feC2E8F6553948b1D57C14c1243a1405C02e2"></x-import></div>
@@ -157,7 +157,7 @@ body{margin:0}
           </sc-if>
           <sc-if value="{{is.g}}" hint-placeholder-val="{{no}}">
 <div style="display:contents">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Safe 0xf361…465e</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" copy-value="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" description="Safe 1.4.1" link="{{g.pluginLink}}" children="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e"></x-import></div>

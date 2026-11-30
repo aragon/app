@@ -25,7 +25,7 @@ body{margin:0}
               <div class="page-header__text">
                 <div class="page-header__title">
                   <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Permissions</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="text-base text-neutral-500 md:text-lg">All permissions configured in this DAO — who has access, to which contract, and under what conditions.</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">All permissions configured in this DAO — who has access, to which contract, and under what conditions.</x-import>
                 </div>
               </div>
             </div>
@@ -425,13 +425,13 @@ body{margin:0}
                   <div class="pg-stack" style="left:637.5px;top:361.8px"><button type="button" class="pg-stack__item" title="EXECUTE_PERMISSION"><span>Execute</span></button></div>
                   <div class="pg-node" style="left:567.5px;top:136px">
                     <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="Atlas Grants Council" has-interactive-ancestor="{{yes}}" class-name="text-neutral-800"></x-import><span class="pg-node__subtitle">Primary DAO</span></div>
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="Atlas Grants Council" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Primary DAO</span></div>
                       <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Atlas Grants Council" size="sm" src="assets/mock/avatar/atlas.svg"></x-import>
                     </div>
                   </div>
                   <div class="pg-node" style="left:567.5px;top:566.5px">
                     <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}" class-name="text-neutral-800"></x-import><span class="pg-node__subtitle">Multisig v1.3</span></div>
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Multisig v1.3</span></div>
                       <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="self-start"></x-import>
                     </div>
                   </div>
@@ -442,7 +442,7 @@ body{margin:0}
                   </div>
                 </div>
                 <div class="pg-expand">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="EXPAND" aria-label="Expand graph" class-name="shadow-neutral-sm"></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="EXPAND" aria-label="Expand graph" class-name="shadow-surface-sm"></x-import>
                 </div>
               </div>
               </sc-if>

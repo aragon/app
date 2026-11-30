@@ -40,7 +40,7 @@ body{margin:0}
 
         <aside class="page-aside">
           <sc-if value="{{isAll}}" hint-placeholder-val="{{true}}">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">All assets</x-import>
             </div>
@@ -57,7 +57,7 @@ body{margin:0}
           </x-import>
           </sc-if>
           <sc-if value="{{isDao}}" hint-placeholder-val="{{false}}">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.name}}</x-import>
             </div>
@@ -88,7 +88,7 @@ body{margin:0}
           </x-import>
           </sc-if>
           <sc-if value="{{isSafe}}" hint-placeholder-val="{{false}}">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.name}}</x-import>
             </div>
