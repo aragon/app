@@ -64,9 +64,10 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
 /**
  * `/account/{network}/{address}/members/{memberAddress}`: details of one member of one account.
  *
- * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it redirects to `/members`
- * before the member lookup, as a member the account does not have does. Both keep `ws` and `scope`, i.e. the members
- * of the scope the reader is on.
+ * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it is a 404 before the member
+ * lookup, as any account page an account type does not have is (ADR Q1). A member the DAO does not have is a stale
+ * link rather than a wrong page, so it redirects to `/members`, keeping `ws` and `scope`, i.e. the members of the
+ * scope the reader is on.
  *
  * The DAO branch is unchanged: the DAO member page is rendered as is and only the shape of the route parameters is
  * adapted. Its address-validation fallbacks (invalid address, non-checksummed redirect) build `/dao/…` URLs, so the
@@ -98,7 +99,8 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
 
     switch (accountType) {
         case WorkspaceAccountType.SAFE:
-            return redirect(membersUrl);
+            // An account page the account type does not have, like a Safe's proposal (`WorkspaceSectionGuard`).
+            return notFound();
         case WorkspaceAccountType.DAO:
             break;
         default:

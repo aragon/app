@@ -275,44 +275,28 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
     });
 
     describe('Safe account', () => {
-        const safeMembersUrl = `/members?ws=abc&scope=${scope}`;
-
         beforeEach(() => {
             resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.SAFE);
         });
 
-        it('redirects a Safe account to the members of the scope the reader is on', async () => {
+        it('renders the 404 page, as a Safe has no member page', async () => {
             await expect(
                 createTestComponent({
                     searchParams: Promise.resolve({ ws: 'abc', scope }),
                 }),
-            ).rejects.toThrow('NEXT_REDIRECT');
+            ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 
-            expect(redirectMock).toHaveBeenCalledWith(safeMembersUrl);
+            expect(notFoundMock).toHaveBeenCalled();
+            expect(redirectMock).not.toHaveBeenCalled();
             expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
         });
 
         it('does not look the member up for a Safe account', async () => {
             await expect(createTestComponent()).rejects.toThrow(
-                'NEXT_REDIRECT',
+                'NEXT_HTTP_ERROR_FALLBACK;404',
             );
 
             expect(getMemberListSpy).not.toHaveBeenCalled();
-        });
-
-        // Only the workspace selection carries over, so the body parameter of the original URL does not.
-        it('drops the body parameter when redirecting a Safe account', async () => {
-            await expect(
-                createTestComponent({
-                    searchParams: Promise.resolve({
-                        ws: 'abc',
-                        scope,
-                        vote: 'x',
-                    }),
-                }),
-            ).rejects.toThrow('NEXT_REDIRECT');
-
-            expect(redirectMock).toHaveBeenCalledWith(safeMembersUrl);
         });
     });
 

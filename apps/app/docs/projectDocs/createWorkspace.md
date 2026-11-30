@@ -818,7 +818,7 @@ table says what a Safe gets; `workspaceSectionScopes` decides whether it gets th
 | `/overview?scope={safe}` | the Safe dashboard (threshold, owners, nonce, pending transactions, previews) | page `switch` |
 | `/members?scope={safe}` | its owners, settings in the aside | page `switch` |
 | `/proposals?scope={safe}` | redirect to `/overview?scope={safe}` | `resolveSectionScope` |
-| `/account/{network}/{safe}/members/{address}` | redirect to `/members`, `ws` and `scope` kept | page `switch` |
+| `/account/{network}/{safe}/members/{address}` | 404, as every account page a Safe lacks | page `switch` |
 | `/account/{network}/{safe}/settings` | read-only account and governance details | page `switch` |
 | `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal` | 404 | `WorkspaceSectionGuard` |
 | `/account/{network}/{safe}/create/transaction` | the Safe transaction wizard (a DAO 404s here) | `WorkspaceSectionGuard` |
@@ -968,8 +968,8 @@ that body's tab. The two link differently, by decision:
 - **Owner of a Safe account** — links to the block explorer, as `SafeOwnerList` on `/safe/{network}/{address}`
   does, and so do the Safe-only rows of the aggregated page, which already did. There is no in-app details page for
   a Safe owner: `DaoMemberDetailsPage` reads a DAO and reports body-scoped data (voting power, delegations, votes,
-  proposals) that a standalone Safe does not have. `/account/{network}/{safe}/members/{address}` redirects to
-  `/members`, `ws` and `scope` kept.
+  proposals) that a standalone Safe does not have. `/account/{network}/{safe}/members/{address}` is a 404, like any
+  account page an account type lacks; a member a DAO does not have redirects to `/members`, `ws` and `scope` kept.
 - **Member of a Safe body of a DAO** — opens `DaoMemberDetailsPage` on that body, like a member of any other body.
   Member links name the body by its tab ID (`getPluginTabId`), the only body ID on the member routes. The backend
   reports a Safe's owners under the Safe account only, never under the DAO holding it as a body, and the Safe body
