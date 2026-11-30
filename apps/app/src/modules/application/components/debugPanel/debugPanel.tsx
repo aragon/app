@@ -7,8 +7,11 @@ import { useDebugContext } from '@/shared/components/debugProvider/debugProvider
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useAddressImpersonation } from '../../hooks/useAddressImpersonation';
+import { useRoleInspector } from '../../hooks/useRoleInspector';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
+import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
 import { DebugPanelControl } from './debugPanelControl';
+import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
 // The kit's preview value sets (Next, Dark) and the Next faces: loaded with the panel only, so they never reach other
 // users.
@@ -27,6 +30,7 @@ export const DebugPanel: React.FC = () => {
     const { controls, registerControl } = useDebugContext();
     useAddressImpersonation();
     useTokenPreview();
+    const isRoleInspectorOn = useRoleInspector();
     const { t } = useTranslations();
     const { snapshot: featureFlagsSnapshot, setOverride } = useFeatureFlags();
 
@@ -87,8 +91,10 @@ export const DebugPanel: React.FC = () => {
 
     return (
         <>
+            {isRoleInspectorOn && <RoleInspectorLazy />}
             <Button
                 className="fixed right-4.5 bottom-18"
+                data-debug-panel=""
                 iconLeft={IconType.SETTINGS}
                 onClick={togglePanel}
                 size="md"
@@ -100,6 +106,7 @@ export const DebugPanel: React.FC = () => {
                     'fixed right-0 z-50 flex h-full w-full flex-col gap-4 border-l border-surface-secondary bg-surface-primary px-4 py-2 screen-sm:w-[480px]',
                     { hidden: !isOpen },
                 )}
+                data-debug-panel=""
                 ref={panelRef}
             >
                 <div className="flex flex-row justify-between">
@@ -132,6 +139,7 @@ export const DebugPanel: React.FC = () => {
                                         />
                                     ))}
                                 </div>
+                                {group === 'Design system' && <RoleFlagList />}
                             </div>
                         </Fragment>
                     ))}
