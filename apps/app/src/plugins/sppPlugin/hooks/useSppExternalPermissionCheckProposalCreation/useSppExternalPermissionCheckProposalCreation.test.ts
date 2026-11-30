@@ -1,5 +1,4 @@
 import * as GovUiKit from '@aragon/gov-ui-kit';
-import { addressUtils } from '@aragon/gov-ui-kit';
 import { renderHook } from '@testing-library/react';
 import type { IPermissionCheckGuardParams } from '@/modules/governance/types';
 import * as daoService from '@/shared/api/daoService';
@@ -76,10 +75,11 @@ describe('useSppExternalPermissionCheckProposalCreation', () => {
                 [
                     {
                         term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
-                        definition: addressUtils.truncateAddress(safeAddress),
+                        definition: safeAddress,
                         link: {
                             href: `https://etherscan.io/address/${safeAddress}`,
                             isExternal: true,
+                            isOnchainEntity: true,
                         },
                     },
                     {

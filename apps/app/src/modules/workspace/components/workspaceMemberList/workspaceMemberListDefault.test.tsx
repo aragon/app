@@ -5,7 +5,6 @@ import {
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import * as ensModule from '@/modules/ens';
 import {
     type IDaoPlugin,
     Network,
@@ -76,8 +75,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
         workspaceQueryService,
         'useWorkspaceMemberList',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
     const buildEntityUrlMock = jest.fn(
         ({ type, id }: { type: string; id?: string }) =>
@@ -111,14 +108,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
     beforeEach(() => {
         mockMembers([]);
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useDaoChainSpy.mockReturnValue({
             buildEntityUrl: buildEntityUrlMock,
         } as unknown as ReturnType<typeof useDaoChainHook.useDaoChain>);
@@ -126,8 +115,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
     afterEach(() => {
         useWorkspaceMemberListSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useDaoChainSpy.mockReset();
         buildEntityUrlMock.mockClear();
     });

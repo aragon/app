@@ -1,9 +1,9 @@
 'use client';
 
 import {
-    addressUtils,
     CheckboxCard,
     type CheckboxState,
+    useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import safeWallet from '@/assets/images/safeWallet.png';
 import type { ISetupBodyForm } from '@/modules/createDao/dialogs/setupBodyDialog';
@@ -22,9 +22,11 @@ export const ProposalCreationSettingsDefault: React.FC<
     const body = props.body as ISetupBodyForm;
     const isExternal = body.type === BodyType.EXTERNAL;
 
-    const name = isExternal
-        ? addressUtils.truncateAddress(body.address)
-        : (body.name ?? '');
+    // The card label is text only: an external body is named from the address book, else its short address.
+    const externalName = useResolveAddressText(
+        isExternal ? body.address : undefined,
+    );
+    const name = isExternal ? externalName : (body.name ?? '');
     const description = isExternal
         ? body.isSafe
             ? 'Safe{Wallet}'

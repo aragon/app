@@ -1,9 +1,9 @@
 'use client';
 
 import {
+    AddressOutput,
     AlertCard,
     AlertInline,
-    addressUtils,
     Button,
     Card,
     CardEmptyState,
@@ -441,30 +441,27 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                 )}
                 variant="info"
             >
-                <div>
-                    {t(
-                        'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.descriptionStart',
-                    )}{' '}
-                    <Link
+                <div className="flex flex-col gap-2">
+                    <p>
+                        {t(
+                            'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.description',
+                            {
+                                token:
+                                    feeToken?.symbol ??
+                                    t(
+                                        'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.defaultToken',
+                                    ),
+                            },
+                        )}
+                    </p>
+                    <AddressOutput
+                        address={action.meta.address}
                         href={buildEntityUrl?.({
                             type: ChainEntityType.ADDRESS,
                             id: action.meta.address,
                         })}
                         isExternal={true}
-                        showUrl={false}
-                    >
-                        {addressUtils.truncateAddress(action.meta.address)}
-                    </Link>{' '}
-                    {t(
-                        'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.description',
-                        {
-                            token:
-                                feeToken?.symbol ??
-                                t(
-                                    'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.defaultToken',
-                                ),
-                        },
-                    )}
+                    />
                 </div>
             </AlertCard>
         </div>

@@ -9,7 +9,6 @@ import {
     DataListRoot,
     MemberDataListItem,
 } from '@aragon/gov-ui-kit';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { daoProposalListFilterParam } from '@/modules/governance/components/daoProposalList';
 import { voteListFilterParam } from '@/modules/governance/components/voteList';
 import type { IDaoPlugin } from '@/shared/api/daoService';
@@ -117,22 +116,14 @@ interface IWorkspaceMemberListItemProps {
 }
 
 /**
- * One row of the list.
- *
- * A component of its own because it resolves ENS per member and React hooks cannot be called inside a `.map()`
- * callback. With `batch.multicall` enabled on the viem client, the ENS reads across the rendered rows are
- * auto-batched into RPC multicalls, as they are on `DaoMemberListDefault`.
+ * One row of the list. A component of its own because it calls hooks, which cannot run inside a `.map()` callback.
  */
 const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     props,
 ) => {
     const { member, workspaceId, accountId, bodyId, processId } = props;
 
-    // The name comes from the address book (ENS with the Aragon registry suffix stripped), as on the account members
-    // page this row links to. The ENS name is still read here for the avatar, which the address book does not give.
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-
+    // The kit names the member through the address book (ENS included) and fetches its avatar by address.
     const { buildEntityUrl } = useDaoChain({ network: member.network });
 
     /**
@@ -181,7 +172,6 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     return (
         <MemberDataListItem.Structure
             address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
             className="min-w-0"
             href={href}
             rel={isExternalLink ? 'noopener noreferrer' : undefined}

@@ -1,4 +1,4 @@
-import { addressUtils, IconType } from '@aragon/gov-ui-kit';
+import { IconType } from '@aragon/gov-ui-kit';
 import { keccak256, toBytes, toFunctionSelector } from 'viem';
 import { PluginContractName } from '@/shared/api/daoService/domain/enum';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
@@ -21,7 +21,7 @@ export const initGaugeRegistrarActionViews = () => {
             getGroup: ({ contractAddress, t }) => ({
                 id: contractAddress,
                 name: t('app.actions.gaugeRegistrar.composer.contractName'),
-                info: addressUtils.truncateAddress(contractAddress),
+                address: contractAddress,
                 indexData: [contractAddress],
             }),
         })

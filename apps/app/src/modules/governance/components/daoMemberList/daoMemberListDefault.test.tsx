@@ -5,7 +5,6 @@ import {
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as wagmi from 'wagmi';
-import * as ensModule from '@/modules/ens';
 import type { IMember } from '@/modules/governance/api/governanceService';
 import * as governanceService from '@/modules/governance/api/governanceService';
 import * as useMemberListData from '@/modules/governance/hooks/useMemberListData';
@@ -30,8 +29,6 @@ describe('<DaoMemberListDefault /> component', () => {
     const useConnectionSpy = jest.spyOn(wagmi, 'useConnection');
     const useMemberSpy = jest.spyOn(governanceService, 'useMember');
     const useMemberExistsSpy = jest.spyOn(governanceService, 'useMemberExists');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
 
     // Member names come from the address book, so the rows are rendered under a provider that knows them.
     let names: Record<string, string | null> = {};
@@ -63,14 +60,6 @@ describe('<DaoMemberListDefault /> component', () => {
         useMemberExistsSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: { status: false } }),
         );
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
     });
 
     afterEach(() => {
@@ -79,8 +68,6 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReset();
         useMemberSpy.mockReset();
         useMemberExistsSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         names = {};
     });
 

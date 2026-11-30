@@ -1,4 +1,4 @@
-import { addressUtils, IconType } from '@aragon/gov-ui-kit';
+import { IconType } from '@aragon/gov-ui-kit';
 import type { IActionComposerPluginData } from '@/modules/governance/types';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -35,7 +35,7 @@ class CrossChainControllerActionUtils {
                 {
                     id: address,
                     name: daoUtils.getPluginName(plugin),
-                    info: addressUtils.truncateAddress(address),
+                    address,
                     indexData: [address],
                 },
             ],

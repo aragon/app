@@ -1,6 +1,5 @@
 import { addressUtils, DefinitionList } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import * as ensModule from '@/modules/ens';
 import * as smartContractService from '@/modules/governance/api/smartContractService';
 import { generateSmartContractAbi } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
@@ -8,30 +7,25 @@ import {
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IPermissionEntityItemProps,
     PermissionEntityItem,
 } from './permissionEntityItem';
 
 describe('<PermissionEntityItem /> component', () => {
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
     const useSmartContractAbiSpy = jest.spyOn(
         smartContractService,
         'useSmartContractAbi',
     );
 
     beforeEach(() => {
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
         useSmartContractAbiSpy.mockReturnValue(
             generateReactQueryResultError({ error: new Error() }),
         );
     });
 
     afterEach(() => {
-        useEnsNameSpy.mockReset();
         useSmartContractAbiSpy.mockReset();
     });
 
@@ -62,12 +56,12 @@ describe('<PermissionEntityItem /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('uses the ENS name as the link text instead of the address', () => {
-        useEnsNameSpy.mockReturnValue({
-            data: 'vitalik.eth',
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        render(createTestComponent({ label: 'Token Voting' }));
+    it('names the address through the address book', () => {
+        render(
+            <AddressBookWrapper names={{ [address]: 'vitalik.eth' }}>
+                {createTestComponent({ label: 'Token Voting' })}
+            </AddressBookWrapper>,
+        );
 
         expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
         expect(screen.getByText('Token Voting')).toBeInTheDocument();

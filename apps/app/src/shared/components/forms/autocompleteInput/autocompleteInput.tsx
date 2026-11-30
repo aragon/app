@@ -116,14 +116,14 @@ export const AutocompleteInput = forwardRef<
         const { groupId, name, info } = item;
         const {
             name: groupName,
-            info: groupInfo,
+            address: groupAddress,
             indexData,
         } = getGroupById(groupId) ?? {};
         const searchStrings = [
             name,
             info,
             groupName,
-            groupInfo,
+            groupAddress,
             ...(indexData ?? []),
         ];
 

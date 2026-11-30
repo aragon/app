@@ -4,7 +4,6 @@ import {
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import * as ensModule from '@/modules/ens';
 import {
     generateTokenPluginSettings,
     generateTokenPluginSettingsToken,
@@ -24,27 +23,15 @@ import {
 
 describe('<TokenMemberListItem /> component', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
 
     beforeEach(() => {
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: generateDao() }),
         );
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
     });
 
     afterEach(() => {
         useDaoSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -92,16 +79,6 @@ describe('<TokenMemberListItem /> component', () => {
     it('renders the token member with the name of its address', () => {
         renderWithName('tttt.eth');
         expect(screen.getByText('tttt.eth')).toBeInTheDocument();
-    });
-
-    it('never shows the full aragon name read for the avatar', () => {
-        useEnsNameSpy.mockReturnValue({
-            data: 'alice.aragon.eth',
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        renderWithName('alice');
-        expect(screen.getByText('alice')).toBeInTheDocument();
-        expect(screen.queryByText('alice.aragon.eth')).not.toBeInTheDocument();
     });
 
     it('retrieves the plugin settings to parse the member voting power using the decimals of the governance token', () => {

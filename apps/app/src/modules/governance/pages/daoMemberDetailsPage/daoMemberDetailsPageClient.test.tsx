@@ -61,7 +61,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     const useEfpStatsSpy = jest.spyOn(efpService, 'useEfpStats');
     const useBlockSpy = jest.spyOn(wagmi, 'useBlock');
     const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useEnsProfileRecordsSpy = jest.spyOn(
         ensModule,
         'useEnsProfileRecords',
@@ -91,10 +90,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             data: null,
             isLoading: false,
         } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useEnsProfileRecordsSpy.mockReturnValue({
             data: {},
             isLoading: false,
@@ -108,7 +103,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         useEfpStatsSpy.mockReset();
         useBlockSpy.mockReset();
         useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useEnsProfileRecordsSpy.mockReset();
         (DaoList as jest.Mock).mockClear();
     });

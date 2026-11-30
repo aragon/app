@@ -539,7 +539,7 @@ class ActionComposerUtils {
     }: Pick<ISmartContractAbi, 'address' | 'name'>) => ({
         id: address,
         name,
-        info: addressUtils.truncateAddress(address),
+        address,
         indexData: [address],
     });
 
@@ -586,7 +586,7 @@ class ActionComposerUtils {
             {
                 id: dao.address,
                 name: t('app.governance.actionComposer.nativeGroup.DAO'),
-                info: addressUtils.truncateAddress(dao.address),
+                address: dao.address,
                 indexData: [dao.address],
             },
             ...nativeGroups,

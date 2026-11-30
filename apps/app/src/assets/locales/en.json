@@ -1262,7 +1262,6 @@
             },
             "default": {
               "address": "Address",
-              "ens": "ENS name",
               "safe": "Safe{Wallet}",
               "type": "Type"
             }
@@ -2710,8 +2709,7 @@
           },
           "fee": {
             "defaultToken": "native assets",
-            "description": "pays the fee to send the message. For this proposal execution to succeed, it will need to have enough {{token}}.",
-            "descriptionStart": "The controller contract",
+            "description": "The controller contract below pays the fee to send the message. For this proposal execution to succeed, it will need to have enough {{token}}.",
             "title": "Cross-chain fees are paid by the controller"
           },
           "gas": {

@@ -25,6 +25,10 @@ const decisionSurfaceRoots = [
     // Safe transactions.
     'modules/safe/components/safeTransactionReviewContent/safeTransactionReviewContent.tsx',
     'modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx',
+    // Addresses the user enters when setting up a body: an external body, or the token a new body imports.
+    'modules/createDao/dialogs/setupBodyDialog/setupBodySialogExternalAddress/setupBodyDialogExternalAddress.tsx',
+    'plugins/tokenPlugin/components/tokenSetupMembership/components/tokenSetupMembershipImportToken/tokenSetupMembershipImportToken.tsx',
+    'plugins/lockToVotePlugin/components/lockToVoteSetupMembership/lockToVoteSetupMembership.tsx',
 ];
 
 // biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.

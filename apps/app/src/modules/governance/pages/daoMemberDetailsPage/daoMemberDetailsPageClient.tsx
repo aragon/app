@@ -9,12 +9,7 @@ import {
     useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import { useBlock } from 'wagmi';
-import {
-    ensRecordKeys,
-    useEnsAvatar,
-    useEnsName,
-    useEnsProfileRecords,
-} from '@/modules/ens';
+import { ensRecordKeys, useEnsName, useEnsProfileRecords } from '@/modules/ens';
 import { DaoList } from '@/modules/explore/components/daoList';
 import { useEfpStats } from '@/modules/governance/api/efpService';
 import { EfpCard } from '@/modules/governance/components/efpCard';
@@ -159,10 +154,9 @@ export const DaoMemberDetailsPageClient: React.FC<
     );
 
     const { data: ensName } = useEnsName(address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
     // The name of the member from the address book (ENS with the Aragon registry suffix stripped). The ENS name above
-    // is still read for the avatar and the profile records, which the address book does not give.
+    // is still read for the profile records, which the address book does not give.
     // Without a name, the breadcrumb shows the short address and the title the full one, as before.
     const memberName = useResolveAddressText(address);
     const title = useResolveAddressText(address, undefined, {
@@ -244,13 +238,7 @@ export const DaoMemberDetailsPageClient: React.FC<
     return (
         <>
             <Page.Header
-                avatar={
-                    <MemberAvatar
-                        address={address}
-                        avatarSrc={ensAvatar ?? undefined}
-                        size="2xl"
-                    />
-                }
+                avatar={<MemberAvatar address={address} size="2xl" />}
                 breadcrumbs={pageBreadcrumbs}
                 description={ensRecords?.description ?? undefined}
                 title={title}

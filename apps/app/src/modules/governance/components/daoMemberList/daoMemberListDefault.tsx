@@ -7,7 +7,6 @@ import {
 } from '@aragon/gov-ui-kit';
 import { type ReactNode, useMemo } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type {
     IGetMemberListParams,
     IMember,
@@ -186,7 +185,7 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
                 SkeletonElement={MemberDataListItem.Skeleton}
             >
                 {mergedMemberList?.map((member) => (
-                    <EnsAwareMemberItem
+                    <DaoMemberListItem
                         href={getMemberLink(member)}
                         key={member.address}
                         member={member}
@@ -201,26 +200,18 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
 };
 
 /**
- * Wrapper component that resolves ENS name and avatar for each member in the list.
- *
- * Extracted from the inline `.map()` because React hooks cannot
- * be called inside a callback — they must be called at the top level of a component.
- * With `batch.multicall` enabled on the viem client, the ENS reads across
- * the rendered list items are auto-batched into RPC multicalls.
+ * One member of the list. The kit names the member through the address book and fetches its avatar by address.
  */
-const EnsAwareMemberItem: React.FC<{
+const DaoMemberListItem: React.FC<{
     member: IMember;
     href?: string;
     onClick?: () => void;
 }> = (props) => {
     const { member, href, onClick } = props;
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
 
     return (
         <MemberDataListItem.Structure
             address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
             className="min-w-0"
             href={href}
             onClick={onClick}
