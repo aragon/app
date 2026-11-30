@@ -24,7 +24,7 @@ body{margin:0}
       <x-import component-from-global-scope="GovUiKit.Avatar" size="xs" alt="{{symbol}}"></x-import>
       <span>{{symbol}}</span>
     </div>
-    <input class="size-full rounded-xl bg-transparent px-4 py-3 caret-neutral-500 transfer-amount__input" type="number" placeholder="0" value="{{amount}}" onChange="{{onChange}}">
+    <input class="size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input" type="number" placeholder="0" value="{{amount}}" onChange="{{onChange}}">
     <p>{{value}}</p>
   </x-import>
   <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{percent}}" on-change="{{onPercent}}" variant="space-between">

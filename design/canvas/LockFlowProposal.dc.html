@@ -26,7 +26,7 @@ body{margin:0}
               <div class="page-header__text">
                 <div class="page-header__title">
                   <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Fund the Orbit Community Grants round 2</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="text-base text-neutral-500 md:text-lg">Allocate 180,000 USDC from the treasury to a second round of community grants for tools, events and research that grow the Orbit ecosystem.</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">Allocate 180,000 USDC from the treasury to a second round of community grants for tools, events and research that grow the Orbit ecosystem.</x-import>
                 </div>
               </div>
             </div>
@@ -63,7 +63,7 @@ body{margin:0}
                           </div>
                         </sc-if>
                         <sc-if value="{{showOptions}}" hint-placeholder-val="{{no}}">
-                          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm p-6">
+                          <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
                             <x-import component-from-global-scope="GovUiKit.InputContainer" id="vote-options" label="Do you want to approve this proposal?" use-custom-wrapper="{{yes}}">
                               <div class="vote-options" role="radiogroup">
                               <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
@@ -103,18 +103,18 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-neutral-500">3</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-neutral-500">ORB-4</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-surface-secondary">3</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">ORB-4</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" children="lenaweber.eth"></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" children="{{published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Active" variant="info" class-name="w-fit"></x-import></x-import>
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: 16px;">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.orbit.xyz/t/orb-4" is-external="{{yes}}" show-url="{{yes}}">Forum discussion</x-import>
@@ -153,7 +153,7 @@ class Component extends DCLogic {
     const call = (f, a) => () => { if (typeof f === 'function') f(a); };
     const cfg = {
       yes: { label: 'Yes', desc: ', I approve', icon: 'CHECKMARK', variant: 'success', on: 'vote-toggle--on', shadow: 'shadow-success-sm' },
-      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-primary-sm' },
+      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-accent-sm' },
       no: { label: 'No', desc: ", I don't approve", icon: 'CLOSE', variant: 'critical', on: 'vote-toggle--on-critical', shadow: 'shadow-critical-sm' }
     };
     const base = { yes: 2310000, no: 410000, abstain: 120000 };
@@ -189,7 +189,7 @@ class Component extends DCLogic {
       toggles: ['yes', 'abstain', 'no'].map((k) => {
         const c = cfg[k]; const on = selected === k;
         return { label: c.label, desc: c.desc, checked: on, icon: c.icon, iconVariant: on ? c.variant : 'neutral',
-          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-neutral-sm', pick: call(p.onSelect, on ? '' : k) };
+          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-surface-sm', pick: call(p.onSelect, on ? '' : k) };
       }),
       onVote: call(p.onVote), onUpdate: call(p.onUpdate), onSubmit: call(p.onSubmit), onCancel: call(p.onCancel),
       v0: votes[0], v1: votes[1], v2: votes[2], v3: votes[3], v4: votes[4], v5: votes[5], voteCount: votes.length, settings

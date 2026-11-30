@@ -20,7 +20,7 @@
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
             </header>
-            <div class="flex flex-col gap-2 md:gap-3">
+            <div class="flex flex-col gap-related--8-12">
 <sc-if value="{{hasDropdown}}" hint-placeholder-val="{{true}}">
               <div>
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
@@ -57,19 +57,19 @@
 
           <aside class="page-aside">
             <sc-if value="{{isSafe}}" hint-placeholder-val="{{false}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Northstar Council Safe</x-import>
               </div>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" copy-value="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" description="Safe 1.4.1" link="{{safeLink}}" children="0x515f…02e2"></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations"><p class="text-neutral-500">3 of 5</p></x-import></div>
-                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce"><p class="text-neutral-500">{{nonceText}}</p></x-import>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations"><p class="text-surface-secondary">3 of 5</p></x-import></div>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce"><p class="text-surface-secondary">{{nonceText}}</p></x-import>
               </x-import>
             </x-import>
             </sc-if>
             <sc-if value="{{notSafe}}" hint-placeholder-val="{{true}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{asideTitle}}</x-import>
               </div>
@@ -139,7 +139,7 @@ class Component extends DCLogic {
     return Object.assign({
       onClick: this.click, show, count, pageSize: 18,
       isSafe, notSafe: !isSafe, hasDropdown: !isSafe, nonceText: this.props.safe && this.props.safe.nonceText ? this.props.safe.nonceText : '5',
-      safeLink: { href: 'https://app.safe.global/home?safe=eth:0x515feC2E8F6553948b1D57C14c1243a1405C02e2', isExternal: true, isOnchainEntity: true },
+      safeLink: { href: 'https://etherscan.io/address/0x515feC2E8F6553948b1D57C14c1243a1405C02e2', isExternal: true, isOnchainEntity: true },
       filterLabel: cur ? cur.label : 'All members',
       asideTitle: cur ? cur.label : 'All members',
       accountsCount: cur ? 1 : 4,

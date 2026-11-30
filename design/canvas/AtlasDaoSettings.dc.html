@@ -26,17 +26,17 @@
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Account</x-import>
               </div>
             </div>
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Blockchain">
                   <div class="settings-info__value">
-                    <p class="text-neutral-500">Ethereum</p>
+                    <p class="text-surface-secondary">Ethereum</p>
                     <p class="settings-info__note">Not changeable</p>
                   </div>
                 </x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" description="Not changeable" link="{{daoLink}}" children="atlas-grants.dao.eth"></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Summary">
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-neutral-500">The Atlas Grants Council reviews and funds open-source tooling, research and community initiatives. Grants are approved by a 3-of-5 elected council.</p></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-surface-secondary">The Atlas Grants Council reviews and funds open-source tooling, research and community initiatives. Grants are approved by a 3-of-5 elected council.</p></x-import>
                 </x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Links">
                   <div class="settings-info__links">
@@ -56,7 +56,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
             </div>
-            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:agc" class-name="px-4 py-3 md:p-6">
+            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:agc" class-name="px-inset-item py-inset-item--12-24">
               <div class="process-item">
                 <div class="process-item__title">
                   <p class="process-item__name">Grants Council Multisig</p>
@@ -69,7 +69,7 @@
         </main>
 
         <aside class="page-aside">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contracts</x-import>
             </div>

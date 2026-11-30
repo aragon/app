@@ -16,7 +16,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{open}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Simulate actions" hidden-description="Simulate the actions">
 <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Simulate actions" on-close="{{close}}"></x-import>
-<x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pt-2 pb-3">
+<x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pb-inset-surface-flat pt-inset-surface-flat--fixed-8">
 <x-import component-from-global-scope="GovUiKit.ActionSimulation" error="{{error}}" is-enabled="{{no}}" is-loading="{{loading}}" last-simulation="{{last}}" total-actions="{{total}}"></x-import>
 </x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>

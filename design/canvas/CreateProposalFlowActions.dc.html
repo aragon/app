@@ -40,7 +40,7 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{menuOpen}}" hint-placeholder-val="{{no}}">
     <div class="autocomplete">
-      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-focus="{{yes}}" auto-complete="off" wrapper-class-name="shadow-primary-lg border-primary-400 autocomplete__input--open"></x-import>
+      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-focus="{{yes}}" auto-complete="off" wrapper-class-name="shadow-primary-lg border-surface-selected autocomplete__input--open"></x-import>
       <div class="autocomplete-menu" role="listbox">
         <div class="autocomplete-menu__list">
           <sc-for list="{{groups}}" as="group">
@@ -50,7 +50,7 @@ body{margin:0}
             </sc-if>
             <sc-for list="{{group.items}}" as="item">
               <div class="autocomplete-item" role="option" aria-selected="false" onMouseDown="{{item.pick}}">
-                <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="text-neutral-300"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
+                <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="icon-surface-default"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
                 <span class="autocomplete-item__trail"><sc-if value="{{item.hasInfo}}" hint-placeholder-val="{{no}}"><span class="autocomplete-item__info">{{item.info}}</span></sc-if></span>
               </div>
             </sc-for>
@@ -116,22 +116,22 @@ const TransferForm = (() => {
       asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, copy: false, label: asset.symbol }))) : 'Select');
     const amount = h(K.InputContainer, { id: 'amountInput', label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', alert: err.amount ? { message: err.amount, variant: 'critical' } : undefined, variant: err.amount ? 'critical' : 'default' },
       assetBtn,
-      h('input', { className: 'size-full rounded-xl bg-transparent px-4 py-3 caret-neutral-500 transfer-amount__input', disabled: !asset, placeholder: '0', type: 'number', value: a.amount ?? '', onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
+      h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input', disabled: !asset, placeholder: '0', type: 'number', value: a.amount ?? '', onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
       h('p', null, fiat));
-    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-primary-400 hover:text-primary-600 flex cursor-pointer gap-x-1', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-neutral-500' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
+    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-tight', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     const addr = a.recipientAddress;
     const recipient = a.recipientResolved
       ? h(K.InputContainer, { id: 'recipientInput', label: 'Recipient', helpText: 'The address to transfer assets to.' },
-          h('div', { className: 'ml-3 shrink-0' }, h(K.MemberAvatar, { address: addr, chainId: 1 })),
-          h('textarea', { className: 'min-h-11 resize-none px-3! size-full rounded-xl bg-transparent py-3 caret-neutral-500 outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.edit && cb.edit(i) }),
-          h('div', { className: 'mr-2 flex flex-row gap-2' },
+          h('div', { className: 'ml-control-md shrink-0' }, h(K.MemberAvatar, { address: addr, chainId: 1 })),
+          h('textarea', { className: 'min-h-11 resize-none px-inset-surface-flat--fixed-12! size-full rounded-xl bg-transparent py-inset-surface-flat--fixed-12 address-textarea outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.edit && cb.edit(i) }),
+          h('div', { className: 'gap-related--fixed-8 mr-control-sm flex flex-row' },
             h(K.Button, { className: 'min-w-max', size: 'sm', variant: 'tertiary' }, '0x…'),
             h(K.Button, { href: 'https://etherscan.io/address/' + addr, iconLeft: 'LINK_EXTERNAL', size: 'sm', target: '_blank', variant: 'tertiary' }),
             h(K.Clipboard, { copyValue: a.recipient, variant: 'button' })))
       : h(K.AddressInput, { chainId: 1, helpText: 'The address to transfer assets to.', label: 'Recipient', placeholder: 'ENS or 0x…', value: a.recipient ?? '', autoFocus: !!a.recipientEdit,
           onChange: (v) => cb.recipient && cb.recipient(i, v ?? ''), onAccept: (v) => cb.accept && cb.accept(i, v), onBlur: () => cb.blur && cb.blur(i, 'recipient'),
           alert: err.recipient ? { message: err.recipient, variant: 'critical' } : undefined, variant: err.recipient ? 'critical' : 'default' });
-    return h('div', { className: 'transfer-form' + (asset ? '' : ' transfer-form--no-asset') }, h('div', { className: 'flex flex-col gap-y-3' }, amount, max), recipient);
+    return h('div', { className: 'transfer-form' + (asset ? '' : ' transfer-form--no-asset') }, h('div', { className: 'flex flex-col gap-y-related' }, amount, max), recipient);
   };
 })();
 const MENU = [

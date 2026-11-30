@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add workspace dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-description="Create an empty workspace or import one from a file">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Add workspace" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-flat--fixed-16">
+    <x-import component-from-global-scope="GovUiKit.RadioGroup" value="{{choice}}" on-value-change="{{pick}}">
+      <div class="ca-list">
+        <x-import component-from-global-scope="GovUiKit.RadioCard" label="Create empty workspace" description="Build it yourself." value="empty"></x-import>
+        <x-import component-from-global-scope="GovUiKit.RadioCard" label="Import existing workspace" description="Upload a workspace JSON file you exported." value="import"></x-import>
+      </div>
+    </x-import>
+    <sc-if value="{{hasError}}" hint-placeholder-val="{{no}}">
+      <x-import component-from-global-scope="GovUiKit.AlertInline" message="This file is not a valid workspace export." variant="critical"></x-import>
+    </sc-if>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+<input type="file" id="{{fileId}}" accept="application/json,.json" style="display:none" aria-label="Import workspace" onChange="{{fileChange}}">
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"onClose":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// WsAddWorkspaceDialog: "Add workspace" in the workspace menu (WsNav) and "Create a workspace" on Explore. Replaces the Create workspace
+// wizard (/create/workspace), which is gone. Two kit RadioCards, "Create empty workspace" picked by default:
+// - Create empty workspace: the app's createWorkspace (useCreateWorkspace) with name "New workspace", no accounts, then opens it.
+// - Import existing workspace: the primary button opens the browser's file picker (accept application/json,.json), as the workspace
+//   menu's "Import workspace" does today (workspaceSelector.tsx); a valid export (version 1, workspace.name) is imported and opened.
+//   A file that is not a valid export keeps the dialog open with the app's importError copy (en.json app.workspace.workspaceSelector.importError).
+// Footer: primary "Create workspace" / "Upload workspace JSON" (by choice), secondary "Cancel".
+// Content has pt-4, as the app's title-only dialogs do (e.g. delegateStatementDialog), so the header's close button clears the first card.
+// Props: open, onClose(), onCreated(workspace) with workspace = { kind: 'empty' | 'import', name, accounts (how many it holds), and for an
+//   import also description, links [{ name, url }] and accountList [{ id, name, address (short), fullAddress, network (its name), type }] }.
+//   An account's name is its stored metadata name, else its short address (the app resolves DAO names from the indexer).
+// The caller opens it, as the app does: the workspace prototype switches to it (WsNewWorkspace); Explore opens Workspace.dc.html with
+// ?newWorkspace=1 or ?importedWorkspace=<the workspace as JSON>.
+const NEW_WORKSPACE_NAME = 'New workspace';
+const EXPORT_VERSION = 1;
+// shared/constants/networkDefinitions.ts names, by Network id
+const NETWORK_NAMES = {
+  'ethereum-mainnet': 'Ethereum', 'ethereum-sepolia': 'Ethereum Sepolia', 'ethereum-hoodi': 'Ethereum Hoodi', 'polygon-mainnet': 'Polygon',
+  'polygon-amoy': 'Polygon Amoy', 'base-mainnet': 'Base', 'base-sepolia': 'Base Sepolia', 'arbitrum-mainnet': 'Arbitrum', 'optimism-mainnet': 'Optimism',
+  'avax-mainnet': 'Avalanche', 'katana-mainnet': 'Katana', 'citrea-mainnet': 'Citrea', 'zksync-mainnet': 'zkSync', 'chiliz-mainnet': 'Chiliz',
+  'hemi-mainnet': 'Hemi', 'monad-mainnet': 'Monad', 'bnb-mainnet': 'BNB Smart Chain', 'bnb-testnet': 'BNB Smart Chain Testnet', 'robinhood-mainnet': 'Robinhood'
+};
+const shortAddress = (a) => (typeof a === 'string' && a.length > 12 ? a.slice(0, 6) + '…' + a.slice(-4) : String(a || ''));
+class Component extends DCLogic {
+  state = { choice: 'empty', error: false };
+  fileId = 'aws-file-' + Math.random().toString(36).slice(2, 8);
+  componentDidUpdate(prev) { if (prev.open !== this.props.open && this.props.open) this.setState({ choice: 'empty', error: false }); }
+  close() { if (this.props.onClose) this.props.onClose(); }
+  created(workspace) { if (this.props.onCreated) this.props.onCreated(workspace); }
+  chooseFile() {
+    const input = document.getElementById(this.fileId);
+    if (input) input.click();
+  }
+  async readFile(e) {
+    const input = e && e.target;
+    const file = input && input.files && input.files[0];
+    if (input) input.value = '';
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const ws = parsed && parsed.workspace;
+      if (!parsed || parsed.version !== EXPORT_VERSION || !ws || typeof ws.name !== 'string') throw new Error('invalid');
+      this.setState({ error: false });
+      const list = (Array.isArray(ws.accounts) ? ws.accounts : []).filter((a) => a && typeof a.address === 'string');
+      const accountList = list.map((a, i) => ({
+        id: 'imported-' + i + '-' + a.address.toLowerCase(),
+        name: (a.metadata && typeof a.metadata.name === 'string' && a.metadata.name) || shortAddress(a.address),
+        address: shortAddress(a.address), fullAddress: a.address,
+        network: NETWORK_NAMES[a.network] || String(a.network || ''), type: a.type === 'SAFE' ? 'safe' : 'dao', avatar: undefined
+      }));
+      const links = (Array.isArray(ws.links) ? ws.links : []).filter((l) => l && typeof l.url === 'string').map((l) => ({ name: typeof l.name === 'string' ? l.name : '', url: l.url }));
+      this.created({ kind: 'import', name: ws.name, description: typeof ws.description === 'string' ? ws.description : '', links, accounts: accountList.length, accountList });
+    } catch (err) {
+      this.setState({ error: true });
+    }
+  }
+  renderVals() {
+    const s = this.state;
+    const isImport = s.choice === 'import';
+    return {
+      yes: true, no: false,
+      isOpen: !!this.props.open,
+      choice: s.choice,
+      pick: (v) => this.setState({ choice: v, error: false }),
+      hasError: isImport && s.error,
+      fileId: this.fileId,
+      fileChange: (e) => { this.readFile(e); },
+      noFocus: (e) => e.preventDefault(),
+      openChange: (o) => { if (!o) this.close(); },
+      close: () => this.close(),
+      primary: isImport
+        ? { label: 'Upload workspace JSON', onClick: () => this.chooseFile() }
+        : { label: 'Create workspace', onClick: () => this.created({ kind: 'empty', name: NEW_WORKSPACE_NAME, accounts: 0 }) },
+      secondary: { label: 'Cancel', onClick: () => this.close() }
+    };
+  }
+}
+</script>
+</body>
+</html>

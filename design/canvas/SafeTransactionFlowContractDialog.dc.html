@@ -17,7 +17,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Add contract address" hidden-description="The write functions on this contract can be used to add actions.">
 <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Add contract address" description="The write functions on this contract can be used to add actions." on-close="{{close}}"></x-import>
-<x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-4 pb-4">
+<x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-group pb-group">
 <x-import component-from-global-scope="GovUiKit.AddressInput" chain-id="{{one}}" label="Address" placeholder="ENS or 0x…" value="{{value}}" on-change="{{change}}" on-accept="{{accept}}" auto-focus="{{yes}}"></x-import>
 <sc-if value="{{verifying}}" hint-placeholder-val="{{false}}"><p class="sf-muted">Retrieve ABI…</p></sc-if>
 <sc-if value="{{verified}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Verified contract: USD Coin (USDC)" variant="success"></x-import></sc-if>

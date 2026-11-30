@@ -20,7 +20,7 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="app-page">
-  <dc-import name="WizardNav" exit-href="Explore.dc.html" wizard-name="Create DAO" hint-size="100%,91px"></dc-import>
+  <dc-import name="WizardNav" exit-href="Workspace.dc.html?wallet=connected" wizard-name="Create DAO" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
     <form class="wizard-form" onSubmit="{{submit}}" noValidate="{{yes}}">
       <dc-import name="WizardProgress" step="{{step}}" total="{{two}}" next-step="{{nextStep}}" hint-size="100%,36px"></dc-import>
@@ -50,7 +50,7 @@ body{margin:0}
 // Create DAO wizard, live prototype (apps/app: modules/createDao/pages/createDaoPage/createDaoPageClient.tsx + createDaoPageDefinitions.ts,
 // components/createDaoForm/{createDaoFormNetwork,createDaoFormMetadata}, dialogs/publishDaoDialog; shared/components/wizards/wizardPage).
 // One artboard: state = step (1 Select chain, 2 Describe your DAO), form values, txOpen. Step bodies are the parts
-// CreateDaoFlowNetwork / CreateDaoFlowMetadata; the publish dialog is TxFlowDialog (simulated signing). Close -> Explore.dc.html,
+// CreateDaoFlowNetwork / CreateDaoFlowMetadata; the publish dialog is TxFlowDialog (simulated signing). Close -> the connected workspace,
 // "View DAO" on success -> Dao.dc.html (the app links /dao/<network>/<ens or address>).
 // Validation (messages from en.json app.shared.formField.error / createDao.createDaoForm.metadata.ens.error / wizardPage.step.error):
 // name required "DAO name is mandatory."; ENS (only on Ethereum mainnet) [a-z0-9-] else "ENS subdomain is invalid.";

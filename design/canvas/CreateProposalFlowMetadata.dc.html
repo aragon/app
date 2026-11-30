@@ -32,7 +32,7 @@ body{margin:0}
       <sc-if value="{{hasResources}}" hint-placeholder-val="{{no}}">
         <div class="resources-input__list">
           <sc-for list="{{resources}}" as="res">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm resources-input__item">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="resources-input__item">
               <x-import component-from-global-scope="GovUiKit.InputText" label="URL" placeholder="https://" value="{{res.url}}" alert="{{res.urlAlert}}" on-change="{{res.changeUrl}}" on-blur="{{res.blurUrl}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.InputText" label="Link text" is-optional="{{yes}}" max-length="{{d40}}" placeholder="{{res.namePlaceholder}}" value="{{res.name}}" on-change="{{res.changeName}}"></x-import>
               <div class="resources-input__menu">

@@ -28,7 +28,7 @@ body{margin:0}
         <p class="wizard-nav__name">{{wizardName}}</p>
         <sc-if value="{{hasDao}}" hint-placeholder-val="{{no}}">
           <div class="wizard-nav__dao">
-            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" label="{{daoName}}" copy="{{no}}" class-name="text-sm leading-tight text-nowrap text-neutral-500"></x-import>
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" label="{{daoName}}" copy="{{no}}" class-name="type-supporting--compact-meta text-nowrap text-surface-secondary"></x-import>
             <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="sm"></x-import>
           </div>
         </sc-if>
@@ -49,7 +49,7 @@ body{margin:0}
 //   <dc-import name="WizardNav" wizard-name="Create DAO" hint-size="100%,91px"></dc-import>
 // Props:
 //   wizardName    the wizard's name (layoutWizard `name`, e.g. "Create DAO", "Create proposal").
-//   exitHref      where the close button goes (default Explore.dc.html, the app's "/").
+//   exitHref      where the close button goes (default the connected workspace; Explore is not part of the app's flows).
 //   daoName, daoAddress, daoAvatar
 //                 the DAO line under the name, shown by wizards opened inside a DAO (create proposal, create process);
 //                 leave daoAddress unset for create DAO / create workspace, which have no DAO.
@@ -62,7 +62,7 @@ class Component extends DCLogic {
     return {
       no: false,
       wizardName: p.wizardName ?? 'Create DAO',
-      exitHref: p.exitHref ?? 'Explore.dc.html',
+      exitHref: p.exitHref ?? 'Workspace.dc.html?wallet=connected',
       hasDao: p.daoAddress != null,
       daoName: p.daoName,
       daoAddress: p.daoAddress,

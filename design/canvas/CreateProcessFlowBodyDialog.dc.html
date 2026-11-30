@@ -20,7 +20,7 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{open}}" on-open-change="{{onOpenChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" size="lg" hidden-title="Add voting body" hidden-description="Create a new voting body for your DAO">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Add voting body" on-close="{{onClose}}"></x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pb-1.5">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pb-inset-tight--fixed-6">
     <div class="dlg-wizard-form" onKeyDown="{{onEnter}}">
 
       <sc-if value="{{isSelect}}" hint-placeholder-val="{{yes}}">
@@ -60,10 +60,10 @@ body{margin:0}
 
       <sc-if value="{{isMultisigMembership}}" hint-placeholder-val="{{no}}">
         <div class="addr-list">
-          <x-import component-from-global-scope="GovUiKit.InputContainer" id="members" label="Members" help-text="These addresses will be the only ones able to participate." use-custom-wrapper="{{yes}}" class-name="gap-3">
+          <x-import component-from-global-scope="GovUiKit.InputContainer" id="members" label="Members" help-text="These addresses will be the only ones able to participate." use-custom-wrapper="{{yes}}" class-name="gap-related!">
             <fieldset class="addr-list__fieldset">
               <sc-for list="{{multisig.members}}" as="m" hint-placeholder-count="1">
-                <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm addr-item">
+                <x-import component-from-global-scope="GovUiKit.Card" class-name="addr-item">
                   <div class="addr-item__inner">
                     <div class="addr-item__input"><x-import component-from-global-scope="GovUiKit.AddressInput" aria-label="{{m.ariaLabel}}" placeholder="ENS or 0x…" chain-id="{{chainId}}" value="{{m.value}}" on-change="{{m.onChange}}" on-accept="{{m.onAccept}}" on-blur="{{m.onBlur}}" alert="{{m.alert}}"></x-import></div>
                     <div class="addr-item__remove"><x-import component-from-global-scope="GovUiKit.Button" aria-label="Remove member" icon-left="CLOSE" size="sm" variant="tertiary" disabled="{{m.cannotRemove}}" on-click="{{m.onRemove}}"></x-import></div>
@@ -161,7 +161,7 @@ body{margin:0}
           <dc-import name="CreateProcessFlowNumberInput" vm="{{gov.support}}" hint-size="100%,220px"></dc-import>
           <dc-import name="CreateProcessFlowNumberInput" vm="{{gov.participation}}" hint-size="100%,200px"></dc-import>
           <sc-if value="{{gov.hasDuration}}" hint-placeholder-val="{{yes}}">
-            <x-import component-from-global-scope="GovUiKit.InputContainer" class-name="flex flex-col gap-6" id="minDuration" label="{{gov.durationLabel}}" help-text="{{gov.durationHelp}}" use-custom-wrapper="{{yes}}">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" class-name="flex flex-col" id="minDuration" label="{{gov.durationLabel}}" help-text="{{gov.durationHelp}}" use-custom-wrapper="{{yes}}">
               <dc-import name="CreateProcessFlowDuration" vm="{{gov.duration}}" hint-size="100%,260px"></dc-import>
             </x-import>
           </sc-if>

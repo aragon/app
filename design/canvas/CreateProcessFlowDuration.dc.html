@@ -18,7 +18,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm advanced-date-input__duration">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="advanced-date-input__duration">
   <div class="advanced-date-input__fields">
     <x-import component-from-global-scope="GovUiKit.InputNumber" label="Minutes" max="{{d59}}" min="{{zero}}" placeholder="0 min" suffix="min" value="{{minutes}}" on-change="{{onMinutes}}" on-blur="{{onBlur}}"></x-import>
     <x-import component-from-global-scope="GovUiKit.InputNumber" label="Hours" max="{{d23}}" min="{{zero}}" placeholder="0 h" suffix="h" value="{{hours}}" on-change="{{onHours}}" on-blur="{{onBlur}}"></x-import>

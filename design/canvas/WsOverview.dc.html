@@ -21,16 +21,16 @@
               <div class="page-header__text">
                 <div class="page-header__title">
                   <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Meridian Ecosystem</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="text-base text-neutral-500 md:text-lg">Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.</x-import>
                 </div>
                 <div class="page-header__stats">
                   <div class="page-stat">
-                    <div class="page-stat__value"><p>4</p></div>
-                    <p class="page-stat__label">Accounts</p>
+                    <div class="page-stat__value"><p>$14.35M</p></div>
+                    <p class="page-stat__label">All balances</p>
                   </div>
                   <div class="page-stat">
-                    <div class="page-stat__value"><p>0</p></div>
-                    <p class="page-stat__label">Targets</p>
+                    <div class="page-stat__value"><p>4</p></div>
+                    <p class="page-stat__label">Accounts</p>
                   </div>
                 </div>
               </div>
@@ -46,15 +46,14 @@
             <div class="page-section">
               <div class="ws-section__heading">
                 <div class="page-section__header">
-                  <x-import component-from-global-scope="GovUiKit.Heading" size="h2">To-dos</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h2">To do</x-import>
                 </div>
-                <p class="ws-section__description">Across every account in Meridian Ecosystem. To-dos belong to your wallet; the workspace only filters them.</p>
               </div>
               <sc-if value="{{disconnected}}" hint-placeholder-val="{{false}}">
-                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="Connect a wallet to see your to-dos" description="To-dos are what your wallet can vote on or sign right now across the accounts of this workspace." object-illustration="{{walletIllustration}}" is-stacked="{{no}}" primary-button="{{connectButton}}"></x-import>
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No wallet connected" description="Connect one to see what’s waiting on you across all accounts in this workspace." object-illustration="{{walletIllustration}}" is-stacked="{{no}}" secondary-button="{{connectButton}}"></x-import>
               </sc-if>
               <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
-                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="Nothing is waiting for you" description="Active proposals you can vote on and Safe transactions you can sign will show up here." object-illustration="{{checkIllustration}}" is-stacked="{{no}}"></x-import>
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="You’re all caught up" description="Check back here when something needs your signature." object-illustration="{{checkIllustration}}" is-stacked="{{no}}"></x-import>
               </sc-if>
               <sc-if value="{{hasTodos}}" hint-placeholder-val="{{true}}">
                 <x-import component-from-global-scope="GovUiKit.Card" class-name="ws-todo-preview">
@@ -84,7 +83,7 @@
               </div>
               <div class="ws-account-list">
                 <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
-                  <x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{a.href}}" class-name="flex items-center gap-3 p-4 md:p-6">
+                  <x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{a.href}}" class-name="flex items-center gap-related p-inset-surface">
                     <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{netBadge}}"></x-import></sc-if>
                     <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0" badge="{{netBadge}}"></x-import></sc-if>
                     <div class="ws-account-item__text">
@@ -99,7 +98,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Resources</x-import>
               </div>
@@ -116,7 +115,8 @@
 // PART of the workspace prototype (mounted by Workspace.dc.html). Props: onNav(target), wallet ('connected' | ''), onConnect(), scope (unused, 'all').
 // All-accounts overview (apps/app: modules/workspace/pages/workspaceDetailsPage/workspaceDetailsPageClient.tsx, components
 // workspaceTodoPreview(+Item), workspaceAccountItem): header, the to-do preview (3 rows, "View all" -> all:todos when more),
-// the accounts list (each row -> account:<id>:overview), Resources aside. 0 targets, so no Targets section (as in the app).
+// the accounts list (each row -> account:<id>:overview), Resources aside. 0 targets, so no Targets section (as in the app). Header stats
+// All balances · Accounts (spec: no Targets stat).
 // To-dos follow the app's rules: ACTIVE proposals the wallet can vote on, then Safe transactions it can sign. Their state is
 // derived from the DAO prototypes' shared state (window.__atlasDao /
 // window.__nspState (what the visitor did on the proposal pages).
@@ -147,8 +147,8 @@ class Component extends DCLogic {
     return {
       netBadge,
       onClick: this.click, yes: true, no: false, two: 2,
-      walletIllustration: { object: 'WALLET' }, checkIllustration: { object: 'CHAIN' },
-      connectButton: { label: 'Connect wallet', iconLeft: 'BLOCKCHAIN_WALLET', onClick: () => { if (typeof this.props.onConnect === 'function') this.props.onConnect(); } },
+      walletIllustration: { object: 'WALLET' }, checkIllustration: { object: 'SUCCESS' },
+      connectButton: { label: 'Connect', onClick: () => { if (typeof this.props.onConnect === 'function') this.props.onConnect(); } },
       disconnected: !connected, empty: connected && all.length === 0, hasTodos: all.length > 0,
       preview: all.slice(0, 3), hasMore: all.length > 3,
       accounts: [

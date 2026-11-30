@@ -47,7 +47,7 @@ body{margin:0}
                 <div class="autocomplete-group__header"><p class="autocomplete-group__name">{{g.name}}</p><hr class="autocomplete-group__rule"><p class="autocomplete-group__info">{{g.info}}</p><hr class="autocomplete-group__rule autocomplete-group__rule--end"></div>
                 <sc-for list="{{g.items}}" as="it" hint-placeholder-count="1">
                   <div class="autocomplete-item" role="option" aria-selected="false" onClick="{{it.onSelect}}">
-                    <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-neutral-300"></x-import><p class="autocomplete-item__name">{{it.name}}</p></span>
+                    <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="icon-surface-default"></x-import><p class="autocomplete-item__name">{{it.name}}</p></span>
                     <span class="autocomplete-item__trail"><span class="autocomplete-item__info">{{it.selector}}</span></span>
                   </div>
                 </sc-for>
@@ -79,7 +79,7 @@ class Component extends DCLogic {
     return { yes: true, no: false, mode, onMode: vm.onMode || noop, isAny: mode === 'ANY', isSelected: mode === 'SELECTED',
       settingsIllustration: { object: 'SETTINGS' }, selectors, noSelectors: selectors.length === 0, hasSelectors: selectors.length > 0, alert: vm.alert,
       search: vm.search || '', onSearch: vm.onSearch || noop, onSearchFocus: vm.onSearchFocus || noop, onSearchKey: vm.onSearchKey || noop, onSearchBlur: vm.onSearchBlur || noop, menuOpen: !!vm.menuOpen,
-      inputWrap: vm.menuOpen ? 'shadow-primary-lg border-primary-400 autocomplete__input--open' : '', groups: vm.groups || [] };
+      inputWrap: vm.menuOpen ? 'shadow-primary-lg border-surface-selected autocomplete__input--open' : '', groups: vm.groups || [] };
   }
 }
 </script>

@@ -20,7 +20,7 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <sc-if value="{{isIntro}}" hint-placeholder-val="{{no}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Lock tokens onboarding" hidden-description="Lock tokens onboarding">
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col items-center gap-4">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col items-center gap-group">
     <x-import component-from-global-scope="GovUiKit.EmptyState" heading="{{introHeading}}" description="Lock more tokens to increase your voting power." object-illustration="{{illustration}}" primary-button="{{introPrimary}}" secondary-button="{{introSecondary}}"></x-import>
   </x-import>
 </x-import>
@@ -32,7 +32,7 @@ body{margin:0}
     <dc-import name="LockFlowLockForm" mode="before" wallet="{{wallet}}" symbol="{{symbol}}" balance="{{balance}}" locked="{{locked}}" allowance="{{allowance}}" on-submit="{{onSubmit}}" on-cancel="{{onClose}}" on-connect="{{onConnect}}" hint-size="100%,300px"></dc-import>
   </sc-if>
   <sc-if value="{{isOnboarding}}" hint-placeholder-val="{{no}}">
-    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-4 pt-4 pb-6">
+    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pb-inset-surface-wide pt-inset-surface-flat--fixed-16">
       <dc-import name="LockFlowLockForm" mode="dialog" wallet="{{wallet}}" symbol="{{symbol}}" balance="{{balance}}" locked="{{locked}}" allowance="{{allowance}}" on-submit="{{onSubmit}}" on-cancel="{{onClose}}" on-connect="{{onConnect}}" hint-size="100%,380px"></dc-import>
     </x-import>
   </sc-if>

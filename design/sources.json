@@ -130,6 +130,12 @@
                 "apps/app/src/modules/finance/dialogs/transactionDetailDialog/**"
             ]
         },
+        "ContentFooter": {
+            "sources": [
+                "apps/app/src/modules/application/components/footer/**",
+                "apps/app/src/shared/components/aragonLogo/**"
+            ]
+        },
         "CreateDaoFlow": {
             "route": "/create/dao",
             "sources": [
@@ -273,46 +279,6 @@
             "sources": [
                 "apps/app/src/modules/governance/dialogs/simulateActionsDialog/**",
                 "apps/app/src/modules/governance/components/actionComposer/**"
-            ]
-        },
-        "CreateWorkspaceFlow": {
-            "route": "/create/workspace",
-            "sources": [
-                "apps/app/src/modules/workspace/pages/createWorkspacePage/**",
-                "apps/app/src/modules/workspace/components/createWorkspaceForm/**",
-                "apps/app/src/modules/workspace/components/layoutWizardCreateWorkspace/**",
-                "apps/app/src/modules/workspace/components/workspaceWizard/**",
-                "apps/app/src/shared/components/wizards/**",
-                "apps/app/src/modules/application/components/navigations/**"
-            ]
-        },
-        "CreateWorkspaceFlowAccounts": {
-            "sources": [
-                "apps/app/src/modules/workspace/components/createWorkspaceForm/**",
-                "apps/app/src/modules/workspace/components/workspaceAccount*/**"
-            ]
-        },
-        "CreateWorkspaceFlowAddressFields": {
-            "sources": [
-                "apps/app/src/modules/workspace/components/createWorkspaceForm/**",
-                "apps/app/src/shared/components/forms/addressesInput/**"
-            ]
-        },
-        "CreateWorkspaceFlowMetadata": {
-            "sources": [
-                "apps/app/src/modules/workspace/components/createWorkspaceForm/**",
-                "apps/app/src/shared/components/forms/avatarInput/**"
-            ]
-        },
-        "CreateWorkspaceFlowPublishDialog": {
-            "sources": [
-                "apps/app/src/modules/workspace/dialogs/publishWorkspaceDialog/**"
-            ]
-        },
-        "CreateWorkspaceFlowTargets": {
-            "sources": [
-                "apps/app/src/modules/workspace/components/createWorkspaceForm/**",
-                "apps/app/src/shared/components/daoTargetIndicator/**"
             ]
         },
         "Dao": {
@@ -940,6 +906,13 @@
                 "apps/app/src/modules/finance/components/assetList/**"
             ]
         },
+        "WsAccountPicker": {
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceAccount*/**",
+                "apps/app/src/shared/components/dataListSelect/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**"
+            ]
+        },
         "WsAccountSafe": {
             "route": "/workspace/[workspaceId]/[accountId]/settings",
             "sources": [
@@ -956,12 +929,36 @@
                 "apps/app/src/modules/workspace/components/workspaceTodoPreview/**"
             ]
         },
+        "WsAddAccountsDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceAddAccountsDialog/**"
+            ]
+        },
+        "WsAddWorkspaceDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceSelector/**"
+            ]
+        },
         "WsAssets": {
             "route": "/workspace/[workspaceId]/all/assets",
             "sources": [
                 "apps/app/src/modules/workspace/pages/workspaceAssetsPage/**",
                 "apps/app/src/modules/workspace/components/workspaceAssetList/**",
                 "apps/app/src/modules/workspace/components/workspaceAssetsAsideCard/**"
+            ]
+        },
+        "WsCreateAccountDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceCreateAccountDialog/**",
+                "apps/app/src/modules/safe/dialogs/safeDeployTransactionDialog/**",
+                "apps/app/src/modules/createDao/dialogs/publishDaoDialog/**"
+            ]
+        },
+        "WsGettingStarted": {
+            "route": "/workspace",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceEntryPage/**",
+                "apps/app/src/shared/components/wizards/**"
             ]
         },
         "WsMembers": {
@@ -982,6 +979,12 @@
                 "apps/app/src/modules/workspace/components/workspaceSelector/**",
                 "apps/app/src/modules/workspace/components/workspaceAccount*/**",
                 "apps/app/src/modules/workspace/components/workspaceSectionGuard/**"
+            ]
+        },
+        "WsNewWorkspace": {
+            "route": "/workspace/[workspaceId]/all/overview",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceDetailsPage/**"
             ]
         },
         "WsOverview": {
@@ -1027,6 +1030,11 @@
         "WsWelcomeDialog": {
             "sources": [
                 "apps/app/src/modules/workspace/dialogs/workspaceWelcomeDialog/**"
+            ]
+        },
+        "XeDepositDialog": {
+            "sources": [
+                "apps/app/src/modules/finance/constants/**"
             ]
         }
     }

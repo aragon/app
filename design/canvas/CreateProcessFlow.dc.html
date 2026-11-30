@@ -285,7 +285,7 @@ class Component extends DCLogic {
     return {
       name: s.name, processKey: s.key, description: s.desc,
       nameAlert: R('name') ? this.alertOf(e.name) : undefined, keyAlert: R('key') ? this.alertOf(e.key) : undefined, descriptionAlert: R('desc') ? this.alertOf(e.desc) : undefined,
-      descriptionWrap: s.descFocus ? 'border-primary-400 shadow-primary' : '',
+      descriptionWrap: s.descFocus ? 'border-surface-selected shadow-accent-default' : '',
       onName: (ev) => this.setState({ name: ev.target.value }), onNameBlur: () => this.mut((x) => { x.name = x.name.trim(); x.touched.name = true; }),
       onKey: (ev) => this.setState({ key: ev.target.value.replace(/[<>]/g, '').toUpperCase() }), onKeyBlur: () => this.mut((x) => { x.key = x.key.trim(); x.touched.key = true; }),
       onDescription: (ev) => this.setState({ desc: ev.target.value, descFocus: true }), onDescriptionBlur: () => this.mut((x) => { x.touched.desc = true; x.descFocus = false; }),

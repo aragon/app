@@ -18,13 +18,13 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<form class="flex flex-col gap-4" onSubmit="{{submit}}" noValidate="{{yes}}">
+<form class="flex flex-col gap-group" onSubmit="{{submit}}" noValidate="{{yes}}">
   <p class="wf-info">Wrap {{under}} to get voting power.</p>
-  <div class="flex flex-col gap-3">
-    <div class="flex flex-col gap-y-3">
+  <div class="flex flex-col gap-related">
+    <div class="flex flex-col gap-y-related">
       <x-import component-from-global-scope="GovUiKit.InputContainer" id="wrapAmount" wrapper-class-name="transfer-amount__field items-center" alert="{{alert}}" variant="{{variant}}">
         <div class="wf-token"><x-import component-from-global-scope="GovUiKit.Avatar" size="xs" src="assets/mock/token/nsp.svg"></x-import><span>{{under}}</span></div>
-        <input class="size-full rounded-xl bg-transparent px-4 py-3 caret-neutral-500 transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
+        <input class="size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
         <p class="wf-fiat">{{fiat}}</p>
       </x-import>
       <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{percent}}" on-change="{{onPercent}}" variant="space-between">
@@ -37,16 +37,16 @@ body{margin:0}
     </div>
   </div>
   <sc-if value="{{isDialog}}" hint-placeholder-val="{{no}}">
-    <div class="flex flex-col gap-9">
+    <div class="flex flex-col gap-section-wide--fixed-36">
       <p class="footer-info">Wrapping tokens will transfer them out of your wallet to the wrapping contract, where they can be withdrawn back to your wallet at any time.</p>
-      <div class="flex gap-3 justify-between">
+      <div class="flex gap-related justify-between">
         <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{cancel}}">Cancel</x-import>
         <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-right="CHEVRON_RIGHT" disabled="{{noBalance}}" on-click="{{press}}">{{submitLabel}}</x-import>
       </div>
     </div>
   </sc-if>
   <sc-if value="{{isPanel}}" hint-placeholder-val="{{yes}}">
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-related">
       <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" disabled="{{noBalance}}" on-click="{{press}}">{{submitLabel}}</x-import>
       <sc-if value="{{hasWrapped}}" hint-placeholder-val="{{yes}}">
         <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="lg" on-click="{{unwrap}}">Unwrap {{wrappedShort}} {{wsym}}</x-import>
