@@ -98,7 +98,8 @@ export const WorkspaceGateAccountPrompt: React.FC<
                 <RadioGroup
                     label={t('app.workspace.workspaceGateAccountPrompt.label')}
                     onValueChange={setSelectedId}
-                    value={activeId}
+                    // Controlled from the first render: no workspace is selected while the list loads.
+                    value={activeId ?? ''}
                 >
                     {options.map(({ id, label }) => (
                         <Radio key={id} label={label} value={id} />
