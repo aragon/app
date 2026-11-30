@@ -2,8 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { roleVocabularyUtils } from './roleVocabularyUtils';
 
+// biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
+const testDir = __dirname;
 const kitRoot = path.resolve(
-    import.meta.dirname,
+    testDir,
     '../../../../../node_modules/@aragon/gov-ui-kit',
 );
 
