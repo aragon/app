@@ -54,13 +54,17 @@ describe('safeSettings utils', () => {
         // networks Safe never serves - both cases where the version genuinely is not known.
         const row = safeSettingsUtils.addressRow({
             address: safeInfo.address,
-            safeName: 'founders.safe.eth',
             t,
         });
 
-        expect(row.definition).toEqual('founders.safe.eth');
+        // The full address, handed to the kit's address output even without a link, which names it.
+        expect(row.definition).toEqual(safeInfo.address);
         expect(row.copyValue).toEqual(safeInfo.address);
-        expect(row.link).toBeUndefined();
+        expect(row.link).toEqual({
+            href: undefined,
+            isExternal: true,
+            isOnchainEntity: true,
+        });
         expect(row.description).toEqual('Safe unknown version');
     });
 
@@ -82,7 +86,11 @@ describe('safeSettings utils', () => {
             'Enabled modules',
         ]);
         expect(rows[0].copyValue).toEqual(guard);
-        expect(rows[0].link).toBeUndefined();
+        expect(rows[0].link).toEqual({
+            href: undefined,
+            isExternal: true,
+            isOnchainEntity: true,
+        });
         expect(rows[1].definition).toEqual('2');
         expect(safeSettingsUtils.authorityRows({ safeInfo, t })).toEqual([]);
     });
@@ -162,6 +170,10 @@ describe('safeSettings utils', () => {
             t,
         });
 
-        expect(row.link).toBeUndefined();
+        expect(row.link).toEqual({
+            href: undefined,
+            isExternal: true,
+            isOnchainEntity: true,
+        });
     });
 });

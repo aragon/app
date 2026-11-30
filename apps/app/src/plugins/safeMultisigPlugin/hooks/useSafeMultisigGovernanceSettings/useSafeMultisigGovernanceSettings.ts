@@ -1,9 +1,6 @@
 'use client';
 
-import {
-    type IDefinitionSetting,
-    useResolveAddressText,
-} from '@aragon/gov-ui-kit';
+import type { IDefinitionSetting } from '@aragon/gov-ui-kit';
 import {
     safeAppAccountUrl,
     safeShortNameFromNetwork,
@@ -36,8 +33,6 @@ export const useSafeMultisigGovernanceSettings = (
     const { data: safeInfo } = useSafeInfo({
         urlParams: { network, address: pluginAddress },
     });
-    // A Safe has no name onchain: its address book or ENS name, else its short address.
-    const safeName = useResolveAddressText(pluginAddress);
 
     /**
      * A native body's settings are snapshotted onto its sub-proposal at creation, so its Settings
@@ -87,7 +82,6 @@ export const useSafeMultisigGovernanceSettings = (
         safeInfo,
         address: safeInfo.address,
         version: safeInfo.version,
-        safeName,
         safeHref: safeAppAccountUrl({ network, address: pluginAddress }),
         isDecided,
         settledTransaction: settledReport?.transaction,

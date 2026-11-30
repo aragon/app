@@ -3,8 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as connectedWalletGuardApi from '@/modules/application/hooks/useConnectedWalletGuard';
 import * as walletAccountApi from '@/modules/application/hooks/useWalletAccount';
-import type { IUseEnsNameReturn } from '@/modules/ens';
-import * as ensModule from '@/modules/ens';
 import {
     generateSafeConfirmation,
     generateSafeMultisigTransaction,
@@ -21,6 +19,10 @@ import {
     generateReactQueryResultSuccess,
     generateReactQueryResultSuccessWithData,
 } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfo } from '@/shared/testUtils/generators/safeInfo';
 import {
     generateSafeInfoResponse,
@@ -60,8 +62,6 @@ describe('<SafeTransactionVoting /> component', () => {
         'useConnectedWalletGuard',
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
 
     const open = jest.fn();
     const checkWalletConnection = jest.fn();
@@ -142,14 +142,6 @@ describe('<SafeTransactionVoting /> component', () => {
             onSuccess?.(),
         );
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
-        const unresolved = {
-            data: null,
-            isLoading: false,
-        } as unknown as IUseEnsNameReturn;
-        useEnsNameSpy.mockReturnValue(unresolved);
-        useEnsAvatarSpy.mockReturnValue(
-            unresolved as unknown as ReturnType<typeof ensModule.useEnsAvatar>,
-        );
     });
 
     afterEach(() => {
@@ -188,6 +180,19 @@ describe('<SafeTransactionVoting /> component', () => {
         expect(
             screen.getByRole('tab', { name: 'Settings' }),
         ).toBeInTheDocument();
+    });
+
+    it('shows the Safe in its settings with its name and full address', async () => {
+        mockSafe({ transaction: generateTransaction([ownerTwo]) });
+        render(
+            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+
+        expectNameAndFullAddress('Treasury Safe', safeAddress);
     });
 
     it('opens the Safe transaction dialog once the wallet is connected when an owner approves', async () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     type IProposalAction as IGukProposalAction,
     ProposalActions,
 } from '@aragon/gov-ui-kit';
@@ -39,22 +40,28 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
         actionViewRegistry.getViewBySelector(fnSelector) ??
         actionViewRegistry.getViewByActionType(action.type);
 
-    return customActionView ? (
-        <ProposalActions.Item<IProposalActionData>
-            action={{ ...action, daoId } as IProposalActionData}
-            actionFunctionSelector={fnSelector}
-            CustomComponent={customActionView.componentDetails}
-            chainId={chainId}
-            index={index}
-            readOnly={true}
-        />
-    ) : (
-        <ProposalActions.Item
-            action={action}
-            actionFunctionSelector={fnSelector}
-            chainId={chainId}
-            index={index}
-            readOnly={true}
-        />
+    // An action is what the user votes on, approves or executes: a decision surface, where addresses show their name
+    // and full address together.
+    return (
+        <AddressDisplayBoundary>
+            {customActionView ? (
+                <ProposalActions.Item<IProposalActionData>
+                    action={{ ...action, daoId } as IProposalActionData}
+                    actionFunctionSelector={fnSelector}
+                    CustomComponent={customActionView.componentDetails}
+                    chainId={chainId}
+                    index={index}
+                    readOnly={true}
+                />
+            ) : (
+                <ProposalActions.Item
+                    action={action}
+                    actionFunctionSelector={fnSelector}
+                    chainId={chainId}
+                    index={index}
+                    readOnly={true}
+                />
+            )}
+        </AddressDisplayBoundary>
     );
 };

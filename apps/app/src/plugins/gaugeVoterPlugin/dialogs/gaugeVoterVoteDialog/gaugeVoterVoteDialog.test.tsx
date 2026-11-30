@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { GaugeVoterPluginDialogId } from '../../constants/gaugeVoterPluginDialogId';
 import { generateGauge } from '../../testUtils';
 import {
@@ -106,6 +110,17 @@ describe('<GaugeVoterVoteDialog /> component', () => {
             </GukModulesProvider>
         );
     };
+
+    it('shows each gauge with its name and full address', () => {
+        render(
+            <AddressBookWrapper names={{ [gaugeA.address]: 'Main gauge' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        expect(screen.getByText('Gauge A')).toBeInTheDocument();
+        expectNameAndFullAddress('Main gauge', gaugeA.address);
+    });
 
     it('initializes each gauge with the equal-default weight of "1" when there are no existing votes', () => {
         render(createTestComponent());

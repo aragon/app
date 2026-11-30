@@ -1,4 +1,5 @@
 import {
+    AddressDisplayBoundary,
     type IProposalActionsArrayControls,
     type ProposalActionComponent,
     ProposalActions,
@@ -47,38 +48,44 @@ export const ProposalActionsEditList: React.FC<
         .map((action) => action.fieldId)
         .filter((id): id is string => id != null);
 
+    // The actions being built are what the user will sign or put to a vote: addresses show their name and full address
+    // together, including the address fields of each action.
     return (
-        <ProposalActions.Root
-            editMode={true}
-            expandedActions={expandedActions}
-            onExpandedActionsChange={noOpActionsChange}
-        >
-            <ProposalActions.Container emptyStateDescription="">
-                {actionsMerged.map((action, index) => {
-                    const functionSelector =
-                        proposalActionUtils.actionToFunctionSelector(action);
+        <AddressDisplayBoundary>
+            <ProposalActions.Root
+                editMode={true}
+                expandedActions={expandedActions}
+                onExpandedActionsChange={noOpActionsChange}
+            >
+                <ProposalActions.Container emptyStateDescription="">
+                    {actionsMerged.map((action, index) => {
+                        const functionSelector =
+                            proposalActionUtils.actionToFunctionSelector(
+                                action,
+                            );
 
-                    return (
-                        <ProposalActions.Item<IProposalActionData>
-                            action={action}
-                            actionCount={actionsMerged.length}
-                            actionFunctionSelector={functionSelector}
-                            arrayControls={getArrayControls(index)}
-                            CustomComponent={
-                                customActionComponents[action.type] ??
-                                actionViewRegistry.getViewBySelector(
-                                    functionSelector,
-                                )?.componentCreate
-                            }
-                            chainId={chainId}
-                            editMode={true}
-                            formPrefix={`actions.${index.toString()}`}
-                            key={action.fieldId}
-                            value={action.fieldId}
-                        />
-                    );
-                })}
-            </ProposalActions.Container>
-        </ProposalActions.Root>
+                        return (
+                            <ProposalActions.Item<IProposalActionData>
+                                action={action}
+                                actionCount={actionsMerged.length}
+                                actionFunctionSelector={functionSelector}
+                                arrayControls={getArrayControls(index)}
+                                CustomComponent={
+                                    customActionComponents[action.type] ??
+                                    actionViewRegistry.getViewBySelector(
+                                        functionSelector,
+                                    )?.componentCreate
+                                }
+                                chainId={chainId}
+                                editMode={true}
+                                formPrefix={`actions.${index.toString()}`}
+                                key={action.fieldId}
+                                value={action.fieldId}
+                            />
+                        );
+                    })}
+                </ProposalActions.Container>
+            </ProposalActions.Root>
+        </AddressDisplayBoundary>
     );
 };

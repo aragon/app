@@ -23,6 +23,10 @@ import * as translationsProvider from '@/shared/components/translationsProvider'
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
 import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
+import {
     generateSafeInfoResponse,
     generateSafeNextNonceResponse,
 } from '@/shared/testUtils/generators/safeResponse';
@@ -43,17 +47,30 @@ jest.mock('@safe-global/protocol-kit', () => ({
     EthSafeTransaction: jest.fn(),
 }));
 
-// The review content verifies the payload on its own; the dialog only consumes its verdict.
+// The review content verifies the payload on its own; the dialog only consumes its verdict. It shows the Safe address,
+// to check how an address shows inside the dialog.
 jest.mock('../../components/safeTransactionReviewContent', () => ({
     SafeTransactionReviewContent: ({
         onGateChange,
+        safeAddress,
     }: {
         onGateChange: (isBlocked: boolean) => void;
-    }) => (
-        <button onClick={() => onGateChange(false)} type="button">
-            confirm-review
-        </button>
-    ),
+        safeAddress: string;
+    }) => {
+        const { AddressOutput } =
+            jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+                '@aragon/gov-ui-kit',
+            );
+
+        return (
+            <>
+                <AddressOutput address={safeAddress} />
+                <button onClick={() => onGateChange(false)} type="button">
+                    confirm-review
+                </button>
+            </>
+        );
+    },
 }));
 
 describe('<SafeCreateTransactionDialog /> component', () => {
@@ -324,6 +341,17 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         await screen.findByRole('button', { name: 'confirm-review' });
 
         expect(getCreateButton()).toBeDisabled();
+    });
+
+    it('shows the Safe address with its name and full address', async () => {
+        render(
+            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        await screen.findByRole('button', { name: 'confirm-review' });
+        expectNameAndFullAddress('Treasury Safe', safeAddress);
     });
 
     it('reports a transaction that could not be built', async () => {

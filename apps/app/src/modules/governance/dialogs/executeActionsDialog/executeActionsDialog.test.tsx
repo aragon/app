@@ -12,6 +12,10 @@ import {
     generateDao,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { testLogger } from '@/test/utils';
 import { ExecuteActionsDialog } from './executeActionsDialog';
@@ -27,6 +31,20 @@ jest.mock('next/navigation', () => ({
 jest.mock('@tanstack/react-query', () => ({
     __esModule: true,
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
+}));
+
+const shownAddress = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+
+// Puts an address in the dialog's content, to check how it shows there.
+jest.mock('@/shared/components/networkSwitchAlert', () => ({
+    NetworkSwitchAlert: () => {
+        const { AddressOutput } =
+            jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+                '@aragon/gov-ui-kit',
+            );
+
+        return <AddressOutput address={shownAddress} />;
+    },
 }));
 
 describe('<ExecuteActionsDialog /> component', () => {
@@ -115,6 +133,16 @@ describe('<ExecuteActionsDialog /> component', () => {
         expect(
             screen.getByText(/executeActionsDialog.step.submit.label/),
         ).toBeInTheDocument();
+    });
+
+    it('shows an address in its content with its name and full address', () => {
+        render(
+            <AddressBookWrapper names={{ [shownAddress]: 'Treasury' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        expectNameAndFullAddress('Treasury', shownAddress);
     });
 
     it('auto-prepares the transaction once the DAO is loaded', async () => {

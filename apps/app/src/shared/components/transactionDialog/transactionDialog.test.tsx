@@ -1,4 +1,9 @@
-import { Dialog, GukModulesProvider, IconType } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    Dialog,
+    GukModulesProvider,
+    IconType,
+} from '@aragon/gov-ui-kit';
 import * as ReactQuery from '@tanstack/react-query';
 import {
     act,
@@ -25,6 +30,10 @@ import {
     generateReactQueryResultSuccess,
     generateStepperResult,
 } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import {
     PendingTransactionStatus,
@@ -294,6 +303,19 @@ describe('<TransactionDialog /> component', () => {
         expect(screen.getByText(description)).toBeInTheDocument();
         expect(screen.getByText(children)).toBeInTheDocument();
         expect(screen.getByTestId('footer-mock')).toBeInTheDocument();
+    });
+
+    it('shows an address in its content with its name and full address', () => {
+        const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent({
+                    children: <AddressOutput address={address} />,
+                })}
+            </AddressBookWrapper>,
+        );
+
+        expectNameAndFullAddress('Treasury', address);
     });
 
     it('forwards its dialog id and proceed-anyway callback to the footer', () => {

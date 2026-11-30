@@ -1,7 +1,6 @@
 import {
     AddressOutput,
     Avatar,
-    addressUtils,
     Button,
     DataList,
     formatterUtils,
@@ -70,8 +69,7 @@ export const GaugeVoterVoteDialogItem: React.FC<
         onRemove,
     } = props;
 
-    const displayGaugeName =
-        gaugeName ?? addressUtils.truncateAddress(gaugeAddress);
+    const displayGaugeName = gaugeName ?? gaugeAddress;
     const avatarFallback = (
         <span className="flex size-full items-center justify-center bg-primary-400 text-neutral-0">
             {displayGaugeName.slice(0, 2).toUpperCase()}
@@ -99,17 +97,14 @@ export const GaugeVoterVoteDialogItem: React.FC<
                         src={gaugeAvatar}
                     />
                 )}
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-base text-neutral-800">
-                        <AddressOutput
-                            address={gaugeAddress}
-                            copy={false}
-                            label={gaugeName ?? undefined}
-                        />
-                    </span>
-                    <span className="truncate text-sm text-neutral-500">
-                        <AddressOutput address={gaugeAddress} copy={false} />
-                    </span>
+                {/* The gauge's own name, then its address: its name in the address book and the full address. */}
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    {gaugeName != null && (
+                        <span className="truncate text-base text-neutral-800">
+                            {gaugeName}
+                        </span>
+                    )}
+                    <AddressOutput address={gaugeAddress} />
                 </div>
             </div>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:self-end">

@@ -327,7 +327,8 @@ export const TextMode: Story = {
 };
 
 /**
- * On a decision surface, the name and the full address always show together. No popover, no edit button.
+ * On a decision surface, the name and the full address always show together. No popover, no edit button. A link
+ * stays on the full address.
  */
 export const DecisionSurface: Story = {
     render: () => (

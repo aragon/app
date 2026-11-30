@@ -450,7 +450,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
  * Decision surface: the name on line 1 and the full address on line 2, always together.
  */
 const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
-    const { address, label, chainId, className } = props;
+    const { address, label, chainId, href, isExternal = true, className } = props;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
     const resolved = useResolveAddress(address, chainId);
@@ -460,6 +460,9 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     }
 
     const checksumAddress = addressUtils.getChecksum(address);
+    // The full address keeps the link the address has anywhere else.
+    const isLink = href != null && href.length > 0;
+    const fullAddress = <span className="font-mono text-sm break-all">{checksumAddress}</span>;
     const hasLabelProp = label != null;
     const warnings = hasLabelProp ? [] : resolved.warnings;
     const name = hasLabelProp ? label : resolved.label;
@@ -495,8 +498,14 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     return (
         <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-0.5', className)}>
             <span className="flex h-6 min-w-0 items-center gap-x-1">{line1}</span>
-            <Clipboard copyValue={checksumAddress} size="sm" variant="avatar-neutral">
-                <span className="font-mono text-sm break-all">{checksumAddress}</span>
+            <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
+                {isLink ? (
+                    <Link className="min-w-0" href={href} isExternal={isExternal}>
+                        {fullAddress}
+                    </Link>
+                ) : (
+                    fullAddress
+                )}
             </Clipboard>
         </span>
     );

@@ -1,10 +1,15 @@
 import {
+    AddressOutput,
     GukModulesProvider,
     ProposalActionTypeNoBasicView,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as proposalActionsItem from '@/modules/governance/components/proposalActionsItem';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import {
     type ITransactionExecutionActionsProps,
@@ -78,6 +83,23 @@ describe('<TransactionExecutionActions /> component', () => {
         );
         expect(screen.getByText('action-view')).toBeInTheDocument();
         expect(proposalActionsItemSpy).not.toHaveBeenCalled();
+    });
+
+    it('shows the addresses of an action with their name and full address', async () => {
+        getDaoIndependentViewSpy.mockReturnValue({
+            actionType: action.type,
+            componentDetails: () => <AddressOutput address={action.to} />,
+            isDaoIndependent: true,
+        });
+
+        render(
+            <AddressBookWrapper names={{ [action.to]: 'Treasury' }}>
+                {createTestComponent({ actions: [action], actionCount: 1 })}
+            </AddressBookWrapper>,
+        );
+        await userEvent.click(screen.getAllByRole('button')[0]);
+
+        expectNameAndFullAddress('Treasury', action.to);
     });
 
     it('renders the normalized actions in the context of the DAO when set', () => {

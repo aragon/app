@@ -58,7 +58,7 @@ export const SafeAccountPageClient: React.FC<ISafeAccountPageClientProps> = (
         !isNetworkSupported ||
         SafeServiceError.isUnsupportedChainError(safeInfoError);
 
-    // A Safe has no name onchain: its address book or ENS name, else its short address.
+    // The page title: a Safe has no name onchain, so its address book or ENS name, else its short address.
     const safeName = useResolveAddressText(checksummedAddress);
     // The Safe app is the address's destination, not the explorer: this page is the in-app
     // account view, and the Safe app is where an owner keeps working with the account
@@ -86,7 +86,6 @@ export const SafeAccountPageClient: React.FC<ISafeAccountPageClientProps> = (
     const detailRows = [
         safeSettingsUtils.addressRow({
             address: checksummedAddress,
-            safeName,
             safeHref: addressLink,
             version: safeInfo?.version,
             t,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, MemberAvatar, Tag } from '@aragon/gov-ui-kit';
+import { AddressOutput, Card, MemberAvatar, Tag } from '@aragon/gov-ui-kit';
 import type { Address } from 'viem';
 import { useTranslations } from '@/shared/components/translationsProvider';
 
@@ -43,6 +43,8 @@ export const AragonProfilePreviewCard: React.FC<
                 <p className="truncate text-xl leading-tight text-neutral-800">
                     {label}
                 </p>
+                {/* The wallet the name belongs to, in full: the card sits on the dialogs that sign for it. */}
+                {address != null && <AddressOutput address={address} />}
             </div>
         </Card>
     );

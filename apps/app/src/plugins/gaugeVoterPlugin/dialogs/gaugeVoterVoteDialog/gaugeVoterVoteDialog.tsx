@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     Dialog,
     formatterUtils,
     invariant,
@@ -223,8 +224,9 @@ export const GaugeVoterVoteDialog: React.FC<IGaugeVoterVoteDialogProps> = (
         [totalVotingPower],
     );
 
+    // Dividing the votes between gauges is a decision surface: addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header
                 description={t(
                     'app.plugins.gaugeVoter.gaugeVoterVoteDialog.content.description',
@@ -263,6 +265,6 @@ export const GaugeVoterVoteDialog: React.FC<IGaugeVoterVoteDialogProps> = (
                     totalVotingPower={formattedTotalVotingPower}
                 />
             </Dialog.Footer>
-        </>
+        </AddressDisplayBoundary>
     );
 };

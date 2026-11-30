@@ -76,7 +76,7 @@ Renders a proposal-action simulation summary (status, total actions, last-simula
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:13`
+- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:14`
 
 ### AddressInput
 
@@ -162,7 +162,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:505`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:514`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider

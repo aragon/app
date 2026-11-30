@@ -2,11 +2,16 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as daoService from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
 import {
     generateDao,
+    generateDialogContext,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { GovernanceDialogId } from '../../../constants/governanceDialogId';
+import type { IWalletConnectActionDialogParams } from '../../../dialogs/walletConnectActionDialog';
+import { generateProposalAction } from '../../../testUtils';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import type { IActionComposerProps } from './actionComposer';
 import { ActionComposer } from './actionComposer';
@@ -47,6 +52,34 @@ describe('ActionComposer', () => {
         expect(
             screen.getByRole('button', { name: /walletConnect/i }),
         ).toBeInTheDocument();
+    });
+
+    // WalletConnect requests become actions of the list being built, which shows their addresses in full: they never
+    // go to the wallet on their own.
+    it('adds the actions of WalletConnect requests to the actions being built', async () => {
+        const open = jest.fn();
+        const useDialogContextSpy = jest
+            .spyOn(dialogProvider, 'useDialogContext')
+            .mockReturnValue(generateDialogContext({ open }));
+        const onAddAction = jest.fn();
+        const action = generateProposalAction();
+        render(createTestComponent({ onAddAction }));
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /walletConnect/i }),
+        );
+        const [dialogId, { params }] = open.mock.calls[0] as [
+            string,
+            { params: IWalletConnectActionDialogParams },
+        ];
+        params.onAddActionsClick([action]);
+
+        expect(dialogId).toEqual(GovernanceDialogId.WALLET_CONNECT_ACTION);
+        expect(onAddAction).toHaveBeenCalledWith([
+            { ...action, daoId: 'dao-1', meta: undefined },
+        ]);
+
+        useDialogContextSpy.mockRestore();
     });
 
     it('does not render WalletConnect button when hideWalletConnect is true', () => {

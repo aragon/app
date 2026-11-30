@@ -1,6 +1,4 @@
-import { AddressResolutionProvider, addressEntryKey } from '@aragon/gov-ui-kit';
 import { renderHook } from '@testing-library/react';
-import { createElement, type ReactNode } from 'react';
 import {
     generateSppProposal,
     generateSppStage,
@@ -75,29 +73,19 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         expect(terms).not.toContain(`${key}.version`);
         expect(terms).toContain(`${key}.safe`);
     });
-    it('names the Safe row from the address book', () => {
-        const entries = new Map([
-            [
-                addressEntryKey(body, 0),
-                { label: 'Treasury Safe', source: 'workspace' as const },
-            ],
-        ]);
-        const wrapper = ({ children }: { children: ReactNode }) =>
-            createElement(AddressResolutionProvider, { entries, children });
-
-        const { result } = renderHook(
-            () =>
-                useSafeMultisigGovernanceSettings({
-                    daoId,
-                    pluginAddress: body,
-                    settings: {},
-                }),
-            { wrapper },
+    it('hands the Safe address to the row, whose address output names it', () => {
+        const { result } = renderHook(() =>
+            useSafeMultisigGovernanceSettings({
+                daoId,
+                pluginAddress: body,
+                settings: {},
+            }),
         );
 
         const safeRow = result.current.find(
             (setting) => setting.term === `${key}.safe`,
         );
-        expect(safeRow?.definition).toEqual('Treasury Safe');
+        expect(safeRow?.definition).toEqual(body);
+        expect(safeRow?.link?.isOnchainEntity).toBe(true);
     });
 });

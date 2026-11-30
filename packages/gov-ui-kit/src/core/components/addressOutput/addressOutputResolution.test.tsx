@@ -249,6 +249,15 @@ describe('<AddressOutput /> address resolution', () => {
             expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
         });
 
+        it('keeps the link on the full address', () => {
+            inBoundary({ href: 'https://explorer.test/address', isExternal: true }, own);
+            expect(screen.getByText('Treasury')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: new RegExp(checksum) })).toHaveAttribute(
+                'href',
+                'https://explorer.test/address',
+            );
+        });
+
         it('shows "No name saved" without a label and "Name not shown" after an invalid label', () => {
             inBoundary();
             expect(screen.getByText('No name saved')).toBeInTheDocument();
