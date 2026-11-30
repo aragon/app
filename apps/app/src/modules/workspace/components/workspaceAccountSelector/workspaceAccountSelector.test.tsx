@@ -204,7 +204,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('displays the address once for an account labelled by its address', () => {
+    it('displays the network under an account labelled by its address', () => {
         const truncatedAddress = addressUtils.truncateAddress(daoAddress);
         mockAccountOptions({
             activeOption: { ...daoOption, label: truncatedAddress },
@@ -213,6 +213,30 @@ describe('<WorkspaceAccountSelector /> component', () => {
         render(createTestComponent());
 
         expect(screen.getAllByText(truncatedAddress)).toHaveLength(1);
+        expect(
+            screen.getByText(
+                networkDefinitions[daoOption.account!.network].name,
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('counts a single account in the singular', async () => {
+        getWorkspaceSpy.mockResolvedValue({
+            ...workspace,
+            accounts: [daoAccount],
+        });
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByRole('button'));
+
+        const allAccountsItem = await screen.findByRole('menuitem', {
+            name: /^All accounts/,
+        });
+        expect(
+            await within(allAccountsItem).findByText(
+                'app.workspace.workspaceAccountSelector.account (count=1)',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('lists every option with its avatar, using the account avatars for the aggregated option, then the add account item', async () => {
@@ -253,7 +277,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
         await userEvent.click(trigger);
 
         const allAccountsItem = await screen.findByRole('menuitem', {
-            name: 'All accounts',
+            name: /^All accounts/,
         });
         const menuAvatar = await within(allAccountsItem).findByRole('img', {
             hidden: true,
@@ -437,6 +461,25 @@ describe('<WorkspaceAccountSelector /> component', () => {
         expect(
             within(items[1] as HTMLElement).getByText(
                 addressUtils.truncateAddress(daoOption.account!.address),
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('counts the accounts of the workspace under All accounts', async () => {
+        getWorkspaceSpy.mockResolvedValue({
+            ...workspace,
+            accounts: [daoAccount, safeAccount],
+        });
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByRole('button'));
+
+        const allAccountsItem = await screen.findByRole('menuitem', {
+            name: /^All accounts/,
+        });
+        expect(
+            await within(allAccountsItem).findByText(
+                'app.workspace.workspaceAccountSelector.accounts (count=2)',
             ),
         ).toBeInTheDocument();
     });
@@ -651,7 +694,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
             await userEvent.click(screen.getByRole('button'));
 
             const allAccountsItem = await screen.findByRole('menuitem', {
-                name: 'All accounts',
+                name: /^All accounts/,
             });
             await waitFor(() =>
                 expect(
@@ -676,7 +719,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
             await userEvent.click(screen.getByRole('button'));
 
             const allAccountsItem = await screen.findByRole('menuitem', {
-                name: 'All accounts',
+                name: /^All accounts/,
             });
             expect(
                 await within(allAccountsItem).findByRole('img', {

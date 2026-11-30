@@ -173,7 +173,7 @@ test.describe('First-time workspace experience', () => {
                 ],
             );
             await page.goto('/workspace/my-workspace-12345678/all/overview');
-            await page.locator('button[class*="bottom-18"]').click();
+            await page.locator('button[class*="top-1/2"]').click();
             await expect(
                 page.getByRole('heading', { name: 'Workspace registry' }),
             ).toBeVisible();
@@ -230,7 +230,7 @@ test.describe('First-time workspace experience', () => {
                 }),
             ).toBeVisible();
 
-            await page.locator('button[class*="bottom-18"]').click();
+            await page.locator('button[class*="top-1/2"]').click();
             page.once('dialog', (dialog) => dialog.accept());
             await registryFileInput.setInputFiles({
                 name: 'blank-aragon-workspaces.json',
@@ -256,7 +256,7 @@ test.describe('First-time workspace experience', () => {
                 /\/workspace\/aragon-demo\/all\/overview$/,
             );
             await expect(
-                page.getByRole('link', { name: 'Workspace admin' }),
+                page.getByRole('link', { name: 'Members', exact: true }),
             ).toBeVisible();
             const polygonSafe = page
                 .getByRole('link', { name: /Polygon Safe/ })

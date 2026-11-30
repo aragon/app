@@ -30,7 +30,7 @@ test.describe('Sidebar navigation', () => {
     test.describe('desktop', () => {
         test.use({ viewport: { width: 1440, height: 900 } });
 
-        test('replaces the navigation bar and the page footer on the DAO pages', async ({
+        test('replaces the navigation bar on the DAO pages and keeps the footer in the page', async ({
             page,
         }) => {
             await page.goto(`${daoUrl}/dashboard`);
@@ -42,9 +42,6 @@ test.describe('Sidebar navigation', () => {
                     sidebar.getByRole('link', { name, exact: true }),
                 ).toBeVisible();
             }
-            await expect(
-                sidebar.getByRole('link', { name: /Governed on/ }),
-            ).toHaveAttribute('href', '/');
             // The DAO heads the sidebar as it heads the dialog, rather than as a button opening that same dialog.
             await expect(
                 sidebar.getByText(dao.name, { exact: true }),
@@ -52,7 +49,15 @@ test.describe('Sidebar navigation', () => {
             await expect(
                 sidebar.getByRole('button', { name: dao.name }),
             ).toHaveCount(0);
-            await expect(page.getByRole('contentinfo')).toBeHidden();
+            // The footer is the last line of the page content, not a block of the sidebar.
+            await expect(
+                sidebar.getByRole('link', { name: /Powered by/ }),
+            ).toHaveCount(0);
+            await expect(
+                page
+                    .getByRole('contentinfo')
+                    .getByRole('link', { name: /Powered by/ }),
+            ).toHaveAttribute('href', 'https://aragon.org');
 
             await sidebar
                 .getByRole('link', { name: 'Assets', exact: true })
@@ -61,7 +66,7 @@ test.describe('Sidebar navigation', () => {
             await expect(daoSidebar(page)).toBeVisible();
         });
 
-        test('lists the workspace sections and its settings on the workspace pages', async ({
+        test('lists the workspace sections on the workspace pages and its settings in the workspace menu', async ({
             page,
         }) => {
             // The workspace registry is a local-storage mock for now, so the workspace is seeded before the app loads.
@@ -91,7 +96,7 @@ test.describe('Sidebar navigation', () => {
             await page.goto(`/workspace/${workspace.id}/all/overview`);
 
             const sidebar = page.getByRole('navigation').filter({
-                has: page.getByRole('link', { name: 'Workspace admin' }),
+                has: page.getByRole('link', { name: 'Members', exact: true }),
             });
             await expect(sidebar).toBeVisible();
             await expect(
@@ -102,8 +107,8 @@ test.describe('Sidebar navigation', () => {
             );
             await expect(
                 sidebar.getByRole('link', { name: 'Workspace admin' }),
-            ).toHaveAttribute('href', `/workspace/${workspace.id}/admin`);
-            await expect(page.getByRole('contentinfo')).toBeHidden();
+            ).toHaveCount(0);
+            await expect(page.getByRole('contentinfo')).toBeVisible();
             // Permissions and settings belong to a DAO account: the aggregated scope has neither.
             await expect(
                 sidebar.getByRole('link', { name: 'Settings', exact: true }),
@@ -129,6 +134,16 @@ test.describe('Sidebar navigation', () => {
             await expect(
                 page.getByRole('heading', { name: 'Account', exact: true }),
             ).toBeVisible();
+
+            await sidebar
+                .getByRole('button', { name: new RegExp(workspace.name) })
+                .click();
+            await page
+                .getByRole('menuitem', { name: `${workspace.name} settings` })
+                .click();
+            await expect(page).toHaveURL(
+                new RegExp(`/workspace/${workspace.id}/admin$`),
+            );
         });
     });
 

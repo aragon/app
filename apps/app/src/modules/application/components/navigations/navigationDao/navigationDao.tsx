@@ -26,8 +26,8 @@ import { daoUtils } from '@/shared/utils/daoUtils';
 import { daoVisibilityUtils } from '@/shared/utils/daoVisibilityUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWalletAccount } from '../../../hooks/useWalletAccount';
-import { FooterSidebar } from '../../footer';
 import { SupportChatTrigger } from '../../supportChat';
+import { NavigationBarWallet } from '../navigationBarWallet';
 import { NavigationSidebarAccount } from '../navigationSidebarAccount';
 import { NavigationDaoHome } from './navigationDaoHome';
 import { navigationDaoUtils } from './navigationDaoUtils';
@@ -112,6 +112,7 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
             : ApplicationDialogId.CONNECT_WALLET;
         open(dialog);
     };
+    const handleConnect = () => open(ApplicationDialogId.CONNECT_WALLET);
 
     const walletUser =
         isMounted && address != null
@@ -151,13 +152,10 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
             {withSidebar && (
                 <Navigation.Sidebar
                     footer={
-                        <>
-                            <NavigationSidebarAccount
-                                onClick={handleWalletClick}
-                                user={walletUser}
-                            />
-                            <FooterSidebar />
-                        </>
+                        <NavigationSidebarAccount
+                            onConnect={handleConnect}
+                            user={walletUser}
+                        />
                     }
                     header={
                         <div className="flex flex-col gap-nav-related--fixed-12 px-inset-nav-item pt-inset-nav-item--fixed-8">
@@ -187,7 +185,17 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                         />
                     )}
                     <div className="flex items-center gap-x-nav-related lg:gap-x-nav-related--fixed-12">
-                        <Wallet onClick={handleWalletClick} user={walletUser} />
+                        {withSidebar ? (
+                            <NavigationBarWallet
+                                onConnect={handleConnect}
+                                user={walletUser}
+                            />
+                        ) : (
+                            <Wallet
+                                onClick={handleWalletClick}
+                                user={walletUser}
+                            />
+                        )}
                         <Navigation.Trigger
                             className="md:hidden"
                             onClick={openDialog}
