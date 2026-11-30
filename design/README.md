@@ -50,8 +50,8 @@ The prototypes:
 - `Workspace.dc.html`: a workspace holding the three mock DAOs and a Safe. All-accounts overview, to-dos, proposals,
   members, assets and transactions; the account selector; each account's pages, which are the same part files the
   DAO prototypes use; the Safe's dashboard and pending transactions.
-- `SafeTransactionFlow.dc.html`: creating a Safe transaction from the workspace: add a contract, add an action,
-  review, sign.
+- `SafeTransactionFlow.dc.html`: creating a Safe transaction from the workspace: add a transfer or a contract, add an
+  action, simulate (or skip), review, sign.
 - `WrapFlow.dc.html`: wrapping and unwrapping a governance token, on the members page of a sample DAO.
 - `LockFlow.dc.html`: lock-to-vote on a sample DAO: locking, unlocking, voting, and the dialogs between them.
 
@@ -136,6 +136,9 @@ on a canvas", says what to do when a canvas's copy falls behind.
   the workspace, on the transaction's voting card, as in the app. The review dialog's warning states, rejecting a
   transaction and error states are not drawn. A Safe transaction created in "Create a Safe transaction" does not then
   appear in the workspace's queue. Everything Safe except the account page was built from source with no screenshot.
+  In "Create a Safe transaction" the Connect (WalletConnect) button does nothing: its dialog, the unsupported-network
+  and used-code errors and the listener are not drawn, nor are the simulation error and limit states. The asset
+  dialog of a Safe transfer lists the Meridian mock assets, not the Safe's balances.
 - **Safe transactions in the workspace.** An expanded Safe transaction follows the app's components (a voting card
   with Breakdown, Votes and Settings tabs, the simulation, the actions; an execution summary once executed), and a
   transaction can be rejected, which adds the rejection as its own row. Rebuilt from source on 20 November after a
