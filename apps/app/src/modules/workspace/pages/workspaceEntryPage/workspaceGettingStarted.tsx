@@ -6,7 +6,6 @@ import {
     Card,
     CardEmptyState,
     Heading,
-    IconType,
     Spinner,
 } from '@aragon/gov-ui-kit';
 import { useDisconnect } from '@reown/appkit/react';
@@ -272,7 +271,6 @@ export const WorkspaceGettingStarted: React.FC = () => {
                                     </Card>
                                     <Button
                                         className="self-start"
-                                        iconLeft={IconType.PLUS}
                                         onClick={handleCreateAccount}
                                         size="md"
                                         variant={

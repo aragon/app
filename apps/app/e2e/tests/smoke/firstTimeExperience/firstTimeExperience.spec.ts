@@ -184,7 +184,7 @@ test.describe('First-time workspace experience', () => {
                 debugHeadings.indexOf('Simulation'),
             );
 
-            // Scoped to the debug panel: the workspace selector has a file input of its own (Import workspace).
+            // Scoped to the debug panel: the Add workspace dialog has a file input of its own.
             const registryFileInput = page
                 .locator('section')
                 .filter({
@@ -303,8 +303,11 @@ test.describe('First-time workspace experience', () => {
                 })
                 .click();
             await expect(
-                page.getByRole('menuitem', { name: 'Create workspace' }),
+                page.getByRole('menuitem', { name: 'Add workspace' }),
             ).toBeVisible();
+            await expect(
+                page.getByRole('menuitem', { name: 'Import workspace' }),
+            ).toHaveCount(0);
             await expect(
                 page.getByRole('menuitem', { name: 'My workspace' }),
             ).toHaveCount(0);
@@ -387,7 +390,7 @@ test.describe('First-time workspace experience', () => {
             });
             await expect(addExistingAccount).toBeVisible();
             await expect(
-                page.getByRole('button', { name: 'Create a new account' }),
+                page.getByRole('button', { name: 'Create account' }),
             ).toBeVisible();
 
             await addExistingAccount.click();
@@ -402,9 +405,7 @@ test.describe('First-time workspace experience', () => {
         }) => {
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
-            await page
-                .getByRole('button', { name: 'Create a new account' })
-                .click();
+            await page.getByRole('button', { name: 'Create account' }).click();
 
             await expect(
                 page.getByRole('dialog', { name: 'Create new DAO' }),

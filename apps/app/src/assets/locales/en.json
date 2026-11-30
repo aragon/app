@@ -3882,9 +3882,9 @@
     "safe": {
       "safeDeployTransactionDialog": {
         "addressError": "Unable to read the deployed Safe address. Try again.",
-        "title": "Deploy Safe Account",
-        "description": "To deploy the account, confirm the onchain transaction in your wallet.",
-        "submit": "Deploy Safe Account",
+        "title": "Create Safe Account",
+        "description": "To create the account, confirm the onchain transaction in your wallet.",
+        "submit": "Create Safe Account",
         "success": "Done"
       },
       "safeAccountPage": {
@@ -4581,13 +4581,6 @@
       "governanceBodyInfo": {
         "external": "External address"
       },
-      "networkInput": {
-        "label": "Network",
-        "tag": {
-          "beta": "Beta",
-          "testnet": "Testnet"
-        }
-      },
       "networkSwitchAlert": {
         "body": "Switch to {{networkName}} in your wallet.",
         "title": "Switch network"
@@ -4717,41 +4710,27 @@
       }
     },
     "workspace": {
+      "addWorkspaceDialog": {
+        "title": "Add workspace",
+        "option": {
+          "empty": {
+            "label": "Create empty workspace",
+            "description": "Build it yourself."
+          },
+          "import": {
+            "label": "Import existing workspace",
+            "description": "Upload a workspace JSON file you exported."
+          }
+        },
+        "action": {
+          "create": "Create workspace",
+          "upload": "Upload workspace JSON",
+          "cancel": "Cancel"
+        },
+        "importError": "This file is not a valid workspace export.",
+        "createError": "Unable to create the workspace. Try again."
+      },
       "createWorkspaceForm": {
-        "accounts": {
-          "add": "Add account",
-          "helpText": "The accounts whose assets, transactions and members this workspace brings together.",
-          "identity": {
-            "resolving": "Checking address…",
-            "type": {
-              "dao": "DAO",
-              "safe": "Safe"
-            }
-          },
-          "label": "Accounts",
-          "metadata": {
-            "description": {
-              "label": "Account description"
-            },
-            "hide": "Remove metadata",
-            "name": {
-              "label": "Account name"
-            },
-            "show": "Add metadata",
-            "title": "Metadata"
-          },
-          "remove": "Remove account"
-        },
-        "address": {
-          "label": "Address",
-          "placeholder": "0x… or ENS name"
-        },
-        "error": {
-          "duplicateAddress": "This address is already used on the selected network.",
-          "invalidAddress": "Enter a valid address or ENS name.",
-          "unsupportedAccount": "This address is not an Aragon DAO or a Safe on the selected network.",
-          "unverifiedAccount": "This address could not be verified right now. Please try again."
-        },
         "metadata": {
           "description": {
             "helpText": "This is shown on the workspace pages so visitors know what this workspace covers.",
@@ -4763,52 +4742,7 @@
           "resources": {
             "helpText": "These are shown as links on the workspace pages. They are best suited for your website, social media, or other communication channels."
           }
-        },
-        "targets": {
-          "add": "Add target",
-          "helpText": "Addresses this workspace relates to. They are stored as-is for now and will later be used to discover accounts automatically.",
-          "label": "Targets",
-          "remove": "Remove target"
         }
-      },
-      "createWorkspacePage": {
-        "steps": {
-          "ACCOUNTS": {
-            "description": "Add the accounts belonging to this workspace. Each one is identified by its network and address. This step is optional and accounts can be added later.",
-            "name": "Add accounts",
-            "title": "Add accounts"
-          },
-          "METADATA": {
-            "description": "Describe your workspace so visitors know what it covers. Don't worry if these aren't final—any of these fields can be changed later.",
-            "name": "Describe your workspace",
-            "title": "Describe your workspace"
-          },
-          "TARGETS": {
-            "description": "Add the addresses this workspace relates to. This step is optional and can be left empty.",
-            "name": "Add targets",
-            "title": "Add targets"
-          }
-        },
-        "submitLabel": "Create workspace"
-      },
-      "layoutWizardCreateWorkspace": {
-        "name": "Create workspace"
-      },
-      "publishWorkspaceDialog": {
-        "button": {
-          "retry": "Try again",
-          "success": "View workspace"
-        },
-        "create": {
-          "error": {
-            "description": "The workspace could not be created. Check your connection and try again.",
-            "title": "Unable to create the workspace"
-          },
-          "submit": "Create workspace",
-          "success": "Workspace created",
-          "title": "Create workspace"
-        },
-        "summary": "{{accounts}} accounts · {{targets}} targets"
       },
       "workspaceAccountAvatar": {
         "safe": "Safe"
@@ -4874,7 +4808,7 @@
           "action": "Add an existing account",
           "description": "This workspace has no accounts yet. Add the DAOs and Safes it should bring together.",
           "heading": "Add a Safe or an Aragon account",
-          "createAction": "Create a new account"
+          "createAction": "Create account"
         },
         "section": {
           "accounts": "Accounts",
@@ -4895,7 +4829,7 @@
         "description": "This workspace isn't on this device. Workspaces are saved in the browser they were created in, so a link from someone else or another device won't open here.",
         "heading": "Workspace not found",
         "action": {
-          "create": "Create workspace",
+          "add": "Add workspace",
           "open": "Go to my workspaces"
         }
       },
@@ -4905,8 +4839,8 @@
         "label": "Workspace",
         "newWorkspace": "{{name}} (new)",
         "action": {
-          "confirm": "Open",
-          "create": "Create workspace"
+          "add": "Add workspace",
+          "confirm": "Open"
         }
       },
       "workspaceEntryPage": {
@@ -4918,10 +4852,10 @@
       },
       "workspaceGettingStarted": {
         "name": "Getting started",
-        "title": "Add accounts",
-        "description": "Choose the accounts you want to include in your workspace. You can add or remove them anytime.",
+        "title": "Set up your workspace",
+        "description": "See balances, transactions and what’s waiting on your signature across your Safes and Aragon DAOs in one place. Choose the accounts to start with. You can add or remove them anytime.",
         "action": {
-          "createAccount": "Create a new account",
+          "createAccount": "Create account",
           "later": "Add accounts later",
           "add": "Add accounts",
           "addOne": "Add 1 account",
@@ -5067,9 +5001,7 @@
         "message": "{{account}} isn't part of {{workspace}}."
       },
       "workspaceSelector": {
-        "create": "Create workspace",
-        "import": "Import workspace",
-        "importError": "This file is not a valid workspace export.",
+        "add": "Add workspace",
         "settings": "Workspace settings",
         "settingsLabel": "{{workspace}} settings"
       },
@@ -5266,17 +5198,17 @@
           "add": "Add accounts",
           "addOne": "Add 1 account",
           "addMany": "Add {{count}} accounts",
-          "createAccount": "Create a new account"
+          "createAccount": "Create account"
         },
         "error": "Unable to add the accounts. Try again."
       },
       "workspaceCreateAccountDialog": {
         "title": "Create account",
-        "submit": "Deploy account",
+        "submit": "Create account",
         "steps": {
           "NETWORK": {
             "title": "Select chain",
-            "description": "The chain you choose is where your account will be deployed."
+            "description": "The chain you choose is where your account will be created."
           },
           "DETAILS": {
             "title": "Account details",
@@ -5288,7 +5220,7 @@
           },
           "TYPE": {
             "title": "Account type",
-            "description": "Choose how the account is deployed. Both use the signers and approvals you set."
+            "description": "Choose the kind of account to create. Both use the signers and approvals you set."
           }
         },
         "network": {
@@ -5335,9 +5267,9 @@
           }
         },
         "deploy": {
-          "title": "Deploy Aragon Account",
-          "description": "To deploy the account, confirm the onchain transaction in your wallet.",
-          "submit": "Deploy Aragon Account",
+          "title": "Create Aragon Account",
+          "description": "To create the account, confirm the onchain transaction in your wallet.",
+          "submit": "Create Aragon Account",
           "success": "Continue"
         }
       },

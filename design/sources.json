@@ -157,8 +157,7 @@
         },
         "CreateDaoFlowNetwork": {
             "sources": [
-                "apps/app/src/modules/createDao/components/createDaoForm/**",
-                "apps/app/src/shared/components/forms/networkInput/**"
+                "apps/app/src/modules/createDao/components/createDaoForm/**"
             ]
         },
         "CreateProcessFlow": {
@@ -936,7 +935,7 @@
         },
         "WsAddWorkspaceDialog": {
             "sources": [
-                "apps/app/src/modules/workspace/components/workspaceSelector/**"
+                "apps/app/src/modules/workspace/dialogs/addWorkspaceDialog/**"
             ]
         },
         "WsAssets": {

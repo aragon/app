@@ -12,11 +12,11 @@ describe('workspaceDialogsDefinitions', () => {
         ).toBeFalsy();
     });
 
-    it('does not require a wallet to create a workspace', () => {
-        // Workspaces are stored locally, so creating one does not read the connected address. Flagging it
-        // would make `DialogRoot` render null for a disconnected user, and saving would silently do nothing.
+    it('does not require a wallet to add a workspace', () => {
+        // Workspaces are stored locally, so adding one does not read the connected address. Flagging it
+        // would make `DialogRoot` render null for a disconnected user, and the button would silently do nothing.
         expect(
-            workspaceDialogsDefinitions[WorkspaceDialogId.PUBLISH_WORKSPACE]
+            workspaceDialogsDefinitions[WorkspaceDialogId.ADD_WORKSPACE]
                 .requiresWallet,
         ).toBeFalsy();
     });

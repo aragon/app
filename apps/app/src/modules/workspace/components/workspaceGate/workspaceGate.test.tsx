@@ -4,7 +4,8 @@ import { render, screen } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
@@ -20,6 +21,7 @@ describe('<WorkspaceGate /> component', () => {
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
 
     const notFoundError = new AragonBackendServiceError(
         AragonBackendServiceError.notFoundCode,
@@ -51,9 +53,11 @@ describe('<WorkspaceGate /> component', () => {
                 typeof NextNavigation.useSearchParams
             >,
         );
+        useDialogContextSpy.mockReturnValue(generateDialogContext());
     });
 
     afterEach(() => {
+        useDialogContextSpy.mockReset();
         getWorkspaceSpy.mockReset();
         getWorkspaceListSpy.mockReset();
         getAccountsSpy.mockReset();
