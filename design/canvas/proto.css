@@ -4,10 +4,10 @@
 
 /* ---- CreateDaoFlow: apps/app modules/createDao/components/createDaoForm (createDaoFormNetwork, createDaoFormMetadata) ---- */
 /* createDaoFormNetwork: sections `flex flex-col gap-10`, section `gap-4`, list `gap-y-2 md:gap-y-3` */
-.cdf-sections { display: flex; flex-direction: column; gap: 40px; }
-.cdf-section { display: flex; flex-direction: column; gap: 16px; }
-.cdf-list { display: flex; flex-direction: column; gap: 8px; }
-@media (min-width: 48rem) { .cdf-list { gap: 12px; } }
+.cdf-sections { display: flex; flex-direction: column; gap: var(--guk-space-gap-section-wide); }
+.cdf-section { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); }
+.cdf-list { display: flex; flex-direction: column; gap: var(--guk-space-gap-related--8-12); }
+@media (min-width: 48rem) { .cdf-list { gap: var(--guk-space-md-gap-related--8-12); } }
 /* ENS input wrapperClassName "w-full md:w-1/2" */
 .cdf-ens { width: 100%; }
 @media (min-width: 48rem) { .cdf-ens { width: 50%; } }
@@ -25,16 +25,16 @@
 .app-sidebar { height: 100dvh; }
 
 /* Agent D: DAO shell + wallet. Connect-wallet SDK modal (Reown AppKit look, third-party markup). */
-.wc-scrim { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(235,235,235,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.wc-scrim { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat) var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat); background: rgba(235,235,235,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .wc-modal { width: 100%; max-width: 368px; box-sizing: border-box; padding: 20px 14px 18px; background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 4px 20px rgba(0,0,0,.08); color: #141414; font-family: var(--font-sans), sans-serif; }
 .wc-modal__head { position: relative; display: flex; align-items: center; justify-content: center; height: 32px; margin-bottom: 14px; }
-.wc-modal__title { font-size: 16px; line-height: 24px; letter-spacing: -.2px; }
+.wc-modal__title { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; letter-spacing: -.2px; }
 .wc-modal__help { position: absolute; left: 10px; top: 6px; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1.4px solid #141414; border-radius: 50%; font-size: 11px; line-height: 1; }
 .wc-modal__close { position: absolute; right: 8px; top: 0; width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; font-size: 24px; line-height: 32px; color: #141414; }
-.wc-modal__terms { display: flex; align-items: center; gap: 8px; padding: 0 12px 14px; font-size: 12px; line-height: 20px; letter-spacing: -.3px; color: #3a3a3a; }
+.wc-modal__terms { display: flex; align-items: center; gap: var(--guk-space-gap-related--fixed-8); padding: 0 12px 14px; font-size: 12px; line-height: 20px; letter-spacing: -.3px; color: #3a3a3a; }
 .wc-modal__check { flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 1.2px solid #8a8a8a; border-radius: 5px; }
-.wc-modal__list { display: flex; flex-direction: column; gap: 4px; }
-.wc-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; font: inherit; text-align: left; }
+.wc-modal__list { display: flex; flex-direction: column; gap: var(--guk-space-gap-tight); }
+.wc-row { display: flex; width: 100%; align-items: center; gap: var(--guk-space-gap-related); padding: var(--guk-space-gap-related--fixed-10) var(--guk-space-x-inset-item-flat--fixed-12) var(--guk-space-gap-related--fixed-10) var(--guk-space-x-inset-item-flat--fixed-12); border: 0; border-radius: 14px; background: transparent; cursor: pointer; font: inherit; text-align: left; }
 .wc-row:hover { background: #f1f1f1; }
 .wc-row__icon { flex: none; width: 32px; height: 32px; border-radius: 8px; }
 .wc-row__name { flex: 1; font-size: 17px; line-height: 32px; letter-spacing: -.3px; color: #141414; }
@@ -57,7 +57,7 @@
 .sf-review { display: flex; flex-direction: column; min-width: 0; }
 
 /* safeTransactionReviewContent: dl flex flex-col gap-3 pt-4; rows flex justify-between gap-4 */
-.sf-dl { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-top: 16px; }
+.sf-dl { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); margin: 0; padding-top: var(--guk-space-y-inset-surface-flat--fixed-16); }
 .sf-dl--flush { padding-top: 0; }
 .sf-dl--tight { gap: 8px; padding-top: 0; }
 .sf-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
@@ -123,8 +123,8 @@
 .l2v-footer-info { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--guk-text-surface-secondary); }
 .l2v-footer-info--center { text-align: center; }
 .l2v-footer-info--left { text-align: left; }
-.l2v-form { display: flex; flex-direction: column; gap: 16px; }
-.l2v-form__col { display: flex; flex-direction: column; gap: 12px; }
+.l2v-form { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); }
+.l2v-form__col { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
 .l2v-form__col--tall { gap: 36px; }
 .l2v-form__row { display: flex; justify-content: space-between; gap: 12px; }
 .l2v-amount { display: flex; flex-direction: column; gap: 12px; }
@@ -137,8 +137,8 @@
 /* WrapFlow: plugins/tokenPlugin/components/tokenMemberPanel/tokenWrap/tokenWrapForm.tsx + modules/finance/components/assetInput */
 .wf-info { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--guk-text-surface-secondary); }
 /* assetInputToken.tsx (disabled asset field): flex items-center gap-x-1.5 px-2 cursor-default */
-.wf-token { display: flex; align-items: center; flex-shrink: 0; gap: 6px; padding: 0 8px; cursor: default; font-size: 16px; line-height: 1.25; }
-.wf-fiat { margin: 0; flex-shrink: 0; font-size: 16px; line-height: 1.25; }
+.wf-token { display: flex; align-items: center; flex-shrink: 0; gap: var(--guk-space-gap-tight--fixed-6); padding: 0 8px; cursor: default; font-size: var(--guk-type-font-size-supporting--detail-value); line-height: var(--guk-type-line-height-supporting--detail-value); }
+.wf-fiat { margin: 0; flex-shrink: 0; font-size: var(--guk-type-font-size-supporting--detail-value); line-height: var(--guk-type-line-height-supporting--detail-value); }
 
 /* Workspace prototype (agent X): WsNav menus (workspace and account selectors, drawn like the kit's Dropdown).
    Every sidebar menu (these two and the wallet menu, .um-menu) is 320px wide from its trigger's left edge; long names truncate. */
@@ -166,26 +166,26 @@
 .ws-menu__sep { height: 1px; margin: 4px 0; background: var(--guk-bg-surface-tertiary); }
 .ws-nav-dialog { display: flex; flex-direction: column; gap: 16px; padding: 32px 0 16px; }
 .ws-nav-dialog__selectors { padding: 0 16px; }
-.ws-nav-dialog__groups { display: flex; flex-direction: column; gap: 16px; padding: 0 16px; }
+.ws-nav-dialog__groups { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); padding: 0 16px; }
 /* Workspace shell: the account pages keep their own shell classes */
 
 /* Workspace prototype (agent Y): all-accounts pages */
 /* workspaceSelectAccountDialogItem: DataList.Item with px-4 py-3 md:p-6, active: border-primary-400 shadow-primary */
-.wsy-pick-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.wsy-pick-list { display: flex; flex-direction: column; gap: var(--guk-space-gap-related--fixed-8); padding: 8px 0; }
 /* workspaceSelectAccountDialogItem: px-4 py-3 md:px-6 md:py-4 (a dialog sits outside the app column: viewport md, not a container query) */
 .wsy-pick { padding: 12px 16px; text-align: left; }
 @media (min-width: 768px) { .wsy-pick { padding: 16px 24px; } }
 .wsy-pick--active, .wsy-pick--active:hover { border-color: var(--guk-border-surface-selected) !important; box-shadow: var(--shadow-accent-default) !important; }
 
 /* Agent Z: select-account dialog of the workspace transactions page (WsTransactionsAccountDialog) */
-.ws-acc-list { display: flex; flex-direction: column; gap: 8px; padding-block: 8px; }
-.ws-acc-item { display: flex; flex-direction: column; gap: 12px; }
-.ws-acc-item__lead { display: flex; align-items: center; gap: 12px; }
+.ws-acc-list { display: flex; flex-direction: column; gap: var(--guk-space-gap-related--fixed-8); padding-block: var(--guk-space-y-inset-surface-flat--fixed-8); }
+.ws-acc-item { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.ws-acc-item__lead { display: flex; align-items: center; gap: var(--guk-space-gap-related); }
 .ws-acc-item__lead--dimmed { opacity: .6; }
-.ws-acc-row { padding-top: 12px; padding-bottom: 12px; }
-@media (min-width: 768px) { .ws-acc-row { padding-top: 16px; padding-bottom: 16px; } }
+.ws-acc-row { padding-top: var(--guk-space-y-inset-item--12-16); padding-bottom: var(--guk-space-y-inset-item--12-16); }
+@media (min-width: 768px) { .ws-acc-row { padding-top: var(--guk-space-md-y-inset-item--12-16); padding-bottom: var(--guk-space-md-y-inset-item--12-16); } }
 /* name + second line: flex-col gap-1; second line: flex items-baseline gap-1.5 text-sm leading-tight, network neutral-800, address neutral-500 */
-.ws-acc-item__text { display: flex; min-width: 0; flex-grow: 1; flex-direction: column; gap: 4px; }
+.ws-acc-item__text { display: flex; min-width: 0; flex-grow: 1; flex-direction: column; gap: var(--guk-space-gap-tight); }
 .ws-acc-item__name, .ws-acc-item__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
 .ws-acc-item__name { font-size: 16px; color: var(--guk-text-surface-primary); }
 .ws-acc-item__meta { display: flex; min-width: 0; align-items: baseline; gap: 6px; font-size: 14px; color: var(--guk-text-surface-secondary); }
@@ -198,11 +198,11 @@
 /* Agent Z: data-list rows of the workspace transactions page that are not accordion items (pending Safe, DAO execution), padded as the app's px-4 py-3 md:p-6 */
 
 /* WsTransactions: expanded pending Safe transaction (workspaceTransactionListItem: flex w-full flex-col gap-y-2 md:gap-y-3; safeTransactionVoting actions/alerts pt-6) */
-.ws-safe-tx { gap: 8px; }
-@container app (min-width: 48rem) { .ws-safe-tx { gap: 12px; } }
-.ws-sv-pt { padding-top: 24px; }
+.ws-safe-tx { gap: var(--guk-space-gap-related--fixed-8); }
+@container app (min-width: 48rem) { .ws-safe-tx { gap: var(--guk-space-md-gap-related); } }
+.ws-sv-pt { padding-top: var(--guk-space-y-inset-surface-wide); }
 /* safeTransactionVoting actions row: flex flex-col items-start gap-3 pt-6 md:flex-row md:items-center; buttons w-full md:w-fit (md = the page column, and the kit stylesheet lacks md:w-fit) */
-.ws-sv-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 24px; }
+.ws-sv-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--guk-space-gap-related); padding-top: var(--guk-space-y-inset-surface-wide); }
 .ws-sv-btn { width: 100%; }
 /* NorthstarDaoProposal voting terminal (proposalVotingTerminal / sppVotingTerminalBodyContent): pt-6 md:pt-8 */
 .ns-vt-pt { padding-top: 24px; }
@@ -213,10 +213,10 @@
 .ld { display: grid; grid-template-rows: auto auto; min-height: 100dvh; overflow-x: hidden; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); font-family: inherit; }
 .ld a { color: inherit; text-decoration: none; }
 .ld h1, .ld p { margin: 0; }
-.ld-left { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 24px 20px; text-align: center; }
+.ld-left { display: flex; flex-direction: column; align-items: center; gap: var(--guk-space-gap-section); padding: 24px 24px 20px; text-align: center; }
 .ld-logo .aragon-logo { height: 32px; }
-.ld-body { display: flex; width: 100%; max-width: 560px; flex-direction: column; align-items: center; gap: 24px; }
-.ld-copy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ld-body { display: flex; width: 100%; max-width: 560px; flex-direction: column; align-items: center; gap: var(--guk-space-gap-section--24-32); }
+.ld-copy { display: flex; flex-direction: column; align-items: center; gap: var(--guk-space-gap-related); }
 .ld-title { font-size: clamp(1.25rem, 7vw, 1.75rem); line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
 .ld-desc { font-size: 16px; line-height: 1.5; text-wrap: pretty; color: var(--guk-text-surface-secondary); }
 .ld-signin { display: flex; width: 100%; max-width: 400px; flex-direction: column; gap: 12px; }
@@ -243,7 +243,7 @@
 @media (min-width: 768px) {
   .ld { height: 100dvh; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; overflow: hidden; }
   .ld-left { align-items: stretch; justify-content: space-between; padding: 48px; text-align: left; }
-  .ld-body { align-items: flex-start; gap: 32px; }
+  .ld-body { align-items: flex-start; gap: var(--guk-space-md-gap-section--24-32); }
   .ld-copy { align-items: flex-start; }
   .ld-title { font-size: clamp(1.25rem, calc(3.7vw - 7.5px), 2.5rem); }
   .ld-options { gap: 40px; }

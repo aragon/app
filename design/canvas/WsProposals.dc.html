@@ -85,7 +85,7 @@
             <sc-if value="{{isOne}}" hint-placeholder-val="{{false}}">
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{process.title}}</x-import>
-              <div style="display: flex; flex-direction: column; row-gap: 16px;">
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">{{process.text}}</p>
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="{{process.href}}">View governance process</x-import>
               </div>

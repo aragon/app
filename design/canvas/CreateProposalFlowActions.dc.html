@@ -73,7 +73,7 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="WITHDRAW">Upload</x-import>
         </div>
         <div class="action-composer__trailing">
-          <x-import component-from-global-scope="GovUiKit.Switch" checked="{{no}}" inline-label="Only show allowed actions" on-checked-changed="{{noop}}"></x-import>
+          <!-- No "Only show allowed actions" switch: the app shows it only when the process has an allowlist (conditional permissions), which Meridian's has not. -->
           <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
             <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{moreTrigger}}" constrain-content-width="{{no}}">
               <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download as JSON</x-import>

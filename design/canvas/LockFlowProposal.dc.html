@@ -51,7 +51,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="ACTIVE" end-date="{{endDate}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0x5d3f…c7e3" status="ACTIVE">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="{{totalYes}}" total-no="{{totalNo}}" total-abstain="{{totalAbstain}}" support-threshold="{{supportThreshold}}" min-participation="{{minParticipation}}" token-symbol="ORB" token-total-supply="10000000">
-                    <div style="padding-top: 32px;">
+                    <div style="padding-top: var(--guk-space-gap-section--fixed-32);">
                       <div class="l2v-vote-area">
                         <sc-if value="{{showStart}}" hint-placeholder-val="{{yes}}">
                           <x-import component-from-global-scope="GovUiKit.Button" class-name="w-fit" size="md" on-click="{{onVote}}">Vote on proposal</x-import>
@@ -116,7 +116,7 @@ body{margin:0}
 
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
-              <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.orbit.xyz/t/orb-4" is-external="{{yes}}" show-url="{{yes}}">Forum discussion</x-import>
               </div>
             </x-import>

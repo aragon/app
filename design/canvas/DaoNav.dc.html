@@ -112,15 +112,15 @@
 <sc-if value="{{navOpen}}" hint-placeholder-val="{{false}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="DAO navigation menu" hidden-description="This dialog provides key DAO details and links to governance, treasury, and community pages">
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:16px;padding:32px 0 16px">
-<div style="display:flex;flex-direction:column;gap:12px;padding:0 32px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:32px 0 16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
 <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="lg"></x-import>
 <div class="app-sidebar__dao">
 <p class="app-sidebar__dao-name" style="font-size:18px;line-height:28px;margin:0">{{daoName}}</p>
 <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:16px;padding:0 16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:0 16px">
 <div class="app-nav-links">
 <sc-for list="{{links}}" as="l" hint-placeholder-count="7">
 <a class="app-nav-link" href="#" onClick="{{l.go}}" aria-current="{{l.current}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{l.icon}}" class-name="{{l.iconClass}}"></x-import>{{l.label}}</a>

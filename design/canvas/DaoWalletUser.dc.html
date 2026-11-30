@@ -16,11 +16,11 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="Connected user" hidden-description="Information about the connected user">
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:24px;padding:32px 0 16px">
-<div style="display:flex;flex-direction:column;gap:12px;padding:0 32px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-section);padding:32px 0 16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
 <div style="display:flex;align-items:flex-start;justify-content:space-between">
 <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A" ens-name="nadia.eth" size="xl"></x-import>
-<div style="display:flex;gap:8px">
+<div style="display:flex;gap:var(--guk-space-gap-related--fixed-8)">
 <x-import component-from-global-scope="GovUiKit.Button" icon-left="PEN" size="md" variant="tertiary" href="#" on-click="{{inert}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.Button" icon-left="LOGOUT" size="md" variant="tertiary" on-click="{{disconnect}}"></x-import>
 </div>
@@ -30,7 +30,7 @@
 <x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A" class-name="type-control--tall-line" href="https://etherscan.io/address/0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A" is-external="{{yes}}"></x-import>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:12px;padding:0 32px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
 <x-import component-from-global-scope="GovUiKit.Button" class-name="w-full" size="md" variant="tertiary" on-click="{{profile}}">View profile</x-import>
 <x-import component-from-global-scope="GovUiKit.Button" class-name="w-full" size="md" variant="tertiary" href="Workspace.dc.html?wallet=connected">My DAOs</x-import>
 <x-import component-from-global-scope="GovUiKit.Button" class-name="w-full" size="md" variant="secondary" icon-left="LOGOUT" on-click="{{disconnect}}">Disconnect</x-import>
