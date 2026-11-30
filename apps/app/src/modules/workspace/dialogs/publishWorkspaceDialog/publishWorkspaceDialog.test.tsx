@@ -133,9 +133,10 @@ describe('<PublishWorkspaceDialog /> component', () => {
             name: /publishWorkspaceDialog.button.success/,
         });
 
+        const created = await createWorkspaceSpy.mock.results[0].value;
         expect(successLink).toHaveAttribute(
             'href',
-            '/workspace/demo-workspace/all/overview',
+            `/workspace/${created.id}/all/overview`,
         );
         expect(setIsBlockedSpy).toHaveBeenCalledWith(false);
     });
@@ -156,10 +157,9 @@ describe('<PublishWorkspaceDialog /> component', () => {
         });
 
         expect(getAccountsSpy).not.toHaveBeenCalled();
+        const created = await createWorkspaceSpy.mock.results[0].value;
         await expect(
-            workspaceService.getWorkspace({
-                urlParams: { id: 'demo-workspace' },
-            }),
+            workspaceService.getWorkspace({ urlParams: { id: created.id } }),
         ).resolves.toMatchObject({ accounts: [] });
     });
 

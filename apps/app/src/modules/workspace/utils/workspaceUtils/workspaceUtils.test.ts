@@ -470,34 +470,6 @@ describe('workspace utils', () => {
         });
     });
 
-    describe('slugify', () => {
-        it.each([
-            { value: 'Demo Workspace', expected: 'demo-workspace' },
-            { value: '  Trailing spaces  ', expected: 'trailing-spaces' },
-            { value: 'Aragon / OSx (v2)', expected: 'aragon-osx-v2' },
-            { value: '???', expected: 'workspace' },
-            { value: '', expected: 'workspace' },
-        ])('slugifies "$value" into "$expected"', ({ value, expected }) => {
-            expect(workspaceUtils.slugify(value)).toEqual(expected);
-        });
-    });
-
-    describe('buildWorkspaceId', () => {
-        it('returns the slug of the name when not taken', () => {
-            expect(workspaceUtils.buildWorkspaceId('Demo Workspace')).toEqual(
-                'demo-workspace',
-            );
-        });
-
-        it('suffixes the slug with the first free index when taken', () => {
-            const existingIds = ['demo-workspace', 'demo-workspace-2'];
-
-            expect(
-                workspaceUtils.buildWorkspaceId('Demo Workspace', existingIds),
-            ).toEqual('demo-workspace-3');
-        });
-    });
-
     const buildAccountInfo = (
         accountInfo?: Partial<IWorkspaceAccountInfo>,
     ): IWorkspaceAccountInfo => ({
@@ -929,20 +901,6 @@ describe('workspace account routes', () => {
                 section,
                 routes: [...workspaceUtils.getSubsections(section)].sort(),
             });
-        });
-    });
-    describe('buildWorkspaceId', () => {
-        it('never hands out a demo workspace ID', () => {
-            // A workspace that took one would open the demo fixture in its place.
-            expect(workspaceUtils.buildWorkspaceId('Aragon Demo')).toBe(
-                'aragon-demo-2',
-            );
-        });
-
-        it('suffixes a slug already in use', () => {
-            expect(
-                workspaceUtils.buildWorkspaceId('Mine', ['mine', 'mine-2']),
-            ).toBe('mine-3');
         });
     });
 });

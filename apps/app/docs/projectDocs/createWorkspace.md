@@ -39,7 +39,7 @@ byte-compatible with branch 1096 apart from the addition called out below.
 ```ts
 // workspace.ts
 interface IWorkspace {
-    id: string;                     // `workspaceId` URL parameter, slug of the name
+    id: string;                     // `workspaceId` URL parameter, a UUID
     name: string;
     description: string;
     avatar: string | null;          // ipfs:// URI or null
@@ -223,16 +223,18 @@ local storage for real requests is a single-method change:
 - `getWorkspace({ urlParams: { id } })` → the stored workspace; rejects with `notFoundCode` / 404 when absent.
 - `getWorkspaceList()` → every stored workspace, read by the workspace switcher through `useWorkspaceList`. The
   publish dialog invalidates it after creating a workspace so the new one is listed straight away.
-- `createDefaultWorkspace(accounts)` → persists "My workspace" holding the given accounts next to the stored ones and
-  resolves with it. Called through the `useCreateDefaultWorkspace` mutation by Getting started, and with no account by
-  `WorkspaceGateAccountPrompt` when the registry is empty.
-- `createWorkspace({ body })` where `body` is `Omit<IWorkspace, 'id'>` → assigns
-  `workspaceUtils.buildWorkspaceId(name, existingIds)`, writes to the active browser registry, resolves with the full
-  `IWorkspace`.
-- `addWorkspaceAccount({ urlParams: { id }, body: { account } })` → appends one account to the stored workspace,
-  reading it in the same step instead of taking the whole workspace from the caller, so a change stored since the
-  caller read it (another tab, a cached copy) is kept; an account already held is not added twice. Rejects with
-  `notFoundCode` / 404 when absent. Called by `WorkspaceExternalAccountBanner` through `useAddWorkspaceAccount`.
+- `ensureDefaultWorkspace()` → `{ workspace, isCreated }`: the default workspace, the first one of the persistent
+  registry, after creating an empty "My workspace" when the registry holds none. Read through `useDefaultWorkspace`
+  (see below).
+- `createWorkspace({ body })` where `body` is `Omit<IWorkspace, 'id'>` → assigns a UUID (`crypto.randomUUID()`),
+  writes to the persistent registry, resolves with the full `IWorkspace`.
+- `addWorkspaceAccounts({ urlParams: { id }, body: { accounts } })` → appends accounts to the stored workspace in one
+  write, reading it in the same step instead of taking the whole workspace from the caller, so a change stored since
+  the caller read it (another tab, a cached copy) is kept; an account already held, or listed twice, is not added
+  twice, and nothing is written when no account is new. Rejects with `notFoundCode` / 404 when absent. Called by
+  Getting started through `useAddWorkspaceAccounts`.
+- `addWorkspaceAccount({ urlParams: { id }, body: { account } })` → `addWorkspaceAccounts` with one account. Called by
+  `WorkspaceExternalAccountBanner` and the Add accounts dialog through `useAddWorkspaceAccount`.
 - `updateWorkspaceDetails({ urlParams: { id }, body })` where `body` is `name`, `description`, `avatar` and
   `links` → replaces those fields of the stored workspace, reading it in the same step like `addWorkspaceAccount`.
   Called by `WorkspaceEditDetailsDialog`.
@@ -240,8 +242,8 @@ local storage for real requests is a single-method change:
   it is returned unchanged. Rejects like `addWorkspaceAccount`. Called by the admin page.
 - `exportWorkspace({ urlParams: { id } })` → one workspace as `{ version: 1, workspace }`, without its ID. Links
   saved without a protocol get `https://`: the resources input accepts them, the import validation does not.
-- `importWorkspace(json)` → validates an `exportWorkspace` file and stores it as a **new** workspace (ID from its
-  name, suffixed when taken by a stored or demo workspace), never overwriting one. It always writes the persistent
+- `importWorkspace(json)` → validates an `exportWorkspace` file and stores it as a **new** workspace with a new UUID,
+  never overwriting one. It always writes the persistent
   registry, never the demo session one, so a workspace imported while a demo workspace is open does not vanish.
 - `exportWorkspaceRegistry()` → the complete active registry as formatted JSON.
 - `importWorkspaceRegistry(json, merge?)` → validates the full registry before writing it.
@@ -265,22 +267,28 @@ Import and deletion ask for a browser confirmation, as both discard the browser-
 workspaces, each with a standalone Polygon Safe, and uses the regular workspace layout, navigation, queries, and
 account interactions instead of parallel demo UI.
 
-Workspace payload reads never seed or modify the selected registry. `getWorkspace` and `getWorkspaceList` return what
-is stored, so the list can be empty; reaching the persistent registry only discards the disposable session
-fixture. Only `createDefaultWorkspace` seeds "My workspace" (`createWorkspace` does
-not). Seeding is an explicit call because a read that writes makes the
-default appear depending on which page a user opened first, and lets two tabs reading an empty registry seed two
-different workspaces. It is also the shape a backend registry would take: a get-or-create (bootstrap) call, not a
-GET with a side effect. The seed's ID gets a random suffix (`my-workspace-1a2b3c4d`) so that default workspaces of
-different users never share one. Unreadable storage reads as empty and are overwritten on the next write —
+Workspace payload reads never modify the selected registry: `getWorkspace` and `getWorkspaceList` return what is
+stored, and reaching the persistent registry only discards the disposable session fixture. The one exception is the
+default workspace. Every workspace page runs with at least one workspace, as a link without a workspace opens the
+default one (see [workspaceRoutingV2.md](./workspaceRoutingV2.md), open question 9), so `ensureDefaultWorkspace`
+creates an empty "My workspace" when the persistent registry is empty. `createWorkspace` never does.
+
+- **Default workspace** — the first workspace of the persistent registry, in insertion order. A default the user
+  picks can come later.
+- **Who ensures it** — `WorkspaceGate` (every workspace page and wizard) and the `/workspace` entry route, through
+  the `useDefaultWorkspace` query. Never on a demo workspace, whose pages must not reach the persistent registry: that
+  would drop the demo registry.
+- **A query that may write** — the write is idempotent (read and write in one step, nothing written once a workspace
+  exists), and as a query it is shared by every reader and deduplicated across concurrent renders and strict mode,
+  which a mutation fired from an effect is not. Two tabs reading an empty registry at the same instant could each
+  create one; accepted, as the first one stays the default and the other is an ordinary empty workspace.
+- **On creation** — the query marks the onboarding pending (`workspaceOnboardingUtils`, see
+  [Getting started](#getting-started)) and invalidates the workspace lists read while the registry was empty.
+
+IDs are UUIDs (`crypto.randomUUID()`) for every workspace, the default one included: they end up in shared URLs, so
+they have to be unique across devices, and the name is display-only. Workspaces stored before with slug IDs keep
+working, an ID being an opaque string. Unreadable storage reads as empty and is overwritten on the next write —
 acceptable, as only outside tampering can produce it.
-
-The seed goes through a mutation, not a query, for the same reason: a query may run on any render, and running it
-must not write; the `/workspace` entry route therefore reads only, and Getting started seeds (see
-[Getting started](#getting-started)).
-
-Ids are slugs: `workspaceUtils.buildWorkspaceId('Demo Workspace')` → `demo-workspace`, `demo-workspace-2` if
-taken. Falls back to `workspace` when the name slugifies to nothing.
 
 ### Consequence: no server prefetch
 
@@ -315,7 +323,7 @@ src/app/create/dao/layout.tsx` → existing `LayoutWizardCreateDao`
 
 ```
 src/app/workspace/
-├─ page.tsx                   WorkspaceEntryPage: opens the first workspace, or Getting started
+├─ page.tsx                   WorkspaceEntryPage: opens the default workspace, or Getting started
 src/app/workspace/[workspaceId]/
 ├─ (workspacePage)/           route group: every page with the workspace navigation
 │  ├─ layout.tsx              LayoutWorkspace (WorkspaceGate + navigation)
@@ -1007,27 +1015,31 @@ generic `Page.Error`, and branches on the account segment read with `useParams()
   `useWorkspaceList` as a radio group, the first workspace preselected. Confirm `router.replace`s to
   `workspaceUtils.getWorkspaceSwapUrl(pathname, id, query)`: only the workspace segment changes, so the section,
   deeper segments and query string stay, and Back does not land on the dead link again.
-- The list can be empty, as reads never seed (see Registry). The prompt then offers the default workspace as a
-  pending option ("My workspace (new)") and only calls `createDefaultWorkspace([])` on confirm, then invalidates
-  the list and redirects.
+- The list is never empty: the gate ensures the default workspace before any of its states shows (see Registry).
 - The redirect lands on an account the chosen workspace may not hold, which renders as an external option (see
   "External accounts" under Account scope).
 
 ## Getting started
 
-`/workspace` (`WorkspaceEntryPageClient`) reads the workspace list and decides:
+`/workspace` (`WorkspaceEntryPageClient`) reads the default workspace (`useDefaultWorkspace`, which creates it on a
+first visit) and the onboarding state, and decides:
 
-| Registry | Wallet | Outcome |
+| Onboarding | Wallet | Outcome |
 | --- | --- | --- |
-| a stored workspace | any | `router.replace` to the first one's aggregated overview, so Back skips the redirect |
-| empty | none | `router.replace('/')` |
-| empty | connected | Getting started (`WorkspaceGettingStarted`) |
+| done | any | `router.replace` to the default workspace's aggregated overview, so Back skips the redirect |
+| pending | none | `router.replace('/')` |
+| pending | connected | Getting started (`WorkspaceGettingStarted`) |
 
-The wallet reads as disconnected until it settles, so an empty list waits for it before deciding, rendering nothing
-meanwhile (no spinner: the wait is short). A stored workspace is known from the first read, so its redirect shows
-"Opening your workspace…" with a spinner while the workspace route loads. Getting started latches once shown: it owns
-the page from then on, leaving on a disconnect and for the workspace it creates, so the entry route never redirects
-again after a create. Once disconnected it renders nothing while it leaves, so no wallet-less state shows before the
+The onboarding state is a device-level marker, `aragon-ftue-getting-started` (`workspaceOnboardingUtils`): `pending`
+from the moment the app creates the default workspace, `done` once Getting started adds accounts or is skipped. A
+missing marker reads as done, so users who held a workspace before the app started creating one never see Getting
+started. It replaces the "registry is empty" trigger, which the default workspace makes unreachable.
+
+The wallet reads as disconnected until it settles, so a pending onboarding waits for it before deciding, rendering
+nothing meanwhile (no spinner: the wait is short). A done onboarding redirects as soon as the default workspace is
+read, showing "Opening your workspace…" with a spinner while the workspace route loads. Getting started latches once
+shown: it owns the page from then on, leaving on a disconnect and for the workspace it fills, so the entry route never
+redirects again once the onboarding is marked done. Once disconnected it renders nothing while it leaves, so no wallet-less state shows before the
 landing page. The landing page, in turn, stays visible behind the connect modal and goes blank only once a wallet is
 connected or restoring. Each side prefetches the other on mount (`/workspace` from the landing page, `/` from Getting
 started), so the swap takes about a frame, as in the design.
@@ -1051,11 +1063,13 @@ The content column is 800px wide at most, with 32px between the header, the body
   card and the actions back with the selector opened on its address view (`initialMode="address"`). Going back with
   no account added brings the empty card back; an account added by address or created keeps the selector, as it
   stays listed even unchecked.
-- **Actions** — "Add accounts later" and "Add N accounts" call `createDefaultWorkspace(accounts)` (none for later),
-  then invalidate the workspace list, mark the welcome pending (`workspaceWelcomeUtils.markPendingWelcome`) and
-  `router.replace` to the new workspace's aggregated overview, where the workspace layout opens
-  `WorkspaceWelcomeDialog` (`WorkspaceDialogId.WELCOME`, "Your workspace is ready") once, marking it seen. A ref holds the create to one call; the buttons stay busy after success
-  until the navigation leaves the page.
+- **Actions** — "Add accounts later" and "Add N accounts" call `addWorkspaceAccounts` on the default workspace (none
+  for later, which writes nothing), then invalidate the workspace and the lists, mark the onboarding done
+  (`workspaceOnboardingUtils.markOnboardingDone`) and the welcome pending (`workspaceWelcomeUtils.markPendingWelcome`)
+  and `router.replace` to the default workspace's aggregated overview, where the workspace layout opens
+  `WorkspaceWelcomeDialog` (`WorkspaceDialogId.WELCOME`, "Your workspace is ready") once, marking it seen. A ref holds
+  the write to one call; the buttons stay busy after success until the navigation leaves the page. A failed write
+  keeps the onboarding pending.
 - **Mobile footer** — below `md`, the actions sit in a bar stuck to the bottom of the screen, spanning the page
   (its negative margins cancel the padding of `Page.Main`); from `md` up they sit in the page flow.
 - **No wallet** — every disconnect, from the close button, the wallet or a dropped session, returns to the landing
@@ -1378,7 +1392,7 @@ Whichever branch lands second must reconcile:
 | `api/workspaceService/domain/enum/workspaceAccountType.ts` | identical |
 | `api/workspaceService/workspaceService.ts` | 1096 is read-only from mocks; this adds localStorage + create |
 | `api/workspaceQueryService/` vs 1096's `api/workspaceFinanceService/` | 1096 splits the query API per resource; this keeps one service for the whole `query/*` surface |
-| `constants/workspaceMocks.ts` | removed on this branch: the registry has no mock workspaces; the only seed is the default workspace of `createDefaultWorkspace` |
+| `constants/workspaceMocks.ts` | removed on this branch: the registry has no mock workspaces; the only seed is the default workspace of `ensureDefaultWorkspace` |
 | `index.ts` | both export from the module root — additive |
 | `src/app/workspace/[workspaceId]/layout.tsx` | identical in both branches |
 | `application/components/layouts/layoutWorkspace/` | 1096 fetches and hydrates, this one cannot (local-storage registry) |

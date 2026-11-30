@@ -31,6 +31,7 @@ import {
 import * as workspaceAccountSelectModule from '../../components/workspaceAccountSelect';
 import * as useWorkspaceAccountSuggestionsModule from '../../hooks/useWorkspaceAccountSuggestions';
 import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceWelcomeUtils } from '../../utils/workspaceWelcomeUtils';
 import { WorkspaceGettingStarted } from './workspaceGettingStarted';
 
@@ -57,7 +58,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
     const second = buildAccount('0x1F01e6fe406295c9fe42189A2ef999636a04132a');
 
     const workspace: IWorkspace = {
-        id: 'my-workspace-1a2b3c4d',
+        id: '6f1c2b9e-0d3a-4c8e-9b7a-2f5d4e3c1a0b',
         name: 'My workspace',
         description: '',
         avatar: null,
@@ -66,9 +67,9 @@ describe('<WorkspaceGettingStarted /> component', () => {
         targets: [],
     };
 
-    const createDefaultWorkspaceSpy = jest.spyOn(
+    const addWorkspaceAccountsSpy = jest.spyOn(
         workspaceService,
-        'createDefaultWorkspace',
+        'addWorkspaceAccounts',
     );
     const selectSpy = jest.spyOn(
         workspaceAccountSelectModule,
@@ -133,7 +134,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
         });
 
     beforeEach(() => {
-        createDefaultWorkspaceSpy.mockResolvedValue(workspace);
+        addWorkspaceAccountsSpy.mockResolvedValue(workspace);
         // Stands in for the selector: one button per selection it can report.
         selectSpy.mockImplementation(({ onChange, onModeChange }) => (
             <div>
@@ -166,7 +167,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
     });
 
     afterEach(() => {
-        createDefaultWorkspaceSpy.mockReset();
+        addWorkspaceAccountsSpy.mockReset();
         selectSpy.mockReset();
         useRouterSpy.mockReset();
         useDialogContextSpy.mockReset();
@@ -188,7 +189,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
     const createTestComponent = (queryClient?: QueryClient) => (
         <GukModulesProvider>
             <ReactQueryWrapper client={queryClient}>
-                <WorkspaceGettingStarted />
+                <WorkspaceGettingStarted workspaceId={workspace.id} />
             </ReactQueryWrapper>
         </GukModulesProvider>
     );
@@ -202,7 +203,8 @@ describe('<WorkspaceGettingStarted /> component', () => {
             name: /workspaceGettingStarted.action.later/,
         });
 
-    it('creates the workspace with no account, owes the welcome dialog and goes to it', async () => {
+    it('adds no account when later, ends the onboarding, owes the welcome dialog and opens the workspace', async () => {
+        workspaceOnboardingUtils.markOnboardingPending();
         render(createTestComponent());
 
         await userEvent.click(getLaterButton());
@@ -212,11 +214,15 @@ describe('<WorkspaceGettingStarted /> component', () => {
                 `/workspace/${workspace.id}/all/overview`,
             ),
         );
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([]);
+        expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
+            urlParams: { id: workspace.id },
+            body: { accounts: [] },
+        });
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
         expect(workspaceWelcomeUtils.isWelcomePending()).toBe(true);
     });
 
-    it('creates the workspace with the selected accounts', async () => {
+    it('adds the selected accounts to the default workspace', async () => {
         render(createTestComponent());
 
         await userEvent.click(screen.getByText('pick two'));
@@ -226,7 +232,10 @@ describe('<WorkspaceGettingStarted /> component', () => {
         await userEvent.click(getAddButton());
 
         await waitFor(() => expect(replaceMock).toHaveBeenCalled());
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([first, second]);
+        expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
+            urlParams: { id: workspace.id },
+            body: { accounts: [first, second] },
+        });
     });
 
     it('disables adding until an account is picked', async () => {
@@ -243,21 +252,20 @@ describe('<WorkspaceGettingStarted /> component', () => {
         );
     });
 
-    it('creates one workspace only on a double click', async () => {
-        createDefaultWorkspaceSpy.mockReturnValue(new Promise(() => undefined));
+    it('writes only once on a double click', async () => {
+        addWorkspaceAccountsSpy.mockReturnValue(new Promise(() => undefined));
         render(createTestComponent());
 
         fireEvent.click(getLaterButton());
         fireEvent.click(getLaterButton());
 
-        await waitFor(() =>
-            expect(createDefaultWorkspaceSpy).toHaveBeenCalled(),
-        );
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(addWorkspaceAccountsSpy).toHaveBeenCalled());
+        expect(addWorkspaceAccountsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('shows an error and keeps the selection when the workspace cannot be created', async () => {
-        createDefaultWorkspaceSpy.mockRejectedValueOnce(new Error('storage'));
+    it('shows an error, keeps the selection and the onboarding when the accounts cannot be added', async () => {
+        workspaceOnboardingUtils.markOnboardingPending();
+        addWorkspaceAccountsSpy.mockRejectedValueOnce(new Error('storage'));
         render(createTestComponent());
 
         await userEvent.click(screen.getByText('pick one'));
@@ -269,6 +277,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(replaceMock).not.toHaveBeenCalled();
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
         expect(getAddButton()).toBeEnabled();
         expect(selectSpy).toHaveBeenLastCalledWith(
             expect.objectContaining({ value: [first] }),

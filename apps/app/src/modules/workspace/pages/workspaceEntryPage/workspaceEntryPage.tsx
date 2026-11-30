@@ -7,8 +7,9 @@ import { WorkspaceEntryPageClient } from './workspaceEntryPageClient';
 export interface IWorkspaceEntryPageProps {}
 
 /**
- * `/workspace`: opens the first stored workspace; with none, Getting started for a connected wallet, else the landing
- * page. Links needing no workspace ID point here.
+ * `/workspace`: opens the default workspace, the first stored one, creating it when there is none. While the onboarding
+ * is pending (`workspaceOnboardingUtils`), Getting started shows instead for a connected wallet, and the landing page
+ * for none. Links needing no workspace ID point here.
  *
  * The registry lives on local storage, so the workspace is resolved and the redirect issued on the client.
  */

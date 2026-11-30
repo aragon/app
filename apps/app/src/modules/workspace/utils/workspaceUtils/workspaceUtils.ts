@@ -33,11 +33,6 @@ export interface IWorkspaceNetworkAddress {
 }
 
 /**
- * Fallback used when the workspace name contains no slug-safe character.
- */
-const fallbackWorkspaceSlug = 'workspace';
-
-/**
  * Value standing in for an account in the account segment of a workspace URL when the page aggregates every
  * account of the workspace, `/workspace/{workspaceId}/all/{section}`.
  *
@@ -397,43 +392,6 @@ class WorkspaceUtils {
         const url = this.getWorkspaceUrl(workspaceId, path);
 
         return query != null && query !== '' ? `${url}?${query}` : url;
-    };
-
-    /**
-     * Slugifies the given value into a URL-safe workspace ID candidate.
-     * @param value - Value to slugify, e.g. the workspace name.
-     * @returns The slugified value, or a generic fallback when the value has no slug-safe character.
-     */
-    slugify = (value: string): string => {
-        const slug = value
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-
-        return slug === '' ? fallbackWorkspaceSlug : slug;
-    };
-
-    /**
-     * Builds the ID of a workspace from its name, suffixing it to avoid collisions with the existing workspaces.
-     * @param name - Name of the workspace.
-     * @param existingIds - IDs of the workspaces already stored on the registry.
-     * @returns An ID not present on the given existing IDs.
-     */
-    buildWorkspaceId = (name: string, existingIds: string[] = []): string => {
-        const slug = this.slugify(name);
-        // A workspace that took a demo ID would open the fixture in its place, so those are never handed out.
-        const takenIds = [...existingIds, ...Object.keys(workspaceDemoFixture)];
-
-        if (!takenIds.includes(slug)) {
-            return slug;
-        }
-
-        let suffix = 2;
-        while (takenIds.includes(`${slug}-${suffix.toString()}`)) {
-            suffix += 1;
-        }
-
-        return `${slug}-${suffix.toString()}`;
     };
 
     /**
