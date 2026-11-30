@@ -21,7 +21,10 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
-import { useWorkspaceAccountOptions } from './useWorkspaceAccountOptions';
+import {
+    allAccountsOptionId,
+    useWorkspaceAccountOptions,
+} from './useWorkspaceAccountOptions';
 
 describe('useWorkspaceAccountOptions hook', () => {
     const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
@@ -166,9 +169,10 @@ describe('useWorkspaceAccountOptions hook', () => {
         const { result } = renderTestHook();
 
         await waitFor(() => expect(result.current.options).toHaveLength(3));
-        expect(result.current.accountId).toEqual('all');
+        expect(result.current.scope).toBeUndefined();
         expect(result.current.isAllAccounts).toBeTruthy();
         expect(result.current.activeOption?.isAllAccounts).toBeTruthy();
+        expect(result.current.activeOption?.id).toEqual(allAccountsOptionId);
     });
 
     it('reads the account the scope names as the active option', async () => {
@@ -216,7 +220,7 @@ describe('useWorkspaceAccountOptions hook', () => {
         await waitFor(() =>
             expect(result.current.activeOption?.id).toEqual(safeAccount.id),
         );
-        expect(result.current.accountId).toEqual(lowercased);
+        expect(result.current.scope).toEqual(lowercased);
     });
 
     it('reads the accounts of the default workspace when the URL names none', async () => {
@@ -293,7 +297,7 @@ describe('useWorkspaceAccountOptions hook', () => {
                 }),
             );
             expect(result.current.activeOption?.isExternal).toBeTruthy();
-            expect(result.current.accountId).toEqual(externalAccountId);
+            expect(result.current.scope).toEqual(externalAccountId);
             expect(result.current.isAllAccounts).toBeFalsy();
         });
 

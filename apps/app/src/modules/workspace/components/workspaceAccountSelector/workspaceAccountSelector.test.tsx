@@ -23,6 +23,7 @@ import {
 } from '../../api/workspaceService';
 import * as useWorkspaceAccountOptionsHook from '../../hooks/useWorkspaceAccountOptions';
 import * as useWorkspaceAddAccountsDialogModule from '../../hooks/useWorkspaceAddAccountsDialog';
+import * as useWorkspaceUrlParamsModule from '../../hooks/useWorkspaceUrlParams';
 import {
     type IWorkspaceAccountSelectorProps,
     WorkspaceAccountSelector,
@@ -59,6 +60,11 @@ describe('<WorkspaceAccountSelector /> component', () => {
         'useWorkspaceAccountOptions',
     );
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
 
     const daoAccount: IWorkspaceAccount = {
         id: `${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
@@ -115,7 +121,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
     ) =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [allAccountsOption, daoOption],
-            accountId: allAccountsOption.id,
+            scope: undefined,
             activeOption: allAccountsOption,
             isAllAccounts: true,
             scopedAccounts: [],
@@ -134,9 +140,13 @@ describe('<WorkspaceAccountSelector /> component', () => {
         cidToSrcSpy.mockImplementation((cid) =>
             cid != null ? `https://ipfs/${cid}` : undefined,
         );
-        usePathnameSpy.mockReturnValue(
-            '/workspace/test-workspace/all/proposals',
-        );
+        usePathnameSpy.mockReturnValue('/proposals');
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: workspace.id,
+            scope: undefined,
+            workspaceId: workspace.id,
+            isPathWorkspace: false,
+        });
         mockAccountOptions();
     });
 
@@ -149,6 +159,8 @@ describe('<WorkspaceAccountSelector /> component', () => {
         cidToSrcSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         usePathnameSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -287,59 +299,13 @@ describe('<WorkspaceAccountSelector /> component', () => {
         expect(openAddAccounts).toHaveBeenCalled();
     });
 
-    it.each([
-        {
-            section: 'proposals',
-            allSection: 'proposals',
-            safeSection: 'overview',
-        },
-        {
-            section: 'permissions',
-            allSection: 'overview',
-            safeSection: 'overview',
-        },
-        {
-            section: 'settings',
-            allSection: 'overview',
-            safeSection: 'settings',
-        },
-    ])(
-        'links the options without $section to their overview',
-        async ({ section, allSection, safeSection }) => {
-            usePathnameSpy.mockReturnValue(
-                `/workspace/test-workspace/${daoAccount.id}/${section}`,
-            );
-            mockAccountOptions({
-                options: [allAccountsOption, daoOption, safeOption],
-                activeOption: daoOption,
-                isAllAccounts: false,
-            });
-            render(createTestComponent());
+    const accountPath = `/account/${Network.ETHEREUM_SEPOLIA}/${daoAddress}`;
+    const withWs = (url: string, scope?: string) =>
+        scope == null
+            ? `${url}?ws=test-workspace`
+            : `${url}?ws=test-workspace&scope=${scope}`;
 
-            await userEvent.click(screen.getByRole('button'));
-
-            const [all, dao, safe] = await screen.findAllByRole('menuitem');
-            expect(all).toHaveAttribute(
-                'href',
-                `/workspace/test-workspace/all/${allSection}`,
-            );
-            expect(dao).toHaveAttribute(
-                'href',
-                `/workspace/test-workspace/${daoAccount.id}/${section}`,
-            );
-            expect(safe).toHaveAttribute(
-                'href',
-                `/workspace/test-workspace/${safeAccount.id}/${safeSection}`,
-            );
-        },
-    );
-
-    // A segment the app has no route for renders the section-not-found page under every scope, so it is carried over
-    // as is rather than read as a restricted section.
-    it('keeps a section the app has no route for on every option', async () => {
-        usePathnameSpy.mockReturnValue(
-            `/workspace/test-workspace/${daoAccount.id}/unknown`,
-        );
+    const renderOptionLinks = async () => {
         mockAccountOptions({
             options: [allAccountsOption, daoOption, safeOption],
             activeOption: daoOption,
@@ -349,57 +315,95 @@ describe('<WorkspaceAccountSelector /> component', () => {
 
         await userEvent.click(screen.getByRole('button'));
 
-        const [all, dao, safe] = await screen.findAllByRole('menuitem');
+        return screen.findAllByRole('menuitem');
+    };
+
+    it('links every option to the current section of its own scope, keeping the workspace', async () => {
+        const [all, dao, safe] = await renderOptionLinks();
+
+        expect(all).toHaveAttribute('href', withWs('/proposals'));
+        expect(dao).toHaveAttribute(
+            'href',
+            withWs('/proposals', daoAccount.id),
+        );
+        // A Safe has no proposals, so it opens on its overview.
+        expect(safe).toHaveAttribute(
+            'href',
+            withWs('/overview', safeAccount.id),
+        );
+    });
+
+    it('builds the option links afresh, dropping the filters of the current scope', async () => {
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=test-workspace&scope=${daoAccount.id}&proposals=active`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
+
+        const [all] = await renderOptionLinks();
+
+        expect(all).toHaveAttribute('href', withWs('/proposals'));
+    });
+
+    it.each([
+        {
+            page: 'proposals/PROP-1',
+            section: 'proposals',
+            safeSection: 'overview',
+        },
+        {
+            page: 'members/0x1234567890123456789012345678901234567890',
+            section: 'members',
+            safeSection: 'members',
+        },
+        { page: 'settings', section: 'overview', safeSection: 'overview' },
+        { page: 'permissions', section: 'overview', safeSection: 'overview' },
+    ])(
+        'links the options of the account page $page to the parent section $section',
+        async ({ page, section, safeSection }) => {
+            usePathnameSpy.mockReturnValue(`${accountPath}/${page}`);
+
+            const [all, dao, safe] = await renderOptionLinks();
+
+            expect(all).toHaveAttribute('href', withWs(`/${section}`));
+            expect(dao).toHaveAttribute(
+                'href',
+                withWs(`/${section}`, daoAccount.id),
+            );
+            expect(safe).toHaveAttribute(
+                'href',
+                withWs(`/${safeSection}`, safeAccount.id),
+            );
+        },
+    );
+
+    it('keeps the workspace settings page, with the scope of each option', async () => {
+        usePathnameSpy.mockReturnValue('/workspace/test-workspace/settings');
+
+        const [all, dao] = await renderOptionLinks();
+
         expect(all).toHaveAttribute(
             'href',
-            '/workspace/test-workspace/all/unknown',
+            '/workspace/test-workspace/settings',
         );
         expect(dao).toHaveAttribute(
             'href',
-            `/workspace/test-workspace/${daoAccount.id}/unknown`,
-        );
-        expect(safe).toHaveAttribute(
-            'href',
-            `/workspace/test-workspace/${safeAccount.id}/unknown`,
+            `/workspace/test-workspace/settings?scope=${daoAccount.id}`,
         );
     });
 
-    it('renders every option as a link to the current section of its own account scope', async () => {
-        render(createTestComponent());
+    it('links to the overview when the current page belongs to no section', async () => {
+        usePathnameSpy.mockReturnValue('/unknown');
 
-        await userEvent.click(screen.getByRole('button'));
+        const [all, dao] = await renderOptionLinks();
 
-        const items = await screen.findAllByRole('menuitem');
-        expect(items[0]).toHaveAttribute(
-            'href',
-            '/workspace/test-workspace/all/proposals',
-        );
-        expect(items[1]).toHaveAttribute(
-            'href',
-            `/workspace/test-workspace/${daoAccount.id}/proposals`,
-        );
+        expect(all).toHaveAttribute('href', withWs('/overview'));
+        expect(dao).toHaveAttribute('href', withWs('/overview', daoAccount.id));
     });
 
-    it('links to the overview when the current URL names no section', async () => {
-        usePathnameSpy.mockReturnValue('/workspace/test-workspace');
-        render(createTestComponent());
-
-        await userEvent.click(screen.getByRole('button'));
-
-        expect(
-            await screen.findByRole('menuitem', { name: /Demo DAO/ }),
-        ).toHaveAttribute(
-            'href',
-            `/workspace/test-workspace/${daoAccount.id}/overview`,
-        );
-    });
-
-    // A member page names a record below the section, and only the section is carried over: switching account
-    // links to the members page of each account, not that member under it.
-    it('links a member page to the members page of each account', async () => {
-        const memberAddress = '0x1234567890123456789012345678901234567890';
+    it('links a member page to the members of each scope without reading the member', async () => {
         usePathnameSpy.mockReturnValue(
-            `/workspace/test-workspace/${daoAccount.id}/members/${memberAddress}`,
+            `${accountPath}/members/0x1234567890123456789012345678901234567890`,
         );
         render(createTestComponent());
 
@@ -407,17 +411,14 @@ describe('<WorkspaceAccountSelector /> component', () => {
 
         expect(
             await screen.findByRole('menuitem', { name: /Demo DAO/ }),
-        ).toHaveAttribute(
-            'href',
-            `/workspace/test-workspace/${daoAccount.id}/members`,
-        );
+        ).toHaveAttribute('href', withWs('/members', daoAccount.id));
         // Switching account must cost no lookup of its own.
         expect(getMemberListSpy).not.toHaveBeenCalled();
     });
 
     it('checks only the option named by the URL and shows each account address below its name', async () => {
         mockAccountOptions({
-            accountId: daoOption.id,
+            scope: daoOption.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -534,7 +535,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
         stubImageLoading();
         mockAccountOptions({
             options: [allAccountsOption, safeOption],
-            accountId: safeOption.id,
+            scope: safeOption.id,
             activeOption: safeOption,
             isAllAccounts: false,
         });
@@ -571,7 +572,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
         beforeEach(() => {
             mockAccountOptions({
                 options: [allAccountsOption, daoOption, externalOption],
-                accountId: externalOption.id,
+                scope: externalOption.id,
                 activeOption: externalOption,
                 isAllAccounts: false,
             });
@@ -581,7 +582,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
             const unplacedOption = { ...externalOption, account: undefined };
             mockAccountOptions({
                 options: [allAccountsOption, daoOption, unplacedOption],
-                accountId: unplacedOption.id,
+                scope: unplacedOption.id,
                 activeOption: unplacedOption,
                 isAllAccounts: false,
             });
@@ -608,7 +609,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
             ).toBeInTheDocument();
             expect(externalItem).toHaveAttribute(
                 'href',
-                `/workspace/test-workspace/${externalAccount.id}/proposals`,
+                withWs('/proposals', externalAccount.id),
             );
             expect(
                 within(
@@ -667,7 +668,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
             getWorkspaceSpy.mockResolvedValue({ ...workspace, accounts: [] });
             mockAccountOptions({
                 options: [allAccountsOption, externalOption],
-                accountId: externalOption.id,
+                scope: externalOption.id,
                 activeOption: externalOption,
                 isAllAccounts: false,
             });

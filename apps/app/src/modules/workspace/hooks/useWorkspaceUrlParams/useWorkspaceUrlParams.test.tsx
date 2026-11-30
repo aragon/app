@@ -47,11 +47,12 @@ describe('useWorkspaceUrlParams hook', () => {
             ws: 'abc',
             scope,
             workspaceId: 'abc',
+            isPathWorkspace: false,
         });
         expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
-    it('resolves the workspace on the path of a workspace page over the ws parameter', () => {
+    it('resolves and carries the workspace on the path of a workspace page over the ws parameter', () => {
         useParamsSpy.mockReturnValue({ workspaceId: 'path' });
         mockSearchParams('ws=abc');
 
@@ -59,7 +60,12 @@ describe('useWorkspaceUrlParams hook', () => {
             wrapper: ReactQueryWrapper,
         });
 
-        expect(result.current.workspaceId).toEqual('path');
+        expect(result.current).toEqual({
+            ws: 'path',
+            scope: undefined,
+            workspaceId: 'path',
+            isPathWorkspace: true,
+        });
         expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
@@ -72,6 +78,7 @@ describe('useWorkspaceUrlParams hook', () => {
             ws: undefined,
             scope: undefined,
             workspaceId: undefined,
+            isPathWorkspace: false,
         });
         await waitFor(() =>
             expect(result.current.workspaceId).toEqual('default'),

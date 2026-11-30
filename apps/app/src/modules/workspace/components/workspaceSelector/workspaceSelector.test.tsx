@@ -20,6 +20,7 @@ describe('<WorkspaceSelector /> component', () => {
     );
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const pushMock = jest.fn();
     const importWorkspaceSpy = jest.spyOn(workspaceService, 'importWorkspace');
     const alertSpy = jest.spyOn(window, 'alert');
@@ -50,7 +51,8 @@ describe('<WorkspaceSelector /> component', () => {
         useRouterSpy.mockReturnValue({
             push: pushMock,
         } as unknown as AppRouterInstance);
-        usePathnameSpy.mockReturnValue('/workspace/first/all/proposals');
+        usePathnameSpy.mockReturnValue('/proposals');
+        mockSearchParams('ws=first&scope=ethereum-mainnet-0x123&proposals=all');
     });
 
     afterEach(() => {
@@ -58,10 +60,18 @@ describe('<WorkspaceSelector /> component', () => {
         getWorkspaceListSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         pushMock.mockReset();
         importWorkspaceSpy.mockReset();
         alertSpy.mockReset();
     });
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
 
     let queryClient: QueryClient;
 
@@ -114,16 +124,16 @@ describe('<WorkspaceSelector /> component', () => {
         expect(items[4]).toHaveTextContent(/workspaceSelector\.import$/);
     });
 
-    it('opens the overview of the selected workspace', async () => {
+    it('opens the overview of the selected workspace on all accounts', async () => {
         render(createTestComponent());
 
         await openDropdown();
         await userEvent.click(await screen.findByText('Second Workspace'));
 
-        expect(pushMock).toHaveBeenCalledWith('/workspace/second/all/overview');
+        expect(pushMock).toHaveBeenCalledWith('/overview?ws=second');
     });
 
-    it('opens the create workspace wizard with the current page to return to', async () => {
+    it('opens the create workspace wizard with the current page and query to return to', async () => {
         render(createTestComponent());
 
         await openDropdown();
@@ -132,7 +142,23 @@ describe('<WorkspaceSelector /> component', () => {
         );
 
         expect(pushMock).toHaveBeenCalledWith(
-            '/create/workspace?returnTo=%2Fworkspace%2Ffirst%2Fall%2Fproposals',
+            `/create/workspace?returnTo=${encodeURIComponent(
+                '/proposals?ws=first&scope=ethereum-mainnet-0x123&proposals=all',
+            )}`,
+        );
+    });
+
+    it('returns to the bare page when the URL has no query', async () => {
+        mockSearchParams('');
+        render(createTestComponent());
+
+        await openDropdown();
+        await userEvent.click(
+            await screen.findByText(/workspaceSelector\.create$/),
+        );
+
+        expect(pushMock).toHaveBeenCalledWith(
+            '/create/workspace?returnTo=%2Fproposals',
         );
     });
 
@@ -178,9 +204,7 @@ describe('<WorkspaceSelector /> component', () => {
                 ),
             );
             await waitFor(() =>
-                expect(pushMock).toHaveBeenCalledWith(
-                    '/workspace/imported/all/overview',
-                ),
+                expect(pushMock).toHaveBeenCalledWith('/overview?ws=imported'),
             );
         });
 

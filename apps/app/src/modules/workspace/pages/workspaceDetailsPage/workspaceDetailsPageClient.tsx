@@ -171,7 +171,6 @@ export const WorkspaceDetailsPageClient: React.FC<
                                     )}
                                     dao={daos[account.id]}
                                     key={account.id}
-                                    workspaceId={workspaceId}
                                 />
                             ))}
                         </div>

@@ -136,7 +136,7 @@ describe('<PublishWorkspaceDialog /> component', () => {
         const created = await createWorkspaceSpy.mock.results[0].value;
         expect(successLink).toHaveAttribute(
             'href',
-            `/workspace/${created.id}/all/overview`,
+            `/overview?ws=${created.id}`,
         );
         expect(setIsBlockedSpy).toHaveBeenCalledWith(false);
     });

@@ -10,10 +10,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { useDefaultWorkspace } from '../../api/workspaceService';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceGettingStarted } from './workspaceGettingStarted';
 
 export interface IWorkspaceEntryPageClientProps {}
@@ -78,13 +75,8 @@ export const WorkspaceEntryPageClient: React.FC<
 
     useEffect(() => {
         if (outcome === 'open' && defaultWorkspaceId != null) {
-            router.replace(
-                workspaceUtils.getAccountScopeUrl(
-                    defaultWorkspaceId,
-                    workspaceAllAccountsSegment,
-                    'overview',
-                ),
-            );
+            // The default workspace is the one a URL without `ws` opens.
+            router.replace(workspaceUrlUtils.getSectionUrl('overview'));
         } else if (outcome === 'landing') {
             router.replace('/');
         }

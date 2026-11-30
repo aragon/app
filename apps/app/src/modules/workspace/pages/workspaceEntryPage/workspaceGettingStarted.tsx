@@ -32,10 +32,8 @@ import {
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { workspaceWelcomeUtils } from '../../utils/workspaceWelcomeUtils';
 
 export interface IWorkspaceGettingStartedProps {
@@ -138,13 +136,8 @@ export const WorkspaceGettingStarted: React.FC<
         workspaceOnboardingUtils.markOnboardingDone();
         // The workspace layout greets the user on arrival.
         workspaceWelcomeUtils.markPendingWelcome();
-        router.replace(
-            workspaceUtils.getAccountScopeUrl(
-                workspace.id,
-                workspaceAllAccountsSegment,
-                'overview',
-            ),
-        );
+        // The default workspace, which a URL without `ws` opens.
+        router.replace(workspaceUrlUtils.getSectionUrl('overview'));
     };
 
     // A ref, as a second click can land before the pending state renders.

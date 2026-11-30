@@ -43,7 +43,7 @@ describe('<WorkspaceTodosPageClient /> component', () => {
     const mockOptions = (result?: Partial<IUseWorkspaceAccountOptionsResult>) =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId: 'all',
+            scope: undefined,
             isAllAccounts: true,
             scopedAccounts: [account],
             isPending: false,
@@ -106,7 +106,7 @@ describe('<WorkspaceTodosPageClient /> component', () => {
 
     it('titles the aside with the account in scope', () => {
         mockOptions({
-            accountId: account.id,
+            scope: account.id,
             isAllAccounts: false,
             activeOption: {
                 id: account.id,

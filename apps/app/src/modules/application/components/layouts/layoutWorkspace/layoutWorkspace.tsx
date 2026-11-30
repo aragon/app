@@ -7,7 +7,6 @@ import { notFound } from 'next/navigation-server';
 import type { ReactNode } from 'react';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
 import { featureFlags } from '@/shared/featureFlags';
-import { ErrorBoundary } from '../../errorBoundary';
 import { LayoutWorkspaceContent } from './layoutWorkspaceContent';
 
 export interface ILayoutWorkspaceProps {
@@ -57,9 +56,7 @@ export const LayoutWorkspace: React.FC<ILayoutWorkspaceProps> = async (
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <LayoutWorkspaceContent>
-                <ErrorBoundary>{children}</ErrorBoundary>
-            </LayoutWorkspaceContent>
+            <LayoutWorkspaceContent>{children}</LayoutWorkspaceContent>
         </HydrationBoundary>
     );
 };

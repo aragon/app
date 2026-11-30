@@ -79,7 +79,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
 
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [activeOption],
-            accountId,
+            scope: accountId,
             activeOption,
             isAllAccounts: false,
             scopedAccounts: [safeAccount],
@@ -91,7 +91,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     const mockUnresolvedOption = () =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId,
+            scope: accountId,
             activeOption: undefined,
             isAllAccounts: false,
             scopedAccounts: [],

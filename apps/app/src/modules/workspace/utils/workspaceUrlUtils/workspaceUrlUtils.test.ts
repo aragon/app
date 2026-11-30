@@ -1,5 +1,5 @@
 import { Network } from '@/shared/api/daoService';
-import { workspaceUrlUtils } from './workspaceUrlUtils';
+import { workspaceSections, workspaceUrlUtils } from './workspaceUrlUtils';
 
 describe('workspaceUrl utils', () => {
     const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
@@ -83,6 +83,72 @@ describe('workspaceUrl utils', () => {
                 workspaceUrlUtils.getWorkspacePageUrl('abc', 'settings'),
             ).toEqual('/workspace/abc/settings');
         });
+    });
+
+    describe('isSection', () => {
+        it.each(workspaceSections)(
+            'returns true for the %s section',
+            (section) => {
+                expect(workspaceUrlUtils.isSection(section)).toBeTruthy();
+            },
+        );
+
+        it.each(['settings', 'permissions', 'account', '', undefined])(
+            'returns false for %s',
+            (segment) => {
+                expect(workspaceUrlUtils.isSection(segment)).toBeFalsy();
+            },
+        );
+    });
+
+    describe('getPathSection', () => {
+        const accountPath = `/account/${Network.ETHEREUM_MAINNET}/${address}`;
+
+        it('returns the section of a section page', () => {
+            expect(workspaceUrlUtils.getPathSection('/transactions')).toEqual(
+                'transactions',
+            );
+        });
+
+        it.each([
+            { page: 'proposals/PROP-1', section: 'proposals' },
+            { page: `members/${address}`, section: 'members' },
+            { page: 'settings', section: 'overview' },
+            { page: 'permissions', section: 'overview' },
+        ])(
+            'returns the parent section $section of the account page $page',
+            ({ page, section }) => {
+                expect(
+                    workspaceUrlUtils.getPathSection(`${accountPath}/${page}`),
+                ).toEqual(section);
+            },
+        );
+
+        it.each(['/workspace/abc/settings', '/dao/x/y/proposals', '/'])(
+            'returns undefined for %s',
+            (pathname) => {
+                expect(
+                    workspaceUrlUtils.getPathSection(pathname),
+                ).toBeUndefined();
+            },
+        );
+    });
+
+    describe('getPathWorkspaceId', () => {
+        it('returns the workspace ID of a page of a workspace itself', () => {
+            expect(
+                workspaceUrlUtils.getPathWorkspaceId('/workspace/abc/settings'),
+            ).toEqual('abc');
+        });
+
+        it.each(['/workspace', '/overview', `/account/x/${address}/settings`])(
+            'returns undefined for %s',
+            (pathname) => {
+                expect(
+                    workspaceUrlUtils.getPathWorkspaceId(pathname),
+                ).toBeUndefined();
+            },
+        );
     });
 
     describe('withWorkspaceParams', () => {

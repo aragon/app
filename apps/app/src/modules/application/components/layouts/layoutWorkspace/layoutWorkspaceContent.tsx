@@ -8,6 +8,7 @@ import {
     workspaceService,
     workspaceServiceKeys,
 } from '@/modules/workspace/api/workspaceService';
+import { WorkspaceExternalAccountBanner } from '@/modules/workspace/components/workspaceExternalAccountBanner';
 import { WorkspaceGate } from '@/modules/workspace/components/workspaceGate';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import workspaceDemoFixture from '@/modules/workspace/fixtures/workspaceDemo.fixture.json';
@@ -15,6 +16,7 @@ import { useWorkspaceUrlParams } from '@/modules/workspace/hooks/useWorkspaceUrl
 import { workspaceWelcomeUtils } from '@/modules/workspace/utils/workspaceWelcomeUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { ErrorBoundary } from '../../errorBoundary';
 import { NavigationWorkspace } from '../../navigations/navigationWorkspace';
 import { LayoutSidebar } from '../layoutSidebar';
 
@@ -31,6 +33,10 @@ export interface ILayoutWorkspaceContentProps {
  * The workspace is resolved like the gate does (`useWorkspaceUrlParams`): until the default workspace is read, there
  * is no workspace to show, so the spinner shows alone.
  *
+ * Above the pages, `WorkspaceExternalAccountBanner` offers to add the account being looked at when the workspace does
+ * not hold it, the way `BannerDao` sits above the DAO pages. The pages' error boundary resets on a workspace or scope
+ * change too, which keeps the pathname.
+ *
  * While the read is pending the gate shows its spinner alone: the navigation would otherwise paint and then vanish
  * for a workspace that does not exist. A workspace that does not exist has nothing to navigate — its selectors would be
  * empty and its links lead to sections of nothing — so the gate's state is left alone, with its own way out, as a DAO
@@ -45,7 +51,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     const { children } = props;
     const queryClient = useQueryClient();
     const { open } = useDialogContext();
-    const { workspaceId } = useWorkspaceUrlParams();
+    const { workspaceId, ws, scope } = useWorkspaceUrlParams();
     const isDemoWorkspace =
         workspaceId != null && Object.hasOwn(workspaceDemoFixture, workspaceId);
     const [readyWorkspaceId, setReadyWorkspaceId] = useState<
@@ -147,7 +153,12 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
                 ) : null
             }
         >
-            <WorkspaceGate>{children}</WorkspaceGate>
+            <WorkspaceGate>
+                <WorkspaceExternalAccountBanner />
+                <ErrorBoundary resetKey={`${ws ?? ''}|${scope ?? ''}`}>
+                    {children}
+                </ErrorBoundary>
+            </WorkspaceGate>
         </LayoutSidebar>
     );
 };

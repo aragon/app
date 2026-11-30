@@ -49,6 +49,16 @@ jest.mock('@/modules/workspace/components/workspaceGate', () => ({
     ),
 }));
 
+// The banner reads the workspace the gate provides, which the gate mock above does not.
+jest.mock(
+    '@/modules/workspace/components/workspaceExternalAccountBanner',
+    () => ({
+        WorkspaceExternalAccountBanner: () => (
+            <div data-testid="external-account-banner-mock" />
+        ),
+    }),
+);
+
 describe('<LayoutWorkspace /> component', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
     const useWorkspaceSpy = jest.spyOn(WorkspaceServiceModule, 'useWorkspace');
@@ -70,6 +80,7 @@ describe('<LayoutWorkspace /> component', () => {
         useWorkspaceUrlParamsSpy.mockReturnValue({
             ws: workspaceId,
             workspaceId,
+            isPathWorkspace: false,
         });
 
     beforeEach(() => {
@@ -240,6 +251,23 @@ describe('<LayoutWorkspace /> component', () => {
             screen.getByTestId('navigation-workspace-mock'),
         ).toBeInTheDocument();
         expect(container.querySelector('[data-app-sidebar]')).not.toBeNull();
+    });
+
+    it('renders the external account banner inside the gate, above the page', async () => {
+        render(
+            await createTestComponent({
+                children: <div data-testid="page-mock" />,
+            }),
+        );
+
+        const banner = screen.getByTestId('external-account-banner-mock');
+        expect(screen.getByTestId('workspace-gate-mock')).toContainElement(
+            banner,
+        );
+        expect(
+            banner.compareDocumentPosition(screen.getByTestId('page-mock')) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
     });
 
     it('gates the page and not the navigation', async () => {

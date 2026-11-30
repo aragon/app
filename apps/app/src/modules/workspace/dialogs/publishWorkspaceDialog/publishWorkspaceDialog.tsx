@@ -25,10 +25,7 @@ import type {
     ICreateWorkspaceFormData,
 } from '../../components/createWorkspaceForm';
 import { useResolveWorkspaceAvatar } from '../../hooks/useResolveWorkspaceAvatar';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceWelcomeUtils } from '../../utils/workspaceWelcomeUtils';
 import { publishWorkspaceDialogUtils } from './publishWorkspaceDialogUtils';
 
@@ -144,11 +141,9 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
     const primaryAction = isSuccess
         ? {
               label: t('app.workspace.publishWorkspaceDialog.button.success'),
-              href: workspaceUtils.getAccountScopeUrl(
-                  createdWorkspace!.id,
-                  workspaceAllAccountsSegment,
-                  'overview',
-              ),
+              href: workspaceUrlUtils.getSectionUrl('overview', {
+                  ws: createdWorkspace!.id,
+              }),
               onClick: () => close(location.id),
           }
         : {

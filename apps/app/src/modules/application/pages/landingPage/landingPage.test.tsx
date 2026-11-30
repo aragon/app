@@ -80,10 +80,7 @@ describe('<LandingPage /> component', () => {
         const demoLink = screen.getAllByRole('link', {
             name: /landingPage\.demo\.action$/,
         })[0];
-        expect(demoLink).toHaveAttribute(
-            'href',
-            '/workspace/aragon-demo/all/overview',
-        );
+        expect(demoLink).toHaveAttribute('href', '/overview?ws=aragon-demo');
         await userEvent.click(demoLink);
 
         await waitFor(() => {
@@ -91,9 +88,7 @@ describe('<LandingPage /> component', () => {
             expect(
                 queryClient.getQueryData(workspaceServiceKeys.workspaceList()),
             ).toBeUndefined();
-            expect(push).toHaveBeenCalledWith(
-                '/workspace/aragon-demo/all/overview',
-            );
+            expect(push).toHaveBeenCalledWith('/overview?ws=aragon-demo');
         });
     });
 

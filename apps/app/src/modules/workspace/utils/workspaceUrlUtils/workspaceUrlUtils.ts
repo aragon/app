@@ -118,6 +118,52 @@ class WorkspaceUrlUtils {
         });
 
     /**
+     * Whether a path segment is a section served at the root.
+     * @param segment - Path segment, if any.
+     * @returns True when the segment is a section.
+     */
+    isSection = (segment?: string): segment is WorkspaceSection =>
+        (workspaceSections as readonly (string | undefined)[]).includes(
+            segment,
+        );
+
+    /**
+     * Section a workspace page belongs to, which the account selector opens for the new scope: the section itself on a
+     * section page, and the parent section on an account page — the proposals for a proposal, the members for a
+     * member, the overview for any other page of the account (settings, permissions).
+     * @param pathname - Pathname of a workspace page.
+     * @returns The section, or undefined for a path that is neither a section nor an account page.
+     */
+    getPathSection = (pathname: string): WorkspaceSection | undefined => {
+        const [base, , , page] = pathname
+            .split('/')
+            .filter((segment) => segment !== '');
+
+        if (this.isSection(base)) {
+            return base;
+        }
+
+        if (base !== 'account') {
+            return undefined;
+        }
+
+        return page === 'proposals' || page === 'members' ? page : 'overview';
+    };
+
+    /**
+     * ID of the workspace on the path of a page of a workspace itself, `/workspace/{workspaceId}/{page}`.
+     * @param pathname - Pathname of a page.
+     * @returns The workspace ID, or undefined for any other page.
+     */
+    getPathWorkspaceId = (pathname: string): string | undefined => {
+        const [base, workspaceId, page] = pathname
+            .split('/')
+            .filter((segment) => segment !== '');
+
+        return base === 'workspace' && page != null ? workspaceId : undefined;
+    };
+
+    /**
      * Sets the workspace selection of a URL built elsewhere, keeping its path, its other query parameters and its
      * hash. A value left undefined is removed from the URL.
      * @param url - Internal URL, e.g. `/account/{network}/{address}/proposals/{slug}?vote=…`.

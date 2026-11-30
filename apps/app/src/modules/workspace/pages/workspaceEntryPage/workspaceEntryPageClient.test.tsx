@@ -114,9 +114,7 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         render(createTestComponent());
 
         await waitFor(() =>
-            expect(replaceMock).toHaveBeenCalledWith(
-                `/workspace/${workspace.id}/all/overview`,
-            ),
+            expect(replaceMock).toHaveBeenCalledWith('/overview'),
         );
         expect(replaceMock).toHaveBeenCalledTimes(1);
     });

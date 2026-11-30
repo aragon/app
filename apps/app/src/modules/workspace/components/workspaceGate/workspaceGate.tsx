@@ -1,7 +1,8 @@
 'use client';
 
 import { Spinner } from '@aragon/gov-ui-kit';
-import type { ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { type ReactNode, useEffect } from 'react';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Page } from '@/shared/components/page';
 import {
@@ -11,6 +12,10 @@ import {
 } from '../../api/workspaceService';
 import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import {
+    workspaceParam,
+    workspaceUrlUtils,
+} from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceGateNotFound } from './workspaceGateNotFound';
 
@@ -32,8 +37,10 @@ export interface IWorkspaceGateProps {
  * the same query key, so this costs no extra request.
  *
  * A workspace the registry does not hold is the expected outcome of a shared link, as the registry lives on one
- * device, so it gets a state of its own instead of the error (`WorkspaceGateNotFound`). Any other failure keeps the
- * generic error.
+ * device. Named by `ws`, it is dropped from the URL, which falls back to the default workspace and keeps the page and
+ * its other parameters; named by the path of a workspace page, there is no page to fall back to, so it gets a state of
+ * its own instead of the error (`WorkspaceGateNotFound`). A `scope` that names no account is dropped the same way:
+ * section pages redirect it on the server, the other pages here. Any other failure keeps the generic error.
  *
  * Every page below runs with at least one workspace: the default one is created first when the persistent registry
  * is empty (`useDefaultWorkspace`), before any state above shows. A demo workspace lives in a registry of its own, so
@@ -42,7 +49,10 @@ export interface IWorkspaceGateProps {
 export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
     const { children } = props;
 
-    const { workspaceId } = useWorkspaceUrlParams();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const { workspaceId, scope, isPathWorkspace } = useWorkspaceUrlParams();
 
     const isDemo =
         workspaceId != null &&
@@ -66,6 +76,37 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
     const hasDefaultError = !isDemo && defaultWorkspace.error != null;
     const { error } = workspace;
 
+    const isUnknownWs =
+        !isPathWorkspace && AragonBackendServiceError.isNotFoundError(error);
+    const isMalformedScope =
+        scope != null && workspaceUrlUtils.parseScope(scope) == null;
+    const isDroppingParams = isUnknownWs || isMalformedScope;
+
+    useEffect(() => {
+        if (!isDroppingParams) {
+            return;
+        }
+
+        const ws = searchParams.get(workspaceParam) ?? undefined;
+        const url = workspaceUrlUtils.withWorkspaceParams(
+            `${pathname}?${searchParams.toString()}`,
+            {
+                ws: isUnknownWs ? undefined : ws,
+                scope: isMalformedScope ? undefined : scope,
+            },
+        );
+
+        router.replace(url);
+    }, [
+        isDroppingParams,
+        isUnknownWs,
+        isMalformedScope,
+        pathname,
+        searchParams,
+        scope,
+        router,
+    ]);
+
     if (
         hasDefaultError ||
         (error != null && !AragonBackendServiceError.isNotFoundError(error))
@@ -78,7 +119,12 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
         );
     }
 
-    if (isDefaultPending || workspaceId == null || workspace.isPending) {
+    if (
+        isDefaultPending ||
+        workspaceId == null ||
+        workspace.isPending ||
+        isDroppingParams
+    ) {
         return (
             // biome-ignore lint/plugin/noPrimitiveSpacing: loading placeholder, 80 px above and below the spinner
             <div className="flex grow items-center justify-center py-20">

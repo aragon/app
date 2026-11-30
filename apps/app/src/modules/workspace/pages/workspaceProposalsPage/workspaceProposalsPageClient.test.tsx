@@ -113,7 +113,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
     const mockAccountScope = () =>
         mockAccountOptions({
             options: [allAccountsOption, daoOption],
-            accountId: daoOption.id,
+            scope: daoOption.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -146,7 +146,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
 
             return {
                 options: [allAccountsOption],
-                accountId: allAccountsOption.id,
+                scope: undefined,
                 activeOption,
                 isAllAccounts,
                 scopedAccounts: isAllAccounts
@@ -422,7 +422,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             buildWorkspace({ accounts: [otherDaoAccount] }),
         );
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: externalOption,
             isAllAccounts: false,
         });
@@ -441,7 +441,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             buildWorkspace({ accounts: [daoAccount, otherDaoAccount] }),
         );
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: {
                 id: daoAccount.id,
                 label: '0x…',
@@ -461,7 +461,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
     // The gate only proves on the server that the DAO loads; the client lookup is a request of its own.
     it('renders the state of an external account the lookup cannot place, without a retry', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: {
                 id: daoAccount.id,
                 label: '0x…',
@@ -490,7 +490,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         );
         mockAccountOptions({
             options: [allAccountsOption, daoOption],
-            accountId: daoOption.id.toLowerCase(),
+            scope: daoOption.id.toLowerCase(),
             activeOption: daoOption,
             isAllAccounts: false,
         });

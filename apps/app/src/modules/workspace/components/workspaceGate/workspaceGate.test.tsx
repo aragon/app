@@ -1,6 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
@@ -17,6 +18,11 @@ describe('<WorkspaceGate /> component', () => {
     );
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const replaceMock = jest.fn();
+
+    const scope = 'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
 
     const notFoundError = new AragonBackendServiceError(
         AragonBackendServiceError.notFoundCode,
@@ -54,6 +60,10 @@ describe('<WorkspaceGate /> component', () => {
         });
         useParamsSpy.mockReturnValue({});
         mockSearchParams('ws=demo');
+        useRouterSpy.mockReturnValue({
+            replace: replaceMock,
+        } as unknown as AppRouterInstance);
+        usePathnameSpy.mockReturnValue('/proposals');
     });
 
     afterEach(() => {
@@ -61,6 +71,9 @@ describe('<WorkspaceGate /> component', () => {
         ensureDefaultWorkspaceSpy.mockReset();
         useParamsSpy.mockReset();
         useSearchParamsSpy.mockReset();
+        useRouterSpy.mockReset();
+        usePathnameSpy.mockReset();
+        replaceMock.mockReset();
         localStorage.clear();
     });
 
@@ -177,10 +190,10 @@ describe('<WorkspaceGate /> component', () => {
         expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
-    it('renders the not-found state for an unknown workspace', async () => {
-        mockSearchParams(
-            'ws=demo&scope=ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
-        );
+    it('renders the not-found state for an unknown workspace on the path of a workspace page', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
+        usePathnameSpy.mockReturnValue('/workspace/demo/settings');
+        mockSearchParams(`scope=${scope}`);
         getWorkspaceSpy.mockRejectedValue(notFoundError);
         render(createTestComponent());
 
@@ -188,5 +201,46 @@ describe('<WorkspaceGate /> component', () => {
             await screen.findByText(/workspaceGateNotFound\.heading$/),
         ).toBeInTheDocument();
         expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    // A shared link names a workspace this device may not have: the page opens in the default workspace instead.
+    it('drops an unknown ws from the URL, keeping the page and its other parameters', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}&proposals=active`);
+        getWorkspaceSpy.mockRejectedValue(notFoundError);
+        render(createTestComponent());
+
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                `/proposals?proposals=active&scope=${scope}`,
+            ),
+        );
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceGateNotFound\.heading$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('drops a scope that names no account from the URL, keeping ws', async () => {
+        mockSearchParams('ws=demo&scope=not-an-account&page=2');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                '/proposals?page=2&ws=demo',
+            ),
+        );
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+    });
+
+    it('leaves a URL with a well-formed scope as it is', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(replaceMock).not.toHaveBeenCalled();
     });
 });

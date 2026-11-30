@@ -19,7 +19,6 @@ import {
     type IWorkspaceSectionScope,
     type WorkspaceAccountSection,
     workspaceAccountSections,
-    workspaceAllAccountsSegment,
     workspaceUtils,
 } from './workspaceUtils';
 
@@ -74,18 +73,14 @@ describe('workspace utils', () => {
             );
         });
 
-        it('finds no account for the aggregated segment', () => {
+        it.each([
+            'all',
+            'not-an-account',
+            `unknown-network-${addressOne}`,
+            'citrea-mainnet-0x123',
+        ])('finds no account for %s, which is not an account id', (id) => {
             expect(
-                workspaceUtils.findAccountById(
-                    accounts,
-                    workspaceAllAccountsSegment,
-                ),
-            ).toBeUndefined();
-        });
-
-        it('finds no account for a segment that is not an account id', () => {
-            expect(
-                workspaceUtils.findAccountById(accounts, 'not-an-account'),
+                workspaceUtils.findAccountById(accounts, id),
             ).toBeUndefined();
         });
 
@@ -102,147 +97,6 @@ describe('workspace utils', () => {
                     `ethereum-sepolia-${addressOne}`,
                 ),
             ).toBeUndefined();
-        });
-    });
-
-    describe('getWorkspaceUrl', () => {
-        it('builds the workspace base url from its id', () => {
-            expect(workspaceUtils.getWorkspaceUrl('demo')).toEqual(
-                '/workspace/demo',
-            );
-        });
-
-        it('appends the given path', () => {
-            expect(workspaceUtils.getWorkspaceUrl('demo', 'assets')).toEqual(
-                '/workspace/demo/assets',
-            );
-        });
-    });
-
-    describe('getWorkspaceAdminUrl', () => {
-        it('builds the url of the admin page', () => {
-            expect(workspaceUtils.getWorkspaceAdminUrl('demo')).toEqual(
-                '/workspace/demo/admin',
-            );
-        });
-    });
-
-    describe('getAccountScopeUrl', () => {
-        it('scopes the workspace to an account', () => {
-            expect(
-                workspaceUtils.getAccountScopeUrl(
-                    'demo',
-                    'ethereum-sepolia-0x123',
-                ),
-            ).toEqual('/workspace/demo/ethereum-sepolia-0x123');
-        });
-
-        it('places the account before the section, so everything below one account shares a scope', () => {
-            expect(
-                workspaceUtils.getAccountScopeUrl(
-                    'demo',
-                    'ethereum-sepolia-0x123',
-                    'proposals',
-                ),
-            ).toEqual('/workspace/demo/ethereum-sepolia-0x123/proposals');
-        });
-
-        it('fills the account segment with the aggregated sentinel for the whole workspace', () => {
-            expect(
-                workspaceUtils.getAccountScopeUrl(
-                    'demo',
-                    workspaceAllAccountsSegment,
-                    'proposals',
-                ),
-            ).toEqual('/workspace/demo/all/proposals');
-        });
-    });
-
-    describe('getWorkspaceSwapUrl', () => {
-        it.each([
-            {
-                pathname: '/workspace/demo/all/overview',
-                expected: '/workspace/mine/all/overview',
-            },
-            {
-                pathname:
-                    '/workspace/demo/ethereum-sepolia-0x123/members/0xabc',
-                expected:
-                    '/workspace/mine/ethereum-sepolia-0x123/members/0xabc',
-            },
-            {
-                pathname: '/workspace/demo/admin',
-                expected: '/workspace/mine/admin',
-            },
-            { pathname: '/workspace/demo', expected: '/workspace/mine' },
-            {
-                pathname: '/workspace/demo/all/assets/',
-                expected: '/workspace/mine/all/assets',
-            },
-            {
-                pathname: '/dao/ethereum-mainnet/0x123/proposals',
-                expected: '/workspace/mine',
-            },
-        ])('swaps the workspace of "$pathname"', ({ pathname, expected }) => {
-            expect(
-                workspaceUtils.getWorkspaceSwapUrl(pathname, 'mine'),
-            ).toEqual(expected);
-        });
-
-        it('keeps the query string', () => {
-            expect(
-                workspaceUtils.getWorkspaceSwapUrl(
-                    '/workspace/demo/ethereum-sepolia-0x123/proposals',
-                    'mine',
-                    'status=active&page=2',
-                ),
-            ).toEqual(
-                '/workspace/mine/ethereum-sepolia-0x123/proposals?status=active&page=2',
-            );
-        });
-
-        it('appends no separator for an empty query string', () => {
-            expect(
-                workspaceUtils.getWorkspaceSwapUrl(
-                    '/workspace/demo/all/overview',
-                    'mine',
-                    '',
-                ),
-            ).toEqual('/workspace/mine/all/overview');
-        });
-    });
-
-    describe('getAccountScopeSection', () => {
-        it.each([
-            {
-                pathname: '/workspace/demo/all/proposals',
-                expected: 'proposals',
-            },
-            {
-                pathname: '/workspace/demo/ethereum-sepolia-0x123/members',
-                expected: 'members',
-            },
-            { pathname: '/workspace/demo/all', expected: undefined },
-            { pathname: '/workspace/demo', expected: undefined },
-            {
-                pathname: '/dao/ethereum-mainnet/0x123/proposals',
-                expected: undefined,
-            },
-        ])(
-            'reads "$expected" as the section of "$pathname"',
-            ({ pathname, expected }) => {
-                expect(workspaceUtils.getAccountScopeSection(pathname)).toEqual(
-                    expected,
-                );
-            },
-        );
-
-        it('ignores a trailing slash', () => {
-            expect(
-                workspaceUtils.getAccountScopeSection(
-                    '/workspace/demo/all/assets/',
-                ),
-            ).toEqual('assets');
         });
     });
 
@@ -387,22 +241,6 @@ describe('workspace utils', () => {
         });
     });
 
-    describe('isAccountSection', () => {
-        it.each(workspaceAccountSections)(
-            'returns true for the %s section',
-            (section) => {
-                expect(workspaceUtils.isAccountSection(section)).toBeTruthy();
-            },
-        );
-
-        it.each(['unknown', '', 'Settings', workspaceAllAccountsSegment])(
-            'returns false for "%s", which names no account-scoped route',
-            (section) => {
-                expect(workspaceUtils.isAccountSection(section)).toBeFalsy();
-            },
-        );
-    });
-
     describe('normalizeEnsName', () => {
         it('normalizes an ENS name typed with capitals', () => {
             expect(workspaceUtils.normalizeEnsName(' Vitalik.ETH ')).toEqual(
@@ -427,46 +265,6 @@ describe('workspace utils', () => {
             ['HTTPS://aragon.org', 'HTTPS://aragon.org'],
         ])('returns %s as %s', (url, expected) => {
             expect(workspaceUtils.ensureUrlProtocol(url)).toEqual(expected);
-        });
-    });
-
-    describe('resolveAccountScope', () => {
-        it('reads the admin page segment as the aggregated scope', () => {
-            expect(workspaceUtils.resolveAccountScope('admin')).toEqual(
-                workspaceAllAccountsSegment,
-            );
-        });
-
-        const accountId =
-            'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
-
-        it.each([
-            { segment: accountId, expected: accountId },
-            { segment: 'all', expected: 'all' },
-            // A section left on the account segment, i.e. a link built before the account moved onto the path.
-            { segment: 'overview', expected: 'all' },
-            { segment: undefined, expected: 'all' },
-            { segment: '', expected: 'all' },
-            // Right shape, unknown network.
-            {
-                segment:
-                    'not-a-network-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
-                expected: 'all',
-            },
-            // Known network, truncated address.
-            { segment: 'ethereum-sepolia-0x123', expected: 'all' },
-        ])('resolves "$segment" to "$expected"', ({ segment, expected }) => {
-            expect(workspaceUtils.resolveAccountScope(segment)).toEqual(
-                expected,
-            );
-        });
-
-        it('accepts a lowercase address, as a shared link carries any casing', () => {
-            const lowercase = accountId.toLowerCase();
-
-            expect(workspaceUtils.resolveAccountScope(lowercase)).toEqual(
-                lowercase,
-            );
         });
     });
 
@@ -887,7 +685,8 @@ describe('workspace account routes', () => {
     // An undeclared wizard route gets every type of its section (a new create wizard: DAO and Safe).
     it('every route folder under a wizard section is one of its subsections', () => {
         const wizardSections = readRouteFolders(accountWizardsDir).filter(
-            workspaceUtils.isAccountSection,
+            (name): name is WorkspaceAccountSection =>
+                (workspaceAccountSections as readonly string[]).includes(name),
         );
 
         expect(wizardSections).not.toHaveLength(0);

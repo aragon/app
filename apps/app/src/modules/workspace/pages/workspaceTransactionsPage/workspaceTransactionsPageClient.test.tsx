@@ -145,7 +145,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
             return {
                 options: [allAccountsOption, daoOption],
-                accountId: allAccountsOption.id,
+                scope: undefined,
                 activeOption,
                 isAllAccounts,
                 scopedAccounts: isAllAccounts
@@ -268,7 +268,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
     it('narrows the list to the selected DAO account', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -288,7 +288,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             buildWorkspace({ accounts: [safeAccount] }),
         );
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: externalOption,
             isAllAccounts: false,
         });
@@ -304,7 +304,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     // does not flash before the card of the account.
     it('lists no account and renders no aside card while the account the scope names is being resolved', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: {
                 id: daoAccount.id,
                 label: '0x…',
@@ -324,7 +324,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     // The card describes what the list shows, so both narrow from the same option rather than each resolving it.
     it('gives the aside card the same selection as the list under an account scope', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -376,7 +376,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
     it('offers no create action under an account scope while the reads are in flight', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -434,7 +434,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     it('links straight to the create flow of the account under an account scope', async () => {
         mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -459,7 +459,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     // What keeps an account scope from reading the permission of every account of the workspace.
     it('checks the permission of the account in scope only', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -474,7 +474,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
     it('offers no create action under an account scope the wallet cannot execute on', async () => {
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: daoOption,
             isAllAccounts: false,
         });
@@ -491,7 +491,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     it('narrows the list and the aside card to the selected Safe account', async () => {
         mockAccountOptions({
             options: [allAccountsOption, daoOption, safeOption],
-            accountId: safeAccount.id,
+            scope: safeAccount.id,
             activeOption: safeOption,
             isAllAccounts: false,
         });
@@ -512,7 +512,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     it('links straight to the create wizard of a Safe account the wallet owns under its scope', async () => {
         mockAccountOptions({
             options: [allAccountsOption, daoOption, safeOption],
-            accountId: safeAccount.id,
+            scope: safeAccount.id,
             activeOption: safeOption,
             isAllAccounts: false,
         });
@@ -530,7 +530,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     it('renders no create action for a Safe account the wallet does not own', async () => {
         mockAccountOptions({
             options: [allAccountsOption, daoOption, safeOption],
-            accountId: safeAccount.id,
+            scope: safeAccount.id,
             activeOption: safeOption,
             isAllAccounts: false,
         });
@@ -588,7 +588,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     it('renders the state of an external account the lookup cannot place', async () => {
         mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
         mockAccountOptions({
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
             activeOption: {
                 id: daoAccount.id,
                 label: '0x…',

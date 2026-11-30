@@ -82,7 +82,7 @@ describe('<WorkspaceMembersPageClient /> component', () => {
         getWorkspaceSpy.mockResolvedValue(workspace);
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [allAccountsOption],
-            accountId: allAccountsOption.id,
+            scope: undefined,
             activeOption: allAccountsOption,
             isAllAccounts: true,
             scopedAccounts: workspace.accounts,
@@ -168,7 +168,7 @@ describe('<WorkspaceMembersPageClient /> component', () => {
     const mockSafeSelected = () =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [allAccountsOption, safeOption],
-            accountId: safeAccount.id,
+            scope: safeAccount.id,
             activeOption: safeOption,
             isAllAccounts: false,
             scopedAccounts: [safeAccount],
@@ -230,7 +230,7 @@ describe('<WorkspaceMembersPageClient /> component', () => {
     it('keeps the list loading while the scope is still being resolved', () => {
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId: `${Network.ETHEREUM_SEPOLIA}-0x1F01e6fe406295c9fe42189A2ef999636a04132a`,
+            scope: `${Network.ETHEREUM_SEPOLIA}-0x1F01e6fe406295c9fe42189A2ef999636a04132a`,
             activeOption: undefined,
             isAllAccounts: false,
             scopedAccounts: [],
