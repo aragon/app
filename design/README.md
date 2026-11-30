@@ -183,6 +183,15 @@ on a canvas", says what to do when a canvas's copy falls behind.
   transaction dialogs; "Opening your workspace…" on `/workspace`. "Add account" in the account menu does nothing
   here. The edit workspace wizard was removed from the app. The governance designer inside a workspace is still
   only an open pull request.
+- **Create a Safe transaction, since the 30 November catch-up:** Transfer lists the Safe's balances and simulation always
+  succeeds; its failure and error states are not drawn. Connect (WalletConnect, now offered for a Safe) does nothing. The
+  review names an ETH-only transfer "Transfer", which is assumed, not compared with the app.
+- **Tokens.** Since 30 November the prototypes use the kit's semantic roles (colour, type, spacing), as the app does,
+  and render exactly as before in the default theme. Left on primitives, because no role has the value: 65 spacing
+  values (gaps of 36 to 80 px, wide paddings), 28 font sizes (10 to 48 px), 12
+  palette references (shades such as `neutral-25` and `neutral-700` that no role points at, and CSS fallbacks),
+  `shadow-primary-lg`, and the 14 shadows written in `app.css` (`--shadow-neutral-sm` …, which the role classes read
+  too). The canvas's kit has only the Light theme: the Next and Dark previews are not synced to it.
 - **Landing page:** the app's page opens the wallet SDK modal directly; the prototype opens the Aragon connect dialog
   first. The app's demo activates a demo workspace ("aragon-demo"); the prototype links to the workspace prototype.
   Connecting leaves the landing through a real link to `Workspace.dc.html`, which opens on its own signed-out state.

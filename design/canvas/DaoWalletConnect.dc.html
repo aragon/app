@@ -17,21 +17,21 @@
 <sc-if value="{{isDialog}}" hint-placeholder-val="{{true}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="Connect wallet" hidden-description="Connect your wallet to Aragon">
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:24px;padding:32px 24px">
-<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-section);padding:var(--guk-space-gap-section--fixed-32) var(--guk-space-x-inset-surface-wide) var(--guk-space-gap-section--fixed-32) var(--guk-space-x-inset-surface-wide)">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group)">
 <dc-import name="AragonLogo" size="lg" hint-size="123px,40px"></dc-import>
-<p style="margin:0;font-size:20px;line-height:1.25;font-weight:400;color:var(--color-neutral-500)">wants to connect to your wallet</p>
+<p style="margin:0;font-size:20px;line-height:1.25;font-weight:400;color:var(--guk-text-surface-secondary)">wants to connect to your wallet</p>
 </div>
-<div style="display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.25;font-weight:400;color:var(--color-neutral-500)">
-<div style="display:flex;flex-direction:row;align-items:center;gap:12px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta);font-weight:400;color:var(--guk-text-surface-secondary)">
+<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)">
 <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="CHECKMARK" size="sm" variant="primary"></x-import>
-<p style="margin:0;font-size:14px;line-height:1.25">View-only permissions</p>
+<p style="margin:0;font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta)">View-only permissions</p>
 </div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="APP_MEMBERS" size="sm" variant="primary"></x-import>
-<p style="margin:0;font-size:14px;line-height:1.25">Trusted by 7,500+ DAOs and $27B+</p>
+<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="APP_MEMBERS" size="sm" variant="primary"></x-import>
+<p style="margin:0;font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta)">Trusted by 7,500+ DAOs and $27B+</p>
 </div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" size="sm" variant="primary"></x-import>
-<x-import component-from-global-scope="GovUiKit.Link" href="https://github.com/aragon/osx/blob/main/audits/Halborn_AragonOSx_v1_4_Smart_Contract_Security_Assessment_Report_2025_01_03.pdf" is-external="{{yes}}"><span style="font-size:14px">Audited smart contracts</span></x-import>
+<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" size="sm" variant="primary"></x-import>
+<x-import component-from-global-scope="GovUiKit.Link" href="https://github.com/aragon/osx/blob/main/audits/Halborn_AragonOSx_v1_4_Smart_Contract_Security_Assessment_Report_2025_01_03.pdf" is-external="{{yes}}"><span style="font-size:var(--guk-type-font-size-body-compact--unstepped)">Audited smart contracts</span></x-import>
 </div>
 </div>
 </div>

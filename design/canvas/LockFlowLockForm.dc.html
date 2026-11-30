@@ -19,7 +19,7 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <sc-if value="{{isBefore}}" hint-placeholder-val="{{no}}">
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-4 pt-4 pb-6">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
     <dc-import name="LockFlowAmountField" amount="{{amount}}" percent="{{percent}}" symbol="{{symbol}}" alert="{{alert}}" variant="{{variant}}" price="{{price}}" on-amount="{{onAmount}}" on-percent="{{onPercent}}" hint-size="100%,150px"></dc-import>
     <p class="l2v-info-sm">Locking tokens will transfer them out of your wallet to the lock manager contract, where they can be unlocked to regain control.</p>
   </x-import>
