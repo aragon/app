@@ -56,6 +56,11 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         'useWorkspaceAccountsExecutePermission',
     );
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+
+    // The `returnTo` the create entry points add: this page, with the query it was opened with.
+    const returnToQuery = (query: string) =>
+        new URLSearchParams({ returnTo: `/transactions?${query}` }).toString();
 
     const mockSearchParams = (query: string) =>
         useSearchParamsSpy.mockReturnValue(
@@ -197,6 +202,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         )?.params;
 
     beforeEach(() => {
+        usePathnameSpy.mockReturnValue('/transactions');
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         mockAccountOptions();
         mockExecutePermissions();
@@ -210,6 +216,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     });
 
     afterEach(() => {
+        usePathnameSpy.mockReset();
         getWorkspaceSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         useWorkspaceAccountsExecutePermissionSpy.mockReset();
@@ -426,7 +433,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             WorkspaceDialogId.SELECT_ACCOUNT,
         );
         expect(pushMock).toHaveBeenCalledWith(
-            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo&${returnToQuery('ws=demo')}`,
         );
     });
 
@@ -447,7 +454,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
 
         expect(action).toHaveAttribute(
             'href',
-            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo&scope=${daoAccount.id}`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/execute?ws=demo&scope=${daoAccount.id}&${returnToQuery(`ws=demo&scope=${daoAccount.id}`)}`,
         );
         // A link rather than the button the aggregated scope renders, so there is no selection step to open.
         expect(
@@ -523,7 +530,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             await screen.findByRole('link', { name: createActionName }),
         ).toHaveAttribute(
             'href',
-            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo`,
+            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo&${returnToQuery('ws=demo')}`,
         );
     });
 
@@ -561,7 +568,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             WorkspaceDialogId.SELECT_ACCOUNT,
         );
         expect(pushMock).toHaveBeenCalledWith(
-            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo`,
+            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo&${returnToQuery('ws=demo')}`,
         );
     });
 

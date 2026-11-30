@@ -3,6 +3,7 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import * as UseConnectedWalletGuard from '@/modules/application/hooks/useConnectedWalletGuard';
 import * as UseWalletAccount from '@/modules/application/hooks/useWalletAccount';
+import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as UseDaoExecutePermission from '@/shared/hooks/useDaoExecutePermission';
@@ -27,6 +28,10 @@ describe('useExecutePermissionCheckGuard hook', () => {
     const useDaoExecutePermissionSpy = jest.spyOn(
         UseDaoExecutePermission,
         'useDaoExecutePermission',
+    );
+    const useWizardReturnToSpy = jest.spyOn(
+        UseWizardReturnTo,
+        'useWizardReturnTo',
     );
 
     const mockRouter = { replace: jest.fn() };
@@ -60,6 +65,7 @@ describe('useExecutePermissionCheckGuard hook', () => {
         useWalletAccountSpy.mockReset();
         useConnectedWalletGuardSpy.mockReset();
         useDaoExecutePermissionSpy.mockReset();
+        useWizardReturnToSpy.mockReset();
         mockRouter.replace.mockReset();
     });
 
@@ -130,12 +136,31 @@ describe('useExecutePermissionCheckGuard hook', () => {
         renderHook(() =>
             useExecutePermissionCheckGuard({
                 daoId: 'dao-id',
-                exitPath: '/workspace/demo/account/transactions',
+                exitPath: '/transactions?scope=ethereum-mainnet-0x123',
             }),
         );
 
         expect(mockRouter.replace).toHaveBeenCalledWith(
-            '/workspace/demo/account/transactions',
+            '/transactions?scope=ethereum-mainnet-0x123',
+        );
+    });
+
+    it('redirects to the page the wizard was opened from over the exit path', () => {
+        useDaoExecutePermissionSpy.mockReturnValue({
+            hasPermission: false,
+            isLoading: false,
+        });
+        useWizardReturnToSpy.mockReturnValue('/transactions?ws=other');
+
+        renderHook(() =>
+            useExecutePermissionCheckGuard({
+                daoId: 'dao-id',
+                exitPath: '/transactions?scope=ethereum-mainnet-0x123',
+            }),
+        );
+
+        expect(mockRouter.replace).toHaveBeenCalledWith(
+            '/transactions?ws=other',
         );
     });
 

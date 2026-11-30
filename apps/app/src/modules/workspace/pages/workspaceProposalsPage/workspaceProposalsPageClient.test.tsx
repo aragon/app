@@ -206,6 +206,11 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             | undefined;
 
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+
+    // The `returnTo` the create entry points add: this page, with the query it was opened with.
+    const returnToQuery = (query: string) =>
+        new URLSearchParams({ returnTo: `/proposals?${query}` }).toString();
 
     const mockSearchParams = (query: string) =>
         useSearchParamsSpy.mockReturnValue(
@@ -215,6 +220,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         );
 
     beforeEach(() => {
+        usePathnameSpy.mockReturnValue('/proposals');
         mockSearchParams('ws=demo');
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         getDaoSpy.mockResolvedValue(generateDao({ id: daoAccount.id }));
@@ -227,6 +233,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
     });
 
     afterEach(() => {
+        usePathnameSpy.mockReset();
         useSearchParamsSpy.mockReset();
         getWorkspaceSpy.mockReset();
         getDaoSpy.mockReset();
@@ -388,7 +395,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         pluginDialog?.params.onPluginSelected(plugin);
 
         expect(pushMock).toHaveBeenCalledWith(
-            `/account/${daoAccount.network}/${daoAccount.address}/create/${plugin.address}/proposal?ws=demo&scope=${daoAccount.id}`,
+            `/account/${daoAccount.network}/${daoAccount.address}/create/${plugin.address}/proposal?ws=demo&scope=${daoAccount.id}&${returnToQuery(`ws=demo&scope=${daoAccount.id}`)}`,
         );
         useRouterSpy.mockRestore();
         usePermissionCheckGuardSpy.mockRestore();

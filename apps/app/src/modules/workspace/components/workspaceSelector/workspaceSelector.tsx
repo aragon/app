@@ -4,7 +4,7 @@ import { DaoAvatar, Dropdown, Icon, IconType } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ChangeEvent, useRef } from 'react';
-import { wizardReturnToParam } from '@/modules/application/components/navigations/navigationWizard';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import {

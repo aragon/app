@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { TelegramSubscriptionCard } from '@/modules/dashboard/components/telegramSubscriptionCard';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
@@ -53,7 +54,13 @@ export const WorkspaceProposalsPageClient: React.FC<
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const { ws, scope } = useWorkspaceUrlParams();
+
+    // The wizard exits back to this page, scope and filters included.
+    const query = searchParams.toString();
+    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
 
     // `scopedAccounts` holds every account of the workspace, or just the one the scope names, held by the workspace
     // or not. `activeOption` resolves the scope by network and address, so any casing of the ID lands on it.
@@ -115,6 +122,7 @@ export const WorkspaceProposalsPageClient: React.FC<
                         account,
                         `create/${plugin.address}/proposal`,
                         { ws, scope },
+                        { [wizardReturnToParam]: returnTo },
                     ),
                 ),
         });

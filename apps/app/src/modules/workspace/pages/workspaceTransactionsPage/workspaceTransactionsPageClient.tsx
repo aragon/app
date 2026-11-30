@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -40,7 +41,13 @@ export const WorkspaceTransactionsPageClient: React.FC<
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const { ws, scope } = useWorkspaceUrlParams();
+
+    // The wizard exits back to this page, scope and filters included.
+    const query = searchParams.toString();
+    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
 
     // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const {
@@ -68,6 +75,7 @@ export const WorkspaceTransactionsPageClient: React.FC<
                 ? 'create/execute'
                 : 'create/transaction',
             { ws, scope },
+            { [wizardReturnToParam]: returnTo },
         );
 
     const canCreateTransactionFor = (account: IWorkspaceAccount) =>
