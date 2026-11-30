@@ -1,4 +1,4 @@
-import { addressUtils, validateName } from '@aragon/gov-ui-kit';
+import { addressUtils, normalizeName, validateName } from '@aragon/gov-ui-kit';
 import type { Network } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import type { IWorkspaceAlias } from '../../api/workspaceService/domain';
@@ -106,6 +106,57 @@ class WorkspaceAliasUtils {
         const key = this.buildKey(params);
 
         return aliases.filter((alias) => this.buildKey(alias) !== key);
+    };
+
+    /**
+     * Whether the workspace already names this address on this network.
+     */
+    isNamed = (
+        aliases: IWorkspaceAlias[],
+        params: Pick<IWorkspaceAliasInput, 'address' | 'network'>,
+    ): boolean => {
+        const key = this.buildKey(params);
+
+        return aliases.some((alias) => this.buildKey(alias) === key);
+    };
+
+    /**
+     * Another address the workspace already gives this name, compared as the address book compares names.
+     */
+    findSameName = (
+        aliases: IWorkspaceAlias[],
+        params: Pick<IWorkspaceAliasInput, 'address' | 'name'>,
+    ): IWorkspaceAlias | undefined => {
+        const name = normalizeName(params.name);
+
+        return aliases.find(
+            (alias) =>
+                !addressUtils.isAddressEqual(alias.address, params.address) &&
+                normalizeName(alias.name) === name,
+        );
+    };
+
+    /**
+     * A named address that starts and ends like this one (the same first and last 4 characters) but is another
+     * address: the shape of an address poisoning attempt.
+     */
+    findLookAlike = (
+        aliases: IWorkspaceAlias[],
+        address: string,
+    ): IWorkspaceAlias | undefined => {
+        const shape = this.buildShape(address);
+
+        return aliases.find(
+            (alias) =>
+                !addressUtils.isAddressEqual(alias.address, address) &&
+                this.buildShape(alias.address) === shape,
+        );
+    };
+
+    private buildShape = (address: string) => {
+        const hex = address.slice(2).toLowerCase();
+
+        return `${hex.slice(0, 4)}…${hex.slice(-4)}`;
     };
 
     private parseAlias = (

@@ -974,6 +974,28 @@ describe('workspace service', () => {
             parse.mockRestore();
         });
 
+        // jsdom files cannot be read as text: a stand-in with the two members the service uses.
+        const buildFile = (size: number) =>
+            ({
+                size,
+                text: jest.fn().mockResolvedValue('{"version":2}'),
+            }) as unknown as File;
+
+        it('refuses a file over 1 MB before reading it', async () => {
+            const file = buildFile(1_000_001);
+
+            await expect(workspaceService.readImportFile(file)).rejects.toThrow(
+                /too large/i,
+            );
+            expect(file.text).not.toHaveBeenCalled();
+        });
+
+        it('reads a file within the limit', async () => {
+            await expect(
+                workspaceService.readImportFile(buildFile(1_000_000)),
+            ).resolves.toBe('{"version":2}');
+        });
+
         it('caps the registry at 100 workspaces and 5,000 aliases (inv. 24)', async () => {
             await expect(
                 workspaceService.importWorkspaceRegistry(registryOf(101)),

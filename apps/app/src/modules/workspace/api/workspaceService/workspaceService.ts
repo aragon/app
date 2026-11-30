@@ -651,6 +651,19 @@ class WorkspaceService {
             2,
         );
 
+    /**
+     * Reads a file to import. A file over the size limit is refused before it is read, so it never fills memory.
+     *
+     * @throws {Error} when the file is too large.
+     */
+    readImportFile = async (file: File): Promise<string> => {
+        if (file.size > maxImportFileBytes) {
+            throw new Error('The selected file is too large (1 MB at most).');
+        }
+
+        return file.text();
+    };
+
     importWorkspaceRegistry = async (
         rawRegistry: string,
         merge = false,

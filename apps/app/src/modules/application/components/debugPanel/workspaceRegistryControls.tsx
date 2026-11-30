@@ -39,7 +39,9 @@ export const WorkspaceRegistryControls: React.FC = () => {
         }
 
         try {
-            await workspaceService.importWorkspaceRegistry(await file.text());
+            await workspaceService.importWorkspaceRegistry(
+                await workspaceService.readImportFile(file),
+            );
             window.location.assign('/workspace');
         } catch (error: unknown) {
             setError(error instanceof Error ? error.message : String(error));

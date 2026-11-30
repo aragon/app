@@ -12,7 +12,7 @@ import { useFormField } from '@/shared/hooks/useFormField';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import type { INetworkInputProps } from './networkInput.api';
 
-export type NetworkInputBaseForm = Record<string, Network>;
+export type NetworkInputBaseForm = Record<string, Network | null>;
 
 /**
  * Classes rendering a network tag. The `Tag` component is not used because it renders a div and the tag is rendered
@@ -35,8 +35,16 @@ const selectableNetworks = networkUtils
     );
 
 export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
-    const { name, label, helpText, fieldPrefix, defaultValue, onValueChange } =
-        props;
+    const {
+        name,
+        label,
+        helpText,
+        fieldPrefix,
+        defaultValue,
+        allNetworksLabel,
+        disabled,
+        onValueChange,
+    } = props;
 
     const { t } = useTranslations();
 
@@ -48,18 +56,22 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
     >(name, {
         label: label ?? t('app.shared.networkInput.label'),
         fieldPrefix,
-        rules: { required: true },
-        defaultValue: defaultValue ?? Network.ETHEREUM_SEPOLIA,
+        // With the all-networks option, its value `null` is a choice like any network.
+        rules: { required: allNetworksLabel == null },
+        defaultValue:
+            defaultValue === undefined
+                ? Network.ETHEREUM_SEPOLIA
+                : defaultValue,
         sanitizeOnBlur: false,
     });
 
-    const handleNetworkSelect = (network: Network) => {
+    const handleNetworkSelect = (network: Network | null) => {
         onChange(network);
         onValueChange?.(network);
     };
 
-    const { name: selectedName, logo: selectedLogo } =
-        networkDefinitions[value];
+    const selected = value == null ? undefined : networkDefinitions[value];
+    const selectedName = selected?.name ?? allNetworksLabel;
 
     const getTagLabel = (params: { testnet?: boolean; beta?: boolean }) => {
         const { testnet, beta } = params;
@@ -84,15 +96,23 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                 customTrigger={
                     <button
                         aria-label={label ?? t('app.shared.networkInput.label')}
-                        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 px-4 py-3 text-left focus-ring-primary hover:border-neutral-200 focus:outline-hidden"
+                        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 px-4 py-3 text-left focus-ring-primary hover:border-neutral-200 focus:outline-hidden disabled:cursor-default disabled:bg-neutral-50"
+                        disabled={disabled}
                         type="button"
                     >
-                        <Avatar
-                            alt={selectedName}
-                            className="shrink-0"
-                            size="sm"
-                            src={selectedLogo}
-                        />
+                        {selected == null ? (
+                            <Icon
+                                className="shrink-0 text-neutral-500"
+                                icon={IconType.BLOCKCHAIN_BLOCKCHAIN}
+                            />
+                        ) : (
+                            <Avatar
+                                alt={selectedName}
+                                className="shrink-0"
+                                size="sm"
+                                src={selected.logo}
+                            />
+                        )}
                         {/* The testnet/beta tag is only rendered on the dropdown items: on the trigger it competes
                          * with the network name for the little width the field has, and truncates it. */}
                         <span className="grow truncate text-base leading-tight text-neutral-800">
@@ -105,6 +125,20 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                     </button>
                 }
             >
+                {allNetworksLabel != null && (
+                    <Dropdown.Item
+                        onClick={() => handleNetworkSelect(null)}
+                        selected={value == null}
+                    >
+                        <span className="flex items-center gap-3">
+                            <Icon
+                                className="text-neutral-500"
+                                icon={IconType.BLOCKCHAIN_BLOCKCHAIN}
+                            />
+                            <span className="truncate">{allNetworksLabel}</span>
+                        </span>
+                    </Dropdown.Item>
+                )}
                 {selectableNetworks.map((network) => {
                     const {
                         name: networkName,

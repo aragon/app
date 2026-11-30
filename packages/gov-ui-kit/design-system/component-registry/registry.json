@@ -6,13 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "dac1ebe114b85125bb1598f035c4203561b6fc69",
+            "commit": "41c2cb90d45c21c8dbb24e6aecc052dc7853af86",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressDisplayBoundary.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressResolution.mdx"
+                "packages/gov-ui-kit/src/core/components/addressResolution/index.ts"
             ],
             "sourceVersion": "3.0.1",
             "entrypoints": {
@@ -23766,6 +23762,58 @@
             "props": [],
             "stories": [],
             "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:normalizeName",
+            "name": "normalizeName",
+            "kind": "non-component",
+            "exportNames": [
+                "normalizeName"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "normalizeName",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressLabelUtils.ts",
+                "line": 220,
+                "sha256": "23d6e05f4575babe810661caae131f5ff80b5017d4c7349cb3ee6e94fb6fb2e5"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
+                    "line": 1,
+                    "sha256": "9657b2e22787ade469dd4417ecfa4e0b4580fac8aa69871ad62c0384111392f8"
+                }
+            ],
             "docs": [],
             "intent": {
                 "description": null,

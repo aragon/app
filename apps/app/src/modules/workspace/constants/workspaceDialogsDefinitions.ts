@@ -1,8 +1,10 @@
 import type { IDialogComponentDefinitions } from '@/shared/components/dialogProvider';
 import { PublishWorkspaceDialog } from '../dialogs/publishWorkspaceDialog';
 import { WorkspaceAddAccountsDialog } from '../dialogs/workspaceAddAccountsDialog';
+import { WorkspaceAliasDialog } from '../dialogs/workspaceAliasDialog';
 import { WorkspaceCreateAccountDialog } from '../dialogs/workspaceCreateAccountDialog';
 import { WorkspaceEditDetailsDialog } from '../dialogs/workspaceEditDetailsDialog';
+import { WorkspaceRemoveAliasDialog } from '../dialogs/workspaceRemoveAliasDialog';
 import { WorkspaceSelectAccountDialog } from '../dialogs/workspaceSelectAccountDialog';
 import { WorkspaceWelcomeDialog } from '../dialogs/workspaceWelcomeDialog';
 import { WorkspaceDialogId } from './workspaceDialogId';
@@ -15,6 +17,10 @@ export const workspaceDialogsDefinitions: Record<
     [WorkspaceDialogId.ADD_ACCOUNTS]: {
         Component: WorkspaceAddAccountsDialog,
         requiresWallet: true,
+    },
+    // Not `requiresWallet`: the address book is stored locally.
+    [WorkspaceDialogId.ALIAS]: {
+        Component: WorkspaceAliasDialog,
     },
     // Opened through `useWorkspaceCreateAccountDialog`, which asks for a wallet first: the signers start with it, and the
     // stacked deploy dialog goes with it on disconnect.
@@ -30,6 +36,11 @@ export const workspaceDialogsDefinitions: Record<
     // Not `requiresWallet`: workspaces are stored locally (see `createWorkspace.md` → Ownership).
     [WorkspaceDialogId.PUBLISH_WORKSPACE]: {
         Component: PublishWorkspaceDialog,
+    },
+    // Not `requiresWallet`: the address book is stored locally.
+    [WorkspaceDialogId.REMOVE_ALIAS]: {
+        Component: WorkspaceRemoveAliasDialog,
+        variant: 'critical',
     },
     // Deliberately not `requiresWallet`: picking an account and a process comes before connecting, exactly as on
     // the DAO pages, where neither SELECT_PLUGIN nor PERMISSION_CHECK is flagged and `usePermissionCheckGuard`

@@ -59,6 +59,46 @@ describe('<NetworkInput /> component', () => {
         ).toHaveTextContent(networkDefinitions[Network.POLYGON_MAINNET].name);
     });
 
+    it('offers an all-networks option first, with the value null, when given its label', async () => {
+        const onValueChange = jest.fn();
+        render(
+            createTestComponent({
+                allNetworksLabel: 'All networks',
+                defaultValue: Network.ETHEREUM_MAINNET,
+                onValueChange,
+            }),
+        );
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /shared.networkInput.label/ }),
+        );
+        const items = screen.getAllByRole('menuitem');
+        expect(items[0]).toHaveTextContent('All networks');
+
+        await userEvent.click(items[0]);
+
+        expect(onValueChange).toHaveBeenCalledWith(null);
+        expect(
+            screen.getByRole('button', { name: /shared.networkInput.label/ }),
+        ).toHaveTextContent('All networks');
+    });
+
+    it('shows the value without letting it change when disabled', () => {
+        render(
+            createTestComponent({
+                allNetworksLabel: 'All networks',
+                defaultValue: null,
+                disabled: true,
+            }),
+        );
+
+        const trigger = screen.getByRole('button', {
+            name: /shared.networkInput.label/,
+        });
+        expect(trigger).toBeDisabled();
+        expect(trigger).toHaveTextContent('All networks');
+    });
+
     it('displays the enabled networks ordered as defined on the network definitions', async () => {
         render(createTestComponent());
 

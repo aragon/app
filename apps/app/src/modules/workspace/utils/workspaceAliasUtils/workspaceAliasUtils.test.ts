@@ -194,4 +194,59 @@ describe('workspaceAliasUtils', () => {
             ).toHaveLength(0);
         });
     });
+
+    describe('dialog checks', () => {
+        const treasury = {
+            address: checksum,
+            name: 'Treasury',
+            network: null,
+            updatedAt: now,
+        };
+        const lookAlike = '0xd8dA000000000000000000000000000000006045';
+
+        it('tells whether an address is named on a network', () => {
+            expect(
+                workspaceAliasUtils.isNamed([treasury], {
+                    address: lower,
+                    network: null,
+                }),
+            ).toBe(true);
+            expect(
+                workspaceAliasUtils.isNamed([treasury], {
+                    address: checksum,
+                    network: Network.ETHEREUM_MAINNET,
+                }),
+            ).toBe(false);
+        });
+
+        it('finds the same name on another address, compared as the address book compares names', () => {
+            expect(
+                workspaceAliasUtils.findSameName([treasury], {
+                    address: lookAlike,
+                    name: ' TREASURY ',
+                }),
+            ).toEqual(treasury);
+            expect(
+                workspaceAliasUtils.findSameName([treasury], {
+                    address: lower,
+                    name: 'Treasury',
+                }),
+            ).toBeUndefined();
+        });
+
+        it('finds a named address with the same first and last 4 characters', () => {
+            expect(
+                workspaceAliasUtils.findLookAlike([treasury], lookAlike),
+            ).toEqual(treasury);
+            expect(
+                workspaceAliasUtils.findLookAlike([treasury], lower),
+            ).toBeUndefined();
+            expect(
+                workspaceAliasUtils.findLookAlike(
+                    [treasury],
+                    '0x1111000000000000000000000000000000006045',
+                ),
+            ).toBeUndefined();
+        });
+    });
 });

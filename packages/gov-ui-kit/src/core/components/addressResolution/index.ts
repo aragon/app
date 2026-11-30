@@ -10,6 +10,7 @@ export {
     formatAddressText,
     type IAddressEntry,
     isSafeToDisplay,
+    normalizeName,
     truncateSourceLabel,
     validateName,
 } from './addressLabelUtils';

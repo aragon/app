@@ -1,0 +1,307 @@
+'use client';
+
+import {
+    AddressDisplayBoundary,
+    AddressOutput,
+    AlertCard,
+    AlertInline,
+    addressUtils,
+    Dialog,
+    InputText,
+    invariant,
+    validateName,
+} from '@aragon/gov-ui-kit';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import type { Network } from '@/shared/api/daoService';
+import {
+    type IDialogComponentProps,
+    useDialogContext,
+} from '@/shared/components/dialogProvider';
+import { NetworkInput } from '@/shared/components/forms/networkInput';
+import { useTranslations } from '@/shared/components/translationsProvider';
+import { useFormField } from '@/shared/hooks/useFormField';
+import {
+    type IWorkspace,
+    type IWorkspaceAlias,
+    useUpsertWorkspaceAlias,
+    useWorkspace,
+    workspaceServiceKeys,
+} from '../../api/workspaceService';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+
+export interface IWorkspaceAliasDialogParams {
+    /**
+     * ID of the workspace whose address book is edited.
+     */
+    workspaceId: string;
+    /**
+     * Saved name to edit. Its address and network cannot change: to move a name, remove it and add it again.
+     */
+    alias?: IWorkspaceAlias;
+}
+
+export interface IWorkspaceAliasDialogProps
+    extends IDialogComponentProps<IWorkspaceAliasDialogParams> {}
+
+interface IWorkspaceAliasFormData {
+    address: string;
+    name: string;
+    network: Network | null;
+}
+
+const formId = 'workspaceAliasForm';
+const namespace = 'app.workspace.workspaceAliasDialog';
+
+/**
+ * Adds a name for an address to the address book of a workspace, or edits a saved one.
+ */
+export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
+    props,
+) => {
+    const { location } = props;
+
+    invariant(
+        location.params != null,
+        'WorkspaceAliasDialog: required parameters must be set.',
+    );
+
+    const { workspaceId, alias } = location.params;
+    const { data: workspace } = useWorkspace({
+        urlParams: { id: workspaceId },
+    });
+
+    // The form takes its default values on mount, so it renders once the stored workspace is read.
+    if (workspace == null) {
+        return null;
+    }
+
+    return (
+        <WorkspaceAliasDialogForm
+            alias={alias}
+            dialogId={location.id}
+            workspace={workspace}
+        />
+    );
+};
+
+interface IWorkspaceAliasDialogFormProps {
+    dialogId: string;
+    workspace: IWorkspace;
+    alias?: IWorkspaceAlias;
+}
+
+const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
+    props,
+) => {
+    const { dialogId, workspace, alias } = props;
+
+    const { t } = useTranslations();
+    const { close } = useDialogContext();
+    const queryClient = useQueryClient();
+    const { mutateAsync: upsertWorkspaceAlias } = useUpsertWorkspaceAlias();
+    const [hasError, setHasError] = useState(false);
+
+    const isEdit = alias != null;
+    const aliases = workspace.aliases ?? [];
+    // The other names of the workspace: the edited one is compared with the rest only.
+    const otherAliases = isEdit
+        ? workspaceAliasUtils.remove(aliases, alias)
+        : aliases;
+
+    const formMethods = useForm<IWorkspaceAliasFormData>({
+        mode: 'onChange',
+        defaultValues: {
+            address: alias?.address ?? '',
+            name: alias?.name ?? '',
+            network: alias?.network ?? null,
+        },
+    });
+    const {
+        handleSubmit,
+        control,
+        trigger,
+        getValues,
+        formState: { isSubmitting },
+    } = formMethods;
+
+    const [address, name] = useWatch({
+        control,
+        name: ['address', 'name'],
+    });
+
+    const addressField = useFormField<IWorkspaceAliasFormData, 'address'>(
+        'address',
+        {
+            label: t(`${namespace}.address`),
+            control,
+            rules: {
+                validate: (value) => {
+                    if (!addressUtils.isAddress(value)) {
+                        return `${namespace}.error.address`;
+                    }
+
+                    return (
+                        !workspaceAliasUtils.isNamed(otherAliases, {
+                            address: value,
+                            network: getValues('network'),
+                        }) || `${namespace}.error.named`
+                    );
+                },
+            },
+        },
+    );
+
+    const nameField = useFormField<IWorkspaceAliasFormData, 'name'>('name', {
+        label: t(`${namespace}.name`),
+        control,
+        rules: {
+            validate: (value) => {
+                const result = validateName(value);
+
+                return result.ok || `${namespace}.error.${result.reason}`;
+            },
+        },
+    });
+
+    // A saved name that breaks the rules opens with its reason shown.
+    useEffect(() => {
+        if (isEdit) {
+            void trigger('name');
+        }
+    }, [isEdit, trigger]);
+
+    const isValidAddress = addressUtils.isAddress(address);
+    const sameName =
+        isValidAddress && name !== ''
+            ? workspaceAliasUtils.findSameName(otherAliases, { address, name })
+            : undefined;
+    const lookAlike = isValidAddress
+        ? workspaceAliasUtils.findLookAlike(otherAliases, address)
+        : undefined;
+    const nameResult = validateName(name);
+    const startsWithHex =
+        nameResult.ok && nameResult.warnings.includes('looks-like-address');
+
+    const handleClose = () => close(dialogId);
+
+    const onFormSubmit = async (values: IWorkspaceAliasFormData) => {
+        setHasError(false);
+
+        try {
+            await upsertWorkspaceAlias({
+                urlParams: { id: workspace.id },
+                body: values,
+            });
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: workspaceServiceKeys.workspace({
+                        urlParams: { id: workspace.id },
+                    }),
+                }),
+                // The address book is built from the list, so the names show at once.
+                queryClient.invalidateQueries({
+                    queryKey: workspaceServiceKeys.workspaceList(),
+                }),
+            ]);
+            handleClose();
+        } catch {
+            setHasError(true);
+        }
+    };
+
+    return (
+        <FormProvider {...formMethods}>
+            <Dialog.Header
+                onClose={handleClose}
+                title={t(`${namespace}.title.${isEdit ? 'edit' : 'add'}`)}
+            />
+            <Dialog.Content>
+                <form
+                    className="flex flex-col gap-6 py-4"
+                    id={formId}
+                    onSubmit={handleSubmit(onFormSubmit)}
+                >
+                    <InputText
+                        disabled={isEdit}
+                        placeholder="0x…"
+                        {...addressField}
+                    />
+                    <InputText {...nameField} />
+                    {startsWithHex && (
+                        <AlertInline
+                            message={t(`${namespace}.warning.startsWithHex`)}
+                            variant="warning"
+                        />
+                    )}
+                    <NetworkInput
+                        allNetworksLabel={t(`${namespace}.allNetworks`)}
+                        defaultValue={alias?.network ?? null}
+                        disabled={isEdit}
+                        helpText={t(`${namespace}.networkHelp`)}
+                        label={t(`${namespace}.network`)}
+                        name="network"
+                        // The address is named once per network: check it again for the new one.
+                        onValueChange={() => {
+                            if (getValues('address') !== '') {
+                                void trigger('address');
+                            }
+                        }}
+                    />
+                    {sameName != null && (
+                        <AlertCard
+                            message={t(`${namespace}.warning.sameName`, {
+                                address: addressUtils.truncateAddress(
+                                    sameName.address,
+                                ),
+                            })}
+                            variant="warning"
+                        />
+                    )}
+                    {lookAlike != null && (
+                        <AlertCard
+                            message={t(`${namespace}.warning.lookAlike`, {
+                                address: addressUtils.truncateAddress(
+                                    lookAlike.address,
+                                ),
+                                name: lookAlike.name,
+                            })}
+                            variant="warning"
+                        >
+                            {/* Both addresses with their name and in full: the middle is where they differ. */}
+                            <AddressDisplayBoundary>
+                                <div className="flex flex-col gap-2">
+                                    <AddressOutput
+                                        address={lookAlike.address}
+                                    />
+                                    <AddressOutput address={address} />
+                                </div>
+                            </AddressDisplayBoundary>
+                        </AlertCard>
+                    )}
+                    {hasError && (
+                        <AlertCard
+                            message={t(`${namespace}.error.save`)}
+                            variant="critical"
+                        />
+                    )}
+                </form>
+            </Dialog.Content>
+            <Dialog.Footer
+                primaryAction={{
+                    label: t(`${namespace}.action.save`),
+                    type: 'submit',
+                    form: formId,
+                    isLoading: isSubmitting,
+                    disabled:
+                        addressField.alert != null || nameField.alert != null,
+                }}
+                secondaryAction={{
+                    label: t(`${namespace}.action.cancel`),
+                    onClick: handleClose,
+                }}
+            />
+        </FormProvider>
+    );
+};
