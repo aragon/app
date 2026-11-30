@@ -1,5 +1,27 @@
 # @aragon/app
 
+## 1.47.0
+
+### Minor Changes
+
+- [#1628](https://github.com/aragon/app/pull/1628) [`203ded7`](https://github.com/aragon/app/commit/203ded76d0ca4fa25e5aa0879a65e58f6ad6ac06) Thanks [@milosh86](https://github.com/milosh86)! - Offer to simulate a Safe transaction before creating it in the Safe transaction wizard
+
+- [#1621](https://github.com/aragon/app/pull/1621) [`5edc5b9`](https://github.com/aragon/app/commit/5edc5b9aa04bb2a66e32df0b7850358fe714a5a8) Thanks [@milosh86](https://github.com/milosh86)! - Support the transfer action when creating Safe transactions
+
+- [#1620](https://github.com/aragon/app/pull/1620) [`1463848`](https://github.com/aragon/app/commit/1463848e0297e4a2990ff94f7349410980d416f0) Thanks [@milosh86](https://github.com/milosh86)! - Offer WalletConnect actions when creating Safe transactions and only show the authorized-actions switch when an allowlist is set
+
+- [#1612](https://github.com/aragon/app/pull/1612) [`4d88d22`](https://github.com/aragon/app/commit/4d88d22272d8b12731749d847b21ce06432ff722) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat set padding, margins, gaps and control heights through the Governance UI Kit's spacing roles instead of number classes; pages look the same. A lint rule rejects number spacing classes in the app outside a few marked places. The spacing roles and exceptions only the app and the chat use come from the kit's app-only token CSS, not from the published package. The debug panel gets a Spacing switch next to the colour theme and the typography that previews the New, looser and compact densities; like them, it only reaches developers with the panel enabled.
+
+- [#1611](https://github.com/aragon/app/pull/1611) [`ffdc9d6`](https://github.com/aragon/app/commit/ffdc9d61c729acaec7a8d78a8c8d285c126168a6) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat set their text through the Governance UI Kit's typography roles (`type-*` classes) instead of size, line height and weight classes; pages look the same. A lint rule rejects those classes in the app outside a few marked places. The typography exceptions only the app and the chat use come from the kit's app-only token CSS, not from the published package. The debug panel gets a Typography switch next to the colour theme that previews the Next typography; like the theme, it only reaches developers with the panel enabled.
+
+### Patch Changes
+
+- [#1609](https://github.com/aragon/app/pull/1609) [`82cb7df`](https://github.com/aragon/app/commit/82cb7df699faa972ad90e1cfdcd069969f1aaef6) Thanks [@evanaronson](https://github.com/evanaronson)! - Import the kit's token CSS directly instead of a generated copy of it. No visible change.
+
+- [#1610](https://github.com/aragon/app/pull/1610) [`892d99b`](https://github.com/aragon/app/commit/892d99b5d925c93057b012adfcd90775fafb58db) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat take their colours from the Governance UI Kit's role classes (`bg-surface-primary`, `text-surface-secondary`, …) instead of palette classes; pages look the same. Where the app overrides the colour of a kit card, data-list item or navigation bar, the override now carries the important modifier. The debug panel gets a colour theme switch (Today, Next, Dark) for developers: the choice is kept in a cookie, the server renders it only while the debug panel is enabled, and the preview stylesheet loads with the panel, so other users never receive it.
+- Updated dependencies [[`892d99b`](https://github.com/aragon/app/commit/892d99b5d925c93057b012adfcd90775fafb58db), [`4d88d22`](https://github.com/aragon/app/commit/4d88d22272d8b12731749d847b21ce06432ff722), [`ffdc9d6`](https://github.com/aragon/app/commit/ffdc9d61c729acaec7a8d78a8c8d285c126168a6)]:
+    - @aragon/assistant-chat@0.5.7
+
 ## 1.46.0
 
 ### Minor Changes
