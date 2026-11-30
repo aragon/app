@@ -10,6 +10,7 @@ import {
 import classNames from 'classnames';
 import { useEffect, useRef, useState } from 'react';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useEnsName } from '@/modules/ens';
 import { useDaoOverrides } from '@/shared/api/cmsService';
@@ -81,6 +82,7 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
     const isMounted = useIsMounted();
     const effectiveIsConnected = isMounted && isConnected && address != null;
     const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const { buildEntityUrl } = useDaoChain({ network: dao.network });
     const addressLink = buildEntityUrl({
@@ -106,13 +108,9 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
         daoOverride?.navLinksToHide,
     );
 
-    const handleWalletClick = () => {
-        const dialog = effectiveIsConnected
-            ? ApplicationDialogId.USER
-            : ApplicationDialogId.CONNECT_WALLET;
-        open(dialog);
-    };
-    const handleConnect = () => open(ApplicationDialogId.CONNECT_WALLET);
+    const handleConnect = () => connect();
+    const handleWalletClick = () =>
+        effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
     const walletUser =
         isMounted && address != null

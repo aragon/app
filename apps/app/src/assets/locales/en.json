@@ -421,23 +421,6 @@
           "message": "This DAO is governed by admins. They can make changes to the DAO without a proposal."
         }
       },
-      "connectWalletDialog": {
-        "a11y": {
-          "description": "Connect your wallet to Aragon",
-          "title": "Connect wallet"
-        },
-        "action": {
-          "cancel": "Cancel",
-          "connect": "Connect"
-        },
-        "auditLink": "https://github.com/aragon/osx/blob/main/audits/Halborn_AragonOSx_v1_4_Smart_Contract_Security_Assessment_Report_2025_01_03.pdf",
-        "connect": "wants to connect to your wallet",
-        "feature": {
-          "permissions": "View-only permissions",
-          "smartContracts": "Audited smart contracts",
-          "stats": "Trusted by 7,500+ DAOs and $27B+"
-        }
-      },
       "debugPanel": {
         "title": "Debug"
       },

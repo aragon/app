@@ -485,7 +485,7 @@
         },
         "DaoWalletConnect": {
             "sources": [
-                "apps/app/src/modules/application/dialogs/connectWalletDialog/**"
+                "apps/app/src/modules/application/hooks/useConnectWallet/**"
             ]
         },
         "DaoWalletUser": {

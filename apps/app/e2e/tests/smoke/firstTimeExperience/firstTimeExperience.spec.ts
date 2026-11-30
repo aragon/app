@@ -390,10 +390,12 @@ test.describe('First-time workspace experience', () => {
                 page.getByRole('button', { name: 'Create a new account' }),
             ).toBeVisible();
 
+            // The guard opens the AppKit modal directly. AppKit mounts its host element on load and marks it `open`
+            // while the modal shows: the host alone covers the page, invisibly, once AppKit has loaded.
+            await expect(page.locator('w3m-modal.open')).toHaveCount(0);
             await addExistingAccount.click();
-            await expect(
-                page.getByRole('dialog', { name: 'Connect wallet' }),
-            ).toBeVisible();
+            await expect(page.locator('w3m-modal.open')).toBeVisible();
+            await expect(page.getByRole('dialog')).toHaveCount(0);
             await expect(page).toHaveURL(/\/all\/overview$/);
         });
 
