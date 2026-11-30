@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "0f580d9512eee1ff66cc914dc73fb9aca6cfbd0b4cf316e87d86b5a6405bbb3c",
-            "totalRecords": 424,
+            "sha256": "393b7a98f974366c0401a817786d28db8007636ee7d04727f412703aa42a20a4",
+            "totalRecords": 425,
             "entryCount": 150,
             "uiEntryCount": 143,
             "utilityEntryCount": 7,
@@ -3864,7 +3864,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/wallet/wallet.tsx:31",
+                "source": "kit:src/modules/components/wallet/wallet.tsx:39",
                 "stories": [
                     "kit:src/modules/components/wallet/wallet.stories.tsx:1"
                 ]

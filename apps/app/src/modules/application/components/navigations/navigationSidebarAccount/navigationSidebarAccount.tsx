@@ -4,9 +4,9 @@ import {
     AddressOutput,
     addressUtils,
     Button,
-    type ICompositeAddress,
     Icon,
     IconType,
+    type IWalletUser,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -15,7 +15,7 @@ export interface INavigationSidebarAccountProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress & { name?: string };
+    user?: IWalletUser;
     /**
      * Opens the user dialog when connected, the connect-wallet dialog otherwise.
      */

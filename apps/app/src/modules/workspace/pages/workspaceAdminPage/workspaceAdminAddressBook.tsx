@@ -150,8 +150,10 @@ const WorkspaceAdminAddressBookItem: React.FC<
     const nameResult = validateName(name);
     const networkName =
         network == null
-            ? t(`${namespace}.allNetworks`)
-            : networkDefinitions[network].name;
+            ? t('app.workspace.addressBook.allNetworks')
+            : // A network the app no longer knows still shows its row, instead of breaking the list.
+              (networkDefinitions[network]?.name ??
+              t('app.workspace.addressBook.unknownNetwork'));
 
     return (
         <Card className="flex items-center gap-3 p-4 md:p-6">
@@ -171,7 +173,7 @@ const WorkspaceAdminAddressBookItem: React.FC<
                 {!nameResult.ok && (
                     <p className="text-sm text-critical-800">
                         {t(
-                            `app.workspace.workspaceAliasDialog.error.${nameResult.reason}`,
+                            `app.workspace.addressBook.nameError.${nameResult.reason}`,
                         )}
                     </p>
                 )}

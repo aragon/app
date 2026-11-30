@@ -1,6 +1,6 @@
 'use client';
 
-import { Dialog, invariant } from '@aragon/gov-ui-kit';
+import { AddressDisplayBoundary, Dialog, invariant } from '@aragon/gov-ui-kit';
 import { useMemo } from 'react';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -84,8 +84,9 @@ export const GaugeVoterExitQueueWithdrawDialog: React.FC<
         });
     };
 
+    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header
                 onClose={close}
                 title={t(
@@ -131,6 +132,6 @@ export const GaugeVoterExitQueueWithdrawDialog: React.FC<
                 }}
                 variant="wizard"
             />
-        </>
+        </AddressDisplayBoundary>
     );
 };

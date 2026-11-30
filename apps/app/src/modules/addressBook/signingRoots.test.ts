@@ -29,6 +29,17 @@ const decisionSurfaceRoots = [
     'modules/createDao/dialogs/setupBodyDialog/setupBodySialogExternalAddress/setupBodyDialogExternalAddress.tsx',
     'plugins/tokenPlugin/components/tokenSetupMembership/components/tokenSetupMembershipImportToken/tokenSetupMembershipImportToken.tsx',
     'plugins/lockToVotePlugin/components/lockToVoteSetupMembership/lockToVoteSetupMembership.tsx',
+    // Screens that review or prepare what a transaction dialog then sends.
+    'modules/capitalFlow/dialogs/dispatchDialog/dispatchDialog.tsx',
+    'modules/capitalFlow/dialogs/dispatchDialog/dispatchSimulationDialog.tsx',
+    'modules/safe/components/safeCreateTransactionWizard/safeCreateTransactionWizard.tsx',
+    'plugins/safeMultisigPlugin/components/safeMultisigSubmitVote/safeMultisigSubmitVote.tsx',
+    'plugins/gaugeVoterPlugin/dialogs/gaugeVoterExitQueueWithdrawDialog/gaugeVoterExitQueueWithdrawDialog.tsx',
+    'plugins/capitalDistributorPlugin/dialogs/capitalDistributorClaimDialog/capitalDistributorClaimDialog.tsx',
+    'modules/governance/dialogs/delegateStatementDialog/delegateStatementDialog.tsx',
+    'modules/application/dialogs/aragonProfileClaimSubdomainDialog/aragonProfileClaimSubdomainDialog.tsx',
+    'modules/application/dialogs/aragonProfileReleaseAlertDialog/aragonProfileReleaseAlertDialog.tsx',
+    'modules/application/dialogs/aragonProfileRenameDialog/aragonProfileRenameDialog.tsx',
 ];
 
 // biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
@@ -61,12 +72,15 @@ const mountsBoundary = (source: string) =>
 const signingCall =
     /\b(useSendTransaction|useWriteContract|useSendCalls|useSignTypedData|signTypedData|sendTransaction|writeContract|sendCalls|pendingTransactionManager\.send)\s*\(/;
 const rendersRegistryAction = /actionViewRegistry\s*\.\s*get\w*View/;
+// Opens a transaction dialog by its id, after a screen of its own the user decides on.
+const opensTransactionDialog = /\bopen\(\s*\w+DialogId\.\w*TRANSACTION\b/;
 // The transaction dialog always renders the shell, which is a root.
 const rendersTransactionDialog = /<TransactionDialog(Shell)?\b/;
 
 /**
- * The files a decision is made in: those that sign or call a hook that signs, the transaction dialogs, and those that
- * render an action from the registry. A hook that signs passes it on to every file that calls it.
+ * The files a decision is made in: those that sign or call a hook that signs, the transaction dialogs, those that open
+ * one by its id, and those that render an action from the registry. A hook that signs passes it on to every file that
+ * calls it.
  */
 const findDecisionFiles = () => {
     const sources = new Map(
@@ -78,6 +92,7 @@ const findDecisionFiles = () => {
                 ([file, source]) =>
                     signingCall.test(source) ||
                     file.endsWith('TransactionDialog.tsx') ||
+                    opensTransactionDialog.test(source) ||
                     rendersRegistryAction.test(source),
             )
             .map(([file]) => file),
@@ -131,9 +146,15 @@ describe('decision surfaces', () => {
 
         if (uncovered.length > 0) {
             throw new Error(
-                `These files sign, are a transaction dialog or render actions, so addresses in them must show a name and the full address. Wrap each one in <AddressDisplayBoundary> and add it to decisionSurfaceRoots (or render it inside <TransactionDialog>): ${uncovered.join(', ')}`,
+                `These files sign, are or open a transaction dialog, or render actions, so addresses in them must show a name and the full address. Wrap each one in <AddressDisplayBoundary> and add it to decisionSurfaceRoots (or render it inside <TransactionDialog>): ${uncovered.join(', ')}`,
             );
         }
+    });
+
+    it('finds the files that open a transaction dialog by its id', () => {
+        expect(findDecisionFiles()).toContain(
+            'modules/capitalFlow/dialogs/dispatchDialog/dispatchDialog.tsx',
+        );
     });
 
     it('finds the files that sign through a hook', () => {

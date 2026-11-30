@@ -1,4 +1,4 @@
-import { Dialog } from '@aragon/gov-ui-kit';
+import { AddressOutput, Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
 import {
     act,
     fireEvent,
@@ -17,6 +17,10 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { generateDialogContext } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { SimulationFlowVisualization } from '../../components/simulationFlowVisualization';
 import { CapitalFlowDialogId } from '../../constants/capitalFlowDialogId';
 import type { IProcessedSimulation } from '../../utils/simulationTypes';
@@ -251,5 +255,31 @@ describe('<DispatchSimulationDialog /> component', () => {
                 stack: true,
             },
         );
+    });
+
+    it('shows the addresses of the simulation with their name and full address', async () => {
+        const recipient = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        simulateDispatchSpy.mockResolvedValue({
+            status: 'success',
+            summaryGroups: [],
+        });
+        jest.mocked(SimulationFlowVisualization).mockImplementation(() => (
+            <AddressOutput address={recipient} />
+        ));
+
+        render(
+            <GukModulesProvider>
+                <AddressBookWrapper names={{ [recipient]: 'Payroll' }}>
+                    <DispatchSimulationDialog
+                        location={{
+                            id: CapitalFlowDialogId.DISPATCH_SIMULATION,
+                            params,
+                        }}
+                    />
+                </AddressBookWrapper>
+            </GukModulesProvider>,
+        );
+
+        await waitFor(() => expectNameAndFullAddress('Payroll', recipient));
     });
 });

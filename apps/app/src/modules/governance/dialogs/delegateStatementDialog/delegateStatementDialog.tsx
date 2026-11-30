@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     Dialog,
     IconType,
     invariant,
@@ -91,8 +92,9 @@ export const DelegateStatementDialog: React.FC<
         });
     };
 
+    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header
                 onClose={handleClose}
                 title={t('app.governance.delegateStatementDialog.title')}
@@ -119,6 +121,6 @@ export const DelegateStatementDialog: React.FC<
                     onClick: handleClose,
                 }}
             />
-        </>
+        </AddressDisplayBoundary>
     );
 };

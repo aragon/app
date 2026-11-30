@@ -109,7 +109,20 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
         );
 
         expect(
-            screen.getByText(/workspaceAliasDialog.error.confusing-word/),
+            screen.getByText(/addressBook.nameError.confusing-word/),
+        ).toBeInTheDocument();
+    });
+
+    it('shows a row for a name whose network the app no longer knows', () => {
+        render(
+            createTestComponent([
+                { ...treasury, network: 'retired-network' as Network },
+            ]),
+        );
+
+        expect(screen.getByText('Treasury')).toBeInTheDocument();
+        expect(
+            screen.getByText(/addressBook.unknownNetwork/),
         ).toBeInTheDocument();
     });
 

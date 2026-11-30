@@ -130,7 +130,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             await screen.findByText(/workspaceAliasDialog.error.address/),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/workspaceAliasDialog.error.looks-like-address/),
+            screen.getByText(/addressBook.nameError.looks-like-address/),
         ).toBeInTheDocument();
         expect(getSaveButton()).toBeDisabled();
     });
@@ -176,6 +176,35 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(getSaveButton()).toBeEnabled();
     });
 
+    it("warns when the address or the name is like one of the workspace's accounts", async () => {
+        const lookAlike = '0xd8dA000000000000000000000000000000006045';
+        await workspaceService.addWorkspaceAccount({
+            urlParams: { id: workspace.id },
+            body: {
+                account: {
+                    id: `${Network.ETHEREUM_MAINNET}-${treasury}`,
+                    type: WorkspaceAccountType.SAFE,
+                    address: treasury,
+                    network: Network.ETHEREUM_MAINNET,
+                    metadata: { name: 'Main Safe' },
+                },
+            },
+        });
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), lookAlike);
+        await userEvent.type(getNameInput(), 'Main Safe');
+
+        expect(
+            await screen.findByText(/workspaceAliasDialog.warning.sameName/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                /workspaceAliasDialog.warning.lookAlike.*Main Safe/,
+            ),
+        ).toBeInTheDocument();
+    });
+
     it('edits a saved name without changing its address or network, and shows why a stored name is not valid', async () => {
         const alias: IWorkspaceAlias = {
             address: treasury,
@@ -192,9 +221,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             }),
         ).toBeDisabled();
         expect(
-            await screen.findByText(
-                /workspaceAliasDialog.error.confusing-word/,
-            ),
+            await screen.findByText(/addressBook.nameError.confusing-word/),
         ).toBeInTheDocument();
     });
 
@@ -249,7 +276,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 ),
             ).toBeInTheDocument();
             expect(getNetworkButton()).toHaveTextContent(
-                /workspaceAliasDialog.allNetworks/,
+                /addressBook.allNetworks/,
             );
             expect(getBytecodeMock).toHaveBeenCalledTimes(1);
             // One read, of this address on the network of the page.
@@ -375,9 +402,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             render(createTestComponent({ address: treasury }));
 
             expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.error.confusing-word/,
-                ),
+                await screen.findByText(/addressBook.nameError.confusing-word/),
             ).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('Official Treasury');
             expect(getNetworkButton()).toBeDisabled();

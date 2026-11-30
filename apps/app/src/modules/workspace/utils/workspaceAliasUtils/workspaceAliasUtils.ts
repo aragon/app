@@ -9,6 +9,14 @@ export interface IWorkspaceAliasInput {
     network: Network | null;
 }
 
+/**
+ * An address the workspace names: an alias, or an account with its name.
+ */
+export interface INamedAddress {
+    address: string;
+    name: string;
+}
+
 const aliasKeys = ['address', 'name', 'network', 'updatedAt'];
 
 class WorkspaceAliasUtils {
@@ -121,15 +129,16 @@ class WorkspaceAliasUtils {
     };
 
     /**
-     * Another address the workspace already gives this name, compared as the address book compares names.
+     * Another address the workspace already gives this name (an alias or an account), compared as the address book
+     * compares names.
      */
-    findSameName = (
-        aliases: IWorkspaceAlias[],
+    findSameName = <TNamed extends INamedAddress>(
+        named: TNamed[],
         params: Pick<IWorkspaceAliasInput, 'address' | 'name'>,
-    ): IWorkspaceAlias | undefined => {
+    ): TNamed | undefined => {
         const name = normalizeName(params.name);
 
-        return aliases.find(
+        return named.find(
             (alias) =>
                 !addressUtils.isAddressEqual(alias.address, params.address) &&
                 normalizeName(alias.name) === name,
@@ -140,13 +149,13 @@ class WorkspaceAliasUtils {
      * A named address that starts and ends like this one (the same first and last 4 characters) but is another
      * address: the shape of an address poisoning attempt.
      */
-    findLookAlike = (
-        aliases: IWorkspaceAlias[],
+    findLookAlike = <TNamed extends INamedAddress>(
+        named: TNamed[],
         address: string,
-    ): IWorkspaceAlias | undefined => {
+    ): TNamed | undefined => {
         const shape = this.buildShape(address);
 
-        return aliases.find(
+        return named.find(
             (alias) =>
                 !addressUtils.isAddressEqual(alias.address, address) &&
                 this.buildShape(alias.address) === shape,

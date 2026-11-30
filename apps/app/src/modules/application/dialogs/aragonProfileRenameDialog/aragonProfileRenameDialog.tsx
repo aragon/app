@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     AlertCard,
     DefinitionList,
     Dialog,
@@ -126,8 +127,9 @@ export const AragonProfileRenameDialog: React.FC<
         isRecordsError ||
         resolverRecords == null;
 
+    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header
                 description={t(
                     'app.application.aragonProfileRenameDialog.description',
@@ -203,6 +205,6 @@ export const AragonProfileRenameDialog: React.FC<
                     onClick: handleCancel,
                 }}
             />
-        </>
+        </AddressDisplayBoundary>
     );
 };

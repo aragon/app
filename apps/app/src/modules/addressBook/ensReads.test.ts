@@ -37,8 +37,10 @@ const listSourceFiles = (directory: string): string[] =>
         return isSource ? [path.relative(sourceRoot, entryPath)] : [];
     });
 
-const importsEnsRead =
-    /import\s*\{[^}]*\buse(EnsName|EnsAvatar)\b[^}]*\}\s*from\s*'@\/modules\/ens'/;
+// The hook names anywhere in the code, however they are imported (barrel, deep path, namespace); comments are left out.
+const usesEnsRead = /\buse(EnsName|EnsAvatar)\b/;
+const stripComments = (source: string) =>
+    source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 describe('ENS reads', () => {
     it('reads ENS names and avatars only in the listed exceptions', () => {
@@ -47,8 +49,10 @@ describe('ENS reads', () => {
                 !ensReadExceptions.some((exception) =>
                     file.startsWith(exception),
                 ) &&
-                importsEnsRead.test(
-                    fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
+                usesEnsRead.test(
+                    stripComments(
+                        fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
+                    ),
                 ),
         );
 

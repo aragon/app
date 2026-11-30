@@ -3,7 +3,7 @@ import {
     addressEntryKey,
     addressUtils,
 } from '@aragon/gov-ui-kit';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 export interface IAddressBookWrapperProps {
@@ -37,15 +37,40 @@ export const AddressBookWrapper: React.FC<IAddressBookWrapperProps> = (
     );
 };
 
+// The name and the full address sit in one address widget: a few levels up from the name at most.
+const maxLevelsToAddress = 3;
+
+const findAddressContainer = (nameElement: HTMLElement, checksum: string) => {
+    let node: HTMLElement | null = nameElement;
+
+    for (let level = 0; node != null && level <= maxLevelsToAddress; level++) {
+        if (node.textContent?.includes(checksum)) {
+            return node;
+        }
+        node = node.parentElement;
+    }
+
+    return undefined;
+};
+
 /**
- * Asserts the layout of a decision surface: the name and the full address together, and no edit button.
+ * Asserts the layout of a decision surface: one address widget shows the name and the full address together, with no
+ * edit button.
  */
 export const expectNameAndFullAddress = (name: string, address: string) => {
-    expect(screen.getAllByText(name).length).toBeGreaterThan(0);
-    expect(
-        screen.getAllByText(addressUtils.getChecksum(address)).length,
-    ).toBeGreaterThan(0);
-    expect(
-        screen.queryByRole('button', { name: /Name this address/ }),
-    ).not.toBeInTheDocument();
+    const checksum = addressUtils.getChecksum(address);
+    const containers = screen
+        .getAllByText(name)
+        .map((element) => findAddressContainer(element, checksum))
+        .filter((container) => container != null);
+
+    expect(containers.length).toBeGreaterThan(0);
+
+    for (const container of containers) {
+        expect(
+            within(container).queryByRole('button', {
+                name: /Name this address/,
+            }),
+        ).not.toBeInTheDocument();
+    }
 };

@@ -8,11 +8,19 @@ import type { ICompositeAddress, IWeb3ComponentProps } from '../../types';
 import { useGukModulesContext } from '../gukModulesProvider';
 import { MemberAvatar } from '../member';
 
+export interface IWalletUser extends ICompositeAddress {
+    /**
+     * Optional override of the name, e.g. a profile name. Leave it unset normally: the address is named by the nearest
+     * `AddressResolutionProvider`. An override wins and is shown as is.
+     */
+    name?: string;
+}
+
 export interface IWalletProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, IWeb3ComponentProps {
     /**
      * The connected user details.
      */
-    user?: ICompositeAddress & { name?: string };
+    user?: IWalletUser;
 }
 
 /**

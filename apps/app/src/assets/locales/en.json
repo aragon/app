@@ -5200,7 +5200,6 @@
           "localNote": "Names are saved in this browser only. They are not shared with other devices or people.",
           "add": "Add address",
           "search": "Search by name or address",
-          "allNetworks": "All networks",
           "actions": "Actions for {{name}}",
           "edit": "Edit",
           "remove": "Remove",
@@ -5362,7 +5361,6 @@
         "name": "Name",
         "network": "Network",
         "networkHelp": "Use All networks for wallets. A contract can differ on each network: choose its network.",
-        "allNetworks": "All networks",
         "action": {
           "save": "Save",
           "cancel": "Cancel"
@@ -5375,14 +5373,6 @@
         "error": {
           "address": "Enter a valid address.",
           "named": "This address already has a name for this network. Edit it.",
-          "empty": "Enter a name.",
-          "too-long": "Use 40 characters or fewer.",
-          "invalid-characters": "Remove the hidden or special characters from the name.",
-          "extra-spaces": "Remove the spaces at the start, at the end or in a row.",
-          "contains-separator": "Remove the › sign from the name.",
-          "looks-like-address": "This name looks like an address. Choose another name.",
-          "looks-like-ens": "This name looks like an ENS name. Remove the dot or add a space.",
-          "confusing-word": "This name uses a word such as “official” or “verified”. Choose another name.",
           "save": "Could not save. Try again."
         },
         "networkHint": {
@@ -5395,11 +5385,25 @@
       },
       "workspaceRemoveAliasDialog": {
         "title": "Remove {{name}}?",
-        "description": "The app will show the ENS name or the address instead.",
+        "description": "This name will no longer show for this address.",
         "error": "Could not remove. Try again.",
         "action": {
           "remove": "Remove",
           "cancel": "Cancel"
+        }
+      },
+      "addressBook": {
+        "allNetworks": "All networks",
+        "unknownNetwork": "Unknown network",
+        "nameError": {
+          "empty": "Enter a name.",
+          "too-long": "Use 40 characters or fewer.",
+          "invalid-characters": "Remove the hidden or special characters from the name.",
+          "extra-spaces": "Remove the spaces at the start, at the end or in a row.",
+          "contains-separator": "Remove the › sign from the name.",
+          "looks-like-address": "This name looks like an address. Choose another name.",
+          "looks-like-ens": "This name looks like an ENS name. Remove the dot or add a space.",
+          "confusing-word": "This name uses a word such as “official” or “verified”. Choose another name."
         }
       }
     }

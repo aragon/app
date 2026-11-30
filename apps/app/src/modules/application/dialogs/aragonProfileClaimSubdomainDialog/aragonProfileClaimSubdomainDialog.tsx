@@ -1,6 +1,6 @@
 'use client';
 
-import { Dialog, InputText } from '@aragon/gov-ui-kit';
+import { AddressDisplayBoundary, Dialog, InputText } from '@aragon/gov-ui-kit';
 import { useForm } from 'react-hook-form';
 import { useReadContracts } from 'wagmi';
 import {
@@ -134,8 +134,9 @@ export const AragonProfileClaimSubdomainDialog: React.FC<
     const isSubmitDisabled =
         isNameTaken || isCheckingAvailability || isCheckingRegistration;
 
+    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header
                 onClose={handleCancel}
                 title={t(
@@ -169,6 +170,6 @@ export const AragonProfileClaimSubdomainDialog: React.FC<
                     onClick: handleCancel,
                 }}
             />
-        </>
+        </AddressDisplayBoundary>
     );
 };

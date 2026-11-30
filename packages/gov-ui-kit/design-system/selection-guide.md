@@ -1856,7 +1856,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:31`
+- `kit:src/modules/components/wallet/wallet.tsx:39`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components

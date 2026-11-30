@@ -22,7 +22,8 @@ export const ProposalCreationSettingsDefault: React.FC<
     const body = props.body as ISetupBodyForm;
     const isExternal = body.type === BodyType.EXTERNAL;
 
-    // The card label is text only: an external body is named from the address book, else its short address.
+    // The card label is text only: an external body is named from the address book, else its short address. The
+    // network is the wizard's, which the address book reads from the route of this page.
     const externalName = useResolveAddressText(
         isExternal ? body.address : undefined,
     );

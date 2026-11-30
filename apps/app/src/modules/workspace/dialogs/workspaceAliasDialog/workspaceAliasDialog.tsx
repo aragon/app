@@ -32,6 +32,7 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
@@ -260,7 +261,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             validate: (value) => {
                 const result = validateName(value);
 
-                return result.ok || `${namespace}.error.${result.reason}`;
+                return (
+                    result.ok ||
+                    `app.workspace.addressBook.nameError.${result.reason}`
+                );
             },
         },
     });
@@ -273,12 +277,23 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     }, [isEdit, trigger]);
 
     const isValidAddress = addressUtils.isAddress(address);
+    // The warnings compare with every address the workspace names: its other aliases and its accounts.
+    const namedAddresses = [
+        ...otherAliases,
+        ...workspace.accounts.map((account) => ({
+            address: account.address,
+            name: workspaceUtils.getAccountLabel(account),
+        })),
+    ];
     const sameName =
         isValidAddress && name !== ''
-            ? workspaceAliasUtils.findSameName(otherAliases, { address, name })
+            ? workspaceAliasUtils.findSameName(namedAddresses, {
+                  address,
+                  name,
+              })
             : undefined;
     const lookAlike = isValidAddress
-        ? workspaceAliasUtils.findLookAlike(otherAliases, address)
+        ? workspaceAliasUtils.findLookAlike(namedAddresses, address)
         : undefined;
     const nameResult = validateName(name);
     const startsWithHex =
@@ -336,7 +351,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         />
                     )}
                     <NetworkInput
-                        allNetworksLabel={t(`${namespace}.allNetworks`)}
+                        allNetworksLabel={t(
+                            'app.workspace.addressBook.allNetworks',
+                        )}
                         defaultValue={startNetwork}
                         disabled={isEdit}
                         label={t(`${namespace}.network`)}

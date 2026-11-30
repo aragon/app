@@ -59,7 +59,7 @@ Full wiring conventions (dynamic imports, definitions map, params) live in the `
 
 Show every address with the kit's `AddressOutput` (or `useResolveAddressText` where only text fits). It resolves the name from the address book and ENS itself, so never pass a name or label for an address. The route's network comes from the kit's `AddressNetworkProvider`, mounted once in `AddressBookProvider`. In lists that mix networks, pass `chainId` to each address. Do not call `useEnsName` or `useEnsAvatar` from `@/modules/ens` to show an address: `apps/app/src/modules/addressBook/ensReads.test.ts` fails outside its short list of exceptions.
 
-Screens where the user signs, votes, approves or executes must sit inside the kit's `AddressDisplayBoundary`: every address under it shows its name and its full address together. `TransactionDialog` already does. If you add a signing component of your own, wrap it, and add it to `decisionSurfaceRoots` in `apps/app/src/modules/addressBook/signingRoots.test.ts`, which fails when a file that signs or renders actions is not covered.
+Screens where the user signs, votes, approves or executes must sit inside the kit's `AddressDisplayBoundary`: every address under it shows its name and its full address together. `TransactionDialog` already does. If you add a signing component of your own, wrap it, and add it to `decisionSurfaceRoots` in `apps/app/src/modules/addressBook/signingRoots.test.ts`, which fails when a file that signs, opens a transaction dialog or renders actions is not covered. That test only checks the text of each file; the render test of each root (name and full address on screen) is what proves the boundary wraps its addresses, so give a new root one.
 
 ## Repo layout for agent infra
 
