@@ -113,7 +113,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('links the address of the Safe to the Safe app and states it as not changeable', () => {
+    it('links the address of the Safe to the block explorer and states it as not changeable', () => {
         render(createTestComponent());
 
         const [, addressNotChangeable] = screen.getAllByText(
@@ -125,7 +125,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         });
         expect(addressLink).toHaveAttribute(
             'href',
-            expect.stringContaining(`sep:${address}`),
+            `https://sepolia.etherscan.io/address/${address}`,
         );
     });
 

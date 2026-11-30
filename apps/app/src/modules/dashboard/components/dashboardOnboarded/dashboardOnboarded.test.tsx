@@ -203,7 +203,7 @@ describe('<DashboardOnboarded /> component', () => {
         expect(createProposalOnClick).toHaveBeenCalled();
 
         await userEvent.click(
-            screen.getByRole('button', { name: /main\.assets\.action$/ }),
+            screen.getByRole('button', { name: /useDepositAction\.label$/ }),
         );
         expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
             params: {
@@ -226,7 +226,7 @@ describe('<DashboardOnboarded /> component', () => {
             screen.queryByText(/main\.proposals\.emptyState\.heading$/),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByText(/main\.assets\.emptyState\.heading$/),
+            screen.queryByText(/useDepositAction\.emptyState\.heading$/),
         ).not.toBeInTheDocument();
     });
 
@@ -244,10 +244,10 @@ describe('<DashboardOnboarded /> component', () => {
             screen.getByText(/main\.proposals\.emptyState\.description$/),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/main\.assets\.emptyState\.heading$/),
+            screen.getByText(/useDepositAction\.emptyState\.heading$/),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/main\.assets\.emptyState\.description$/),
+            screen.getByText(/useDepositAction\.emptyState\.description$/),
         ).toBeInTheDocument();
 
         // One button per action, the one of the empty state.
@@ -256,7 +256,7 @@ describe('<DashboardOnboarded /> component', () => {
         );
         expect(createProposalOnClick).toHaveBeenCalled();
         await userEvent.click(
-            screen.getByRole('button', { name: /main\.assets\.action$/ }),
+            screen.getByRole('button', { name: /useDepositAction\.label$/ }),
         );
         expect(open).toHaveBeenCalledWith(
             FinanceDialogId.DEPOSIT,
@@ -281,7 +281,7 @@ describe('<DashboardOnboarded /> component', () => {
             screen.queryByRole('button', { name: /main\.proposals\.action$/ }),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: /main\.assets\.action$/ }),
+            screen.queryByRole('button', { name: /useDepositAction\.label$/ }),
         ).not.toBeInTheDocument();
         expect(
             screen.getAllByRole('link', { name: /main\.viewAll$/ }),

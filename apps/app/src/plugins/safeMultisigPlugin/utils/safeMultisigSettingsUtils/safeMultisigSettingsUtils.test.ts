@@ -14,7 +14,7 @@ describe('safeMultisigSettings utils', () => {
 
     const safeName = 'founders.safe.eth';
     const safeHref =
-        'https://app.safe.global/home?safe=sep:0xd84C233A7D1578021d21E39785439bEdDB165F3D';
+        'https://sepolia.etherscan.io/address/0xd84C233A7D1578021d21E39785439bEdDB165F3D';
     afterEach(() => {
         t.mockClear();
     });

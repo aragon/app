@@ -20,6 +20,13 @@ Companion notes: [`createWorkspace.md`](./createWorkspace.md) (the implementatio
   status note where it has moved. **Section D was checked against the sandbox backend and two of its rows were
   false** — see there.
 
+> **Removed since this was written (APP-1539):** the standalone Safe account page (`/safe/{network}/{address}`,
+> `SafeAccountPage`), its `safeAccountPage` flag and the components only it used (`SafeOwnerList`, `SafeBalanceList`,
+> `SafePendingTransactionList`, `safeProposalReportLink`, the read-only review dialog). The workspace Safe overview is
+> the Safe's page: balance, threshold and nonce, the queued transactions with the rows of the transactions page (so
+> owners sign there), "New transaction" and the assets. Every Safe link opens the block explorer, no longer the Safe
+> web app. Mentions of those below are history; `createWorkspace.md` is the implementation of record.
+
 ## TL;DR
 
 > **Superseded since this was written:** items 2, 3 and 4 below describe the code before the first slice landed and
@@ -311,8 +318,8 @@ real data for a disabled feature — a Safe equivalent needs the same gate.
 
 The Safe transaction service covers 11 of the app's 14 networks. `safeTxServiceShortNames` omits
 **Citrea, Chiliz and Robinhood**. Today the create form blocks those addresses (`status: unsupported`), which is
-correct. Once Safe pages exist, the `isUnsupported` branch of `SafeAccountPageClient` is the precedent: a
-first-class "Safe does not serve this chain" empty state, not a failure.
+correct. The Safe overview follows the precedent the removed Safe account page set: a first-class "Safe does not
+serve this chain" empty state for its queue, not a failure.
 
 ## The proposals question
 
@@ -370,9 +377,9 @@ reusable. Mapped to the gaps above:
 
 | Gap | Existing asset | Branch |
 | --- | --- | --- |
-| B1 Safe account overview | **`SafeAccountPage` at `/safe/{network}/{address}`** — owners, nonce-ordered pending queue, balances, a details aside with threshold/version/authority rows, and an `isUnsupported` empty state. Behind the `safeAccountPage` flag | safe-biz-logic |
-| B4 Safe members | `SafeOwnerList`, and `safeSettingsUtils.authorityRows` for the threshold | safe-biz-logic |
-| B6 Safe assets card | `SafeBalanceList` / `safeBalanceUtils` (note: a *second* source for balances — see below) | safe-biz-logic |
+| B1 Safe account overview | **`SafeAccountPage` at `/safe/{network}/{address}`** (removed, see the note at the top) — owners, nonce-ordered pending queue, balances, a details aside with threshold/version/authority rows, and an `isUnsupported` empty state | safe-biz-logic |
+| B4 Safe members | `SafeOwnerList` (removed), and `safeSettingsUtils.authorityRows` for the threshold | safe-biz-logic |
+| B6 Safe assets card | `SafeBalanceList` (removed) / `safeBalanceUtils` (note: a *second* source for balances — see below) | safe-biz-logic |
 | B5 Safe eligibility | `useSafeInfo().owners` is the owner check the TODO asks for | safe-biz-logic |
 | B5 Safe transaction creation | `useProposeSafeTransaction`, `useConfirmSafeTransaction`, `safeTransactionEnvelopeUtils`, `useSafeTransactionExecution`, `safeNativeTransactionDialog` | both |
 | Proposals (P1) | `useSafeDaoProposals` paging, `SafeMultisig*` slot components, `SafeTransactionState` | app-1165 |
@@ -477,7 +484,7 @@ The ones that are more than textual:
    enum member lands, Safe bodies start appearing in `useWorkspacePlugins` output, hence in workspace member and
    proposal tabs, unannounced.** Both hooks will then also want
    `daoUtils.getPluginName`'s Safe branch (`Safe 0x1234…abcd`), since the backend names no Safe.
-5. **Flags are independent**: `workspaces` (here) and `safeAccountPage` (safe-biz-logic). Deciding whether Safe
+5. *(Resolved: the `safeAccountPage` flag is gone with its page.)* **Flags are independent**: `workspaces` (here) and `safeAccountPage` (safe-biz-logic). Deciding whether Safe
    accounts in workspaces ride the `workspaces` flag, the `safeAccountPage` flag, or a third one is worth doing
    deliberately — `createWorkspace.md` already notes the registry must not ship on, and a Safe page that works
    outside workspaces has a different risk profile.
@@ -521,9 +528,10 @@ the TODO two files already carry, and 8 fixes a tab-ID disagreement that exists 
    a Safe passed directly in `accounts`?** (Blocks step 0.)
 2. **What is a Safe account's "proposal"** — its whole queue, or only Aragon-correlated transactions? P1 vs P2
    above. This is a product question, not a technical one.
-3. **Read-only or interactive?** `SafeAccountPage` was deliberately made read-only with signing kept in proposal
+3. *(Answered: interactive. The workspace Safe overview lists the queue with the voting card and offers "New
+   transaction".)* **Read-only or interactive?** `SafeAccountPage` was deliberately made read-only with signing kept in proposal
    context. Does a workspace Safe account keep that, or is "create a transaction from a Safe account" in scope?
-4. **One flag or two?** Does Safe-in-workspace ride `workspaces`, `safeAccountPage`, or its own flag?
+4. *(Answered: the `workspaces` flag alone.)* **One flag or two?** Does Safe-in-workspace ride `workspaces`, `safeAccountPage`, or its own flag?
 5. **Who owns a Safe's identity?** The backend names no Safe and returns no logo, so `metadata` is the only
    source. Is a Safe without owner-supplied metadata always shown as a truncated address, or is there appetite for
    reading the Safe app's own naming?

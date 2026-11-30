@@ -184,7 +184,7 @@ describe('<SafeTransactionReviewContent /> component', () => {
         ).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /0x5afe/i })).toHaveAttribute(
             'href',
-            `https://app.safe.global/home?safe=eth:${safeAddress}`,
+            `https://etherscan.io/address/${safeAddress}`,
         );
         expect(
             screen.getByText(
