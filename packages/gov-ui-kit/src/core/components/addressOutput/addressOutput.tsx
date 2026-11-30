@@ -34,10 +34,9 @@ export interface IAddressOutputProps {
      */
     address: string;
     /**
-     * Display label for the address, e.g. an ENS name, a profile name or the literal `You`. Defaults to the name the
-     * `AddressResolutionProvider` knows, or the truncated address.
-     * @deprecated Names come from the `AddressResolutionProvider`. A label passed here still wins and skips the name
-     * safety checks. Removed in the next major version.
+     * Optional override of the name, for an entity's own name (a token symbol, a DAO's ENS name). Leave it unset
+     * normally: the name then comes from the `AddressResolutionProvider`, or the truncated address shows. An override
+     * wins and is shown as is, without the name safety checks.
      */
     label?: string;
     /**
@@ -156,7 +155,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const isLink = href != null && href.length > 0;
     const isValidAddress = addressUtils.isAddress(address);
 
-    // A label passed by the caller (deprecated) wins and is shown as is.
+    // An override passed by the caller wins and is shown as is.
     const hasLabelProp = label != null;
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
     const hasName = hasLabelProp || resolvedLabel != null;
@@ -244,7 +243,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const checksumAddress = isValidAddress ? addressUtils.getChecksum(address) : address;
     const shortAddress = formatShortAddress(address);
 
-    // What the label says: the deprecated prop, the name as is, or the text form for places with no chip.
+    // What the label says: the override, the name as is, or the text form for places with no chip.
     let shownLabel: string | undefined;
     if (hasLabelProp) {
         shownLabel = label;

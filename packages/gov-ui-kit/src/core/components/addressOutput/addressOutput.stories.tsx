@@ -24,7 +24,7 @@ const meta: Meta<typeof AddressOutput> = {
         label: {
             control: 'text',
             description:
-                'Deprecated. Names come from the AddressResolutionProvider. A label passed here still wins and skips the safety checks.',
+                'Optional override of the name. Leave it unset normally: the name comes from the AddressResolutionProvider. An override wins and skips the safety checks.',
         },
         chainId: {
             control: 'number',

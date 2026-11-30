@@ -2,7 +2,7 @@
 "@aragon/gov-ui-kit": major
 ---
 
-Widgets name addresses only through the `AddressResolutionProvider`:
+These widgets name their addresses through the `AddressResolutionProvider` only:
 
 - `ICompositeAddress` no longer has `name`, so `VoteDataListItem` voters, `AssetTransfer` participants and `ProposalDataListItem` publishers take an address (and avatar or link) only.
 - `MemberDataListItem` no longer takes `ensName`.

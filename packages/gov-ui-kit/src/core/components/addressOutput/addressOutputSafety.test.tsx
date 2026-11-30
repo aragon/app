@@ -113,7 +113,7 @@ describe('<AddressOutput /> safety', () => {
         expect(data.setData).not.toHaveBeenCalled();
     });
 
-    it('a deprecated label on a decision surface still shows the full address', () => {
+    it('an override label on a decision surface still shows the full address', () => {
         renderWith(
             new Map(),
             <AddressDisplayBoundary>

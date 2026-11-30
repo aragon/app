@@ -140,9 +140,10 @@ describe('<AddressOutput /> address resolution', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksum);
     });
 
-    it('a deprecated label prop wins and skips the check', () => {
+    it('an override label wins over the resolved name and skips the check', () => {
         setup({ label: 'Vault 0x123456' }, { entry: own });
         expect(screen.getByText('Vault 0x123456')).toBeInTheDocument();
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 

@@ -10,8 +10,8 @@ import { ensUtils } from '../../../utils';
 
 export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb3ComponentProps {
     /**
-     * ENS name of the user to lookup avatar src.
-     * @deprecated The avatar is looked up from the address. Removed in the next major version.
+     * Optional override: an ENS name to look the avatar up from, for a name not yet set as the address's primary name.
+     * Leave it unset normally: the avatar is looked up from the address.
      */
     ensName?: string;
     /**
