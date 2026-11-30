@@ -1,13 +1,16 @@
 import { AddressOutput } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import {
     type IWorkspace,
     workspaceService,
 } from '@/modules/workspace/api/workspaceService';
+import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import { Network } from '@/shared/api/daoService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { AddressBookProvider } from './addressBookProvider';
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
@@ -17,6 +20,8 @@ jest.mock('../../utils/resolveAddress', () => ({
 
 describe('<AddressBookProvider /> component', () => {
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const openSpy = jest.fn();
     const getWorkspaceListSpy = jest.spyOn(
         workspaceService,
         'getWorkspaceList',
@@ -45,10 +50,15 @@ describe('<AddressBookProvider /> component', () => {
 
     beforeEach(() => {
         useParamsSpy.mockReturnValue({ workspaceId: 'current' });
+        useDialogContextSpy.mockReturnValue(
+            generateDialogContext({ open: openSpy }),
+        );
     });
 
     afterEach(() => {
         useParamsSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        openSpy.mockReset();
         getWorkspaceListSpy.mockReset();
     });
 
@@ -67,7 +77,7 @@ describe('<AddressBookProvider /> component', () => {
         expect(screen.getByText('0xd8dA…6045')).toBeInTheDocument();
     });
 
-    it('shows no edit button, since onEdit is not set', async () => {
+    it('shows no edit button without a workspace to save the name in', async () => {
         getWorkspaceListSpy.mockResolvedValue([]);
         renderProvider();
 
@@ -75,6 +85,25 @@ describe('<AddressBookProvider /> component', () => {
         expect(
             screen.queryByRole('button', { name: /Name this address/ }),
         ).not.toBeInTheDocument();
+    });
+
+    it('opens the dialog that names an unnamed address in the current workspace, with the page network', async () => {
+        useParamsSpy.mockReturnValue({
+            workspaceId: 'current',
+            network: Network.BASE_MAINNET,
+        });
+        getWorkspaceListSpy.mockResolvedValue([
+            { ...workspace('Treasury'), aliases: [] },
+        ]);
+        renderProvider();
+
+        await userEvent.click(
+            await screen.findByRole('button', { name: /Name this address/ }),
+        );
+
+        expect(openSpy).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {
+            params: { workspaceId: 'current', address, chainId: 8453 },
+        });
     });
 
     it('follows the other tabs: a change of the registry in storage reloads the names', async () => {

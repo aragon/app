@@ -95,11 +95,14 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                 wagmiConfig={wagmiConfig}
                                 wagmiInitialState={wagmiInitialState}
                             >
-                                <AddressBookProvider>
-                                    <FeatureFlagsProvider
-                                        initialSnapshot={featureFlagsSnapshot}
-                                    >
-                                        <DialogProvider>
+                                <FeatureFlagsProvider
+                                    initialSnapshot={featureFlagsSnapshot}
+                                >
+                                    <DialogProvider>
+                                        {/* Inside the dialog provider, so the edit button beside an address opens
+                                        the dialog that names it, and above the dialog root, so dialogs show
+                                        names too. */}
+                                        <AddressBookProvider>
                                             {/* Wraps the dialog root too, so an action composer rendered
                                             inside a dialog shares the imported contracts. */}
                                             <ImportedContractAbisProvider>
@@ -111,9 +114,9 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                                 />
                                                 <ReactQueryDevtools />
                                             </ImportedContractAbisProvider>
-                                        </DialogProvider>
-                                    </FeatureFlagsProvider>
-                                </AddressBookProvider>
+                                        </AddressBookProvider>
+                                    </DialogProvider>
+                                </FeatureFlagsProvider>
                             </GukModulesProvider>
                         </BlockNavigationContextProvider>
                     </TranslationsProvider>

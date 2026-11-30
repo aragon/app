@@ -123,9 +123,12 @@ class AddressBookUtils {
         return entries;
     };
 
-    // The workspace of the route. Pages with no workspace in the URL, or an unknown one, have no better answer than the
-    // first workspace by name (then ID): the app keeps no record of the last used one.
-    private getCurrentWorkspace = (
+    /**
+     * The workspace of the route, whose names come first and where a new name is saved. Pages with no workspace in the
+     * URL, or an unknown one, have no better answer than the first workspace by name (then ID): the app keeps no record
+     * of the last used one.
+     */
+    getCurrentWorkspace = (
         workspaces: IWorkspace[],
         currentWorkspaceId?: string,
     ) =>

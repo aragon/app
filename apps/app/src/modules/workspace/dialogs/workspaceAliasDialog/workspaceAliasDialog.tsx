@@ -21,7 +21,9 @@ import {
 } from '@/shared/components/dialogProvider';
 import { NetworkInput } from '@/shared/components/forms/networkInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
@@ -30,6 +32,7 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
     /**
@@ -40,6 +43,14 @@ export interface IWorkspaceAliasDialogParams {
      * Saved name to edit. Its address and network cannot change: to move a name, remove it and add it again.
      */
     alias?: IWorkspaceAlias;
+    /**
+     * Address to name, fixed in the form: set when the dialog opens from the edit button beside an address.
+     */
+    address?: string;
+    /**
+     * Network of the screen the address is on. The Network field starts on it for a contract.
+     */
+    chainId?: number;
 }
 
 export interface IWorkspaceAliasDialogProps
@@ -67,7 +78,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         'WorkspaceAliasDialog: required parameters must be set.',
     );
 
-    const { workspaceId, alias } = location.params;
+    const { workspaceId, alias, address, chainId } = location.params;
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
     });
@@ -77,10 +88,22 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         return null;
     }
 
+    // A stored name that breaks the rules leaves its address raw: naming the address opens that name, with its reason.
+    const brokenAlias =
+        address == null
+            ? undefined
+            : workspace.aliases?.find(
+                  (stored) =>
+                      addressUtils.isAddressEqual(stored.address, address) &&
+                      !validateName(stored.name).ok,
+              );
+
     return (
         <WorkspaceAliasDialogForm
-            alias={alias}
+            alias={alias ?? brokenAlias}
+            chainId={chainId}
             dialogId={location.id}
+            fixedAddress={address}
             workspace={workspace}
         />
     );
@@ -90,12 +113,14 @@ interface IWorkspaceAliasDialogFormProps {
     dialogId: string;
     workspace: IWorkspace;
     alias?: IWorkspaceAlias;
+    fixedAddress?: string;
+    chainId?: number;
 }
 
 const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     props,
 ) => {
-    const { dialogId, workspace, alias } = props;
+    const { dialogId, workspace, alias, fixedAddress, chainId } = props;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
@@ -110,12 +135,25 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         ? workspaceAliasUtils.remove(aliases, alias)
         : aliases;
 
+    const contextNetwork =
+        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId);
+    const findAccount = (value: string) =>
+        workspace.accounts.find((account) =>
+            addressUtils.isAddressEqual(account.address, value),
+        );
+    const startAddress = alias?.address ?? fixedAddress ?? '';
+    // Saved name: its network. Known account: its own network. Else the screen's network, or All networks on none.
+    const startNetwork =
+        alias != null
+            ? alias.network
+            : (findAccount(startAddress)?.network ?? contextNetwork ?? null);
+
     const formMethods = useForm<IWorkspaceAliasFormData>({
         mode: 'onChange',
         defaultValues: {
-            address: alias?.address ?? '',
+            address: startAddress,
             name: alias?.name ?? '',
-            network: alias?.network ?? null,
+            network: startNetwork,
         },
     });
     const {
@@ -123,6 +161,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         control,
         trigger,
         getValues,
+        setValue,
         formState: { isSubmitting },
     } = formMethods;
 
@@ -130,6 +169,67 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         control,
         name: ['address', 'name'],
     });
+
+    // A network the user picked is never overwritten.
+    const [isNetworkTouched, setIsNetworkTouched] = useState(false);
+    const account = addressUtils.isAddress(address)
+        ? findAccount(address)
+        : undefined;
+    // One read of the address code on the screen's network, while the dialog is open: a wallet is named for all
+    // networks, a contract for this one.
+    const kind = useAddressKind({
+        address,
+        chainId,
+        enabled:
+            !isEdit &&
+            account == null &&
+            contextNetwork != null &&
+            addressUtils.isAddress(address),
+    });
+
+    useEffect(() => {
+        if (isEdit || isNetworkTouched) {
+            return;
+        }
+
+        const target =
+            account?.network ??
+            (kind === 'wallet' ? null : (contextNetwork ?? null));
+
+        if (getValues('network') !== target) {
+            setValue('network', target);
+            void trigger('address');
+        }
+    }, [
+        isEdit,
+        isNetworkTouched,
+        account,
+        kind,
+        contextNetwork,
+        getValues,
+        setValue,
+        trigger,
+    ]);
+
+    const networkHint = (() => {
+        if (isEdit) {
+            return t(`${namespace}.networkHelp`);
+        }
+
+        if (account != null) {
+            return t(`${namespace}.networkHint.account`, {
+                network: networkDefinitions[account.network].name,
+            });
+        }
+
+        if (contextNetwork == null || !addressUtils.isAddress(address)) {
+            return t(`${namespace}.networkHelp`);
+        }
+
+        return t(`${namespace}.networkHint.${kind}`, {
+            network: networkDefinitions[contextNetwork].name,
+        });
+    })();
 
     const addressField = useFormField<IWorkspaceAliasFormData, 'address'>(
         'address',
@@ -224,7 +324,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
                     <InputText
-                        disabled={isEdit}
+                        disabled={isEdit || fixedAddress != null}
                         placeholder="0x…"
                         {...addressField}
                     />
@@ -237,18 +337,23 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     )}
                     <NetworkInput
                         allNetworksLabel={t(`${namespace}.allNetworks`)}
-                        defaultValue={alias?.network ?? null}
+                        defaultValue={startNetwork}
                         disabled={isEdit}
-                        helpText={t(`${namespace}.networkHelp`)}
                         label={t(`${namespace}.network`)}
                         name="network"
                         // The address is named once per network: check it again for the new one.
                         onValueChange={() => {
+                            setIsNetworkTouched(true);
+
                             if (getValues('address') !== '') {
                                 void trigger('address');
                             }
                         }}
                     />
+                    {/* Announced, so a field the check changes is not changed silently. */}
+                    <p aria-live="polite" className="text-sm text-neutral-500">
+                        {networkHint}
+                    </p>
                     {sameName != null && (
                         <AlertCard
                             message={t(`${namespace}.warning.sameName`, {

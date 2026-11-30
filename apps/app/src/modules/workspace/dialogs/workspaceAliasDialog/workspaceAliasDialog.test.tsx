@@ -2,21 +2,32 @@ import { addressUtils, Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import * as wagmiActions from 'wagmi/actions';
+import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
+    WorkspaceAccountType,
     workspaceService,
 } from '../../api/workspaceService';
 import {
+    type IWorkspaceAliasDialogParams,
     type IWorkspaceAliasDialogProps,
     WorkspaceAliasDialog,
 } from './workspaceAliasDialog';
 
+jest.mock('wagmi/actions', () => ({
+    ...jest.requireActual<typeof import('wagmi/actions')>('wagmi/actions'),
+    getBytecode: jest.fn(),
+}));
+
 describe('<WorkspaceAliasDialog /> component', () => {
     const closeSpy = jest.fn();
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const getBytecodeMock = jest.mocked(wagmiActions.getBytecode);
 
     const treasury = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
     const other = '0x1111111111111111111111111111111111111111';
@@ -41,6 +52,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     afterEach(() => {
         useDialogContextSpy.mockReset();
+        getBytecodeMock.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -51,11 +63,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
             body: { address, name, network: null },
         });
 
-    const createTestComponent = (alias?: IWorkspaceAlias) => {
+    const createTestComponent = (
+        params?: Partial<IWorkspaceAliasDialogParams>,
+    ) => {
         const completeProps: IWorkspaceAliasDialogProps = {
             location: {
                 id: 'WORKSPACE_ALIAS',
-                params: { workspaceId: workspace.id, alias },
+                params: { workspaceId: workspace.id, ...params },
             },
         };
 
@@ -169,7 +183,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             network: null,
             updatedAt: 0,
         };
-        render(createTestComponent(alias));
+        render(createTestComponent({ alias }));
 
         expect(await getAddressInput()).toBeDisabled();
         expect(
@@ -200,5 +214,173 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ).toBeInTheDocument();
         expect(getNameInput()).toHaveValue('Treasury');
         expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    describe('opened from the edit button beside an address', () => {
+        const baseChainId = networkDefinitions[Network.BASE_MAINNET].id;
+        const baseName = networkDefinitions[Network.BASE_MAINNET].name;
+        const getNetworkButton = () =>
+            screen.getByRole('button', {
+                name: /workspaceAliasDialog.network/,
+            });
+
+        it('fixes the address and starts the name empty', async () => {
+            getBytecodeMock.mockResolvedValue(undefined);
+            render(createTestComponent({ address: treasury }));
+
+            const addressInput = await getAddressInput();
+            expect(addressInput).toHaveValue(treasury);
+            expect(addressInput).toBeDisabled();
+            expect(getNameInput()).toHaveValue('');
+        });
+
+        it('switches to All networks for a wallet, and says so', async () => {
+            getBytecodeMock.mockResolvedValue(undefined);
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.networkHint.wallet/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNetworkButton()).toHaveTextContent(
+                /workspaceAliasDialog.allNetworks/,
+            );
+            expect(getBytecodeMock).toHaveBeenCalledTimes(1);
+            // One read, of this address on the network of the page.
+            expect(getBytecodeMock.mock.calls[0][1]).toEqual({
+                address: treasury,
+                chainId: baseChainId,
+            });
+        });
+
+        it('keeps the network of the page for a contract', async () => {
+            getBytecodeMock.mockResolvedValue('0x6080');
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.networkHint.contract/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNetworkButton()).toHaveTextContent(baseName);
+        });
+
+        it('keeps the network of the page and asks to choose when the check fails', async () => {
+            getBytecodeMock.mockRejectedValue(new Error('rpc down'));
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.networkHint.failed/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNetworkButton()).toHaveTextContent(baseName);
+        });
+
+        it('never changes a network the user picked', async () => {
+            let answer: (code?: string) => void = () => undefined;
+            getBytecodeMock.mockReturnValue(
+                new Promise((resolve) => {
+                    answer = (code) => resolve(code as `0x${string}`);
+                }),
+            );
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+
+            await userEvent.click(await screen.findByText(baseName));
+            await userEvent.click(
+                screen.getByRole('menuitem', {
+                    name: networkDefinitions[Network.ETHEREUM_MAINNET].name,
+                }),
+            );
+            answer(undefined);
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.networkHint.wallet/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNetworkButton()).toHaveTextContent(
+                networkDefinitions[Network.ETHEREUM_MAINNET].name,
+            );
+        });
+
+        it('starts on the network of a known account, with no check', async () => {
+            await workspaceService.addWorkspaceAccount({
+                urlParams: { id: workspace.id },
+                body: {
+                    account: {
+                        id: `${Network.POLYGON_MAINNET}-${treasury}`,
+                        type: WorkspaceAccountType.SAFE,
+                        address: treasury,
+                        network: Network.POLYGON_MAINNET,
+                    },
+                },
+            });
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.networkHint.account/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNetworkButton()).toHaveTextContent(
+                networkDefinitions[Network.POLYGON_MAINNET].name,
+            );
+            expect(getBytecodeMock).not.toHaveBeenCalled();
+        });
+
+        it('opens a stored name that breaks the rules, with its reason', async () => {
+            localStorage.setItem(
+                'aragon-workspaces',
+                JSON.stringify({
+                    [workspace.id]: {
+                        ...workspace,
+                        aliases: [
+                            {
+                                address: treasury,
+                                name: 'Official Treasury',
+                                network: null,
+                                updatedAt: 1,
+                            },
+                        ],
+                    },
+                }),
+            );
+            render(createTestComponent({ address: treasury }));
+
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.error.confusing-word/,
+                ),
+            ).toBeInTheDocument();
+            expect(getNameInput()).toHaveValue('Official Treasury');
+            expect(getNetworkButton()).toBeDisabled();
+        });
     });
 });
