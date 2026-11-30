@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
 import { useDebugContext } from '@/shared/components/debugProvider';
-import { tokenPreviewUtils } from '../../utils/tokenPreviewUtils';
+import {
+    type ITokenPreviewAxis,
+    tokenPreviewUtils,
+} from '../../utils/tokenPreviewUtils';
 
 const { axes, defaultMode } = tokenPreviewUtils;
 
 const controlName = (attribute: string) => `tokenPreview:${attribute}`;
 
-const toOption = (mode: string) => ({
-    label: mode.charAt(0).toUpperCase() + mode.slice(1),
+const toOption = (axis: ITokenPreviewAxis) => (mode: string) => ({
+    label: axis.labels?.[mode] ?? mode.charAt(0).toUpperCase() + mode.slice(1),
     value: mode,
 });
 
@@ -26,7 +29,7 @@ export const useTokenPreview = () => {
                 label: axis.label,
                 group: 'Design system',
                 value: tokenPreviewUtils.getCurrentMode(axis),
-                options: [defaultMode, ...axis.modes].map(toOption),
+                options: [defaultMode, ...axis.modes].map(toOption(axis)),
                 onChange: (value) => tokenPreviewUtils.applyMode(axis, value),
             }),
         );

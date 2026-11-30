@@ -15,6 +15,10 @@ export interface ITokenPreviewAxis {
      * Preview value sets of the axis, as the kit's preview stylesheet names them.
      */
     modes: string[];
+    /**
+     * Debug-panel labels of the modes whose capitalised value doesn't read well.
+     */
+    labels?: Record<string, string>;
 }
 
 /**
@@ -29,19 +33,26 @@ class TokenPreviewUtils {
             attribute: 'theme',
             cookieName: 'aragon.debug.themePreview',
             label: 'Colour theme',
-            modes: ['next', 'dark'],
+            modes: ['next', 'dark', 'next-v2', 'dark-v2'],
+            labels: { 'next-v2': 'Next v2', 'dark-v2': 'Dark v2' },
         },
         {
             attribute: 'typography',
             cookieName: 'aragon.debug.typographyPreview',
             label: 'Typography',
-            modes: ['next'],
+            modes: ['next', 'next-v2'],
+            labels: { 'next-v2': 'Next v2' },
         },
         {
             attribute: 'spacing',
             cookieName: 'aragon.debug.spacingPreview',
             label: 'Spacing',
             modes: ['new', 'looser', 'compact'],
+            labels: {
+                new: 'Next – Normal',
+                looser: 'Next – Loose',
+                compact: 'Next – Compact',
+            },
         },
     ];
 

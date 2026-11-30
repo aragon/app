@@ -1,0 +1,4 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "Preview mode \"dark-v2\": overrides on top of v1, written by the v2 review. Empty means identical to v1."
+}

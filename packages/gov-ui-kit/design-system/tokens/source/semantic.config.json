@@ -43,6 +43,19 @@
                 "modes/palette.tokens.json",
                 "modes/shadows.tokens.json",
                 "modes/semantic.dark.tokens.json"
+            ],
+            ":root[data-theme=\"next-v2\"], [data-theme=\"next-v2\"]": [
+                "modes/palette.tokens.json",
+                "modes/primitives.next.tokens.json",
+                "modes/shadows.tokens.json",
+                "modes/semantic.next.tokens.json",
+                "modes/semantic.next-v2.tokens.json"
+            ],
+            ":root[data-theme=\"dark-v2\"], [data-theme=\"dark-v2\"]": [
+                "modes/palette.tokens.json",
+                "modes/shadows.tokens.json",
+                "modes/semantic.dark.tokens.json",
+                "modes/semantic.dark-v2.tokens.json"
             ]
         }
     }
