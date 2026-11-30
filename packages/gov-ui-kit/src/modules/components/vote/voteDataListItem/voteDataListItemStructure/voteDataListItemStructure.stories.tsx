@@ -1,5 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { VoteDataListItem } from '..';
+
+const voterAddress = '0x1234567890123456789012345678901234567890';
+
+// Names come from the address resolution service, as in an app that mounts the provider.
+const withName =
+    (name: string): Decorator =>
+    (Story) => (
+        <AddressResolutionProvider
+            entries={new Map([[addressEntryKey(voterAddress, 0), { label: name, source: 'ens' }]])}
+        >
+            <Story />
+        </AddressResolutionProvider>
+    );
 
 const meta: Meta<typeof VoteDataListItem.Structure> = {
     title: 'Modules/Vote/VoteDataListItem/VoteDataListItem.Structure',
@@ -19,12 +33,13 @@ type Story = StoryObj<typeof VoteDataListItem.Structure>;
  */
 export const TokenVoting: Story = {
     args: {
-        voter: { address: '0x1234567890123456789012345678901234567890', name: 'vitalik.eth' },
+        voter: { address: voterAddress },
         voteIndicator: 'yes',
         voteIndicatorDescription: 'to approve',
         votingPower: 1_230_000,
         tokenSymbol: 'PDC',
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 /**
@@ -32,13 +47,14 @@ export const TokenVoting: Story = {
  */
 export const TokenVotingVeto: Story = {
     args: {
-        voter: { address: '0x1234567890123456789012345678901234567890', name: 'vitalik.eth' },
+        voter: { address: voterAddress },
         isVeto: true,
         voteIndicator: 'yes',
         voteIndicatorDescription: 'to veto',
         votingPower: 1_230_000,
         tokenSymbol: 'PDC',
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 /**
@@ -46,9 +62,10 @@ export const TokenVotingVeto: Story = {
  */
 export const Multisig: Story = {
     args: {
-        voter: { address: '0x1234567890123456789012345678901234567890', name: 'vitalik.eth' },
+        voter: { address: voterAddress },
         voteIndicator: 'approve',
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 /**
@@ -56,15 +73,13 @@ export const Multisig: Story = {
  */
 export const TokenVotingLongNames: Story = {
     args: {
-        voter: {
-            address: '0x1234567890123456789012345678901234567890',
-            name: 'theLongestEnsDomainEverThatWillTruncateWhenNeeded.eth',
-        },
+        voter: { address: voterAddress },
         voteIndicator: 'yes',
         voteIndicatorDescription: 'to approve',
         votingPower: 123_456_789,
         tokenSymbol: 'PDC',
     },
+    decorators: [withName('theLongestEnsDomainEverThatWillTruncateWhenNeeded.eth')],
 };
 
 /**
@@ -72,10 +87,11 @@ export const TokenVotingLongNames: Story = {
  */
 export const InteractiveItem: Story = {
     args: {
-        voter: { address: '0x1234567890123456789012345678901234567890', name: 'vitalik.eth' },
+        voter: { address: voterAddress },
         voteIndicator: 'yes',
         href: '/members/vitalik.eth',
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 export default meta;

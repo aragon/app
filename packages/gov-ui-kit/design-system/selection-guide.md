@@ -1174,7 +1174,7 @@ MemberDataListItemStructure: presentational item structure driven by props of th
 
 **References**
 
-- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:53`
+- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:48`
 - `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.stories.tsx:1`
 
 ### Progress
@@ -1271,7 +1271,7 @@ ProposalDataListItemStructure: presentational item structure driven by props of 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:25`
+- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:24`
 - `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.stories.tsx:1`
 
 ### ProposalVoting.BodyContent

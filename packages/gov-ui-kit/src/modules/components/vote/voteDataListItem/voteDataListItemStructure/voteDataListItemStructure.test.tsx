@@ -3,7 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as viem from 'viem';
 import * as wagmi from 'wagmi';
-import { addressUtils, formatterUtils, NumberFormat } from '../../../../../core';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    formatterUtils,
+    NumberFormat,
+} from '../../../../../core';
 import { type IVoteDataListItemStructureProps, VoteDataListItemStructure } from '../../voteDataListItem';
 
 jest.mock('../../../../../core/components/tag', () => ({
@@ -27,6 +33,13 @@ describe('<VoteDataListItemStructure /> component', () => {
         return <VoteDataListItemStructure {...completeProps} />;
     };
 
+    // Names come from the address resolution service.
+    const withName = (address: string, name: string, node: React.ReactNode) => (
+        <AddressResolutionProvider entries={new Map([[addressEntryKey(address, 0), { label: name, source: 'ens' }]])}>
+            {node}
+        </AddressResolutionProvider>
+    );
+
     beforeEach(() => {
         isAddressSpy.mockImplementation(() => true);
         getAddressSpy.mockImplementation((address: string) => `0x${address}`);
@@ -46,14 +59,11 @@ describe('<VoteDataListItemStructure /> component', () => {
         const user = userEvent.setup();
         const address = '0x1D03D98c0aac1f83860cec5156116FE68725642E';
         render(
-            createTestComponent({
-                voter: { address, name: 'vitalik.eth' },
-                href: '/members/vitalik.eth',
-            }),
+            withName(address, 'vitalik.eth', createTestComponent({ voter: { address }, href: '/members/vitalik.eth' })),
         );
 
         const row = screen.getByRole('link');
-        const revealButton = screen.getByRole('button', { name: 'vitalik.eth' });
+        const revealButton = screen.getByRole('button', { name: /vitalik\.eth, show address/ });
         const copyButton = screen.getByRole('button', { name: 'Copy' });
         expect(row).not.toContainElement(revealButton);
         expect(row).not.toContainElement(copyButton);
@@ -86,11 +96,11 @@ describe('<VoteDataListItemStructure /> component', () => {
         expect(screen.getByText(`${formattedTokenNumber} ${tokenSymbol}`)).toBeInTheDocument();
     });
 
-    it('renders the voter name if available', () => {
-        const voter = { address: '0x1D03D98c0aac1f83860cec5156116FE68725642E', name: 'John Doe' };
-        render(createTestComponent({ voter }));
+    it('renders the name the address resolution service gives the voter', () => {
+        const voter = { address: '0x1D03D98c0aac1f83860cec5156116FE68725642E' };
+        render(withName(voter.address, 'John Doe', createTestComponent({ voter })));
 
-        expect(screen.getByText(voter.name)).toBeInTheDocument();
+        expect(screen.getByText('John Doe')).toBeInTheDocument();
     });
 
     it('renders the "You" tag if the voter is the current user', async () => {

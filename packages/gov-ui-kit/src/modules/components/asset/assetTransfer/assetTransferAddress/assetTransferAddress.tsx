@@ -24,8 +24,6 @@ export interface IAssetTransferAddressProps {
 export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props) => {
     const { participant, addressUrl, txRole } = props;
 
-    // Without an ENS name the address resolves its own name.
-    const label = participant.name != null && participant.name.length > 0 ? participant.name : undefined;
     const contentId = useId();
 
     return (
@@ -66,7 +64,6 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                     address={participant.address}
                     avatarSrc={participant.avatarSrc}
                     className="group-hover:shadow-neutral-md group-active:shadow-none"
-                    ensName={participant.name}
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">
@@ -77,7 +74,6 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                         <AddressOutput
                             address={participant.address}
                             className="truncate text-sm leading-tight font-normal text-neutral-800 md:text-base"
-                            label={label}
                         />
                         <Icon
                             className="float-right text-neutral-300 group-hover:text-primary-300 group-active:text-primary-400"

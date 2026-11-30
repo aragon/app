@@ -28,11 +28,6 @@ export type IMemberDataListItemProps = IDataListItemProps & {
      */
     tokenAmount?: number | string;
     /**
-     * ENS name of the user.
-     * @deprecated Names come from the `AddressResolutionProvider`. Removed in the next major version.
-     */
-    ensName?: string;
-    /**
      * 0x address of the user.
      */
     address: string;
@@ -56,7 +51,6 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
         delegationCount,
         tokenAmount,
         avatarSrc,
-        ensName,
         address,
         tokenSymbol,
         hideLabelTokenVoting,
@@ -76,9 +70,6 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
     const isCurrentUser =
         hasMounted && isConnected && address && addressUtils.isAddressEqual(currentUserAddress, address);
 
-    // Without an ENS name the address resolves its own name.
-    const label = ensName != null && ensName.length > 0 ? ensName : undefined;
-
     const showDelegationOrTokenInformation = delegationCount != null || tokenAmount != null;
 
     const formattedDelegationCount = formatterUtils.formatNumber(delegationCount, {
@@ -95,20 +86,14 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
             {...otherProps}
         >
             <div className="mb-1 flex w-full items-center justify-between">
-                <MemberAvatar
-                    address={address}
-                    avatarSrc={avatarSrc}
-                    ensName={ensName}
-                    responsiveSize={{ md: 'md' }}
-                    size="sm"
-                />
+                <MemberAvatar address={address} avatarSrc={avatarSrc} responsiveSize={{ md: 'md' }} size="sm" />
                 {isDelegate && !isCurrentUser && (
                     <Tag label={copy.memberDataListItemStructure.yourDelegate} variant="info" />
                 )}
                 {isCurrentUser && <Tag label={copy.memberDataListItemStructure.you} variant="neutral" />}
             </div>
             <Heading as="h2" className="inline-block w-full truncate" size="h3">
-                <AddressOutput address={address} className="truncate" label={label} />
+                <AddressOutput address={address} className="truncate" />
             </Heading>
             {showDelegationOrTokenInformation && (
                 <div className="flex flex-col gap-y-2">

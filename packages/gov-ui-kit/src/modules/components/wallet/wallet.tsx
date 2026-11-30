@@ -12,7 +12,7 @@ export interface IWalletProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
     /**
      * The connected user details.
      */
-    user?: ICompositeAddress;
+    user?: ICompositeAddress & { name?: string };
 }
 
 /**

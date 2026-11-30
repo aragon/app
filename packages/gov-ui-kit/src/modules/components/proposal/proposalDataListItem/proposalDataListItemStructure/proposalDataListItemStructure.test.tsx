@@ -44,7 +44,7 @@ describe('<ProposalDataListItemStructure/> component', () => {
         expect(screen.getByText(children)).toBeInTheDocument();
     });
 
-    it("renders 'You' as the publisher if the connected address is the publisher address", async () => {
+    it("tags the publisher 'You' if the connected address is the publisher address", async () => {
         const publisher = { address: '0x0000000000000000000000000000000000000000', link: '#' };
 
         useConnectionMock.mockReturnValue({
@@ -54,19 +54,20 @@ describe('<ProposalDataListItemStructure/> component', () => {
 
         render(createTestComponent({ publisher }));
 
-        expect(await screen.findByRole('link', { name: 'You' })).toBeInTheDocument();
+        expect(await screen.findByText('You')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: '0x0000…0000' })).toBeInTheDocument();
     });
 
-    it('names a publisher without a name through the address resolution service, and keeps a given name', () => {
-        const unnamed = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
-        const named = '0x1111111111111111111111111111111111111111';
+    it('names each publisher through the address resolution service', () => {
+        const first = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const second = '0x1111111111111111111111111111111111111111';
         const entries = new Map([
-            [addressEntryKey(unnamed, 0), { label: 'Ops wallet', source: 'workspace' as const }],
-            [addressEntryKey(named, 0), { label: 'Other name', source: 'workspace' as const }],
+            [addressEntryKey(first, 0), { label: 'Ops wallet', source: 'workspace' as const }],
+            [addressEntryKey(second, 0), { label: 'Founder', source: 'workspace' as const }],
         ]);
         const publisher = [
-            { address: unnamed, link: '#' },
-            { address: named, name: 'Founder', link: '#' },
+            { address: first, link: '#' },
+            { address: second, link: '#' },
         ];
 
         render(
@@ -77,26 +78,14 @@ describe('<ProposalDataListItemStructure/> component', () => {
 
         expect(screen.getByText('Ops wallet')).toBeInTheDocument();
         expect(screen.getByText('Founder')).toBeInTheDocument();
-        expect(screen.queryByText('Other name')).not.toBeInTheDocument();
-    });
-
-    it('renders multiple publishers', () => {
-        const publishers = [
-            { name: 'abc', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'def', link: '#', address: '0x0000000000000000000000000000000000000000' },
-        ];
-
-        render(createTestComponent({ publisher: publishers }));
-
-        publishers.forEach((publisher) => expect(screen.getByText(publisher.name)).toBeInTheDocument());
     });
 
     it(`renders '3+ creators' when the publishers are more than 3`, () => {
         const publishers = [
-            { name: 'abc', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'def', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'ghi', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'jkl', link: '#', address: '0x0000000000000000000000000000000000000000' },
+            { link: '#', address: '0x0000000000000000000000000000000000000000' },
+            { link: '#', address: '0x0000000000000000000000000000000000000001' },
+            { link: '#', address: '0x0000000000000000000000000000000000000002' },
+            { link: '#', address: '0x0000000000000000000000000000000000000003' },
         ];
 
         render(createTestComponent({ publisher: publishers }));

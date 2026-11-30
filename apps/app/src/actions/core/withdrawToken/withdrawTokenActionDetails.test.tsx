@@ -60,10 +60,7 @@ describe('<WithdrawTokenActionDetails /> component', () => {
         });
         const withdrawAction = generateProposalActionWithdrawToken({
             sender: { address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e' },
-            receiver: {
-                address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
-                name: 'vitalik.eth',
-            },
+            receiver: { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' },
             amount: '1500000000000000000',
             token,
         });

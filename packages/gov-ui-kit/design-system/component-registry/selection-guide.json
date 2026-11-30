@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "3acd7262123a2e1e9ea983433c66b1979b268137df5124dea5b4f1ef29a7fb0d",
+            "sha256": "81651ae4a7d94092d702d4c14e415d0f7d3949162c68d74c9e08d8c86106cb3a",
             "totalRecords": 424,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -2312,7 +2312,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:53",
+                "source": "kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:48",
                 "stories": [
                     "kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.stories.tsx:1"
                 ]
@@ -2570,7 +2570,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:25",
+                "source": "kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:24",
                 "stories": [
                     "kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.stories.tsx:1"
                 ]

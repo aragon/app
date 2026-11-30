@@ -67,7 +67,10 @@ export class AddressResolutionStore {
     // Changes with the resolver, so the results of an older one are ignored.
     private generation = 0;
 
+    // A version per listened address, removed with its last listener so the map holds only shown addresses. Addresses
+    // with no listener share one version, so a change between a read and its subscription is still seen.
     private versions = new Map<string, number>();
+    private unlistenedVersion = 0;
     private listeners = new Map<string, Set<() => void>>();
 
     constructor(entries?: ReadonlyMap<string, IAddressEntry>, resolver?: AddressResolver) {
@@ -77,6 +80,9 @@ export class AddressResolutionStore {
 
     subscribe = (address: string, listener: () => void) => {
         const listeners = this.listeners.get(address) ?? new Set();
+        if (listeners.size === 0) {
+            this.versions.set(address, this.unlistenedVersion);
+        }
         listeners.add(listener);
         this.listeners.set(address, listeners);
 
@@ -84,6 +90,7 @@ export class AddressResolutionStore {
             listeners.delete(listener);
             if (listeners.size === 0) {
                 this.listeners.delete(address);
+                this.versions.delete(address);
             }
         };
     };
@@ -91,7 +98,7 @@ export class AddressResolutionStore {
     /**
      * A number that changes when the result for the address may have changed.
      */
-    getVersion = (address: string) => this.versions.get(address) ?? 0;
+    getVersion = (address: string) => this.versions.get(address) ?? this.unlistenedVersion;
 
     /**
      * Result for a valid address on a network. Anything else is not resolved and has no label.
@@ -336,9 +343,15 @@ export class AddressResolutionStore {
 
     private notify = (addresses: Set<string>) => {
         for (const address of addresses) {
-            this.versions.set(address, this.getVersion(address) + 1);
+            const listeners = this.listeners.get(address);
 
-            for (const listener of this.listeners.get(address) ?? []) {
+            if (listeners == null) {
+                this.unlistenedVersion += 1;
+                continue;
+            }
+
+            this.versions.set(address, this.getVersion(address) + 1);
+            for (const listener of listeners) {
                 listener();
             }
         }

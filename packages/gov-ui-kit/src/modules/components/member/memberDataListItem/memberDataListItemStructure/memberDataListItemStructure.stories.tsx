@@ -1,5 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { MemberDataListItem } from '..';
+
+// Names come from the address resolution service, as in an app that mounts the provider.
+const withName =
+    (name: string): Decorator =>
+    (Story) => (
+        <AddressResolutionProvider
+            entries={
+                new Map([
+                    [addressEntryKey('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 0), { label: name, source: 'ens' }],
+                ])
+            }
+        >
+            <Story />
+        </AddressResolutionProvider>
+    );
 
 const meta: Meta<typeof MemberDataListItem.Structure> = {
     title: 'Modules/Member/MemberDataListItem/MemberDataListItem.Structure',
@@ -50,12 +66,12 @@ export const TokenMemberWithVotingPower: Story = {
 export const Complete: Story = {
     args: {
         isDelegate: true,
-        ensName: 'vitalik.eth',
         address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
         delegationCount: 9,
         tokenAmount: 13_370,
         tokenSymbol: 'PDC',
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 /**
@@ -63,11 +79,11 @@ export const Complete: Story = {
  */
 export const InteractiveItem: Story = {
     args: {
-        ensName: 'vitalik.eth',
         address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
         href: '/members/vitalik.eth',
         onClick: () => undefined,
     },
+    decorators: [withName('vitalik.eth')],
 };
 
 /**
@@ -75,10 +91,10 @@ export const InteractiveItem: Story = {
  */
 export const LongEnsName: Story = {
     args: {
-        ensName: 'michiganblockchain.eth',
         address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
         href: '/members/michiganblockchain.eth',
     },
+    decorators: [withName('michiganblockchain.eth')],
 };
 
 export default meta;

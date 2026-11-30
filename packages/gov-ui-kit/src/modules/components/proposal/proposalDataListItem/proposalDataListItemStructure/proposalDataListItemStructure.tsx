@@ -14,12 +14,11 @@ const parsePublisher = (
     isConnected: boolean,
     connectedAddress: string | undefined,
 ) => {
-    const publisherIsConnected =
+    const isConnectedUser =
         canShowConnectedLabel && isConnected && addressUtils.isAddressEqual(publisher.address, connectedAddress);
-    // Without a name of its own, the address widget names the publisher through the address resolution service.
-    const publisherLabel = publisherIsConnected ? 'You' : publisher.name;
 
-    return { label: publisherLabel, link: publisher.link, address: publisher.address };
+    // The address widget names the publisher through the address resolution service.
+    return { isConnectedUser, link: publisher.link, address: publisher.address };
 };
 
 export const ProposalDataListItemStructure: React.FC<IProposalDataListItemStructureProps> = (props) => {
@@ -43,7 +42,7 @@ export const ProposalDataListItemStructure: React.FC<IProposalDataListItemStruct
     const { copy } = useGukModulesContext();
 
     // Avoid SSR/CSR hydration mismatches: the connected address is only known on
-    // the client, so we only render the "You" label after mount.
+    // the client, so we only render the "You" tag after mount.
     const [hasMounted, setHasMounted] = useState(false);
     useEffect(() => setHasMounted(true), []);
 
@@ -85,7 +84,7 @@ export const ProposalDataListItemStructure: React.FC<IProposalDataListItemStruct
                         </span>
                     )}
                     {showParsedPublisher &&
-                        parsedPublisher.map(({ address, label, link }, index) => (
+                        parsedPublisher.map(({ address, isConnectedUser, link }, index) => (
                             <span className="truncate" key={`${address}-${index.toString()}`}>
                                 <object className="flex shrink" type="unknown">
                                     {/* The object element already isolates the item link, so the reveal trigger can stay interactive. */}
@@ -94,9 +93,15 @@ export const ProposalDataListItemStructure: React.FC<IProposalDataListItemStruct
                                         className="truncate"
                                         href={link}
                                         isExternal={false}
-                                        label={label}
                                         reveal={true}
                                     />
+                                    {isConnectedUser && (
+                                        <Tag
+                                            className="ml-1 shrink-0"
+                                            label={copy.proposalDataListItemStructure.you}
+                                            variant="neutral"
+                                        />
+                                    )}
                                     {index < parsedPublisher.length - 1 && ','}
                                 </object>
                             </span>

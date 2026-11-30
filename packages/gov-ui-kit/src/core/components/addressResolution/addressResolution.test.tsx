@@ -3,6 +3,7 @@ import { memo, type ReactNode } from 'react';
 import { addressEntryKey } from './addressLabelUtils';
 import { AddressNetworkProvider } from './addressNetworkProvider';
 import { AddressResolutionProvider, type AddressResolver, type IAddressEntry } from './addressResolutionProvider';
+import { AddressResolutionStore } from './addressResolutionStore';
 import { useResolveAddress } from './useResolveAddress';
 import { useResolveAddressText } from './useResolveAddressText';
 
@@ -231,6 +232,28 @@ describe('address resolution', () => {
                 .filter(([, n]) => n > 0)
                 .map(([x]) => x);
             expect(woken).toEqual([addresses[1]]);
+        });
+
+        it('keeps a version only for listened addresses, so the store does not grow with every address it notifies', () => {
+            const store = new AddressResolutionStore();
+            const versions = (store as unknown as { versions: Map<string, number> }).versions;
+            const unsubscribe = store.subscribe(a, () => undefined);
+
+            store.setEntries(entriesOf([a, 0, own('One')], [b, 0, own('Two')]));
+            expect([...versions.keys()]).toEqual([a]);
+
+            unsubscribe();
+            expect(versions.size).toBe(0);
+        });
+
+        it('still sees a change made between a read and its subscription', () => {
+            const store = new AddressResolutionStore();
+            const read = store.getVersion(a);
+
+            store.setEntries(entriesOf([a, 0, own('One')]));
+            store.subscribe(a, () => undefined);
+
+            expect(store.getVersion(a)).not.toBe(read);
         });
 
         it('clears the cache and ignores old pending results when resolve changes', async () => {

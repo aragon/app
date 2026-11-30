@@ -15,7 +15,7 @@ export interface INavigationSidebarAccountProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress;
+    user?: ICompositeAddress & { name?: string };
     /**
      * Opens the user dialog when connected, the connect-wallet dialog otherwise.
      */
