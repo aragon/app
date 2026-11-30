@@ -1,21 +1,27 @@
 # The "App Design Catch-up" workflow brings the design prototypes (design/, see design/README.md) up
-# to an app release. App code that changes without a design leaves a prototype behind; when the app
-# release PR opens (or by hand, for any branch), `affected` lists the prototype parts the branch's
-# app changes since the recorded appCommit touched. No part: the run ends there, having spent
-# nothing. Otherwise `catch-up` runs Claude Code headless through Vercel AI Gateway, following
-# design/RUNBOOK.md "Catch up with main" in CI mode, `publish` opens a PR with the result into the
-# branch for the designer to review and merge, and `report` says where it stands in the release's
-# Slack thread and in a comment on the release PR: a ping to check the catch-up PR, or a line that
-# the run failed or found nothing behind.
+# to main when an app release starts. App code that changes without a design leaves a prototype
+# behind; when the app release PR opens (or by hand), `affected` takes main at its tip and lists the
+# prototype parts that main's app changes since the appCommit recorded on main touched. The release
+# branch is main plus its version commit, so this covers the release without touching it: the
+# release branch is only the trigger, the name of the catch-up branch and where to report. No part:
+# the run ends there, having spent nothing. Otherwise `catch-up` runs Claude Code headless through
+# Vercel AI Gateway, following design/RUNBOOK.md "Catch up with main" in CI mode, `publish` opens a
+# PR with the result into main for the designer to review and merge, and `report` says where it
+# stands in the release's Slack thread and in a comment on the release PR: a ping to check the
+# catch-up PR, or a line that the run failed or found nothing behind.
 #
 # It never blocks a release: no job here is a required check (`test` and `deploy` are, so those
 # names stay unused here) and every failure ends as that line.
+#
+# Every job works on the commit of main that `affected` read (`head`), never on main's tip again:
+# the patch applies to the commit it was made on, and a catch-up branch that main has since moved
+# past is an ordinary PR, where a conflict with another catch-up shows. Nothing is pushed to main.
 #
 # The session holds no GitHub credential, only the gateway key: the checkout persists none, the file
 # tools reach only the paths a catch-up may change and Bash only read-only git and the triage
 # script. Its changes leave the job as a patch; `publish` applies it on a fresh runner, checks the
 # paths again and only then loads the arabot PAT and signing key. A rerun rebuilds the catch-up
-# branch from scratch.
+# branch from scratch and keeps its PR.
 
 name: App Design Catch-up
 
@@ -26,14 +32,17 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: "Branch to catch the prototypes up with (normally the open release/app/… branch)"
+        description: "Release branch to report to (release/app/…). The catch-up itself always runs on main"
         required: true
         type: string
 
 permissions: {}
 
-# One run per branch. A second run queues instead of cancelling: a cancelled session has spent its
-# budget for nothing, and a cancelled publish can leave a pushed branch without its PR.
+# One run per release: its reruns push the same catch-up branch. A second run queues instead of
+# cancelling: a cancelled session has spent its budget for nothing, and a cancelled publish can
+# leave a pushed branch without its PR. Keyed by the release, not by main: every PR into main
+# triggers this workflow (and skips), and in a group shared with them a pending release run would
+# be cancelled by the next PR opened.
 concurrency:
   group: app-design-catch-up-${{ github.event.pull_request.head.ref || inputs.branch }}
   cancel-in-progress: false
@@ -66,11 +75,12 @@ jobs:
       count: ${{ steps.triage.outputs.count }}
       head: ${{ steps.triage.outputs.head }}
       owners: ${{ steps.triage.outputs.owners }}
-      branch: ${{ steps.target.outputs.branch }}
+      release-branch: ${{ steps.target.outputs.release_branch }}
       catch-up-branch: ${{ steps.target.outputs.catch_up_branch }}
       release-pr: ${{ steps.target.outputs.release_pr }}
     steps:
-      - name: Resolve the branch
+      # The release only names the catch-up branch and says where to report.
+      - name: Resolve the release
         id: target
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,15 +103,16 @@ jobs:
           suffix="${branch#release/app/}"
           suffix="$(printf '%s' "$suffix" | tr -c 'A-Za-z0-9._-' '-')"
           {
-            echo "branch=$branch"
+            echo "release_branch=$branch"
             echo "catch_up_branch=design/catch-up-$suffix"
             echo "release_pr=$release_pr"
           } >> "$GITHUB_OUTPUT"
 
+      # main at its tip, never the release branch: the catch-up and its appCommit belong to main.
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || steps.target.outputs.branch }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
@@ -387,6 +398,7 @@ jobs:
           path: ${{ runner.temp }}/result
 
       # Checked again here, on the applied patch: this job trusts nothing the session's runner says.
+      # The checkout is the commit the patch was made on, whatever main is now, so it applies.
       - name: Apply the catch-up and record the app commit
         id: apply
         env:
@@ -394,7 +406,14 @@ jobs:
         run: |
           set -euo pipefail
           patch="$RUNNER_TEMP/result/catch-up.patch"
-          if [ -s "$patch" ]; then git apply --index "$patch"; fi
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "::error::The checkout is $(git rev-parse HEAD), not $HEAD_SHA, the commit the catch-up was made on."
+            exit 1
+          fi
+          if [ -s "$patch" ] && ! git apply --index "$patch"; then
+            echo "::error::The catch-up patch does not apply to $HEAD_SHA, the commit it was made on."
+            exit 1
+          fi
           node design/publish/affected.cjs --record "$HEAD_SHA"
           git add -A
           outside="$(git diff --cached --name-only --no-renames | grep -Ev "$DESIGN_CATCH_UP_ALLOWED_PATHS" || true)"
@@ -416,16 +435,17 @@ jobs:
           git_user_signingkey: true
           git_commit_gpgsign: true
 
-      # The lease is the remote head read just before, so a branch someone pushed to in between is
-      # not stomped; a rerun otherwise replaces the previous catch-up.
+      # Only the design/catch-up-… branch is pushed, never main: the catch-up reaches main through its
+      # PR. The lease is the remote head read just before, so a branch someone pushed to in between is
+      # not stomped; a rerun otherwise replaces the previous catch-up, and gh-ensure-pr keeps its PR.
       - name: Commit and push the catch-up branch
         env:
-          BRANCH: ${{ needs.affected.outputs.branch }}
+          RELEASE_BRANCH: ${{ needs.affected.outputs.release-branch }}
           CATCH_UP_BRANCH: ${{ needs.affected.outputs.catch-up-branch }}
         run: |
           set -euo pipefail
           git checkout -B "$CATCH_UP_BRANCH"
-          git commit -m "chore: Catch up the design prototypes with $BRANCH"
+          git commit -m "chore: Catch up the design prototypes with main for $RELEASE_BRANCH"
           expected="$(git ls-remote --heads origin "refs/heads/$CATCH_UP_BRANCH" | cut -f1)"
           git push --force-with-lease="refs/heads/$CATCH_UP_BRANCH:$expected" origin "HEAD:refs/heads/$CATCH_UP_BRANCH"
 
@@ -433,9 +453,9 @@ jobs:
         id: pr
         uses: aragon/github-templates/steps/gh-ensure-pr@v1
         with:
-          base: ${{ needs.affected.outputs.branch }}
+          base: main
           head: ${{ needs.affected.outputs.catch-up-branch }}
-          title: "chore: Catch up the design prototypes with ${{ needs.affected.outputs.branch }}"
+          title: "chore: Catch up the design prototypes with main for ${{ needs.affected.outputs.release-branch }}"
           body: "Design catch-up, run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           token: ${{ fromJSON(steps.op.outputs.secrets).ARABOT_PAT }}
 
@@ -461,7 +481,7 @@ jobs:
   # way the e2e suites report there, and one comment on the release PR, edited on every run, as
   # the record. A catch-up PR pings for a check: the group the release thread pings in Slack, the
   # owners of design/ on the PR. A failure or an empty triage is a status line with no ping. A run
-  # by hand on a branch without an open release PR has nowhere to say it.
+  # by hand for a branch without an open release PR has nowhere to say it.
   report:
     needs: [affected, catch-up, publish]
     if: >
@@ -488,14 +508,14 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$COUNT" = "0" ]; then
-            text="🎨 **Design catch-up:** no prototype is behind this release."
+            text="🎨 **Design catch-up:** no prototype is behind \`main\`."
           elif [ "$PUBLISHED" = "success" ]; then
             if [ "${FILES:-0}" = "0" ]; then
               changed="no prototype needed a change"
             else
               changed="${FILES} prototype file(s) updated"
             fi
-            text="🎨 **Design catch-up ready for review:** ${PR_URL}"$'\n\n'"${COUNT} part(s) checked, ${changed}. ${OWNERS:+$OWNERS }please check it on a canvas and merge it into this branch. The release does not wait for it."
+            text="🎨 **Design catch-up ready for review:** ${PR_URL}"$'\n\n'"${COUNT} part(s) checked, ${changed}. ${OWNERS:+$OWNERS }please check it on a canvas and merge it into \`main\`. The release does not wait for it."
           else
             text="❌ **Design catch-up failed** (${REASON:-see the run}). The prototypes stay behind, the release is not affected."
           fi
@@ -542,7 +562,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$COUNT" = "0" ]; then
-            text="🎨 *Design catch-up:* no prototype is behind this release."
+            text="🎨 *Design catch-up:* no prototype is behind \`main\`."
           elif [ "$PUBLISHED" = "success" ]; then
             ping=""
             [ -n "$TEAM" ] && ping=" <!subteam^${TEAM}>"
@@ -551,7 +571,7 @@ jobs:
             else
               changed="${FILES} prototype file(s) updated"
             fi
-            text="🎨 *Design catch-up ready for review*${ping}"$'\n'"${COUNT} part(s) checked, ${changed}."$'\n'"[Review the PR](${PR_URL}) on a canvas and merge it into the release branch. The release does not wait for it."
+            text="🎨 *Design catch-up ready for review*${ping}"$'\n'"${COUNT} part(s) checked, ${changed}."$'\n'"[Review the PR](${PR_URL}) on a canvas and merge it into \`main\`. The release does not wait for it."
           else
             text="❌ *Design catch-up failed* (${REASON:-see the run}). The prototypes stay behind, the release is not affected."$'\n'"[View run](${RUN_URL})"
           fi

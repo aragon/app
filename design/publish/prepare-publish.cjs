@@ -14,6 +14,9 @@
 // Image paths must be written out literally in the canvas files ('assets/networks/base.svg'), never built in code,
 // or this script cannot find them.
 //
+// It refuses (exit code 1) when design/canvas/ has uncommitted changes or HEAD is on no remote branch: the commit it
+// writes into published.json is the base of the canvas's next save (pull-canvas.cjs).
+//
 //   node design/publish/prepare-publish.cjs <folder> [canvas name, default: prototypes]
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -25,7 +28,9 @@ const {
     STAMP,
     die,
     digestFolder,
+    isImage,
     pointerFile,
+    publishCommit,
 } = require('./paths.cjs');
 
 const out = process.argv[2];
@@ -35,6 +40,12 @@ if (!out || process.argv.length > 4) {
     );
 }
 const POINTER = pointerFile(process.argv[3]);
+let commit;
+try {
+    commit = publishCommit();
+} catch (error) {
+    die(error.message);
+}
 // A canvas with no record yet (a new one) has no uploads: every image is listed for upload.
 const pointer = fs.existsSync(POINTER)
     ? JSON.parse(fs.readFileSync(POINTER, 'utf8'))
@@ -58,7 +69,6 @@ for (const [canvasPath, repoPath] of Object.entries(APP_ASSETS)) {
     files[canvasPath] = path.join(REPO, repoPath);
 }
 
-const isImage = (file) => /\.(svg|png|jpe?g|gif|webp)$/i.test(file);
 const sha256 = (file) =>
     crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -153,19 +163,14 @@ const kitFiles = Object.fromEntries(
         { artifact: reference.kit.artifact, path: `project/${file}` },
     ]),
 );
-// The reference canvas carries its own record of what was published, so a refresh changes nothing in git:
-// project/published.json, with the commit and the fingerprint canvas-digest.cjs checks the canvas against.
-if (POINTER === pointerFile()) {
-    const commit = require('node:child_process')
-        .execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO })
-        .toString()
-        .trim();
-    fs.writeFileSync(
-        path.join(out, 'project', STAMP),
-        `${JSON.stringify({ commit, digest: digestFolder(path.join(out, 'project')) }, null, 1)}\n`,
-    );
-    ownFiles[`project/${STAMP}`] = `project/${STAMP}`;
-}
+// Every canvas carries its own record of what was published to it: project/published.json, with the commit (the base
+// of the next save, which writes nothing to the canvas and so leaves it as it is) and the fingerprint canvas-digest.cjs
+// checks the reference canvas against, so a refresh changes nothing in git.
+fs.writeFileSync(
+    path.join(out, 'project', STAMP),
+    `${JSON.stringify({ commit, digest: digestFolder(path.join(out, 'project')) }, null, 1)}\n`,
+);
+ownFiles[`project/${STAMP}`] = `project/${STAMP}`;
 fs.writeFileSync(
     path.join(out, 'files.json'),
     `${JSON.stringify(ownFiles, null, 1)}\n`,
