@@ -56,10 +56,12 @@ export const WorkspaceExternalAccountBanner: React.FC<
     });
     const { data: workspaces = [] } = useWorkspaceList();
 
+    // Both shape-checked before any lookup. A path that names no account is a 404 already, whose banner falls back
+    // to nothing rather than to the scope: the page account is what the page is about.
     const subject = useMemo(
         () =>
             network != null && address != null
-                ? { network, address }
+                ? workspaceUrlUtils.parseScope(`${network}-${address}`)
                 : workspaceUrlUtils.parseScope(scope),
         [network, address, scope],
     );

@@ -188,6 +188,24 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
         expect(getAccountsSpy).not.toHaveBeenCalled();
     });
 
+    it.each([
+        { network: Network.ETHEREUM_SEPOLIA, address: '0x1234' },
+        { network: 'notanet', address: externalAddress },
+    ])(
+        'renders nothing and looks nothing up for a page account that names no account (%o)',
+        async (params) => {
+            useParamsSpy.mockReturnValue(params);
+            mockSearchParams(
+                `ws=${currentWorkspace.id}&scope=${externalAccount.id}`,
+            );
+            const { container } = render(createTestComponent());
+
+            await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
+            expect(container).toBeEmptyDOMElement();
+            expect(getAccountsSpy).not.toHaveBeenCalled();
+        },
+    );
+
     it('renders nothing for a scope the workspace holds', async () => {
         mockSearchParams(`ws=${currentWorkspace.id}&scope=${heldAccount.id}`);
         const { container } = render(createTestComponent());
