@@ -137,7 +137,7 @@ describe('<WorkspaceGate /> component', () => {
         expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('does not owe Getting started when it creates the default workspace', async () => {
+    it('owes Getting started when it creates the default workspace, and still renders the page', async () => {
         ensureDefaultWorkspaceSpy.mockResolvedValue({
             workspace: buildWorkspace(),
             isCreated: true,
@@ -146,7 +146,7 @@ describe('<WorkspaceGate /> component', () => {
         render(createTestComponent());
 
         expect(await screen.findByText('page of demo')).toBeInTheDocument();
-        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
     });
 
     it('holds the page back while the default workspace is being ensured', () => {

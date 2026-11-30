@@ -380,18 +380,19 @@ test.describe('First-time workspace experience', () => {
         }) => {
             await page.goto('/overview?ws=unknown-workspace');
 
-            // The unknown `ws` is dropped, so the page opens in the default workspace.
+            // The unknown `ws` is dropped, so the page opens in the default workspace. Creating it owes Getting
+            // started, which only the `/workspace` entry route shows, so the shared page stays.
             await expect(page).toHaveURL(/\/overview$/);
             await expect(
                 page.getByRole('heading', { level: 1, name: 'My workspace' }),
             ).toBeVisible();
             expect(await readStoredState(page)).toEqual({
                 workspaces: ['My workspace'],
-                onboarding: null,
+                onboarding: 'pending',
             });
         });
 
-        test('shows the settings of an unknown workspace as not found, and opens the default one from there', async ({
+        test('shows the settings of an unknown workspace as not found, and owes Getting started from there', async ({
             page,
         }) => {
             await page.goto('/workspace/unknown-workspace/settings');
@@ -400,17 +401,15 @@ test.describe('First-time workspace experience', () => {
             await expect(page.getByText('Workspace not found')).toBeVisible();
             expect(await readStoredState(page)).toEqual({
                 workspaces: ['My workspace'],
-                onboarding: null,
+                onboarding: 'pending',
             });
 
+            // The entry route owes Getting started, which needs a wallet: without one it opens the landing page.
             await page
                 .getByRole('link', { name: 'Go to my workspaces' })
                 .click();
 
-            await expect(page).toHaveURL(/\/overview$/);
-            await expect(
-                page.getByRole('heading', { level: 1, name: 'My workspace' }),
-            ).toBeVisible();
+            await expect(page).toHaveURL(/\/$/);
         });
 
         test('opens the stored workspace from /workspace without a wallet', async ({

@@ -60,12 +60,10 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
             WorkspaceRegistryScope.DEMO;
 
     // Retrying is pointless as the registry is read from local storage and fails the same way every time.
-    // Getting started is left alone: a visitor who arrives by a shared link is not sent to it, nor away from their
-    // workspace while it is owed (see `useDefaultWorkspace`).
-    const defaultWorkspace = useDefaultWorkspace(
-        {},
-        { enabled: !isDemo, retry: false },
-    );
+    const defaultWorkspace = useDefaultWorkspace({
+        enabled: !isDemo,
+        retry: false,
+    });
     const workspace = useWorkspace(
         { urlParams: { id: workspaceId ?? '' } },
         { enabled: workspaceId != null, retry: false },

@@ -285,12 +285,11 @@ creates an empty "My workspace" when the persistent registry is empty. `createWo
   exists), and as a query it is shared by every reader and deduplicated across concurrent renders and strict mode,
   which a mutation fired from an effect is not. Two tabs reading an empty registry at the same instant could each
   create one; accepted, as the first one stays the default and the other is an ordinary empty workspace.
-- **On creation** — the query invalidates the workspace lists read while the registry was empty. Created by the entry
-  route (`marksOnboarding`), it also marks the onboarding pending (`workspaceOnboardingUtils`, see
-  [Getting started](#getting-started)); created by the gate, on the way to a shared link, it does not, so that visitor
-  is never sent away from the workspace they just opened. The mark is written in the query function, on creation
-  only, as a cached result must not mark it again once Getting started is done; the flag is part of the query key,
-  so a workspace one reader created is never taken for one the other did.
+- **On creation** — the query invalidates the workspace lists read while the registry was empty and marks the
+  onboarding pending (`workspaceOnboardingUtils`, see [Getting started](#getting-started)), whichever page created
+  it. A visitor arriving by a shared link stays on the shared page, as only the `/workspace` entry route reads the
+  marker; they get Getting started the next time they enter through it with a wallet. The mark is written in the
+  query function, on creation only, as a cached result must not mark it again once Getting started is done.
 - **Not from `/create/workspace`** — the create wizard is not behind the gate and creates nothing first: a new user
   who starts there gets no "My workspace", the created workspace becomes the default, and Getting started is not owed.
 
@@ -1092,10 +1091,14 @@ first visit) and the onboarding state, and decides:
 | pending | connected | Getting started (`WorkspaceGettingStarted`) |
 
 The onboarding state is a device-level marker, `aragon-ftue-getting-started` (`workspaceOnboardingUtils`): `pending`
-from the moment this route creates the default workspace, `done` once Getting started adds accounts or is skipped. A
-missing marker reads as done, so users who held a workspace before the app started creating one never see Getting
-started, and neither do visitors whose default workspace `WorkspaceGate` created on the way to a shared link: they
-already use it, and a pending marker would send them to the landing page from here while no wallet is connected. It replaces the "registry is empty" trigger, which the default workspace makes unreachable.
+from the moment the app creates the default workspace, on this route or behind `WorkspaceGate` on the way to a shared
+link, `done` once Getting started adds accounts or is skipped. A missing marker reads as done, so users who held a
+workspace before the app started creating one never see Getting started. Only this route reads it: an invited
+visitor stays on the page they opened, and the landing page sends them here once they connect a wallet, so they get
+Getting started then; without a wallet, entering here sends them to the landing page rather than to their still empty
+workspace. A visitor who already added an account through `WorkspaceExternalAccountBanner` still gets Getting started,
+which adds the picked accounts beside it. It replaces the "registry is empty" trigger, which the default workspace
+makes unreachable.
 
 The wallet reads as disconnected until it settles, so a pending onboarding waits for it before deciding, rendering
 nothing meanwhile (no spinner: the wait is short). A done onboarding redirects as soon as the default workspace is

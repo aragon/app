@@ -38,12 +38,12 @@ export const useWorkspaceUrlParams = (): IUseWorkspaceUrlParamsReturn => {
     const urlWorkspaceId =
         pathWorkspaceId ?? searchParams.get(workspaceParam) ?? undefined;
 
-    // Same query as `WorkspaceGate`, leaving Getting started alone. Retrying is pointless as the registry is read from
-    // local storage and fails the same way every time.
-    const { data: defaultWorkspace } = useDefaultWorkspace(
-        {},
-        { enabled: urlWorkspaceId == null, retry: false },
-    );
+    // Same query as `WorkspaceGate`. Retrying is pointless as the registry is read from local storage and fails the
+    // same way every time.
+    const { data: defaultWorkspace } = useDefaultWorkspace({
+        enabled: urlWorkspaceId == null,
+        retry: false,
+    });
 
     return {
         ws: urlWorkspaceId,

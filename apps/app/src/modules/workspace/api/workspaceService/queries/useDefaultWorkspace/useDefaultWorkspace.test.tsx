@@ -5,7 +5,6 @@ import { ReactQueryWrapper } from '@/shared/testUtils';
 import { workspaceOnboardingUtils } from '../../../../utils/workspaceOnboardingUtils';
 import type { IWorkspace } from '../../domain';
 import { workspaceService } from '../../workspaceService';
-import type { IDefaultWorkspaceParams } from '../../workspaceService.api';
 import { workspaceServiceKeys } from '../../workspaceServiceKeys';
 import { useDefaultWorkspace } from './useDefaultWorkspace';
 
@@ -17,11 +16,8 @@ describe('useDefaultWorkspace query', () => {
 
     const workspace = { id: 'default' } as IWorkspace;
 
-    const renderWithClient = (
-        client: QueryClient,
-        params?: IDefaultWorkspaceParams,
-    ) =>
-        renderHook(() => useDefaultWorkspace(params), {
+    const renderWithClient = (client: QueryClient) =>
+        renderHook(() => useDefaultWorkspace(), {
             wrapper: ({ children }: { children: ReactNode }) => (
                 <ReactQueryWrapper client={client}>
                     {children}
@@ -49,24 +45,7 @@ describe('useDefaultWorkspace query', () => {
         expect(invalidateQueriesSpy).not.toHaveBeenCalled();
     });
 
-    it('owes Getting started and refreshes the lists when it creates the default workspace for the entry route', async () => {
-        ensureDefaultWorkspaceSpy.mockResolvedValue({
-            workspace,
-            isCreated: true,
-        });
-        const client = new QueryClient();
-        const invalidateQueriesSpy = jest.spyOn(client, 'invalidateQueries');
-
-        const { result } = renderWithClient(client, { marksOnboarding: true });
-
-        await waitFor(() => expect(result.current.data).toEqual(workspace));
-        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
-        expect(invalidateQueriesSpy).toHaveBeenCalledWith({
-            queryKey: workspaceServiceKeys.workspaceList(),
-        });
-    });
-
-    it('refreshes the lists but leaves the onboarding alone when another reader creates the default workspace', async () => {
+    it('owes Getting started and refreshes the lists when it creates the default workspace', async () => {
         ensureDefaultWorkspaceSpy.mockResolvedValue({
             workspace,
             isCreated: true,
@@ -77,7 +56,7 @@ describe('useDefaultWorkspace query', () => {
         const { result } = renderWithClient(client);
 
         await waitFor(() => expect(result.current.data).toEqual(workspace));
-        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
         expect(invalidateQueriesSpy).toHaveBeenCalledWith({
             queryKey: workspaceServiceKeys.workspaceList(),
         });
