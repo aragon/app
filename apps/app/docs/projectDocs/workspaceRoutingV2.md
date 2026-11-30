@@ -4,6 +4,8 @@ Decision record for taking the workspace and the account selection out of the UR
 their own URLs, independent of any workspace.
 
 - **Status:** proposed 2026-11-17. Supersedes [workspaceRouting.md](./workspaceRouting.md) once accepted.
+- **Implementation:** [APP-1455](https://linear.app/aragon/issue/APP-1455) — APP-1527 (always a workspace), APP-1529
+  (routing switch), APP-1533 (detail-page breadcrumbs).
 
 ## Context
 
@@ -24,7 +26,7 @@ Today every page sits under `/workspace/{workspaceId}/{accountId | all}/{section
 
 | Term | Meaning |
 | --- | --- |
-| Workspace (`ws`) | The workspace whose navigation, accounts and customizations frame the page. Default: "My workspace" |
+| Workspace (`ws`) | The workspace whose navigation, accounts and customizations frame the page. Default: the first workspace in the registry, which always exists (see open question 9) |
 | Scope (`scope`) | The account selector's value: one account ID (`{network}-{address}`), or none for "All accounts". It may name an account outside `ws`: the selector shows it as an external option and the banner offers to add it |
 | Page account | The account an entity page shows (proposal, member, settings). Always in the path (same as any other required page param)|
 
@@ -35,12 +37,18 @@ Today every page sits under `/workspace/{workspaceId}/{accountId | all}/{section
 | Page | URL |
 | --- | --- |
 | Section, aggregated over the scope | `/proposals`, `/assets`, `/members`, `/transactions`, `/overview`, `/todos` |
-| Account page | `/account/{network}/{address}/proposals/{pluginAddress}/{proposalSlug}`, `/account/{network}/{address}/settings` |
+| Account page | `/account/{network}/{address}/proposals/{proposalSlug}`, `…/members/{memberAddress}`, `…/settings`, `…/permissions` |
+| Wizard | `/account/{network}/{address}/create/{pluginAddress}/proposal`, `…/create/execute`, `…/create/transaction` (see open question 10) |
 | Account section (redirect only) | `/account/{network}/{address}/proposals` → `/proposals?scope={network}-{address}`, `/account/{network}/{address}` → `/overview?scope=…` |
-| Workspace page | `/workspace/{workspaceId}/settings` (the workspace is the subject, so it stays in the path) |
+| Workspace page | `/workspace/{workspaceId}/settings` (the workspace is the subject, so it stays in the path; replaces today's `/workspace/{workspaceId}/admin`) |
+| Entry | `/workspace` (opens the default workspace, or Getting started; see open question 9) |
+
+Internal links to these pages carry the current `ws` and `scope` query params (the workspace page only `scope`, as
+its workspace is in the path).
 
 - **Note:** legacy routes (`/`, `/dao/…`, `/safe/…`) must stay unchanged for now. Account routes are prefixed with
   `/account/` (see open question 6); section routes are static names no legacy route uses, so they stay at the root.
+- Adding people to a workspace is a separate flow with its own URL, outside this record.
 - The current `/workspace/{workspaceId}/…` routes are removed without redirects. They sit behind the workspace
   feature flag, which has never been on in production.
 - A page account that is not in the workspace renders normally; the banner offers to add it (as external accounts
@@ -52,7 +60,7 @@ The options below differ only in **where `ws` and `scope` live**.
 
 ### A. Query params (chosen)
 
-`/proposals?ws={workspaceId}&scope={accountId}`. Missing params mean "My workspace" and "All accounts".
+`/proposals?ws={workspaceId}&scope={accountId}`. Missing params mean the default workspace and "All accounts".
 
 - The URL is the full state: shareable, bookmarkable, back/forward restores the selection, each tab is independent.
 - The server sees `scope` (if the selector navigates through the router, not `history.replaceState`).
@@ -103,8 +111,21 @@ then writes the resolved params into the URL (`router.replace`).
 
 ## Decision
 
-**Option A (query params).** `ws` and `scope` live in the URL only; missing or invalid params mean "My workspace" and
-"All accounts". All internal links are built through one helper so they carry both params.
+**Option A (query params).** `ws` and `scope` live in the URL only; missing or invalid params mean the default
+workspace and "All accounts". All internal links are built through one helper so they carry both params.
+
+## Consequences
+
+- Layouts do not receive query params, so each section page resolves `scope` on the server: it validates it,
+  prefetches the account and picks the aggregated or the account view. The `/account/{network}/{address}` layout
+  validates and prefetches the page account.
+- The workspace registry is `localStorage`, so `ws` is resolved on the client only.
+- Every internal link goes through one helper that carries `ws` and `scope` exactly as the current URL has them. It
+  never adds the default `ws`.
+- A scope change keeps the pathname. Anything that resets on a pathname change (the mobile navigation dialog, error
+  boundaries, dialogs) also has to react to `scope`, and page state such as tabs and filters is keyed by it.
+- Links inside shared DAO pages and wizards still build `/dao/…` URLs and leave the workspace. That is
+  [APP-1451](https://linear.app/aragon/issue/APP-1451), not part of this change.
 
 ## Open questions
 
@@ -114,15 +135,25 @@ then writes the resolved params into the URL (`router.replace`).
    - Drop: one route tree. The type comes from `POST /v2/workspaces/query/accounts` (one request per server render,
      already paid today by `LayoutWorkspaceAccount`).
    - DECISION: Drop the account type, long term we want to abstract away account-type specifics. Each page would need to resolve account type and to validate it, and to decide if given page is supported for the given type.
+   - An account page or wizard the account type does not support (permissions on a Safe) is a 404. A section the
+     scope's type lacks (`/proposals?scope=<Safe>`) redirects to `/overview`, keeping `ws` and `scope`.
 2. **ENS** in account URLs (carried over from v1).
    - DECISION: we won't consider it for now, not needed for the first version.
 3. What if given param, `ws` or `scope` is not valid?
    - Invalid means either malformed or "not found"
    - For `scope`, "not found" means the account does not exist. An account outside `ws` is valid (external option).
    - DECISION: we should remove such a param so that it falls back to default case
+   - An invalid `scope` is removed on the server (`redirect()`); an invalid `ws` on the client (`router.replace`), as
+     only the client can read the registry. Other params are kept.
+   - Exception: on `/workspace/{workspaceId}/settings` the workspace is the subject of the page, so an unknown ID shows
+     "Workspace not found" instead of a fallback.
+   - The "pick a workspace" prompt for shared links goes away: there is always a default workspace (Q9).
 4. What happens if someone opens an account-specific page link with a different account filter in the query param?
    - User would see an account-specific page and the account selector would still show account specified by the `scope` param
    - This could happen only if someone manually constructs the URL, so we don't care too much about this corner case
+   - DECISION: picking an account in the selector on an account page opens the parent section for that scope
+     (proposal → `/proposals`, member → `/members`, settings and permissions → `/overview`). The selector never
+     leaves the page account and the scope disagreeing.
 5. Do we even need `scope` query param? (if you want to see specific accounts then you have the page route with accounts in it)
    - See **One segment, two jobs.** section from the Context section above (we wouldn't be able to see an account specific page with "All accounts" selected)
 6. A `/{network}/{address}/…` route at the root catches everything. Static routes like `/proposals` still win, but any unknown path would hit that route, which then has to check the network and return a 404. The legacy-prefix note already says the routes need a prefix. Something like `/account/{network}/{address}/…` would solve both problems.
@@ -138,10 +169,12 @@ then writes the resolved params into the URL (`router.replace`).
      - Real account pages are only entity pages (proposal, member) and account-only pages (settings, permissions).
      - Internal links are built canonical by the link helper and never hit the redirect; it serves typed, shared and
        external links only.
-     - An incoming `ws` is carried over; without one, none is added ("My workspace").
+     - An incoming `ws` is carried over; without one, none is added (the default workspace).
      - An invalid account in the path is a 404, not a fallback (unlike the `ws` and `scope` params in Q3): the page
        account is a required path param.
      - Temporary redirect (307, Next.js `redirect()`), so the canonical form can still change.
+     - The redirects are server pages, not `next.config.mjs` redirects, because they have to validate the account to
+       return that 404.
 8. **Workspace ID format.** `ws` puts the workspace ID in every URL, so its format now matters.
    - Today there are two formats: a slug of the name for created workspaces (`buildWorkspaceId`, `-2`, `-3`… on
      collision), and `my-workspace-{8 random chars}` for the default one (`buildDefaultWorkspace`).
@@ -150,3 +183,24 @@ then writes the resolved params into the URL (`router.replace`).
      globally unique IDs.
    - DECISION: opaque, globally unique IDs (UUID, `crypto.randomUUID()`) for every workspace, the default one
      included. The name is display-only and never part of the ID.
+   - No migration: existing slug IDs keep working as opaque strings, since a `ws` value is valid whenever the
+     registry holds it. The demo IDs (`aragon-demo`, `xmaquina-demo`) stay as they are and stay reserved.
+9. **Default workspace.** A missing or invalid `ws` opens the default workspace, but the registry has no default
+   marker, and a visitor may have no workspace at all.
+   - DECISION: the default workspace is the first workspace in the registry (insertion order). A default chosen by
+     the user can come later.
+   - DECISION: there is always a workspace. When the registry is empty, the workspace pages (wizards included) create
+     an empty "My workspace" before rendering. They never do this on a demo workspace, whose registry is separate.
+   - Getting started used to open when the registry was empty, which can no longer happen. A device-level marker,
+     `aragon-ftue-getting-started` (`pending` | `done`), replaces that trigger. Only the automatic create sets it to
+     `pending`, and a missing marker reads as `done`, so existing users never see Getting started again.
+   - `/workspace`: marker pending with a wallet → Getting started; pending without a wallet → the landing page;
+     done → the default workspace's overview. Getting started adds the picked accounts to the default workspace
+     instead of creating one.
+   - Accepted: someone whose first action is creating a named workspace also keeps the empty "My workspace", and
+     it stays the default until workspaces can be deleted or a default can be chosen.
+10. **Wizards.** They sit under the page account (`/account/{network}/{address}/create/…`) and outside the workspace
+    navigation, as today.
+    - DECISION: the entry points pass `returnTo` with the current path and query, so exit and cancel go back to where
+      the wizard was opened. Without `returnTo` (a typed or shared URL), exit goes to `/proposals` or `/transactions`
+      scoped to the page account: a wizard layout cannot read `ws` or `scope`.
