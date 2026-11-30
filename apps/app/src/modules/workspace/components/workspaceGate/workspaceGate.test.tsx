@@ -7,6 +7,7 @@ import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
 
 describe('<WorkspaceGate /> component', () => {
@@ -70,6 +71,7 @@ describe('<WorkspaceGate /> component', () => {
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
         useSearchParamsSpy.mockReset();
+        localStorage.clear();
     });
 
     const createTestComponent = (props?: Partial<IWorkspaceGateProps>) => {
@@ -109,6 +111,18 @@ describe('<WorkspaceGate /> component', () => {
 
         expect(await screen.findByText('page')).toBeInTheDocument();
         expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not owe Getting started when it creates the default workspace', async () => {
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace(),
+            isCreated: true,
+        });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
     });
 
     it('holds the page back while the default workspace is being ensured', () => {

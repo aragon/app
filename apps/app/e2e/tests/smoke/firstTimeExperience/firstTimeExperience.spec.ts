@@ -377,18 +377,28 @@ test.describe('First-time workspace experience', () => {
             });
         });
 
-        test('creates the default workspace for a new visitor opening a link to an unknown workspace', async ({
+        test('creates the default workspace for a new visitor opening a link to an unknown workspace, and opens it without a wallet', async ({
             page,
         }) => {
             await page.goto('/workspace/unknown-workspace/all/overview');
 
-            await expect(
-                page.getByRole('heading', { name: 'Workspace not found' }),
-            ).toBeVisible();
+            // The empty state renders its title as a paragraph, not a heading.
+            await expect(page.getByText('Workspace not found')).toBeVisible();
             expect(await readStoredState(page)).toEqual({
                 workspaces: ['My workspace'],
-                onboarding: 'pending',
+                onboarding: null,
             });
+
+            await page
+                .getByRole('link', { name: 'Go to my workspaces' })
+                .click();
+
+            await expect(page).toHaveURL(
+                /\/workspace\/[0-9a-f-]{36}\/all\/overview$/,
+            );
+            await expect(
+                page.getByRole('heading', { level: 1, name: 'My workspace' }),
+            ).toBeVisible();
         });
 
         test('opens the stored workspace from /workspace without a wallet', async ({

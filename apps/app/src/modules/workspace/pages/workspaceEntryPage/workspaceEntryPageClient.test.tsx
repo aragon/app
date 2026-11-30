@@ -153,7 +153,7 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         isOnboardingPendingSpy.mockReturnValue(true);
         const queryClient = new QueryClient();
         queryClient.setQueryData(
-            workspaceServiceKeys.defaultWorkspace(),
+            workspaceServiceKeys.defaultWorkspace({ marksOnboarding: true }),
             workspace,
         );
         const { rerender } = render(
@@ -175,7 +175,7 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         isOnboardingPendingSpy.mockReturnValue(true);
         const queryClient = new QueryClient();
         queryClient.setQueryData(
-            workspaceServiceKeys.defaultWorkspace(),
+            workspaceServiceKeys.defaultWorkspace({ marksOnboarding: true }),
             workspace,
         );
         render(createTestComponent(undefined, queryClient));

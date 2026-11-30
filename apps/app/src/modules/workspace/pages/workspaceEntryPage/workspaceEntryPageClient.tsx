@@ -26,9 +26,12 @@ export const WorkspaceEntryPageClient: React.FC<
     const { t } = useTranslations();
     const router = useRouter();
     // Retrying is pointless as the registry is read from local storage and fails the same way every time.
-    const { data: defaultWorkspace, error } = useDefaultWorkspace({
-        retry: false,
-    });
+    // Only this route marks Getting started owed when it creates the default workspace, as it is the way in from the
+    // landing page.
+    const { data: defaultWorkspace, error } = useDefaultWorkspace(
+        { marksOnboarding: true },
+        { retry: false },
+    );
     const { address, isConnecting, isReconnecting } = useWalletAccount();
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
