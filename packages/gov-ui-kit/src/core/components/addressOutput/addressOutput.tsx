@@ -134,28 +134,19 @@ const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['address
         </span>
     ));
 
-// The full address on one line, in groups of four after `0x` so it is easy to compare. It never wraps: a narrow
-// screen scrolls it sideways. The groups are spaced with margins, so a copied selection holds the address as is.
 // The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
 const popoverClassName = classNames(
-    'w-96 !items-stretch !rounded-xl border border-neutral-100 !bg-neutral-0 !p-2 !text-sm !leading-normal !font-normal',
+    'w-102 !items-stretch !rounded-xl border border-neutral-100 !bg-neutral-0 !p-2 !text-sm !leading-normal !font-normal',
     '!break-normal !text-neutral-800 !shadow-neutral-sm [&>span>svg]:fill-neutral-0',
 );
 
-const PopoverAddress: React.FC<{ address: string }> = ({ address }) => {
-    const groups = [address.slice(0, 6), ...(address.slice(6).match(/.{1,4}/g) ?? [])];
-
-    return (
-        <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600">
-            {groups.map((group, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the groups of one address never move.
-                <span className="mr-1 inline-block last:mr-0" key={index}>
-                    {group}
-                </span>
-            ))}
-        </span>
-    );
-};
+// The full address on one line, as it is: it fits the card, and a screen under 380px shows it a size smaller. It
+// never wraps; a narrower screen scrolls it sideways.
+const PopoverAddress: React.FC<{ address: string }> = ({ address }) => (
+    <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600 max-[380px]:px-2 max-[380px]:text-[11px]">
+        {address}
+    </span>
+);
 
 const PopoverCopy: React.FC<{ value: string }> = ({ value }) => {
     const { isCopied, handleCopy } = useCopy();
@@ -353,38 +344,44 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     let popoverDetails: React.ReactNode = null;
     if (hasPopoverInfo && isValidAddress) {
-        const sourceText = {
-            workspace: texts.sourceWorkspace,
-            'known-account': texts.sourceKnownAccount,
-            ens: texts.sourceEns,
-            'other-workspace': texts.sourceOtherWorkspace(resolved.sourceLabel ?? ''),
-        };
-        const isSaved = resolved.source === 'workspace' || resolved.source === 'other-workspace';
-        const networkText =
-            resolved.chainId === 0 ? texts.allNetworks : (resolved.networkLabel ?? `Network ${resolved.chainId}`);
         const nameSource = resolvedLabel == null ? undefined : resolved.source;
+        // The source of the name, muted: the workspace it comes from, or ENS. Another workspace shows as its chip.
+        const sourceText = {
+            workspace: resolved.sourceLabel ?? texts.sourceWorkspace,
+            'known-account': resolved.sourceLabel ?? texts.sourceKnownAccount,
+            ens: texts.sourceEns,
+        };
+        // A name saved for one network says which; one for all networks says nothing.
+        const networkText =
+            resolved.chainId != null && resolved.chainId !== 0
+                ? (resolved.networkLabel ?? `Network ${resolved.chainId}`)
+                : undefined;
 
         popoverDetails = (
             <>
                 {nameSource != null && (
-                    <>
-                        <span className="flex flex-wrap items-center gap-1.5 text-base leading-tight font-semibold">
-                            {nameSource === 'other-workspace' && <AddressChip name={resolved.sourceLabel ?? ''} />}
-                            <bdi className="break-words">{resolvedLabel}</bdi>
-                        </span>
-                        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs leading-normal">
-                            <dt className="text-neutral-400">{texts.nameFrom}</dt>
-                            <dd className="text-neutral-700">
-                                <bdi>{sourceText[nameSource]}</bdi>
-                            </dd>
-                            {isSaved && (
-                                <>
-                                    <dt className="text-neutral-400">{texts.savedFor}</dt>
-                                    <dd className="text-neutral-700">{networkText}</dd>
-                                </>
+                    <span className="flex flex-col gap-0.5">
+                        <span className="flex items-baseline justify-between gap-3">
+                            <bdi className="min-w-0 text-lg leading-tight font-semibold break-words text-neutral-900">
+                                {resolvedLabel}
+                            </bdi>
+                            {networkText != null && (
+                                <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
                             )}
-                        </dl>
-                    </>
+                        </span>
+                        <span className="flex items-center gap-1.5 text-xs text-neutral-500">
+                            {nameSource === 'other-workspace' ? (
+                                <>
+                                    <span className="sr-only">
+                                        {texts.sourceOtherWorkspace(resolved.sourceLabel ?? '')}
+                                    </span>
+                                    <AddressChip name={resolved.sourceLabel ?? ''} />
+                                </>
+                            ) : (
+                                <bdi>{sourceText[nameSource]}</bdi>
+                            )}
+                        </span>
+                    </span>
                 )}
                 {sortWarnings(warnings).map((warning) => (
                     <span className="flex items-start gap-1.5 text-xs leading-normal text-warning-800" key={warning}>

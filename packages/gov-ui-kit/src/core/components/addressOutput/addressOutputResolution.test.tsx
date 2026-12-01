@@ -50,16 +50,15 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.queryByRole('button', { name: /Name this address/ })).not.toBeInTheDocument();
     });
 
-    it('popover shows the full address, the source and the network line', async () => {
+    it('popover shows the full address and the source of the name, with no labels', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: own });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(popover).toHaveTextContent(checksum);
-        expect(within(popover).getByText('Name from')).toBeInTheDocument();
+        // The source, without a label; a name saved for all networks says nothing about networks.
         expect(within(popover).getByText('Your workspace')).toBeInTheDocument();
-        expect(within(popover).getByText('Saved for')).toBeInTheDocument();
-        expect(within(popover).getByText('All networks')).toBeInTheDocument();
+        expect(within(popover).queryByText(/Name from|Saved for|All networks/)).not.toBeInTheDocument();
         expect(within(popover).getByRole('separator')).toBeInTheDocument();
     });
 
@@ -77,14 +76,22 @@ describe('<AddressOutput /> address resolution', () => {
         copy.mockRestore();
     });
 
+    it('popover says an ENS name comes from ENS', async () => {
+        const user = userEvent.setup();
+        setup(undefined, { entry: { label: 'vitalik.eth', source: 'ens' } });
+        await user.hover(screen.getByRole('button', { name: 'vitalik.eth, show address' }));
+
+        expect(within(await screen.findByRole('tooltip')).getByText('ENS')).toBeInTheDocument();
+    });
+
     it('popover of a raw address holds only the address and its copy button', async () => {
         const user = userEvent.setup();
         setup();
         await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
         const popover = await screen.findByRole('tooltip');
 
-        expect(popover).toHaveTextContent(checksum);
-        expect(within(popover).queryByText('Name from')).not.toBeInTheDocument();
+        // The plain address as one text, with no name and no divider.
+        expect(within(popover).getByText(checksum)).toBeInTheDocument();
         expect(within(popover).queryByRole('separator')).not.toBeInTheDocument();
         expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
