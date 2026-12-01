@@ -1,7 +1,6 @@
 import {
     AddressResolutionProvider,
     addressEntryKey,
-    addressUtils,
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
@@ -723,7 +722,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
         expect(screen.queryByText('stale.eth')).not.toBeInTheDocument();
     });
 
-    it('names each member on its own network', () => {
+    it('names each member on its own network: a name saved for another network carries a warning', () => {
         mockMembers([
             generateWorkspaceMember({
                 network: Network.POLYGON_MAINNET,
@@ -755,10 +754,12 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             </AddressResolutionProvider>,
         );
 
-        // The Polygon row shows the name, the Sepolia row the address.
-        expect(screen.getAllByText('Polygon signer')).toHaveLength(1);
+        // Both rows find the name by address; only the Sepolia row warns that it was saved for another network.
+        expect(screen.getAllByText('Polygon signer')).toHaveLength(2);
         expect(
-            screen.getAllByText(addressUtils.truncateAddress(memberAddress)),
+            screen.getAllByRole('img', {
+                name: /saved for another network/,
+            }),
         ).toHaveLength(1);
     });
 

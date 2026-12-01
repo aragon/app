@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "3c419886021472938434381097903aefc7a0aae381341cba3086a6fee33cd47e",
-            "totalRecords": 425,
+            "sha256": "652aa9cb52e07e7196e99bcf46bb45287cf126170f1f897f7bb6dd5f75706568",
+            "totalRecords": 427,
             "entryCount": 150,
             "uiEntryCount": 143,
             "utilityEntryCount": 7,
@@ -299,7 +299,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:617",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:653",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3884,7 +3884,7 @@
                 "'looks-like-ens'",
                 "'confusing-word'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:46"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:50"
         },
         {
             "name": "AddressSource",
@@ -3901,7 +3901,9 @@
             "values": [
                 "'looks-like-address'",
                 "'invalid-label'",
-                "'same-name-as-yours'"
+                "'address-like-name'",
+                "'same-name-as-yours'",
+                "'other-network'"
             ],
             "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:38"
         },

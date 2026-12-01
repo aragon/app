@@ -45,7 +45,7 @@ export interface IWorkspaceAliasDialogParams {
      */
     workspaceId?: string;
     /**
-     * Saved name to edit. Its address and network cannot change: to move a name, remove it and add it again.
+     * Saved name to edit. Its address is fixed; changing its network moves it there.
      */
     alias?: IWorkspaceAlias;
     /**
@@ -235,9 +235,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         formState: { isSubmitting },
     } = formMethods;
 
-    const [address, name] = useWatch({
+    const [address, name, network] = useWatch({
         control,
-        name: ['address', 'name'],
+        name: ['address', 'name', 'network'],
     });
 
     // A network the user picked is never overwritten.
@@ -268,7 +268,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
 
         if (getValues('network') !== target) {
             setValue('network', target);
-            void trigger('address');
         }
     }, [
         isEdit,
@@ -278,7 +277,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         contextNetwork,
         getValues,
         setValue,
-        trigger,
     ]);
 
     const networkHint = (() => {
@@ -307,18 +305,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             label: t(`${namespace}.address`),
             control,
             rules: {
-                validate: (value) => {
-                    if (!addressUtils.isAddress(value)) {
-                        return `${namespace}.error.address`;
-                    }
-
-                    return (
-                        !workspaceAliasUtils.isNamed(otherAliases, {
-                            address: value,
-                            network: getValues('network'),
-                        }) || `${namespace}.error.named`
-                    );
-                },
+                validate: (value) =>
+                    addressUtils.isAddress(value) ||
+                    `${namespace}.error.address`,
             },
         },
     );
@@ -346,6 +335,24 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     }, [isEdit, trigger]);
 
     const isValidAddress = addressUtils.isAddress(address);
+    // One name per address and network: saving over a saved one replaces it. Names for other networks stay.
+    const replacedAlias = isValidAddress
+        ? otherAliases.find(
+              (stored) =>
+                  addressUtils.isAddressEqual(stored.address, address) &&
+                  stored.network === network,
+          )
+        : undefined;
+    const otherScopeAlias =
+        isValidAddress && !isEdit && replacedAlias == null
+            ? otherAliases.find((stored) =>
+                  addressUtils.isAddressEqual(stored.address, address),
+              )
+            : undefined;
+    const scopeName = (scope: Network | null) =>
+        scope == null
+            ? t('app.workspace.addressBook.allNetworks')
+            : networkDefinitions[scope].name;
     // The warnings compare with every address the workspace names: its other aliases and its accounts.
     const namedAddresses = [
         ...otherAliases,
@@ -376,7 +383,8 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         try {
             await upsertWorkspaceAlias({
                 urlParams: { id: workspace.id },
-                body: values,
+                // An edited name moves to its new network: it is not copied.
+                body: { ...values, previousNetwork: alias?.network },
             });
             await Promise.all([
                 queryClient.invalidateQueries({
@@ -425,22 +433,32 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             'app.workspace.addressBook.allNetworks',
                         )}
                         defaultValue={startNetwork}
-                        disabled={isEdit}
                         label={t(`${namespace}.network`)}
                         name="network"
-                        // The address is named once per network: check it again for the new one.
-                        onValueChange={() => {
-                            setIsNetworkTouched(true);
-
-                            if (getValues('address') !== '') {
-                                void trigger('address');
-                            }
-                        }}
+                        onValueChange={() => setIsNetworkTouched(true)}
                     />
                     {/* Announced, so a field the check changes is not changed silently. */}
                     <p aria-live="polite" className="text-sm text-neutral-500">
                         {networkHint}
                     </p>
+                    {replacedAlias != null && (
+                        <AlertInline
+                            message={t(`${namespace}.note.replaces`, {
+                                name: replacedAlias.name,
+                                network: scopeName(replacedAlias.network),
+                            })}
+                            variant="info"
+                        />
+                    )}
+                    {otherScopeAlias != null && (
+                        <AlertInline
+                            message={t(`${namespace}.note.otherScope`, {
+                                name: otherScopeAlias.name,
+                                network: scopeName(otherScopeAlias.network),
+                            })}
+                            variant="info"
+                        />
+                    )}
                     {sameName != null && (
                         <AlertCard
                             message={t(`${namespace}.warning.sameName`, {

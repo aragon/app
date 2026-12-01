@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { DefinitionList, type IDefinitionListItemProps } from '../../definitionList';
 import { IconType } from '../../icon';
 
@@ -35,7 +36,7 @@ describe('<DefinitionList.Item /> component', () => {
         expect(screen.getByTestId(IconType.COPY)).toBeInTheDocument();
     });
 
-    it('renders a string value as an address output owning link and copy controls when the link is an on-chain entity', () => {
+    it('renders a string value as an address output owning the link, with copy in its popover, when the link is an on-chain entity', async () => {
         const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
             createTestComponent({
@@ -44,11 +45,16 @@ describe('<DefinitionList.Item /> component', () => {
             }),
         );
 
-        expect(screen.getByRole('link', { name: '0xd8dA…6045' })).toHaveAttribute('href', 'https://etherscan.io');
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+        const link = screen.getByRole('link', { name: '0xd8dA…6045' });
+        expect(link).toHaveAttribute('href', 'https://etherscan.io');
+        expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
+        await userEvent.hover(link);
+        expect(
+            within(await screen.findByRole('tooltip')).getByRole('button', { name: 'Copy address' }),
+        ).toBeInTheDocument();
     });
 
-    it('renders the children as label and copies the copyValue when set on an on-chain entity item', () => {
+    it('renders the children as label and copies the copyValue when set on an on-chain entity item', async () => {
         const copyValue = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
             createTestComponent({
@@ -58,7 +64,9 @@ describe('<DefinitionList.Item /> component', () => {
             }),
         );
 
-        expect(screen.getByRole('link', { name: 'vitalik.eth' })).toHaveAttribute('href', '/executor');
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+        const link = screen.getByRole('link', { name: 'vitalik.eth' });
+        expect(link).toHaveAttribute('href', '/executor');
+        await userEvent.hover(link);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(copyValue);
     });
 });

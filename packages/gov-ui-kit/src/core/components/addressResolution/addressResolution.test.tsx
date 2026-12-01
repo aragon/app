@@ -320,27 +320,37 @@ describe('address resolution', () => {
     });
 
     describe('inv. 7: every source goes through checkLabel', () => {
-        it.each(['Vault 0x123456', '０ｘ１２３４５６', 'Vault 0x1234…abcd', 'bad‮name', 'A › B'])(
-            'drops %p from entries, accounts and ENS alike',
-            async (label) => {
+        it.each([
+            ['Vault 0x123456', 'Vault 0x123456', 'address-like-name'],
+            ['０ｘ１２３４５６', '０ｘ１２３４５６', 'address-like-name'],
+            ['Vault 0x1234…abcd', 'Vault 0x1234…abcd', 'address-like-name'],
+            ['bad\u202Ename', 'bad‹U+202E›name', 'invalid-label'],
+            ['A › B', 'A ‹U+203A› B', 'invalid-label'],
+        ])(
+            'shows %p with a warning and its unsafe characters made visible, from every source',
+            async (label, shown, warning) => {
                 for (const source of ['workspace', 'known-account', 'other-workspace', 'ens'] as const) {
                     const entry = { label, source, sourceLabel: 'W' };
-                    const fromEntries = hook(a, { entries: entriesOf([a, 0, entry]) });
-                    expect(fromEntries.result.current).toEqual({
-                        warnings: ['invalid-label'],
+                    const expected = {
+                        label: shown,
+                        source,
+                        warnings: [warning],
                         isLoading: false,
                         isResolved: true,
-                    });
+                    };
+                    const fromEntries = hook(a, { entries: entriesOf([a, 0, entry]) });
+                    expect(fromEntries.result.current).toMatchObject(expected);
                     const fromResolver = hook(b, { resolve: () => Promise.resolve(entry) });
                     await act(async () => undefined);
-                    expect(fromResolver.result.current).toEqual({
-                        warnings: ['invalid-label'],
-                        isLoading: false,
-                        isResolved: true,
-                    });
+                    expect(fromResolver.result.current).toMatchObject(expected);
                 }
             },
         );
+
+        it('treats a blank name as no name', () => {
+            const { result } = hook(a, { entries: entriesOf([a, 0, own('   ')]) });
+            expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+        });
 
         it('keeps 0xDAO with a warning', () => {
             const { result } = hook(a, { entries: entriesOf([a, 0, own('0xDAO')]) });
@@ -376,10 +386,16 @@ describe('address resolution', () => {
             expect(result.current).toMatchObject({ source: 'workspace', warnings: [] });
         });
 
-        it('warns for own Treasury on chain 1 against other-workspace Treasury on chain 8453', () => {
+        it('shows a name of this network from another workspace before your name saved for another network', () => {
             const entries = entriesOf([a, 1, own('Treasury')], [a, 8453, other('Treasury')]);
             const { result } = hook(a, { entries, chainId: 8453 });
-            expect(result.current).toMatchObject({ source: 'other-workspace', warnings: ['same-name-as-yours'] });
+            // Your name for the same address, on any network, is yours for it: no same-name warning.
+            expect(result.current).toMatchObject({ source: 'other-workspace', chainId: 8453, warnings: [] });
+        });
+
+        it('compares names without the emoji form selector', () => {
+            const entries = entriesOf([a, 0, own('❤ Team')], [b, 0, other('❤\uFE0F Team')]);
+            expect(hook(b, { entries }).result.current.warnings).toEqual(['same-name-as-yours']);
         });
 
         it('never counts other workspaces or ENS as yours', () => {
@@ -408,24 +424,78 @@ describe('address resolution', () => {
     describe('inv. 17, 18, 19: network', () => {
         const bound = own('Base Safe', { networkLabel: 'Base' });
 
-        it('resolves a bound entry only when the network matches', () => {
+        it('finds your bound name by address on every network: elsewhere with its network and a warning', async () => {
             const entries = entriesOf([a, 8453, bound]);
             const resolve = jest.fn().mockResolvedValue(null);
             expect(hook(a, { entries, resolve, chainId: 8453 }).result.current).toMatchObject({
                 label: 'Base Safe',
                 chainId: 8453,
                 networkLabel: 'Base',
+                warnings: [],
             });
-            const wrong = hook(a, { entries, resolve, chainId: 1 });
-            expect(wrong.result.current).toMatchObject({ isLoading: true, isResolved: false });
-            expect(resolve).toHaveBeenCalledTimes(1);
-            const unknown = hook(a, { entries });
-            expect(unknown.result.current.label).toBeUndefined();
+            expect(resolve).not.toHaveBeenCalled();
+            // Elsewhere ENS is asked first; with no ENS name, your name for the other network shows.
+            const onEthereum = hook(a, { entries, resolve, chainId: 1 });
+            const noNetwork = hook(a, { entries, resolve });
+            await act(async () => undefined);
+            const elsewhere = { label: 'Base Safe', chainId: 8453, networkLabel: 'Base', warnings: ['other-network'] };
+            expect(onEthereum.result.current).toMatchObject(elsewhere);
+            // With no network known there is nothing to compare with: no warning.
+            expect(noNetwork.result.current).toMatchObject({ ...elsewhere, warnings: [] });
+            // Once for each of the two providers.
+            expect(resolve).toHaveBeenCalledTimes(2);
         });
 
-        it('with no network known only network-0 entries resolve', () => {
-            const entries = entriesOf([a, 0, own('Wallet')], [a, 8453, bound]);
-            expect(hook(a, { entries }).result.current).toMatchObject({ label: 'Wallet', chainId: 0 });
+        it('takes the name for the network, then the one for all networks, then one saved for another network', () => {
+            const entries = entriesOf([a, 1, own('Mainnet')], [a, 0, own('Everywhere')], [a, 137, own('Polygon')]);
+            expect(hook(a, { entries, chainId: 1 }).result.current).toMatchObject({ label: 'Mainnet', warnings: [] });
+            expect(hook(a, { entries, chainId: 8453 }).result.current).toMatchObject({ label: 'Everywhere' });
+            expect(hook(a, { entries }).result.current).toMatchObject({ label: 'Everywhere', chainId: 0 });
+            const polygonOnly = entriesOf([a, 137, own('Polygon')], [a, 10, own('Optimism')]);
+            // Of several names for other networks, the lowest chain id.
+            expect(hook(a, { entries: polygonOnly, chainId: 1 }).result.current).toMatchObject({
+                label: 'Optimism',
+                warnings: ['other-network'],
+            });
+        });
+
+        it('looks for your names saved for another network only when no tier has a name here', () => {
+            const entries = entriesOf(
+                [a, 137, own('Polygon thing')],
+                [a, 1, { label: 'Treasury', source: 'known-account' }],
+                [b, 137, own('Polygon thing')],
+                [b, 0, { label: 'b.eth', source: 'ens' }],
+            );
+            expect(hook(a, { entries, chainId: 1 }).result.current).toMatchObject({ label: 'Treasury', warnings: [] });
+            expect(hook(b, { entries, chainId: 1 }).result.current).toMatchObject({ label: 'b.eth', warnings: [] });
+        });
+
+        it('asks ENS of this network before a name saved for another network, and shows ENS when it answers', async () => {
+            const entries = entriesOf([a, 137, own('Polygon thing')]);
+            const resolve = jest.fn().mockResolvedValue({ label: 'here.eth', source: 'ens' });
+            const { result } = hook(a, { entries, resolve, chainId: 1 });
+            // While ENS is asked, the name from another network does not show.
+            expect(result.current).toMatchObject({ isLoading: true });
+            expect(result.current.label).toBeUndefined();
+            await act(async () => undefined);
+            expect(resolve).toHaveBeenCalledTimes(1);
+            expect(result.current).toMatchObject({ label: 'here.eth', source: 'ens', warnings: [] });
+        });
+
+        it('shows the name saved for another network when ENS has none', async () => {
+            const entries = entriesOf([a, 137, own('Polygon thing')]);
+            const { result } = hook(a, { entries, resolve: () => Promise.resolve(null), chainId: 1 });
+            await act(async () => undefined);
+            expect(result.current).toMatchObject({ label: 'Polygon thing', warnings: ['other-network'] });
+        });
+
+        it('finds only your own names on another network, not the accounts, other workspaces or ENS', () => {
+            const entries = entriesOf(
+                [a, 137, { label: 'Account', source: 'known-account' }],
+                [b, 137, other('Theirs')],
+            );
+            expect(hook(a, { entries, chainId: 1 }).result.current.label).toBeUndefined();
+            expect(hook(b, { entries, chainId: 1 }).result.current.label).toBeUndefined();
         });
 
         it('prefers the bound entry to the all-networks entry inside a tier', () => {
@@ -464,6 +534,16 @@ describe('address resolution', () => {
             expect(text(a, entriesOf([a, 0, other('Treasury')]))).toBe('Workspace C › Treasury');
             expect(text(a, new Map())).toBe('0xd8da…6045');
             expect(text(a, entriesOf([a, 0, own('Vault 0x123456')]))).toBe('0xd8da…6045');
+            // Plain text has no room for the warning of a name that fails the checks.
+            expect(text(a, entriesOf([a, 0, own('Trea\u200Bsury')]))).toBe('0xd8da…6045');
+            // Nor for a name saved for another network than the one known here.
+            const polygon = entriesOf([a, 137, own('Treasury')]);
+            const onEthereum = renderHook(() => useResolveAddressText(a, 1), {
+                wrapper: wrapper({ entries: polygon }),
+            }).result.current;
+            expect(onEthereum).toBe('0xd8da…6045');
+            // With no network known, the name shows as found.
+            expect(text(a, polygon)).toBe('Treasury');
             expect(renderHook(() => useResolveAddressText('You')).result.current).toBe('You');
         });
 

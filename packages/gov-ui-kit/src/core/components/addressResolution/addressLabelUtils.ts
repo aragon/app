@@ -38,10 +38,14 @@ export interface IAddressEntry {
 export type AddressWarning =
     /** The label starts with `0x`. It is shown with a warning. */
     | 'looks-like-address'
-    /** The label is not shown because it is unsafe or an address in disguise. */
+    /** The label fails the safety checks: it is shown with a warning, its unsafe characters made visible. */
     | 'invalid-label'
+    /** The label looks like an address (`0x` and 6 or more hex digits): shown with a warning, never where you sign. */
+    | 'address-like-name'
     /** A name that is not yours is the same as one of yours, for a different address. */
-    | 'same-name-as-yours';
+    | 'same-name-as-yours'
+    /** Your name for this address was saved for another network, where it can be another contract. */
+    | 'other-network';
 
 export type AddressNameError =
     | 'empty'
@@ -66,16 +70,56 @@ const CONFUSING_WORDS = new Set(['official', 'verified', 'authentic', 'audited',
 
 const codePointLength = (text: string) => Array.from(text).length;
 
-// Control and format characters (bidi and zero-width included), line and paragraph separators, surrogates that are
-// alone, and every space other than U+0020 (U+2800, the blank braille pattern, looks like a space too).
-const unsafeCharacters = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\u2800]|[^\S ]/u;
+// Control and format characters (bidi and zero-width included), characters that are invisible by default (Hangul
+// fillers, variation selectors), line and paragraph separators, surrogates that are alone, and every space other than
+// U+0020 (U+2800, the blank braille pattern, looks like a space too).
+const unsafeCharacter = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Cs}\u2800]|[^\S ]/u;
 const manyCombiningMarks = /\p{M}{4,}/u;
+// The two invisible characters an emoji is built with, and the only ones a name may hold: the emoji form selector
+// after a pictograph (❤️), and the zero-width joiner between two pictographs (👩‍💻), the first one with a skin tone or
+// the selector if any (👩🏽‍💻, ❤️‍🔥).
+const emojiPart =
+    /(?<=\p{Extended_Pictographic})\u{FE0F}|(?<=\p{Extended_Pictographic}[\u{FE0F}\u{1F3FB}-\u{1F3FF}]?)\u200D(?=\p{Extended_Pictographic})/u;
+const emojiParts = new RegExp(emojiPart.source, 'gu');
+
+const hasUnsafeCharacters = (text: string) => {
+    const withoutEmojiParts = text.replace(emojiParts, '');
+
+    return unsafeCharacter.test(withoutEmojiParts) || manyCombiningMarks.test(withoutEmojiParts);
+};
+
+// Whether the character at this position is part of an emoji.
+const isEmojiPart = (text: string, offset: number) => {
+    const atOffset = new RegExp(emojiPart.source, 'uy');
+    atOffset.lastIndex = offset;
+
+    return atOffset.test(text);
+};
+
+// What a name shown with a warning writes as a code: the unsafe characters and the separator, which a name may not fake.
+const charactersToReveal = new RegExp(`${unsafeCharacter.source}|${ADDRESS_TEXT_SEPARATOR}`, 'gu');
+
+const toVisibleCode = (character: string) =>
+    `‹U+${(character.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}›`;
+
+/**
+ * A name that fails the safety checks, ready to be shown: each hidden, control or look-alike space character, each `›`
+ * and each mark of a stack of combining marks is written as its code, such as `‹U+200B›`. Emoji stay as they are.
+ */
+export const revealUnsafeCharacters = (text: string) =>
+    // The separator first: the codes written next carry one of their own.
+    text
+        .replace(charactersToReveal, (character: string, offset: number) =>
+            isEmojiPart(text, offset) ? character : toVisibleCode(character),
+        )
+        .replace(new RegExp(manyCombiningMarks.source, 'gu'), (marks) => marks.replace(/./gsu, toVisibleCode));
 
 // Unicode normalisation (NFKC turns full-width `０ｘ` into `0x`), then lowercase.
 const toStandardForm = (text: string) => text.normalize('NFKC').toLowerCase();
 
 // The form used to compare names: standard form with no space at the ends and single spaces inside.
-const toComparableName = (text: string) => toStandardForm(text).trim().replace(/\s+/gu, ' ');
+// The emoji form selector (U+FE0F) changes nothing to the eye, so it is left out.
+const toComparableName = (text: string) => toStandardForm(text).replaceAll('\uFE0F', '').trim().replace(/\s+/gu, ' ');
 
 /**
  * Key of an address in the entries of the provider. Network `0` means all networks.
@@ -106,7 +150,7 @@ const getUnsafeReason = (text: string): 'empty' | 'too-long' | 'contains-separat
         return 'contains-separator';
     }
 
-    if (unsafeCharacters.test(text) || manyCombiningMarks.test(text)) {
+    if (hasUnsafeCharacters(text)) {
         return 'invalid-characters';
     }
 
@@ -126,7 +170,10 @@ export const isSafeToDisplay = (text: string) => getUnsafeReason(text) == null;
 export const checkLabel = (
     entry: Pick<IAddressEntry, 'label' | 'sourceLabel' | 'networkLabel'> & Partial<Pick<IAddressEntry, 'source'>>,
 ): { ok: true; warnings: Extract<AddressWarning, 'looks-like-address'>[] } | { ok: false } => {
-    const texts = [entry.label, entry.sourceLabel, entry.networkLabel].filter((text) => text != null);
+    // An empty workspace or network text is no text: the generic one shows instead.
+    const texts = [entry.label, entry.sourceLabel || undefined, entry.networkLabel || undefined].filter(
+        (text) => text != null,
+    );
     const kind = classifyAddressLike(entry.label);
 
     if (!texts.every(isSafeToDisplay) || kind === 'address') {
@@ -134,6 +181,24 @@ export const checkLabel = (
     }
 
     return { ok: true, warnings: kind === 'prefix' ? ['looks-like-address'] : [] };
+};
+
+const warnedOverrides = new Set<string>();
+
+/**
+ * Tells the developer, once per value and never in production, that an override name was dropped by the checks.
+ */
+export const warnDroppedOverride = (component: string, prop: string, value: string) => {
+    // Bundlers write the mode in place of `process.env.NODE_ENV`; without one, `process` may not exist.
+    const isProduction = typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
+
+    if (isProduction || warnedOverrides.has(value)) {
+        return;
+    }
+
+    warnedOverrides.add(value);
+    // biome-ignore lint/suspicious/noConsole: a warning for developers, never shown in production.
+    console.warn(`${component}: the ${prop} "${value}" fails the name checks, so the resolved name shows instead.`);
 };
 
 /**

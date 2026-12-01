@@ -106,28 +106,37 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(await screen.findByRole('tooltip')).getByText('Base')).toBeInTheDocument();
     });
 
-    it('popover marks the network with a chip only when it is not the network of the page', async () => {
+    it('popover shows the network as plain text, never as a chip, even off the network of the page', async () => {
         const user = userEvent.setup();
-        const renderOn = (pageChainId: number) =>
-            render(
-                <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Base' }, 8453)}>
-                    <AddressNetworkProvider chainId={pageChainId}>
-                        <AddressOutput address={address} chainId={8453} />
-                    </AddressNetworkProvider>
-                </AddressResolutionProvider>,
-            );
-
-        const { unmount } = renderOn(8453);
+        render(
+            <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Base' }, 8453)}>
+                <AddressNetworkProvider chainId={1}>
+                    <AddressOutput address={address} chainId={8453} />
+                </AddressNetworkProvider>
+            </AddressResolutionProvider>,
+        );
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        let popover = await screen.findByRole('tooltip');
+        const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('Base')).toBeInTheDocument();
-        expect(within(popover).queryByTestId('address-popover-chip')).not.toBeInTheDocument();
-        unmount();
+        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
+    });
 
-        renderOn(1);
-        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByTestId('address-popover-chip')).toHaveTextContent('Base');
+    it('shows a name saved for another network with its warning, and its network in the popover', async () => {
+        const user = userEvent.setup();
+        const warning = 'This name was saved for another network. The same address can be a different contract here.';
+        render(
+            <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Polygon' }, 137)}>
+                <AddressNetworkProvider chainId={1}>
+                    <AddressOutput address={address} />
+                </AddressNetworkProvider>
+            </AddressResolutionProvider>,
+        );
+        expect(screen.getByText('Treasury')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: warning })).toBeInTheDocument();
+        await user.hover(screen.getByRole('button', { name: `Treasury, Warning: ${warning}, show address` }));
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Polygon')).toBeInTheDocument();
+        expect(within(popover).getByText(warning)).toBeInTheDocument();
     });
 
     it('popover names the current workspace in plain text and another workspace in a chip', async () => {
@@ -136,13 +145,13 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         let popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('Your workspace')).toBeInTheDocument();
-        expect(within(popover).queryByTestId('address-popover-chip')).not.toBeInTheDocument();
+        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
         unmount();
 
         setup(undefined, { entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' } });
         await user.hover(screen.getByRole('button', { name: /Treasury, show address/ }));
         popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByTestId('address-popover-chip')).toHaveTextContent('Workspace C');
+        expect(within(popover).getByTestId('address-chip')).toHaveTextContent('Workspace C');
     });
 
     it('draws a chip with the workspace name for another workspace, cut at 12 code points', () => {
@@ -172,8 +181,18 @@ describe('<AddressOutput /> address resolution', () => {
         const chip = container.querySelector('[data-testid="address-chip"]');
         expect(chip).not.toBeNull();
         expect(chip?.className).not.toEqual(tag?.className);
-        expect(chip?.querySelector('svg')).not.toBeNull();
-        expect(tag?.querySelector('svg')).toBeNull();
+    });
+
+    it('names your own workspace in the source line, with its hidden characters visible, or says "Your workspace"', async () => {
+        const user = userEvent.setup();
+        const { unmount } = setup(undefined, { entry: { ...own, sourceLabel: 'Aragon\u200BWorkspace' } });
+        await user.hover(screen.getByRole('button', { name: /Treasury.*show address/ }));
+        expect(within(await screen.findByRole('tooltip')).getByText('Aragon‹U+200B›Workspace')).toBeInTheDocument();
+        unmount();
+
+        setup(undefined, { entry: { ...own, sourceLabel: '' } });
+        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
+        expect(within(await screen.findByRole('tooltip')).getByText('Your workspace')).toBeInTheDocument();
     });
 
     it('quotes a workspace named "Your workspace" in the source text', async () => {
@@ -199,22 +218,29 @@ describe('<AddressOutput /> address resolution', () => {
         );
     });
 
-    it('shows the short address with a warning and a popover when the saved name is dropped', async () => {
+    it('shows an unsafe name with its warning first, its hidden characters visible, and a rename button', async () => {
         const user = userEvent.setup();
-        setup(undefined, { entry: { label: 'Vault 0x123456', source: 'workspace' }, onEdit: jest.fn() });
-        expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
-        expect(screen.getByRole('img', { name: /not shown because it is not safe/ })).toBeInTheDocument();
-        await user.hover(
-            screen.getByRole('button', {
-                name: 'The name saved for this address is not shown because it is not safe. 0xd8da…6045',
-            }),
-        );
-        // The popover says why the name is missing; it is fixed where it was saved, not named again here.
+        setup(undefined, { entry: { label: 'Trea\u200Bsury', source: 'workspace' }, onEdit: jest.fn() });
+        const warning = 'This name may not be safe. Check the address.';
+        const icon = screen.getByRole('img', { name: warning });
+        const name = screen.getByText('Trea‹U+200B›sury');
+        expect(icon.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        await user.hover(screen.getByRole('button', { name: `Trea‹U+200B›sury, Warning: ${warning}, show address` }));
         const popover = await screen.findByRole('tooltip');
         expect(popover).toHaveTextContent(checksum);
-        expect(within(popover).getByText(/not shown because it is not safe/)).toBeInTheDocument();
-        expect(within(popover).queryByText('(Unnamed address)')).not.toBeInTheDocument();
-        expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+        expect(within(popover).getByText(warning)).toBeInTheDocument();
+        expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+    });
+
+    it('shows an ENS name that looks like an address with its warning, its domain always whole', () => {
+        const ens = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.eth';
+        setup(undefined, { entry: { label: ens, source: 'ens' } });
+        expect(
+            screen.getByRole('img', { name: 'This name looks like an address. Check the address.' }),
+        ).toBeInTheDocument();
+        // The start may be cut, never the domain: it sits apart from the part that truncates.
+        expect(screen.getByText('.eth')).toBeInTheDocument();
+        expect(screen.getByText('0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48')).toBeInTheDocument();
     });
 
     it('an override label that passes the name checks wins over the resolved name', () => {
@@ -340,9 +366,17 @@ describe('<AddressOutput /> address resolution', () => {
             expect(screen.queryByTestId('address-chip')).not.toBeInTheDocument();
         });
 
-        it('shows a plain short address with no trigger when there is nothing to show', () => {
-            setup({ text: true });
-            expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
+        it('keeps the popover on a raw address, so it can be named', async () => {
+            const user = userEvent.setup();
+            setup({ text: true }, { onEdit: jest.fn() });
+            await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
+            const popover = await screen.findByRole('tooltip');
+            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+        });
+
+        it('shows a value that is not an address as plain text, with no trigger', () => {
+            setup({ text: true, address: 'You' });
+            expect(screen.getByText('You')).toBeInTheDocument();
             expect(screen.queryByRole('button')).not.toBeInTheDocument();
         });
     });
@@ -354,6 +388,36 @@ describe('<AddressOutput /> address resolution', () => {
                 onEdit: jest.fn(),
                 wrap: (node) => <AddressDisplayBoundary>{node}</AddressDisplayBoundary>,
             });
+
+        it('writes each warning as a line of text under the name', () => {
+            inBoundary(undefined, { label: '0xDAO', source: 'workspace' });
+            expect(screen.getByText('This name starts with 0x. Check the address below.')).toBeInTheDocument();
+            expect(screen.getByText(checksum)).toBeInTheDocument();
+        });
+
+        it('does not show an ENS name that looks like an address, and says so', () => {
+            inBoundary(undefined, { label: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.eth', source: 'ens' });
+            expect(
+                screen.getByText('This address has an ENS name that looks like an address. It is not shown.'),
+            ).toBeInTheDocument();
+            expect(screen.queryByText(/eb48\.eth/)).not.toBeInTheDocument();
+            expect(screen.getByText(checksum)).toBeInTheDocument();
+        });
+
+        it('says a name saved for another network may be a different contract here', () => {
+            render(
+                <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Polygon' }, 137)}>
+                    <AddressNetworkProvider chainId={1}>
+                        <AddressDisplayBoundary>
+                            <AddressOutput address={address} />
+                        </AddressDisplayBoundary>
+                    </AddressNetworkProvider>
+                </AddressResolutionProvider>,
+            );
+            expect(screen.getByText('Treasury')).toBeInTheDocument();
+            expect(screen.getByText('Saved for Polygon. May be a different contract here.')).toBeInTheDocument();
+            expect(screen.getByText(checksum)).toBeInTheDocument();
+        });
 
         it('shows the label and the full address together, with no popover and no edit button', async () => {
             const user = userEvent.setup();
@@ -374,15 +438,18 @@ describe('<AddressOutput /> address resolution', () => {
             );
         });
 
-        it('shows "No name saved" without a label and "Name not shown" after an invalid label', () => {
+        it('shows "No name saved" without a label', () => {
             inBoundary();
             expect(screen.getByText('No name saved')).toBeInTheDocument();
             expect(screen.getByText(checksum)).toBeInTheDocument();
         });
 
-        it('shows "Name not shown" after an invalid label', () => {
-            inBoundary(undefined, { label: 'Vault 0x123456', source: 'workspace' });
-            expect(screen.getByText('Name not shown')).toBeInTheDocument();
+        it('shows an unsafe name on line 1 after its warning, its hidden characters visible', () => {
+            inBoundary(undefined, { label: 'Trea\u200Bsury', source: 'workspace' });
+            expect(
+                screen.getByRole('img', { name: 'This name may not be safe. Check the address.' }),
+            ).toBeInTheDocument();
+            expect(screen.getByText('Trea‹U+200B›sury')).toBeInTheDocument();
             expect(screen.getByText(checksum)).toBeInTheDocument();
         });
 

@@ -925,6 +925,15 @@ describe('workspace service', () => {
             ]);
         });
 
+        it('keeps one name of a file that names the same address and network twice (inv. 29)', async () => {
+            const imported = await workspaceService.importWorkspace(
+                workspaceFile([alias(), alias({ name: 'Other' })]),
+            );
+            expect(imported.aliases).toEqual([
+                expect.objectContaining({ name: 'Other' }),
+            ]);
+        });
+
         it('loads a version 1 file and a stored workspace with an empty book (inv. 27)', async () => {
             const imported = await workspaceService.importWorkspace(
                 workspaceFile(undefined, 1),
@@ -943,10 +952,6 @@ describe('workspace service', () => {
             ['an unknown network (inv. 30)', [alias({ network: 'nope' })]],
             ['a wrong checksum (inv. 28)', [alias({ address: wrongChecksum })]],
             ['an unknown key (inv. 25)', [alias({ extra: true })]],
-            [
-                'the same address and network twice (inv. 29)',
-                [alias(), alias({ name: 'Other' })],
-            ],
             [
                 'more than 500 aliases (inv. 24)',
                 Array.from({ length: 501 }, (_, i) =>

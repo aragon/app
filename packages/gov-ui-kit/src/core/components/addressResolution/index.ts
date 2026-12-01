@@ -13,6 +13,7 @@ export {
     normalizeName,
     truncateSourceLabel,
     validateName,
+    warnDroppedOverride,
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';
 export {
@@ -23,4 +24,8 @@ export {
 } from './addressResolutionProvider';
 export type { IResolvedAddress } from './addressResolutionStore';
 export { useResolveAddress } from './useResolveAddress';
-export { type IUseResolveAddressTextOptions, useResolveAddressText } from './useResolveAddressText';
+export {
+    getResolvedAddressText,
+    type IUseResolveAddressTextOptions,
+    useResolveAddressText,
+} from './useResolveAddressText';

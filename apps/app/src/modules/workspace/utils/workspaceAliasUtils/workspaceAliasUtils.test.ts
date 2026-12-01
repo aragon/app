@@ -52,12 +52,28 @@ describe('workspaceAliasUtils', () => {
             ['a network that is not a string or null', [raw({ network: 1 })]],
             ['a time that is not a number', [raw({ updatedAt: '1' })]],
             ['a negative time', [raw({ updatedAt: -1 })]],
-            [
-                'the same address and network twice (inv. 29)',
-                [raw(), raw({ address: checksum, name: 'Other' })],
-            ],
         ])('rejects %s', (_name, value) => {
             expect(() => workspaceAliasUtils.parse(value, now)).toThrow();
+        });
+
+        it('keeps one name per address and network: the newer, or the later one on a tie (inv. 29)', () => {
+            const newer = workspaceAliasUtils.parse(
+                [
+                    raw({ name: 'New', updatedAt: now - 10 }),
+                    raw({
+                        address: checksum,
+                        name: 'Old',
+                        updatedAt: now - 20,
+                    }),
+                ],
+                now,
+            );
+            expect(newer).toEqual([expect.objectContaining({ name: 'New' })]);
+            const tie = workspaceAliasUtils.parse(
+                [raw({ name: 'First' }), raw({ name: 'Second' })],
+                now,
+            );
+            expect(tie).toEqual([expect.objectContaining({ name: 'Second' })]);
         });
 
         it('keeps a name and a network-bound name for one address (inv. 29)', () => {
@@ -124,6 +140,49 @@ describe('workspaceAliasUtils', () => {
                     network: null,
                     updatedAt: now + 1,
                 },
+            ]);
+        });
+
+        it('moves an edited name to its new network, leaving no copy behind', () => {
+            const aliases = workspaceAliasUtils.upsert([], input, now);
+            const moved = workspaceAliasUtils.upsert(
+                aliases,
+                {
+                    ...input,
+                    network: Network.POLYGON_MAINNET,
+                    previousNetwork: null,
+                },
+                now + 1,
+            );
+            expect(moved).toEqual([
+                expect.objectContaining({
+                    network: Network.POLYGON_MAINNET,
+                    updatedAt: now + 1,
+                }),
+            ]);
+        });
+
+        it('replaces the name saved on the network an edited name moves to', () => {
+            const aliases = workspaceAliasUtils.upsert(
+                workspaceAliasUtils.upsert([], input, now),
+                { ...input, name: 'Polygon', network: Network.POLYGON_MAINNET },
+                now,
+            );
+            const moved = workspaceAliasUtils.upsert(
+                aliases,
+                {
+                    ...input,
+                    name: 'Moved',
+                    network: Network.POLYGON_MAINNET,
+                    previousNetwork: null,
+                },
+                now + 1,
+            );
+            expect(moved).toEqual([
+                expect.objectContaining({
+                    name: 'Moved',
+                    network: Network.POLYGON_MAINNET,
+                }),
             ]);
         });
 

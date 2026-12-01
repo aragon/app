@@ -3,13 +3,19 @@ import {
     ADDRESS_SOURCE_TIERS,
     type AddressWarning,
     checkLabel,
+    classifyAddressLike,
     type IAddressEntry,
     normalizeName,
+    revealUnsafeCharacters,
 } from './addressLabelUtils';
 
 export type AddressResolver = (address: string) => Promise<IAddressEntry | null>;
 
 export interface IResolvedAddress {
+    /**
+     * The name found. It may fail the checks or come from another network: show it only with its `warnings`, as
+     * `AddressOutput` does, or use `getResolvedAddressText` for plain text.
+     */
     label?: string;
     source?: IAddressEntry['source'];
     sourceLabel?: string;
@@ -109,37 +115,52 @@ export class AddressResolutionStore {
         }
 
         const address = value.toLowerCase();
-        const hit = this.pick(address, chainId) ?? this.fromCache(address);
+        const isLoading = this.needsResolve(address, chainId);
+        // A name saved for another network comes last, after every tier here, ENS included: while ENS is asked, the
+        // address waits for it.
+        const hit =
+            this.pick(address, chainId) ??
+            this.fromCache(address) ??
+            (isLoading ? undefined : this.pickOtherNetwork(address, chainId));
 
         if (hit == null) {
-            const isLoading = this.needsResolve(address, chainId);
-
             return { warnings: [], isLoading, isResolved: !isLoading };
-        }
-
-        const checked = checkLabel(hit.entry);
-
-        if (!checked.ok) {
-            return { warnings: ['invalid-label'], isLoading: false, isResolved: true };
-        }
-
-        const warnings: AddressWarning[] = [...checked.warnings];
-
-        if (this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address, chainId)) {
-            warnings.push('same-name-as-yours');
         }
 
         const { label, source, sourceLabel, networkLabel } = hit.entry;
 
+        // A blank name is no name.
+        if (label.trim().length === 0) {
+            return { warnings: [], isLoading: false, isResolved: true };
+        }
+
+        const checked = checkLabel(hit.entry);
+        // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
+        const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
+        const failure: AddressWarning =
+            classifyAddressLike(label) === 'address' ? 'address-like-name' : 'invalid-label';
+        const warnings: AddressWarning[] = checked.ok ? [...checked.warnings] : [failure];
+
+        if (checked.ok && this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address)) {
+            warnings.push('same-name-as-yours');
+        }
+
+        // The same address can be another contract on another network. With no network known there is nothing to
+        // compare with: the name shows as found.
+        if (chainId != null && chainId !== 0 && hit.chainId !== 0 && hit.chainId !== chainId) {
+            warnings.push('other-network');
+        }
+
         return {
-            label,
+            label: show(label),
             source,
             chainId: hit.chainId,
             warnings,
             isLoading: false,
             isResolved: true,
-            ...(sourceLabel != null && { sourceLabel }),
-            ...(networkLabel != null && { networkLabel }),
+            // The workspace name is shown whatever happens to the name: nothing in it stays hidden.
+            ...(sourceLabel != null && { sourceLabel: revealUnsafeCharacters(sourceLabel) }),
+            ...(networkLabel != null && { networkLabel: show(networkLabel) }),
         };
     };
 
@@ -277,7 +298,7 @@ export class AddressResolutionStore {
         }
     };
 
-    // The entry of the first tier that has one, the one for the network before the one for all networks.
+    // The entry of the first tier that has one: the one for the network, then the one for all networks.
     private pick = (address: string, chainId?: number) => {
         const chains = this.byAddress.get(address);
 
@@ -300,6 +321,16 @@ export class AddressResolutionStore {
         return undefined;
     };
 
+    // Your own names are found by address: one saved for another network, the lowest chain id first.
+    private pickOtherNetwork = (address: string, chainId?: number) => {
+        const here = chainId != null && chainId !== 0 ? [chainId, 0] : [0];
+        const [otherNetwork] = [...(this.byAddress.get(address) ?? [])]
+            .filter(([chain, entry]) => !here.includes(chain) && entry.source === 'workspace')
+            .sort(([a], [b]) => a - b);
+
+        return otherNetwork == null ? undefined : { entry: otherNetwork[1], chainId: otherNetwork[0] };
+    };
+
     private fromCache = (address: string) => {
         const entry = this.cache.get(address);
 
@@ -319,20 +350,15 @@ export class AddressResolutionStore {
         this.notify(new Set([address]));
     };
 
-    private isNameOfSomeoneElseThatMatchesYours = (entry: IAddressEntry, address: string, chainId?: number) => {
+    // Your name for this address on any network is yours for this address: it is found by address.
+    private isNameOfSomeoneElseThatMatchesYours = (entry: IAddressEntry, address: string) => {
         if (isOwn(entry)) {
             return false;
         }
 
         const keys = this.ownNames.get(normalizeName(entry.label));
 
-        if (keys == null) {
-            return false;
-        }
-
-        const hereKeys = [`${address}:0`, ...(chainId != null && chainId !== 0 ? [`${address}:${chainId}`] : [])];
-
-        return !hereKeys.some((key) => keys.has(key));
+        return keys != null && ![...keys].some((key) => key.startsWith(`${address}:`));
     };
 
     private hasCandidateNamed = (address: string, names: Set<string>) => {

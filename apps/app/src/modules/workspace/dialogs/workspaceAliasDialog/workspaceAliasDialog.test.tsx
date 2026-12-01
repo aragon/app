@@ -57,10 +57,14 @@ describe('<WorkspaceAliasDialog /> component', () => {
         localStorage.clear();
     });
 
-    const saveAlias = (address: string, name: string) =>
+    const saveAlias = (
+        address: string,
+        name: string,
+        network: Network | null = null,
+    ) =>
         workspaceService.upsertWorkspaceAlias({
             urlParams: { id: workspace.id },
-            body: { address, name, network: null },
+            body: { address, name, network },
         });
 
     const createTestComponent = (
@@ -135,15 +139,38 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(getSaveButton()).toBeDisabled();
     });
 
-    it('refuses an address already named on the network', async () => {
+    it('says that saving replaces the name of the same address and network, and replaces it', async () => {
         await saveAlias(treasury, 'Treasury');
         render(createTestComponent());
 
         await userEvent.type(await getAddressInput(), treasury);
+        await userEvent.type(getNameInput(), 'Vault');
 
         expect(
-            await screen.findByText(/workspaceAliasDialog.error.named/),
+            await screen.findByText(/workspaceAliasDialog.note.replaces/),
         ).toBeInTheDocument();
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({ name: 'Vault', network: null }),
+        ]);
+    });
+
+    it('says the address has a name for another network, and adds the new one next to it', async () => {
+        await saveAlias(treasury, 'Polygon Treasury', Network.POLYGON_MAINNET);
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), treasury);
+        await userEvent.type(getNameInput(), 'Treasury');
+
+        expect(
+            await screen.findByText(/workspaceAliasDialog.note.otherScope/),
+        ).toBeInTheDocument();
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toHaveLength(2);
     });
 
     it('warns, and keeps Save on, for a name used on another address', async () => {
@@ -205,7 +232,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('edits a saved name without changing its address or network, and shows why a stored name is not valid', async () => {
+    it('edits a saved name with its address fixed, and shows why a stored name is not valid', async () => {
         const alias: IWorkspaceAlias = {
             address: treasury,
             name: 'Official Treasury',
@@ -216,13 +243,31 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
         expect(await getAddressInput()).toBeDisabled();
         expect(
-            screen.getByRole('button', {
-                name: /workspaceAliasDialog.network/,
-            }),
-        ).toBeDisabled();
-        expect(
             await screen.findByText(/addressBook.nameError.confusing-word/),
         ).toBeInTheDocument();
+    });
+
+    it('moves an edited name to the network picked, with no copy left behind', async () => {
+        const [alias] = (await saveAlias(treasury, 'Treasury')).aliases ?? [];
+        render(createTestComponent({ alias }));
+
+        await userEvent.click(
+            await screen.findByText('app.workspace.addressBook.allNetworks'),
+        );
+        await userEvent.click(
+            screen.getByRole('menuitem', {
+                name: networkDefinitions[Network.POLYGON_MAINNET].name,
+            }),
+        );
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({
+                name: 'Treasury',
+                network: Network.POLYGON_MAINNET,
+            }),
+        ]);
     });
 
     it('keeps the form and says so when the save fails', async () => {
@@ -443,7 +488,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 await screen.findByText(/addressBook.nameError.confusing-word/),
             ).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('Official Treasury');
-            expect(getNetworkButton()).toBeDisabled();
+            expect(getNetworkButton()).toBeEnabled();
         });
     });
 });

@@ -4,7 +4,7 @@ import type { Address } from 'viem';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { useEnsAddress, useEnsAvatar, useEnsName } from 'wagmi';
-import { Avatar, addressUtils, checkLabel, type IAvatarProps, ssrUtils } from '../../../../core';
+import { Avatar, addressUtils, checkLabel, type IAvatarProps, ssrUtils, warnDroppedOverride } from '../../../../core';
 import type { IWeb3ComponentProps } from '../../../types';
 import { ensUtils } from '../../../utils';
 
@@ -36,7 +36,12 @@ export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb
  */
 export const MemberAvatar: React.FC<IMemberAvatarProps> = (props) => {
     const { ensName: ensNameProp, address, avatarSrc, chainId = mainnet.id, wagmiConfig, ...otherProps } = props;
-    const ensName = ensNameProp != null && checkLabel({ label: ensNameProp }).ok ? ensNameProp : undefined;
+    const isEnsNameSafe = ensNameProp == null || checkLabel({ label: ensNameProp }).ok;
+    const ensName = isEnsNameSafe ? ensNameProp : undefined;
+
+    if (!isEnsNameSafe) {
+        warnDroppedOverride('MemberAvatar', 'ensName', ensNameProp);
+    }
 
     const isValidAddress = addressUtils.isAddress(address);
     const isValidENSName = ensUtils.isEnsName(ensName);

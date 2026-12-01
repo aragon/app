@@ -48,7 +48,7 @@ describe('<SimulationFlowVisualizationItem /> component', () => {
         ).toEqual([]);
     });
 
-    it('renders a single copy control for the address when a block-explorer link is available', () => {
+    it('links the address once when a block-explorer link is available, its copy button in the popover', () => {
         const href = 'https://etherscan.io/address/1234';
         const buildEntityUrl = jest.fn(
             (params: { type: ChainEntityType; id?: string }) =>
@@ -61,6 +61,6 @@ describe('<SimulationFlowVisualizationItem /> component', () => {
         expect(screen.getAllByText(truncatedAddress)).toHaveLength(1);
         expect(
             container.querySelectorAll('button[aria-label="Copy"]'),
-        ).toHaveLength(1);
+        ).toHaveLength(0);
     });
 });

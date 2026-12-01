@@ -1,5 +1,6 @@
 import { addressUtils } from '../../utils';
 import { formatAddressText, formatShortAddress } from './addressLabelUtils';
+import type { IResolvedAddress } from './addressResolutionStore';
 import { useResolveAddress } from './useResolveAddress';
 
 export interface IUseResolveAddressTextOptions {
@@ -14,17 +15,32 @@ export interface IUseResolveAddressTextOptions {
 /**
  * The name of an address as a string, for places that cannot draw a component (native select options, chart text, the
  * page title). It is the label, `<workspace> › <label>` for a name from another workspace, or the short address when
- * there is no label.
+ * there is no label, or one that needs a warning (see `getResolvedAddressText`).
  */
+/**
+ * The name of a resolved address as plain text, or nothing when it has none that plain text can show. Plain text has no
+ * room for a warning, so a name that fails the checks or comes from another network is left out.
+ */
+export const getResolvedAddressText = (resolved: IResolvedAddress): string | undefined => {
+    const { label, source, sourceLabel, warnings } = resolved;
+    const needsWarning = warnings.some((warning) =>
+        ['invalid-label', 'address-like-name', 'other-network'].includes(warning),
+    );
+
+    return label != null && source != null && !needsWarning
+        ? formatAddressText({ label, source, sourceLabel })
+        : undefined;
+};
+
 export const useResolveAddressText = (
     address: string | undefined,
     chainId?: number,
     options?: IUseResolveAddressTextOptions,
 ): string => {
-    const { label, source, sourceLabel } = useResolveAddress(address, chainId);
+    const text = getResolvedAddressText(useResolveAddress(address, chainId));
 
-    if (label != null && source != null) {
-        return formatAddressText({ label, source, sourceLabel });
+    if (text != null) {
+        return text;
     }
 
     return options?.showCompleteAddress && address != null && addressUtils.isAddress(address)

@@ -7,6 +7,11 @@ export interface IWorkspaceAliasInput {
     address: string;
     name: string;
     network: Network | null;
+    /**
+     * Network of the saved name being edited, when it differs from `network`: the name moves from there, it is not
+     * copied.
+     */
+    previousNetwork?: Network | null;
 }
 
 /**
@@ -33,7 +38,8 @@ class WorkspaceAliasUtils {
 
     /**
      * Reads the aliases of an imported workspace. Records are rebuilt from the known fields, anything else rejects the
-     * file. Names are not judged here: every stored name is checked again each time the address book is built.
+     * file. Names are not judged here: every stored name is checked again each time the address book is built. Of two
+     * names for the same address and network, the newer one is kept (the later one in the file on a tie).
      *
      * @param value - The `aliases` of a file.
      * @param importedAt - Time of the import, the latest `updatedAt` an alias can claim.
@@ -50,22 +56,24 @@ class WorkspaceAliasUtils {
             );
         }
 
-        const aliases = value.map((record) =>
-            this.parseAlias(record, importedAt),
-        );
-        const keys = new Set(aliases.map((alias) => this.buildKey(alias)));
+        const byKey = new Map<string, IWorkspaceAlias>();
 
-        if (keys.size !== aliases.length) {
-            throw new Error(
-                'A workspace names the same address and network twice.',
-            );
+        for (const record of value) {
+            const alias = this.parseAlias(record, importedAt);
+            const key = this.buildKey(alias);
+            const stored = byKey.get(key);
+
+            if (stored == null || alias.updatedAt >= stored.updatedAt) {
+                byKey.set(key, alias);
+            }
         }
 
-        return aliases;
+        return [...byKey.values()];
     };
 
     /**
-     * Adds an alias, or edits the one of the same address and network. The address is stored in checksum format.
+     * Saves a name: one per address and network, so it replaces the one already saved for them. With
+     * `previousNetwork`, the edited name moves from that network. The address is stored in checksum format.
      *
      * @throws {Error} when the alias, or the number of aliases, is not valid.
      */
@@ -74,7 +82,7 @@ class WorkspaceAliasUtils {
         input: IWorkspaceAliasInput,
         now: number,
     ): IWorkspaceAlias[] => {
-        const { name, network } = input;
+        const { name, network, previousNetwork } = input;
         const address = this.parseAddress(input.address);
         this.parseNetwork(network);
 
@@ -90,15 +98,17 @@ class WorkspaceAliasUtils {
             network,
             updatedAt: now,
         };
-        const key = this.buildKey(alias);
+        const replaced = new Set([this.buildKey(alias)]);
+
+        if (previousNetwork !== undefined) {
+            replaced.add(this.buildKey({ address, network: previousNetwork }));
+        }
+
         const others = aliases.filter(
-            (stored) => this.buildKey(stored) !== key,
+            (stored) => !replaced.has(this.buildKey(stored)),
         );
 
-        if (
-            others.length === aliases.length &&
-            aliases.length >= this.maxAliasesPerWorkspace
-        ) {
+        if (others.length >= this.maxAliasesPerWorkspace) {
             throw new Error(
                 `A workspace holds at most ${this.maxAliasesPerWorkspace} aliases.`,
             );

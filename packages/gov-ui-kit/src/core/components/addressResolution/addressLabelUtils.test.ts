@@ -5,6 +5,7 @@ import {
     classifyAddressLike,
     formatAddressText,
     isSafeToDisplay,
+    revealUnsafeCharacters,
     validateName,
 } from './addressLabelUtils';
 
@@ -56,8 +57,42 @@ describe('addressLabelUtils', () => {
             ['á̂̃̄', false], // 4 combining marks in a row
             ['á̂̃', true],
             [`Workspace ${ADDRESS_TEXT_SEPARATOR} Treasury`, false],
+            ['👩\u200D💻', true], // joiner between two emoji
+            ['👩🏽\u200D💻', true], // with a skin tone
+            ['❤️\u200D🔥', true], // with the emoji form selector
+            ['a\u200Db', false], // joiner between letters
+            ['👩\u200D', false], // joiner at the end
+            ['Treas\u3164ury', false], // Hangul filler
+            ['\u3164', false],
+            ['\u115F\u1160\uFFA0', false], // other Hangul fillers
+            ['Main\uFE0F Safe', false], // variation selector after a letter
+            ['❤\uFE0F', true], // the emoji form selector after a pictograph
+            ['a\u034Fb', false], // combining grapheme joiner
+            ['a\u180Bb', false], // Mongolian variation selectors
+            ['a\u180Db', false],
         ])('isSafeToDisplay(%p) is %p', (text, expected) => {
             expect(isSafeToDisplay(text)).toBe(expected);
+        });
+    });
+
+    describe('revealUnsafeCharacters', () => {
+        it.each([
+            ['Tre\u200Basury', 'Tre‹U+200B›asury'], // zero width space
+            ['bad\u200Fname', 'bad‹U+200F›name'], // right-to-left mark
+            ['a\u200Db', 'a‹U+200D›b'], // a lone joiner
+            ['👩\u200D💻 team', '👩\u200D💻 team'], // a joined emoji stays
+            ['❤\uFE0F\u200D🔥', '❤\uFE0F\u200D🔥'],
+            ['Treas\u3164ury', 'Treas‹U+3164›ury'], // Hangul filler
+            ['Main\uFE0F Safe', 'Main‹U+FE0F› Safe'], // variation selector after a letter
+            [`A ${ADDRESS_TEXT_SEPARATOR} B`, 'A ‹U+203A› B'],
+            ['a\u0301\u0302\u0303\u0304', 'a‹U+0301›‹U+0302›‹U+0303›‹U+0304›'],
+            ['Vault 0x123456', 'Vault 0x123456'], // an address in disguise has nothing hidden: its warning flags it
+        ])('writes %p as %p', (text, expected) => {
+            expect(revealUnsafeCharacters(text)).toBe(expected);
+        });
+
+        it('leaves a name that passes the checks as it is', () => {
+            expect(revealUnsafeCharacters('Tresorería ñ 財庫 😀')).toBe('Tresorería ñ 財庫 😀');
         });
     });
 
@@ -66,9 +101,19 @@ describe('addressLabelUtils', () => {
             expect(checkLabel({ label: 'Treasury', source: 'workspace' })).toEqual({ ok: true, warnings: [] });
         });
 
-        it('drops a label that looks like an address or is unsafe', () => {
+        it('fails a label that looks like an address or is unsafe', () => {
             expect(checkLabel({ label: 'Vault 0x123456', source: 'ens' })).toEqual({ ok: false });
             expect(checkLabel({ label: 'a‮b', source: 'known-account' })).toEqual({ ok: false });
+        });
+
+        it('refuses a name that hides a variation selector, so it cannot pass as another', () => {
+            expect(validateName('Main\uFE0F Safe')).toEqual({ ok: false, reason: 'invalid-characters' });
+            expect(checkLabel({ label: 'Main\uFE0F Safe', source: 'other-workspace' })).toEqual({ ok: false });
+        });
+
+        it('passes a joined emoji, as saving does', () => {
+            expect(checkLabel({ label: '👩\u200D💻 team', source: 'workspace' })).toEqual({ ok: true, warnings: [] });
+            expect(validateName('👩\u200D💻 team')).toEqual({ ok: true, warnings: [] });
         });
 
         it('keeps an 0x prefix with a warning', () => {
@@ -78,7 +123,7 @@ describe('addressLabelUtils', () => {
             });
         });
 
-        it('drops an entry whose workspace or network text is unsafe', () => {
+        it('fails an entry whose workspace or network text is unsafe', () => {
             expect(checkLabel({ label: 'A', source: 'other-workspace', sourceLabel: 'W​' })).toEqual({ ok: false });
             expect(checkLabel({ label: 'A', source: 'workspace', networkLabel: 'N › x' })).toEqual({ ok: false });
         });

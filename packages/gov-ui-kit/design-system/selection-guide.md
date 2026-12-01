@@ -162,7 +162,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:617`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:653`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -2489,7 +2489,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressWarning
 
-`'looks-like-address'`, `'invalid-label'`, `'same-name-as-yours'`
+`'looks-like-address'`, `'invalid-label'`, `'address-like-name'`, `'same-name-as-yours'`, `'other-network'`
 
 ### AlertVariant
 

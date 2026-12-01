@@ -1,6 +1,6 @@
 import {
     ChainEntityType,
-    formatAddressText,
+    getResolvedAddressText,
     useResolveAddress,
 } from '@aragon/gov-ui-kit';
 import type { IUseGovernanceSettingsParams } from '@/modules/settings/types';
@@ -22,8 +22,9 @@ export const useSppGovernanceSettingsDefault = (
 
     const { buildEntityUrl } = useDaoChain({ network: dao?.network });
 
-    // The name row shows only when the address book or ENS names the body; the address row always shows.
-    const { label, source, sourceLabel } = useResolveAddress(pluginAddress);
+    // The name row shows only when the address book or ENS names the body with a name plain text can show; the address
+    // row always shows.
+    const name = getResolvedAddressText(useResolveAddress(pluginAddress));
     const url = buildEntityUrl({
         type: ChainEntityType.ADDRESS,
         id: pluginAddress,
@@ -32,10 +33,7 @@ export const useSppGovernanceSettingsDefault = (
     return sppSettingsUtils.parseDefaultSettings({
         t,
         address: pluginAddress,
-        name:
-            label != null && source != null
-                ? formatAddressText({ label, source, sourceLabel })
-                : undefined,
+        name,
         url,
     });
 };

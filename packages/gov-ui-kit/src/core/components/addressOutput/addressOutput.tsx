@@ -15,7 +15,7 @@ import {
     checkLabel,
     formatAddressText,
     formatShortAddress,
-    truncateSourceLabel,
+    warnDroppedOverride,
 } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext } from '../addressResolution/addressResolutionProvider';
@@ -50,20 +50,20 @@ export interface IAddressOutputProps {
      */
     chainId?: number;
     /**
-     * Shows the name as plain text, for lists, tables and titles that have no room for a chip or buttons: no chip, no
-     * copy or edit button, a popover on the text when there is something to show. A name from another workspace reads
-     * `<workspace> › <name>`.
+     * Shows the name as plain text, for lists, tables and titles that have no room for a chip or buttons: no chip and no
+     * copy button. The popover stays: on the name, its warnings, and on a raw address, to name it. A name from another
+     * workspace reads `<workspace> › <name>`. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default false
      */
     text?: boolean;
     /**
-     * Renders the full checksummed address instead of the truncated one. Ignored when an override name shows.
+     * Renders the full checksummed address instead of the truncated one. Ignored when a name shows. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default false
      */
     showCompleteAddress?: boolean;
     /**
-     * URL the label links to, typically a block explorer. A truthy value also marks the address as link-like: a tap
-     * navigates instead of opening the popover and the copy control turns primary.
+     * URL the label links to, typically a block explorer. A link has no inline copy button by default: the address is
+     * copied from the popover, which opens on hover while a tap follows the link. An explicit `copy` shows a primary one.
      */
     href?: string;
     /**
@@ -74,7 +74,8 @@ export interface IAddressOutputProps {
     /**
      * Renders an inline copy control that copies the full checksummed address. It controls only that button. Selecting
      * the name and copying also adds the address, but only for a selection inside one `AddressOutput`. Defaults to
-     * `false` when `hasInteractiveAncestor` is set, since a copy button cannot nest inside another interactive element.
+     * `false` for a link (`href`), in `text` mode and when `hasInteractiveAncestor` is set, since a copy button cannot
+     * nest inside another interactive element. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default true
      */
     copy?: boolean;
@@ -82,7 +83,7 @@ export interface IAddressOutputProps {
      * Shows the popover on hover, keyboard focus and tap: the name with its source and warnings, the full address with
      * its copy button and, for an unnamed address, the button that names it. Set it to false where the name is given
      * or fixed, such as a connected wallet: that turns off the popover and everything in it. Keyboard focus and tap
-     * fall away when `hasInteractiveAncestor` is set, leaving the hover.
+     * fall away when `hasInteractiveAncestor` is set, leaving the hover. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default true
      */
     popover?: boolean;
@@ -90,7 +91,7 @@ export interface IAddressOutputProps {
      * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The popover then
      * hangs off a non-focusable trigger and the copy control defaults away, so the component never nests an
      * interactive control inside another one, adds a tab stop, or competes for the container's click. Defaults to the
-     * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree.
+     * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default false
      */
     hasInteractiveAncestor?: boolean;
@@ -100,12 +101,19 @@ export interface IAddressOutputProps {
     className?: string;
 }
 
-type WarningCode = 'looks-like-address' | 'invalid-label' | 'same-name-as-yours';
+type WarningCode =
+    | 'looks-like-address'
+    | 'invalid-label'
+    | 'address-like-name'
+    | 'same-name-as-yours'
+    | 'other-network';
 
 const warningTextKey = {
     'looks-like-address': 'looksLikeAddress',
     'invalid-label': 'invalidLabel',
+    'address-like-name': 'addressLikeName',
     'same-name-as-yours': 'sameNameAsYours',
+    'other-network': 'otherNetwork',
 } as const;
 
 /**
@@ -118,6 +126,10 @@ const checkOverride = (label?: string): { label: string; warnings: WarningCode[]
     }
 
     const result = checkLabel({ label });
+
+    if (!result.ok) {
+        warnDroppedOverride('AddressOutput', 'label', label);
+    }
 
     return result.ok ? { label, warnings: result.warnings } : undefined;
 };
@@ -146,23 +158,37 @@ const popoverClassName = classNames(
     '!break-normal !text-neutral-800 !shadow-neutral-sm [&>span>svg]:fill-neutral-0',
 );
 
-// The full address on one line, as it is: it fits the card, and a screen under 380px shows it a size smaller. It
-// never wraps; a narrower screen scrolls it sideways.
+// The full address on one line, as it is, in 12px: it fits the card. It never wraps; a narrower screen scrolls it
+// sideways.
 const PopoverAddress: React.FC<{ address: string }> = ({ address }) => (
-    <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600 max-[380px]:px-2 max-[380px]:text-[11px]">
+    <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600">
         {address}
     </span>
 );
 
-// Marks what is not where you are: another workspace, or another network. The look of the address field, no border.
-const PopoverChip: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <span
-        className="inline-flex shrink-0 items-center rounded-md bg-neutral-50 px-1.5 text-xs leading-normal text-neutral-600"
-        data-testid="address-popover-chip"
-    >
-        <bdi>{children}</bdi>
+// A warning where the user signs: text with its icon, on the warning colour, so it stands out from the name.
+const SigningWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+    <span className="flex items-start gap-1 rounded-md bg-warning-100 px-1.5 py-0.5 text-xs leading-normal text-warning-800">
+        <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
+        {children}
     </span>
 );
+
+// A name that looks like an address loses its start, never its end: the domain (`.eth`) always shows.
+const EndKeptName: React.FC<{ name: string; ref: React.Ref<HTMLElement> }> = ({ name, ref }) => {
+    const dot = name.lastIndexOf('.');
+    const [start, end] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+
+    return (
+        <bdi className="flex min-w-0" dir="ltr" ref={ref}>
+            {/* Right to left, so the ellipsis falls at the start; the text inside keeps its own order. */}
+            <span className="truncate" dir="rtl">
+                <bdi dir="ltr">{start}</bdi>
+            </span>
+            <span className="shrink-0">{end}</span>
+        </bdi>
+    );
+};
 
 const PopoverCopy: React.FC<{ value: string }> = ({ value }) => {
     const { isCopied, handleCopy } = useCopy();
@@ -198,7 +224,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         href,
         isExternal = true,
         hasInteractiveAncestor = inheritedInteractiveAncestor,
-        copy = !hasInteractiveAncestor && !text,
+        copy = !hasInteractiveAncestor && !text && !href,
         popover = true,
         className,
     } = props;
@@ -212,7 +238,6 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
     const hasName = hasLabelProp || resolvedLabel != null;
     const warnings = override?.warnings ?? resolved.warnings;
-    const isNameDropped = warnings.includes('invalid-label');
 
     // A link label and an interactive container both rule out a focusable trigger of our own.
     const usePassiveTrigger = isLink || hasInteractiveAncestor;
@@ -320,18 +345,17 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                         <AddressChip name={chipName} />
                     </>
                 )}
-                <bdi className="truncate" ref={labelRef}>
-                    {shownLabel}
-                </bdi>
+                {warnings.includes('address-like-name') ? (
+                    <EndKeptName name={shownLabel} ref={labelRef} />
+                ) : (
+                    <bdi className="truncate" ref={labelRef}>
+                        {shownLabel}
+                    </bdi>
+                )}
             </>
         );
     } else {
-        content = (
-            <>
-                {isNameDropped && <WarningIcons texts={texts} warnings={['invalid-label']} />}
-                <span className="truncate">{showCompleteAddress ? checksumAddress : shortAddress}</span>
-            </>
-        );
+        content = <span className="truncate">{showCompleteAddress ? checksumAddress : shortAddress}</span>;
     }
 
     const nameElement = <span className="flex max-w-full min-w-0 items-center gap-x-1">{content}</span>;
@@ -345,9 +369,9 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             </Link>
         );
 
-    // In text mode the popover only exists when there is something to show.
+    // In text mode the popover only exists when there is something to show: a name, or an address to name.
     const hasPopoverInfo = hasName || warnings.length > 0;
-    const hasPopover = popover && (!text || hasPopoverInfo);
+    const hasPopover = popover && (!text || hasPopoverInfo || isValidAddress);
     const network = chainId ?? contextChainId;
 
     // The address always closes the popover, on one line with its copy button. Name, source and warnings come first
@@ -359,14 +383,30 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         </span>
     );
 
+    // Names an unnamed address, or renames one whose name fails the checks. A good name is edited where it was saved.
+    const editButton = onEdit != null && isValidAddress && (
+        <Button
+            aria-label={texts.nameThisAddress}
+            className="shrink-0"
+            iconLeft={IconType.PEN}
+            onClick={() => {
+                close();
+                onEdit(checksumAddress, network);
+            }}
+            size="sm"
+            title={texts.nameThisAddress}
+            variant="tertiary"
+        />
+    );
+
     let popoverDetails: React.ReactNode = null;
     if (hasPopoverInfo && isValidAddress) {
         const nameSource = resolvedLabel == null ? undefined : resolved.source;
-        // The source of the name, muted: the workspace it comes from, or ENS. A chip marks what is not where you are:
-        // another workspace, or a network other than the current one.
+        // The source of the name, muted: the workspace it comes from, or ENS. Another workspace shows as its chip.
         const sourceText = {
-            workspace: resolved.sourceLabel ?? texts.sourceWorkspace,
-            'known-account': resolved.sourceLabel ?? texts.sourceKnownAccount,
+            // The name of the workspace, or the generic text when it has none.
+            workspace: resolved.sourceLabel || texts.sourceWorkspace,
+            'known-account': resolved.sourceLabel || texts.sourceKnownAccount,
             ens: texts.sourceEns,
         };
         // A name saved for one network says which; one for all networks says nothing.
@@ -374,8 +414,6 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             resolved.chainId != null && resolved.chainId !== 0
                 ? (resolved.networkLabel ?? `Network ${resolved.chainId}`)
                 : undefined;
-        // Where you are is the network of the page, from the nearest `AddressNetworkProvider`.
-        const isOtherNetwork = resolved.chainId !== contextChainId;
 
         popoverDetails = (
             <>
@@ -385,12 +423,9 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                             <bdi className="min-w-0 text-lg leading-tight font-semibold break-words text-neutral-900">
                                 {resolvedLabel}
                             </bdi>
-                            {networkText != null &&
-                                (isOtherNetwork ? (
-                                    <PopoverChip>{networkText}</PopoverChip>
-                                ) : (
-                                    <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
-                                ))}
+                            {networkText != null && (
+                                <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
+                            )}
                         </span>
                         <span className="flex items-center gap-1.5 text-xs text-neutral-500">
                             {nameSource === 'other-workspace' ? (
@@ -398,7 +433,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                                     <span className="sr-only">
                                         {texts.sourceOtherWorkspace(resolved.sourceLabel ?? '')}
                                     </span>
-                                    <PopoverChip>{truncateSourceLabel(resolved.sourceLabel ?? '')}</PopoverChip>
+                                    <AddressChip name={resolved.sourceLabel ?? ''} />
                                 </>
                             ) : (
                                 <bdi>{sourceText[nameSource]}</bdi>
@@ -418,7 +453,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                         key={warning}
                     >
                         <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
-                        {texts[warningTextKey[warning]]}
+                        <span className="grow">{texts[warningTextKey[warning]]}</span>
+                        {(warning === 'invalid-label' || warning === 'address-like-name') && editButton}
                     </span>
                 ))}
             </>
@@ -427,20 +463,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         popoverDetails = (
             <span className="flex items-center justify-between gap-2 px-0.5 text-sm text-neutral-500">
                 {texts.unnamedAddress}
-                {onEdit != null && (
-                    <Button
-                        aria-label={texts.nameThisAddress}
-                        className="shrink-0"
-                        iconLeft={IconType.PEN}
-                        onClick={() => {
-                            close();
-                            onEdit(checksumAddress, network);
-                        }}
-                        size="sm"
-                        title={texts.nameThisAddress}
-                        variant="tertiary"
-                    />
-                )}
+                {editButton}
             </span>
         );
     }
@@ -463,7 +486,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                   ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
               ])
             : undefined;
-    const triggerClassName = classNames({ 'underline decoration-dotted underline-offset-2': text && hasPopoverInfo });
+    // A dotted underline tells that the text opens a popover.
+    const triggerClassName = 'underline decoration-neutral-300 decoration-dotted underline-offset-2';
 
     let output = labelElement;
 
@@ -484,6 +508,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                             { 'cursor-pointer': isLink, 'cursor-help': !isLink },
                             triggerClassName,
                         )}
+                        // A list row lifts it above its overlay link, so it can be hovered.
+                        data-address-trigger={true}
                         onPointerDown={handlePointerDown}
                         ref={setTriggerRef}
                     >
@@ -571,9 +597,14 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     const name = override?.label ?? resolved.label;
     const chipName = !hasLabelProp && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
 
+    const isNameHidden = warnings.includes('address-like-name');
+
     let line1: React.ReactNode;
     if (!hasLabelProp && resolved.isLoading) {
         line1 = <StateSkeletonBar size="lg" width={96} />;
+    } else if (isNameHidden) {
+        // A name that looks like an address is not shown where you sign: it could pass for the address itself.
+        line1 = <SigningWarning>{texts.addressLikeNameOnSigning}</SigningWarning>;
     } else if (name != null) {
         line1 = (
             <>
@@ -587,20 +618,25 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
                 <bdi className="truncate">{name}</bdi>
             </>
         );
-    } else if (warnings.includes('invalid-label')) {
-        line1 = (
-            <>
-                <WarningIcons texts={texts} warnings={['invalid-label']} />
-                {texts.nameNotShown}
-            </>
-        );
     } else {
         line1 = <span className="text-neutral-500">{texts.noNameSaved}</span>;
     }
 
+    // Where the user signs, every warning is a line of text, not only an icon.
+    const warningLines = isNameHidden
+        ? []
+        : sortWarnings(warnings).map((warning) => (
+              <SigningWarning key={warning}>
+                  {warning === 'other-network'
+                      ? texts.otherNetworkOnSigning(resolved.networkLabel ?? `Network ${resolved.chainId ?? ''}`)
+                      : texts[warningTextKey[warning]]}
+              </SigningWarning>
+          ));
+
     return (
         <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-0.5', className)}>
-            <span className="flex h-6 min-w-0 items-center gap-x-1">{line1}</span>
+            {isNameHidden ? line1 : <span className="flex h-6 min-w-0 items-center gap-x-1">{line1}</span>}
+            {warningLines}
             <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
                 {isLink ? (
                     <Link className="min-w-0" href={href} isExternal={isExternal}>

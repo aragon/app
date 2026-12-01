@@ -5370,9 +5370,12 @@
           "sameName": "You already use this name for {{address}}. Use another name?",
           "lookAlike": "This address starts and ends like {{address}} ({{name}}). Check the full address."
         },
+        "note": {
+          "replaces": "This address is already named “{{name}}” for {{network}}. Saving replaces that name.",
+          "otherScope": "This address is already named “{{name}}” for {{network}}. This name is added next to it."
+        },
         "error": {
           "address": "Enter a valid address.",
-          "named": "This address already has a name for this network. Edit it.",
           "save": "Could not save. Try again."
         },
         "networkHint": {

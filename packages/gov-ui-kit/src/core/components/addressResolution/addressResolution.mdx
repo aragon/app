@@ -20,24 +20,34 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
 ```
 
 - **`entries`**: the known addresses, keyed by `addressEntryKey(address, chainId)`, which is the lowercase address, a
-  colon and the chain id (`0xabc…:8453`). Chain id `0` means all networks; any other id binds the name to that network.
-  One entry per key: the app picks the winner when two names share a key. A name with no label is ignored.
+  colon and the chain id (`0xabc…:8453`). Chain id `0` means all networks; any other id scopes the name to that network.
+  One entry per key: the app picks the winner when two names share a key. A name with no label is ignored. Names are
+  found by address: every tier for the network, then for all networks, ENS included (the resolver is asked first);
+  only when none has a name, your own workspace names for another network, the lowest chain id first. A name taken from another network shows its network and, when
+  the network is known, the `other-network` warning, since the same address can be another contract there.
 - **`resolve`**: called once for each unknown address, with a 10 second limit. Keep the function stable: a new one clears
   what was resolved. A `null`, an error or a timeout leaves the address unresolved.
 - **`onEdit`**: turns on the "Name this address" button in the popover of an address that shows no name. It does not
   depend on `copy`, and goes away with the popover (`popover={false}`).
-- **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, only names for
-  all networks (`0`) are used.
+- **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
+  networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
 - **`useResolveAddress(address, chainId?)`**: `{ label, source, sourceLabel, chainId, networkLabel, warnings, isLoading,
   isResolved }`.
 - **`useResolveAddressText(address, chainId?)`**: the same name as a string, for places that cannot draw a component
-  (native select options, chart text, the page title). A name from another workspace reads `workspace › name`.
+  (native select options, chart text, the page title). A name from another workspace reads `workspace › name`. A name
+  that needs a warning (`invalid-label`, `other-network`) gives the short address. `getResolvedAddressText(resolved)` is
+  the same rule for a result of `useResolveAddress`: read the name through it, never `label` alone.
 - **`<AddressDisplayBoundary />`**: for screens where the user approves or signs. Below it every `AddressOutput` shows
-  the name and the full address together, with no popover and no edit button. A link stays on the full address.
+  the name and the full address together, with no popover and no edit button, and each warning as a line of text (icon
+  and text on the warning colour) between them. A name that looks like an address is not shown there: line 1 says so.
+  A link stays on the full address.
 
-Every name, whatever its source, is checked before it is shown: names that look like an address or hold hidden
-characters are dropped (`invalid-label`). Names that start with `0x`, or that equal one of your own names for another
-address or network, are shown with a warning.
+Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
+characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`
+(`invalid-label`); emoji stay as they are. A name that looks like an address (`address-like-name`), such as an ENS name
+`0xa0b8…eb48.eth`, shows with a warning and loses its start, never its end, so the domain stays whole. Plain-text places (`useResolveAddressText`) show the address
+instead, since they have no room for the warning. Names that start with `0x`, or that equal one of your own names for
+another address, are shown with a warning. An address text that opens a popover has a dotted underline.
 
 `label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own fixed name,
 such as a token symbol. Leave it unset normally. An override wins only if it passes the same checks; otherwise the

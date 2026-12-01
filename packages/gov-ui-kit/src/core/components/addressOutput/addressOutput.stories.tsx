@@ -32,7 +32,7 @@ const meta: Meta<typeof AddressOutput> = {
         },
         text: {
             control: 'boolean',
-            description: 'Plain text name for lists, tables and titles: no chip, no copy or edit button.',
+            description: 'Plain text name for lists, tables and titles: no chip and no copy button. The popover stays.',
         },
         showCompleteAddress: {
             control: 'boolean',
@@ -42,7 +42,7 @@ const meta: Meta<typeof AddressOutput> = {
         href: {
             control: 'text',
             description:
-                'URL the label links to, typically a block explorer. A truthy value marks the address as link-like: tap navigates instead of opening the reveal and the copy control turns primary.',
+                'URL the label links to, typically a block explorer. A link has no inline copy button by default: the address is copied from the popover, which opens on hover while a tap follows the link.',
         },
         isExternal: {
             control: 'boolean',
@@ -102,8 +102,8 @@ export const Full: Story = {
 };
 
 /**
- * With `href`, the label is rendered as an external explorer link, so a tap keeps navigating. The reveal then only
- * opens on hover and keyboard focus, and the copy control turns primary to match the link.
+ * With `href`, the label is rendered as an external explorer link, so a tap keeps navigating. The popover then only
+ * opens on hover, and holds the copy button: a link has no inline one.
  */
 export const Link: Story = {
     args: { address, href: `https://etherscan.io/address/${address}` },
@@ -137,7 +137,7 @@ export const PlainText: Story = {
  * Pick a layout and open the dialog with the mouse only:
  *
  * - `address` — the reveal button is first, so the checksummed address is revealed on open.
- * - `link` — the reveal trigger is a link and gets skipped, so the `Copy` tooltip opens instead.
+ * - `link` — the popover trigger is a link and gets skipped, so no tooltip opens.
  * - `close button` / `preceding button` — focus lands elsewhere and no tooltip opens, which is the correct behaviour.
  */
 export const InsideDialog: Story = {
@@ -232,8 +232,7 @@ export const NetworkBound: Story = {
 };
 
 /**
- * A name from another workspace carries a chip with the workspace name. The chip has its own outlined style, so it
- * never looks like the kit `Tag` beside it.
+ * A name from another workspace carries a chip with the workspace name, on the background of the address field.
  */
 export const OtherWorkspace: Story = {
     render: () => (
@@ -293,11 +292,11 @@ export const WarningSameNameAsYours: Story = {
 };
 
 /**
- * A saved name that is not safe to show is dropped: the short address shows with a warning and a popover. The edit
- * button is back, to replace the name.
+ * A saved name that fails the checks shows with a warning first, its hidden characters written as codes. Its popover
+ * says to check the address, with the button that renames it.
  */
 export const InvalidName: Story = {
-    render: () => <Resolved entry={{ label: 'Vault 0x123456', source: 'workspace' }} onEdit={true} />,
+    render: () => <Resolved entry={{ label: 'Trea\u200Bsury', source: 'workspace' }} onEdit={true} />,
 };
 
 /**
@@ -312,7 +311,7 @@ export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 export const Loading: Story = { render: () => <Resolved resolve={() => new Promise<null>(() => undefined)} /> };
 
 /**
- * `text` shows the name as plain text with a dotted underline when there is a popover. A name from another workspace
+ * `text` shows the name as plain text, with the dotted underline of every address that opens a popover. A name from another workspace
  * reads `workspace › name`.
  */
 export const TextMode: Story = {
@@ -329,8 +328,8 @@ export const TextMode: Story = {
 };
 
 /**
- * On a decision surface, the name and the full address always show together. No popover, no edit button. A link
- * stays on the full address.
+ * On a decision surface, the name and the full address always show together, each warning as a line of text between
+ * them. No popover, no edit button. A link stays on the full address.
  */
 export const DecisionSurface: Story = {
     render: () => (

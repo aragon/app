@@ -118,6 +118,28 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
+    it('has no inline copy button on a link unless copy is set, the popover holding one', async () => {
+        const user = userEvent.setup();
+        const href = 'https://etherscan.io/address/x';
+        const { unmount } = render(createTestComponent({ href }));
+        expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
+        await user.hover(screen.getByRole('link'));
+        expect(await screen.findByRole('button', { name: 'Copy address' })).toBeInTheDocument();
+        unmount();
+
+        render(createTestComponent({ href, copy: true }));
+        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    });
+
+    it('warns the developer once when an override label fails the checks', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        render(createTestComponent({ label: 'Vault 0x9876543' }));
+        render(createTestComponent({ label: 'Vault 0x9876543' }));
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('Vault 0x9876543'));
+        warn.mockRestore();
+    });
+
     it('does not open the reveal on tap when href is set', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
@@ -187,7 +209,7 @@ describe('<AddressOutput /> component', () => {
 
     it.each([
         { name: 'the reveal button', props: {} },
-        { name: 'the copy control', props: { href: 'https://etherscan.io/address/x' } },
+        { name: 'the copy control', props: { href: 'https://etherscan.io/address/x', copy: true } },
         { name: 'the copy control only', props: { popover: false } },
     ])('keeps every tooltip closed when a dialog autofocuses $name', async ({ props }) => {
         const user = userEvent.setup();

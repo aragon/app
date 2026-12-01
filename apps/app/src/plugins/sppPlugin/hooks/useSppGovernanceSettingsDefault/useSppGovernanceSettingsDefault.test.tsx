@@ -65,6 +65,19 @@ describe('useSppGovernanceSettingsDefault hook', () => {
         expect(settings[1]?.term).toEqual(addressTerm);
     });
 
+    it('shows only the address row for a name that needs a warning plain text cannot show', () => {
+        const settings = renderSettings(
+            new Map([
+                [
+                    addressEntryKey(pluginAddress, 0),
+                    { label: 'Vault 0x123456', source: 'workspace' as const },
+                ],
+            ]),
+        );
+
+        expect(settings.map((setting) => setting.term)).toEqual([addressTerm]);
+    });
+
     it('shows only the address row when the body has no name', () => {
         const settings = renderSettings();
 
