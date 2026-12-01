@@ -158,8 +158,8 @@ export const GaugeVoterGaugeListItemStructure: React.FC<
                     size="md"
                     src={avatarSrc}
                 />
-                {/* A named gauge shows its name and the plain short address: resolving that address would repeat a
-                 * name. An unnamed one shows its address once, named by the address book. */}
+                {/* A named gauge shows its name and its address only: resolving that address would repeat a name. An
+                 * unnamed one shows its address once, named by the address book. */}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="truncate text-base text-neutral-800 md:text-lg">
                         {gauge.name ?? (
@@ -168,7 +168,10 @@ export const GaugeVoterGaugeListItemStructure: React.FC<
                     </p>
                     {gauge.name != null && (
                         <p className="truncate text-sm text-neutral-500">
-                            {addressUtils.truncateAddress(gauge.address)}
+                            <AddressOutput
+                                address={gauge.address}
+                                addressOnly={true}
+                            />
                         </p>
                     )}
                 </div>

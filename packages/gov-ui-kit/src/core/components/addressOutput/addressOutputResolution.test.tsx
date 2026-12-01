@@ -381,6 +381,43 @@ describe('<AddressOutput /> address resolution', () => {
         });
     });
 
+    describe('addressOnly', () => {
+        it('shows the short address, never a name, and asks no resolver', () => {
+            const resolve = jest.fn();
+            render(
+                <AddressResolutionProvider entries={entriesOf(own)} onEdit={jest.fn()} resolve={resolve}>
+                    <AddressOutput address={address} addressOnly={true} label="USDC" />
+                </AddressResolutionProvider>,
+            );
+            expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
+            expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+            expect(screen.queryByText('USDC')).not.toBeInTheDocument();
+            expect(resolve).not.toHaveBeenCalled();
+        });
+
+        it('keeps the popover with the full address and its copy button only, and the inline copy', async () => {
+            const user = userEvent.setup();
+            setup({ addressOnly: true }, { onEdit: jest.fn() });
+            expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+            await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
+            const popover = await screen.findByRole('tooltip');
+            expect(popover).toHaveTextContent(checksum);
+            expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
+            expect(within(popover).queryByText('(Unnamed address)')).not.toBeInTheDocument();
+            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+        });
+
+        it('shows the full address alone where the user signs', () => {
+            setup(
+                { addressOnly: true },
+                { entry: own, wrap: (node) => <AddressDisplayBoundary>{node}</AddressDisplayBoundary> },
+            );
+            expect(screen.getByText(checksum)).toBeInTheDocument();
+            expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+            expect(screen.queryByText('No name saved')).not.toBeInTheDocument();
+        });
+    });
+
     describe('<AddressDisplayBoundary /> (inv. 11)', () => {
         const inBoundary = (props?: Partial<IAddressOutputProps>, entry?: IAddressEntry) =>
             setup(props, {

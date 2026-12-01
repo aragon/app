@@ -1,6 +1,5 @@
 import {
     AddressOutput,
-    addressUtils,
     Button,
     Card,
     DataList,
@@ -96,7 +95,12 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                     <span className="text-neutral-800">{networkName}</span>
                     {name != null && (
                         <span className="min-w-0 text-neutral-500">
-                            {addressUtils.truncateAddress(address)}
+                            <AddressOutput
+                                address={address}
+                                addressOnly={true}
+                                chainId={networkDefinitions[network].id}
+                                copy={false}
+                            />
                         </span>
                     )}
                 </span>

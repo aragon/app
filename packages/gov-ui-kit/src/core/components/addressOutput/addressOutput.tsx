@@ -82,7 +82,9 @@ export interface IAddressOutputProps {
     /**
      * Shows the popover on hover, keyboard focus and tap: the name with its source and warnings, the full address with
      * its copy button and, for an unnamed address, the button that names it. Set it to false where the name is given
-     * or fixed, such as a connected wallet: that turns off the popover and everything in it. Keyboard focus and tap
+     * or fixed, such as a connected wallet: that turns off the popover and everything in it. Its trigger has a dotted
+     * underline and no cursor of its own: the browser default, the pointer on a link (`href`) and in a `DataList.Item`
+     * that is a link or a button. Keyboard focus and tap
      * fall away when `hasInteractiveAncestor` is set, leaving the hover. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
      * @default true
      */
@@ -95,6 +97,14 @@ export interface IAddressOutputProps {
      * @default false
      */
     hasInteractiveAncestor?: boolean;
+    /**
+     * Shows the address only, never a name, for an entity whose own name the caller shows next to it (a DAO card, a
+     * gauge). No name is looked up, and `label` is ignored. The popover keeps the full address and its copy button, with
+     * no name and no button to name it. Under `AddressDisplayBoundary` it shows the full address alone. `copy`, `popover`
+     * and `href` work as usual.
+     * @default false
+     */
+    addressOnly?: boolean;
     /**
      * Additional class names for the component root.
      */
@@ -226,14 +236,16 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         hasInteractiveAncestor = inheritedInteractiveAncestor,
         copy = !hasInteractiveAncestor && !text && !href,
         popover = true,
+        addressOnly = false,
         className,
     } = props;
 
-    const resolved = useResolveAddress(address, chainId);
+    // With `addressOnly` there is no name to look up.
+    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
     const isLink = href != null && href.length > 0;
     const isValidAddress = addressUtils.isAddress(address);
 
-    const override = checkOverride(label);
+    const override = checkOverride(addressOnly ? undefined : label);
     const hasLabelProp = override != null;
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
     const hasName = hasLabelProp || resolvedLabel != null;
@@ -459,7 +471,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 ))}
             </>
         );
-    } else if (isValidAddress && resolved.isResolved) {
+    } else if (isValidAddress && resolved.isResolved && !addressOnly) {
         popoverDetails = (
             <span className="flex items-center justify-between gap-2 px-0.5 text-sm text-neutral-500">
                 {texts.unnamedAddress}
@@ -501,14 +513,15 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 open={isOpen}
                 triggerAsChild={true}
             >
+                {/* No cursor of its own unless the address is a link: the browser default shows. A list row that is a
+                 * link or a button lifts the trigger above its overlay, so it can be hovered, and gives it the pointer. */}
                 {usePassiveTrigger ? (
                     <span
                         className={classNames(
                             'inline-flex min-w-0 items-center',
-                            { 'cursor-pointer': isLink, 'cursor-help': !isLink },
+                            { 'cursor-pointer': isLink },
                             triggerClassName,
                         )}
-                        // A list row lifts it above its overlay link, so it can be hovered.
                         data-address-trigger={true}
                         onPointerDown={handlePointerDown}
                         ref={setTriggerRef}
@@ -518,10 +531,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 ) : (
                     <button
                         aria-label={triggerName}
-                        className={classNames(
-                            'inline-flex min-w-0 cursor-help items-center text-left',
-                            triggerClassName,
-                        )}
+                        className={classNames('inline-flex min-w-0 items-center text-left', triggerClassName)}
+                        data-address-trigger={true}
                         onPointerDown={handlePointerDown}
                         ref={setTriggerRef}
                         type="button"
@@ -578,10 +589,10 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
  * Decision surface: the name on line 1 and the full address on line 2, always together.
  */
 const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
-    const { address, label, chainId, href, isExternal = true, className } = props;
+    const { address, label, chainId, href, isExternal = true, addressOnly = false, className } = props;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
-    const resolved = useResolveAddress(address, chainId);
+    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
 
     if (!addressUtils.isAddress(address)) {
         return <span className={classNames('inline-block max-w-full break-all', className)}>{address}</span>;
@@ -591,6 +602,23 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     // The full address keeps the link the address has anywhere else.
     const isLink = href != null && href.length > 0;
     const fullAddress = <span className="font-mono text-sm break-all">{checksumAddress}</span>;
+    const addressLine = (
+        <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
+            {isLink ? (
+                <Link className="min-w-0" href={href} isExternal={isExternal}>
+                    {fullAddress}
+                </Link>
+            ) : (
+                fullAddress
+            )}
+        </Clipboard>
+    );
+
+    // The caller shows the entity's own name: the full address is all there is to add.
+    if (addressOnly) {
+        return <span className={classNames('inline-flex max-w-full min-w-0', className)}>{addressLine}</span>;
+    }
+
     const override = checkOverride(label);
     const hasLabelProp = override != null;
     const warnings = override?.warnings ?? resolved.warnings;
@@ -637,15 +665,7 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
         <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-0.5', className)}>
             {isNameHidden ? line1 : <span className="flex h-6 min-w-0 items-center gap-x-1">{line1}</span>}
             {warningLines}
-            <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
-                {isLink ? (
-                    <Link className="min-w-0" href={href} isExternal={isExternal}>
-                        {fullAddress}
-                    </Link>
-                ) : (
-                    fullAddress
-                )}
-            </Clipboard>
+            {addressLine}
         </span>
     );
 };

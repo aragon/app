@@ -2,7 +2,6 @@
 
 import {
     AddressOutput,
-    addressUtils,
     Button,
     Icon,
     IconType,
@@ -67,7 +66,12 @@ export const NavigationSidebarAccount: React.FC<
                 </span>
                 {user.name != null && (
                     <span className="truncate text-sm text-neutral-500">
-                        {addressUtils.truncateAddress(user.address)}
+                        <AddressOutput
+                            address={user.address}
+                            addressOnly={true}
+                            hasInteractiveAncestor={true}
+                            popover={false}
+                        />
                     </span>
                 )}
             </span>

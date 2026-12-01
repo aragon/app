@@ -4,7 +4,6 @@ import {
     AddressOutput,
     AvatarIcon,
     AvatarStack,
-    addressUtils,
     DaoAvatar,
     Dropdown,
     Icon,
@@ -204,9 +203,16 @@ export const WorkspaceAccountSelector: React.FC<
                         {activeOption?.hasName &&
                             activeOption.account != null && (
                                 <span className="truncate text-sm">
-                                    {addressUtils.truncateAddress(
-                                        activeOption.account.address,
-                                    )}
+                                    <AddressOutput
+                                        address={activeOption.account.address}
+                                        addressOnly={true}
+                                        chainId={
+                                            networkDefinitions[
+                                                activeOption.account.network
+                                            ].id
+                                        }
+                                        hasInteractiveAncestor={true}
+                                    />
                                 </span>
                             )}
                     </span>
@@ -256,9 +262,16 @@ export const WorkspaceAccountSelector: React.FC<
                             </span>
                             {option.hasName && option.account != null && (
                                 <span className="truncate text-sm text-neutral-500">
-                                    {addressUtils.truncateAddress(
-                                        option.account.address,
-                                    )}
+                                    <AddressOutput
+                                        address={option.account.address}
+                                        addressOnly={true}
+                                        chainId={
+                                            networkDefinitions[
+                                                option.account.network
+                                            ].id
+                                        }
+                                        hasInteractiveAncestor={true}
+                                    />
                                 </span>
                             )}
                         </span>

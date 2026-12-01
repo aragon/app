@@ -57,6 +57,11 @@ const meta: Meta<typeof AddressOutput> = {
             description:
                 'Shows the popover on hover, keyboard focus and tap: name, source, warnings, the full address with copy and, for an unnamed address, the button that names it. False turns it all off.',
         },
+        addressOnly: {
+            control: 'boolean',
+            description:
+                'The address only, never a name, beside an entity that shows its own name. The popover keeps the full address and copy.',
+        },
     },
 };
 
@@ -105,6 +110,19 @@ export const Full: Story = {
  * With `href`, the label is rendered as an external explorer link, so a tap keeps navigating. The popover then only
  * opens on hover, and holds the copy button: a link has no inline one.
  */
+/**
+ * With `addressOnly`, the short address sits beside an entity's own name: no name is looked up, and the popover holds
+ * the full address and its copy button.
+ */
+export const AddressOnly: Story = {
+    render: () => (
+        <div className="flex h-20 items-end gap-2 text-sm">
+            <span className="text-neutral-800">Ethereum Sepolia</span>
+            <Resolved addressOnly={true} entry={{ label: 'Treasury', source: 'workspace' }} />
+        </div>
+    ),
+};
+
 export const Link: Story = {
     args: { address, href: `https://etherscan.io/address/${address}` },
     render: (props) => (
@@ -194,9 +212,10 @@ const Resolved: React.FC<{
     onEdit?: boolean;
     boundary?: boolean;
     text?: boolean;
+    addressOnly?: boolean;
     resolve?: () => Promise<null>;
-}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, resolve }) => {
-    const output = <AddressOutput address={address} text={text} />;
+}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, addressOnly, resolve }) => {
+    const output = <AddressOutput address={address} addressOnly={addressOnly} text={text} />;
 
     return (
         <AddressResolutionProvider

@@ -40,14 +40,18 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
 - **`<AddressDisplayBoundary />`**: for screens where the user approves or signs. Below it every `AddressOutput` shows
   the name and the full address together, with no popover and no edit button, and each warning as a line of text (icon
   and text on the warning colour) between them. A name that looks like an address is not shown there: line 1 says so.
-  A link stays on the full address.
+  A link stays on the full address. An `addressOnly` address shows its full address alone.
+- **`addressOnly` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows the
+  short address, never a name, with the popover holding the full address and its copy button. Use it instead of a
+  plain `truncateAddress` text.
 
 Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
 characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`
 (`invalid-label`); emoji stay as they are. A name that looks like an address (`address-like-name`), such as an ENS name
 `0xa0b8…eb48.eth`, shows with a warning and loses its start, never its end, so the domain stays whole. Plain-text places (`useResolveAddressText`) show the address
 instead, since they have no room for the warning. Names that start with `0x`, or that equal one of your own names for
-another address, are shown with a warning. An address text that opens a popover has a dotted underline.
+another address, are shown with a warning. An address text that opens a popover has a dotted underline. It sets no cursor of its own (the browser default shows),
+except the pointer when the address is a link or sits in a `DataList.Item` that is a link or a button.
 
 `label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own fixed name,
 such as a token symbol. Leave it unset normally. An override wins only if it passes the same checks; otherwise the

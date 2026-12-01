@@ -102,6 +102,7 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
         address,
         networkDefinitions[network].id,
     );
+    // The checkbox is named in plain text: the short address is a string here.
     const shortAddress = addressUtils.truncateAddress(address);
 
     // The DAOs resolved by `useWorkspaceDaos` already have the workspace metadata applied, so the indexed name is
@@ -162,7 +163,13 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                             </span>
                             {name != null && (
                                 <span className="truncate text-neutral-500">
-                                    {shortAddress}
+                                    {/* A button, which the row lifts above its click overlay. */}
+                                    <AddressOutput
+                                        address={address}
+                                        addressOnly={true}
+                                        chainId={networkDefinitions[network].id}
+                                        copy={false}
+                                    />
                                 </span>
                             )}
                         </span>

@@ -1,7 +1,6 @@
 import {
     AddressOutput,
     Avatar,
-    addressUtils,
     DaoAvatar,
     Spinner,
     Tag,
@@ -95,7 +94,12 @@ export const CreateWorkspaceFormAccountIdentity: React.FC<
                 </span>
                 {resolvedName != null && (
                     <span className="truncate text-sm leading-tight text-neutral-500">
-                        {addressUtils.truncateAddress(address)}
+                        <AddressOutput
+                            address={address}
+                            addressOnly={true}
+                            chainId={networkDefinitions[accountInfo.network].id}
+                            copy={false}
+                        />
                     </span>
                 )}
             </div>
