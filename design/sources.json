@@ -1034,7 +1034,7 @@
         },
         "XeDepositDialog": {
             "sources": [
-                "apps/app/src/modules/finance/constants/**"
+                "apps/app/src/modules/finance/dialogs/depositDialog/**"
             ]
         }
     }
