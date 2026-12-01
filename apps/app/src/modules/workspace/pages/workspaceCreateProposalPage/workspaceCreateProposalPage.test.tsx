@@ -27,6 +27,7 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
 
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const pluginAddress = '0x9fc3dc011b461664c835f2527fffb1169b3c213e';
+    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
 
     beforeEach(() => {
         isEnabledSpy.mockResolvedValue(true);
@@ -77,6 +78,24 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
             addressOrEns: address,
             pluginAddress,
         });
+    });
+
+    it('exits to the proposals scoped to the account when the reader cannot create the proposal', async () => {
+        const { page } = await createTestComponent();
+
+        expect(page.props.exitPath).toEqual(`/proposals?scope=${accountId}`);
+    });
+
+    it('scopes the exit to the checksummed account for a lowercase address on the path', async () => {
+        const { page } = await createTestComponent({
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address: address.toLowerCase(),
+                pluginAddress,
+            }),
+        });
+
+        expect(page.props.exitPath).toEqual(`/proposals?scope=${accountId}`);
     });
 
     it('renders the 404 page when the workspaces flag is disabled', async () => {

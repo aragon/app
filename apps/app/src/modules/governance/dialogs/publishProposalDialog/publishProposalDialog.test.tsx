@@ -141,6 +141,31 @@ describe('<PublishProposalDialog /> component', () => {
         );
     });
 
+    it('falls back to the proposals of the DAO while indexing, or to the given indexing fallback URL', () => {
+        const dao = generateDao({ address: '0xabc' });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(createTestComponent({ location: generateDialogLocation() }));
+        expect(TransactionDialog).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                indexingFallbackUrl: `/dao/${dao.network}/${dao.address}/proposals`,
+            }),
+            undefined,
+        );
+
+        const indexingFallbackUrl = '/proposals?scope=ethereum-mainnet-0xabc';
+        render(
+            createTestComponent({
+                location: generateDialogLocation({ indexingFallbackUrl }),
+            }),
+        );
+        expect(TransactionDialog).toHaveBeenLastCalledWith(
+            expect.objectContaining({ indexingFallbackUrl }),
+            undefined,
+        );
+    });
+
     it('renders a draft version of the proposal being created', () => {
         const proposal = generateProposalCreate({
             title: 'Proposal title',

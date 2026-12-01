@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as UseDaoPlugins from '@/shared/hooks/useDaoPlugins';
@@ -21,8 +22,13 @@ describe('useProposalPermissionCheckGuard hook', () => {
     const useDaoPluginsSpy = jest.spyOn(UseDaoPlugins, 'useDaoPlugins');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
+    const useWizardReturnToSpy = jest.spyOn(
+        UseWizardReturnTo,
+        'useWizardReturnTo',
+    );
 
     beforeEach(() => {
+        useWizardReturnToSpy.mockReturnValue(undefined);
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: generateDao() }),
         );
@@ -33,6 +39,7 @@ describe('useProposalPermissionCheckGuard hook', () => {
         useDaoPluginsSpy.mockReset();
         useRouterSpy.mockReset();
         useDaoSpy.mockReset();
+        useWizardReturnToSpy.mockReset();
     });
 
     it('calls createProposalGuard when canCreateProposal check returns false', () => {
@@ -108,6 +115,61 @@ describe('useProposalPermissionCheckGuard hook', () => {
         expect(mockRouter.push).toHaveBeenCalledWith(
             `/dao/${daoNetwork}/${daoAddress}/${redirectTab}`,
         );
+    });
+
+    it('redirects to the exit path instead of the DAO tab when permission check fails', () => {
+        const exitPath = '/proposals?scope=ethereum-mainnet-0x12345';
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({ meta: generateDaoPlugin() }),
+        ]);
+        usePermissionCheckGuardSpy.mockReturnValue({
+            result: false,
+            check: jest.fn(),
+        });
+        const mockRouter = { push: jest.fn() };
+        useRouterSpy.mockReturnValue(
+            mockRouter as unknown as AppRouterInstance,
+        );
+
+        renderHook(() =>
+            useProposalPermissionCheckGuard({
+                daoId: 'dao-id',
+                pluginAddress: 'plugin-address',
+                redirectTab: 'proposals',
+                exitPath,
+            }),
+        );
+
+        usePermissionCheckGuardSpy.mock.calls[0][0].onError!();
+        expect(mockRouter.push).toHaveBeenCalledWith(exitPath);
+    });
+
+    it('redirects to the returnTo path over the exit path when permission check fails', () => {
+        const returnTo =
+            '/proposals?scope=ethereum-mainnet-0x12345&proposals=all';
+        useWizardReturnToSpy.mockReturnValue(returnTo);
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({ meta: generateDaoPlugin() }),
+        ]);
+        usePermissionCheckGuardSpy.mockReturnValue({
+            result: false,
+            check: jest.fn(),
+        });
+        const mockRouter = { push: jest.fn() };
+        useRouterSpy.mockReturnValue(
+            mockRouter as unknown as AppRouterInstance,
+        );
+
+        renderHook(() =>
+            useProposalPermissionCheckGuard({
+                daoId: 'dao-id',
+                pluginAddress: 'plugin-address',
+                exitPath: '/proposals',
+            }),
+        );
+
+        usePermissionCheckGuardSpy.mock.calls[0][0].onError!();
+        expect(mockRouter.push).toHaveBeenCalledWith(returnTo);
     });
 
     it('calls createProposalGuard only once even when component re-renders with canCreateProposal false', () => {

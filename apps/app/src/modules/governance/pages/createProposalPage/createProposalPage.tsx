@@ -8,12 +8,16 @@ export interface ICreateProposalPageProps {
      * DAO page parameters.
      */
     params: Promise<ICreateProposalPageParams>;
+    /**
+     * Exit of the wizard when the reader cannot create the proposal. Defaults to the proposals of the DAO.
+     */
+    exitPath?: string;
 }
 
 export const CreateProposalPage: React.FC<ICreateProposalPageProps> = async (
     props,
 ) => {
-    const { params } = props;
+    const { params, exitPath } = props;
     const { addressOrEns, network, pluginAddress } = await params;
     const daoId = await daoUtils.resolveDaoId({ addressOrEns, network });
 
@@ -21,6 +25,7 @@ export const CreateProposalPage: React.FC<ICreateProposalPageProps> = async (
         <Page.Container>
             <CreateProposalPageClient
                 daoId={daoId}
+                exitPath={exitPath}
                 pluginAddress={pluginAddress}
             />
         </Page.Container>

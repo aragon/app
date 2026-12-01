@@ -13,7 +13,9 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 
 jest.mock('./createProposalPageClient', () => ({
-    CreateProposalPageClient: () => <div data-testid="page-client-mock" />,
+    CreateProposalPageClient: (props: { exitPath?: string }) => (
+        <div data-exit-path={props.exitPath} data-testid="page-client-mock" />
+    ),
 }));
 
 describe('<CreateProposalPage /> component', () => {
@@ -37,5 +39,15 @@ describe('<CreateProposalPage /> component', () => {
     it('renders the client component', async () => {
         render(await createTestComponent());
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
+    });
+
+    it('passes the exit path to the client component', async () => {
+        const exitPath = '/proposals?scope=ethereum-mainnet-0x123';
+        render(await createTestComponent({ exitPath }));
+        expect(
+            screen
+                .getByTestId('page-client-mock')
+                .getAttribute('data-exit-path'),
+        ).toEqual(exitPath);
     });
 });

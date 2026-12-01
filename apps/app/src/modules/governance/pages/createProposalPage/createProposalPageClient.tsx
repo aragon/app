@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -42,15 +43,20 @@ export interface ICreateProposalPageClientProps {
      * Address of the plugin to create the proposal for.
      */
     pluginAddress: string;
+    /**
+     * Exit of the wizard when the reader cannot create the proposal. Defaults to the proposals of the DAO.
+     */
+    exitPath?: string;
 }
 
 export const CreateProposalPageClient: React.FC<
     ICreateProposalPageClientProps
 > = (props) => {
-    const { daoId, pluginAddress } = props;
+    const { daoId, pluginAddress, exitPath } = props;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const returnTo = useWizardReturnTo();
 
     // Undefined only when the plugin address is unknown (e.g. a stale link to an uninstalled
     // process), which is why the not-found state below needs no loading guard: the route's
@@ -69,7 +75,11 @@ export const CreateProposalPageClient: React.FC<
         daoId,
         pluginAddress,
         redirectTab: 'proposals',
+        exitPath,
     });
+
+    // Exit of the wizard as its close link has it; undefined on a DAO route, where the exits fall back to the DAO.
+    const wizardExitUrl = returnTo ?? exitPath;
 
     const [prepareActions, setPrepareActions] =
         useState<PrepareProposalActionMap>({});
@@ -106,7 +116,9 @@ export const CreateProposalPageClient: React.FC<
 
         return (
             <Page.Error
-                actionLink={daoUtils.getDaoUrl(dao, 'proposals')}
+                actionLink={
+                    wizardExitUrl ?? daoUtils.getDaoUrl(dao, 'proposals')
+                }
                 error={errorUtils.serialize(pluginNotFoundError)}
                 errorNamespace="app.governance.createProposalPage.error"
             />
@@ -122,6 +134,7 @@ export const CreateProposalPageClient: React.FC<
             daoId,
             plugin,
             prepareActions,
+            indexingFallbackUrl: wizardExitUrl,
         };
 
         // Editing the form after closing the dialog produces a new intentId, so the prior in-flight

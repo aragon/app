@@ -63,6 +63,10 @@ export interface IPublishProposalDialogParams<
      * Information about the stepper in the current transaction dialog.
      */
     transactionInfo?: ITransactionInfo;
+    /**
+     * Page the reader can proceed to while the new proposal is being indexed. Defaults to the proposals of the DAO.
+     */
+    indexingFallbackUrl?: string;
 }
 
 export interface IPublishProposalDialogProps

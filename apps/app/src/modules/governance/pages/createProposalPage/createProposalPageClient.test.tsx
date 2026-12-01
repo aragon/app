@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as usePermissionCheckGuard from '@/modules/governance/hooks/usePermissionCheckGuard';
 import * as daoService from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -46,8 +47,13 @@ describe('<CreateProposalPageClient /> component', () => {
     const clearActiveSpy = jest.spyOn(pendingTransactionManager, 'clearActive');
     const resumeRegistryGetSpy = jest.spyOn(proposalResumeRegistry, 'get');
     const trackAnalyticsSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+    const useWizardReturnToSpy = jest.spyOn(
+        UseWizardReturnTo,
+        'useWizardReturnTo',
+    );
 
     beforeEach(() => {
+        useWizardReturnToSpy.mockReturnValue(undefined);
         getActiveSpy.mockReturnValue([]);
         clearActiveSpy.mockImplementation(() => undefined);
         resumeRegistryGetSpy.mockReturnValue(undefined);
@@ -72,6 +78,7 @@ describe('<CreateProposalPageClient /> component', () => {
         clearActiveSpy.mockReset();
         resumeRegistryGetSpy.mockReset();
         trackAnalyticsSpy.mockReset();
+        useWizardReturnToSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -235,5 +242,65 @@ describe('<CreateProposalPageClient /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(screen.queryByTestId('steps-mock')).not.toBeInTheDocument();
+    });
+
+    it('passes the exit path as indexing fallback of the publish proposal dialog', async () => {
+        const exitPath = '/proposals?scope=ethereum-mainnet-0x123';
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        render(createTestComponent({ exitPath }));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
+            params: expect.objectContaining({ indexingFallbackUrl: exitPath }),
+        });
+    });
+
+    it('prefers the returnTo path over the exit path as indexing fallback of the publish proposal dialog', async () => {
+        const returnTo = '/proposals?proposals=all';
+        useWizardReturnToSpy.mockReturnValue(returnTo);
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        render(createTestComponent({ exitPath: '/proposals' }));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
+            params: expect.objectContaining({ indexingFallbackUrl: returnTo }),
+        });
+    });
+
+    it('links the not-found state to the proposals of the DAO by default', () => {
+        const dao = generateDao({ address: '0xabc' });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        useDaoPluginsSpy.mockReturnValue([]);
+        render(createTestComponent());
+        const link = screen.getByRole('link', {
+            name: 'app.governance.createProposalPage.error.action',
+        });
+        expect(link.getAttribute('href')).toEqual(
+            `/dao/${dao.network}/${dao.address}/proposals`,
+        );
+    });
+
+    it('links the not-found state to the returnTo path, then to the exit path', () => {
+        useDaoPluginsSpy.mockReturnValue([]);
+        const exitPath = '/proposals?scope=ethereum-mainnet-0x123';
+        const { unmount } = render(createTestComponent({ exitPath }));
+        const linkName = 'app.governance.createProposalPage.error.action';
+        expect(
+            screen.getByRole('link', { name: linkName }).getAttribute('href'),
+        ).toEqual(exitPath);
+        unmount();
+
+        const returnTo = '/proposals?proposals=all';
+        useWizardReturnToSpy.mockReturnValue(returnTo);
+        render(createTestComponent({ exitPath }));
+        expect(
+            screen.getByRole('link', { name: linkName }).getAttribute('href'),
+        ).toEqual(returnTo);
     });
 });

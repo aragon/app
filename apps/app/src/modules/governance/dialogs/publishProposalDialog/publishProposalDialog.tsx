@@ -50,6 +50,7 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
         prepareActions,
         translationNamespace,
         transactionInfo,
+        indexingFallbackUrl,
     } = location.params;
 
     const { title, summary } = proposal;
@@ -190,7 +191,9 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             }}
             customSteps={customSteps}
             description={t(`${namespace}.description`)}
-            indexingFallbackUrl={daoUtils.getDaoUrl(dao, 'proposals')}
+            indexingFallbackUrl={
+                indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals')
+            }
             intent={{ id: intentId, scope: intentScope }}
             network={dao?.network}
             onIndexed={rendersProposalStatusCard ? handleIndexed : undefined}
