@@ -352,6 +352,26 @@ describe('address resolution', () => {
             expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
         });
 
+        it('flags a look-alike name from a resolver or the accounts like an address-like ENS name', async () => {
+            const fromResolver = hook(b, {
+                resolve: () => Promise.resolve({ label: 'OxAbC1…dEf2', source: 'ens' as const }),
+            });
+            await act(async () => undefined);
+            expect(fromResolver.result.current).toMatchObject({
+                label: 'OxAbC1…dEf2',
+                warnings: ['address-like-name'],
+            });
+            const account = hook(a, {
+                entries: entriesOf([a, 0, { label: '0×AbC1…dEf2', source: 'known-account' }]),
+            });
+            expect(account.result.current.warnings).toEqual(['address-like-name']);
+        });
+
+        it('flags a name from another workspace named like an address', () => {
+            const entries = entriesOf([a, 0, other('Treasury', { sourceLabel: '0xa0b8…eb48' })]);
+            expect(hook(a, { entries }).result.current.warnings).toEqual(['address-like-name']);
+        });
+
         it('keeps 0xDAO with a warning', () => {
             const { result } = hook(a, { entries: entriesOf([a, 0, own('0xDAO')]) });
             expect(result.current).toMatchObject({ label: '0xDAO', warnings: ['looks-like-address'] });
@@ -391,6 +411,14 @@ describe('address resolution', () => {
             const { result } = hook(a, { entries, chainId: 8453 });
             // Your name for the same address, on any network, is yours for it: no same-name warning.
             expect(result.current).toMatchObject({ source: 'other-workspace', chainId: 8453, warnings: [] });
+        });
+
+        it('warns on a name that differs from yours only by look-alike characters', () => {
+            const entries = entriesOf([a, 0, own('Wallet 3')], [b, 0, other('Wallet \u0437')]);
+            expect(hook(b, { entries }).result.current).toMatchObject({
+                label: 'Wallet \u0437',
+                warnings: ['same-name-as-yours'],
+            });
         });
 
         it('compares names without the emoji form selector', () => {
@@ -534,6 +562,7 @@ describe('address resolution', () => {
             expect(text(a, entriesOf([a, 0, other('Treasury')]))).toBe('Workspace C › Treasury');
             expect(text(a, new Map())).toBe('0xd8da…6045');
             expect(text(a, entriesOf([a, 0, own('Vault 0x123456')]))).toBe('0xd8da…6045');
+            expect(text(a, entriesOf([a, 0, other('OxAbC1…dEf2')]))).toBe('0xd8da…6045');
             // Plain text has no room for the warning of a name that fails the checks.
             expect(text(a, entriesOf([a, 0, own('Trea\u200Bsury')]))).toBe('0xd8da…6045');
             // Nor for a name saved for another network than the one known here.

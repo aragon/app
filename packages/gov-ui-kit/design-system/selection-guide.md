@@ -162,7 +162,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:673`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:678`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -2481,7 +2481,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressNameError
 
-`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-ens'`, `'confusing-word'`
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
 
 ### AddressSource
 

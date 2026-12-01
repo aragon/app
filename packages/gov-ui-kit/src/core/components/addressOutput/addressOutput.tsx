@@ -176,10 +176,18 @@ const PopoverAddress: React.FC<{ address: string }> = ({ address }) => (
     </span>
 );
 
+// The icon before a warning text: a box as tall as one 16px line of that text, so the icon sits in the middle of its
+// first line.
+const WarningLineIcon: React.FC = () => (
+    <span className="flex h-4 shrink-0 items-center">
+        <Icon icon={IconType.WARNING} size="sm" />
+    </span>
+);
+
 // A warning where the user signs: text with its icon, on the warning colour, so it stands out from the name.
 const SigningWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <span className="flex items-start gap-1 rounded-md bg-warning-100 px-1.5 py-0.5 text-xs leading-normal text-warning-800">
-        <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
+    <span className="flex items-start gap-1 rounded-md bg-warning-100 px-1.5 py-0.5 text-xs leading-4 text-warning-800">
+        <WarningLineIcon />
         {children}
     </span>
 );
@@ -456,15 +464,12 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 {/* The warnings stand apart from the name: 20px below it, where the other blocks are 12px apart. */}
                 {sortWarnings(warnings).map((warning, index) => (
                     <span
-                        className={classNames(
-                            'flex items-start gap-1.5 px-0.5 text-xs leading-normal text-warning-800',
-                            {
-                                'mt-2': nameSource != null && index === 0,
-                            },
-                        )}
+                        className={classNames('flex items-start gap-1.5 px-0.5 text-xs leading-4 text-warning-800', {
+                            'mt-2': nameSource != null && index === 0,
+                        })}
                         key={warning}
                     >
-                        <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
+                        <WarningLineIcon />
                         <span className="grow">{texts[warningTextKey[warning]]}</span>
                         {(warning === 'invalid-label' || warning === 'address-like-name') && editButton}
                     </span>

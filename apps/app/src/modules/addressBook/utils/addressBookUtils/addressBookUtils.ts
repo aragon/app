@@ -66,10 +66,12 @@ class AddressBookUtils {
             currentWorkspaceId,
         );
 
+        // The popover names the open workspace on the source line of its own names.
         for (const alias of this.readAliases(current)) {
             this.addOnce(entries, alias, {
                 label: alias.name,
                 source: 'workspace',
+                sourceLabel: current?.name,
             });
         }
 

@@ -5,6 +5,7 @@ import {
     classifyAddressLike,
     formatAddressText,
     isSafeToDisplay,
+    normalizeName,
     revealUnsafeCharacters,
     validateName,
 } from './addressLabelUtils';
@@ -25,13 +26,59 @@ describe('addressLabelUtils', () => {
             ['０ｘ１２３４５６', 'address'],
             ['Vault 0x1234…abcd', 'address'],
             ['Vault 0x123456', 'address'],
+            ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 'address'],
             ['0xDAO', 'prefix'],
-            ['0x12345', 'prefix'],
+            ['0x123', 'prefix'],
+            // `0x` and 4 or more hex characters at the start of a word.
+            ['0x12345', 'address'],
+            ['0xBeef', 'address'],
+            // Look-alikes read as what they imitate.
+            ['OxAbC1…dEf2', 'address'], // letter O
+            ['0×AbC1…dEf2', 'address'], // multiplication sign
+            ['0xAbCl…dEf2', 'address'], // lowercase L
+            ['Treasury OxAbC1…dEf2', 'address'],
+            ['\u041E\u0445\u0430bc1', 'address'], // Cyrillic O, ha and a
+            // The short form of an address: 3 or more hex characters on each side of the ellipsis.
+            ['AbC1…dEf2', 'address'],
+            ['abc...def', 'address'],
+            ['abc..def', 'address'],
+            // More look-alikes of x, 0 and the digits 3, 4 and 6.
+            ['0\u03C7abc1', 'address'], // Greek chi
+            ['0\u2715abc1', 'address'], // cross mark
+            ['0\u2A2Fabc1', 'address'], // vector cross product
+            ['\u0585xabc1', 'address'], // Armenian o
+            ['\u1D0Fxabc1', 'address'], // small capital o
+            ['0x\u0417\u0427\u0431a', 'address'], // Cyrillic Ze, Che and be as 3, 4 and 6
+            ['abc\u22EFdef', 'address'], // midline ellipsis
+            ['abc\u00B7\u00B7def', 'address'], // two middle dots
+            ['abc\u00B7\u00B7\u00B7def', 'address'],
+            // Digits alone on both sides are a range, not an address.
+            ['Grants 2024...2025', null],
+            ['Budget 100..500', null],
+            ['Q1 2024..2025', null],
+            ['Cafe...Bed', 'address'],
+            // Names with those letters stay names.
+            ['Oliver', null],
+            ['Hall', null],
+            ['Oxford', null],
+            ['Box Cafe', null],
+            ['Xbox Face', null],
             ['Treasury', null],
             ['Box 0x12', null],
             ['', null],
         ])('classifies %p as %p', (text, expected) => {
             expect(classifyAddressLike(text)).toBe(expected);
+        });
+
+        it('refuses to save a name that imitates an address with look-alikes', () => {
+            for (const name of ['OxAbC1…dEf2', '0×AbC1…dEf2', '0xAbCl…dEf2', 'Treasury OxAbC1…dEf2']) {
+                expect(validateName(name)).toEqual({ ok: false, reason: 'looks-like-address' });
+            }
+            expect(validateName('Oliver')).toEqual({ ok: true, warnings: [] });
+            // The short form gets its own reason, so the error says why.
+            expect(validateName('Cafe...Bed')).toEqual({ ok: false, reason: 'looks-like-short-address' });
+            expect(validateName('Grants 2024...2025')).toEqual({ ok: true, warnings: [] });
+            expect(validateName('0xDAO')).toEqual({ ok: true, warnings: ['looks-like-address'] });
         });
     });
 
@@ -96,19 +143,42 @@ describe('addressLabelUtils', () => {
         });
     });
 
+    describe('normalizeName', () => {
+        it.each([
+            ['Wallet 3', 'Wallet \u0437'], // Cyrillic ze
+            ['Treasury', 'Tre\u0430sury'], // Cyrillic a
+            ['Hall', 'Ha11'],
+            ['Bob', 'B0b'],
+            ['Main Safe', '  main   SAFE '],
+        ])('reads %p and %p as the same name', (first, second) => {
+            expect(normalizeName(first)).toBe(normalizeName(second));
+        });
+
+        it.each([
+            ['Wallet 3', 'Wallet 4'],
+            ['Treasury', 'Treasure'],
+            ['Hall', 'Hull'],
+        ])('reads %p and %p as different names', (first, second) => {
+            expect(normalizeName(first)).not.toBe(normalizeName(second));
+        });
+    });
+
     describe('checkLabel', () => {
         it('keeps a safe label with no warnings', () => {
             expect(checkLabel({ label: 'Treasury', source: 'workspace' })).toEqual({ ok: true, warnings: [] });
         });
 
         it('fails a label that looks like an address or is unsafe', () => {
-            expect(checkLabel({ label: 'Vault 0x123456', source: 'ens' })).toEqual({ ok: false });
-            expect(checkLabel({ label: 'a‮b', source: 'known-account' })).toEqual({ ok: false });
+            expect(checkLabel({ label: 'Vault 0x123456', source: 'ens' })).toEqual({ ok: false, isAddressLike: true });
+            expect(checkLabel({ label: 'a‮b', source: 'known-account' })).toEqual({ ok: false, isAddressLike: false });
         });
 
         it('refuses a name that hides a variation selector, so it cannot pass as another', () => {
             expect(validateName('Main\uFE0F Safe')).toEqual({ ok: false, reason: 'invalid-characters' });
-            expect(checkLabel({ label: 'Main\uFE0F Safe', source: 'other-workspace' })).toEqual({ ok: false });
+            expect(checkLabel({ label: 'Main\uFE0F Safe', source: 'other-workspace' })).toEqual({
+                ok: false,
+                isAddressLike: false,
+            });
         });
 
         it('passes a joined emoji, as saving does', () => {
@@ -123,9 +193,29 @@ describe('addressLabelUtils', () => {
             });
         });
 
+        it('passes your own name whatever the name of your workspace, which is only shown', () => {
+            expect(checkLabel({ label: 'A', source: 'workspace', sourceLabel: 'W\u200B' })).toEqual({
+                ok: true,
+                warnings: [],
+            });
+        });
+
         it('fails an entry whose workspace or network text is unsafe', () => {
-            expect(checkLabel({ label: 'A', source: 'other-workspace', sourceLabel: 'W​' })).toEqual({ ok: false });
-            expect(checkLabel({ label: 'A', source: 'workspace', networkLabel: 'N › x' })).toEqual({ ok: false });
+            expect(checkLabel({ label: 'A', source: 'other-workspace', sourceLabel: 'W​' })).toEqual({
+                ok: false,
+                isAddressLike: false,
+            });
+            expect(checkLabel({ label: 'A', source: 'workspace', networkLabel: 'N › x' })).toEqual({
+                ok: false,
+                isAddressLike: false,
+            });
+        });
+
+        it('treats another workspace named like an address as an address-like name', () => {
+            expect(checkLabel({ label: 'Treasury', source: 'other-workspace', sourceLabel: '0xa0b8…eb48' })).toEqual({
+                ok: false,
+                isAddressLike: true,
+            });
         });
     });
 
@@ -181,7 +271,7 @@ describe('addressLabelUtils', () => {
         // Invariant 8: both use classifyAddressLike, so `address` is a form error and a dropped label.
         for (const text of ['0x123456', 'Vault 0x123456', '０ｘ１２３４５６']) {
             expect(validateName(text)).toEqual({ ok: false, reason: 'looks-like-address' });
-            expect(checkLabel({ label: text, source: 'workspace' })).toEqual({ ok: false });
+            expect(checkLabel({ label: text, source: 'workspace' })).toEqual({ ok: false, isAddressLike: true });
         }
         expect(validateName('0xDAO')).toEqual({ ok: true, warnings: ['looks-like-address'] });
         expect(checkLabel({ label: '0xDAO', source: 'workspace' })).toEqual({

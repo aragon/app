@@ -51,13 +51,16 @@ describe('addressBookUtils.buildEntries', () => {
             }),
         ]);
 
+        // The open workspace's name is the source line of its own names.
         expect(entries.get(addressEntryKey(a, 0))).toEqual({
             label: 'Treasury',
             source: 'workspace',
+            sourceLabel: 'Workspace current',
         });
         expect(entries.get(addressEntryKey(b, baseId))).toEqual({
             label: 'Base Safe',
             source: 'workspace',
+            sourceLabel: 'Workspace current',
             networkLabel: 'Base',
         });
     });
@@ -261,7 +264,11 @@ describe('addressBookUtils.buildEntries', () => {
 
         for (const id of [undefined, 'missing']) {
             const entry = build(workspaces, id).get(addressEntryKey(a, 0));
-            expect(entry).toEqual({ label: 'Alpha name', source: 'workspace' });
+            expect(entry).toEqual({
+                label: 'Alpha name',
+                source: 'workspace',
+                sourceLabel: 'Alpha',
+            });
         }
     });
 

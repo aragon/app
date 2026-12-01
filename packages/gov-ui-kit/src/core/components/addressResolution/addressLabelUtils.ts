@@ -54,6 +54,7 @@ export type AddressNameError =
     | 'extra-spaces'
     | 'contains-separator'
     | 'looks-like-address'
+    | 'looks-like-short-address'
     | 'looks-like-ens'
     | 'confusing-word';
 
@@ -117,28 +118,87 @@ export const revealUnsafeCharacters = (text: string) =>
 // Unicode normalisation (NFKC turns full-width `０ｘ` into `0x`), then lowercase.
 const toStandardForm = (text: string) => text.normalize('NFKC').toLowerCase();
 
-// The form used to compare names: standard form with no space at the ends and single spaces inside.
-// The emoji form selector (U+FE0F) changes nothing to the eye, so it is left out.
-const toComparableName = (text: string) => toStandardForm(text).replaceAll('\uFE0F', '').trim().replace(/\s+/gu, ' ');
-
 /**
  * Key of an address in the entries of the provider. Network `0` means all networks.
  */
 export const addressEntryKey = (address: string, chainId: number) => `${address.toLowerCase()}:${chainId}`;
 
+// Characters that look like others, mapped to the one they look like. The one table for two uses: whether a name
+// imitates an address, and whether two names look the same. It is read after the standard form, so the text is already
+// lowercase and its full-width forms (`０ｘ`) are plain. Only these checks use it: a name is shown as it was written.
+const lookAlikes: Record<string, string> = {
+    // Like `0`: the letter o, the Greek omicron, the Cyrillic o, the Armenian o and the small capital o.
+    o: '0',
+    ο: '0',
+    о: '0',
+    օ: '0',
+    ᴏ: '0',
+    // Like `x`: the multiplication signs, the cross mark, the Cyrillic ha and the Greek chi.
+    '×': 'x',
+    '⨯': 'x',
+    '✕': 'x',
+    х: 'x',
+    χ: 'x',
+    // Like the digits 3, 4 and 6: the Cyrillic ze, che and be (lowercase, as the standard form reads them).
+    з: '3',
+    ч: '4',
+    б: '6',
+    // Like `1`, a hex digit: the letters l and i (the lowercase of I), the dotless i and the vertical bar.
+    l: '1',
+    i: '1',
+    ı: '1',
+    '|': '1',
+    // Like the hex letters a to f: their Cyrillic and Greek twins.
+    а: 'a',
+    α: 'a',
+    ь: 'b',
+    с: 'c',
+    ϲ: 'c',
+    ԁ: 'd',
+    е: 'e',
+    ε: 'e',
+};
+
+// The text as the eye reads it: standard form, then every look-alike mapped.
+const toSkeleton = (text: string) =>
+    Array.from(toStandardForm(text), (character) => lookAlikes[character] ?? character).join('');
+
+// The form used to compare names: the skeleton with no space at the ends and single spaces inside, so names that differ
+// only by look-alikes (`Wallet 3` and `Wallet з`) are the same name. The emoji form selector (U+FE0F) changes nothing to
+// the eye, so it is left out.
+const toComparableName = (text: string) => toSkeleton(text).replaceAll('\uFE0F', '').trim().replace(/\s+/gu, ' ');
+
 /**
  * The one rule that tells whether a name looks like an address, shared by the form, the provider and the app.
- * - `address`: after removing every character that is not a letter or a digit, it contains `0x` and 6 or more hex digits.
+ * - `address`, any of:
+ *   - after removing every character that is not a letter or a digit, it contains `0x` and 6 or more hex digits;
+ *   - read with its look-alikes mapped (`O` as `0`, `×` as `x`, `l` as `1`), a word starts with `0x` and 4 or more hex
+ *     characters (`OxAbC1…`);
+ *   - read the same way, 3 or more hex characters stand on each side of `…`, `⋯`, 2 or 3 dots or middle dots, the
+ *     short form of an address (`AbC1…dEf2`), unless both sides are digits only (`2024..2025`).
  * - `prefix`: it only starts with `0x` (`0xDAO`).
  */
-export const classifyAddressLike = (text: string): AddressLikeKind | null => {
-    const standard = toStandardForm(text);
+// The short form of an address: 3 or more hex characters on each side of an ellipsis (`…`, `⋯`, 2 or 3 dots or middle
+// dots). Digits alone on both sides are a range, such as `2024..2025`, not an address.
+const shortAddressForm = /([0-9a-f]{3,})(?:…|⋯|\.{2,3}|·{2,3})([0-9a-f]{3,})/gu;
+const isDigits = (text: string) => /^\d+$/.test(text);
 
-    if (/0x[0-9a-f]{6,}/.test(standard.replace(/[^\p{L}\p{N}]/gu, ''))) {
+const looksLikeShortAddress = (text: string) =>
+    [...toSkeleton(text).matchAll(shortAddressForm)].some(
+        ([, start = '', end = '']) => !(isDigits(start) && isDigits(end)),
+    );
+
+// `0x` and hex digits: 6 or more anywhere once spaces and signs are removed, or 4 or more at the start of a word.
+const looksLikeAddressStart = (text: string) =>
+    /0x[0-9a-f]{6,}/.test(toStandardForm(text).replace(/[^\p{L}\p{N}]/gu, '')) ||
+    /(?:^|[^\p{L}\p{N}])0x[0-9a-f]{4,}/u.test(toSkeleton(text));
+
+export const classifyAddressLike = (text: string): AddressLikeKind | null => {
+    if (looksLikeAddressStart(text) || looksLikeShortAddress(text)) {
         return 'address';
     }
 
-    return standard.trim().startsWith('0x') ? 'prefix' : null;
+    return toStandardForm(text).trim().startsWith('0x') ? 'prefix' : null;
 };
 
 const getUnsafeReason = (text: string): 'empty' | 'too-long' | 'contains-separator' | 'invalid-characters' | null => {
@@ -169,15 +229,19 @@ export const isSafeToDisplay = (text: string) => getUnsafeReason(text) == null;
  */
 export const checkLabel = (
     entry: Pick<IAddressEntry, 'label' | 'sourceLabel' | 'networkLabel'> & Partial<Pick<IAddressEntry, 'source'>>,
-): { ok: true; warnings: Extract<AddressWarning, 'looks-like-address'>[] } | { ok: false } => {
-    // An empty workspace or network text is no text: the generic one shows instead.
-    const texts = [entry.label, entry.sourceLabel || undefined, entry.networkLabel || undefined].filter(
+): { ok: true; warnings: Extract<AddressWarning, 'looks-like-address'>[] } | { ok: false; isAddressLike: boolean } => {
+    // An empty workspace or network text is no text: the generic one shows instead. Your own workspace's name is yours,
+    // only shown (with its hidden characters revealed): it does not make your names fail.
+    const sourceLabel = entry.source === 'workspace' ? undefined : entry.sourceLabel;
+    const texts = [entry.label, sourceLabel || undefined, entry.networkLabel || undefined].filter(
         (text) => text != null,
     );
     const kind = classifyAddressLike(entry.label);
+    // Another workspace named like an address imitates one as much as a name does.
+    const isAddressLike = kind === 'address' || (sourceLabel != null && classifyAddressLike(sourceLabel) === 'address');
 
-    if (!texts.every(isSafeToDisplay) || kind === 'address') {
-        return { ok: false };
+    if (!texts.every(isSafeToDisplay) || isAddressLike) {
+        return { ok: false, isAddressLike };
     }
 
     return { ok: true, warnings: kind === 'prefix' ? ['looks-like-address'] : [] };
@@ -265,7 +329,8 @@ export const validateName = (text: string): AddressNameResult => {
     const kind = classifyAddressLike(text);
 
     if (kind === 'address') {
-        return { ok: false, reason: 'looks-like-address' };
+        // The short form alone gets its own reason, so the error says why.
+        return { ok: false, reason: looksLikeAddressStart(text) ? 'looks-like-address' : 'looks-like-short-address' };
     }
 
     if (looksLikeEns(text)) {
@@ -280,6 +345,7 @@ export const validateName = (text: string): AddressNameResult => {
 };
 
 /**
- * The form of a name used to compare it with other names.
+ * The form of a name used to compare it with other names: two names that differ only by look-alike characters compare
+ * equal.
  */
 export const normalizeName = toComparableName;

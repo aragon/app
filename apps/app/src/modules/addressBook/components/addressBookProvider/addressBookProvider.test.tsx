@@ -70,6 +70,21 @@ describe('<AddressBookProvider /> component', () => {
         return screen.findByRole('tooltip');
     };
 
+    it('names the open workspace on the source line of its own names', async () => {
+        getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+        renderProvider();
+
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+
+        expect(
+            within(await screen.findByRole('tooltip')).getByText('Mine'),
+        ).toBeInTheDocument();
+    });
+
     it('shows the names of the workspaces in the kit widgets, with no label passed', async () => {
         getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
         renderProvider();

@@ -293,6 +293,28 @@ describe('workspaceAliasUtils', () => {
             ).toBeUndefined();
         });
 
+        it('finds a name that differs only by look-alike characters, and only that', () => {
+            const named = [
+                { address: lower, name: 'Wallet 3' },
+                { address: lower, name: 'Treasury' },
+                { address: lower, name: 'Hall' },
+            ];
+            for (const name of ['Wallet \u0437', 'Tre\u0430sury', 'Ha11']) {
+                expect(
+                    workspaceAliasUtils.findSameName(named, {
+                        address: lookAlike,
+                        name,
+                    }),
+                ).toBeDefined();
+            }
+            expect(
+                workspaceAliasUtils.findSameName(named, {
+                    address: lookAlike,
+                    name: 'Wallet 4',
+                }),
+            ).toBeUndefined();
+        });
+
         it('finds a named address with the same first and last 4 characters', () => {
             expect(
                 workspaceAliasUtils.findLookAlike([treasury], lookAlike),

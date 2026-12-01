@@ -3,7 +3,6 @@ import {
     ADDRESS_SOURCE_TIERS,
     type AddressWarning,
     checkLabel,
-    classifyAddressLike,
     type IAddressEntry,
     normalizeName,
     revealUnsafeCharacters,
@@ -137,8 +136,7 @@ export class AddressResolutionStore {
         const checked = checkLabel(hit.entry);
         // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
         const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
-        const failure: AddressWarning =
-            classifyAddressLike(label) === 'address' ? 'address-like-name' : 'invalid-label';
+        const failure: AddressWarning = !checked.ok && checked.isAddressLike ? 'address-like-name' : 'invalid-label';
         const warnings: AddressWarning[] = checked.ok ? [...checked.warnings] : [failure];
 
         if (checked.ok && this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address)) {

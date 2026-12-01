@@ -47,7 +47,8 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
 
 Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
 characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`
-(`invalid-label`); emoji stay as they are. A name that looks like an address (`address-like-name`), such as an ENS name
+(`invalid-label`); emoji stay as they are. A name that looks like an address (`address-like-name`: `0x` and 4 or more hex characters at the start of a word, or 3 or
+more on each side of `…`, read with its look-alikes mapped, such as the letter `O` as `0` or `×` as `x`), such as an ENS name
 `0xa0b8…eb48.eth`, shows with a warning and loses its start, never its end, so the domain stays whole. Plain-text places (`useResolveAddressText`) show the address
 instead, since they have no room for the warning. Names that start with `0x`, or that equal one of your own names for
 another address, are shown with a warning. An address text that opens a popover has a dotted underline. It sets no cursor of its own (the browser default shows),
