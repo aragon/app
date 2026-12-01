@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ChangeEvent, useRef } from 'react';
 import { wizardReturnToParam } from '@/modules/application/components/navigations/navigationWizard';
+import { navigationMenuClassNames } from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import {
@@ -17,6 +18,7 @@ import {
     workspaceAllAccountsSegment,
     workspaceUtils,
 } from '../../utils/workspaceUtils';
+import { WorkspaceMenuItem } from '../workspaceMenuItem';
 
 export interface IWorkspaceSelectorProps {
     /**
@@ -26,7 +28,8 @@ export interface IWorkspaceSelectorProps {
 }
 
 /**
- * Workspace switcher of the workspace navigation: every workspace, plus items to create one and import one from a file.
+ * Workspace switcher of the workspace navigation: every workspace, items to create one and import one from a file,
+ * then the settings of the current workspace.
  */
 export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
     const { workspaceId } = props;
@@ -87,6 +90,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
             <Dropdown.Container
                 align="start"
                 constrainContentWidth={false}
+                contentClassNames={navigationMenuClassNames}
                 customTrigger={
                     <button
                         // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the workspace avatar trigger
@@ -112,37 +116,46 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                     </button>
                 }
             >
-                {workspaces.map(({ id, name, avatar }) => (
-                    <Dropdown.Item
-                        key={id}
-                        onSelect={() => handleSelectWorkspace(id)}
-                        selected={id === workspaceId}
-                    >
-                        <span className="flex min-w-0 items-center gap-nav-related--fixed-12">
+                {workspaces.map(({ id, name, avatar, accounts }) => (
+                    <WorkspaceMenuItem
+                        avatar={
                             <DaoAvatar
                                 className="shrink-0"
                                 name={name}
                                 size="sm"
                                 src={ipfsUtils.cidToSrc(avatar)}
                             />
-                            <span className="truncate">{name}</span>
-                        </span>
-                    </Dropdown.Item>
+                        }
+                        description={t(
+                            workspaceUtils.getAccountCountKey(accounts.length),
+                            { count: accounts.length },
+                        )}
+                        key={id}
+                        label={name}
+                        onSelect={() => handleSelectWorkspace(id)}
+                        selected={id === workspaceId}
+                    />
                 ))}
-                <Dropdown.Item
+                <WorkspaceMenuItem
                     icon={IconType.PLUS}
-                    iconPosition="left"
+                    label={t('app.workspace.workspaceSelector.create')}
                     onSelect={handleCreateWorkspace}
-                >
-                    {t('app.workspace.workspaceSelector.create')}
-                </Dropdown.Item>
-                <Dropdown.Item
+                />
+                <WorkspaceMenuItem
                     icon={IconType.DEPOSIT}
-                    iconPosition="left"
+                    label={t('app.workspace.workspaceSelector.import')}
                     onSelect={() => fileInputRef.current?.click()}
-                >
-                    {t('app.workspace.workspaceSelector.import')}
-                </Dropdown.Item>
+                />
+                <hr className="border-t border-surface-secondary" />
+                <WorkspaceMenuItem
+                    aria-label={t(
+                        'app.workspace.workspaceSelector.settingsLabel',
+                        { workspace: workspace?.name },
+                    )}
+                    href={workspaceUtils.getWorkspaceAdminUrl(workspaceId)}
+                    icon={IconType.SETTINGS}
+                    label={t('app.workspace.workspaceSelector.settings')}
+                />
             </Dropdown.Container>
             {/* Outside the dropdown, whose content unmounts on close. */}
             <input

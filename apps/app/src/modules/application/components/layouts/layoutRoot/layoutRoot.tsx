@@ -98,8 +98,8 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
                                     </div>
                                     {isDebugPanelEnabled && <DebugPanelLazy />}
                                 </ErrorBoundary>
-                                {/* The sidebar carries the footer content while it is shown (see LayoutSidebar). */}
-                                <Footer className="group-has-[[data-ftue-landing]]/app:hidden lg:group-has-[[data-app-sidebar]]/app:hidden" />
+                                {/* Pages with the side navigation end their content column with their own footer (see LayoutSidebar). */}
+                                <Footer className="group-has-[[data-app-sidebar]]/app:hidden group-has-[[data-ftue-landing]]/app:hidden" />
                             </div>
                             <SupportChatPanel />
                         </div>

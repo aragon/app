@@ -1,4 +1,3 @@
-import { IconType } from '@aragon/gov-ui-kit';
 import { WorkspaceAccountType } from '@/modules/workspace/api/workspaceService';
 import { navigationWorkspaceUtils } from './navigationWorkspaceUtils';
 
@@ -91,53 +90,17 @@ describe('navigationWorkspace utils', () => {
         });
     });
 
-    describe('buildInboxLinks', () => {
-        it('hides the to-dos link without a connected wallet', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                workspaceId,
-                'all',
-                { isConnected: false, count: 0 },
-            );
-
-            expect(link.hidden).toBeTruthy();
+    describe('getTodosUrl', () => {
+        it('scopes the to-dos to the account', () => {
+            expect(
+                navigationWorkspaceUtils.getTodosUrl(workspaceId, accountId),
+            ).toEqual(`/workspace/demo/${accountId}/todos`);
         });
 
-        it('scopes the to-dos link to the account and badges it with the count waiting', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                workspaceId,
-                accountId,
-                { isConnected: true, count: 5 },
+        it('falls back to the aggregated scope without an account', () => {
+            expect(navigationWorkspaceUtils.getTodosUrl(workspaceId)).toEqual(
+                '/workspace/demo/all/todos',
             );
-
-            expect(link.link).toEqual(`/workspace/demo/${accountId}/todos`);
-            expect(link.hidden).toBeFalsy();
-            expect(link.badge).toEqual('5');
-        });
-
-        it('shows no badge when nothing is waiting', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                workspaceId,
-                'all',
-                { isConnected: true, count: 0 },
-            );
-
-            expect(link.link).toEqual('/workspace/demo/all/todos');
-            expect(link.badge).toBeUndefined();
-        });
-    });
-
-    describe('buildWorkspaceLinks', () => {
-        it('links the workspace to its admin page', () => {
-            const links =
-                navigationWorkspaceUtils.buildWorkspaceLinks(workspaceId);
-
-            expect(links).toEqual([
-                expect.objectContaining({
-                    label: 'app.application.navigationWorkspace.link.admin',
-                    link: '/workspace/demo/admin',
-                    icon: IconType.SETTINGS,
-                }),
-            ]);
         });
     });
 });

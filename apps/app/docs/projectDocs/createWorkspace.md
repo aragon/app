@@ -378,9 +378,8 @@ to the `/dao/…` routes. For a Safe, `WorkspaceAccountSettingsPage` renders `Wo
 "Safe support by route"). Switching account from any of the three sections lands an option that does not have it
 on its overview instead.
 
-`navigationWorkspaceUtils.buildWorkspaceLinks` builds the links of the workspace itself — Workspace admin, to the
-admin page — rendered below a divider. Both lists fill the sidebar (from `lg`) and the navigation dialog (below it).
-The account selector closes with an Add account item opening the Add accounts dialog.
+The section links are the whole list: they fill the sidebar (from `lg`) and the navigation dialog (below it), with no
+group labels. The account selector closes with an Add account item opening the Add accounts dialog.
 
 ### Assets page
 
@@ -956,11 +955,12 @@ preview's included, is `WorkspaceAccountAvatar`, shared with the account rows; w
 alike (the link of a proposal, the signatures a transaction needs) comes from `workspaceTodoUtils`.
 
 The page has no filter of its own; it is a section like the others, served for every scope, so an account-scoped
-URL narrows it to that account. The navigation is three labelled groups
-(`INavigationLinkGroup`): "Inbox" with the "To-dos" link, shown only while a wallet is connected and badged with the
-number waiting in the account scope it opens (`navigationWorkspaceUtils.buildInboxLinks`; the count comes from the
-same query as the to-dos page and the overview, so it costs no extra request); the sections of the account in scope under the workspace name; and "Workspace" with the
-admin link.
+URL narrows it to that account. The sidebar has no link to it: the To do item of the user menu
+(`NavigationUserMenu`, opened from the sidebar account card and from the wallet button of the bar below `lg`) opens
+it, at the URL `navigationWorkspaceUtils.getTodosUrl` builds for the account scope in view. `NavigationWorkspace`
+reads the number waiting there from the same query as the to-dos page and the overview, so it costs no extra
+request, and shows it on the item and as a pill on the account avatar and the wallet button (`NavigationTodoCount`,
+hidden at zero).
 
 Eligibility is computed by the backend. `useWorkspaceTodoData` posts the accounts and the wallet address to
 `query/todo` (`useWorkspaceTodo`), which answers from its stored rows: the wallet's plugin memberships across the DAO
@@ -1067,7 +1067,7 @@ The content column is 800px wide at most, with 32px between the header, the body
 
 `/workspace/{workspaceId}/admin` (`WorkspaceAdminPage`, inside `(workspacePage)`) is where a workspace is seen and
 changed without the wizard. The `admin` segment is static, so it wins over `[accountId]`; the navigation reads it as
-the aggregated scope (`resolveAccountScope`).
+the aggregated scope (`resolveAccountScope`). The "Workspace settings" item of the workspace selector opens it.
 
 - **Details** (in `WorkspaceAdminPageClient`) — name with avatar, description, links. "Edit details" opens
   `WorkspaceEditDetailsDialog` (`WorkspaceDialogId.EDIT_DETAILS`, params `{ workspaceId }`), which reuses

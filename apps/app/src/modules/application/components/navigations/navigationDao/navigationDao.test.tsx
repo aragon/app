@@ -16,6 +16,7 @@ import {
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { ApplicationDialogId } from '../../../constants/applicationDialogId';
+import * as useConnectedUserModule from '../../../hooks/useConnectedUser';
 import { type INavigationDaoProps, NavigationDao } from './navigationDao';
 
 jest.mock('@aragon/gov-ui-kit', () => ({
@@ -277,5 +278,72 @@ describe('<NavigationDao /> component', () => {
         expect(button).toBeInTheDocument();
         await userEvent.click(button);
         expect(open).toHaveBeenCalledWith(ApplicationDialogId.USER);
+    });
+
+    describe('with the sidebar', () => {
+        const useConnectedUserSpy = jest.spyOn(
+            useConnectedUserModule,
+            'useConnectedUser',
+        );
+        const address = '0x097d5e2325C2a98d3Adb0FE771ef66584698c59e';
+
+        beforeEach(() => {
+            useConnectedUserSpy.mockReturnValue({
+                address,
+                ensName: undefined,
+                displayName: undefined,
+                avatarSrc: undefined,
+                addressLink: undefined,
+                profileMode: undefined,
+                openProfile: jest.fn(),
+                disconnect: jest.fn(),
+            });
+        });
+
+        afterEach(() => {
+            useConnectedUserSpy.mockReset();
+        });
+
+        it('opens the connect-wallet dialog from the sidebar connect button', async () => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            render(createTestComponent({ withSidebar: true }));
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: /navigationSidebarAccount.connect/,
+                }),
+            );
+
+            expect(open).toHaveBeenCalledWith(
+                ApplicationDialogId.CONNECT_WALLET,
+            );
+        });
+
+        it('opens the user menu without a To do item from the account card', async () => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            useConnectionSpy.mockReturnValue({
+                address,
+            } as unknown as wagmi.UseConnectionReturnType);
+            useWalletConnectedSpy.mockReturnValue(true);
+            render(createTestComponent({ withSidebar: true }));
+
+            await userEvent.click(
+                screen.getByRole('button', { name: /0x097d…c59e/ }),
+            );
+
+            expect(screen.getByRole('menu')).toBeInTheDocument();
+            expect(
+                screen.queryByRole('menuitem', {
+                    name: /navigationUserMenu.todos/,
+                }),
+            ).not.toBeInTheDocument();
+            expect(open).not.toHaveBeenCalled();
+        });
     });
 });

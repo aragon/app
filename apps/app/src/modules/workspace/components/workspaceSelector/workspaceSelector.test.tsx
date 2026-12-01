@@ -5,8 +5,13 @@ import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
+import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
-import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import {
+    type IWorkspace,
+    WorkspaceAccountType,
+    workspaceService,
+} from '../../api/workspaceService';
 import {
     type IWorkspaceSelectorProps,
     WorkspaceSelector,
@@ -95,7 +100,7 @@ describe('<WorkspaceSelector /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('lists every workspace followed by the create workspace item', async () => {
+    it('lists every workspace followed by the create, import and settings items', async () => {
         getWorkspaceListSpy.mockResolvedValue([
             firstWorkspace,
             secondWorkspace,
@@ -106,12 +111,55 @@ describe('<WorkspaceSelector /> component', () => {
         await openDropdown();
 
         const items = await screen.findAllByRole('menuitem');
-        expect(items).toHaveLength(5);
+        expect(items).toHaveLength(6);
         expect(items[0]).toHaveTextContent('First Workspace');
         expect(items[1]).toHaveTextContent('Second Workspace');
         expect(items[2]).toHaveTextContent('Third Workspace');
         expect(items[3]).toHaveTextContent(/workspaceSelector\.create$/);
         expect(items[4]).toHaveTextContent(/workspaceSelector\.import$/);
+        expect(items[5]).toHaveTextContent(/workspaceSelector\.settings$/);
+    });
+
+    it('counts the accounts of each workspace under its name', async () => {
+        getWorkspaceListSpy.mockResolvedValue([
+            buildWorkspace({
+                accounts: [
+                    {
+                        id: 'ethereum-mainnet-0x1',
+                        type: WorkspaceAccountType.SAFE,
+                        address: '0x1',
+                        network: Network.ETHEREUM_MAINNET,
+                    },
+                ],
+            }),
+            secondWorkspace,
+        ]);
+        render(createTestComponent());
+
+        await openDropdown();
+
+        expect(
+            await screen.findByRole('menuitem', {
+                name: /First Workspace.*\.account \(count=1\)/,
+            }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('menuitem', {
+                name: /Second Workspace.*accounts \(count=0\)/,
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('links the settings item to the admin page of the current workspace', async () => {
+        render(createTestComponent());
+
+        await openDropdown();
+
+        expect(
+            await screen.findByRole('menuitem', {
+                name: 'app.workspace.workspaceSelector.settingsLabel (workspace=First Workspace)',
+            }),
+        ).toHaveAttribute('href', '/workspace/first/admin');
     });
 
     it('opens the overview of the selected workspace', async () => {

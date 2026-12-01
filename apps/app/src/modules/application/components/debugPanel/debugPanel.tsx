@@ -87,8 +87,9 @@ export const DebugPanel: React.FC = () => {
 
     return (
         <>
+            {/* Halfway up: the support chat launcher owns the bottom-right corner and rests above the page footer. */}
             <Button
-                className="fixed right-4.5 bottom-18"
+                className="fixed top-1/2 right-4.5 -translate-y-1/2"
                 iconLeft={IconType.SETTINGS}
                 onClick={togglePanel}
                 size="md"

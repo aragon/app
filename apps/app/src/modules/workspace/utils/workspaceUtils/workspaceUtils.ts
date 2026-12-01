@@ -243,6 +243,16 @@ class WorkspaceUtils {
         this.getWorkspaceUrl(workspaceId, 'admin');
 
     /**
+     * Translation key of an account count ("1 account", "3 accounts"); the count is passed as its `count` value.
+     * @param count - Number of accounts.
+     * @returns The translation key.
+     */
+    getAccountCountKey = (count: number): string =>
+        count === 1
+            ? 'app.workspace.workspaceAccountSelector.account'
+            : 'app.workspace.workspaceAccountSelector.accounts';
+
+    /**
      * URL of a section of a workspace, scoped to one account.
      *
      * The account sits on the path rather than on a query parameter because it decides *what* the page resolves,

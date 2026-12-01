@@ -443,23 +443,19 @@
       },
       "footer": {
         "copyright": "© {{year}} Aragon",
-        "governed": "Governed on",
+        "governed": "Powered by",
         "link": {
           "build": "Build",
-          "explore": "Explore",
           "help": "Support",
           "learn": "Learn",
           "privacy": "Privacy",
-          "termsOfService": "Terms of Service"
+          "termsOfService": "Terms"
         }
       },
       "navigationDao": {
         "a11y": {
           "description": "This dialog provides key DAO details and links to governance, treasury, and community pages",
           "title": "DAO navigation menu"
-        },
-        "dialog": {
-          "explore": "Explore all DAOs"
         },
         "link": {
           "assets": "Assets",
@@ -474,15 +470,18 @@
       "navigationSidebarAccount": {
         "connect": "Connect"
       },
+      "navigationUserMenu": {
+        "disconnect": "Disconnect",
+        "profile": {
+          "create": "Create profile",
+          "edit": "Edit profile"
+        },
+        "todos": "To do"
+      },
       "navigationWorkspace": {
         "a11y": {
           "description": "Navigate between the pages of this workspace",
           "title": "Workspace navigation"
-        },
-        "group": {
-          "inbox": "Inbox",
-          "workspace": "Workspace",
-          "settings": "Settings"
         },
         "link": {
           "accountSettings": "Settings",
@@ -492,9 +491,7 @@
           "members": "Members",
           "permissions": "Permissions",
           "proposals": "Proposals",
-          "todos": "To-dos",
-          "transactions": "Transactions",
-          "admin": "Workspace admin"
+          "transactions": "Transactions"
         }
       },
       "notFoundBase": {
@@ -5044,6 +5041,7 @@
         "allAccounts": "All accounts"
       },
       "workspaceAccountSelector": {
+        "account": "{{count}} account",
         "accounts": "{{count}} accounts",
         "addAccount": "Add account",
         "notInWorkspace": "Not in this workspace"
@@ -5057,7 +5055,9 @@
       "workspaceSelector": {
         "create": "Create workspace",
         "import": "Import workspace",
-        "importError": "This file is not a valid workspace export."
+        "importError": "This file is not a valid workspace export.",
+        "settings": "Workspace settings",
+        "settingsLabel": "{{workspace}} settings"
       },
       "workspaceSafeDashboardPage": {
         "main": {

@@ -127,6 +127,20 @@ describe('workspace utils', () => {
         });
     });
 
+    describe('getAccountCountKey', () => {
+        it('returns the singular key for one account and the plural key otherwise', () => {
+            expect(workspaceUtils.getAccountCountKey(1)).toEqual(
+                'app.workspace.workspaceAccountSelector.account',
+            );
+            expect(workspaceUtils.getAccountCountKey(0)).toEqual(
+                'app.workspace.workspaceAccountSelector.accounts',
+            );
+            expect(workspaceUtils.getAccountCountKey(3)).toEqual(
+                'app.workspace.workspaceAccountSelector.accounts',
+            );
+        });
+    });
+
     describe('getAccountScopeUrl', () => {
         it('scopes the workspace to an account', () => {
             expect(

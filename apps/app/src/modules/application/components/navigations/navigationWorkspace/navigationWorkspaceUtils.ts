@@ -6,45 +6,19 @@ import {
 } from '@/modules/workspace/utils/workspaceUtils';
 import type { INavigationLink } from '@/shared/components/navigation';
 
-export interface INavigationWorkspaceTodos {
-    /**
-     * Whether a wallet is connected. To-dos belong to the wallet, so the link is hidden without one.
-     */
-    isConnected: boolean;
-    /**
-     * Number of to-dos waiting on the wallet, shown as the badge of the link when above zero.
-     */
-    count: number;
-}
-
 class NavigationWorkspaceUtils {
     /**
-     * Links of the wallet's inbox in a workspace: its to-dos, scoped like the section links. To-dos belong to the
-     * connected wallet, so the link is hidden without one, which hides the whole group, and carries the number
-     * waiting as its badge.
-     * @param workspaceId - ID of the workspace to build the links for.
-     * @param accountId - Account the link stays scoped to, defaulting to every account of the workspace.
-     * @param todos - Connection state and number of to-dos waiting.
-     * @returns The navigation links.
+     * URL of the wallet's to-dos in a workspace, scoped like the section links.
+     * @param workspaceId - ID of the workspace.
+     * @param accountId - Account the to-dos are scoped to, defaulting to every account of the workspace.
+     * @returns The URL of the To do page.
      */
-    buildInboxLinks = (
-        workspaceId: string,
-        accountId: string | undefined,
-        todos: INavigationWorkspaceTodos,
-    ): INavigationLink[] => [
-        {
-            label: 'app.application.navigationWorkspace.link.todos',
-            link: workspaceUtils.getAccountScopeUrl(
-                workspaceId,
-                workspaceUtils.resolveAccountScope(accountId),
-                'todos',
-            ),
-            icon: IconType.CHECKMARK,
-            order: 100,
-            hidden: !todos.isConnected,
-            badge: todos.count > 0 ? todos.count.toString() : undefined,
-        },
-    ];
+    getTodosUrl = (workspaceId: string, accountId?: string): string =>
+        workspaceUtils.getAccountScopeUrl(
+            workspaceId,
+            workspaceUtils.resolveAccountScope(accountId),
+            'todos',
+        );
 
     /**
      * Navigation links of the account a workspace page is scoped to.
@@ -55,8 +29,7 @@ class NavigationWorkspaceUtils {
      * navigation can therefore build every link before the workspace has been read, which is what lets it paint
      * outside `WorkspaceGate` instead of behind its spinner on a cold load.
      *
-     * The same links fill the sidebar and the navigation dialog, as only one of the two is shown at a time. The
-     * links of the workspace itself are built apart (`buildWorkspaceLinks`), below a divider.
+     * The same links fill the sidebar and the navigation dialog, as only one of the two is shown at a time.
      * @param workspaceId - ID of the workspace to build the links for.
      * @param accountId - Account the links stay scoped to, defaulting to every account of the workspace. Carrying
      * it keeps a tab change on the account being looked at. A segment naming no account scope falls back to the
@@ -163,20 +136,6 @@ class NavigationWorkspaceUtils {
             },
         ];
     };
-
-    /**
-     * Navigation links of the workspace itself, rather than of one of its accounts.
-     * @param workspaceId - ID of the workspace to build the links for.
-     * @returns The navigation links.
-     */
-    buildWorkspaceLinks = (workspaceId: string): INavigationLink[] => [
-        {
-            label: 'app.application.navigationWorkspace.link.admin',
-            link: workspaceUtils.getWorkspaceAdminUrl(workspaceId),
-            icon: IconType.SETTINGS,
-            order: 100,
-        },
-    ];
 }
 
 export const navigationWorkspaceUtils = new NavigationWorkspaceUtils();
