@@ -70,7 +70,7 @@ type Story = StoryObj<typeof AddressOutput>;
 const address = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
 
 /**
- * Default usage. `popover` and `copy` are on by default: the full checksummed address is revealed on hover,
+ * Default usage. `popover` and `copy` are on by default: the popover shows the full checksummed address on hover,
  * keyboard focus and tap, with an inline copy control.
  */
 export const Default: Story = {
@@ -83,7 +83,7 @@ export const Default: Story = {
 };
 
 /**
- * The label stays the display only; the reveal shows the same checksummed address whatever the label is.
+ * The label stays the display only; the popover shows the same checksummed address whatever the label is.
  */
 export const WithLabel: Story = {
     args: { address, label: 'vitalik.eth' },
@@ -145,7 +145,7 @@ export const PlainText: Story = {
 };
 
 /**
- * Reproduces the reveal opening on its own when the component sits inside a dialog.
+ * Reproduces the popover opening on its own when the component sits inside a dialog.
  *
  * A dialog moves focus into its content on open: Radix's `FocusScope` focuses the first tabbable element it finds,
  * skipping links, and a Radix tooltip trigger opens instantly on focus without telling programmatic focus apart from
@@ -154,7 +154,7 @@ export const PlainText: Story = {
  *
  * Pick a layout and open the dialog with the mouse only:
  *
- * - `address` — the reveal button is first, so the checksummed address is revealed on open.
+ * - `address` — the popover button is first, so the popover opens on open.
  * - `link` — the popover trigger is a link and gets skipped, so no tooltip opens.
  * - `close button` / `preceding button` — focus lands elsewhere and no tooltip opens, which is the correct behaviour.
  */
@@ -174,7 +174,7 @@ export const InsideDialog: Story = {
                     onValueChange={setLayout}
                     value={layout}
                 >
-                    <Radio label="Address reveal button" value="address" />
+                    <Radio label="Address popover button" value="address" />
                     <Radio label="Address rendered as a link" value="link" />
                     <Radio label="Header close button" value="close-button" />
                     <Radio label="A preceding button" value="preceding-button" />

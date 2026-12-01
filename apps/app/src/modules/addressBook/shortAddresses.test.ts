@@ -66,7 +66,9 @@ describe('short addresses', () => {
         const stale = shortAddressExceptions.filter(
             (file) =>
                 !usesTruncateAddress.test(
-                    fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
+                    stripComments(
+                        fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
+                    ),
                 ),
         );
 

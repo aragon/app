@@ -168,16 +168,6 @@ const toSkeleton = (text: string) =>
 // the eye, so it is left out.
 const toComparableName = (text: string) => toSkeleton(text).replaceAll('\uFE0F', '').trim().replace(/\s+/gu, ' ');
 
-/**
- * The one rule that tells whether a name looks like an address, shared by the form, the provider and the app.
- * - `address`, any of:
- *   - after removing every character that is not a letter or a digit, it contains `0x` and 6 or more hex digits;
- *   - read with its look-alikes mapped (`O` as `0`, `×` as `x`, `l` as `1`), a word starts with `0x` and 4 or more hex
- *     characters (`OxAbC1…`);
- *   - read the same way, 3 or more hex characters stand on each side of `…`, `⋯`, 2 or 3 dots or middle dots, the
- *     short form of an address (`AbC1…dEf2`), unless both sides are digits only (`2024..2025`).
- * - `prefix`: it only starts with `0x` (`0xDAO`).
- */
 // The short form of an address: 3 or more hex characters on each side of an ellipsis (`…`, `⋯`, 2 or 3 dots or middle
 // dots). Digits alone on both sides are a range, such as `2024..2025`, not an address.
 const shortAddressForm = /([0-9a-f]{3,})(?:…|⋯|\.{2,3}|·{2,3})([0-9a-f]{3,})/gu;
@@ -193,6 +183,16 @@ const looksLikeAddressStart = (text: string) =>
     /0x[0-9a-f]{6,}/.test(toStandardForm(text).replace(/[^\p{L}\p{N}]/gu, '')) ||
     /(?:^|[^\p{L}\p{N}])0x[0-9a-f]{4,}/u.test(toSkeleton(text));
 
+/**
+ * The one rule that tells whether a name looks like an address, shared by the form, the provider and the app.
+ * - `address`, any of:
+ *   - after removing every character that is not a letter or a digit, it contains `0x` and 6 or more hex digits;
+ *   - read with its look-alikes mapped (`O` as `0`, `×` as `x`, `l` as `1`), a word starts with `0x` and 4 or more hex
+ *     characters (`OxAbC1…`);
+ *   - read the same way, 3 or more hex characters stand on each side of `…`, `⋯`, 2 or 3 dots or middle dots, the
+ *     short form of an address (`AbC1…dEf2`), unless both sides are digits only (`2024..2025`).
+ * - `prefix`: it only starts with `0x` (`0xDAO`).
+ */
 export const classifyAddressLike = (text: string): AddressLikeKind | null => {
     if (looksLikeAddressStart(text) || looksLikeShortAddress(text)) {
         return 'address';

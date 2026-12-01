@@ -174,7 +174,9 @@ const resolveGoverningBodyActorNode = (
         kind: 'actor',
         // A multisig plugin always has a name; the short address only covers a body the backend could not name.
         label: context.t('app.settings.permissionsGraph.membersOf', {
-            name: baseNode.label ?? addressUtils.truncateAddress(baseNode.address),
+            name:
+                baseNode.label ??
+                addressUtils.truncateAddress(baseNode.address),
         }),
         layer: baseNode.layer,
         status: baseNode.status,

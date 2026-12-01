@@ -13,11 +13,6 @@ export interface IUseResolveAddressTextOptions {
 }
 
 /**
- * The name of an address as a string, for places that cannot draw a component (native select options, chart text, the
- * page title). It is the label, `<workspace> › <label>` for a name from another workspace, or the short address when
- * there is no label, or one that needs a warning (see `getResolvedAddressText`).
- */
-/**
  * The name of a resolved address as plain text, or nothing when it has none that plain text can show. Plain text has no
  * room for a warning, so a name that fails the checks or comes from another network is left out.
  */
@@ -32,6 +27,11 @@ export const getResolvedAddressText = (resolved: IResolvedAddress): string | und
         : undefined;
 };
 
+/**
+ * The name of an address as a string, for places that cannot draw a component (native select options, chart text, the
+ * page title). It is the label, `<workspace> › <label>` for a name from another workspace, or the short address when
+ * there is no label, or one that needs a warning (see `getResolvedAddressText`).
+ */
 export const useResolveAddressText = (
     address: string | undefined,
     chainId?: number,

@@ -263,21 +263,6 @@ describe('workspaceAliasUtils', () => {
         };
         const lookAlike = '0xd8dA000000000000000000000000000000006045';
 
-        it('tells whether an address is named on a network', () => {
-            expect(
-                workspaceAliasUtils.isNamed([treasury], {
-                    address: lower,
-                    network: null,
-                }),
-            ).toBe(true);
-            expect(
-                workspaceAliasUtils.isNamed([treasury], {
-                    address: checksum,
-                    network: Network.ETHEREUM_MAINNET,
-                }),
-            ).toBe(false);
-        });
-
         it('finds the same name on another address, compared as the address book compares names', () => {
             expect(
                 workspaceAliasUtils.findSameName([treasury], {

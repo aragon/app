@@ -13,9 +13,8 @@ import {
     type IBuildPermissionGraphParams,
 } from './buildPermissionGraph';
 
-const buildPermissionGraph = (
-    params: Omit<IBuildPermissionGraphParams, 't'>,
-) => buildGraph({ ...params, t: mockTranslations.tMock });
+const buildPermissionGraph = (params: Omit<IBuildPermissionGraphParams, 't'>) =>
+    buildGraph({ ...params, t: mockTranslations.tMock });
 
 const ROOT_PERMISSION_ID =
     '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33';

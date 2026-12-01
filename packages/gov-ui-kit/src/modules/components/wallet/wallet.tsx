@@ -11,7 +11,8 @@ import { MemberAvatar } from '../member';
 export interface IWalletUser extends ICompositeAddress {
     /**
      * Optional override of the name, e.g. a profile name. Leave it unset normally: the address is named by the nearest
-     * `AddressResolutionProvider`. An override wins and is shown as is.
+     * `AddressResolutionProvider`. An override wins only if it passes the checks of a saved name; otherwise the resolved
+     * name shows.
      */
     name?: string;
 }

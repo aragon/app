@@ -127,18 +127,6 @@ class WorkspaceAliasUtils {
     };
 
     /**
-     * Whether the workspace already names this address on this network.
-     */
-    isNamed = (
-        aliases: IWorkspaceAlias[],
-        params: Pick<IWorkspaceAliasInput, 'address' | 'network'>,
-    ): boolean => {
-        const key = this.buildKey(params);
-
-        return aliases.some((alias) => this.buildKey(alias) === key);
-    };
-
-    /**
      * Another address the workspace already gives this name (an alias or an account), compared as the address book
      * compares names.
      */

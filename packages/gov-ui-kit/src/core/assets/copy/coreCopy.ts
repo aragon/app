@@ -36,6 +36,7 @@ export const coreCopy = {
         sameNameAsYours: 'You saved this name for a different address. Check the address below.',
         otherNetwork: 'This name was saved for another network. The same address can be a different contract here.',
         otherNetworkOnSigning: (network: string) => `Saved for ${network}. May be a different contract here.`,
+        unknownNetwork: (chainId: number | string) => `Network ${chainId}`,
         warning: 'Warning',
         sourceWorkspace: 'Your workspace',
         sourceOtherWorkspace: (name: string) => `Workspace “${name}”`,

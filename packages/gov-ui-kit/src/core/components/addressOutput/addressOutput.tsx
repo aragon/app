@@ -33,7 +33,7 @@ import { InteractiveAncestorContext } from './interactiveAncestorContext';
 
 export interface IAddressOutputProps {
     /**
-     * Address to display, always the source of truth of the component. The copied and revealed value is this address
+     * Address to display, always the source of truth of the component. The copied value, and the one in the popover, is this address
      * in its EIP-55 checksummed format, regardless of the label rendered.
      */
     address: string;
@@ -52,12 +52,12 @@ export interface IAddressOutputProps {
     /**
      * Shows the name as plain text, for lists, tables and titles that have no room for a chip or buttons: no chip and no
      * copy button. The popover stays: on the name, its warnings, and on a raw address, to name it. A name from another
-     * workspace reads `<workspace> › <name>`. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
+     * workspace reads `<workspace> › <name>`.
      * @default false
      */
     text?: boolean;
     /**
-     * Renders the full checksummed address instead of the truncated one. Ignored when a name shows. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
+     * Renders the full checksummed address instead of the truncated one. Ignored when a name shows.
      * @default false
      */
     showCompleteAddress?: boolean;
@@ -75,7 +75,7 @@ export interface IAddressOutputProps {
      * Renders an inline copy control that copies the full checksummed address. It controls only that button. Selecting
      * the name and copying also adds the address, but only for a selection inside one `AddressOutput`. Defaults to
      * `false` for a link (`href`), in `text` mode and when `hasInteractiveAncestor` is set, since a copy button cannot
-     * nest inside another interactive element. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
+     * nest inside another interactive element.
      * @default true
      */
     copy?: boolean;
@@ -85,7 +85,7 @@ export interface IAddressOutputProps {
      * or fixed, such as a connected wallet: that turns off the popover and everything in it. Its trigger has a dotted
      * underline and no cursor of its own: the browser default, the pointer on a link (`href`) and in a `DataList.Item`
      * that is a link or a button. Keyboard focus and tap
-     * fall away when `hasInteractiveAncestor` is set, leaving the hover. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
+     * fall away when `hasInteractiveAncestor` is set, leaving the hover.
      * @default true
      */
     popover?: boolean;
@@ -93,7 +93,7 @@ export interface IAddressOutputProps {
      * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The popover then
      * hangs off a non-focusable trigger and the copy control defaults away, so the component never nests an
      * interactive control inside another one, adds a tab stop, or competes for the container's click. Defaults to the
-     * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree. Ignored under `AddressDisplayBoundary`, which always shows the name, the full address and its copy button.
+     * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree.
      * @default false
      */
     hasInteractiveAncestor?: boolean;
@@ -427,7 +427,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         // A name saved for one network says which; one for all networks says nothing.
         const networkText =
             resolved.chainId != null && resolved.chainId !== 0
-                ? (resolved.networkLabel ?? `Network ${resolved.chainId}`)
+                ? (resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId))
                 : undefined;
 
         popoverDetails = (
@@ -656,7 +656,9 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
         : sortWarnings(warnings).map((warning) => (
               <SigningWarning key={warning}>
                   {warning === 'other-network'
-                      ? texts.otherNetworkOnSigning(resolved.networkLabel ?? `Network ${resolved.chainId ?? ''}`)
+                      ? texts.otherNetworkOnSigning(
+                            resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId ?? ''),
+                        )
                       : texts[warningTextKey[warning]]}
               </SigningWarning>
           ));
@@ -670,6 +672,12 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     );
 };
 
+/**
+ * Shows an address, named from the `AddressResolutionProvider`. Under `AddressDisplayBoundary`, where the user signs, it
+ * always shows the name, the full address and its copy button: there it uses only `label`, `chainId`, `href`,
+ * `isExternal` and `addressOnly`, and ignores `copy`, `popover`, `text`, `showCompleteAddress` and
+ * `hasInteractiveAncestor`.
+ */
 export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
     const isDecisionSurface = useContext(AddressDisplayBoundaryContext);
 

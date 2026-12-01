@@ -55,7 +55,7 @@ describe('<AddressOutput /> component', () => {
         expect(screen.getByText(checksumAddress)).toBeInTheDocument();
     });
 
-    it('reveals and copies by default', async () => {
+    it('opens the popover and copies by default', async () => {
         const user = userEvent.setup();
         render(createTestComponent());
 
@@ -67,7 +67,7 @@ describe('<AddressOutput /> component', () => {
         expect(screen.getAllByRole('button', { name: 'Copy address' }).length).toBeGreaterThan(0);
     });
 
-    it('reveals the checksummed address on hover when the popover is on', async () => {
+    it('shows the checksummed address in the popover on hover', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true }));
 
@@ -76,7 +76,7 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('reveals the checksummed address on keyboard focus when the popover is on', async () => {
+    it('shows the checksummed address in the popover on keyboard focus', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true }));
 
@@ -86,7 +86,7 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('reveals the same checksummed address whatever the label is', async () => {
+    it('shows the same checksummed address in the popover whatever the label is', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true, label: 'vitalik.eth' }));
 
@@ -95,7 +95,7 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('reveals on tap and dismisses on an outside press', async () => {
+    it('opens the popover on tap and closes it on an outside press', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true }));
 
@@ -140,7 +140,7 @@ describe('<AddressOutput /> component', () => {
         warn.mockRestore();
     });
 
-    it('does not open the reveal on tap when href is set', async () => {
+    it('does not open the popover on tap when href is set', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
 
@@ -149,7 +149,7 @@ describe('<AddressOutput /> component', () => {
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
 
-    it('still reveals on hover after a tap when href is set', async () => {
+    it('still opens the popover on hover after a tap when href is set', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
 
@@ -171,13 +171,13 @@ describe('<AddressOutput /> component', () => {
         copySpy.mockRestore();
     });
 
-    it('does not reveal or copy when the flags are off', () => {
+    it('has no popover or copy when the flags are off', () => {
         render(createTestComponent({ copy: false, popover: false }));
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
-    it('reveals on hover with no interactive control when hasInteractiveAncestor is set', async () => {
+    it('opens the popover on hover with no interactive control when hasInteractiveAncestor is set', async () => {
         const user = userEvent.setup();
         render(createTestComponent({ hasInteractiveAncestor: true, label: 'vitalik.eth' }));
 
@@ -208,7 +208,7 @@ describe('<AddressOutput /> component', () => {
         };
 
     it.each([
-        { name: 'the reveal button', props: {} },
+        { name: 'the popover button', props: {} },
         { name: 'the copy control', props: { href: 'https://etherscan.io/address/x', copy: true } },
         { name: 'the copy control only', props: { popover: false } },
     ])('keeps every tooltip closed when a dialog autofocuses $name', async ({ props }) => {
@@ -245,7 +245,7 @@ describe('<AddressOutput /> component', () => {
         const TestDialog = createTestDialog();
 
         // A tooltip elsewhere is focused by keyboard and then unmounts: the keyboard modality must not outlive it,
-        // or the pointer interaction that opens the dialog goes unnoticed and the reveal opens on autofocus again.
+        // or the pointer interaction that opens the dialog goes unnoticed and the popover opens on autofocus again.
         const elsewhere = render(
             <Tooltip content="elsewhere" triggerAsChild={true}>
                 <button type="button">elsewhere</button>

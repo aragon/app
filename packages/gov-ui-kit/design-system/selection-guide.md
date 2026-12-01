@@ -142,12 +142,13 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.
+Displays an address or hash, named from the AddressResolutionProvider (saved names, accounts, other workspaces, ENS), found by address, with a popover that shows the full checksummed address and its copy button. Under AddressDisplayBoundary, where the user signs, it shows the name and the full address together, with warnings as text.
 
 **Use when**
 
-- Rendering a wallet/contract address read-only
-- Showing an address inside cards, rows or the Wallet component
+- Showing any address read-only: rows, cards, titles and the Wallet component
+- Showing the address beside an entity that shows its own name (addressOnly)
+- Showing addresses where the user signs, inside AddressDisplayBoundary
 
 **Key props**
 
@@ -156,13 +157,16 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **Constraints**
 
-- showCompleteAddress is ignored when label is set
-- A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies
-- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on
+- Do not pass a name for an address: it is resolved by address. label is an override for an entity's own fixed name and wins only if it passes the name checks
+- popover={false} turns off the popover and all it holds, for places where the name is given (Wallet, your own account)
+- addressOnly shows the short address and never a name; the popover keeps the full address and copy
+- A link (href) has no inline copy button by default; copy is in the popover
+- Under AddressDisplayBoundary only label, chainId, href, isExternal and addressOnly apply; copy, popover, text, showCompleteAddress and hasInteractiveAncestor are ignored
+- Under an interactive ancestor (hasInteractiveAncestor or InteractiveAncestorContext) copy defaults off and the popover trigger is passive (hover only)
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:673`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:681`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -1856,7 +1860,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:39`
+- `kit:src/modules/components/wallet/wallet.tsx:40`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components

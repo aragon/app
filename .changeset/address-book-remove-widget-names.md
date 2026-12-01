@@ -8,3 +8,4 @@ These widgets name their addresses through the `AddressResolutionProvider` only:
 - `MemberDataListItem` no longer takes `ensName`.
 - `ProposalDataListItem` marks the connected publisher with a "You" tag instead of replacing its name.
 - `Wallet` keeps an optional `name` on its own `user` prop.
+- `AddressOutput`: the `reveal` prop is renamed `popover`. Replace `reveal={false}` with `popover={false}`.
