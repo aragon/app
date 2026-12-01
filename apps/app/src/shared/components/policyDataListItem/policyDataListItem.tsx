@@ -38,23 +38,23 @@ export const PolicyDataListItem: React.FC<IPolicyDataListItemProps> = (
 
     return (
         <DataList.Item
-            className="px-4 py-3 md:p-6"
+            className="px-inset-item py-inset-item--12-24"
             key={policy.address}
             {...otherProps}
         >
-            <div className="flex flex-col gap-3 md:gap-4">
-                <div className="flex flex-col gap-y-1">
-                    <div className="flex gap-2 text-base leading-tight font-normal md:text-lg">
-                        <p className="truncate text-neutral-800">
+            <div className="flex flex-col gap-group--12-16">
+                <div className="flex flex-col gap-y-tight">
+                    <div className="flex gap-related--fixed-8 type-title-item">
+                        <p className="truncate text-surface-primary">
                             {processedName}
                         </p>
                         {policyKey && (
-                            <p className="shrink-0 text-right text-neutral-500 uppercase">
+                            <p className="shrink-0 text-right text-surface-secondary uppercase">
                                 {policyKey}
                             </p>
                         )}
                     </div>
-                    <p className="line-clamp-2 text-sm leading-normal font-normal text-neutral-500 md:text-base">
+                    <p className="line-clamp-2 type-body-compact text-surface-secondary">
                         {processedDescription}
                     </p>
                 </div>

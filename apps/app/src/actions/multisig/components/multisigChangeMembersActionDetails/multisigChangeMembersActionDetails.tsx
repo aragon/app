@@ -38,8 +38,8 @@ export const MultisigChangeMembersActionDetails: React.FC<
         type === MultisigProposalActionType.MULTISIG_ADD_MEMBERS;
 
     return (
-        <div className="flex w-full flex-col gap-y-6">
-            <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-col gap-y-section">
+            <div className="flex flex-wrap gap-related--fixed-8">
                 {members.map((member) => (
                     <MultisigChangeMembersActionMember
                         href={buildEntityUrl({
@@ -52,7 +52,7 @@ export const MultisigChangeMembersActionDetails: React.FC<
                 ))}
             </div>
             <div>
-                <Heading size="h3">
+                <Heading as="h3" typeClassName="type-title-group">
                     {t(
                         'app.actions.multisig.multisigChangeMembersActionDetails.summary',
                     )}
@@ -69,7 +69,7 @@ export const MultisigChangeMembersActionDetails: React.FC<
                                   )
                         }
                     >
-                        <p className="text-neutral-500">
+                        <p className="text-surface-secondary">
                             {t(
                                 isAddMembers
                                     ? 'app.actions.multisig.multisigChangeMembersActionDetails.addedCount'
@@ -83,7 +83,7 @@ export const MultisigChangeMembersActionDetails: React.FC<
                             'app.actions.multisig.multisigChangeMembersActionDetails.existingMembers',
                         )}
                     >
-                        <p className="text-neutral-500">
+                        <p className="text-surface-secondary">
                             {t(
                                 'app.actions.multisig.multisigChangeMembersActionDetails.existingCount',
                                 {
@@ -93,7 +93,7 @@ export const MultisigChangeMembersActionDetails: React.FC<
                         </p>
                     </DefinitionList.Item>
                 </DefinitionList.Container>
-                <p className="text-sm text-neutral-500">
+                <p className="type-supporting--compact-detail text-surface-secondary">
                     {t(
                         'app.actions.multisig.multisigChangeMembersActionDetails.blockNote',
                     )}

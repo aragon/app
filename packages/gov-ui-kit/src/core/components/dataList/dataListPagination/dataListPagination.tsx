@@ -33,7 +33,7 @@ export const DataListPagination: React.FC<IDataListPaginationProps> = (props) =>
     }
 
     return (
-        <div className={classNames('flex flex-row items-center gap-4 md:gap-6', className)} {...otherProps}>
+        <div className={classNames('flex flex-row items-center gap-group-stepped', className)} {...otherProps}>
             <Button
                 className="shrink-0"
                 disabled={!hasMore}
@@ -54,8 +54,8 @@ export const DataListPagination: React.FC<IDataListPaginationProps> = (props) =>
                         value={progressValue}
                         variant={hasMore ? 'primary' : 'neutral'}
                     />
-                    <p className="shrink-0 text-base leading-tight font-normal text-neutral-500">
-                        <span className="text-neutral-800">{currentlyDisplayed} </span>
+                    <p className="shrink-0 type-caption--footnote text-surface-secondary">
+                        <span className="text-surface-primary">{currentlyDisplayed} </span>
                         <span>
                             {copy.dataListPagination.outOf({
                                 total: itemsCount,

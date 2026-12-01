@@ -76,7 +76,7 @@ class Component extends DCLogic {
     const trigger = h('button', { type: 'button', className: 'network-input', 'aria-label': 'Network' },
       h(K.Avatar, { alt: r.networkName, size: 'sm', src: r.networkLogo, className: 'shrink-0' }),
       h('span', { className: 'network-input__name' }, r.networkName),
-      h(K.Icon, { icon: 'CHEVRON_DOWN', className: 'shrink-0 text-neutral-300' }));
+      h(K.Icon, { icon: 'CHEVRON_DOWN', className: 'shrink-0 text-surface-disabled' }));
     return {
       yes: true, no: false,
       netId: 'net-' + r.id, trigger, options: r.options || [], chainId: r.chainId, address: r.address ?? '', alert: r.alert,

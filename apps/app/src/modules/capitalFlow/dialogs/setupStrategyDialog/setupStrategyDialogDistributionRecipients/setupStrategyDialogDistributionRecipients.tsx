@@ -93,7 +93,7 @@ export const SetupStrategyDialogDistributionRecipients: React.FC<
     const canRemove = recipientsField.length > 1;
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-group">
             <InputContainer
                 alert={
                     totalRatio !== 100 && recipientsField.length > 0
@@ -104,7 +104,7 @@ export const SetupStrategyDialogDistributionRecipients: React.FC<
                           }
                         : undefined
                 }
-                className="gap-3 md:gap-2"
+                className="gap-related!"
                 helpText={t(
                     'app.capitalFlow.setupStrategyDialog.distributionRecipients.helpText',
                 )}
@@ -126,7 +126,7 @@ export const SetupStrategyDialogDistributionRecipients: React.FC<
             </InputContainer>
 
             <div className="flex items-center justify-between">
-                <span className="text-sm leading-tight font-normal text-neutral-500">
+                <span className="type-supporting--compact-meta text-surface-secondary">
                     {recipientsField.length}/{maxRecipients}
                 </span>
 

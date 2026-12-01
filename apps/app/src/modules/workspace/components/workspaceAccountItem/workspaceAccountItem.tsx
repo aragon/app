@@ -82,7 +82,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                 type={type}
             />
             <div className="flex min-w-0 grow flex-col">
-                <span className="truncate text-base leading-tight text-neutral-800">
+                <span className="truncate type-title-item--compact-card text-surface-primary">
                     {name ?? (
                         <AddressOutput
                             address={address}
@@ -91,10 +91,10 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                         />
                     )}
                 </span>
-                <span className="flex gap-1 truncate text-sm leading-tight">
-                    <span className="text-neutral-800">{networkName}</span>
+                <span className="flex gap-phrase truncate type-supporting--compact-meta">
+                    <span className="text-surface-primary">{networkName}</span>
                     {name != null && (
-                        <span className="min-w-0 text-neutral-500">
+                        <span className="min-w-0 text-surface-secondary">
                             <AddressOutput
                                 address={address}
                                 addressOnly={true}
@@ -111,7 +111,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
     // A menu cannot sit inside a link, so a removable row is not one.
     if (onRemove != null) {
         return (
-            <Card className="flex items-center gap-3 p-4 md:p-6">
+            <Card className="flex items-center gap-related p-inset-surface">
                 {content}
                 <Dropdown.Container
                     constrainContentWidth={false}
@@ -137,7 +137,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     return (
         <DataList.Item
-            className="flex items-center gap-3 p-4 md:p-6"
+            className="flex items-center gap-related px-inset-item py-inset-item--16-24"
             href={workspaceUtils.getAccountScopeUrl(
                 workspaceId,
                 account.id,

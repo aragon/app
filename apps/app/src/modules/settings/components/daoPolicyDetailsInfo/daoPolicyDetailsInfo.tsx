@@ -102,7 +102,7 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
     };
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-section">
             <DefinitionList.Container>
                 {/* Name */}
                 <DefinitionList.Item
@@ -160,7 +160,7 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
                 </DefinitionList.Item>
             </DefinitionList.Container>
             {hasGovernanceProcess && (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-related">
                     <Button
                         onClick={handleUninstallPolicy}
                         size="md"
@@ -170,7 +170,7 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
                             'app.settings.daoPolicyDetailsInfo.uninstall.action',
                         )}
                     </Button>
-                    <p className="text-center text-sm leading-normal font-normal text-neutral-500">
+                    <p className="text-center type-body-compact--unstepped text-surface-secondary">
                         {t('app.settings.daoPolicyDetailsInfo.uninstall.info')}
                     </p>
                 </div>

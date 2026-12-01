@@ -75,7 +75,7 @@ export const UpdateDaoContracts: React.FC<IUpdateDaoContractsProps> = (
     }
 
     return (
-        <div className="flex flex-col space-y-3">
+        <div className="space-y-related flex flex-col">
             <Button
                 iconLeft={IconType.RELOAD}
                 onClick={handleUpgradeClick}
@@ -84,7 +84,7 @@ export const UpdateDaoContracts: React.FC<IUpdateDaoContractsProps> = (
             >
                 {t('app.settings.updateDaoContracts.button')}
             </Button>
-            <p className="text-sm text-neutral-500">
+            <p className="type-supporting--compact-detail text-surface-secondary">
                 {t('app.settings.updateDaoContracts.description')}
             </p>
         </div>

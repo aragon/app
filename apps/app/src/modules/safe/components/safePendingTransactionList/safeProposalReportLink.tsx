@@ -11,8 +11,7 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 
 // Shared with the item so the resolved title and the unresolved fallback read as the same heading.
-const titleClassName =
-    'truncate text-base text-neutral-800 leading-tight md:text-lg';
+const titleClassName = 'truncate type-title-item text-surface-primary';
 
 // Stretches the card's single anchor over the whole `DataListItem` (which is `relative`), so the
 // entire row navigates while the Review button, a later positioned sibling, stays clickable above
@@ -122,7 +121,7 @@ export const SafeProposalReportLink: React.FC<ISafeProposalReportLinkProps> = ({
     );
 
     return (
-        <div className="flex min-w-0 flex-row items-center gap-2">
+        <div className="flex min-w-0 flex-row items-center gap-related--fixed-8">
             <Tag label={proposalSlug} />
             <Link
                 aria-label={`${proposalSlug}: ${title}`}

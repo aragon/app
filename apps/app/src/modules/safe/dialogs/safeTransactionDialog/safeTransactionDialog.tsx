@@ -756,13 +756,15 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 title={t(`${translationKey}.title`)}
             />
             <Dialog.Content
-                className="flex flex-col gap-3 pb-4 md:pb-6"
+                className="flex flex-col gap-related pb-inset-surface"
                 description={t(`${translationKey}.description`)}
             >
                 {statusMessage != null && (
-                    <p className="text-neutral-500">{statusMessage}</p>
+                    <p className="text-surface-secondary">{statusMessage}</p>
                 )}
-                {error != null && <p className="text-critical-700">{error}</p>}
+                {error != null && (
+                    <p className="text-critical-primary-tx-error">{error}</p>
+                )}
                 {prepared != null && (
                     <SafeTransactionReviewContent
                         network={network}

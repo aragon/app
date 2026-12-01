@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "ef5890f776b3dfaaec9dbf745c6a0ce1bc196d586646ce14f37f76f92f8a1eda",
+            "sha256": "d5be38961a50b799660bf29d70a2bef5d128b2b08a5bd49c33430a7313a4334c",
             "totalRecords": 427,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -275,11 +275,10 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address or hash, named from the AddressResolutionProvider (saved names, accounts, other workspaces, ENS), found by address, with a popover that shows the full checksummed address and its copy button. Under AddressDisplayBoundary, where the user signs, it shows the name and the full address together, with warnings as text.",
+            "description": "Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.",
             "useWhen": [
-                "Showing any address read-only: rows, cards, titles and the Wallet component",
-                "Showing the address beside an entity that shows its own name (addressOnly)",
-                "Showing addresses where the user signs, inside AddressDisplayBoundary"
+                "Rendering a wallet/contract address read-only",
+                "Showing an address inside cards, rows or the Wallet component"
             ],
             "alternatives": [],
             "keyProps": [
@@ -294,16 +293,13 @@
             ],
             "usageNotes": [],
             "constraints": [
-                "Do not pass a name for an address: it is resolved by address. label is an override for an entity's own fixed name and wins only if it passes the name checks",
-                "popover={false} turns off the popover and all it holds, for places where the name is given (Wallet, your own account)",
-                "addressOnly shows the short address and never a name; the popover keeps the full address and copy",
-                "A link (href) has no inline copy button by default; copy is in the popover",
-                "Under AddressDisplayBoundary only label, chainId, href, isExternal and addressOnly apply; copy, popover, text, showCompleteAddress and hasInteractiveAncestor are ignored",
-                "Under an interactive ancestor (hasInteractiveAncestor or InteractiveAncestorContext) copy defaults off and the popover trigger is passive (hover only)"
+                "showCompleteAddress is ignored when label is set",
+                "A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies",
+                "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:681",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:700",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -536,7 +532,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/avatars/avatar/avatar.tsx:134",
+                "source": "kit:src/core/components/avatars/avatar/avatar.tsx:136",
                 "stories": [
                     "kit:src/core/components/avatars/avatar/avatar.stories.tsx:1"
                 ]
@@ -605,13 +601,13 @@
             "usageNotes": [
                 "Pass fully rendered `Avatar`-compatible nodes through `avatars`; the stack applies one shared size to them.",
                 "The default size steps down from `md` for one avatar to `sm` for two and `xs` for three or more.",
-                "Three or more avatars render the first two plus a neutral count avatar capped visually at `9+`.",
+                "Up to three avatars are shown in full. Four or more render the first two plus a neutral count avatar capped visually at `9+`.",
                 "Accessibility is caller-controlled: set `aria-label`/`role` on the stack as needed."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/avatars/avatarStack/avatarStack.tsx:140",
+                "source": "kit:src/core/components/avatars/avatarStack/avatarStack.tsx:143",
                 "stories": [
                     "kit:src/core/components/avatars/avatarStack/avatarStack.stories.tsx:1"
                 ]
@@ -693,7 +689,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/button/button.tsx:188",
+                "source": "kit:src/core/components/button/button.tsx:196",
                 "stories": [
                     "kit:src/core/components/button/button.stories.tsx:1"
                 ]
@@ -714,12 +710,12 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "`Card` styles only its surface (rounding, neutral background, hairline border, shadow): it adds no padding. Add spacing through `className` or the content inside. Replace the border colour through `className`; colours sorting before `neutral` (e.g. `critical`) need the important modifier (`border-critical-200!`)."
+                "`Card` styles only its surface (rounding, neutral background, hairline border, shadow): it adds no padding. Add spacing through `className` or the content inside. A class that overrides a property `Card` sets (background, border colour, shadow) needs the important modifier (`border-critical-primary!`): the stylesheet orders classes by name, not by their order in `className`."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/cards/card/card.tsx:13",
+                "source": "kit:src/core/components/cards/card/card.tsx:14",
                 "stories": [
                     "kit:src/core/components/cards/card/card.stories.tsx:1"
                 ]
@@ -985,7 +981,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:81",
+                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83",
                 "stories": [
                     "kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1"
                 ]
@@ -1630,7 +1626,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx:72",
+                "source": "kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx:75",
                 "stories": [
                     "kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.stories.tsx:1"
                 ]
@@ -1650,12 +1646,13 @@
             "keyProps": [],
             "usageNotes": [
                 "Wrap direct `Dropdown.Container` children, or components that render them, to share one border, surface, rounding, and neutral dividers.",
+                "The dividers sit on the group's direct children and keep their colour while a trigger is hovered or pressed.",
                 "Each child remains an independent Radix dropdown; the group provides presentation only and has no selection or accessibility semantics of its own."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.tsx:17",
+                "source": "kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.tsx:19",
                 "stories": [
                     "kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.stories.tsx:1"
                 ]
@@ -1877,7 +1874,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/heading/heading.tsx:28",
+                "source": "kit:src/core/components/heading/heading.tsx:33",
                 "stories": [
                     "kit:src/core/components/heading/heading.stories.tsx:1"
                 ]
@@ -3137,7 +3134,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/spinner/spinner.tsx:87",
+                "source": "kit:src/core/components/spinner/spinner.tsx:88",
                 "stories": [
                     "kit:src/core/components/spinner/spinner.stories.tsx:1"
                 ]
@@ -3532,7 +3529,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/tooltip/tooltip.tsx:70",
+                "source": "kit:src/core/components/tooltip/tooltip.tsx:72",
                 "stories": [
                     "kit:src/core/components/tooltip/tooltip.stories.tsx:1"
                 ]
@@ -3859,7 +3856,8 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar. Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.",
+                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.",
+                "Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.",
                 "Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context."
             ],
             "constraints": [
@@ -3868,7 +3866,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/wallet/wallet.tsx:40",
+                "source": "kit:src/modules/components/wallet/wallet.tsx:42",
                 "stories": [
                     "kit:src/modules/components/wallet/wallet.stories.tsx:1"
                 ]

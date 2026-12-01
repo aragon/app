@@ -122,20 +122,21 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
 
     return (
         <DataList.Item
-            className={classNames('px-4 py-3 md:px-6 md:py-4', {
+            className={classNames('px-inset-item py-inset-item--12-16', {
                 // Checked but not highlighted: the user did not pick it.
-                'border-primary-400 shadow-primary hover:border-primary-400 hover:shadow-primary':
+                'border-surface-selected shadow-accent-default! hover:border-surface-selected':
                     isActive && !isInWorkspace,
-                'border-neutral-100 bg-neutral-50': isDisabled,
+                'border-surface-disabled-item bg-surface-secondary': isDisabled,
                 // The kit drops the hover without a click handler; kept so these rows read like the others.
-                'hover:border-neutral-200 hover:shadow-neutral': isInWorkspace,
+                'hover:border-surface-hover hover:shadow-surface-default':
+                    isInWorkspace,
             })}
             {...otherProps}
             {...(isDisabled || isInWorkspace ? { onClick: undefined } : {})}
         >
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-related">
                 <div
-                    className={classNames('flex items-center gap-3', {
+                    className={classNames('flex items-center gap-related', {
                         'opacity-60': isDisabled,
                     })}
                 >
@@ -145,8 +146,8 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                         network={network}
                         type={type}
                     />
-                    <div className="flex min-w-0 grow flex-col gap-1">
-                        <span className="truncate text-base leading-tight text-neutral-800">
+                    <div className="flex min-w-0 grow flex-col gap-tight">
+                        <span className="truncate type-title-item--compact-card text-surface-primary">
                             {name ?? (
                                 // Its reveal trigger is a button, which the row lifts above its click overlay.
                                 <AddressOutput
@@ -157,12 +158,12 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                             )}
                         </span>
                         {/* An unnamed account is titled by its address, so only the network shows here. */}
-                        <span className="flex min-w-0 items-baseline gap-1.5 text-sm leading-tight">
-                            <span className="shrink-0 text-neutral-800">
+                        <span className="flex min-w-0 items-baseline gap-tight--fixed-6 type-supporting--compact-meta">
+                            <span className="shrink-0 text-surface-primary">
                                 {networkName}
                             </span>
                             {name != null && (
-                                <span className="truncate text-neutral-500">
+                                <span className="truncate text-surface-secondary">
                                     {/* A button, which the row lifts above its click overlay. */}
                                     <AddressOutput
                                         address={address}
@@ -175,9 +176,9 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                         </span>
                     </div>
                     {isMultiSelect ? (
-                        <div className="flex shrink-0 items-center gap-3">
+                        <div className="flex shrink-0 items-center gap-related">
                             {note != null && (
-                                <span className="text-sm leading-tight text-neutral-500">
+                                <span className="type-control-sm text-surface-secondary">
                                     {note}
                                 </span>
                             )}
@@ -209,7 +210,7 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                     )}
                 </div>
                 {showNotEligibleHelpText && (
-                    <div className="text-sm text-neutral-300 md:text-base">
+                    <div className="type-supporting--framework-leading text-surface-tertiary-hint">
                         {t(
                             'app.workspace.workspaceSelectAccountDialogItem.notEligible',
                         )}
@@ -226,11 +227,11 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
 export const WorkspaceSelectAccountDialogItemSkeleton: React.FC = () => (
     <div
         aria-busy="true"
-        className="flex items-center gap-3 px-4 py-3 md:px-6 md:py-4"
+        className="flex items-center gap-related px-inset-item py-inset-item--12-16"
         role="status"
     >
         <StateSkeletonCircular size="md" />
-        <div className="flex grow flex-col gap-2">
+        <div className="flex grow flex-col gap-related--fixed-8">
             <StateSkeletonBar size="lg" width="45%" />
             <StateSkeletonBar width="30%" />
         </div>

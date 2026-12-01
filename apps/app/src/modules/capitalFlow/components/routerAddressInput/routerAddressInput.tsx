@@ -88,10 +88,10 @@ export const RouterAddressInput: React.FC<IRouterAddressInputProps> = (
     };
 
     return (
-        <Card className="flex flex-col gap-3 p-6 shadow-sm">
+        <Card className="flex flex-col gap-related p-inset-surface-wide">
             {/* Header row: Label + Remove button */}
             <div className="flex items-center justify-between">
-                <label className="text-lg leading-tight font-normal text-neutral-800">
+                <label className="type-label--router text-surface-primary">
                     {t(
                         'app.capitalFlow.setupStrategyDialog.distributionMultiDispatch.addressLabel',
                     )}
@@ -110,7 +110,7 @@ export const RouterAddressInput: React.FC<IRouterAddressInputProps> = (
             </div>
 
             {/* Input row: AddressInput + Ordering controls */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-group">
                 <div className="flex-1">
                     <AddressInput
                         chainId={chainId}
@@ -124,7 +124,7 @@ export const RouterAddressInput: React.FC<IRouterAddressInputProps> = (
                     />
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-related">
                     <Button
                         aria-label={t(
                             'app.capitalFlow.setupStrategyDialog.distributionMultiDispatch.moveUp',
@@ -135,7 +135,7 @@ export const RouterAddressInput: React.FC<IRouterAddressInputProps> = (
                         size="sm"
                         variant="tertiary"
                     />
-                    <span className="text-sm leading-tight font-normal text-neutral-500">
+                    <span className="type-supporting--compact-meta text-surface-secondary">
                         {t(
                             'app.capitalFlow.setupStrategyDialog.distributionMultiDispatch.positionCounter',
                             {

@@ -50,9 +50,9 @@ export const GovernanceBodyInfo: React.FC<IGovernanceBodyInfoProps> = (
         : t('app.shared.governanceBodyInfo.external');
 
     return (
-        <div className="flex w-full flex-col items-start gap-1">
+        <div className="flex w-full flex-col items-start gap-tight">
             <div className="flex w-full items-center justify-between">
-                <p className="flex items-center gap-2 text-base leading-tight text-neutral-800 md:text-lg">
+                <p className="flex items-center gap-related--fixed-8 type-title-item text-surface-primary">
                     {/* A named body shows its name and its address only: resolving that address would repeat a name.
                      * An unnamed one shows its address, named by the address book. */}
                     {bodyName ??
@@ -62,14 +62,12 @@ export const GovernanceBodyInfo: React.FC<IGovernanceBodyInfoProps> = (
                     {logoSrc && <Avatar size="sm" src={logoSrc} />}
                 </p>
                 {address != null && bodyName != null && (
-                    <p className="text-base leading-tight text-neutral-500 md:text-lg">
+                    <p className="type-supporting--row-value text-surface-secondary">
                         <AddressOutput address={address} addressOnly={true} />
                     </p>
                 )}
             </div>
-            <p className="text-sm leading-tight text-neutral-500 md:text-base">
-                {subtitle}
-            </p>
+            <p className="type-supporting text-surface-secondary">{subtitle}</p>
         </div>
     );
 };

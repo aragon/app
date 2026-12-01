@@ -280,7 +280,7 @@ export const CrossChainControllerForwardMessageAction: React.FC<
     ]);
 
     return (
-        <div className="flex w-full flex-col gap-6">
+        <div className="flex w-full flex-col gap-section">
             {destinationChains.length > 0 ? (
                 <RadioGroup
                     helpText={t(
@@ -324,8 +324,8 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                 useCustomWrapper={true}
             >
                 {hasNestedActions ? (
-                    <Card className="flex flex-col gap-4 rounded-xl bg-neutral-0 p-4 md:flex-row md:items-center md:justify-between md:p-6">
-                        <p className="text-neutral-800">
+                    <Card className="flex flex-col gap-group rounded-xl bg-surface-primary p-inset-surface md:flex-row md:items-center md:justify-between">
+                        <p className="text-surface-primary">
                             {t(
                                 nestedActions.length === 1
                                     ? 'app.plugins.crossChainController.crossChainControllerForwardMessageAction.actions.selected'
@@ -347,7 +347,7 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                     </Card>
                 ) : (
                     <CardEmptyState
-                        className="border border-neutral-100"
+                        className="border border-surface-secondary"
                         heading={t(
                             'app.plugins.crossChainController.crossChainControllerForwardMessageAction.actions.emptyHeading',
                         )}
@@ -375,8 +375,8 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                     label={gasLimitLabel}
                     useCustomWrapper={true}
                 >
-                    <div className="flex flex-col gap-3">
-                        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+                    <div className="flex flex-col gap-related">
+                        <div className="flex flex-col gap-related md:flex-row md:items-center">
                             <div className="w-full md:max-w-60">
                                 <InputNumber
                                     id={`${actionFieldName}.gasLimit`}
@@ -410,7 +410,7 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                         {gasLimitAlert == null &&
                             (estimationAlert != null ||
                                 simulationUrl != null) && (
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-related">
                                     {estimationAlert != null && (
                                         <AlertInline
                                             message={estimationAlert.message}
@@ -441,7 +441,7 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                 )}
                 variant="info"
             >
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-related--fixed-8">
                     <p>
                         {t(
                             'app.plugins.crossChainController.crossChainControllerForwardMessageAction.fee.description',

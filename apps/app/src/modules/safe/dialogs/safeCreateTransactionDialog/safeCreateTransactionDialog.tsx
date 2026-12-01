@@ -499,13 +499,15 @@ export const SafeCreateTransactionDialog: React.FC<
                 title={t(`${copyKey}.title`)}
             />
             <Dialog.Content
-                className="flex flex-col gap-3 pb-4 md:pb-6"
+                className="flex flex-col gap-related pb-inset-surface"
                 description={t(`${copyKey}.description`)}
             >
                 {statusMessage != null && (
-                    <p className="text-neutral-500">{statusMessage}</p>
+                    <p className="text-surface-secondary">{statusMessage}</p>
                 )}
-                {error != null && <p className="text-critical-700">{error}</p>}
+                {error != null && (
+                    <p className="text-critical-primary-tx-error">{error}</p>
+                )}
                 {prepared != null && (
                     <SafeTransactionReviewContent
                         // Remounted on a rebuilt transaction, so its verdict is reported again for the new payload.

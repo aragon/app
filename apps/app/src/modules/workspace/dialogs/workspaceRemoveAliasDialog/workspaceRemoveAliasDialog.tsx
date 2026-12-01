@@ -89,8 +89,8 @@ export const WorkspaceRemoveAliasDialog: React.FC<
                 title={t(`${namespace}.title`, { name: alias.name })}
             />
             <DialogAlert.Content>
-                <div className="flex flex-col gap-4 pb-4">
-                    <p className="text-base leading-normal text-neutral-500">
+                <div className="flex flex-col gap-group pb-group">
+                    <p className="type-supporting--body-size text-surface-secondary">
                         {t(`${namespace}.description`)}
                     </p>
                     {hasError && (

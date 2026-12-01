@@ -126,7 +126,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
                     title={t(`${namespace}.title.add`)}
                 />
                 <Dialog.Content>
-                    <div className="py-4">{workspacePicker}</div>
+                    <div className="py-group">{workspacePicker}</div>
                 </Dialog.Content>
                 <Dialog.Footer
                     primaryAction={{
@@ -411,7 +411,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             />
             <Dialog.Content>
                 <form
-                    className="flex flex-col gap-6 py-4"
+                    className="flex flex-col gap-section py-group"
                     id={formId}
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
@@ -438,7 +438,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         onValueChange={() => setIsNetworkTouched(true)}
                     />
                     {/* Announced, so a field the check changes is not changed silently. */}
-                    <p aria-live="polite" className="text-sm text-neutral-500">
+                    <p
+                        aria-live="polite"
+                        className="type-body-compact--component-note text-surface-secondary"
+                    >
                         {networkHint}
                     </p>
                     {replacedAlias != null && (
@@ -481,7 +484,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         >
                             {/* Both addresses with their name and in full: the middle is where they differ. */}
                             <AddressDisplayBoundary>
-                                <div className="flex flex-col gap-2">
+                                <div className="flex flex-col gap-related--fixed-8">
                                     <AddressOutput
                                         address={lookAlike.address}
                                     />

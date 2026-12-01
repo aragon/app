@@ -50,11 +50,11 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
             <DefinitionList.Item
                 term={t('app.settings.daoSettingsInfo.blockchain')}
             >
-                <div className="flex flex-col gap-1">
-                    <p className="text-neutral-500">
+                <div className="flex flex-col gap-tight">
+                    <p className="text-surface-secondary">
                         {networkDefinitions[dao.network].name}
                     </p>
-                    <p className="text-sm leading-tight font-normal text-neutral-400">
+                    <p className="type-supporting--compact-meta text-surface-tertiary">
                         {t('app.settings.daoSettingsInfo.notChangeable')}
                     </p>
                 </div>
@@ -108,7 +108,9 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                         )}
                         collapsedLines={4}
                     >
-                        <p className="text-neutral-500">{dao.description}</p>
+                        <p className="text-surface-secondary">
+                            {dao.description}
+                        </p>
                     </Collapsible>
                 </DefinitionList.Item>
             )}
@@ -116,7 +118,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                 <DefinitionList.Item
                     term={t('app.settings.daoSettingsInfo.links')}
                 >
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-related">
                         {dao.links.map((link) => (
                             <ResourceLink
                                 isExternal={true}
@@ -161,14 +163,14 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
             <Accordion.Container defaultValue={[dao.id]} isMulti={true}>
                 <Accordion.Item value={dao.id}>
                     <Accordion.ItemHeader className="items-center">
-                        <div className="flex w-full items-center gap-3">
-                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className="flex w-full items-center gap-related">
+                            <div className="flex min-w-0 flex-1 items-center gap-related">
                                 <DaoAvatar
                                     name={dao.name}
                                     size="md"
                                     src={getDaoAvatar(dao)}
                                 />
-                                <p className="truncate text-lg leading-tight text-neutral-800">
+                                <p className="truncate type-title-item--unstepped text-surface-primary">
                                     {dao.name}
                                 </p>
                             </div>
@@ -185,14 +187,14 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
                         value={linkedAccount.id}
                     >
                         <Accordion.ItemHeader className="items-center">
-                            <div className="flex w-full items-center gap-3">
-                                <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <div className="flex w-full items-center gap-related">
+                                <div className="flex min-w-0 flex-1 items-center gap-related">
                                     <DaoAvatar
                                         name={linkedAccount.name}
                                         size="md"
                                         src={getDaoAvatar(linkedAccount)}
                                     />
-                                    <p className="truncate text-lg leading-tight text-neutral-800">
+                                    <p className="truncate type-title-item--unstepped text-surface-primary">
                                         {linkedAccount.name}
                                     </p>
                                 </div>
@@ -210,7 +212,7 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
 
     // Default: regular view for main DAO without linked accounts or when viewing a linked account
     return (
-        <Card className="p-6">
+        <Card className="p-inset-surface-wide">
             <DaoInfo dao={dao} permissionsHref={permissionsHref} />
         </Card>
     );

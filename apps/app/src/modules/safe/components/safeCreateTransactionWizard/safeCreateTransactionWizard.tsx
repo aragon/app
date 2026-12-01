@@ -13,6 +13,8 @@ import type {
     PrepareProposalActionFunction,
     PrepareProposalActionMap,
 } from '@/modules/governance/dialogs/publishProposalDialog';
+import type { SimulateActionsTarget } from '@/modules/governance/dialogs/simulateActionsDialog';
+import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
@@ -51,6 +53,10 @@ interface ISafeCreateTransactionWizardActionsStepProps {
      * Network the actions are composed for.
      */
     network: Network;
+    /**
+     * Address of the Safe, the account the actions are executed from.
+     */
+    safeAddress: string;
 }
 
 /**
@@ -59,7 +65,7 @@ interface ISafeCreateTransactionWizardActionsStepProps {
 const SafeCreateTransactionWizardActionsStep: React.FC<
     ISafeCreateTransactionWizardActionsStepProps
 > = (props) => {
-    const { network } = props;
+    const { network, safeAddress } = props;
 
     const { t } = useTranslations();
     const actions = useWatch<
@@ -67,27 +73,43 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
     >({ name: 'actions' });
     const [actionsStep] = safeCreateTransactionWizardSteps;
 
+    // The Safe runs the actions from one of its owners, so the simulation needs no connected wallet.
+    const simulationTarget = useMemo<SimulateActionsTarget>(
+        () => ({ type: 'safe', safeAddress }),
+        [safeAddress],
+    );
+    const simulateDropdownItems = useSimulateActionsDropdown({
+        network,
+        target: simulationTarget,
+        formId: safeCreateTransactionWizardId,
+    });
+
     return (
         <WizardPage.Step
             description={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.description`,
             )}
             disableNext={actions?.length ? undefined : true}
+            nextDropdownItems={simulateDropdownItems}
             title={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.title`,
             )}
             {...actionsStep}
         >
-            {/* Without a DAO the composer offers the actions any account can run: contract calls and raw calldata. */}
-            <ProposalActionsEditor network={network} />
+            {/* Without a DAO the composer offers the actions any account can run: transfers from the Safe, contract calls,
+            raw calldata and WalletConnect requests made as the Safe. */}
+            <ProposalActionsEditor
+                accountAddress={safeAddress}
+                network={network}
+            />
         </WizardPage.Step>
     );
 };
 
 /**
  * Full-page wizard creating a transaction directly on a Safe, with no DAO involved: the owner composes actions, then
- * reviews, signs and proposes the Safe transaction they make up. Simulation is not offered before creation; the
- * created transaction is simulated from the transactions list.
+ * reviews, signs and proposes the Safe transaction they make up. The actions step offers to simulate that transaction
+ * before it is created.
  */
 export const SafeCreateTransactionWizard: React.FC<
     ISafeCreateTransactionWizardProps
@@ -153,6 +175,7 @@ export const SafeCreateTransactionWizard: React.FC<
                     <CreateExecuteActionsForm.Provider value={contextValues}>
                         <SafeCreateTransactionWizardActionsStep
                             network={network}
+                            safeAddress={safeAddress}
                         />
                     </CreateExecuteActionsForm.Provider>
                 </WizardPage.Container>

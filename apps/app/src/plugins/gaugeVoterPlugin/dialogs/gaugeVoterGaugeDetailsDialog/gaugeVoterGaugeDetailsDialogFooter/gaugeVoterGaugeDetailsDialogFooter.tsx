@@ -43,7 +43,7 @@ export const GaugeVoterGaugeDetailsDialogFooter: React.FC<
     const { t } = useTranslations();
 
     return (
-        <div className="flex w-full grow items-center justify-between px-4 pb-4 md:px-6 md:pb-6">
+        <div className="flex w-full grow items-center justify-between px-inset-surface pb-inset-surface">
             <Button
                 disabled={disablePrevious}
                 onClick={onPrevious}
@@ -54,7 +54,7 @@ export const GaugeVoterGaugeDetailsDialogFooter: React.FC<
                     'app.plugins.gaugeVoter.gaugeVoterGaugeDetailsDialog.footer.previous',
                 )}
             </Button>
-            <span className="text-sm text-neutral-500">
+            <span className="type-supporting--compact-detail text-surface-secondary">
                 {currentGaugeNumber} / {totalGauges}
             </span>
             <Button

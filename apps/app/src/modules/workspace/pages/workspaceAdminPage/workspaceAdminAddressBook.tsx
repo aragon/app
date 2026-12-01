@@ -85,14 +85,14 @@ export const WorkspaceAdminAddressBook: React.FC<
 
         if (visibleAliases.length === 0) {
             return (
-                <p className="text-base text-neutral-500">
+                <p className="type-supporting--body-size text-surface-secondary">
                     {t(`${namespace}.noResults`, { search: search.trim() })}
                 </p>
             );
         }
 
         return (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-related">
                 {visibleAliases.map((alias) => (
                     <WorkspaceAdminAddressBookItem
                         alias={alias}
@@ -113,7 +113,7 @@ export const WorkspaceAdminAddressBook: React.FC<
                 variant: 'secondary',
                 onClick: () => openAliasDialog(),
             }}
-            className="gap-3"
+            className="gap-related"
             description={t(`${namespace}.localNote`)}
             inset={false}
             title={t(`${namespace}.title`, { count: aliases.length })}
@@ -155,22 +155,24 @@ const WorkspaceAdminAddressBookItem: React.FC<
               t('app.workspace.addressBook.unknownNetwork'));
 
     return (
-        <Card className="flex items-center gap-3 p-4 md:p-6">
-            <div className="flex min-w-0 grow flex-col gap-1">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                    <bdi className="truncate text-base text-neutral-800">
+        <Card className="flex items-center gap-related p-inset-surface">
+            <div className="flex min-w-0 grow flex-col gap-tight">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-related gap-y-tight">
+                    <bdi className="truncate type-body--unstepped text-surface-primary">
                         {name}
                     </bdi>
                     {/* This is where names are checked, so the address shows in full: it wraps on a narrow screen. */}
                     <Clipboard copyValue={address} size="sm">
-                        <span className="font-mono text-sm break-all text-neutral-500">
+                        <span className="type-body-compact--component-note type-mono break-all text-surface-secondary">
                             {address}
                         </span>
                     </Clipboard>
                 </div>
-                <p className="text-sm text-neutral-500">{networkName}</p>
+                <p className="type-body-compact--component-note text-surface-secondary">
+                    {networkName}
+                </p>
                 {!nameResult.ok && (
-                    <p className="text-sm text-critical-800">
+                    <p className="type-body-compact--component-note text-critical-primary">
                         {t(
                             `app.workspace.addressBook.nameError.${nameResult.reason}`,
                         )}

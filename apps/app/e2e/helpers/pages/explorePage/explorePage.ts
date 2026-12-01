@@ -34,4 +34,8 @@ export class ExplorePage extends BasePage {
         this.page
             .getByRole('main')
             .locator('div:has(> a[aria-labelledby]):has(h2)');
+
+    /** Total number of DAOs the list reports, e.g. "9186 DAOs". */
+    readonly resultCount = () =>
+        this.page.getByRole('main').getByText(/^\d+ DAOs$/);
 }

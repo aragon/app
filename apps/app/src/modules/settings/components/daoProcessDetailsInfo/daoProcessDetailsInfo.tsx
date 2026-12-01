@@ -105,7 +105,7 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
         }
     };
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-section">
             <DefinitionList.Container>
                 {/* Custom settings + Plugin address */}
                 {settingsBeforeTarget.map(
@@ -148,7 +148,7 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
                     </DefinitionList.Item>
                 )}
             </DefinitionList.Container>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-related">
                 <Button
                     onClick={handleUninstallProcess}
                     size="md"
@@ -156,7 +156,7 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
                 >
                     {t('app.settings.daoProcessDetailsInfo.uninstall.action')}
                 </Button>
-                <p className="text-center text-sm leading-normal font-normal text-neutral-500">
+                <p className="text-center type-body-compact--unstepped text-surface-secondary">
                     {t('app.settings.daoProcessDetailsInfo.uninstall.info')}
                 </p>
             </div>

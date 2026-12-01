@@ -91,16 +91,16 @@ const AttachmentPreviewDialog: React.FC<PropsWithChildren> = (props) => {
             <Dialog.Trigger asChild={true}>{children}</Dialog.Trigger>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-neutral-900/60" />
-                <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-w-3xl -translate-x-1/2 -translate-y-1/2 p-2 outline-none">
+                <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-w-3xl -translate-x-1/2 -translate-y-1/2 p-inset-tight--fixed-8 outline-none">
                     <Dialog.Title className="sr-only">
                         {chatCopy.attachments.previewTitle}
                     </Dialog.Title>
-                    <div className="relative mx-auto flex max-h-[80dvh] w-full items-center justify-center overflow-hidden rounded-xl bg-neutral-0">
+                    <div className="relative mx-auto flex max-h-[80dvh] w-full items-center justify-center overflow-hidden rounded-xl bg-surface-primary">
                         <AttachmentPreview src={src} />
                     </div>
                     <Dialog.Close asChild={true}>
                         <TooltipIconButton
-                            className="absolute top-4 right-4 bg-neutral-0/80 text-neutral-800 hover:bg-neutral-0"
+                            className="absolute top-4 right-4 bg-neutral-0/80 text-surface-primary hover:bg-surface-hover-lift"
                             tooltip={chatCopy.attachments.closePreview}
                             variant="unstyled"
                         >
@@ -120,7 +120,7 @@ const AttachmentThumb: React.FC = () => {
         return (
             <div className="flex h-full w-full items-center justify-center">
                 <Icon
-                    className="text-neutral-500"
+                    className="icon-surface-primary-item"
                     icon={IconType.COPY}
                     size="lg"
                 />
@@ -190,10 +190,10 @@ const AttachmentUI: React.FC = () => {
                                   : ''
                         }`}
                         className={classNames(
-                            'relative size-14 cursor-pointer overflow-hidden rounded-xl border bg-neutral-50 transition-opacity hover:opacity-75',
+                            'relative size-14 cursor-pointer overflow-hidden rounded-xl border bg-surface-secondary transition-opacity hover:opacity-75',
                             isError
-                                ? 'border-critical-400'
-                                : 'border-neutral-100',
+                                ? 'border-critical-primary'
+                                : 'border-surface-secondary',
                         )}
                         type="button"
                     >
@@ -212,7 +212,7 @@ const AttachmentUI: React.FC = () => {
                                 className="absolute inset-0 flex items-center justify-center bg-critical-100/60"
                             >
                                 <Icon
-                                    className="text-critical-600"
+                                    className="icon-critical-primary-chat"
                                     icon={IconType.WARNING}
                                     size="md"
                                 />
@@ -229,7 +229,7 @@ const AttachmentUI: React.FC = () => {
 const AttachmentRemove: React.FC = () => (
     <AttachmentPrimitive.Remove asChild={true}>
         <TooltipIconButton
-            className="absolute end-1.5 top-1.5 size-3.5 bg-neutral-0 text-neutral-800 shadow-sm hover:bg-neutral-0 hover:text-critical-600"
+            className="absolute end-1.5 top-1.5 size-3.5 bg-surface-default text-surface-default-attachment shadow-sm hover:bg-surface-hover-lift hover:text-critical-hover-attachment"
             side="top"
             size="none"
             tooltip={chatCopy.attachments.remove}
@@ -241,7 +241,7 @@ const AttachmentRemove: React.FC = () => (
 );
 
 export const UserMessageAttachments: React.FC = () => (
-    <div className="col-span-full col-start-1 row-start-1 flex w-full flex-row justify-end gap-2 empty:hidden">
+    <div className="col-span-full col-start-1 row-start-1 flex w-full flex-row justify-end gap-related--fixed-8 empty:hidden">
         <MessagePrimitive.Attachments>
             {() => <AttachmentUI />}
         </MessagePrimitive.Attachments>
@@ -249,7 +249,7 @@ export const UserMessageAttachments: React.FC = () => (
 );
 
 export const ComposerAttachments: React.FC = () => (
-    <div className="flex w-full flex-row items-center gap-2 overflow-x-auto empty:hidden">
+    <div className="flex w-full flex-row items-center gap-related--fixed-8 overflow-x-auto empty:hidden">
         <ComposerPrimitive.Attachments>
             {() => <AttachmentUI />}
         </ComposerPrimitive.Attachments>

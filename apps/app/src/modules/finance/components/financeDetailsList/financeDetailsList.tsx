@@ -43,7 +43,7 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                 <DefinitionList.Item
                     term={t('app.finance.financeDetailsList.chain')}
                 >
-                    <p className="text-neutral-500">
+                    <p className="text-surface-secondary">
                         {networkDefinitions[network].name}
                     </p>
                 </DefinitionList.Item>
@@ -63,7 +63,7 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                     </DefinitionList.Item>
                 )}
             </DefinitionList.Container>
-            <div className="flex flex-col items-center gap-y-3">
+            <div className="flex flex-col items-center gap-y-related">
                 <Button
                     className="w-full"
                     href={octavLink}
@@ -74,7 +74,7 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                 >
                     {t('app.finance.financeDetailsList.octavLabel')}
                 </Button>
-                <p className="text-sm text-neutral-500">
+                <p className="type-supporting--compact-detail text-surface-secondary">
                     {t('app.finance.financeDetailsList.octavDescription')}
                 </p>
             </div>

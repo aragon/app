@@ -131,7 +131,7 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                                     'app.dashboard.daoDashboardPage.aside.details.chain',
                                 )}
                             >
-                                <p className="text-neutral-500">
+                                <p className="text-surface-secondary">
                                     {networkDefinition?.name}
                                 </p>
                             </DefinitionList.Item>
@@ -183,7 +183,6 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                     </Page.AsideCard>
                     {dao.links.length > 0 && (
                         <Page.AsideCard
-                            className="flex flex-col gap-4"
                             title={t(
                                 'app.dashboard.daoDashboardPage.aside.links',
                             )}

@@ -23,9 +23,9 @@ export const AragonProfilePreviewCard: React.FC<
     const { t } = useTranslations();
 
     return (
-        <Card className="w-full px-6 py-0 shadow-neutral-sm">
-            <div className="flex flex-col gap-3 py-6">
-                <div className="flex items-center gap-4">
+        <Card className="w-full px-inset-surface-wide py-0 shadow-surface-sm">
+            <div className="flex flex-col gap-related py-inset-surface-wide">
+                <div className="flex items-center gap-group">
                     <MemberAvatar
                         address={address}
                         avatarSrc={avatarSrc}
@@ -40,7 +40,7 @@ export const AragonProfilePreviewCard: React.FC<
                         />
                     </div>
                 </div>
-                <p className="truncate text-xl leading-tight text-neutral-800">
+                <p className="truncate type-title-group--profile-card text-surface-primary">
                     {label}
                 </p>
                 {/* The wallet the name belongs to, in full: the card sits on the dialogs that sign for it. */}

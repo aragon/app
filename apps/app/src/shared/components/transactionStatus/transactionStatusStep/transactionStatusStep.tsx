@@ -7,11 +7,11 @@ import type {
 } from './transactionStatusStep.api';
 
 const stateToLabelClassName: Record<TransactionStatusState, string> = {
-    pending: 'text-primary-400',
-    error: 'text-critical-800',
-    success: 'text-success-800',
-    idle: 'text-neutral-500',
-    warning: 'text-warning-800',
+    pending: 'text-accent-primary',
+    error: 'text-critical-primary',
+    success: 'text-success-primary',
+    idle: 'text-surface-secondary',
+    warning: 'text-warning-primary',
 };
 
 export const TransactionStatusStep = <
@@ -36,13 +36,14 @@ export const TransactionStatusStep = <
     return (
         <li
             className={classNames(
-                'flex flex-row justify-between gap-2',
+                'flex flex-row justify-between gap-related--fixed-8',
                 className,
             )}
             {...otherProps}
         >
-            <div className="flex flex-row items-center gap-2 md:gap-3">
+            <div className="flex flex-row items-center gap-related--8-12">
                 {['pending', 'idle'].includes(state) && (
+                    // biome-ignore lint/plugin/noPrimitiveSpacing: 2 px frame that gives the spinner the icon size
                     <div className="p-0.5">
                         <Spinner
                             isLoading={state === 'pending'}
@@ -76,7 +77,7 @@ export const TransactionStatusStep = <
                 )}
                 <p
                     className={classNames(
-                        'text-base leading-tight font-normal',
+                        'type-supporting--detail-value',
                         stateToLabelClassName[state],
                     )}
                 >
@@ -89,13 +90,13 @@ export const TransactionStatusStep = <
                 </Link>
             )}
             {addon != null && !isLinkAddon && (
-                <div className="flex flex-row items-center gap-2">
-                    <p className="text-sm leading-tight font-normal text-neutral-500 md:text-base">
+                <div className="flex flex-row items-center gap-related--fixed-8">
+                    <p className="type-supporting text-surface-secondary">
                         {addon.label}
                     </p>
                     {addon.icon && (
                         <Icon
-                            className="text-neutral-300"
+                            className="icon-surface-secondary"
                             icon={IconType.BLOCKCHAIN_WALLET}
                             responsiveSize={{ md: 'md' }}
                             size="sm"

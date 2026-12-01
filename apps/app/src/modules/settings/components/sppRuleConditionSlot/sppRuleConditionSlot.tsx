@@ -77,23 +77,23 @@ const DecodedRules: React.FC<{ rules: IDaoPermissionCondition['rules'] }> = ({
     const { t } = useTranslations();
 
     return (
-        <div className="flex flex-col gap-3">
-            <p className="text-neutral-500">
+        <div className="flex flex-col gap-related">
+            <p className="text-surface-secondary">
                 {t('app.settings.sppRuleConditionSlot.description')}
             </p>
             {rules == null || rules.length === 0 ? (
-                <p className="text-neutral-400">
+                <p className="text-surface-tertiary">
                     {t('app.settings.sppRuleConditionSlot.noRules')}
                 </p>
             ) : (
-                <ol className="flex flex-col gap-4">
+                <ol className="flex flex-col gap-group">
                     {rules.map((rule, index) => (
                         <li
-                            className="flex flex-col gap-2"
+                            className="flex flex-col gap-related--fixed-8"
                             // biome-ignore lint/suspicious/noArrayIndexKey: a permission can carry several rules; order is fixed on-chain
                             key={`${rule.permissionId}-${index}`}
                         >
-                            <p className="font-medium text-neutral-800">
+                            <p className="text-surface-primary">
                                 {t('app.settings.sppRuleConditionSlot.rule')}{' '}
                                 {index + 1}
                             </p>

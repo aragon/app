@@ -280,11 +280,11 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
           });
 
     const delegateeInfo = (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-related">
             <MemberAvatar address={delegatee} size="md" />
-            <div className="flex min-w-0 grow flex-col gap-0.5">
-                <div className="flex items-center gap-2">
-                    <p className="min-w-0 text-base leading-tight font-semibold text-neutral-800">
+            <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
+                <div className="flex items-center gap-related--fixed-8">
+                    <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
                         {delegatee != null && (
                             <AddressOutput address={delegatee} />
                         )}
@@ -296,7 +296,7 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
                         variant="primary"
                     />
                 </div>
-                <p className="text-sm leading-tight text-neutral-500">
+                <p className="type-supporting--compact-meta text-surface-secondary">
                     {t(
                         `app.daos.alchemix.alchemixSubmitVote.${delegateeStatusKey}`,
                         {
@@ -318,14 +318,14 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
     // Voting is a decision surface: addresses show their name and full address together.
     return (
         <AddressDisplayBoundary>
-            <Card className="flex flex-col gap-4 p-4 shadow-neutral-sm md:p-6">
+            <Card className="flex flex-col gap-group p-inset-surface shadow-surface-sm">
                 {delegateeInfo}
                 {hasPosition && !showOptions && (
-                    <div className="flex items-center gap-3 border-t border-neutral-100 pt-4">
+                    <div className="flex items-center gap-related border-t border-surface-secondary pt-inset-surface-flat--fixed-16">
                         <MemberAvatar address={address} size="md" />
-                        <div className="flex min-w-0 grow flex-col gap-0.5">
-                            <div className="flex items-center gap-2">
-                                <p className="min-w-0 text-base leading-tight font-semibold text-neutral-800">
+                        <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
+                            <div className="flex items-center gap-related--fixed-8">
+                                <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
                                     {address != null && (
                                         <AddressOutput address={address} />
                                     )}
@@ -337,7 +337,7 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
                                     variant="neutral"
                                 />
                             </div>
-                            <p className="text-sm leading-tight text-neutral-500">
+                            <p className="type-supporting--compact-meta text-surface-secondary">
                                 {positionInfo}
                             </p>
                         </div>
@@ -371,7 +371,7 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
                     </Button>
                 )}
                 {!showOptions && hasPosition && (
-                    <div className="flex w-full flex-col items-center gap-4 md:flex-row">
+                    <div className="flex w-full flex-col items-center gap-group md:flex-row">
                         {latestVoteTxHref != null ? (
                             <Button
                                 className="w-full md:w-fit"
@@ -431,7 +431,7 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
                                 onCheckedChanged={setAlsoVote}
                             />
                         )}
-                        <div className="flex w-full flex-col items-center gap-y-3 md:flex-row md:gap-x-4">
+                        <div className="flex w-full flex-col items-center gap-y-related md:flex-row md:gap-x-group">
                             <Button
                                 className="w-full md:w-fit"
                                 disabled={!isSelectionValid || !canSubmit}

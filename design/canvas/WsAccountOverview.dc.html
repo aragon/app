@@ -58,7 +58,7 @@ body{margin:0}
           <p class="ws-section__description">Transactions waiting for the signatures of the owners of this Safe.</p>
         </div>
         <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
-          <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No pending transactions" description="This Safe has no transactions waiting to be executed." object-illustration="{{emptyIllustration}}" class-name="border border-neutral-100"></x-import>
+          <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No pending transactions" description="This Safe has no transactions waiting to be executed." object-illustration="{{emptyIllustration}}" class-name="border border-surface-secondary"></x-import>
         </sc-if>
         <sc-if value="{{hasPending}}" hint-placeholder-val="{{true}}">
         <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{pendingCount}}" page-size="{{six}}" state="idle">
@@ -110,16 +110,16 @@ body{margin:0}
     </main>
 
     <aside class="page-aside">
-      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
         <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Northstar Council Safe</x-import>
         <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}">The 3-of-5 council Safe of Northstar. It holds the ecosystem treasury and executes the transactions the council approves.</x-import>
         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-neutral-500">Ethereum</p></x-import></div>
+          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
           <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" copy-value="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" link="{{addressLink}}" children="0x515feC2E8F6553948b1D57C14c1243a1405C02e2"></x-import>
         </x-import>
-        <div class="flex flex-col items-center gap-y-3 pt-4">
+        <div class="flex flex-col items-center gap-y-related pt-inset-surface-flat--fixed-16">
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="https://pro.octav.fi/?addresses=0x515feC2E8F6553948b1D57C14c1243a1405C02e2" target="_blank" class-name="w-full">View on Octav</x-import>
-          <p class="text-sm text-neutral-500" style="margin:0;line-height:20px">Octav provides advanced treasury analytics.</p>
+          <p class="type-supporting--compact-detail text-surface-secondary" style="margin:0">Octav provides advanced treasury analytics.</p>
         </div>
       </x-import>
     </aside>

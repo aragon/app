@@ -57,32 +57,32 @@ export const ProcessDataListItem: React.FC<IProcessDataListItemProps> = (
 
     return (
         <DataList.Item
-            className={classNames('px-4 py-3 md:p-6', {
-                'border-primary-400 shadow-primary hover:border-primary-400 hover:shadow-primary':
+            className={classNames('px-inset-item py-inset-item--12-24', {
+                'border-surface-selected shadow-accent-default! hover:border-surface-selected':
                     isActive,
-                'border-neutral-100 bg-neutral-50': isDisabled,
+                'border-surface-disabled-item bg-surface-secondary': isDisabled,
             })}
             key={address}
             {...otherProps}
             {...(isDisabled ? { onClick: undefined } : {})}
         >
-            <div className="flex flex-col gap-3 md:gap-4">
+            <div className="flex flex-col gap-group--12-16">
                 <div
-                    className={classNames('flex flex-col gap-3 md:gap-4', {
+                    className={classNames('flex flex-col gap-group--12-16', {
                         'opacity-60': isDisabled,
                     })}
                 >
-                    <div className="flex flex-col gap-y-1">
-                        <div className="flex gap-2 text-base leading-tight font-normal md:text-lg">
-                            <p className="truncate text-neutral-800">
+                    <div className="flex flex-col gap-y-tight">
+                        <div className="flex gap-related--fixed-8 type-title-item">
+                            <p className="truncate text-surface-primary">
                                 {daoUtils.getPluginName(process)}
                             </p>
-                            <p className="text-right text-neutral-500 uppercase">
+                            <p className="text-right text-surface-secondary uppercase">
                                 {slug}
                             </p>
                         </div>
                         {processDescription && (
-                            <p className="line-clamp-2 text-sm leading-normal font-normal text-neutral-500 md:text-base">
+                            <p className="line-clamp-2 type-body-compact text-surface-secondary">
                                 {processDescription}
                             </p>
                         )}
@@ -90,7 +90,7 @@ export const ProcessDataListItem: React.FC<IProcessDataListItemProps> = (
                     <DaoTargetIndicator dao={dao} plugin={process} size="sm" />
                 </div>
                 {showNotEligibleHelpText && (
-                    <div className="text-sm text-neutral-300 md:text-base">
+                    <div className="type-supporting--framework-leading text-surface-tertiary-hint">
                         {t('app.shared.processDataListItem.notEligible')} •{' '}
                         <Link
                             href={daoUtils.getDaoUrl(

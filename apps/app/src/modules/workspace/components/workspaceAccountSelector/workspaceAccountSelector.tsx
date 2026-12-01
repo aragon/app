@@ -2,7 +2,7 @@
 
 import {
     AddressOutput,
-    AvatarIcon,
+    type AvatarSize,
     AvatarStack,
     DaoAvatar,
     Dropdown,
@@ -32,7 +32,7 @@ import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
 export interface IWorkspaceAccountSelectorProps {
     /**
-     * ID of the workspace, whose avatar represents the aggregated option.
+     * ID of the workspace whose accounts are displayed.
      */
     workspaceId: string;
     /**
@@ -135,7 +135,7 @@ export const WorkspaceAccountSelector: React.FC<
         option?.hasName ? option.label : undefined;
 
     const accountAvatars = options
-        .filter((option) => !option.isAllAccounts)
+        .filter((option) => !option.isAllAccounts && !option.isExternal)
         .map((option) => (
             <DaoAvatar
                 key={option.id}
@@ -143,6 +143,25 @@ export const WorkspaceAccountSelector: React.FC<
                 src={getStackAvatar(option.account)}
             />
         ));
+    // Both the trigger and menu reserve the same width for the auto-sized stack. A lone avatar takes the given size
+    // instead of the stack's `md`, so it matches the account rows beside it.
+    const renderAllAccountsAvatar = (singleSize: AvatarSize = 'md') =>
+        accountAvatars.length > 0 ? (
+            <AvatarStack
+                aria-hidden={true}
+                avatars={accountAvatars}
+                className="shrink-0"
+                size={accountAvatars.length === 1 ? singleSize : undefined}
+            />
+        ) : (
+            <DaoAvatar
+                aria-hidden={true}
+                className="shrink-0"
+                name={workspace?.name}
+                size={singleSize}
+                src={ipfsUtils.cidToSrc(workspace?.avatar)}
+            />
+        );
     // An unnamed account is shown by its address alone, named by the address book. A named account shows its name and
     // the plain short address below it: resolving that address would repeat the name. Inside a menu button or item, so
     // the address only reveals on hover and has no buttons of its own.
@@ -163,25 +182,15 @@ export const WorkspaceAccountSelector: React.FC<
             customTrigger={
                 <button
                     className={classNames(
-                        'group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 p-2 pr-3 text-neutral-500 shadow-neutral-sm transition-all focus-ring-primary hover:border-neutral-200 hover:bg-neutral-50 hover:shadow-neutral active:border-neutral-400 active:bg-neutral-0 active:text-neutral-800',
+                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar trigger
+                        'group flex min-h-row w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 pr-control-md text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active',
                         className,
                     )}
                     type="button"
                 >
                     <span className="flex w-11 shrink-0 items-center">
                         {activeOption?.isAllAccounts ? (
-                            accountAvatars.length > 0 ? (
-                                <AvatarStack
-                                    aria-hidden={true}
-                                    avatars={accountAvatars}
-                                />
-                            ) : (
-                                <DaoAvatar
-                                    name={workspace?.name}
-                                    size="md"
-                                    src={ipfsUtils.cidToSrc(workspace?.avatar)}
-                                />
-                            )
+                            renderAllAccountsAvatar()
                         ) : (
                             // Unbadged, as in the design.
                             <WorkspaceAccountAvatar
@@ -194,15 +203,15 @@ export const WorkspaceAccountSelector: React.FC<
                             />
                         )}
                     </span>
-                    <span className="flex min-w-0 grow flex-col text-left leading-tight">
-                        <span className="truncate text-base text-neutral-800">
+                    <span className="flex min-w-0 grow flex-col text-left">
+                        <span className="truncate type-control--tall-line text-surface-primary">
                             {getName(activeOption) ??
                                 activeAddressOutput ??
                                 activeOption?.label}
                         </span>
                         {activeOption?.hasName &&
                             activeOption.account != null && (
-                                <span className="truncate text-sm">
+                                <span className="truncate type-supporting--compact-detail">
                                     <AddressOutput
                                         address={activeOption.account.address}
                                         addressOnly={true}
@@ -233,35 +242,32 @@ export const WorkspaceAccountSelector: React.FC<
                 >
                     {/* Dropdown.Item renders its children inside a paragraph, therefore only phrasing content is
                      * allowed here. */}
-                    <span className="flex min-w-0 items-center gap-3">
-                        {option.isAllAccounts ? (
-                            <AvatarIcon
-                                className="shrink-0"
-                                icon={IconType.RICHTEXT_LIST_UNORDERED}
-                                size="sm"
-                                variant="primary"
-                            />
-                        ) : (
-                            // An unresolved external account has no network yet, so it shows unbadged.
-                            <WorkspaceAccountAvatar
-                                avatar={getAccountAvatar(option.account)}
-                                name={getName(option)}
-                                network={option.account?.network}
-                                size="sm"
-                                type={
-                                    option.account?.type ??
-                                    WorkspaceAccountType.DAO
-                                }
-                            />
-                        )}
-                        <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="flex min-w-0 items-center gap-nav-related--fixed-12">
+                        <span className="flex w-11 shrink-0 items-center">
+                            {option.isAllAccounts ? (
+                                renderAllAccountsAvatar('sm')
+                            ) : (
+                                // An unresolved external account has no network yet, so it shows unbadged.
+                                <WorkspaceAccountAvatar
+                                    avatar={getAccountAvatar(option.account)}
+                                    name={getName(option)}
+                                    network={option.account?.network}
+                                    size="sm"
+                                    type={
+                                        option.account?.type ??
+                                        WorkspaceAccountType.DAO
+                                    }
+                                />
+                            )}
+                        </span>
+                        <span className="flex min-w-0 flex-col">
                             <span className="truncate">
                                 {getName(option) ??
                                     getAddressOutput(option.account) ??
                                     option.label}
                             </span>
                             {option.hasName && option.account != null && (
-                                <span className="truncate text-sm text-neutral-500">
+                                <span className="truncate type-supporting--compact-detail text-surface-secondary">
                                     <AddressOutput
                                         address={option.account.address}
                                         addressOnly={true}
@@ -276,7 +282,7 @@ export const WorkspaceAccountSelector: React.FC<
                             )}
                         </span>
                         {option.isExternal && (
-                            <span className="shrink-0 text-sm text-neutral-500">
+                            <span className="shrink-0 type-supporting--compact-detail text-surface-secondary">
                                 {t(
                                     'app.workspace.workspaceAccountSelector.notInWorkspace',
                                 )}
@@ -285,12 +291,21 @@ export const WorkspaceAccountSelector: React.FC<
                     </span>
                 </Dropdown.Item>
             ))}
-            <Dropdown.Item
-                icon={IconType.PLUS}
-                iconPosition="left"
-                onSelect={handleAddAccounts}
-            >
-                {t('app.workspace.workspaceAccountSelector.addAccount')}
+            <Dropdown.Item onSelect={handleAddAccounts}>
+                {/* biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar trigger */}
+                <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex w-11 shrink-0 items-center">
+                        <Icon
+                            aria-hidden={true}
+                            className="icon-surface-secondary"
+                            icon={IconType.PLUS}
+                            size="md"
+                        />
+                    </span>
+                    <span className="truncate">
+                        {t('app.workspace.workspaceAccountSelector.addAccount')}
+                    </span>
+                </span>
             </Dropdown.Item>
         </Dropdown.Container>
     );

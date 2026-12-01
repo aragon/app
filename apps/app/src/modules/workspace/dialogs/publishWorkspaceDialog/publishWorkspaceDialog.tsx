@@ -166,14 +166,14 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
             <Dialog.Header
                 title={t('app.workspace.publishWorkspaceDialog.create.title')}
             />
-            <Dialog.Content className="flex flex-col gap-4 px-6 pt-4 pb-6">
-                <div className="flex items-center gap-3">
+            <Dialog.Content className="flex flex-col gap-group px-inset-surface-wide pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
+                <div className="flex items-center gap-related">
                     <Avatar alt={name} size="lg" src={avatar?.url} />
-                    <div className="flex min-w-0 flex-col gap-1">
-                        <Heading as="h3" size="h4">
+                    <div className="flex min-w-0 flex-col gap-tight">
+                        <Heading as="h3" typeClassName="type-title-item">
                             {name}
                         </Heading>
-                        <p className="text-sm leading-normal text-neutral-500">
+                        <p className="type-body-compact--unstepped text-surface-secondary">
                             {t('app.workspace.publishWorkspaceDialog.summary', {
                                 accounts: accounts.length,
                                 targets: targets.length,
@@ -182,7 +182,7 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
                     </div>
                 </div>
                 {description !== '' && (
-                    <p className="text-base leading-normal text-neutral-500">
+                    <p className="type-body--unstepped text-surface-secondary">
                         {description}
                     </p>
                 )}

@@ -1,17 +1,15 @@
 import { Dialog, invariant } from '@aragon/gov-ui-kit';
-import type {
-    IAsset,
-    IGetAssetListParams,
-} from '@/modules/finance/api/financeService';
+import type { IAsset } from '@/modules/finance/api/financeService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { AssetAddressSelect } from '../../components/assetAddressSelect';
+import type { AssetListParams } from '../../types';
 
 export interface IAssetSelectionDialogParams {
     /**
-     * Initial params to fetch the asset list.
+     * Initial params to fetch the asset list: the assets of a DAO, or the balances of a Safe.
      */
-    initialParams: IGetAssetListParams;
+    initialParams: AssetListParams;
     /**
      * Callback called on token click.
      */
@@ -50,7 +48,7 @@ export const AssetSelectionDialog: React.FC<IAssetSelectionDialogProps> = (
                 onClose={close}
                 title={t('app.finance.assetSelectionDialog.title')}
             />
-            <Dialog.Content className="flex flex-col gap-6 py-7">
+            <Dialog.Content className="flex flex-col gap-section py-inset-surface-wide--fixed-28">
                 <AssetAddressSelect
                     hasSearch={true}
                     initialParams={initialParams}

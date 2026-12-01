@@ -19,7 +19,7 @@ export type NetworkInputBaseForm = Record<string, Network | null>;
  * inside paragraphs (see `Dropdown.Item`), where only phrasing content is valid.
  */
 const networkTagClassName =
-    'flex h-5 shrink-0 items-center rounded-full bg-neutral-100 px-1.5 text-neutral-500 text-sm leading-tight md:h-6 md:px-2 md:text-base';
+    'flex h-tag shrink-0 items-center rounded-full px-tag type-supporting bg-surface-tertiary text-surface-secondary';
 
 /**
  * Networks selectable in the input, i.e. every supported network that is not disabled, ordered as defined on the
@@ -96,13 +96,13 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                 customTrigger={
                     <button
                         aria-label={label ?? t('app.shared.networkInput.label')}
-                        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 px-4 py-3 text-left focus-ring-primary hover:border-neutral-200 focus:outline-hidden disabled:cursor-default disabled:bg-neutral-50"
+                        className="flex w-full cursor-pointer items-center gap-related rounded-xl border border-surface-default bg-surface-primary px-control-lg py-control-lg text-left ring-accent-focus focus-ring hover:border-surface-hover focus:outline-hidden disabled:cursor-default disabled:bg-surface-disabled"
                         disabled={disabled}
                         type="button"
                     >
                         {selected == null ? (
                             <Icon
-                                className="shrink-0 text-neutral-500"
+                                className="shrink-0 icon-surface-secondary"
                                 icon={IconType.BLOCKCHAIN_BLOCKCHAIN}
                             />
                         ) : (
@@ -115,11 +115,11 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                         )}
                         {/* The testnet/beta tag is only rendered on the dropdown items: on the trigger it competes
                          * with the network name for the little width the field has, and truncates it. */}
-                        <span className="grow truncate text-base leading-tight text-neutral-800">
+                        <span className="grow truncate type-control text-surface-primary">
                             {selectedName}
                         </span>
                         <Icon
-                            className="shrink-0 text-neutral-300"
+                            className="shrink-0 icon-surface-secondary"
                             icon={IconType.CHEVRON_DOWN}
                         />
                     </button>
@@ -130,9 +130,9 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                         onClick={() => handleNetworkSelect(null)}
                         selected={value == null}
                     >
-                        <span className="flex items-center gap-3">
+                        <span className="flex items-center gap-related">
                             <Icon
-                                className="text-neutral-500"
+                                className="icon-surface-secondary"
                                 icon={IconType.BLOCKCHAIN_BLOCKCHAIN}
                             />
                             <span className="truncate">{allNetworksLabel}</span>
@@ -156,7 +156,7 @@ export const NetworkInput: React.FC<INetworkInputProps> = (props) => {
                         >
                             {/* Dropdown.Item renders its children inside a paragraph, therefore only phrasing
                              * content is allowed here (no Tag component, which renders a div). */}
-                            <span className="flex items-center gap-3">
+                            <span className="flex items-center gap-related">
                                 <Avatar
                                     alt={networkName}
                                     size="sm"

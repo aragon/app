@@ -26,11 +26,11 @@ export const NonAdminOnboarding: React.FC<INonAdminOnboardingProps> = (
     const { t } = useTranslations();
 
     return (
-        <div className="flex flex-col gap-8">
-            <Heading className="text-3xl! md:text-4xl!" size="h1">
+        <div className="flex flex-col gap-section--fixed-32">
+            <Heading as="h1" typeClassName="type-title-page--onboarding">
                 {t('app.dashboard.dashboardOnboarding.nonAdmin.welcome')}{' '}
                 {displayName != null && (
-                    <span className="text-primary-400">{displayName}</span>
+                    <span className="text-accent-primary">{displayName}</span>
                 )}
             </Heading>
             <CardEmptyState

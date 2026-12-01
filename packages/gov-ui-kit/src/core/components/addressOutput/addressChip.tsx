@@ -13,7 +13,8 @@ export interface IAddressChipProps {
 export const AddressChip: React.FC<IAddressChipProps> = (props) => (
     <span
         aria-hidden={true}
-        className="inline-flex shrink-0 items-center rounded-md bg-neutral-50 px-1.5 text-xs leading-normal text-neutral-600"
+        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+        className="inline-flex shrink-0 items-center rounded-md bg-surface-secondary px-inset-tight--fixed-6 text-xs leading-normal text-surface-secondary"
         data-testid="address-chip"
     >
         <bdi>{truncateSourceLabel(props.name)}</bdi>

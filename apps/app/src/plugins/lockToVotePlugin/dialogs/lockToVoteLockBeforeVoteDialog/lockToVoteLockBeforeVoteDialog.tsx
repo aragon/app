@@ -84,7 +84,7 @@ export const LockToVoteLockBeforeVoteDialog: React.FC<
                     'app.plugins.lockToVote.lockToVoteLockBeforeVoteDialog.title',
                 )}
             />
-            <Dialog.Content className="flex flex-col gap-4 pt-4 pb-6">
+            <Dialog.Content className="flex flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
                 <AssetInput
                     disableAssetField={true}
                     hideAmountLabel={true}
@@ -94,7 +94,7 @@ export const LockToVoteLockBeforeVoteDialog: React.FC<
                         tokenDecimals: token.decimals,
                     }}
                 />
-                <p className="text-sm font-normal text-neutral-500">
+                <p className="type-supporting--compact-detail text-surface-secondary">
                     {t(
                         'app.plugins.lockToVote.lockToVoteLockBeforeVoteDialog.info',
                     )}

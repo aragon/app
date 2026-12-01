@@ -92,7 +92,8 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 constrainContentWidth={false}
                 customTrigger={
                     <button
-                        className="group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 p-2 pr-3 text-neutral-500 shadow-neutral-sm transition-all focus-ring-primary hover:border-neutral-200 hover:bg-neutral-50 hover:shadow-neutral active:border-neutral-400 active:bg-neutral-0 active:text-neutral-800"
+                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the workspace avatar trigger
+                        className="group flex min-h-row w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 pr-control-md text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active"
                         type="button"
                     >
                         <span className="flex w-11 shrink-0 items-center">
@@ -102,7 +103,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                                 src={ipfsUtils.cidToSrc(workspace?.avatar)}
                             />
                         </span>
-                        <span className="grow truncate text-left text-base leading-tight text-neutral-800">
+                        <span className="grow truncate text-left type-control text-surface-primary">
                             {workspace?.name}
                         </span>
                         <Icon
@@ -120,7 +121,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                         onSelect={() => handleSelectWorkspace(id)}
                         selected={id === workspaceId}
                     >
-                        <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex min-w-0 items-center gap-nav-related--fixed-12">
                             <DaoAvatar
                                 className="shrink-0"
                                 name={name}
@@ -139,7 +140,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                     {t('app.workspace.workspaceSelector.create')}
                 </Dropdown.Item>
                 <Dropdown.Item
-                    icon={IconType.WITHDRAW}
+                    icon={IconType.DEPOSIT}
                     iconPosition="left"
                     onSelect={() => fileInputRef.current?.click()}
                 >

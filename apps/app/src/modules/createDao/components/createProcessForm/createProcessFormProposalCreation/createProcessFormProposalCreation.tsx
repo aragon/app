@@ -127,7 +127,7 @@ export const CreateProcessFormProposalCreation: React.FC<
     return (
         <>
             <RadioGroup
-                className="flex gap-4 md:!flex-row"
+                className="flex gap-group md:!flex-row"
                 onValueChange={onModeChange}
                 value={mode}
                 {...modeField}
@@ -203,7 +203,7 @@ export const CreateProcessFormProposalCreation: React.FC<
                     </>
                 )}
                 {showBasicNotSupported && (
-                    <p className="text-sm text-neutral-500">
+                    <p className="type-supporting--compact-detail text-surface-secondary">
                         {t(
                             'app.createDao.createProcessForm.proposalCreation.existingCondition.basicNotSupported',
                         )}

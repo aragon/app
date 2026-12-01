@@ -130,18 +130,19 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const daoAvatar = ipfsUtils.cidToSrc(displayDao?.avatar);
 
     const linkClassName = classNames(
-        'items-center gap-3 rounded-full border border-neutral-100 p-4 text-neutral-300 transition-all',
-        'focus-ring-primary hover:border-neutral-200 active:bg-neutral-50 active:text-neutral-800',
+        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the icon-only exit link
+        'items-center gap-nav-related--fixed-12 rounded-full border border-surface-default p-4 text-surface-default-wizard transition-all',
+        'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active',
     );
 
     const wizardName = typeof name === 'string' ? t(name) : t(...name);
 
     return (
         <Navigation.Container
-            containerClasses="flex flex-row items-center gap-x-6 justify-between py-5"
+            containerClasses="flex flex-row items-center gap-x-nav-section justify-between py-inset-nav-bar--fixed-20"
             trailing={<SupportChatTrigger />}
         >
-            <div className="flex min-w-0 grow items-center gap-x-3 md:gap-x-4">
+            <div className="flex min-w-0 grow items-center gap-x-nav-group--12-16">
                 <Link
                     className={linkClassName}
                     href={exitHref}
@@ -149,13 +150,13 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
                 >
                     <Icon icon={IconType.CLOSE} size="md" />
                 </Link>
-                <div className="flex min-w-0 flex-col gap-y-0.5">
-                    <p className="text-base leading-tight text-nowrap text-neutral-800">
+                <div className="flex min-w-0 flex-col gap-y-nav-tight--fixed-2">
+                    <p className="type-title-page--wizard-nav text-nowrap text-surface-primary">
                         {wizardName}
                     </p>
                     {displayDao != null && (
-                        <div className="flex items-center gap-x-2">
-                            <span className="text-sm leading-tight text-nowrap text-neutral-500">
+                        <div className="flex items-center gap-x-nav-related">
+                            <span className="type-supporting--compact-meta text-nowrap text-surface-secondary">
                                 {displayDao.name?.trim() || (
                                     <AddressOutput
                                         address={displayDao.address}

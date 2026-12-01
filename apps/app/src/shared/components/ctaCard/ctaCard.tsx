@@ -90,8 +90,11 @@ export const CtaCard: React.FC<ICtaCardProps> = (props) => {
     return (
         <Card
             className={classNames(
-                'relative flex flex-col gap-4 p-4 md:gap-6 md:p-6',
-                { 'border-primary-200 shadow-primary': isPrimary },
+                'relative flex flex-col gap-group-stepped p-inset-surface',
+                {
+                    'border-accent-primary-cta! shadow-accent-default!':
+                        isPrimary,
+                },
                 className,
             )}
         >
@@ -103,24 +106,31 @@ export const CtaCard: React.FC<ICtaCardProps> = (props) => {
                 />
             )}
             <IllustrationObject
-                className="size-16 rounded-full bg-neutral-50 md:size-24"
+                className="size-16 rounded-full bg-surface-secondary md:size-24"
                 object={objectType}
             />
-            <div className="flex flex-col gap-3">
-                <Heading as="h2" size={isSmaller ? 'h2' : 'h1'}>
+            <div className="flex flex-col gap-related">
+                <Heading
+                    as="h2"
+                    typeClassName={
+                        isSmaller
+                            ? 'type-title-group--cta-card-compact'
+                            : 'type-title-group--cta-card'
+                    }
+                >
                     {title}
                 </Heading>
                 <p
                     className={classNames(
-                        'leading-normal text-neutral-500',
-                        { 'text-sm md:text-base': isSmaller },
-                        { 'text-base md:text-lg': !isSmaller },
+                        'text-surface-secondary',
+                        { 'type-body-compact': isSmaller },
+                        { 'type-body': !isSmaller },
                     )}
                 >
                     {description}
                 </p>
             </div>
-            <div className="mt-auto flex flex-col gap-3 md:flex-row">
+            <div className="mt-auto flex flex-col gap-related md:flex-row">
                 <Button
                     className="w-full md:w-auto"
                     {...(isExternal

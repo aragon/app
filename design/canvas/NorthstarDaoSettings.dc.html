@@ -32,17 +32,17 @@ body{margin:0}
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Account</x-import>
               </div>
             </div>
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Blockchain">
                   <div class="settings-info__value">
-                    <p class="text-neutral-500">Ethereum</p>
+                    <p class="text-surface-secondary">Ethereum</p>
                     <p class="settings-info__note">Not changeable</p>
                   </div>
                 </x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" copy-value="0xA767846912853E30403f3efb946A5250e8E6A063" description="Not changeable" link="{{daoLink}}" children="northstar.dao.eth"></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Summary">
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-neutral-500">Northstar is an intent-based settlement layer for cross-rollup swaps. NSP holders, an elected council and the core team govern upgrades, the fee switch and the ecosystem treasury through a two-stage process with a community veto.</p></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-surface-secondary">Northstar is an intent-based settlement layer for cross-rollup swaps. NSP holders, an elected council and the core team govern upgrades, the fee switch and the ecosystem treasury through a two-stage process with a community veto.</p></x-import>
                 </x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Links">
                   <div class="settings-info__links">
@@ -64,7 +64,7 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
             </div>
-            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:nsp" class-name="px-4 py-3 md:p-6">
+            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:nsp" class-name="px-inset-item-flat py-inset-item-flat md:p-6">
               <div class="process-item">
                 <div class="process-item__title">
                   <p class="process-item__name">Northstar Staged Governance</p>
@@ -74,19 +74,10 @@ body{margin:0}
               </div>
             </x-import>
           </div>
-
-          <div class="page-section page-section--compact">
-            <div class="page-section__header">
-              <div class="page-section__title">
-                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Automation</x-import>
-              </div>
-              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS">Policy</x-import>
-            </div>
-          </div>
         </main>
 
         <aside class="page-aside">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contracts</x-import>
             </div>
@@ -111,8 +102,8 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null}}'>
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect. Links carry href="#nav:<target>": the Governance process item opens the process detail, "View all permissions" the permissions page.
 // DAO settings (apps/app: modules/settings/pages/daoSettingsPage/daoSettingsPageClient.tsx). linkedAccount flag on, so
-// the Account section is DaoHierarchy (a Card with DaoInfo; Northstar has no linked accounts); Automation is shown
-// (capitalFlowAutomation on) with no policies. Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
+// the Account section is DaoHierarchy (a Card with DaoInfo; Northstar has no linked accounts); no Automation section
+// (capitalFlowAutomation off, as on new.app.aragon.org). Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
 // Process item: shared/components/processDataListItem. Mock data: design/baseline-check/data.cjs (Northstar Protocol, SPP DAO: data-spp.cjs).
 class Component extends DCLogic {
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).

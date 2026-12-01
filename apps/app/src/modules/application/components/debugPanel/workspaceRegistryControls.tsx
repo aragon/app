@@ -68,12 +68,16 @@ export const WorkspaceRegistryControls: React.FC = () => {
     };
 
     return (
+        // biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users
         <section className="flex flex-col gap-2">
-            <Heading size="h3">Workspace registry</Heading>
-            <p className="text-sm leading-normal text-neutral-500">
+            <Heading as="h3" typeClassName="type-title-group">
+                Workspace registry
+            </Heading>
+            <p className="type-body-compact--unstepped text-surface-secondary">
                 Save, restore or delete the local workspace JSON for this
                 environment.
             </p>
+            {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
             <div className="flex flex-wrap gap-2">
                 <Button onClick={handleExport} size="sm" variant="secondary">
                     Export JSON
@@ -97,7 +101,11 @@ export const WorkspaceRegistryControls: React.FC = () => {
                 type="file"
             />
             {error != null && (
-                <p className="text-sm text-critical-500" role="alert">
+                <p
+                    // biome-ignore lint/plugin/noPrimitiveColors: no text role has critical-500
+                    className="type-body-compact--component-note text-critical-500"
+                    role="alert"
+                >
                     {error}
                 </p>
             )}

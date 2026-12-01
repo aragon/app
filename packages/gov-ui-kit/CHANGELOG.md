@@ -1,5 +1,41 @@
 # @aragon/gov-ui-kit
 
+## 3.2.0
+
+### Minor Changes
+
+- [#1610](https://github.com/aragon/app/pull/1610) [`892d99b`](https://github.com/aragon/app/commit/892d99b5d925c93057b012adfcd90775fafb58db) Thanks [@evanaronson](https://github.com/evanaronson)! - Components take their colours from role classes (`bg-surface-primary`, `text-surface-secondary`, `border-critical-primary`, `shadow-surface-sm`, …) instead of palette classes. The roles are defined as Tailwind theme variables, generated from the token source, and their default values are the colours the components had before. The Next and Dark value sets are previews for Storybook and the app's debug panel and are not part of the published CSS. A colour or shadow class passed through `className` to a kit component that sets the same property now needs the important modifier: stylesheet order is alphabetical by class name, and the kit's base classes moved from `neutral-*` to `surface-*`.
+
+- [#1633](https://github.com/aragon/app/pull/1633) [`d9b2233`](https://github.com/aragon/app/commit/d9b22331eef213b4912bf2589832a45ca2b58a56) Thanks [@tyhonchik](https://github.com/tyhonchik)! - The status shadow classes (`shadow-success-sm`, `shadow-info-md`, …) are semantic roles and follow the Next and Dark previews; their default values are unchanged. The status shadow primitives become `--guk-shadow-*` variables without classes of their own: `shadow-success`, `shadow-success-lg`, `-xl` and `-2xl` and their siblings are gone, and `shadow-success-default` is the role for `shadow-success`.
+
+- [#1612](https://github.com/aragon/app/pull/1612) [`4d88d22`](https://github.com/aragon/app/commit/4d88d22272d8b12731749d847b21ce06432ff722) Thanks [@evanaronson](https://github.com/evanaronson)! - Components take their spacing from role classes: insets (`p-inset-surface`, `px-inset-item`), gaps (`gap-related`, `mt-section`, `space-y-group`), component sizes (`h-control-md`, `px-control-lg`) and `<family>-<role>--<pattern>` exceptions for places that keep their own value (`gap-related--8-12`). One class holds both widths, so it replaces `x md:y`. Values are unchanged. A raw spacing class passed through `className` wins over the component's role at every width: where a component stepped at `md` (`p-4 md:p-6`), a caller's base class (`p-2`) now also replaces the desktop value, where it used to lose to the component's `md:` class. A caller that overrides a component's role with another role needs the important modifier (`gap-related!`), as for colours. Role values are pixels, so a changed `--spacing` no longer scales component spacing.
+
+- [#1611](https://github.com/aragon/app/pull/1611) [`ffdc9d6`](https://github.com/aragon/app/commit/ffdc9d61c729acaec7a8d78a8c8d285c126168a6) Thanks [@evanaronson](https://github.com/evanaronson)! - Components take their typography from role classes: `type-<role>` for 15 roles (`type-title-page`, `type-supporting`, `type-control`, …), `type-<role>--<pattern>` exceptions for places that keep their own size, and the modifiers `type-strong`, `type-mono` and `type-numeric`. A role sets font size, line height, weight, family and letter spacing, so text in a component no longer inherits a size or weight from its parent where it did before. A raw `text-*`, `leading-*`, `font-*` or `tracking-*` class passed through `className` now wins over the component's role at every width, above `md` too, and a raw `text-*` brings its own line height. `Heading` takes `typeClassName`, a role class that replaces the one `size` picks.
+
+### Patch Changes
+
+- [#1608](https://github.com/aragon/app/pull/1608) [`e38b0c7`](https://github.com/aragon/app/commit/e38b0c7afafccb5ea685ef5eaa9ce6a2e5ceaf03) Thanks [@evanaronson](https://github.com/evanaronson)! - `AvatarStack` shows up to three avatars in full; four or more collapse to the first two plus a count.
+
+- [#1608](https://github.com/aragon/app/pull/1608) [`e38b0c7`](https://github.com/aragon/app/commit/e38b0c7afafccb5ea685ef5eaa9ce6a2e5ceaf03) Thanks [@evanaronson](https://github.com/evanaronson)! - `Dropdown.Group` renders its children directly without adding a wrapper div around each child, avoiding empty divider rows when a child renders nothing. It draws a neutral divider between its children that keeps its colour while a trigger is hovered or pressed.
+
+- [#1608](https://github.com/aragon/app/pull/1608) [`e38b0c7`](https://github.com/aragon/app/commit/e38b0c7afafccb5ea685ef5eaa9ce6a2e5ceaf03) Thanks [@evanaronson](https://github.com/evanaronson)! - `Wallet` uses rounded rectangular borders and focus rings from tablet width up across all navigation views. Below tablet width, a connected wallet remains circular and the disconnected Connect button remains a pill.
+
+- [#1609](https://github.com/aragon/app/pull/1609) [`82cb7df`](https://github.com/aragon/app/commit/82cb7df699faa972ad90e1cfdcd069969f1aaef6) Thanks [@evanaronson](https://github.com/evanaronson)! - Generate the primitive token CSS (`src/theme/tokens/primitives/*.css`) from the DTCG token source in `design-system/tokens/source/` (`pnpm tokens:generate`). The focus ring and gradient utilities and the `@font-face` rules move out of the generated files into `src/theme/tokens/` and `src/theme/fonts/`. The compiled `build.css` and every token value, name and class are unchanged.
+
+## 3.1.0
+
+### Minor Changes
+
+- [#1563](https://github.com/aragon/app/pull/1563) [`89bfd83`](https://github.com/aragon/app/commit/89bfd83812d655bca941e06f551ef02986a2b1a3) Thanks [@thekidnamedkd](https://github.com/thekidnamedkd)! - Add reusable `AvatarStack` and `Dropdown.Group` presentation primitives for composing grouped dropdown triggers, including count-based avatar sizing and correctly scaled fallback text.
+
+- [#1602](https://github.com/aragon/app/pull/1602) [`5896533`](https://github.com/aragon/app/commit/5896533e3a27282d52db652f6a2ea3158776a397) Thanks [@Fabricevladimir](https://github.com/Fabricevladimir)! - Add a `badge` property to `Avatar`, `DaoAvatar` and `MemberAvatar`: a small round badge at the bottom-right of the avatar, e.g. a network logo, sized from the avatar size.
+
+### Patch Changes
+
+- [#1563](https://github.com/aragon/app/pull/1563) [`89bfd83`](https://github.com/aragon/app/commit/89bfd83812d655bca941e06f551ef02986a2b1a3) Thanks [@thekidnamedkd](https://github.com/thekidnamedkd)! - `Dropdown.Group` renders its children directly: the wrapper it added around each child drew an empty divider row when a child rendered nothing.
+
+- [#1584](https://github.com/aragon/app/pull/1584) [`fc128e3`](https://github.com/aragon/app/commit/fc128e30a05fcdd4216df2c35bee51a5d3b0c975) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Order Tailwind classes against the kit theme (no visual change)
+
 ## 3.0.1
 
 ### Patch Changes

@@ -142,13 +142,12 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address or hash, named from the AddressResolutionProvider (saved names, accounts, other workspaces, ENS), found by address, with a popover that shows the full checksummed address and its copy button. Under AddressDisplayBoundary, where the user signs, it shows the name and the full address together, with warnings as text.
+Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.
 
 **Use when**
 
-- Showing any address read-only: rows, cards, titles and the Wallet component
-- Showing the address beside an entity that shows its own name (addressOnly)
-- Showing addresses where the user signs, inside AddressDisplayBoundary
+- Rendering a wallet/contract address read-only
+- Showing an address inside cards, rows or the Wallet component
 
 **Key props**
 
@@ -157,16 +156,13 @@ Displays an address or hash, named from the AddressResolutionProvider (saved nam
 
 **Constraints**
 
-- Do not pass a name for an address: it is resolved by address. label is an override for an entity's own fixed name and wins only if it passes the name checks
-- popover={false} turns off the popover and all it holds, for places where the name is given (Wallet, your own account)
-- addressOnly shows the short address and never a name; the popover keeps the full address and copy
-- A link (href) has no inline copy button by default; copy is in the popover
-- Under AddressDisplayBoundary only label, chainId, href, isExternal and addressOnly apply; copy, popover, text, showCompleteAddress and hasInteractiveAncestor are ignored
-- Under an interactive ancestor (hasInteractiveAncestor or InteractiveAncestorContext) copy defaults off and the popover trigger is passive (hover only)
+- showCompleteAddress is ignored when label is set
+- A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies
+- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:681`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:700`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -264,7 +260,7 @@ Generic image avatar with size variants, a fallback and an optional corner badge
 
 **References**
 
-- `kit:src/core/components/avatars/avatar/avatar.tsx:134`
+- `kit:src/core/components/avatars/avatar/avatar.tsx:136`
 - `kit:src/core/components/avatars/avatar/avatar.stories.tsx:1`
 
 ### AvatarBase
@@ -307,12 +303,12 @@ Avatar-shaped frame rendering an Icon with variant styling.
 
 - Pass fully rendered `Avatar`-compatible nodes through `avatars`; the stack applies one shared size to them.
 - The default size steps down from `md` for one avatar to `sm` for two and `xs` for three or more.
-- Three or more avatars render the first two plus a neutral count avatar capped visually at `9+`.
+- Up to three avatars are shown in full. Four or more render the first two plus a neutral count avatar capped visually at `9+`.
 - Accessibility is caller-controlled: set `aria-label`/`role` on the stack as needed.
 
 **References**
 
-- `kit:src/core/components/avatars/avatarStack/avatarStack.tsx:140`
+- `kit:src/core/components/avatars/avatarStack/avatarStack.tsx:143`
 - `kit:src/core/components/avatars/avatarStack/avatarStack.stories.tsx:1`
 
 ### Breadcrumbs
@@ -366,7 +362,7 @@ Polymorphic button that renders as a native <button> or, when given href, as an 
 
 **References**
 
-- `kit:src/core/components/button/button.tsx:188`
+- `kit:src/core/components/button/button.tsx:196`
 - `kit:src/core/components/button/button.stories.tsx:1`
 
 ### Card
@@ -377,7 +373,7 @@ Basic surface container (rounding, background, hairline border, shadow; no paddi
 
 **Usage notes**
 
-- `Card` styles only its surface (rounding, neutral background, hairline border, shadow): it adds no padding. Add spacing through `className` or the content inside. Replace the border colour through `className`; colours sorting before `neutral` (e.g. `critical`) need the important modifier (`border-critical-200!`).
+- `Card` styles only its surface (rounding, neutral background, hairline border, shadow): it adds no padding. Add spacing through `className` or the content inside. A class that overrides a property `Card` sets (background, border colour, shadow) needs the important modifier (`border-critical-primary!`): the stylesheet orders classes by name, not by their order in `className`.
 
 **Use when**
 
@@ -385,7 +381,7 @@ Basic surface container (rounding, background, hairline border, shadow; no paddi
 
 **References**
 
-- `kit:src/core/components/cards/card/card.tsx:13`
+- `kit:src/core/components/cards/card/card.tsx:14`
 - `kit:src/core/components/cards/card/card.stories.tsx:1`
 
 ### CardCollapsible
@@ -550,7 +546,7 @@ Avatar specialized for a DAO (name + image with fallback).
 
 **References**
 
-- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:81`
+- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83`
 - `kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1`
 
 ### DaoDataListItem.Skeleton
@@ -785,7 +781,7 @@ DropdownContainer: layout container for child items of the Dropdown compound (Co
 
 **References**
 
-- `kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx:72`
+- `kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx:75`
 - `kit:src/core/components/dropdown/dropdownContainer/dropdownContainer.stories.tsx:1`
 
 ### Dropdown.Group
@@ -797,11 +793,12 @@ DropdownContainer: layout container for child items of the Dropdown compound (Co
 **Usage notes**
 
 - Wrap direct `Dropdown.Container` children, or components that render them, to share one border, surface, rounding, and neutral dividers.
+- The dividers sit on the group's direct children and keep their colour while a trigger is hovered or pressed.
 - Each child remains an independent Radix dropdown; the group provides presentation only and has no selection or accessibility semantics of its own.
 
 **References**
 
-- `kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.tsx:17`
+- `kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.tsx:19`
 - `kit:src/core/components/dropdown/dropdownGroup/dropdownGroup.stories.tsx:1`
 
 ### Dropdown.Item
@@ -902,7 +899,7 @@ Semantic heading with size and rendered element (as h1..h5).
 
 **References**
 
-- `kit:src/core/components/heading/heading.tsx:28`
+- `kit:src/core/components/heading/heading.tsx:33`
 - `kit:src/core/components/heading/heading.stories.tsx:1`
 
 ### Icon
@@ -1520,7 +1517,7 @@ Indeterminate loading spinner with size/variant.
 
 **References**
 
-- `kit:src/core/components/spinner/spinner.tsx:87`
+- `kit:src/core/components/spinner/spinner.tsx:88`
 - `kit:src/core/components/spinner/spinner.stories.tsx:1`
 
 ### StatePingAnimation
@@ -1740,7 +1737,7 @@ Hover/focus tooltip (Radix) with content and variant.
 
 **References**
 
-- `kit:src/core/components/tooltip/tooltip.tsx:70`
+- `kit:src/core/components/tooltip/tooltip.tsx:72`
 - `kit:src/core/components/tooltip/tooltip.stories.tsx:1`
 
 ### TransactionDataListItem.Skeleton
@@ -1846,7 +1843,8 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle is hidden below the `md` breakpoint, leaving only the avatar. Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
 - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
 **Use when**
@@ -1860,7 +1858,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:40`
+- `kit:src/modules/components/wallet/wallet.tsx:42`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components

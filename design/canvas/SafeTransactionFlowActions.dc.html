@@ -40,7 +40,7 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{menuOpen}}" hint-placeholder-val="{{no}}">
     <div class="autocomplete">
-      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-focus="{{yes}}" auto-complete="off" wrapper-class-name="shadow-primary-lg border-primary-400 autocomplete__input--open"></x-import>
+      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-focus="{{yes}}" auto-complete="off" wrapper-class-name="shadow-primary-lg border-surface-selected autocomplete__input--open"></x-import>
       <div class="autocomplete-menu" role="listbox">
         <div class="autocomplete-menu__list">
           <sc-for list="{{groups}}" as="group">
@@ -50,7 +50,7 @@ body{margin:0}
             </sc-if>
             <sc-for list="{{group.items}}" as="item">
               <div class="autocomplete-item" role="option" aria-selected="false" onMouseDown="{{item.pick}}">
-                <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="text-neutral-300"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
+                <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="text-surface-disabled"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
                 <span class="autocomplete-item__trail"><sc-if value="{{item.hasInfo}}" hint-placeholder-val="{{no}}"><span class="autocomplete-item__info">{{item.info}}</span></sc-if></span>
               </div>
             </sc-for>
@@ -73,7 +73,7 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="WITHDRAW">Upload</x-import>
         </div>
         <div class="action-composer__trailing">
-          <x-import component-from-global-scope="GovUiKit.Switch" checked="{{no}}" inline-label="Only show allowed actions" on-checked-changed="{{noop}}"></x-import>
+          <!-- No "Only show allowed actions" switch: a Safe has no allowlist, and the app shows it only with one. -->
           <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
             <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{moreTrigger}}" constrain-content-width="{{no}}">
               <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download as JSON</x-import>
@@ -92,16 +92,18 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"actions":{"editor":null},"menuOpen":{"editor":null},"menuQuery":{"editor":null},"callbacks":{"editor":null},"$preview":{"width":1216,"height":700}}'>
 // Step body of the create-Safe-transaction wizard, "Add actions" (apps/app: modules/safe/components/safeCreateTransactionWizard ->
 // governance/components/proposalActionsEditor + actionComposer, with no DAO). Adapted from CreateProposalFlowActions: the menu offers "Add contract address"
-// and, once a contract is added, its transfer function; the transfer card has the token locked (the app's TransferActionLocked).
+// "Transfer" (any asset of the Safe, picked in the asset dialog) and, once a contract is added, its transfer function; that card has the
+// token locked (the app's TransferActionLocked). No "Only show allowed actions" switch: a Safe has no allowlist.
 // The .wizard-step__content block: heading, description, the list of actions, then the composer (buttons) or its open menu.
 //   <dc-import name="SafeTransactionFlowActions" actions="{{actions}}" menu-open="{{no}}" menu-query="" callbacks="{{cb}}" hint-size="100%,500px"></dc-import>
 // Props (no callbacks = a static drawing):
-//   actions    [{ asset, amount, recipient, recipientAddress, recipientResolved, recipientEdit, errors }]: one Transfer each.
+//   actions    [{ asset, locked, amount, recipient, recipientAddress, recipientResolved, recipientEdit, errors }]: one Transfer each;
+//              locked: the contract's transfer (token fixed), else the basic Transfer, whose asset button calls openAsset(i).
 //              asset = { symbol, name, logo, address, balance, price, decimals } | null; amount / recipient: the typed strings;
 //              recipientResolved draws the resolved-ENS card; errors = { asset: bool, amount: msg, recipient: msg } (messages shown in red).
 //   contract   boolean: the sample contract (USD Coin) was added, so the menu lists its functions.
 //   menuOpen   boolean: the "Action" autocomplete is open (replaces the buttons).   menuQuery: its search text.
-//   callbacks  { openMenu, closeMenu, query(v), pick(kind), amount(i, v), max(i), recipient(i, v), accept(i, resolved),
+//   callbacks  { openMenu, closeMenu, query(v), pick(kind), openAsset(i), amount(i, v), max(i), recipient(i, v), accept(i, resolved),
 //              blur(i, field), edit(i), remove(i), move(i, dir), removeAll() }.
 // The kit's action item reads a react-hook-form context the canvas has none of: PwFormScope provides one. The Transfer form is a
 // React component (the item takes it as a prop) that reads the part's current props through window.__CPA.
@@ -114,31 +116,32 @@ const TransferForm = (() => {
     if (!a) return null;
     const i = props.index, asset = a.asset, err = a.errors || {};
     const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
-    const assetBtn = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: err.asset ? 'critical' : 'tertiary', disabled: true },
+    const assetBtn = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: err.asset ? 'critical' : 'tertiary', disabled: !!a.locked, onClick: a.locked ? undefined : () => cb.openAsset && cb.openAsset(i), onMouseDown: (e) => e.preventDefault() },
       asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, copy: false, label: asset.symbol }))) : 'Select');
     const amount = h(K.InputContainer, { id: 'amountInput', label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', alert: err.amount ? { message: err.amount, variant: 'critical' } : undefined, variant: err.amount ? 'critical' : 'default' },
       assetBtn,
-      h('input', { className: 'size-full rounded-xl bg-transparent px-4 py-3 caret-neutral-500 transfer-amount__input', disabled: !asset, placeholder: '0', type: 'number', value: a.amount ?? '', onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
+      h('input', { className: 'size-full rounded-xl bg-transparent px-inset-item-flat py-inset-item-flat caret-surface-secondary transfer-amount__input', disabled: !asset, placeholder: '0', type: 'number', value: a.amount ?? '', onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
       h('p', null, fiat));
-    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-primary-400 hover:text-primary-600 flex cursor-pointer gap-x-1', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-neutral-500' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
+    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-phrase', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     const addr = a.recipientAddress;
     const recipient = a.recipientResolved
       ? h(K.InputContainer, { id: 'recipientInput', label: 'Recipient', helpText: 'The address to transfer assets to.' },
-          h('div', { className: 'ml-3 shrink-0' }, h(K.MemberAvatar, { address: addr, chainId: 1 })),
-          h('textarea', { className: 'min-h-11 resize-none px-3! size-full rounded-xl bg-transparent py-3 caret-neutral-500 outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.edit && cb.edit(i) }),
-          h('div', { className: 'mr-2 flex flex-row gap-2' },
+          h('div', { className: 'ml-related shrink-0' }, h(K.MemberAvatar, { address: addr, chainId: 1 })),
+          h('textarea', { className: 'min-h-11 resize-none px-3! size-full rounded-xl bg-transparent py-inset-item-flat caret-surface-secondary outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.edit && cb.edit(i) }),
+          h('div', { className: 'mr-tight--fixed-8 flex flex-row gap-related--fixed-8' },
             h(K.Button, { className: 'min-w-max', size: 'sm', variant: 'tertiary' }, '0x…'),
             h(K.Button, { href: 'https://etherscan.io/address/' + addr, iconLeft: 'LINK_EXTERNAL', size: 'sm', target: '_blank', variant: 'tertiary' }),
             h(K.Clipboard, { copyValue: a.recipient, variant: 'button' })))
       : h(K.AddressInput, { chainId: 1, helpText: 'The address to transfer assets to.', label: 'Recipient', placeholder: 'ENS or 0x…', value: a.recipient ?? '', autoFocus: !!a.recipientEdit,
           onChange: (v) => cb.recipient && cb.recipient(i, v ?? ''), onAccept: (v) => cb.accept && cb.accept(i, v), onBlur: () => cb.blur && cb.blur(i, 'recipient'),
           alert: err.recipient ? { message: err.recipient, variant: 'critical' } : undefined, variant: err.recipient ? 'critical' : 'default' });
-    return h('div', { className: 'transfer-form' + (asset ? '' : ' transfer-form--no-asset') }, h('div', { className: 'flex flex-col gap-y-3' }, amount, max), recipient);
+    return h('div', { className: 'transfer-form' + (asset ? '' : ' transfer-form--no-asset') }, h('div', { className: 'flex flex-col gap-y-related' }, amount, max), recipient);
   };
 })();
-// Outside a DAO the composer offers only "Add contract address" (alwaysVisible) and, once a contract is added, its write functions
-// (apps/app: actionComposerUtils.getCustomActionItems). The sample contract is USD Coin; only its transfer function is built.
-const menuFor = (contract) => [{ name: null, items: [{ name: 'Add contract address', icon: 'PLUS', kind: 'contract' }] }]
+// Outside a DAO the composer offers "Add contract address" (alwaysVisible), "Transfer" from the Safe (APP-1521: getNativeActionItems with
+// accountAddress) and, once a contract is added, its write functions (apps/app: actionComposerUtils). The sample contract is USD Coin; only
+// its transfer function is built.
+const menuFor = (contract) => [{ name: null, items: [{ name: 'Add contract address', icon: 'PLUS', kind: 'contract' }, { name: 'Transfer', icon: 'APP_TRANSACTIONS', kind: 'basic-transfer' }] }]
   .concat(contract ? [{ name: 'USD Coin', info: '0xa0b8…eb48', items: [{ name: 'transfer', icon: 'SLASH', info: '0xa9059cbb', kind: 'transfer' }] }] : []);
 class Component extends DCLogic {
   renderVals() {
@@ -148,7 +151,7 @@ class Component extends DCLogic {
     window.__CPA = { actions: list, cb };
     const items = list.map((a, i) => {
       const asset = a.asset;
-      const isToken = !!asset;
+      const isToken = asset && asset.symbol !== 'ETH';
       const to = isToken ? asset.address : '0x0000000000000000000000000000000000000000';
       const recipientAddr = a.recipientAddress || '0x0000000000000000000000000000000000000000';
       const data = isToken ? '0xa9059cbb' + recipientAddr.slice(2).toLowerCase().padStart(64, '0') : '0x';

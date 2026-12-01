@@ -22,7 +22,7 @@ body{margin:0}
 <div class="app-page">
   <nav class="explore-nav {{navState}}" aria-label="Main">
     <div class="explore-nav__inner">
-      <a href="Explore.dc.html" aria-label="Aragon home" style="display: block; height: 40px;">
+      <a href="Landing.dc.html" aria-label="Aragon home" style="display: block; height: 40px;">
         <dc-import name="AragonLogo" size="lg" variant="white" responsive="{{yes}}" hint-size="162px,40px"></dc-import>
       </a>
       <x-import component-from-global-scope="GovUiKit.Wallet" user="{{user}}" on-click="{{walletClick}}"></x-import>
@@ -87,9 +87,9 @@ body{margin:0}
       <section class="explore-section">
         <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h1">Getting started</x-import>
         <div class="explore-cta-grid">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-4 p-4 md:gap-6 md:p-6 border-primary-200 shadow-primary">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface border-accent-hover shadow-accent-default">
             <x-import component-from-global-scope="GovUiKit.Tag" label="Recommended" variant="primary" class-name="absolute top-4 right-4 md:top-6 md:right-6"></x-import>
-            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="SMART_CONTRACT" class-name="size-16 rounded-full bg-neutral-50 md:size-24"></x-import>
+            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="SMART_CONTRACT" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
               <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Work with our team</x-import>
               <p>Let Aragon design and build custom governance and tokenomics mechanisms for your organization.</p>
@@ -98,8 +98,8 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" href="https://www.aragon.org/get-assistance-form" icon-right="LINK_EXTERNAL" target="_blank" class-name="w-full md:w-auto">Get in touch</x-import>
             </div>
           </x-import>
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-4 p-4 md:gap-6 md:p-6">
-            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="APP" class-name="size-16 rounded-full bg-neutral-50 md:size-24"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
+            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="APP" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
               <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">No-code setup</x-import>
               <p>Easily deploy a new DAO on Aragon OSx in minutes with our simple, no-code deployment wizard.</p>
@@ -108,8 +108,8 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="w-full md:w-auto" href="CreateDaoFlow.dc.html">Create a DAO</x-import>
             </div>
           </x-import>
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-4 p-4 md:gap-6 md:p-6">
-            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="CHAIN" class-name="size-16 rounded-full bg-neutral-50 md:size-24"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
+            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="CHAIN" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
               <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Multi-DAO workspace</x-import>
               <p>Group DAOs and accounts across networks into a single workspace to see their assets, transactions and members together.</p>
@@ -118,8 +118,8 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="w-full md:w-auto" href="CreateWorkspaceFlow.dc.html">Create a workspace</x-import>
             </div>
           </x-import>
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-4 p-4 md:gap-6 md:p-6">
-            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="BOOK" class-name="size-16 rounded-full bg-neutral-50 md:size-24"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
+            <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="BOOK" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
               <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Do it yourself</x-import>
               <p>Build your own custom Aragon OSx DAO or your own web application using our Governance UI Kit and App Template.</p>
@@ -134,7 +134,7 @@ body{margin:0}
       <section class="explore-section" id="explore-daos-section">
         <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h1">Explore</x-import>
         <div class="explore-daos">
-          <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{filter}}" class-name="flex w-full items-center gap-x-2 md:gap-x-3">
+          <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{filter}}" class-name="flex w-full items-center gap-x-related--8-12">
             <x-import component-from-global-scope="GovUiKit.Toggle" label="All DAOs" value="all"></x-import>
             <x-import component-from-global-scope="GovUiKit.Toggle" label="Member" value="member" disabled="{{yes}}"></x-import>
           </x-import>

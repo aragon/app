@@ -1,5 +1,21 @@
 # @aragon/assistant-chat
 
+## 0.5.7
+
+### Patch Changes
+
+- [#1610](https://github.com/aragon/app/pull/1610) [`892d99b`](https://github.com/aragon/app/commit/892d99b5d925c93057b012adfcd90775fafb58db) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat take their colours from the Governance UI Kit's role classes (`bg-surface-primary`, `text-surface-secondary`, …) instead of palette classes; pages look the same. Where the app overrides the colour of a kit card, data-list item or navigation bar, the override now carries the important modifier. The debug panel gets a colour theme switch (Today, Next, Dark) for developers: the choice is kept in a cookie, the server renders it only while the debug panel is enabled, and the preview stylesheet loads with the panel, so other users never receive it.
+
+- [#1612](https://github.com/aragon/app/pull/1612) [`4d88d22`](https://github.com/aragon/app/commit/4d88d22272d8b12731749d847b21ce06432ff722) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat set padding, margins, gaps and control heights through the Governance UI Kit's spacing roles instead of number classes; pages look the same. A lint rule rejects number spacing classes in the app outside a few marked places. The spacing roles and exceptions only the app and the chat use come from the kit's app-only token CSS, not from the published package. The debug panel gets a Spacing switch next to the colour theme and the typography that previews the New, looser and compact densities; like them, it only reaches developers with the panel enabled.
+
+- [#1611](https://github.com/aragon/app/pull/1611) [`ffdc9d6`](https://github.com/aragon/app/commit/ffdc9d61c729acaec7a8d78a8c8d285c126168a6) Thanks [@evanaronson](https://github.com/evanaronson)! - The app and the assistant chat set their text through the Governance UI Kit's typography roles (`type-*` classes) instead of size, line height and weight classes; pages look the same. A lint rule rejects those classes in the app outside a few marked places. The typography exceptions only the app and the chat use come from the kit's app-only token CSS, not from the published package. The debug panel gets a Typography switch next to the colour theme that previews the Next typography; like the theme, it only reaches developers with the panel enabled.
+
+## 0.5.6
+
+### Patch Changes
+
+- [#1591](https://github.com/aragon/app/pull/1591) [`a3c7bc7`](https://github.com/aragon/app/commit/a3c7bc7959a37d48fe791e2c01c9e73fc93f7ab3) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Add the OCC soft-launch environment, served at new.app.aragon.org, with its own feature flags and analytics.
+
 ## 0.5.5
 
 ### Patch Changes

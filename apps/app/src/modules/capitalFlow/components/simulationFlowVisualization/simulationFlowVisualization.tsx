@@ -38,8 +38,13 @@ export const SimulationFlowVisualization: React.FC<
 
     if (summaryGroups.length === 0) {
         return (
-            <div className={classNames('flex flex-col gap-8', className)}>
-                <p className="text-sm text-neutral-500">
+            <div
+                className={classNames(
+                    'flex flex-col gap-section--fixed-32',
+                    className,
+                )}
+            >
+                <p className="type-body-compact--component-note text-surface-secondary">
                     {t(
                         'app.capitalFlow.simulationFlowVisualization.summary.empty',
                     )}
@@ -49,17 +54,25 @@ export const SimulationFlowVisualization: React.FC<
     }
 
     return (
-        <div className={classNames('flex flex-col gap-8', className)}>
+        <div
+            className={classNames(
+                'flex flex-col gap-section--fixed-32',
+                className,
+            )}
+        >
             {summaryGroups.map((group) => (
-                <div className="flex w-full flex-col gap-3" key={group.kind}>
-                    <p className="text-xl leading-tight text-neutral-800">
+                <div
+                    className="flex w-full flex-col gap-related"
+                    key={group.kind}
+                >
+                    <p className="type-title-group--profile-card text-surface-primary">
                         {t(
                             simulationFlowVisualizationUtils.getGroupTitleKey(
                                 group,
                             ),
                         )}
                     </p>
-                    <div className="flex w-full flex-col gap-3">
+                    <div className="flex w-full flex-col gap-related">
                         {group.items.map((item) => (
                             <SimulationFlowVisualizationItem
                                 buildEntityUrl={buildEntityUrl}

@@ -17,14 +17,14 @@
   <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="w-fit" on-click="{{onOpen}}">Vote on proposal</x-import>
 </sc-if>
 <sc-if value="{{showVoted}}" hint-placeholder-val="{{no}}">
-  <div class="flex w-full items-center gap-4" style="flex-wrap: wrap;">
+  <div class="flex w-full items-center gap-group" style="flex-wrap: wrap;">
     <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" href="{{voteTxHref}}" target="_blank">Vote submitted</x-import>
     <x-import component-from-global-scope="GovUiKit.Tag" label="{{votedLabel}}" variant="{{votedVariant}}"></x-import>
   </div>
 </sc-if>
 <sc-if value="{{showOptions}}" hint-placeholder-val="{{no}}">
-<div class="flex flex-col gap-4">
-  <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-neutral-sm p-6">
+<div class="flex flex-col gap-group">
+  <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-surface-sm p-inset-surface-wide">
     <x-import component-from-global-scope="GovUiKit.InputContainer" id="vote-options" label="Do you want to approve this proposal?" use-custom-wrapper="{{yes}}">
       <div class="vote-options" role="radiogroup">
       <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
@@ -36,7 +36,7 @@
       </div>
     </x-import>
   </x-import>
-  <div class="flex w-full items-center gap-4">
+  <div class="flex w-full items-center gap-group">
     <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" disabled="{{noSelection}}" on-click="{{onSubmit}}">Submit vote</x-import>
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{onCancel}}">Cancel</x-import>
   </div>
@@ -58,7 +58,7 @@ class Component extends DCLogic {
     const selected = p.selected || '';
     const cfg = {
       yes: { label: 'Yes', desc: ', I approve', icon: 'CHECKMARK', variant: 'success', on: 'vote-toggle--on', shadow: 'shadow-success-sm' },
-      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-primary-sm' },
+      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-accent-sm' },
       no: { label: 'No', desc: ', I don’t approve', icon: 'CLOSE', variant: 'critical', on: 'vote-toggle--on-critical', shadow: 'shadow-critical-sm' }
     };
     const call = (f, a) => () => { if (typeof f === 'function') f(a); };
@@ -72,7 +72,7 @@ class Component extends DCLogic {
       toggles: ['yes', 'abstain', 'no'].map((k) => {
         const c = cfg[k]; const on = selected === k;
         return { label: c.label, desc: c.desc, checked: on, icon: c.icon, iconVariant: on ? c.variant : 'neutral',
-          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-neutral-sm', pick: call(p.onSelect, on ? '' : k) };
+          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-surface-sm', pick: call(p.onSelect, on ? '' : k) };
       }),
       onOpen: call(p.onOpen), onSubmit: call(p.onSubmit), onCancel: call(p.onCancel),
       voteTxHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c'

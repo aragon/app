@@ -51,24 +51,24 @@ export const PermissionNodeDetailPanel: React.FC<
 
     return (
         <div
-            className="absolute z-30 flex w-[320px] flex-col overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 shadow-neutral-md"
+            className="absolute z-30 flex w-[320px] flex-col overflow-hidden rounded-lg border border-surface-secondary-panel bg-surface-primary shadow-surface-md"
             ref={panelRef}
             style={style}
         >
             <div
-                className="flex cursor-grab touch-none items-start justify-between gap-3 border-b border-neutral-100 p-4 select-none active:cursor-grabbing"
+                className="flex cursor-grab touch-none items-start justify-between gap-related border-b border-surface-secondary p-inset-surface-flat--fixed-16 select-none active:cursor-grabbing"
                 {...headerProps}
             >
-                <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 flex-col gap-tight">
+                    <div className="flex min-w-0 items-center gap-related--fixed-8">
                         {isAddressLabel ? (
                             <AddressOutput
                                 address={node.address}
-                                className="font-medium text-neutral-900"
+                                className="text-surface-primary-panel-title"
                                 copy={false}
                             />
                         ) : (
-                            <p className="truncate font-medium text-neutral-900">
+                            <p className="truncate text-surface-primary-panel-title">
                                 {node.label}
                             </p>
                         )}
@@ -76,7 +76,7 @@ export const PermissionNodeDetailPanel: React.FC<
                             <Tag label={node.tag} variant="primary" />
                         )}
                     </div>
-                    <p className="truncate text-sm text-neutral-500">
+                    <p className="truncate type-supporting--compact-detail text-surface-secondary">
                         {node.versionName ?? t(getPermissionNodeTypeKey(node))}
                     </p>
                 </div>
@@ -92,7 +92,7 @@ export const PermissionNodeDetailPanel: React.FC<
                     />
                 </div>
             </div>
-            <div className="p-4">
+            <div className="p-inset-surface-flat--fixed-16">
                 {isAnyoneSentinel ? (
                     <AlertCard
                         message={t(

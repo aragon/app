@@ -2,15 +2,12 @@ import {
     AddressResolutionProvider,
     addressEntryKey,
     addressUtils,
-    clipboardUtils,
     DateFormat,
     formatterUtils,
     GukModulesProvider,
-    IconType,
 } from '@aragon/gov-ui-kit';
 import type * as ReactQuery from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
 import * as ensModule from '@/modules/ens';
 import { ensRecordKeys } from '@/modules/ens';
@@ -57,7 +54,6 @@ jest.mock('@/modules/governance/components/voteList', () => ({
 describe('<DaoMemberDetailsPageClient /> component', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useMemberSpy = jest.spyOn(governanceService, 'useMember');
-    const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const useEfpStatsSpy = jest.spyOn(efpService, 'useEfpStats');
     const useBlockSpy = jest.spyOn(wagmi, 'useBlock');
     const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
@@ -99,7 +95,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     afterEach(() => {
         useDaoSpy.mockReset();
         useMemberSpy.mockReset();
-        clipboardCopySpy.mockReset();
         useEfpStatsSpy.mockReset();
         useBlockSpy.mockReset();
         useEnsNameSpy.mockReset();
@@ -201,27 +196,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
                 name: addressUtils.truncateAddress(address),
             }),
         ).toBeInTheDocument();
-    });
-
-    it('copies the member address from address and ENS rows', async () => {
-        const ens = 'member.eth';
-        const address = '0x1234567890123456789012345678901234567890';
-        const member = generateMember({ address });
-        useMemberSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: member }),
-        );
-        useEnsNameSpy.mockReturnValue({
-            data: ens,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        render(createTestComponent({ address }));
-        const clipboards = screen.getAllByTestId(IconType.COPY);
-        expect(clipboards.length).toBe(2);
-        await userEvent.click(clipboards[0]);
-        expect(clipboardCopySpy).toHaveBeenCalledWith(address);
-        await userEvent.click(clipboards[1]);
-        expect(clipboardCopySpy).toHaveBeenCalledTimes(2);
-        expect(clipboardCopySpy).toHaveBeenLastCalledWith(address);
     });
 
     it('renders the member information', () => {

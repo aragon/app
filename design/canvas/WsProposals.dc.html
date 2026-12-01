@@ -21,7 +21,7 @@
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Proposals</x-import>
               <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openDialog}}">New proposal</x-import>
             </header>
-            <div class="flex flex-col gap-2 md:gap-3">
+            <div class="flex flex-col gap-related--8-12">
               <div>
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.all}}" on-select="{{pick.all}}">All proposals</x-import>
@@ -62,7 +62,7 @@
 
           <aside class="page-aside">
             <sc-if value="{{isAll}}" hint-placeholder-val="{{true}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">All proposals</x-import>
               </div>
@@ -83,14 +83,14 @@
             </x-import>
             </sc-if>
             <sc-if value="{{isOne}}" hint-placeholder-val="{{false}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{process.title}}</x-import>
-              <div style="display: flex; flex-direction: column; row-gap: 16px;">
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">{{process.text}}</p>
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="{{process.href}}">View governance process</x-import>
               </div>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-4 p-6">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Notifications</x-import>
               <p class="page-aside__text">Get notified on Telegram about new proposals and other activity.</p>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="SOCIAL_TELEGRAM" href="https://t.me/aragon_test_bot" target="_blank" class-name="w-full">Subscribe</x-import>
@@ -105,11 +105,11 @@
             <div class="wsy-pick-list">
               <sc-for list="{{accounts}}" as="a" hint-placeholder-count="3">
                 <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="{{a.cls}}" on-click="{{a.choose}}">
-                  <div class="flex items-center gap-3">
-                    <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0"></x-import>
-                    <div class="ws-account-item__text">
-                      <span class="ws-account-item__name">{{a.name}}</span>
-                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><span>{{a.address}}</span></span>
+                  <div class="flex items-center gap-related">
+                    <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{netBadge}}"></x-import>
+                    <div class="ws-acc-item__text">
+                      <span class="ws-acc-item__name">{{a.name}}</span>
+                      <span class="ws-acc-item__meta"><span class="ws-acc-item__net">{{a.network}}</span><span class="ws-acc-item__addr">{{a.address}}</span></span>
                     </div>
                     <x-import component-from-global-scope="GovUiKit.Tag" label="DAO" variant="primary" class-name="shrink-0"></x-import>
                   </div>
@@ -173,9 +173,11 @@ class Component extends DCLogic {
       northstar: { title: 'Northstar Staged Governance (NSP)', text: 'Proposals are approved by the Council Safe or the Core Team, then pass a 7-day community veto window in which NSP holders or the Security Guardian can block them.', href: '#nav:account:northstar:process:nsp' }
     };
     const setFilter = (k) => () => this.setState({ filter: k });
+    // The network logo is the Avatar's `badge` prop, which takes an element, so it is built here.
+    const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
     const recent = GovUiKit.formatterUtils.formatDate(now - 1 * day - hour, { format: GovUiKit.DateFormat.RELATIVE }).split(' ');
     return {
-      onClick: this.click, yes: true, no: false, noFocus: (e) => e.preventDefault(),
+      netBadge, onClick: this.click, yes: true, no: false, noFocus: (e) => e.preventDefault(),
       count, pageSize: 10, show, people, st,
       agc4Status: at.executed4 ? 'EXECUTED' : 'EXECUTABLE',
       dates: {

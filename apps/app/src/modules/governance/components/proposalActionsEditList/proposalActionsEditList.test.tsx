@@ -31,7 +31,11 @@ describe('<ProposalActionsEditList /> component', () => {
             getArrayControls: () => ({
                 moveUp: { label: 'up', onClick: jest.fn(), disabled: true },
                 moveDown: { label: 'down', onClick: jest.fn(), disabled: true },
-                remove: { label: 'remove', onClick: jest.fn(), disabled: false },
+                remove: {
+                    label: 'remove',
+                    onClick: jest.fn(),
+                    disabled: false,
+                },
             }),
             ...props,
         };

@@ -20,14 +20,6 @@ export class DaoProposalsPage extends DaoPage {
 
     readonly asideCard = () => this.page.getByRole('complementary');
 
-    private isProposalsListResponse(url: string) {
-        return (
-            url.includes('/v2/proposals') &&
-            url.includes(this.daoId) &&
-            !url.includes('/v2/proposals/slug/')
-        );
-    }
-
     /** Waits until proposal links render (past loading skeletons). */
     async waitForProposalListLoaded() {
         await this.firstProposal().waitFor({
@@ -37,13 +29,7 @@ export class DaoProposalsPage extends DaoPage {
     }
 
     override async navigate() {
-        const proposalsResponse = this.page.waitForResponse(
-            (res) => this.isProposalsListResponse(res.url()) && res.ok(),
-            { timeout: PROPOSALS_API_TIMEOUT },
-        );
-
         await super.navigate();
-        await proposalsResponse.catch(() => undefined);
         await this.waitForProposalListLoaded();
 
         return this;

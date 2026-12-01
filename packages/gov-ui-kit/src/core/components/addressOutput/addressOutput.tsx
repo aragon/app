@@ -153,7 +153,7 @@ const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['address
     sortWarnings(warnings).map((warning) => (
         <span
             aria-label={texts[warningTextKey[warning]]}
-            className="inline-flex shrink-0 text-warning-800"
+            className="inline-flex shrink-0 text-warning-primary"
             key={warning}
             role="img"
             title={texts[warningTextKey[warning]]}
@@ -164,14 +164,17 @@ const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['address
 
 // The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
 const popoverClassName = classNames(
-    'w-102 !items-stretch !rounded-xl border border-neutral-100 !bg-neutral-0 !p-2 !text-sm !leading-normal !font-normal',
-    '!break-normal !text-neutral-800 !shadow-neutral-sm [&>span>svg]:fill-neutral-0',
+    'w-102 !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    '!break-normal !text-surface-primary !shadow-surface-sm [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
 // The full address on one line, as it is, in 12px: it fits the card. It never wraps; a narrower screen scrolls it
 // sideways.
 const PopoverAddress: React.FC<{ address: string }> = ({ address }) => (
-    <span className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-neutral-50 px-2.5 py-2 font-mono text-xs leading-normal whitespace-nowrap text-neutral-600">
+    <span
+        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+        className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
+    >
         {address}
     </span>
 );
@@ -181,7 +184,10 @@ const WarningLineIcon: React.FC = () => <Icon className="shrink-0" icon={IconTyp
 
 // A warning where the user signs: text with its icon, on the warning colour, so it stands out from the name.
 const SigningWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <span className="flex items-center gap-1.5 rounded-md bg-warning-100 px-1.5 py-0.5 text-xs text-warning-800">
+    <span
+        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+        className="flex items-center gap-tight--fixed-6 rounded-md bg-warning-subtle px-inset-tight--fixed-6 py-inset-tight text-xs text-warning-primary"
+    >
         <WarningLineIcon />
         <span className="min-w-0 grow">{children}</span>
     </span>
@@ -373,7 +379,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         content = <span className="truncate">{showCompleteAddress ? checksumAddress : shortAddress}</span>;
     }
 
-    const nameElement = <span className="flex max-w-full min-w-0 items-center gap-x-1">{content}</span>;
+    const nameElement = <span className="flex max-w-full min-w-0 items-center gap-x-tight">{content}</span>;
 
     const labelElement =
         href == null ? (
@@ -392,7 +398,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     // The address always closes the popover, on one line with its copy button. Name, source and warnings come first
     // when there are any; an unnamed address gets a line that says so, with the button that names it.
     const addressRow = (
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-tight--fixed-6">
             <PopoverAddress address={checksumAddress} />
             <PopoverCopy value={checksumAddress} />
         </span>
@@ -433,16 +439,24 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         popoverDetails = (
             <>
                 {nameSource != null && (
-                    <span className="flex flex-col gap-0.5 px-0.5">
-                        <span className="flex items-baseline justify-between gap-3">
-                            <bdi className="min-w-0 text-lg leading-tight font-semibold break-words text-neutral-900">
+                    <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
+                        <span className="flex items-baseline justify-between gap-related">
+                            <bdi className="min-w-0 type-title-item--unstepped type-strong break-words text-surface-primary">
                                 {resolvedLabel}
                             </bdi>
                             {networkText != null && (
-                                <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
+                                <span
+                                    // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                                    className="shrink-0 text-xs text-surface-secondary"
+                                >
+                                    {networkText}
+                                </span>
                             )}
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs text-neutral-500">
+                        <span
+                            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                            className="flex items-center gap-tight--fixed-6 text-xs text-surface-secondary"
+                        >
                             {nameSource === 'other-workspace' ? (
                                 <>
                                     <span className="sr-only">
@@ -459,9 +473,11 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 {/* The warnings stand apart from the name: 20px below it, where the other blocks are 12px apart. */}
                 {sortWarnings(warnings).map((warning, index) => (
                     <span
-                        className={classNames('flex items-center gap-1.5 px-0.5 text-xs text-warning-800', {
-                            'mt-2': nameSource != null && index === 0,
-                        })}
+                        className={classNames(
+                            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                            'flex items-center gap-tight--fixed-6 px-inset-tight text-xs text-warning-primary',
+                            { 'mt-related--fixed-8': nameSource != null && index === 0 },
+                        )}
                         key={warning}
                     >
                         <WarningLineIcon />
@@ -473,7 +489,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         );
     } else if (isValidAddress && resolved.isResolved && !addressOnly) {
         popoverDetails = (
-            <span className="flex items-center justify-between gap-2 px-0.5 text-sm text-neutral-500">
+            <span className="flex items-center justify-between gap-related--fixed-8 px-inset-tight type-body-compact--component-note text-surface-secondary">
                 {texts.unnamedAddress}
                 {editButton}
             </span>
@@ -481,7 +497,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     }
 
     const popoverContent = (
-        <span className="flex w-full min-w-0 flex-col gap-3 text-left" data-address-popover={true}>
+        <span className="flex w-full min-w-0 flex-col gap-related text-left" data-address-popover={true}>
             {popoverDetails}
             {addressRow}
         </span>
@@ -499,7 +515,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
               ])
             : undefined;
     // A dotted underline tells that the text opens a popover.
-    const triggerClassName = 'underline decoration-neutral-300 decoration-dotted underline-offset-2';
+    const triggerClassName =
+        'underline decoration-(--guk-text-surface-placeholder) decoration-dotted underline-offset-2';
 
     let output = labelElement;
 
@@ -570,7 +587,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     // so the component stays valid phrasing content inside paragraphs and headings.
     return (
         <span
-            className={classNames('inline-flex max-w-full min-w-0 items-center gap-2', className)}
+            className={classNames('inline-flex max-w-full min-w-0 items-center gap-related--fixed-8', className)}
             onCopy={handleCopyEvent}
             ref={rootRef}
         >
@@ -601,7 +618,9 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     const checksumAddress = addressUtils.getChecksum(address);
     // The full address keeps the link the address has anywhere else.
     const isLink = href != null && href.length > 0;
-    const fullAddress = <span className="font-mono text-sm break-all">{checksumAddress}</span>;
+    const fullAddress = (
+        <span className="type-body-compact--component-note type-mono break-all">{checksumAddress}</span>
+    );
     const addressLine = (
         <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
             {isLink ? (
@@ -647,7 +666,7 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
             </>
         );
     } else {
-        line1 = <span className="text-neutral-500">{texts.noNameSaved}</span>;
+        line1 = <span className="text-surface-secondary">{texts.noNameSaved}</span>;
     }
 
     // Where the user signs, every warning is a line of text, not only an icon.
@@ -664,8 +683,8 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
           ));
 
     return (
-        <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-0.5', className)}>
-            {isNameHidden ? line1 : <span className="flex h-6 min-w-0 items-center gap-x-1">{line1}</span>}
+        <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-tight--fixed-2', className)}>
+            {isNameHidden ? line1 : <span className="flex h-6 min-w-0 items-center gap-x-tight">{line1}</span>}
             {warningLines}
             {addressLine}
         </span>

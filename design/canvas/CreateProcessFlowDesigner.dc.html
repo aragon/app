@@ -29,7 +29,7 @@ body{margin:0}
         <dc-import name="CreateProcessFlowBodyCard" vm="{{body}}" hint-size="100%,80px"></dc-import>
       </sc-if>
       <sc-if value="{{noBody}}" hint-placeholder-val="{{yes}}">
-        <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-neutral-100" heading="Set up your voting body" description="Basic governance supports a single voting body — either a multisig or token voting. Add one to define how proposals are decided." object-illustration="{{usersIllustration}}" primary-button="{{addBody}}"></x-import>
+        <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Set up your voting body" description="Basic governance supports a single voting body — either a multisig or token voting. Add one to define how proposals are decided." object-illustration="{{usersIllustration}}" primary-button="{{addBody}}"></x-import>
       </sc-if>
     </x-import>
   </sc-if>
@@ -51,7 +51,7 @@ body{margin:0}
     </div>
   </sc-if>
   <sc-if value="{{isAdvancedEmpty}}" hint-placeholder-val="{{no}}">
-    <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-neutral-100" heading="Design your own advanced governance" description="Advanced governance lets you build a proposal flow with multiple sequential stages — each with one or more voting bodies. Use it for multi-step processes like optimistic governance with community review, a guardian veto, or a founder sign off." object-illustration="{{buildIllustration}}" primary-button="{{addStageButton}}"></x-import>
+    <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Design your own advanced governance" description="Advanced governance lets you build a proposal flow with multiple sequential stages — each with one or more voting bodies. Use it for multi-step processes like optimistic governance with community review, a guardian veto, or a founder sign off." object-illustration="{{buildIllustration}}" primary-button="{{addStageButton}}"></x-import>
   </sc-if>
   <sc-if value="{{hasStages}}" hint-placeholder-val="{{no}}">
     <div class="process-stages">
@@ -65,9 +65,9 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.InputText" label="Name" help-text="This is used to identify the stage the proposal is in. For example: Community Review, Guardian Veto, or Founder Signoff" max-length="{{d40}}" value="{{stage.name}}" on-change="{{stage.onName}}" on-blur="{{stage.onNameBlur}}" alert="{{stage.nameAlert}}"></x-import>
             </div>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="{{stage.bodiesLabel}}" help-text="These bodies will decide whether this stage passes." id="{{stage.bodiesId}}" use-custom-wrapper="{{yes}}" class-name="flex flex-col gap-2" alert="{{stage.bodiesAlert}}">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="{{stage.bodiesLabel}}" help-text="These bodies will decide whether this stage passes." id="{{stage.bodiesId}}" use-custom-wrapper="{{yes}}" class-name="flex flex-col gap-related--fixed-8" alert="{{stage.bodiesAlert}}">
               <sc-if value="{{stage.noBodies}}" hint-placeholder-val="{{yes}}">
-                <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-neutral-100" heading="No voting bodies" description="Without bodies, the stage will be a timelock so proposals pass automatically when it ends." is-stacked="{{no}}" object-illustration="{{timelockIllustration}}" secondary-button="{{stage.addBodyButton}}"></x-import>
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="No voting bodies" description="Without bodies, the stage will be a timelock so proposals pass automatically when it ends." is-stacked="{{no}}" object-illustration="{{timelockIllustration}}" secondary-button="{{stage.addBodyButton}}"></x-import>
               </sc-if>
               <sc-if value="{{stage.hasBodies}}" hint-placeholder-val="{{no}}">
                 <div class="stage-list">
@@ -78,7 +78,7 @@ body{margin:0}
                 </div>
               </sc-if>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-3" id="{{stage.settingsId}}">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related" id="{{stage.settingsId}}">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container" class-name="stage-settings">
                 <sc-for list="{{stage.settings}}" as="row" hint-placeholder-count="4">
                   <div class="{{row.wrap}}">

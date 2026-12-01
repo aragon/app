@@ -17,7 +17,7 @@ interface IPermissionEntityCellProps {
 export const PermissionEntityCell: React.FC<IPermissionEntityCellProps> = ({
     entity,
 }) => (
-    <span className="flex min-w-0 items-center gap-2 text-neutral-800">
+    <span className="flex min-w-0 items-center gap-related--fixed-8 text-surface-primary">
         {/* A named entity shows its name; one that is only an address shows it through the widget. */}
         {entity.label != null ? (
             <span className="truncate">{entity.label}</span>

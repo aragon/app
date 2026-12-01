@@ -95,7 +95,7 @@ export const SetupBodyDialogExternalAddress: React.FC<
     // The address the body will have is what the user decides on: its name and full address show together.
     return (
         <AddressDisplayBoundary>
-            <div className="flex w-full flex-col gap-3">
+            <div className="flex w-full flex-col gap-related">
                 <AddressInput
                     chainId={chainId}
                     helpText={t(

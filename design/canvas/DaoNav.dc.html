@@ -18,7 +18,7 @@
     <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="xl"></x-import>
     <div class="app-sidebar__dao">
       <p class="app-sidebar__dao-name">{{daoName}}</p>
-      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full text-sm text-neutral-500 sm:text-base"></x-import>
+      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"></x-import>
     </div>
   </div>
 
@@ -42,7 +42,6 @@
           <span class="app-account__name">{{user.name}}</span>
           <span class="app-account__address">{{user.short}}</span>
         </span>
-        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_RIGHT" size="md" class-name="shrink-0 text-neutral-400"></x-import>
       </a>
     </sc-if>
     <div class="app-sidebar__meta">
@@ -57,7 +56,7 @@
       </div>
       <div class="app-sidebar__copyright">
         <p>© 2026 Aragon</p>
-        <x-import component-from-global-scope="GovUiKit.Tag" label="v1.44.0 (LOC)" variant="primary" class-name="shrink-0"></x-import>
+        <x-import component-from-global-scope="GovUiKit.Tag" label="v1.46.0" variant="primary" class-name="shrink-0"></x-import>
       </div>
     </div>
   </div>
@@ -82,22 +81,22 @@
 <sc-if value="{{navOpen}}" hint-placeholder-val="{{false}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="DAO navigation menu" hidden-description="This dialog provides key DAO details and links to governance, treasury, and community pages">
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:16px;padding:32px 0 16px">
-<div style="display:flex;flex-direction:column;gap:12px;padding:0 32px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:32px 0 16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
 <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="lg"></x-import>
 <div class="app-sidebar__dao">
-<p class="app-sidebar__dao-name" style="font-size:18px;line-height:28px;margin:0">{{daoName}}</p>
-<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full text-sm text-neutral-500 sm:text-base"></x-import>
+<p class="app-sidebar__dao-name" style="font-size:var(--guk-type-font-size-title-item--picker-row);line-height:28px;margin:0">{{daoName}}</p>
+<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"></x-import>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:16px;padding:0 16px">
+<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:0 16px">
 <div class="app-nav-links">
 <sc-for list="{{links}}" as="l" hint-placeholder-count="7">
 <a class="app-nav-link" href="#" onClick="{{l.go}}" aria-current="{{l.current}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{l.icon}}" class-name="{{l.iconClass}}"></x-import>{{l.label}}</a>
 </sc-for>
 </div>
-<div style="padding:0 16px"><div style="border-top:1px solid var(--color-neutral-100)"></div></div>
-<a class="app-nav-link" href="Explore.dc.html" style="justify-content:space-between">Explore all DAOs<x-import component-from-global-scope="GovUiKit.Icon" icon="APP_EXPLORE" class-name="text-neutral-300"></x-import></a>
+<div style="padding:0 16px"><div style="border-top:1px solid var(--guk-border-surface-secondary)"></div></div>
+<a class="app-nav-link" href="Explore.dc.html" style="justify-content:space-between">Explore all DAOs<x-import component-from-global-scope="GovUiKit.Icon" icon="APP_EXPLORE" class-name="text-surface-disabled"></x-import></a>
 </div>
 </div>
 </x-import>
@@ -118,7 +117,7 @@ class Component extends DCLogic {
     const link = (id, label, icon) => ({
       label, icon,
       current: id === active ? 'page' : undefined,
-      iconClass: id === active ? 'text-neutral-800' : 'text-neutral-300',
+      iconClass: id === active ? 'text-surface-primary' : 'text-surface-disabled',
       go: (e) => {
         stop(e);
         this.setState({ navOpen: false });
