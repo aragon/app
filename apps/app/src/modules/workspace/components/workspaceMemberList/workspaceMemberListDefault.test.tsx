@@ -1,6 +1,7 @@
 import {
     AddressResolutionProvider,
     addressEntryKey,
+    addressUtils,
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
@@ -10,6 +11,7 @@ import {
     Network,
     PluginInterfaceType,
 } from '@/shared/api/daoService';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
 import {
     generateDaoPlugin,
@@ -719,6 +721,45 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getByText('member.eth')).toBeInTheDocument();
         expect(screen.queryByText('stale.eth')).not.toBeInTheDocument();
+    });
+
+    it('names each member on its own network', () => {
+        mockMembers([
+            generateWorkspaceMember({
+                network: Network.POLYGON_MAINNET,
+                address: memberAddress,
+            }),
+            generateWorkspaceMember({
+                network: Network.ETHEREUM_SEPOLIA,
+                address: memberAddress,
+            }),
+        ]);
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(
+                                memberAddress,
+                                networkDefinitions[Network.POLYGON_MAINNET].id,
+                            ),
+                            {
+                                label: 'Polygon signer',
+                                source: 'workspace' as const,
+                            },
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent()}
+            </AddressResolutionProvider>,
+        );
+
+        // The Polygon row shows the name, the Sepolia row the address.
+        expect(screen.getAllByText('Polygon signer')).toHaveLength(1);
+        expect(
+            screen.getAllByText(addressUtils.truncateAddress(memberAddress)),
+        ).toHaveLength(1);
     });
 
     it('warns that the list is incomplete when an account could not be read', () => {

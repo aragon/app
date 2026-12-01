@@ -2,6 +2,7 @@
 
 import {
     Accordion,
+    AddressNetworkProvider,
     AddressOutput,
     AssetTransfer,
     AvatarIcon,
@@ -439,107 +440,114 @@ export const WorkspaceTransactionListItem: React.FC<
         { format: DateFormat.YEAR_MONTH_DAY_TIME },
     );
 
+    // The list mixes the accounts of several networks: each row names its addresses on the transaction's own network.
     return (
         <Accordion.Item value={value}>
-            <Accordion.ItemHeader>
-                <WorkspaceListItemSummary
-                    avatar={
-                        <AvatarIcon
-                            icon={icon}
-                            responsiveSize={{ md: 'md' }}
-                            variant={iconVariant}
-                        />
-                    }
-                    description={
-                        isRejection
-                            ? t(
-                                  'app.workspace.workspaceTransactionList.item.rejection',
-                                  { date: formattedDate },
-                              )
-                            : formattedDate
-                    }
-                    identifier={identifier}
-                    tag={status}
-                    title={
-                        isAddressTitle ? (
-                            // The header is the accordion trigger, so the address must not add a control of its
-                            // own.
-                            <AddressOutput
-                                address={title}
-                                hasInteractiveAncestor={true}
+            <AddressNetworkProvider
+                chainId={networkDefinitions[row.transaction.network].id}
+            >
+                <Accordion.ItemHeader>
+                    <WorkspaceListItemSummary
+                        avatar={
+                            <AvatarIcon
+                                icon={icon}
+                                responsiveSize={{ md: 'md' }}
+                                variant={iconVariant}
                             />
-                        ) : (
-                            title
-                        )
-                    }
-                    value={amount}
-                />
-            </Accordion.ItemHeader>
-            <Accordion.ItemContent>
-                {row.kind === 'transfer' && (
-                    <AssetTransfer
-                        assetAddress={row.transaction.token.address}
-                        assetAmount={row.transaction.value}
-                        assetFiatPrice={row.transaction.token.priceUsd}
-                        assetIconSrc={row.transaction.token.logo}
-                        assetName={row.transaction.token.name}
-                        assetSymbol={row.transaction.token.symbol}
-                        chainId={networkDefinitions[row.transaction.network].id}
-                        recipient={{ address: row.transaction.toAddress }}
-                        sender={{ address: row.transaction.fromAddress }}
-                    />
-                )}
-                {row.kind === 'safe' && (
-                    <div className="flex w-full flex-col gap-y-2 md:gap-y-3">
-                        {workspaceTransactionUtils.isPendingExecution(
-                            row.transaction,
-                        ) && (
-                            <>
-                                <SafeTransactionVoting
-                                    network={row.transaction.network}
-                                    onRejectionSigned={() =>
-                                        awaitSafeState('nonceRivals')
-                                    }
-                                    onSafeStateChange={() =>
-                                        awaitSafeState('row')
-                                    }
-                                    safeAddress={
-                                        row.transaction.account.address
-                                    }
-                                    safeTxHash={row.safeTxHash}
+                        }
+                        description={
+                            isRejection
+                                ? t(
+                                      'app.workspace.workspaceTransactionList.item.rejection',
+                                      { date: formattedDate },
+                                  )
+                                : formattedDate
+                        }
+                        identifier={identifier}
+                        tag={status}
+                        title={
+                            isAddressTitle ? (
+                                // The header is the accordion trigger, so the address must not add a control of its
+                                // own.
+                                <AddressOutput
+                                    address={title}
+                                    hasInteractiveAncestor={true}
                                 />
-                                {/* A rejection performs no action, so it has nothing to simulate. */}
-                                {!isRejection && (
-                                    <SafeTransactionSimulation
-                                        actionCount={
-                                            row.transaction.actionCount
-                                        }
+                            ) : (
+                                title
+                            )
+                        }
+                        value={amount}
+                    />
+                </Accordion.ItemHeader>
+                <Accordion.ItemContent>
+                    {row.kind === 'transfer' && (
+                        <AssetTransfer
+                            assetAddress={row.transaction.token.address}
+                            assetAmount={row.transaction.value}
+                            assetFiatPrice={row.transaction.token.priceUsd}
+                            assetIconSrc={row.transaction.token.logo}
+                            assetName={row.transaction.token.name}
+                            assetSymbol={row.transaction.token.symbol}
+                            chainId={
+                                networkDefinitions[row.transaction.network].id
+                            }
+                            recipient={{ address: row.transaction.toAddress }}
+                            sender={{ address: row.transaction.fromAddress }}
+                        />
+                    )}
+                    {row.kind === 'safe' && (
+                        <div className="flex w-full flex-col gap-y-2 md:gap-y-3">
+                            {workspaceTransactionUtils.isPendingExecution(
+                                row.transaction,
+                            ) && (
+                                <>
+                                    <SafeTransactionVoting
                                         network={row.transaction.network}
+                                        onRejectionSigned={() =>
+                                            awaitSafeState('nonceRivals')
+                                        }
+                                        onSafeStateChange={() =>
+                                            awaitSafeState('row')
+                                        }
                                         safeAddress={
                                             row.transaction.account.address
                                         }
                                         safeTxHash={row.safeTxHash}
                                     />
-                                )}
-                            </>
-                        )}
-                        <SafeExecutionDetails
-                            isRejection={isRejection}
-                            safeAddress={row.transaction.account.address}
-                            safeTxHash={row.safeTxHash}
-                            transaction={row.transaction}
-                        />
-                    </div>
-                )}
-                {row.kind === 'daoExecution' && (
-                    <div className="flex w-full flex-col gap-y-2 md:gap-y-3">
-                        <TransactionExecutionDetails
-                            dao={row.dao}
-                            transaction={row.transaction}
-                        />
-                    </div>
-                )}
-            </Accordion.ItemContent>
+                                    {/* A rejection performs no action, so it has nothing to simulate. */}
+                                    {!isRejection && (
+                                        <SafeTransactionSimulation
+                                            actionCount={
+                                                row.transaction.actionCount
+                                            }
+                                            network={row.transaction.network}
+                                            safeAddress={
+                                                row.transaction.account.address
+                                            }
+                                            safeTxHash={row.safeTxHash}
+                                        />
+                                    )}
+                                </>
+                            )}
+                            <SafeExecutionDetails
+                                isRejection={isRejection}
+                                safeAddress={row.transaction.account.address}
+                                safeTxHash={row.safeTxHash}
+                                transaction={row.transaction}
+                            />
+                        </div>
+                    )}
+                    {row.kind === 'daoExecution' && (
+                        <div className="flex w-full flex-col gap-y-2 md:gap-y-3">
+                            <TransactionExecutionDetails
+                                dao={row.dao}
+                                transaction={row.transaction}
+                            />
+                        </div>
+                    )}
+                </Accordion.ItemContent>
+            </AddressNetworkProvider>
         </Accordion.Item>
     );
 };

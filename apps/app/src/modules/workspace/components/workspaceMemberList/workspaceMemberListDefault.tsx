@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressNetworkProvider,
     AlertInline,
     addressUtils,
     ChainEntityType,
@@ -13,6 +14,7 @@ import { daoProposalListFilterParam } from '@/modules/governance/components/daoP
 import { voteListFilterParam } from '@/modules/governance/components/voteList';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { dataListUtils } from '@/shared/utils/dataListUtils';
@@ -169,14 +171,17 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
         memberPageUrl ??
         buildEntityUrl({ type: ChainEntityType.ADDRESS, id: member.address });
 
+    // The list mixes the accounts of several networks: each row names its member on the member's own network.
     return (
-        <MemberDataListItem.Structure
-            address={member.address}
-            className="min-w-0"
-            href={href}
-            rel={isExternalLink ? 'noopener noreferrer' : undefined}
-            target={isExternalLink ? '_blank' : undefined}
-        />
+        <AddressNetworkProvider chainId={networkDefinitions[member.network].id}>
+            <MemberDataListItem.Structure
+                address={member.address}
+                className="min-w-0"
+                href={href}
+                rel={isExternalLink ? 'noopener noreferrer' : undefined}
+                target={isExternalLink ? '_blank' : undefined}
+            />
+        </AddressNetworkProvider>
     );
 };
 
