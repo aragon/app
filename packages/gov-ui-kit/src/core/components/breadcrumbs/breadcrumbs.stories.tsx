@@ -48,7 +48,16 @@ export const WithAvatar: Story = {
             {
                 label: 'Aragon X Treasury',
                 href: '/account',
-                avatar: <Avatar fallback="AX" size="sm" />,
+                avatar: (
+                    <Avatar
+                        fallback={
+                            <span className="flex size-full items-center justify-center bg-accent-solid text-accent-inverse">
+                                AX
+                            </span>
+                        }
+                        size="sm"
+                    />
+                ),
             },
             { label: 'Proposals', href: '/proposals' },
             { label: 'MULTISIG-69' },

@@ -6,9 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "f9dd585366a5863d668019b81b2da0adc773d86b",
+            "commit": "471d6d94734c8306704a0ee0d29c2c044382629e",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/breadcrumbs/breadcrumbs.tsx"
+                "packages/gov-ui-kit/src/core/components/breadcrumbs/breadcrumbs.stories.tsx"
             ],
             "sourceVersion": "3.1.0",
             "entrypoints": {
@@ -2919,7 +2919,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
@@ -2994,9 +2994,9 @@
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
-                        "status": "current",
+                        "status": "changed",
                         "expectedSha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8",
-                        "actualSha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8"
+                        "actualSha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                     }
                 ],
                 "review": {
@@ -3004,7 +3004,7 @@
                     "by": null,
                     "at": null
                 },
-                "stale": false
+                "stale": true
             }
         },
         {
@@ -11146,7 +11146,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
@@ -11205,7 +11205,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
