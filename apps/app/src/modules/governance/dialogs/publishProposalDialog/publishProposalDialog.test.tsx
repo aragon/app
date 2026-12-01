@@ -5,11 +5,13 @@ import {
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { act, type ReactNode } from 'react';
+import type { TransactionReceipt } from 'viem';
 import * as Wagmi from 'wagmi';
 import * as DaoService from '@/shared/api/daoService';
 import * as usePinJson from '@/shared/api/ipfsService/mutations';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import {
+    type IBuildTransactionDialogSuccessLinkHref,
     type ITransactionDialogProps,
     type ITransactionDialogStep,
     TransactionDialog,
@@ -164,6 +166,73 @@ describe('<PublishProposalDialog /> component', () => {
             expect.objectContaining({ indexingFallbackUrl }),
             undefined,
         );
+    });
+
+    describe('success link', () => {
+        const network = DaoService.Network.ETHEREUM_MAINNET;
+        const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const linkedAddress = '0x9fC3dc011b461664c835F2527fffb1169b3C213e';
+        const workspaceParams = {
+            ws: 'workspace-id',
+            scope: `${network}-${daoAddress}`,
+        };
+
+        const getSuccessHref = (slug?: string) => {
+            const { successLink } = (TransactionDialog as jest.Mock).mock
+                .lastCall[0] as ITransactionDialogProps<PublishProposalStep>;
+            const href = successLink?.href as (
+                params: IBuildTransactionDialogSuccessLinkHref,
+            ) => string;
+
+            return href({ slug, receipt: {} as TransactionReceipt });
+        };
+
+        beforeEach(() => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({ network, address: daoAddress }),
+                }),
+            );
+        });
+
+        it('links to the new proposal on the DAO page outside a workspace', () => {
+            render(createTestComponent({ location: generateDialogLocation() }));
+            expect(getSuccessHref('abc')).toEqual(
+                `/dao/${network}/${daoAddress}/proposals/ABC`,
+            );
+        });
+
+        it('links to the new proposal on its account page inside a workspace, keeping the selection', () => {
+            const location = generateDialogLocation({ workspaceParams });
+            render(createTestComponent({ location }));
+            expect(getSuccessHref('abc')).toEqual(
+                `/account/${network}/${daoAddress}/proposals/ABC?ws=workspace-id&scope=${network}-${daoAddress}`,
+            );
+        });
+
+        it('links to the linked account page for a linked-account plugin inside a workspace', () => {
+            const plugin = generateDaoPlugin({
+                daoAddress: linkedAddress.toLowerCase(),
+            });
+            const location = generateDialogLocation({
+                workspaceParams,
+                plugin,
+            });
+            render(createTestComponent({ location }));
+            expect(getSuccessHref('abc')).toEqual(
+                `/account/${network}/${linkedAddress}/proposals/ABC?ws=workspace-id&scope=${network}-${daoAddress}`,
+            );
+        });
+
+        it('links to the indexing fallback inside a workspace when the slug is unknown', () => {
+            const indexingFallbackUrl = `/proposals?scope=${network}-${daoAddress}`;
+            const location = generateDialogLocation({
+                workspaceParams,
+                indexingFallbackUrl,
+            });
+            render(createTestComponent({ location }));
+            expect(getSuccessHref()).toEqual(indexingFallbackUrl);
+        });
     });
 
     it('renders a draft version of the proposal being created', () => {

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -47,12 +48,16 @@ export interface ICreateProposalPageClientProps {
      * Exit of the wizard when the reader cannot create the proposal. Defaults to the proposals of the DAO.
      */
     exitPath?: string;
+    /**
+     * Workspace selection of the wizard, set when the wizard runs inside a workspace.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const CreateProposalPageClient: React.FC<
     ICreateProposalPageClientProps
 > = (props) => {
-    const { daoId, pluginAddress, exitPath } = props;
+    const { daoId, pluginAddress, exitPath, workspaceParams } = props;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
@@ -135,6 +140,7 @@ export const CreateProposalPageClient: React.FC<
             plugin,
             prepareActions,
             indexingFallbackUrl: wizardExitUrl,
+            workspaceParams,
         };
 
         // Editing the form after closing the dialog produces a new intentId, so the prior in-flight

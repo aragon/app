@@ -257,6 +257,22 @@ describe('<CreateProposalPageClient /> component', () => {
         });
     });
 
+    it('passes the workspace selection to the publish proposal dialog', async () => {
+        const workspaceParams = {
+            ws: 'workspace-id',
+            scope: 'ethereum-mainnet-0x123',
+        };
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        render(createTestComponent({ workspaceParams }));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
+            params: expect.objectContaining({ workspaceParams }),
+        });
+    });
+
     it('prefers the returnTo path over the exit path as indexing fallback of the publish proposal dialog', async () => {
         const returnTo = '/proposals?proposals=all';
         useWizardReturnToSpy.mockReturnValue(returnTo);

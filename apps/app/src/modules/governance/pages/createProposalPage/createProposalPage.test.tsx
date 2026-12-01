@@ -13,8 +13,16 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 
 jest.mock('./createProposalPageClient', () => ({
-    CreateProposalPageClient: (props: { exitPath?: string }) => (
-        <div data-exit-path={props.exitPath} data-testid="page-client-mock" />
+    CreateProposalPageClient: (props: {
+        exitPath?: string;
+        workspaceParams?: { ws?: string; scope?: string };
+    }) => (
+        <div
+            data-exit-path={props.exitPath}
+            data-scope={props.workspaceParams?.scope}
+            data-testid="page-client-mock"
+            data-ws={props.workspaceParams?.ws}
+        />
     ),
 }));
 
@@ -49,5 +57,15 @@ describe('<CreateProposalPage /> component', () => {
                 .getByTestId('page-client-mock')
                 .getAttribute('data-exit-path'),
         ).toEqual(exitPath);
+    });
+
+    it('passes the workspace selection to the client component', async () => {
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        render(await createTestComponent({ workspaceParams }));
+        const client = screen.getByTestId('page-client-mock');
+        expect(client.getAttribute('data-ws')).toEqual(workspaceParams.ws);
+        expect(client.getAttribute('data-scope')).toEqual(
+            workspaceParams.scope,
+        );
     });
 });
