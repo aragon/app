@@ -7,6 +7,7 @@ import type {
 } from '@/shared/api/daoService';
 import { PermissionEntityExternalBrandId } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { ALLOW_FLAG } from '../../constants/permissionSentinels';
 import type {
@@ -38,6 +39,7 @@ export interface IBuildPermissionGraphParams {
     dao: IDao;
     daoPlugins?: IFilterComponentPlugin<IDaoPlugin>[];
     accountRefs?: IPermissionAccountRef[];
+    t: TranslationFunction;
 }
 
 type IResolveNodeContext = Omit<IBuildPermissionGraphParams, 'rows'>;
@@ -171,7 +173,9 @@ const resolveGoverningBodyActorNode = (
         id,
         kind: 'actor',
         // A multisig plugin always has a name; the short address only covers a body the backend could not name.
-        label: `Members of ${baseNode.label ?? addressUtils.truncateAddress(baseNode.address)}`,
+        label: context.t('app.settings.permissionsGraph.membersOf', {
+            name: baseNode.label ?? addressUtils.truncateAddress(baseNode.address),
+        }),
         layer: baseNode.layer,
         status: baseNode.status,
         brandId: baseNode.brandId,

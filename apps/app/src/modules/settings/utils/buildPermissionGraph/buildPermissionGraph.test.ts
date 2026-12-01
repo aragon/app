@@ -6,8 +6,16 @@ import {
     generateFilterComponentPlugin,
     generateLinkedAccount,
 } from '@/shared/testUtils/generators';
+import { mockTranslations } from '@/test/utils';
 import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
-import { buildPermissionGraph } from './buildPermissionGraph';
+import {
+    buildPermissionGraph as buildGraph,
+    type IBuildPermissionGraphParams,
+} from './buildPermissionGraph';
+
+const buildPermissionGraph = (
+    params: Omit<IBuildPermissionGraphParams, 't'>,
+) => buildGraph({ ...params, t: mockTranslations.tMock });
 
 const ROOT_PERMISSION_ID =
     '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33';
@@ -471,7 +479,7 @@ describe('buildPermissionGraph', () => {
             ),
         ).toMatchObject({
             kind: 'actor',
-            label: 'Members of Treasury Multisig',
+            label: 'app.settings.permissionsGraph.membersOf (name=Treasury Multisig)',
             address: multisigAddress,
         });
     });
