@@ -1,6 +1,6 @@
 import { AddressOutput } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import {
@@ -62,6 +62,14 @@ describe('<AddressBookProvider /> component', () => {
         getWorkspaceListSpy.mockReset();
     });
 
+    // The button that names an address sits in the popover of the address.
+    const openPopover = async () => {
+        await userEvent.hover(
+            screen.getByRole('button', { name: '0xd8dA…6045' }),
+        );
+        return screen.findByRole('tooltip');
+    };
+
     it('shows the names of the workspaces in the kit widgets, with no label passed', async () => {
         getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
         renderProvider();
@@ -83,7 +91,9 @@ describe('<AddressBookProvider /> component', () => {
 
         await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
         expect(
-            screen.queryByRole('button', { name: /Name this address/ }),
+            within(await openPopover()).queryByRole('button', {
+                name: 'Name this address',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -98,7 +108,9 @@ describe('<AddressBookProvider /> component', () => {
         renderProvider();
 
         await userEvent.click(
-            await screen.findByRole('button', { name: /Name this address/ }),
+            await within(await openPopover()).findByRole('button', {
+                name: 'Name this address',
+            }),
         );
 
         expect(openSpy).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {
@@ -114,7 +126,9 @@ describe('<AddressBookProvider /> component', () => {
         renderProvider();
 
         await userEvent.click(
-            await screen.findByRole('button', { name: /Name this address/ }),
+            await within(await openPopover()).findByRole('button', {
+                name: 'Name this address',
+            }),
         );
 
         expect(openSpy).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {

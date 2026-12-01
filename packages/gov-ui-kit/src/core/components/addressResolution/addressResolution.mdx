@@ -24,7 +24,8 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   One entry per key: the app picks the winner when two names share a key. A name with no label is ignored.
 - **`resolve`**: called once for each unknown address, with a 10 second limit. Keep the function stable: a new one clears
   what was resolved. A `null`, an error or a timeout leaves the address unresolved.
-- **`onEdit`**: turns on the edit button beside copy for addresses that show no name.
+- **`onEdit`**: turns on the "Name this address" button in the popover of an address that shows no name. It does not
+  depend on `copy`, and goes away with the popover (`popover={false}`).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, only names for
   all networks (`0`) are used.
 - **`useResolveAddress(address, chainId?)`**: `{ label, source, sourceLabel, chainId, networkLabel, warnings, isLoading,

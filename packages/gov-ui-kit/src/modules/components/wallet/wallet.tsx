@@ -79,6 +79,8 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
                             address={user.address}
                             className="truncate max-md:hidden"
                             label={user.name ?? ensName ?? undefined}
+                            // The connected wallet is yours: its name is given, so there is nothing to reveal or name.
+                            popover={false}
                         />
                     )}
                     {user && (

@@ -4,10 +4,11 @@ import {
     addressUtils,
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type IDao, Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -218,6 +219,26 @@ describe('<WorkspaceAccountItem /> component', () => {
             );
 
             expect(onRemove).toHaveBeenCalledTimes(1);
+        });
+
+        it('offers to name an unnamed account from the popover of its address', async () => {
+            render(
+                <AddressBookWrapper names={{}}>
+                    {createTestComponent({ onRemove: jest.fn() })}
+                </AddressBookWrapper>,
+            );
+
+            await userEvent.hover(
+                screen.getByRole('button', {
+                    name: addressUtils.truncateAddress(address),
+                }),
+            );
+
+            expect(
+                within(await screen.findByRole('tooltip')).getByRole('button', {
+                    name: 'Name this address',
+                }),
+            ).toBeInTheDocument();
         });
     });
 

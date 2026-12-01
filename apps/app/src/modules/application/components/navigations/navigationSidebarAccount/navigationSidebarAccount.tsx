@@ -47,7 +47,7 @@ export const NavigationSidebarAccount: React.FC<
     }
 
     // A user with a profile name shows it and the plain short address below: resolving that address would repeat the
-    // name. Without one, the address alone, named by the address book. Inside a button, so it reveals on hover only.
+    // name. Without one, the address alone, named by the address book. It is your own account, so it has no popover.
     return (
         <button
             className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-100 bg-neutral-0 p-2 text-left transition-all focus-ring-primary hover:border-neutral-200 active:bg-neutral-50"
@@ -60,8 +60,8 @@ export const NavigationSidebarAccount: React.FC<
                     {user.name ?? (
                         <AddressOutput
                             address={user.address}
-                            copy={false}
                             hasInteractiveAncestor={true}
+                            popover={false}
                         />
                     )}
                 </span>

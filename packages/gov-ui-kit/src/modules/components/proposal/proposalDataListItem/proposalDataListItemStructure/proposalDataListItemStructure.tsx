@@ -93,7 +93,6 @@ export const ProposalDataListItemStructure: React.FC<IProposalDataListItemStruct
                                         className="truncate"
                                         href={link}
                                         isExternal={false}
-                                        reveal={true}
                                     />
                                     {isConnectedUser && (
                                         <Tag

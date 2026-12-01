@@ -11,11 +11,15 @@ import {
 import type { CoreCopy } from '../../assets';
 import { useCopy } from '../../hooks';
 import { addressUtils } from '../../utils';
-import { checkLabel, formatAddressText, formatShortAddress } from '../addressResolution/addressLabelUtils';
+import {
+    checkLabel,
+    formatAddressText,
+    formatShortAddress,
+    truncateSourceLabel,
+} from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext } from '../addressResolution/addressResolutionProvider';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
-import { AvatarIcon } from '../avatars';
 import { Button } from '../button';
 import { Clipboard } from '../clipboard';
 import { useGukCoreContext } from '../gukCoreProvider';
@@ -59,7 +63,7 @@ export interface IAddressOutputProps {
     showCompleteAddress?: boolean;
     /**
      * URL the label links to, typically a block explorer. A truthy value also marks the address as link-like: a tap
-     * navigates instead of opening the reveal and the copy control turns primary.
+     * navigates instead of opening the popover and the copy control turns primary.
      */
     href?: string;
     /**
@@ -68,20 +72,22 @@ export interface IAddressOutputProps {
      */
     isExternal?: boolean;
     /**
-     * Renders an inline copy control that copies the full checksummed address. Selecting the name and copying also
-     * adds the address, but only for a selection inside one `AddressOutput`. Defaults to `false` when
-     * `hasInteractiveAncestor` is set, since a copy button cannot nest inside another interactive element.
+     * Renders an inline copy control that copies the full checksummed address. It controls only that button. Selecting
+     * the name and copying also adds the address, but only for a selection inside one `AddressOutput`. Defaults to
+     * `false` when `hasInteractiveAncestor` is set, since a copy button cannot nest inside another interactive element.
      * @default true
      */
     copy?: boolean;
     /**
-     * Reveals the full checksummed address on hover, keyboard focus and tap. Keyboard focus and tap fall away when
-     * `hasInteractiveAncestor` is set, leaving the hover reveal.
+     * Shows the popover on hover, keyboard focus and tap: the name with its source and warnings, the full address with
+     * its copy button and, for an unnamed address, the button that names it. Set it to false where the name is given
+     * or fixed, such as a connected wallet: that turns off the popover and everything in it. Keyboard focus and tap
+     * fall away when `hasInteractiveAncestor` is set, leaving the hover.
      * @default true
      */
-    reveal?: boolean;
+    popover?: boolean;
     /**
-     * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The reveal then
+     * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The popover then
      * hangs off a non-focusable trigger and the copy control defaults away, so the component never nests an
      * interactive control inside another one, adds a tab stop, or competes for the container's click. Defaults to the
      * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree.
@@ -148,6 +154,16 @@ const PopoverAddress: React.FC<{ address: string }> = ({ address }) => (
     </span>
 );
 
+// Marks what is not where you are: another workspace, or another network. The look of the address field, no border.
+const PopoverChip: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+    <span
+        className="inline-flex shrink-0 items-center rounded-md bg-neutral-50 px-1.5 text-xs leading-normal text-neutral-600"
+        data-testid="address-popover-chip"
+    >
+        <bdi>{children}</bdi>
+    </span>
+);
+
 const PopoverCopy: React.FC<{ value: string }> = ({ value }) => {
     const { isCopied, handleCopy } = useCopy();
     const { copy } = useGukCoreContext();
@@ -183,7 +199,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         isExternal = true,
         hasInteractiveAncestor = inheritedInteractiveAncestor,
         copy = !hasInteractiveAncestor && !text,
-        reveal = true,
+        popover = true,
         className,
     } = props;
 
@@ -232,7 +248,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             return;
         }
 
-        // A tap belongs to the link label or to the surrounding container, never to the reveal. The tooltip already
+        // A tap belongs to the link label or to the surrounding container, never to the popover. The tooltip already
         // refuses the open that the tap-induced focus asks for, so nothing has to be suppressed here.
         if (usePassiveTrigger) {
             return;
@@ -331,10 +347,11 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     // In text mode the popover only exists when there is something to show.
     const hasPopoverInfo = hasName || warnings.length > 0;
-    const hasPopover = reveal && (!text || hasPopoverInfo);
+    const hasPopover = popover && (!text || hasPopoverInfo);
+    const network = chainId ?? contextChainId;
 
     // The address always closes the popover, on one line with its copy button. Name, source and warnings come first
-    // when there are any, set apart by a divider.
+    // when there are any; an unnamed address gets a line that says so, with the button that names it.
     const addressRow = (
         <span className="flex items-center gap-1.5">
             <PopoverAddress address={checksumAddress} />
@@ -345,7 +362,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     let popoverDetails: React.ReactNode = null;
     if (hasPopoverInfo && isValidAddress) {
         const nameSource = resolvedLabel == null ? undefined : resolved.source;
-        // The source of the name, muted: the workspace it comes from, or ENS. Another workspace shows as its chip.
+        // The source of the name, muted: the workspace it comes from, or ENS. A chip marks what is not where you are:
+        // another workspace, or a network other than the current one.
         const sourceText = {
             workspace: resolved.sourceLabel ?? texts.sourceWorkspace,
             'known-account': resolved.sourceLabel ?? texts.sourceKnownAccount,
@@ -356,18 +374,23 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             resolved.chainId != null && resolved.chainId !== 0
                 ? (resolved.networkLabel ?? `Network ${resolved.chainId}`)
                 : undefined;
+        // Where you are is the network of the page, from the nearest `AddressNetworkProvider`.
+        const isOtherNetwork = resolved.chainId !== contextChainId;
 
         popoverDetails = (
             <>
                 {nameSource != null && (
-                    <span className="flex flex-col gap-0.5">
+                    <span className="flex flex-col gap-0.5 px-0.5">
                         <span className="flex items-baseline justify-between gap-3">
                             <bdi className="min-w-0 text-lg leading-tight font-semibold break-words text-neutral-900">
                                 {resolvedLabel}
                             </bdi>
-                            {networkText != null && (
-                                <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
-                            )}
+                            {networkText != null &&
+                                (isOtherNetwork ? (
+                                    <PopoverChip>{networkText}</PopoverChip>
+                                ) : (
+                                    <span className="shrink-0 text-xs text-neutral-500">{networkText}</span>
+                                ))}
                         </span>
                         <span className="flex items-center gap-1.5 text-xs text-neutral-500">
                             {nameSource === 'other-workspace' ? (
@@ -375,7 +398,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                                     <span className="sr-only">
                                         {texts.sourceOtherWorkspace(resolved.sourceLabel ?? '')}
                                     </span>
-                                    <AddressChip name={resolved.sourceLabel ?? ''} />
+                                    <PopoverChip>{truncateSourceLabel(resolved.sourceLabel ?? '')}</PopoverChip>
                                 </>
                             ) : (
                                 <bdi>{sourceText[nameSource]}</bdi>
@@ -383,19 +406,47 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                         </span>
                     </span>
                 )}
-                {sortWarnings(warnings).map((warning) => (
-                    <span className="flex items-start gap-1.5 text-xs leading-normal text-warning-800" key={warning}>
+                {/* The warnings stand apart from the name: 20px below it, where the other blocks are 12px apart. */}
+                {sortWarnings(warnings).map((warning, index) => (
+                    <span
+                        className={classNames(
+                            'flex items-start gap-1.5 px-0.5 text-xs leading-normal text-warning-800',
+                            {
+                                'mt-2': nameSource != null && index === 0,
+                            },
+                        )}
+                        key={warning}
+                    >
                         <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />
                         {texts[warningTextKey[warning]]}
                     </span>
                 ))}
-                <hr className="-mx-2 border-neutral-100" />
             </>
+        );
+    } else if (isValidAddress && resolved.isResolved) {
+        popoverDetails = (
+            <span className="flex items-center justify-between gap-2 px-0.5 text-sm text-neutral-500">
+                {texts.unnamedAddress}
+                {onEdit != null && (
+                    <Button
+                        aria-label={texts.nameThisAddress}
+                        className="shrink-0"
+                        iconLeft={IconType.PEN}
+                        onClick={() => {
+                            close();
+                            onEdit(checksumAddress, network);
+                        }}
+                        size="sm"
+                        title={texts.nameThisAddress}
+                        variant="tertiary"
+                    />
+                )}
+            </span>
         );
     }
 
     const popoverContent = (
-        <span className="flex w-full min-w-0 flex-col gap-2 text-left" data-address-popover={true}>
+        <span className="flex w-full min-w-0 flex-col gap-3 text-left" data-address-popover={true}>
             {popoverDetails}
             {addressRow}
         </span>
@@ -478,9 +529,6 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         }
     };
 
-    const showEdit = onEdit != null && copy && isValidAddress && !hasName && resolved.isResolved && !text;
-    const network = chainId ?? contextChainId;
-
     // The copy control matches the label: primary circle on a link, neutral circle on plain text. The root is a span
     // so the component stays valid phrasing content inside paragraphs and headings.
     return (
@@ -495,20 +543,6 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                 </Clipboard>
             ) : (
                 output
-            )}
-            {showEdit && (
-                <button
-                    aria-label={texts.nameThisAddress(shortAddress)}
-                    className="cursor-pointer"
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        event.preventDefault();
-                        onEdit(checksumAddress, network);
-                    }}
-                    type="button"
-                >
-                    <AvatarIcon icon={IconType.PEN} size="sm" variant="neutral" />
-                </button>
             )}
         </span>
     );

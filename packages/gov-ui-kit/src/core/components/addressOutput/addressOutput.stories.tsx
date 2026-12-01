@@ -52,9 +52,10 @@ const meta: Meta<typeof AddressOutput> = {
             control: 'boolean',
             description: 'Renders an inline copy control that copies the full checksummed address.',
         },
-        reveal: {
+        popover: {
             control: 'boolean',
-            description: 'Reveals the full checksummed address on hover, keyboard focus and tap.',
+            description:
+                'Shows the popover on hover, keyboard focus and tap: name, source, warnings, the full address with copy and, for an unnamed address, the button that names it. False turns it all off.',
         },
     },
 };
@@ -64,7 +65,7 @@ type Story = StoryObj<typeof AddressOutput>;
 const address = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
 
 /**
- * Default usage. `reveal` and `copy` are on by default: the full checksummed address is revealed on hover,
+ * Default usage. `popover` and `copy` are on by default: the full checksummed address is revealed on hover,
  * keyboard focus and tap, with an inline copy control.
  */
 export const Default: Story = {
@@ -117,7 +118,7 @@ export const Link: Story = {
  * Flags can be turned off independently.
  */
 export const PlainText: Story = {
-    args: { address, copy: false, reveal: false },
+    args: { address, copy: false, popover: false },
     render: (props) => (
         <div className="flex h-20 items-end">
             <AddressOutput {...props} />
@@ -300,7 +301,8 @@ export const InvalidName: Story = {
 };
 
 /**
- * With `onEdit` set on the provider, an address without a name gets an edit button beside copy.
+ * With `onEdit` set on the provider, the popover of an address without a name says "(Unnamed address)" and has a
+ * button that names it, with or without `copy`. A named address has none: it is edited where it was saved.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 

@@ -67,18 +67,18 @@ describe('<AddressOutput /> component', () => {
         expect(screen.getAllByRole('button', { name: 'Copy address' }).length).toBeGreaterThan(0);
     });
 
-    it('reveals the checksummed address on hover when reveal is set', async () => {
+    it('reveals the checksummed address on hover when the popover is on', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true }));
+        render(createTestComponent({ popover: true }));
 
         await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('reveals the checksummed address on keyboard focus when reveal is set', async () => {
+    it('reveals the checksummed address on keyboard focus when the popover is on', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true }));
+        render(createTestComponent({ popover: true }));
 
         await user.tab();
 
@@ -88,7 +88,7 @@ describe('<AddressOutput /> component', () => {
 
     it('reveals the same checksummed address whatever the label is', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true, label: 'vitalik.eth' }));
+        render(createTestComponent({ popover: true, label: 'vitalik.eth' }));
 
         await user.hover(screen.getByRole('button', { name: 'vitalik.eth' }));
 
@@ -97,7 +97,7 @@ describe('<AddressOutput /> component', () => {
 
     it('reveals on tap and dismisses on an outside press', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true }));
+        render(createTestComponent({ popover: true }));
 
         await user.pointer({ keys: '[TouchA]', target: screen.getByRole('button', { name: '0xd8da…6045' }) });
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
@@ -108,7 +108,7 @@ describe('<AddressOutput /> component', () => {
 
     it('renders the label as an external link when href is set and keeps it navigable on tap', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
 
         const link = screen.getByRole('link');
         expect(link).toHaveAttribute('href', 'https://etherscan.io/address/x');
@@ -120,7 +120,7 @@ describe('<AddressOutput /> component', () => {
 
     it('does not open the reveal on tap when href is set', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
 
         await user.pointer({ keys: '[TouchA]', target: screen.getByRole('link') });
 
@@ -129,7 +129,7 @@ describe('<AddressOutput /> component', () => {
 
     it('still reveals on hover after a tap when href is set', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ reveal: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
 
         const link = screen.getByRole('link');
         await user.pointer({ keys: '[TouchA]', target: link });
@@ -141,7 +141,7 @@ describe('<AddressOutput /> component', () => {
     it('copies the checksummed address from the copy control', async () => {
         const user = userEvent.setup();
         const copySpy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
-        render(createTestComponent({ reveal: false }));
+        render(createTestComponent({ popover: false }));
 
         await user.click(screen.getByRole('button', { name: 'Copy' }));
 
@@ -150,7 +150,7 @@ describe('<AddressOutput /> component', () => {
     });
 
     it('does not reveal or copy when the flags are off', () => {
-        render(createTestComponent({ copy: false, reveal: false }));
+        render(createTestComponent({ copy: false, popover: false }));
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
@@ -188,7 +188,7 @@ describe('<AddressOutput /> component', () => {
     it.each([
         { name: 'the reveal button', props: {} },
         { name: 'the copy control', props: { href: 'https://etherscan.io/address/x' } },
-        { name: 'the copy control only', props: { reveal: false } },
+        { name: 'the copy control only', props: { popover: false } },
     ])('keeps every tooltip closed when a dialog autofocuses $name', async ({ props }) => {
         const user = userEvent.setup();
         const TestDialog = createTestDialog(props);
@@ -242,7 +242,7 @@ describe('<AddressOutput /> component', () => {
     it('displays the value as is when it is not a valid address', async () => {
         const user = userEvent.setup();
         const hash = '0x9a8f4e2c1d7b6a5039e8c2b4f16d70a3c85be1924d6f30ab7c5e918d24f6b07a';
-        render(createTestComponent({ reveal: true, address: hash, label: 'transaction' }));
+        render(createTestComponent({ popover: true, address: hash, label: 'transaction' }));
 
         await user.hover(screen.getByRole('button', { name: 'transaction' }));
 

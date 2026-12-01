@@ -152,7 +152,6 @@ export const WorkspaceAccountSelector: React.FC<
             <AddressOutput
                 address={account.address}
                 chainId={networkDefinitions[account.network].id}
-                copy={false}
                 hasInteractiveAncestor={true}
             />
         );
