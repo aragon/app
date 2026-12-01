@@ -4,9 +4,8 @@ import type {
     DataListState,
     IDataListContainerState,
 } from '@aragon/gov-ui-kit';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import {
@@ -75,7 +74,7 @@ export const useWorkspaceTodoListData = (
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const {
         todos,
@@ -107,7 +106,7 @@ export const useWorkspaceTodoListData = (
         isStacked: false,
         secondaryButton: {
             label: t('app.workspace.workspaceTodoList.connect.action'),
-            onClick: () => open(ApplicationDialogId.CONNECT_WALLET),
+            onClick: () => connect(),
         },
     };
 

@@ -1,11 +1,10 @@
 'use client';
 
 import { CardEmptyState, IconType } from '@aragon/gov-ui-kit';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useDaoOverrides } from '@/shared/api/cmsService';
 import type { IDao } from '@/shared/api/daoService';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { RedirectToUrl } from '@/shared/components/redirectToUrl';
 import { ResourceLink } from '@/shared/components/resourceLink';
@@ -35,7 +34,7 @@ export const CapitalDistributorRewardsPageClient: React.FC<
 
     const { address } = useWalletAccount();
     const { t } = useTranslations();
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const plugin = useDaoPlugins({
         daoId: dao.id,
@@ -60,7 +59,7 @@ export const CapitalDistributorRewardsPageClient: React.FC<
         label: t(
             'app.plugins.capitalDistributor.capitalDistributorRewardsPage.main.connect.action',
         ),
-        onClick: () => open(ApplicationDialogId.CONNECT_WALLET),
+        onClick: () => connect(),
         iconLeft: IconType.BLOCKCHAIN_WALLET,
     };
 

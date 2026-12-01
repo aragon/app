@@ -1,10 +1,9 @@
 import { renderHook } from '@testing-library/react';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import * as useConnectWalletModule from '@/modules/application/hooks/useConnectWallet';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
-import * as dialogProvider from '@/shared/components/dialogProvider';
-import { generateDao, generateDialogContext } from '@/shared/testUtils';
+import { generateDao } from '@/shared/testUtils';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -29,7 +28,10 @@ describe('useWorkspaceTodoListData hook', () => {
         useWorkspaceTodoDataModule,
         'useWorkspaceTodoData',
     );
-    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useConnectWalletSpy = jest.spyOn(
+        useConnectWalletModule,
+        'useConnectWallet',
+    );
 
     const walletAddress = '0x1c8Cae0e29e1a0dc65f0f0E4C74DCE9f9C9F4a2B';
 
@@ -65,13 +67,13 @@ describe('useWorkspaceTodoListData hook', () => {
     beforeEach(() => {
         mockWallet(walletAddress);
         mockTodo();
-        useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
     });
 
     afterEach(() => {
         useWalletAccountSpy.mockReset();
         useWorkspaceTodoDataSpy.mockReset();
-        useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
     });
 
     const renderTodoListData = (
@@ -94,8 +96,8 @@ describe('useWorkspaceTodoListData hook', () => {
     });
 
     it('is idle and asks to connect a wallet without one', () => {
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const connect = jest.fn();
+        useConnectWalletSpy.mockReturnValue({ connect });
         mockWallet(undefined);
         // Nothing is read without a wallet, so nothing loads either, even while the accounts still resolve.
         const { result } = renderTodoListData({ isPending: true });
@@ -117,7 +119,7 @@ describe('useWorkspaceTodoListData hook', () => {
 
         // The handler ignores the click event it is given.
         result.current.emptyState.secondaryButton?.onClick?.({} as never);
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
     });
 
     it('names the account in the connect copy of a list scoped to one account', () => {

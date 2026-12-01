@@ -4,7 +4,7 @@ import { DaoAvatar, Dropdown } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useEnsName } from '@/modules/ens';
 import { useWorkspace } from '@/modules/workspace/api/workspaceService';
@@ -13,7 +13,6 @@ import { WorkspaceSelector } from '@/modules/workspace/components/workspaceSelec
 import { useWorkspaceAccountOptions } from '@/modules/workspace/hooks/useWorkspaceAccountOptions';
 import { useWorkspaceTodoData } from '@/modules/workspace/hooks/useWorkspaceTodoData';
 import { workspaceUtils } from '@/modules/workspace/utils/workspaceUtils';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import {
     type INavigationContainerProps,
     Navigation,
@@ -65,14 +64,14 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
     });
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     // The links stay scoped to the account being looked at, so a tab change keeps the reader on it. The hook reads
     // the account from the route, which is where it lives, and falls back to the aggregated segment.
     const { accountId, activeOption, scopedAccounts } =
         useWorkspaceAccountOptions();
 
-    const handleConnect = () => open(ApplicationDialogId.CONNECT_WALLET);
+    const handleConnect = () => connect();
 
     const walletUser =
         isMounted && address != null

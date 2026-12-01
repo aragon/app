@@ -4,6 +4,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
+import * as UseConnectWallet from '@/modules/application/hooks/useConnectWallet';
 import * as UseWalletConnected from '@/modules/application/hooks/useWalletConnected';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
@@ -77,12 +78,18 @@ describe('<NavigationDao /> component', () => {
         UseWalletConnected,
         'useWalletConnected',
     );
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
+    const connect = jest.fn();
 
     beforeEach(() => {
         usePathnameSpy.mockReturnValue('');
         useConnectionSpy.mockReturnValue({} as wagmi.UseConnectionReturnType);
         useWalletConnectedSpy.mockReturnValue(false);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect });
     });
 
     afterEach(() => {
@@ -91,6 +98,8 @@ describe('<NavigationDao /> component', () => {
         useDialogContextSpy.mockReset();
         useConnectionSpy.mockReset();
         useWalletConnectedSpy.mockReset();
+        useConnectWalletSpy.mockReset();
+        connect.mockReset();
     });
 
     const createTestComponent = (props?: Partial<INavigationDaoProps>) => {
@@ -255,14 +264,15 @@ describe('<NavigationDao /> component', () => {
         expect(dialog.queryByRole('link', assets)).not.toBeInTheDocument();
     });
 
-    it('renders a connect button opening the connect-wallet dialog', async () => {
+    it('renders a connect button connecting the wallet', async () => {
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         render(createTestComponent());
         const button = screen.getByRole('button', { name: 'connect-mock' });
         expect(button).toBeInTheDocument();
         await userEvent.click(button);
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
+        expect(open).not.toHaveBeenCalled();
     });
 
     it('renders the user avatar on a button opening the user dialog', async () => {
@@ -304,11 +314,7 @@ describe('<NavigationDao /> component', () => {
             useConnectedUserSpy.mockReset();
         });
 
-        it('opens the connect-wallet dialog from the sidebar connect button', async () => {
-            const open = jest.fn();
-            useDialogContextSpy.mockReturnValue(
-                generateDialogContext({ open }),
-            );
+        it('connects the wallet from the sidebar connect button', async () => {
             render(createTestComponent({ withSidebar: true }));
 
             await userEvent.click(
@@ -317,9 +323,7 @@ describe('<NavigationDao /> component', () => {
                 }),
             );
 
-            expect(open).toHaveBeenCalledWith(
-                ApplicationDialogId.CONNECT_WALLET,
-            );
+            expect(connect).toHaveBeenCalledWith();
         });
 
         it('opens the user menu without a To do item from the account card', async () => {

@@ -104,7 +104,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
     const { network, safeAddress, safeTxHash, onSafeStateChange } =
         location.params;
 
-    const { close, updateOptions } = useDialogContext();
+    const { close, open, updateOptions } = useDialogContext();
     const { t } = useTranslations();
     const { address: walletAddress } = useWalletAccount();
     const queryClient = useQueryClient();
@@ -671,7 +671,11 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         }
 
         if (!isWalletConnected) {
-            checkWalletConnection();
+            // The wallet modal closes every dialog, so this one opens again once the modal is done, connected or not.
+            // Nothing is signed or sent before then: the reopened dialog reads the transaction again for a new review.
+            const reopen = () =>
+                open(SafeDialogId.TRANSACTION, { params: location.params });
+            checkWalletConnection({ onSuccess: reopen, onError: reopen });
             return;
         }
 

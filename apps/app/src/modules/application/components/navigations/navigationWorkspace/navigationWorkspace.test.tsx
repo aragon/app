@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
+import * as UseConnectWallet from '@/modules/application/hooks/useConnectWallet';
 import * as UseWalletConnected from '@/modules/application/hooks/useWalletConnected';
 import * as ensModule from '@/modules/ens';
 import * as WorkspaceServiceModule from '@/modules/workspace/api/workspaceService';
@@ -17,7 +18,6 @@ import * as useWorkspaceTodoDataModule from '@/modules/workspace/hooks/useWorksp
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
-import { ApplicationDialogId } from '../../../constants/applicationDialogId';
 import * as useConnectedUserModule from '../../../hooks/useConnectedUser';
 import {
     type INavigationWorkspaceProps,
@@ -59,6 +59,10 @@ describe('<NavigationWorkspace /> component', () => {
         'useConnectedUser',
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
 
     const address = '0x251D7a1B2a0Fd2E6C2b6A6dC6fBf3c1E8a2E96B8';
     const account: IWorkspaceAccount = {
@@ -123,6 +127,7 @@ describe('<NavigationWorkspace /> component', () => {
             disconnect: jest.fn(),
         });
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
     });
 
     afterEach(() => {
@@ -135,6 +140,7 @@ describe('<NavigationWorkspace /> component', () => {
         useWorkspaceTodoDataSpy.mockReset();
         useConnectedUserSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -199,10 +205,10 @@ describe('<NavigationWorkspace /> component', () => {
         ).toHaveAttribute('aria-current', 'page');
     });
 
-    it('opens the connect-wallet dialog from the connect buttons without a wallet', async () => {
+    it('connects the wallet from the connect buttons without a wallet', async () => {
         mockWallet(false);
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const connect = jest.fn();
+        useConnectWalletSpy.mockReturnValue({ connect });
         render(createTestComponent());
 
         await userEvent.click(
@@ -211,7 +217,7 @@ describe('<NavigationWorkspace /> component', () => {
             }),
         );
 
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
         expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     });
 });

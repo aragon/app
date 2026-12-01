@@ -482,7 +482,8 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         ).not.toBeInTheDocument();
         expect(proposalListMock).not.toHaveBeenCalled();
         expect(screen.queryByTestId('aside-card-mock')).not.toBeInTheDocument();
-        useParamsSpy.mockRestore();
+        // `useParams` is a jest.fn of the global next/navigation mock: restoring it would leave it returning undefined.
+        useParamsSpy.mockReturnValue({});
     });
 
     it('narrows to the account of a lowercased route ID', async () => {

@@ -5,6 +5,7 @@ import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
+import * as UseConnectWallet from '@/modules/application/hooks/useConnectWallet';
 import * as UseWalletConnected from '@/modules/application/hooks/useWalletConnected';
 import * as useDialogContext from '@/shared/components/dialogProvider';
 import { generateDao, generateDialogContext } from '@/shared/testUtils';
@@ -50,6 +51,10 @@ describe('<NavigationWizard /> component', () => {
         'useWalletConnected',
     );
     const confirmSpy = jest.spyOn(window, 'confirm');
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
 
     const setSearchParams = (params?: Record<string, string>) =>
         useSearchParamsSpy.mockReturnValue(
@@ -70,6 +75,7 @@ describe('<NavigationWizard /> component', () => {
         } as unknown as wagmi.UseConnectionReturnType);
         useWalletConnectedSpy.mockReturnValue(true);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
         confirmSpy.mockReset();
     });
 
@@ -80,6 +86,7 @@ describe('<NavigationWizard /> component', () => {
         useConnectionSpy.mockReset();
         useWalletConnectedSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
         confirmSpy.mockReset();
     });
 
@@ -188,8 +195,8 @@ describe('<NavigationWizard /> component', () => {
     });
 
     it('renders connect wallet button when user is not connected', async () => {
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const connect = jest.fn();
+        useConnectWalletSpy.mockReturnValue({ connect });
         useConnectionSpy.mockReturnValue({
             address: null,
         } as unknown as wagmi.UseConnectionReturnType);
@@ -201,6 +208,6 @@ describe('<NavigationWizard /> component', () => {
         expect(walletButton).toBeInTheDocument();
 
         await userEvent.click(walletButton);
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
     });
 });
