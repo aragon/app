@@ -7,13 +7,14 @@ import {
     IconType,
 } from '@aragon/gov-ui-kit';
 import type * as ReactQuery from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
 import * as ensModule from '@/modules/ens';
 import { ensRecordKeys } from '@/modules/ens';
 import { DaoList } from '@/modules/explore/components/daoList';
 import * as efpService from '@/modules/governance/api/efpService';
+import * as UseWorkspaceAccountBreadcrumb from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import * as daoService from '@/shared/api/daoService';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
@@ -64,6 +65,10 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         ensModule,
         'useEnsProfileRecords',
     );
+    const useWorkspaceAccountBreadcrumbSpy = jest.spyOn(
+        UseWorkspaceAccountBreadcrumb,
+        'useWorkspaceAccountBreadcrumb',
+    );
 
     const defaultPlugin = generateDaoPlugin({
         interfaceType: PluginInterfaceType.MULTISIG,
@@ -71,6 +76,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     });
 
     beforeEach(() => {
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateDao({ plugins: [defaultPlugin] }),
@@ -108,6 +114,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         useEnsNameSpy.mockReset();
         useEnsAvatarSpy.mockReset();
         useEnsProfileRecordsSpy.mockReset();
+        useWorkspaceAccountBreadcrumbSpy.mockReset();
         (DaoList as jest.Mock).mockClear();
     });
 
@@ -256,6 +263,66 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
                 /daoMemberDetailsPage.aside.details.firstActivity/,
             ),
         ).toBeInTheDocument();
+    });
+
+    it('links the members breadcrumb to the members of the DAO on the body of the member', () => {
+        const dao = generateDao({ plugins: [defaultPlugin] });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+
+        render(createTestComponent({ memberSourceId: 'multisig' }));
+
+        const membersLink = screen.getByRole('link', {
+            name: /daoMemberDetailsPage.header.breadcrumb.members/,
+        });
+        expect(membersLink.getAttribute('href')).toEqual(
+            `/dao/${dao.network}/${dao.address}/members?members=multisig`,
+        );
+    });
+
+    it('links the members breadcrumb to the workspace members of the unchanged selection inside a workspace', () => {
+        const dao = generateDao({ plugins: [defaultPlugin] });
+        const workspaceParams = { ws: 'workspace-id' };
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+
+        render(
+            createTestComponent({
+                memberSourceId: 'multisig',
+                workspaceParams,
+            }),
+        );
+
+        const membersLink = screen.getByRole('link', {
+            name: /daoMemberDetailsPage.header.breadcrumb.members/,
+        });
+        expect(membersLink.getAttribute('href')).toEqual(
+            '/members?ws=workspace-id',
+        );
+        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({
+            dao,
+            workspaceParams,
+        });
+    });
+
+    it('leads the breadcrumbs with the account breadcrumb of the workspace when set', () => {
+        const accountBreadcrumb = {
+            label: 'Aragon X Treasury',
+            href: '/overview?scope=ethereum-mainnet-0x123',
+        };
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
+
+        render(createTestComponent({ workspaceParams: {} }));
+
+        const links = within(screen.getByRole('navigation')).getAllByRole(
+            'link',
+        );
+        expect(links).toHaveLength(2);
+        expect(links[0]).toHaveTextContent(accountBreadcrumb.label);
+        expect(links[0].getAttribute('href')).toEqual(accountBreadcrumb.href);
+        expect(links[1].getAttribute('href')).toEqual('/members');
     });
 
     it('renders the latestActivity in the aside details', () => {

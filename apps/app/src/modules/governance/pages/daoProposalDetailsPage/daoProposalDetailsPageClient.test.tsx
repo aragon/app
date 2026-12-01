@@ -18,6 +18,7 @@ import {
     generateSimulationResult,
 } from '@/modules/governance/testUtils';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
+import * as UseWorkspaceAccountBreadcrumb from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import * as DaoService from '@/shared/api/daoService';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
@@ -94,11 +95,16 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
         UseNormalizedProposalActions,
         'useNormalizedProposalActions',
     );
+    const useWorkspaceAccountBreadcrumbSpy = jest.spyOn(
+        UseWorkspaceAccountBreadcrumb,
+        'useWorkspaceAccountBreadcrumb',
+    );
 
     const mockInvalidateQueries = jest.fn();
     const mockQueryClient = { invalidateQueries: mockInvalidateQueries };
 
     beforeEach(() => {
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
         useProposalSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: generateProposal() }),
         );
@@ -128,6 +134,7 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
         clipboardCopySpy.mockReset();
         downloadActionsAsJSONSpy.mockReset();
         useNormalizedProposalActionsSpy.mockReset();
+        useWorkspaceAccountBreadcrumbSpy.mockReset();
         useSlotSingleFunctionSpy.mockReset();
         useLastSimulationSpy.mockReset();
         mockInvalidateQueries.mockReset();
@@ -241,6 +248,51 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
         expect(proposalsLink.getAttribute('href')).toEqual(
             `/dao/${dao.network}/${dao.address}/proposals`,
         );
+        expect(
+            within(breadcrumbsContainer).getByText(proposalSlug),
+        ).toBeInTheDocument();
+    });
+
+    it('links the proposals breadcrumb to the workspace proposals of the unchanged selection inside a workspace', () => {
+        const dao = generateDao({ id: 'test-id' });
+        const workspaceParams = {
+            ws: 'workspace-id',
+            scope: 'ethereum-mainnet-0x9fC3dc011b461664c835F2527fffb1169b3C213e',
+        };
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+
+        render(createTestComponent({ daoId: dao.id, workspaceParams }));
+
+        const proposalsLink = screen.getByRole('link', {
+            name: /daoProposalDetailsPage.header.breadcrumb.proposals/,
+        });
+        expect(proposalsLink.getAttribute('href')).toEqual(
+            `/proposals?ws=workspace-id&scope=${workspaceParams.scope}`,
+        );
+        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({
+            dao,
+            workspaceParams,
+        });
+    });
+
+    it('leads the breadcrumbs with the account breadcrumb of the workspace when set', () => {
+        const proposalSlug = 'ADMIN-10';
+        const accountBreadcrumb = {
+            label: 'Aragon X Treasury',
+            href: '/overview?scope=ethereum-mainnet-0x123',
+        };
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
+
+        render(createTestComponent({ proposalSlug, workspaceParams: {} }));
+
+        const breadcrumbsContainer = screen.getByRole('navigation');
+        const links = within(breadcrumbsContainer).getAllByRole('link');
+        expect(links).toHaveLength(2);
+        expect(links[0]).toHaveTextContent(accountBreadcrumb.label);
+        expect(links[0].getAttribute('href')).toEqual(accountBreadcrumb.href);
+        expect(links[1].getAttribute('href')).toEqual('/proposals');
         expect(
             within(breadcrumbsContainer).getByText(proposalSlug),
         ).toBeInTheDocument();

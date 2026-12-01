@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Avatar } from '../avatars';
 import { Breadcrumbs } from './breadcrumbs';
 
 const meta: Meta<typeof Breadcrumbs> = {
@@ -35,6 +36,24 @@ export const MultipleLinks: Story = {
             { label: 'Current page', href: '/page/subpage/current' },
         ],
         tag: { label: 'Tag', variant: 'info' },
+    },
+};
+
+/**
+ * Usage example of the Breadcrumb component with an avatar before the label of a link.
+ */
+export const WithAvatar: Story = {
+    args: {
+        links: [
+            {
+                label: 'Aragon X Treasury',
+                href: '/account',
+                avatar: <Avatar fallback="AX" size="sm" />,
+            },
+            { label: 'Proposals', href: '/proposals' },
+            { label: 'MULTISIG-69' },
+        ],
+        tag: { label: 'Active', variant: 'info' },
     },
 };
 

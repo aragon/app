@@ -88,10 +88,11 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
         address,
     });
     const memberSearchParams = (await searchParams) ?? {};
+    const workspaceParams = workspaceUrlUtils.getUrlParams(memberSearchParams);
     // The members of the scope the reader is on, which the account page leaves as it is.
     const membersUrl = workspaceUrlUtils.getSectionUrl(
         'members',
-        workspaceUrlUtils.getUrlParams(memberSearchParams),
+        workspaceParams,
     );
 
     const accountType =
@@ -136,6 +137,7 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
                 address: memberAddress,
             })}
             searchParams={Promise.resolve({ members: bodyPluginId })}
+            workspaceParams={workspaceParams}
         />
     );
 };

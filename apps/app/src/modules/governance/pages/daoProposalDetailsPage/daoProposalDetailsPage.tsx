@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { Page } from '@/shared/components/page';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { errorUtils } from '@/shared/utils/errorUtils';
@@ -15,12 +16,16 @@ export interface IDaoProposalDetailsPageProps {
      * DAO member page parameters.
      */
     params: Promise<IDaoProposalPageParams>;
+    /**
+     * Workspace selection of the page, set when the page runs inside a workspace.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DaoProposalDetailsPage: React.FC<
     IDaoProposalDetailsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { params, workspaceParams } = props;
     const { addressOrEns, network, proposalSlug } = await params;
     // Bots constantly probe proposal URLs with unknown or malformed addresses — render
     // the 404 page for those instead of failing the request.
@@ -61,6 +66,7 @@ export const DaoProposalDetailsPage: React.FC<
             <DaoProposalDetailsPageClient
                 daoId={daoId}
                 proposalSlug={proposalSlug}
+                workspaceParams={workspaceParams}
             />
         </Page.Container>
     );

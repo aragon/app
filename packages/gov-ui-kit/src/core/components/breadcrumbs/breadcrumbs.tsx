@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Icon, IconType } from '../icon';
 import { Link } from '../link';
 import { type ITagProps, Tag } from '../tag';
@@ -11,6 +12,10 @@ export interface IBreadcrumbsLink {
      * Optional href to be used in the Link component for clickable navigation.
      */
     href?: string;
+    /**
+     * Optional avatar rendered before the label, inside the link, e.g. the avatar of the entity the link leads to.
+     */
+    avatar?: ReactNode;
 }
 
 export interface IBreadcrumbsProps {
@@ -38,7 +43,16 @@ export const Breadcrumbs: React.FC<IBreadcrumbsProps> = (props) => {
             <ol className="flex min-w-0 items-center gap-x-tight--fixed-2">
                 {pathLinks.map((link) => (
                     <li className="flex items-center gap-x-tight whitespace-nowrap" key={link.href}>
-                        <Link href={link.href}>{link.label}</Link>
+                        <Link href={link.href}>
+                            {link.avatar == null ? (
+                                link.label
+                            ) : (
+                                <span className="flex items-center gap-x-tight--4-6">
+                                    {link.avatar}
+                                    {link.label}
+                                </span>
+                            )}
+                        </Link>
                         {/* biome-ignore lint/plugin/noPrimitiveColors: no icon role for a decorative separator at neutral-200 */}
                         <Icon className="text-neutral-200" icon={IconType.SLASH} responsiveSize={{ md: 'lg' }} />
                     </li>

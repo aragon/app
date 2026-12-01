@@ -100,6 +100,29 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
         });
     });
 
+    it('hands the details page the workspace selection of the URL', async () => {
+        const scope = `${Network.ETHEREUM_SEPOLIA}-${address}`;
+        render(
+            await createTestComponent({
+                searchParams: Promise.resolve({ ws: 'abc', scope }),
+            }),
+        );
+
+        expect(detailsPageMock).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams: { ws: 'abc', scope } }),
+            undefined,
+        );
+    });
+
+    it('hands the details page an empty workspace selection on "All accounts" of the default workspace', async () => {
+        render(await createTestComponent());
+
+        expect(detailsPageMock).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams: {} }),
+            undefined,
+        );
+    });
+
     it('passes a mis-cased account through unchanged', async () => {
         const lowercaseAddress = address.toLowerCase();
         render(
