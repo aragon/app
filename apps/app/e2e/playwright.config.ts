@@ -28,7 +28,7 @@ export default defineConfig({
                   { outputFolder: './playwright-report', open: 'on-failure' },
               ],
           ],
-    // Proposals navigate waits up to PROPOSALS_API_TIMEOUT for API + list render.
+    // Proposals navigate waits up to PROPOSALS_API_TIMEOUT for the list to render.
     timeout: 90_000,
     expect: { timeout: process.env.CI ? 15_000 : 10_000 },
     use: {
