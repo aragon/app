@@ -7,7 +7,10 @@ import { useDebugContext } from '@/shared/components/debugProvider/debugProvider
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useAddressImpersonation } from '../../hooks/useAddressImpersonation';
-import { useRoleInspector } from '../../hooks/useRoleInspector';
+import {
+    roleInspectorControlName,
+    useRoleInspector,
+} from '../../hooks/useRoleInspector';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
 import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
 import { DebugPanelControl } from './debugPanelControl';
@@ -89,6 +92,40 @@ export const DebugPanel: React.FC = () => {
         (left, right) => (groupOrder[left] ?? 3) - (groupOrder[right] ?? 3),
     );
 
+    const renderGroup = (group: string) => (
+        // biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users
+        <section className="flex flex-col gap-2" key={group}>
+            <Heading size="h3">{group}</Heading>
+            {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
+            <div className="flex flex-col gap-2">
+                {groupedControls[group]
+                    ?.toSorted(
+                        (left, right) =>
+                            Number(right.name === roleInspectorControlName) -
+                            Number(left.name === roleInspectorControlName),
+                    )
+                    .map((control) => (
+                        <Fragment key={control.name}>
+                            <DebugPanelControl control={control} />
+                            {control.name === roleInspectorControlName && (
+                                <RoleFlagList />
+                            )}
+                        </Fragment>
+                    ))}
+            </div>
+        </section>
+    );
+
+    // One section per group of options, the workspace registry before "Simulation"; a rule separates them.
+    const sections = groupNames.flatMap((group) =>
+        group === 'Simulation'
+            ? [
+                  <WorkspaceRegistryControls key="workspaceRegistry" />,
+                  renderGroup(group),
+              ]
+            : [renderGroup(group)],
+    );
+
     return (
         <>
             {isRoleInspectorOn && <RoleInspectorLazy />}
@@ -122,25 +159,12 @@ export const DebugPanel: React.FC = () => {
                 </div>
                 {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
                 <div className="flex flex-col gap-4 overflow-y-auto">
-                    {groupNames.map((group) => (
-                        <Fragment key={group}>
-                            {group === 'Simulation' && (
-                                <WorkspaceRegistryControls />
+                    {sections.map((section, index) => (
+                        <Fragment key={section.key}>
+                            {index > 0 && (
+                                <hr className="border-surface-secondary" />
                             )}
-                            {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
-                            <div className="flex flex-col gap-2">
-                                <Heading size="h3">{group}</Heading>
-                                {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
-                                <div className="flex flex-col gap-2">
-                                    {groupedControls[group]?.map((control) => (
-                                        <DebugPanelControl
-                                            control={control}
-                                            key={control.name}
-                                        />
-                                    ))}
-                                </div>
-                                {group === 'Design system' && <RoleFlagList />}
-                            </div>
+                            {section}
                         </Fragment>
                     ))}
                 </div>

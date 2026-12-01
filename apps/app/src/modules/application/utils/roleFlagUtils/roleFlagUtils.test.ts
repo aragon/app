@@ -61,6 +61,25 @@ describe('roleFlag utils', () => {
         expect(listener).toHaveBeenCalledTimes(4);
     });
 
+    it('updates the intended roles and note of one flag only', () => {
+        roleFlagUtils.addFlag(generateFlag());
+        roleFlagUtils.addFlag(generateFlag({ id: 'flag-2' }));
+
+        roleFlagUtils.updateFlag('flag-1', {
+            intendedRoles: { colour: 'bg-surface-secondary' },
+            note: '  Use the quieter surface ',
+        });
+
+        const [first, second] = roleFlagUtils.getFlags();
+        expect(first).toEqual(
+            generateFlag({
+                intendedRoles: { colour: 'bg-surface-secondary' },
+                note: 'Use the quieter surface',
+            }),
+        );
+        expect(second).toEqual(generateFlag({ id: 'flag-2' }));
+    });
+
     it('returns the same array while the storage is unchanged', () => {
         roleFlagUtils.addFlag(generateFlag());
 

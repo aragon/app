@@ -14,7 +14,9 @@ import {
 import type { IRoleFlagFormProps } from './roleFlagForm.api';
 
 export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
-    const { roles, cssPath, onSubmit, onCancel } = props;
+    const { roles, initialValues, onSubmit, onCancel } = props;
+
+    const title = initialValues == null ? 'Flag this element' : 'Edit flag';
 
     const options = useMemo(
         () => roleVocabularyUtils.getIntendedRoleOptions(),
@@ -22,8 +24,8 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
     );
     const [intendedRoles, setIntendedRoles] = useState<
         IRoleFlag['intendedRoles']
-    >({});
-    const [note, setNote] = useState('');
+    >(initialValues?.intendedRoles ?? {});
+    const [note, setNote] = useState(initialValues?.note ?? '');
 
     const handleRoleChange = (layer: RoleLayer, role: string) =>
         setIntendedRoles((current) => {
@@ -50,19 +52,14 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
 
     return (
         <form
-            aria-label="Flag element"
+            aria-label={title}
             className="fixed bottom-4 left-4 z-[60] flex max-h-[80vh] w-[360px] flex-col gap-group overflow-y-auto rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface shadow-surface-md"
             data-debug-panel=""
             onSubmit={handleSubmit}
         >
-            <div className="flex flex-col gap-tight">
-                <Heading as="h3" typeClassName="type-title-group">
-                    Flag element
-                </Heading>
-                <span className="type-caption type-mono break-all text-surface-tertiary">
-                    {cssPath}
-                </span>
-            </div>
+            <Heading as="h3" typeClassName="type-title-group">
+                {title}
+            </Heading>
             {roleInspectorLayers.map((layer) => {
                 const current = roleInspectorUtils.formatLayer(roles, layer);
                 const selectId = `role-flag-${layer}`;
@@ -77,9 +74,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
                         </label>
                         <span className="type-caption type-mono text-surface-secondary">
                             Now:{' '}
-                            {current.length > 0
-                                ? current.join('; ')
-                                : 'no role'}
+                            {current.length > 0 ? current.join('; ') : 'none'}
                         </span>
                         <select
                             className="rounded-lg border border-surface-secondary bg-surface-primary px-inset-item py-inset-tight type-body-compact text-surface-primary"
@@ -89,7 +84,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
                             }
                             value={intendedRoles[layer] ?? ''}
                         >
-                            <option value="">Keep as is</option>
+                            <option value="">No change</option>
                             {options[layer].map((role) => (
                                 <option key={role} value={role}>
                                     {role}
@@ -102,7 +97,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
             <TextArea
                 label="Note"
                 onChange={(event) => setNote(event.target.value)}
-                placeholder="Why it should change"
+                placeholder="Why should it change?"
                 value={note}
             />
             <div className="flex justify-end gap-related">

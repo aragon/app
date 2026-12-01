@@ -8,7 +8,6 @@ describe('<RoleFlagForm /> component', () => {
     const createTestComponent = (props?: Partial<IRoleFlagFormProps>) => {
         const completeProps: IRoleFlagFormProps = {
             roles: roleInspectorUtils.parseClassList(['type-body--unstepped']),
-            cssPath: 'main > p',
             onSubmit: jest.fn(),
             onCancel: jest.fn(),
             ...props,
@@ -17,10 +16,13 @@ describe('<RoleFlagForm /> component', () => {
         return <RoleFlagForm {...completeProps} />;
     };
 
-    it('shows the element and its current roles', () => {
+    it('shows the current roles of a new flag, with no change picked', () => {
         render(createTestComponent());
 
-        expect(screen.getByText('main > p')).toBeInTheDocument();
+        expect(
+            screen.getByRole('form', { name: 'Flag this element' }),
+        ).toBeInTheDocument();
+        expect(screen.getByLabelText('Text should be')).toHaveValue('');
         expect(
             screen.getByText('Now: type: body (exception: unstepped)'),
         ).toBeInTheDocument();
@@ -43,6 +45,34 @@ describe('<RoleFlagForm /> component', () => {
             '',
         );
         await userEvent.type(screen.getByLabelText('Note'), 'Too large');
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Save flag' }),
+        );
+
+        expect(onSubmit).toHaveBeenCalledWith({
+            intendedRoles: { text: 'supporting' },
+            note: 'Too large',
+        });
+    });
+
+    it('starts from the saved values when editing a flag', async () => {
+        const onSubmit = jest.fn();
+        render(
+            createTestComponent({
+                onSubmit,
+                initialValues: {
+                    intendedRoles: { text: 'supporting' },
+                    note: 'Too large',
+                },
+            }),
+        );
+
+        expect(
+            screen.getByRole('form', { name: 'Edit flag' }),
+        ).toBeInTheDocument();
+        expect(screen.getByLabelText('Text should be')).toHaveValue(
+            'supporting',
+        );
         await userEvent.click(
             screen.getByRole('button', { name: 'Save flag' }),
         );

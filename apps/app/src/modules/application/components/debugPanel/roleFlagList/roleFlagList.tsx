@@ -19,7 +19,8 @@ const downloadJson = (json: string) => {
 };
 
 /**
- * The role flags saved in this browser, with export to Markdown (clipboard) and JSON (download).
+ * The role flags saved in this browser, with export to Markdown (clipboard) and JSON (download). Shown below the
+ * "Show roles" switch.
  */
 export const RoleFlagList: React.FC = () => {
     const flags = useSyncExternalStore(
@@ -36,14 +37,14 @@ export const RoleFlagList: React.FC = () => {
             await navigator.clipboard.writeText(
                 roleFlagUtils.toMarkdown(flags),
             );
-            setStatus('Markdown copied, JSON downloaded.');
+            setStatus('Copied to clipboard and downloaded');
         } catch {
-            setStatus('JSON downloaded; the clipboard was not available.');
+            setStatus("Downloaded. Copying to clipboard didn't work");
         }
     };
 
     const handleClear = () => {
-        if (window.confirm('Delete every role flag from this browser?')) {
+        if (window.confirm('Remove all flags saved in this browser?')) {
             roleFlagUtils.clearFlags();
             setStatus(undefined);
         }
@@ -51,14 +52,16 @@ export const RoleFlagList: React.FC = () => {
 
     return (
         <section className="flex flex-col gap-related">
-            <Heading as="h3" typeClassName="type-title-group">
-                Role flags ({flags.length})
-            </Heading>
+            <Heading size="h4">Flags ({flags.length})</Heading>
             <p className="type-body-compact text-surface-secondary">
-                With Show roles on, Option/Alt + click an element, or use Flag
-                in its label, to note the role it should have.
+                With Show roles on, hover an element and select Flag to note the
+                role it should have. Flagged elements get a marker on the page.
             </p>
-            {flags.length > 0 && (
+            {flags.length === 0 ? (
+                <p className="type-body-compact text-surface-tertiary">
+                    No flags yet
+                </p>
+            ) : (
                 <ul className="flex flex-col gap-related">
                     {flags.map((flag) => {
                         const changes = roleFlagUtils.formatChanges(flag);
@@ -69,12 +72,12 @@ export const RoleFlagList: React.FC = () => {
                                 key={flag.id}
                             >
                                 <div className="flex min-w-0 flex-col">
-                                    <span className="type-caption type-mono break-all text-surface-tertiary">
-                                        {flag.pathname}
+                                    <span className="type-caption break-all text-surface-tertiary">
+                                        Page: {flag.pathname}
                                     </span>
                                     {changes.length === 0 ? (
                                         <span className="type-body-compact text-surface-primary">
-                                            No role change picked
+                                            No role change
                                         </span>
                                     ) : (
                                         changes.map((change) => (
@@ -99,7 +102,7 @@ export const RoleFlagList: React.FC = () => {
                                     size="sm"
                                     variant="tertiary"
                                 >
-                                    Delete
+                                    Remove
                                 </Button>
                             </li>
                         );
@@ -121,7 +124,7 @@ export const RoleFlagList: React.FC = () => {
                     size="sm"
                     variant="tertiary"
                 >
-                    Clear all
+                    Remove all
                 </Button>
             </div>
             {status != null && (

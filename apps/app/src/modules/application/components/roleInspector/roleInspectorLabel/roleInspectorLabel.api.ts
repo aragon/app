@@ -1,3 +1,4 @@
+import type { IRoleFlag } from '../../../utils/roleFlagUtils';
 import type { IElementRoles } from '../../../utils/roleInspectorUtils';
 
 export interface IRoleInspectorLabelProps {
@@ -10,7 +11,15 @@ export interface IRoleInspectorLabelProps {
      */
     targetRect: Pick<DOMRect, 'top' | 'bottom' | 'left'>;
     /**
-     * Called when the person asks to flag the element.
+     * Saved flag of the hovered element, undefined when it has none.
+     */
+    flag?: IRoleFlag;
+    /**
+     * Called when the person asks to flag the element, or to edit its flag.
      */
     onFlag: () => void;
+    /**
+     * Called when the person removes the element's flag.
+     */
+    onRemoveFlag: () => void;
 }

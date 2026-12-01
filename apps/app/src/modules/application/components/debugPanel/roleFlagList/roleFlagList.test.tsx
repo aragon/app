@@ -34,9 +34,9 @@ describe('<RoleFlagList /> component', () => {
         roleFlagUtils.addFlag(generateFlag());
         render(<RoleFlagList />);
 
-        expect(screen.getByText('Role flags (1)')).toBeInTheDocument();
+        expect(screen.getByText('Flags (1)')).toBeInTheDocument();
         expect(
-            screen.getByText('/dao/ethereum-mainnet/0x1/dashboard'),
+            screen.getByText('Page: /dao/ethereum-mainnet/0x1/dashboard'),
         ).toBeInTheDocument();
         expect(
             screen.getByText(
@@ -48,18 +48,19 @@ describe('<RoleFlagList /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('updates when a flag is saved elsewhere, and deletes one', async () => {
+    it('updates when a flag is saved elsewhere, and removes one', async () => {
         render(<RoleFlagList />);
-        expect(screen.getByText('Role flags (0)')).toBeInTheDocument();
+        expect(screen.getByText('Flags (0)')).toBeInTheDocument();
+        expect(screen.getByText('No flags yet')).toBeInTheDocument();
 
         act(() => {
             roleFlagUtils.addFlag(generateFlag());
             roleFlagUtils.addFlag(generateFlag({ id: 'flag-2', note: '' }));
         });
-        expect(screen.getByText('Role flags (2)')).toBeInTheDocument();
+        expect(screen.getByText('Flags (2)')).toBeInTheDocument();
 
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Delete' })[0],
+            screen.getAllByRole('button', { name: 'Remove' })[0],
         );
 
         expect(roleFlagUtils.getFlags().map(({ id }) => id)).toEqual([
@@ -67,13 +68,13 @@ describe('<RoleFlagList /> component', () => {
         ]);
     });
 
-    it('clears every flag once confirmed', async () => {
+    it('removes every flag once confirmed', async () => {
         jest.spyOn(window, 'confirm').mockReturnValue(true);
         roleFlagUtils.addFlag(generateFlag());
         render(<RoleFlagList />);
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Clear all' }),
+            screen.getByRole('button', { name: 'Remove all' }),
         );
 
         expect(roleFlagUtils.getFlags()).toEqual([]);
@@ -102,16 +103,16 @@ describe('<RoleFlagList /> component', () => {
         expect(createObjectURL).toHaveBeenCalled();
         expect(clickSpy).toHaveBeenCalled();
         expect(screen.getByRole('status')).toHaveTextContent(
-            'Markdown copied, JSON downloaded.',
+            'Copied to clipboard and downloaded',
         );
     });
 
-    it('disables export and clear without flags', () => {
+    it('disables export and remove all without flags', () => {
         render(<RoleFlagList />);
 
         expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled();
         expect(
-            screen.getByRole('button', { name: 'Clear all' }),
+            screen.getByRole('button', { name: 'Remove all' }),
         ).toBeDisabled();
     });
 });

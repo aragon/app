@@ -52,6 +52,21 @@ class RoleFlagUtils {
 
     addFlag = (flag: IRoleFlag) => this.write([...this.getFlags(), flag]);
 
+    /**
+     * Replaces the intended roles and the note of a flag; the rest of what it recorded stays.
+     */
+    updateFlag = (
+        id: string,
+        changes: Pick<IRoleFlag, 'intendedRoles' | 'note'>,
+    ) =>
+        this.write(
+            this.getFlags().map((flag) =>
+                flag.id === id
+                    ? { ...flag, ...changes, note: changes.note.trim() }
+                    : flag,
+            ),
+        );
+
     removeFlag = (id: string) =>
         this.write(this.getFlags().filter((flag) => flag.id !== id));
 

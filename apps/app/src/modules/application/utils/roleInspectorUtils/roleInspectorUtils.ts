@@ -270,6 +270,31 @@ class RoleInspectorUtils {
     };
 
     /**
+     * Finds the element a flag was saved on, by its stored CSS path; when the path matches several elements, the one
+     * whose text still matches. Undefined when no single element matches (the page changed).
+     */
+    findFlagElement = (
+        flag: Pick<IRoleFlag, 'cssPath' | 'text'>,
+        root: ParentNode = document,
+    ): Element | undefined => {
+        let matches: Element[];
+
+        try {
+            matches = [...root.querySelectorAll(flag.cssPath)];
+        } catch {
+            return undefined;
+        }
+
+        if (matches.length > 1) {
+            matches = matches.filter(
+                (element) => this.getTextSnippet(element) === flag.text,
+            );
+        }
+
+        return matches.length === 1 ? matches[0] : undefined;
+    };
+
+    /**
      * Returns the first characters of the element's text, whitespace collapsed.
      */
     getTextSnippet = (element: Element, length = 80): string =>

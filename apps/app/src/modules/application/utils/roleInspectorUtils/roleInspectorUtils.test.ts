@@ -217,6 +217,42 @@ describe('roleInspector utils', () => {
             );
         });
 
+        it('finds the element of a flag by its path, telling same-path elements apart by text', () => {
+            document.body.innerHTML =
+                '<main><p>First</p></main><section><div><p>Second</p></div><div><p>Third</p></div></section>';
+
+            expect(
+                roleInspectorUtils.findFlagElement({
+                    cssPath: 'main > p',
+                    text: 'Changed',
+                })?.textContent,
+            ).toEqual('First');
+            expect(
+                roleInspectorUtils.findFlagElement({
+                    cssPath: 'div > p',
+                    text: 'Third',
+                })?.textContent,
+            ).toEqual('Third');
+            expect(
+                roleInspectorUtils.findFlagElement({
+                    cssPath: 'div > p',
+                    text: 'Gone',
+                }),
+            ).toBeUndefined();
+            expect(
+                roleInspectorUtils.findFlagElement({
+                    cssPath: 'aside > p',
+                    text: 'First',
+                }),
+            ).toBeUndefined();
+            expect(
+                roleInspectorUtils.findFlagElement({
+                    cssPath: 'p:nth-of-type(',
+                    text: 'First',
+                }),
+            ).toBeUndefined();
+        });
+
         it('collapses whitespace and cuts the text', () => {
             document.body.innerHTML = `<p>  Hello \n   world ${'x'.repeat(100)}</p>`;
             const snippet = roleInspectorUtils.getTextSnippet(
