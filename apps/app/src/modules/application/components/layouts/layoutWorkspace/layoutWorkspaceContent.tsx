@@ -31,7 +31,7 @@ export interface ILayoutWorkspaceContentProps {
  * Workspace navigation beside the gated pages, once the workspace read has answered and the workspace exists.
  *
  * The workspace is resolved like the gate does (`useWorkspaceUrlParams`): until the default workspace is read, there
- * is no workspace to show, so the spinner shows alone.
+ * is no workspace to navigate, so the gate shows alone, with its spinner and, when the read fails, its error.
  *
  * Above the pages, `WorkspaceExternalAccountBanner` offers to add the account being looked at when the workspace does
  * not hold it, the way `BannerDao` sits above the DAO pages. The pages' error boundary resets on a workspace or scope
@@ -134,7 +134,9 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
         (status === 'error' &&
             !AragonBackendServiceError.isNotFoundError(error));
 
-    if (workspaceId == null || !isRegistryReady) {
+    // Only the demo waits here, for its session registry; the gate below must not read it before it is installed. An
+    // unresolved default workspace goes to the gate, which owns its pending and error states.
+    if (isDemoWorkspace && !isRegistryReady) {
         return (
             <LayoutSidebar navigation={null}>
                 {/* biome-ignore lint/plugin/noPrimitiveSpacing: loading placeholder, 80 px above and below the spinner */}
@@ -148,7 +150,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     return (
         <LayoutSidebar
             navigation={
-                hasNavigation ? (
+                hasNavigation && workspaceId != null ? (
                     <NavigationWorkspace workspaceId={workspaceId} />
                 ) : null
             }

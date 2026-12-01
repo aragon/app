@@ -42,14 +42,15 @@ export const Breadcrumbs: React.FC<IBreadcrumbsProps> = (props) => {
         <nav aria-label="breadcrumbs" className="flex min-w-0 items-center gap-x-tight--fixed-8" {...otherProps}>
             <ol className="flex min-w-0 items-center gap-x-tight--fixed-2">
                 {pathLinks.map((link) => (
-                    <li className="flex items-center gap-x-tight whitespace-nowrap" key={link.href}>
+                    // min-w-0 lets a link shrink and truncate: without it, a long trail collapses the current page.
+                    <li className="flex min-w-0 items-center gap-x-tight whitespace-nowrap" key={link.href}>
                         <Link href={link.href}>
                             {link.avatar == null ? (
                                 link.label
                             ) : (
-                                <span className="flex items-center gap-x-tight--4-6">
-                                    {link.avatar}
-                                    {link.label}
+                                <span className="flex min-w-0 items-center gap-x-tight--4-6">
+                                    <span className="flex shrink-0">{link.avatar}</span>
+                                    <span className="truncate">{link.label}</span>
                                 </span>
                             )}
                         </Link>

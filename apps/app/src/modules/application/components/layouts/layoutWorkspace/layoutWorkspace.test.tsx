@@ -148,16 +148,15 @@ describe('<LayoutWorkspace /> component', () => {
         ).toHaveTextContent('demo');
     });
 
-    it('renders a spinner alone, without the gate, while the default workspace is being read', async () => {
+    // The gate owns the pending and error states of the default workspace: a failed read must reach its error page.
+    it('renders the gate without navigation while the default workspace is unresolved', async () => {
         mockWorkspaceId(undefined);
         render(await createTestComponent());
 
         expect(
             screen.queryByTestId('navigation-workspace-mock'),
         ).not.toBeInTheDocument();
-        expect(
-            screen.queryByTestId('workspace-gate-mock'),
-        ).not.toBeInTheDocument();
+        expect(screen.getByTestId('workspace-gate-mock')).toBeInTheDocument();
         expect(useWorkspaceSpy).toHaveBeenCalledWith(
             { urlParams: { id: '' } },
             { enabled: false, retry: false },
