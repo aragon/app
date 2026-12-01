@@ -1741,6 +1741,11 @@
         },
         "main": {
           "assets": {
+            "action": "Deposit",
+            "emptyState": {
+              "description": "Send tokens to the account’s address to fund it.",
+              "heading": "No assets found"
+            },
             "title": "Assets"
           },
           "featuredDelegates": {
@@ -1750,6 +1755,11 @@
             "title": "Members"
           },
           "proposals": {
+            "action": "Proposal",
+            "emptyState": {
+              "description": "Create a proposal to put a decision to a vote.",
+              "heading": "No proposals found"
+            },
             "title": "Latest proposals"
           },
           "viewAll": "View all"
@@ -1937,6 +1947,13 @@
           "newTransaction": "Execution",
           "title": "Transactions"
         }
+      },
+      "depositDialog": {
+        "address": "Address",
+        "description": "Send tokens to this address to fund the account.",
+        "name": "Name",
+        "network": "Network",
+        "title": "Deposit"
       },
       "financeDetailsList": {
         "chain": "Chain",
@@ -4861,14 +4878,11 @@
         },
         "section": {
           "accounts": "Accounts",
-          "targets": "Targets",
-          "targetsDescription": "Addresses this workspace relates to.",
-          "todos": "To-dos",
-          "todosDescription": "Across every account in {{workspace}}. To-dos belong to your wallet; the workspace only filters them."
+          "todos": "To do"
         },
         "stat": {
           "accounts": "Accounts",
-          "targets": "Targets"
+          "balances": "All balances"
         }
       },
       "workspaceGate": {
@@ -5104,15 +5118,16 @@
         }
       },
       "workspaceTodoList": {
-        "entity": "to-dos",
+        "entity": "items",
         "connect": {
-          "heading": "Connect a wallet to see your to-dos",
-          "description": "To-dos are what your wallet can vote on or sign right now across the accounts of this workspace.",
-          "action": "Connect wallet"
+          "heading": "No wallet connected",
+          "description": "Connect one to see what’s waiting on you across all accounts in this workspace.",
+          "descriptionSingle": "Connect one to see what’s waiting on you in this account.",
+          "action": "Connect"
         },
         "emptyState": {
-          "heading": "Nothing is waiting for you",
-          "description": "Active proposals you can vote on and Safe transactions you can sign will show up here."
+          "heading": "You’re all caught up",
+          "description": "Check back here when something needs your signature."
         },
         "errorState": {
           "heading": "Unable to load your to-dos",
@@ -5145,13 +5160,13 @@
         }
       },
       "workspaceTodosAsideCard": {
-        "allTodos": "All to-dos",
+        "allAccounts": "All accounts",
         "proposals": "To vote",
         "transactions": "To sign"
       },
       "workspaceTodosPage": {
         "main": {
-          "title": "To-dos"
+          "title": "To do"
         }
       },
       "layoutWizardCreateWorkspaceTransaction": {

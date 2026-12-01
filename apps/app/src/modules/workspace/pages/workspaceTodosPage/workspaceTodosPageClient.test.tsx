@@ -17,7 +17,7 @@ import {
 // The list is tested on its own; here it only needs to say what it was asked for.
 jest.mock('../../components/workspaceTodoList', () => ({
     WorkspaceTodoList: (props: IWorkspaceTodoListProps) => (
-        <p>{`list ${props.workspaceId} ${props.accounts.map((account) => account.id).join(',')} ${props.isPending ? 'pending' : 'ready'}`}</p>
+        <p>{`list ${props.workspaceId} ${props.accounts.map((account) => account.id).join(',')} ${props.isPending ? 'pending' : 'ready'} ${props.isSingleAccount ? 'single' : 'all'}`}</p>
     ),
 }));
 
@@ -85,7 +85,16 @@ describe('<WorkspaceTodosPageClient /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.getByText(`list demo ${account.id} ready`),
+            screen.getByText(`list demo ${account.id} ready all`),
+        ).toBeInTheDocument();
+    });
+
+    it('scopes the list to a single account on an account route', () => {
+        mockOptions({ accountId: account.id, isAllAccounts: false });
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(`list demo ${account.id} ready single`),
         ).toBeInTheDocument();
     });
 

@@ -5,13 +5,24 @@ import type { IStatCardProps } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAssetListMetadata } from '../../api/workspaceQueryService';
 
+export interface IUseWorkspaceAssetStatsResult {
+    /**
+     * Total value of the selection in USD, formatted short ("$14.35M"), "-" while unknown.
+     */
+    totalValue: string;
+    /**
+     * Stats of the selection: total value, tokens and hidden spam when any.
+     */
+    stats: IStatCardProps[];
+}
+
 /**
- * Asset stats of a selection (total value, tokens and hidden spam when any), shared by the aside cards of the
- * workspace assets page.
+ * Asset stats of a selection, shared by the aside cards of the workspace assets page and the header of the workspace
+ * overview.
  */
 export const useWorkspaceAssetStats = (
     metadata?: IWorkspaceAssetListMetadata,
-): IStatCardProps[] => {
+): IUseWorkspaceAssetStatsResult => {
     const { t } = useTranslations();
 
     const formatCount = (value?: number) =>
@@ -23,15 +34,17 @@ export const useWorkspaceAssetStats = (
 
     const { totalAmountUsd, totalRecords, spamCount } = metadata ?? {};
 
+    const totalValue =
+        totalAmountUsd != null
+            ? (formatterUtils.formatNumber(totalAmountUsd, {
+                  format: NumberFormat.FIAT_TOTAL_SHORT,
+              }) ?? '-')
+            : '-';
+
     const stats = [
         {
             label: t('app.workspace.workspaceAllAssetsAsideCard.totalValue'),
-            value:
-                totalAmountUsd != null
-                    ? (formatterUtils.formatNumber(totalAmountUsd, {
-                          format: NumberFormat.FIAT_TOTAL_SHORT,
-                      }) ?? '-')
-                    : '-',
+            value: totalValue,
         },
         {
             label: t('app.workspace.workspaceAllAssetsAsideCard.tokens'),
@@ -46,5 +59,5 @@ export const useWorkspaceAssetStats = (
         });
     }
 
-    return stats;
+    return { totalValue, stats };
 };

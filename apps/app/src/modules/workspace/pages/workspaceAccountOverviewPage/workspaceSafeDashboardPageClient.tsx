@@ -1,13 +1,11 @@
 'use client';
 
 import {
-    Avatar,
     addressUtils,
     Button,
     CardEmptyState,
     IconType,
 } from '@aragon/gov-ui-kit';
-import safeWallet from '@/assets/images/safeWallet.png';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { SafePendingTransactionList } from '@/modules/safe/components/safePendingTransactionList';
 import type { Network } from '@/shared/api/daoService';
@@ -15,7 +13,6 @@ import { SafeServiceError, useSafeInfo } from '@/shared/api/safeService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { WorkspaceAssetList } from '../../components/workspaceAssetList';
 import { WorkspaceMemberList } from '../../components/workspaceMemberList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
@@ -76,8 +73,6 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
 
     const account = activeOption?.account;
     const name = activeOption?.label ?? addressUtils.truncateAddress(address);
-    const avatar =
-        ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src;
 
     const accountId = workspaceUtils.buildAccountId({ network, address });
     const getSectionUrl = (section: string) =>
@@ -107,11 +102,7 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
 
     return (
         <>
-            <Page.Header
-                avatar={<Avatar size="2xl" src={avatar} />}
-                stats={stats}
-                title={name}
-            />
+            <Page.Header reserveAvatarSpace={true} stats={stats} title={name} />
             <Page.Content>
                 <Page.Main>
                     <Page.MainSection

@@ -2,9 +2,10 @@ import {
     DataListContainer,
     DataListPagination,
     DataListRoot,
+    type IDataListContainerState,
     ProposalDataListItem,
 } from '@aragon/gov-ui-kit';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import type { IGetProposalListParams } from '@/modules/governance/api/governanceService';
 import { useProposalListData } from '@/modules/governance/hooks/useProposalListData';
 import {
@@ -38,12 +39,27 @@ export interface IDaoProposalListDefaultProps<
      * Children of the component.
      */
     children?: ReactNode;
+    /**
+     * Empty state replacing the default one of the list.
+     */
+    emptyState?: IDataListContainerState;
+    /**
+     * Callback called with the total number of proposals of the list, undefined while it is not known.
+     */
+    onItemsCountChange?: (itemsCount?: number) => void;
 }
 
 export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
     props,
 ) => {
-    const { initialParams, plugin, hidePagination, children } = props;
+    const {
+        initialParams,
+        plugin,
+        hidePagination,
+        children,
+        emptyState: emptyStateProp,
+        onItemsCountChange,
+    } = props;
     const { daoId } = initialParams.queryParams;
 
     const { t } = useTranslations();
@@ -82,6 +98,10 @@ export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
         proposalList,
     } = useProposalListData(apiParams);
 
+    useEffect(() => {
+        onItemsCountChange?.(itemsCount);
+    }, [itemsCount, onItemsCountChange]);
+
     return (
         <DataListRoot
             entityLabel={t('app.governance.daoProposalList.entity')}
@@ -91,7 +111,7 @@ export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
             state={state}
         >
             <DataListContainer
-                emptyState={emptyState}
+                emptyState={emptyStateProp ?? emptyState}
                 errorState={errorState}
                 layoutClassName="grid grid-cols-1"
                 SkeletonElement={ProposalDataListItem.Skeleton}
