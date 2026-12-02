@@ -35,13 +35,78 @@
           <main class="page-main">
             <div class="page-section">
               <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Delegation</x-import>
+              </div>
+              <div class="flex flex-col gap-group">
+              <x-import component-from-global-scope="GovUiKit.Card" class-name="delegation-stats">
+                <div class="delegation-stats__row">
+                  <div class="delegation-stats__stats">
+                    <div class="page-stat">
+                      <div class="page-stat__value"><p>{{m.vpText}}</p><p>MRD</p></div>
+                      <p class="page-stat__label">Voting power</p>
+                    </div>
+                    <div class="delegation-stats__divider"></div>
+                    <div class="page-stat">
+                      <div class="page-stat__value"><p>{{m.balText}}</p><p>MRD</p></div>
+                      <p class="page-stat__label">Token balance</p>
+                    </div>
+                    <div class="delegation-stats__divider"></div>
+                    <div class="page-stat">
+                      <div class="page-stat__value"><p>{{m.deleg}}</p></div>
+                      <p class="page-stat__label">Delegations</p>
+                    </div>
+                  </div>
+                  <div class="delegation-stats__action">
+                    <x-import component-from-global-scope="GovUiKit.Button" variant="{{btn.variant}}" size="md">{{btn.label}}</x-import>
+                  </div>
+                </div>
+              </x-import>
+              <sc-if value="{{self}}" hint-placeholder-val="{{no}}">
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="You don't have a delegate statement" description="Explain how you plan to participate in governance for this token so token holders can decide whether to delegate to you." object-illustration="{{usersIllustration}}" is-stacked="{{no}}" primary-button="{{statementButton}}"></x-import>
+              </sc-if>
+              </div>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting activity</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{three}}" page-size="{{five}}" state="idle">
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{seven}}" page-size="{{five}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container">
 <x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-8" proposal-title="Fund the Q1 2027 Ecosystem Grants Program" vote-indicator="yes" date="{{dates.v8}}" href="#"></x-import>
 <x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-6" proposal-title="Allocate 120 ETH to Uniswap v4 liquidity provisioning" vote-indicator="no" date="{{dates.v6}}" href="#"></x-import>
 <x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-5" proposal-title="Signal: Expand the delegate compensation framework" vote-indicator="yes" date="{{dates.v5}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-4" proposal-title="Reduce proposal threshold to 25,000 MRD" vote-indicator="no" date="{{dates.v4}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-3" proposal-title="Update DAO metadata and website links" vote-indicator="yes" date="{{dates.v3}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-2" proposal-title="Q4 2026 Contributor Compensation" vote-indicator="yes" date="{{dates.v2}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-1" proposal-title="Sponsor the ETHDenver 2027 Community Hub" vote-indicator="no" date="{{dates.v1}}" href="#"></x-import>
+</x-import>
+                <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Proposal creation</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{two}}" page-size="{{three}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container">
+<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-7" title="Adopt the Meridian Constitution v2" summary="Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures." status="PENDING" date="{{dates.mgp7}}" publisher="{{publisher}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-2" title="Q4 2026 Contributor Compensation" summary="Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe." status="EXECUTED" date="{{dates.mgp2}}" publisher="{{publisher}}" href="#"></x-import>
+</x-import>
+                <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Other DAO memberships</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="DAOs" items-count="{{three}}" page-size="{{three}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1">
+<x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="Atlas Grants Council" ens="atlas-grants.dao.eth" address="{{daos.atlas}}" logo-src="assets/mock/avatar/atlas.svg" description="The Atlas Grants Council reviews and funds open-source tooling, research and community initiatives. Grants are approved by a 3-of-5 elected council." network="Ethereum" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="Solace Collective" ens="solace.dao.eth" address="{{daos.solace}}" logo-src="assets/mock/avatar/solace.svg" description="An artist-run collective funding generative art residencies." network="Base" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="Harbor Protocol" ens="harbor.dao.eth" address="{{daos.harbor}}" logo-src="assets/mock/avatar/harbor.svg" description="Decentralized insurance pools governed by underwriters." network="Ethereum" href="#"></x-import>
 </x-import>
                 <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
               </x-import>
@@ -52,9 +117,9 @@
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" link="{{addressLink}}" children="{{address}}"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><dc-import name="AbAddress" book="{{book}}" address="{{address}}" href="{{addressLink.href}}" hint-size="160px,24px"></dc-import></x-import></div>
                 <sc-if value="{{hasEns}}" hint-placeholder-val="{{true}}">
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="{{address}}" link="{{addressLink}}" children="{{ens}}"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="{{address}}" link="{{addressLink}}" children="{{ensShown}}"></x-import></div>
                 </sc-if>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="First activity" children="November 1, 2025"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Latest activity" children="1 day ago"></x-import>
@@ -65,14 +130,26 @@
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"member":{"editor":"text","default":"0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089"},"onNav":{"editor":null},"$preview":{"width":1440,"height":1100}}'>
-// PART of AddressBook.dc.html: a member page (apps/app: modules/governance/pages/daoMemberDetailsPage/daoMemberDetailsPageClient on
-// branch f/address-book; in a workspace, workspaceAccountMemberDetailsPage). The title is useResolveAddressText(address,
-// { showCompleteAddress }): the name from the address book (your workspace's, a known account, "<workspace> › <name>" for another
-// workspace's, or ENS without .aragon.eth), else the full address; the breadcrumb ends with the same name or the short address.
-// It is plain text (no popover), so it reads book.text(). The ENS row of the details keeps the full ENS name (amara.aragon.eth).
-// MemberAvatar takes the address only (no ensName) on the branch. The voting activity is a sample (as DaoMember.dc.html), not this
-// member's. Props: book, member (address), onNav(target) ('members' from the breadcrumb).
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"member":{"editor":"text","default":"0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089"},"wallet":{"editor":"text","default":"connected"},"onNav":{"editor":null},"$preview":{"width":1440,"height":2400}}'>
+// PART of AddressBook.dc.html: a Meridian DAO member page (apps/app: modules/governance/pages/daoMemberDetailsPage/
+// daoMemberDetailsPageClient on branch f/address-book; in a workspace, workspaceAccountMemberDetailsPage renders it). Same page as
+// DaoMember.dc.html; what the branch changed:
+// - title = useResolveAddressText(address, { showCompleteAddress }): the address book's name (your workspace's, a known account,
+//   "<workspace> › <name>" for another workspace's, or ENS without .aragon.eth), else the full address; the breadcrumb ends with
+//   useResolveAddressText(address): the same name or the short address. Plain text (no popover), so it reads book.text().
+// - MemberAvatar takes the address only (no ensName).
+// - Details › Address: the row is an on-chain DefinitionList row, so the kit draws it with AddressOutput, which names it: AbAddress
+//   (stand-in; linked to the explorer). Details › ENS: AddressOutput with the ENS name as its label override (amara.aragon.eth in full);
+//   an ENS name that fails the name checks (looks like an address) is dropped and the resolved name shows. Kept as the canvas kit's
+//   DefinitionList row, which shows that label.
+// - Proposal creation: the publisher is named by the address book (no name passed); with the wallet connected the branch adds a "You"
+//   tag after it, which the canvas kit's list item (main) cannot draw.
+// Delegation section (delegationSection: tokenMemberPanel stats + button; nadia.eth with the wallet connected = the self variant with the
+// delegate statement card), Voting activity, Proposal creation, Other DAO memberships and the Details card are unchanged from main.
+// The Links / EFP cards are not drawn: the mock members have no ENS profile records or EFP stats, and the app renders neither then.
+// Stats follow the member (DaoMember.dc.html's table; 0 for a member outside Meridian DAO); the lists are always nadia.eth's sample.
+// The delegate button does nothing here (Dao.dc.html has the delegation flow); proposal and DAO links go nowhere in this prototype.
+// Props: book, member (address), wallet ('connected' = nadia.eth), onNav(target) ('members' from the breadcrumb, 'member:<address>').
 class Component extends DCLogic {
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -85,14 +162,29 @@ class Component extends DCLogic {
     const book = this.props.book;
     const raw = this.props.member || '0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089';
     const address = GovUiKit.addressUtils.isAddress(raw) ? GovUiKit.addressUtils.getChecksum(raw) : raw;
-    const text = (complete) => (book && book.text ? book.text(address, 1, complete) : (complete ? address : GovUiKit.addressUtils.truncateAddress(address)));
+    const text = (a, complete) => (book && book.text ? book.text(a, 1, complete) : (complete ? a : GovUiKit.addressUtils.truncateAddress(a)));
     const ens = book && book.ensName ? book.ensName(address) : '';
-    const day = 86400000, now = Date.now();
+    // AddressOutput drops a label override that looks like an address (checkLabel); the resolved name shows instead.
+    const ensDropped = /^0x[0-9a-f]{6,}/i.test(ens);
+    // Meridian DAO members: voting power, token balance, delegations (DaoMember.dc.html).
+    const TABLE = { '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a': ['4.85M', '1.2M', 214], '0xac6399087027f972e6d2ab830dc9b33cda035642': ['3.92M', '3.92M', 167], '0x826e7eb63d237333d9063dc74e7ce8e222b0fc05': ['2.74M', '2.74M', 98], '0x865f1f2c83b0ee4a9116da01bcc1e2661086e089': ['2.12M', '2.12M', 0], '0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a': ['1.68M', '1.68M', 54], '0xb8616ba616766bd8fbdc69ded1b02e41b482b98e': ['1.25M', '1.25M', 21], '0x697d04244eda05202c0c06aea0bfeced540eb42d': ['980.2K', '980.2K', 0], '0x3696e5ef91009a09864eb6c1cdb58eb0091df5d8': ['760K', '760K', 12], '0x8a25faabbd80f71248328cf3a5867d3168210a46': ['512.34K', '512.34K', 3], '0x8ac8d965669201c92279ef49be1a5564b908ee27': ['388K', '388K', 0], '0x6dd753d9ebc280a364354dbf6603d3f2a279a65c': ['241.75K', '241.75K', 1], '0xbf2656ce7e3c0e9f5098060cf873c87430751ef9': ['125K', '125K', 0] };
+    const row = TABLE[address.toLowerCase()] || ['0', '0', 0];
+    const SELF = '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a';
+    const connected = this.props.wallet === 'connected';
+    const self = connected && address.toLowerCase() === SELF;
+    const hour = 3600000, day = 24 * hour, now = Date.now();
     return {
-      onClick: this.click, address, title: text(true), ens, hasEns: !!ens, three: 3, five: 5,
-      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: text(false) }],
+      onClick: this.click, book, address, title: text(address, true), hasEns: !!ens, ensShown: ensDropped ? text(address, false) : ens,
+      m: { vpText: row[0], balText: row[1], deleg: row[2] }, self, no: false,
+      btn: { variant: self ? 'secondary' : 'primary', label: self ? 'Manage delegation' : 'Delegate MRD' },
+      usersIllustration: { object: 'USERS' }, statementButton: { label: 'Add delegate statement' },
+      two: 2, three: 3, five: 5, seven: 7,
+      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: text(address, false) }],
+      // No name: the list item names the publisher through the address book (the canvas kit takes it as `name`).
+      publisher: { address: SELF, name: text('0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', false), link: '#nav:member:0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A' },
       addressLink: { href: 'https://etherscan.io/address/' + address, isOnchainEntity: true },
-      dates: { v8: now - 1.875 * day, v6: now - 5.875 * day, v5: now - 10.875 * day }
+      daos: { atlas: '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368', solace: '0xe2f001c33fca00ad672f2a79abbcd567803178ee', harbor: '0x506b251c4cefd8a679955e7d17c8968b3d994693' },
+      dates: { v8: now - 1.875 * day, v6: now - 5.875 * day, v5: now - 10.875 * day, v4: now - 17.875 * day, v3: now - 30.875 * day, v2: now - 44.875 * day, v1: now - 66.875 * day, mgp7: now + 6 * day + hour, mgp2: now - 39 * day - hour }
     };
   }
 }

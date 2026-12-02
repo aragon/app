@@ -21,7 +21,7 @@
         <sc-if value="{{hasNetwork}}" hint-placeholder-val="{{false}}"><span class="ab-pop__meta">{{r.networkText}}</span></sc-if>
       </span>
       <span class="ab-pop__source">
-        <sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><span class="ab-chip">{{r.chip}}</span></sc-if>
+        <sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><span class="ab-sr">{{chipSr}}</span><span class="ab-chip" aria-hidden="true"><bdi>{{r.chip}}</bdi></span></sc-if>
         <sc-if value="{{noChip}}" hint-placeholder-val="{{true}}"><bdi>{{r.sourceText}}</bdi></sc-if>
       </span>
     </span>
@@ -43,43 +43,61 @@
     <span class="ab-pop__mono">{{r.checksum}}</span>
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" aria-label="{{copyLabel}}" title="{{copyLabel}}" class-name="shrink-0" on-click="{{copy}}"></x-import>
   </span>
+  <span class="{{arrowClass}}" style="{{arrowStyle}}"><svg width="12" height="4" viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 30,0 15,10"></polygon></svg></span>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"pop":{"editor":null},"$preview":{"width":440,"height":220}}'>
-// STAND-IN for the popover of the kit's AddressOutput on branch f/address-book (addressOutput.tsx: popoverContent, a kit Tooltip
-// restyled as the dropdown card). The canvas kit (main) has no such popover. Drawn once by AddressBook.dc.html at the hovered or
-// tapped AbAddress, fixed to the trigger (above it when there is room, as the Tooltip's default side).
-// Content, in the kit's order: the name with the network it was saved for (none for all networks), its source (your workspace's
+// STAND-IN for the popover of the kit's AddressOutput on branch f/address-book (addressOutput.tsx: popoverContent in a kit Tooltip
+// restyled as the dropdown card, popoverClassName). The canvas kit (main) has no such popover. Drawn once by AddressBook.dc.html at the
+// hovered or tapped AbAddress, placed as the Radix tooltip places it: above the trigger (below it when it does not fit), centred on
+// it, kept inside the window, 4px away with the arrow pointing at the trigger, as wide as the window when that is under 408px.
+// Content, in the kit's order: the name with the network it was saved for (none for all networks) and its source (your workspace's
 // name, "Known account", "ENS", or another workspace as its chip); each warning on its own line, with the "Name this address" pen
 // button after an unsafe or address-like name; for an unnamed address "(Unnamed address)" and the pen button; then the full checksum
-// address on one line with its copy button. "Name this address" opens AbNameAddressDialog through book.edit.
+// address on one line with its copy button. With addressOnly, only the address line. "Name this address" opens AbNameAddressDialog
+// through book.edit (the kit's AddressEditContext, set by the app's AddressBookProvider when there is a workspace).
 // Props: book (keep(), leave(), edit(), texts), pop = { address, chainId, el (the trigger), pinned, addressOnly, r (book.resolve result) }.
 class Component extends DCLogic {
-  state = { copied: false };
+  state = { copied: false, h: 0 };
+  componentDidMount() { this.measure(); }
   componentDidUpdate(prev) {
     if (prev.pop && this.props.pop && prev.pop.address !== this.props.pop.address && this.state.copied) this.setState({ copied: false });
+    this.measure();
   }
   componentWillUnmount() { clearTimeout(this.t); }
+  // The height decides the side, as Radix's flip does.
+  measure() {
+    try {
+      const node = document.querySelector('.ab-pop[data-address-popover]');
+      const h = node ? node.offsetHeight : 0;
+      if (h && Math.abs(h - this.state.h) > 0.5) this.setState({ h });
+    } catch (e) {}
+  }
   renderVals() {
     const book = this.props.book || {};
     const pop = this.props.pop || {};
     const r = pop.r || { checksum: pop.address || '', items: [] };
     const texts = book.texts || {};
-    // Position: fixed at the trigger, inside the window with 8px to spare; the card is 408px wide (w-102) or the window less 16px.
-    let style = 'left: 8px; top: 8px;';
+    let style = 'left: 0px; top: 0px;';
+    let arrowStyle = 'left: 0px;';
+    let side = 'top';
     try {
       const rect = pop.el.getBoundingClientRect();
-      const vw = window.innerWidth, vh = window.innerHeight;
-      const w = Math.min(408, vw - 16);
-      const left = Math.max(8, Math.min(rect.left, vw - w - 8));
-      style = rect.top > 240 || rect.top > vh - rect.bottom
-        ? 'left: ' + left + 'px; bottom: ' + (vh - rect.top + 6) + 'px;'
-        : 'left: ' + left + 'px; top: ' + (rect.bottom + 6) + 'px;';
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const w = Math.min(408, vw);
+      const need = (this.state.h || 160) + 4;
+      const above = rect.top, below = vh - rect.bottom;
+      side = above >= need ? 'top' : below >= need ? 'bottom' : above >= below ? 'top' : 'bottom';
+      const cx = rect.left + rect.width / 2;
+      const left = Math.max(0, Math.min(cx - w / 2, vw - w));
+      style = 'width: ' + w + 'px; left: ' + left + 'px; ' + (side === 'top' ? 'bottom: ' + (vh - rect.top + 4) + 'px;' : 'top: ' + (rect.bottom + 4) + 'px;');
+      arrowStyle = 'left: ' + Math.max(0, Math.min(cx - left - 1 - 6, w - 2 - 12)) + 'px;';
     } catch (e) {}
     const hasName = !!r.named && !pop.addressOnly;
     const copied = this.state.copied;
     return {
-      r, texts, style, hasName, hasNetwork: hasName && !!r.networkText, hasChip: hasName && !!r.chip, noChip: hasName && !r.chip,
+      r, texts, style, arrowStyle, arrowClass: 'ab-pop__arrow ab-pop__arrow--' + side, chipSr: 'Workspace “' + (r.chip || '') + '”', hasName, hasNetwork: hasName && !!r.networkText, hasChip: hasName && !!r.chip, noChip: hasName && !r.chip,
       warnings: (r.items || []).map((w, i) => Object.assign({}, w, { cls: 'ab-pop__warn' + (hasName && i === 0 ? ' ab-pop__warn--first' : '') })),
       unnamed: !!r.valid && !hasName && !pop.addressOnly,
       copyIcon: copied ? 'CHECKMARK' : 'COPY', copyLabel: copied ? (texts.copied || 'Copied') : (texts.copyAddress || 'Copy address'),

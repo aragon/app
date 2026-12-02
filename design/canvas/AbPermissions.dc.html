@@ -21,7 +21,7 @@
               <div class="page-header__text">
                 <div class="page-header__title">
                   <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Permissions</x-import>
-                  <p class="page-header__description">All permissions configured in this DAO — who has access, to which contract, and under what conditions.</p>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">All permissions configured in this DAO — who has access, to which contract, and under what conditions.</x-import>
                 </div>
               </div>
             </div>
@@ -31,12 +31,32 @@
         <div class="app-container page-content">
           <main class="page-main">
             <div class="perm-body">
+              <div class="perm-toolbar">
+                <div class="perm-toolbar__views">
+                  <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{view}}" on-change="{{setView}}">
+                    <x-import component-from-global-scope="GovUiKit.Toggle" label="List" value="list"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.Toggle" label="Graph" value="graph"></x-import>
+                  </x-import>
+                </div>
+                <div class="perm-toolbar__filters">
+                  <div class="perm-filter">
+                    <x-import component-from-global-scope="GovUiKit.Switch" checked="{{hideDao}}" on-checked-changed="{{setHideDao}}" inline-label="Hide permissions granted to DAO"></x-import>
+                    <span class="perm-info" role="img" aria-label="About permissions granted to DAO: Hides permissions where the selected DAO appears under Who, including DAO-managed internal contracts such as clocks." title="Hides permissions where the selected DAO appears under Who, including DAO-managed internal contracts such as clocks."><x-import component-from-global-scope="GovUiKit.Icon" icon="INFO" size="sm"></x-import></span>
+                  </div>
+                  <div class="perm-filter">
+                    <x-import component-from-global-scope="GovUiKit.Switch" checked="{{yes}}" disabled="{{yes}}" inline-label="Hide subplugin permissions"></x-import>
+                    <span class="perm-info" role="img" aria-label="About subplugin permissions: Hides permissions whose target (Where) is identified as a subplugin." title="Hides permissions whose target (Where) is identified as a subplugin."><x-import component-from-global-scope="GovUiKit.Icon" icon="INFO" size="sm"></x-import></span>
+                  </div>
+                </div>
+              </div>
+
+              <sc-if value="{{isList}}" hint-placeholder-val="{{yes}}">
               <div class="perm-list">
                 <div class="perm-list__header">
                   <div class="perm-list__header-inner">
                     <div class="perm-grid">
-                      <span class="perm-label"><span class="perm-label__text">Who</span></span>
-                      <span class="perm-label"><span class="perm-label__text">Where</span></span>
+                      <span class="perm-label"><span class="perm-label__text">Who</span><span class="perm-info" role="img" aria-label="About Who: The actor that receives the permission and can call the target contract." title="The actor that receives the permission and can call the target contract."><x-import component-from-global-scope="GovUiKit.Icon" icon="INFO" size="sm"></x-import></span></span>
+                      <span class="perm-label"><span class="perm-label__text">Where</span><span class="perm-info" role="img" aria-label="About Where: The contract where the permission applies." title="The contract where the permission applies."><x-import component-from-global-scope="GovUiKit.Icon" icon="INFO" size="sm"></x-import></span></span>
                       <span>Permission</span>
                       <span>Condition</span>
                     </div>
@@ -44,20 +64,145 @@
                   </div>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" value="{{expanded}}" on-value-change="{{setExpanded}}">
-<div class="perm-card"><p class="perm-card__name">EXECUTE_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">EXECUTE_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-0" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div><span class="perm-name">EXECUTE_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">EXECUTE_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
-<div class="perm-card"><p class="perm-card__name">UPGRADE_PLUGIN_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-1" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" passive="{{yes}}" hint-size="140px,24px"></dc-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></div><span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
-<div class="perm-card"><p class="perm-card__name">REGISTER_STANDARD_CALLBACK_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">REGISTER_STANDARD_CALLBACK_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-2" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" passive="{{yes}}" hint-size="140px,24px"></dc-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div><span class="perm-name">REGISTER_STANDARD_CALLBACK_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">REGISTER_STANDARD_CALLBACK_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
-<div class="perm-card"><p class="perm-card__name">SET_METADATA_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_METADATA_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-3" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{yes}}" hint-size="140px,24px"></dc-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div><span class="perm-name">SET_METADATA_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_METADATA_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
-<div class="perm-card"><p class="perm-card__name">SET_TRUSTED_FORWARDER_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_TRUSTED_FORWARDER_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-4" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{yes}}" hint-size="140px,24px"></dc-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div><span class="perm-name">SET_TRUSTED_FORWARDER_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_TRUSTED_FORWARDER_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
-<div class="perm-card"><p class="perm-card__name">SET_TARGET_CONFIG_PERMISSION</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div>
-<x-import component-from-global-scope="GovUiKit.Accordion.Item" value="row-5" class-name="perm-acc"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="perm-row"><div class="perm-cell"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{yes}}" hint-size="140px,24px"></dc-import></span></div><div class="perm-cell"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></div><span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span><span class="perm-condition">-</span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="perm-detail"><p class="perm-detail__heading">Details</p><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><span class="perm-entity"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{no}}" hint-size="140px,24px"></dc-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where"><span class="perm-entity"><span class="ab-truncate">Meridian Token Voting</span><x-import component-from-global-scope="GovUiKit.Tag" label="TOKENVOTING" variant="primary" class-name="perm-tag"></x-import></span></x-import></div><div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission"><span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span></x-import></div><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><span class="perm-condition">-</span></x-import></x-import></div></x-import></x-import>
+                <sc-for list="{{rows}}" as="row" hint-placeholder-count="6">
+                <div class="perm-card">
+                  <p class="ab-perm-card__name">{{row.name}}</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" href="{{row.who.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" href="{{row.where.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="{{row.name}}" link="{{onchain}}" children="{{row.id}}"></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{row.key}}" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity">
+                        <sc-if value="{{row.who.named}}" hint-placeholder-val="{{yes}}"><span class="ab-truncate">{{row.who.label}}</span></sc-if>
+                        <sc-if value="{{row.who.unnamed}}" hint-placeholder-val="{{no}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" passive="{{yes}}" hint-size="140px,24px"></dc-import></sc-if>
+                        <sc-if value="{{row.who.isDao}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.who.label}}" size="sm"></x-import></sc-if>
+                        <sc-if value="{{row.who.isPlugin}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{row.who.tag}}" variant="primary" class-name="perm-tag"></x-import></sc-if>
+                      </span></div>
+                      <div class="perm-cell"><span class="perm-entity">
+                        <sc-if value="{{row.where.named}}" hint-placeholder-val="{{yes}}"><span class="ab-truncate">{{row.where.label}}</span></sc-if>
+                        <sc-if value="{{row.where.unnamed}}" hint-placeholder-val="{{no}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" passive="{{yes}}" hint-size="140px,24px"></dc-import></sc-if>
+                        <sc-if value="{{row.where.isDao}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.where.label}}" size="sm"></x-import></sc-if>
+                        <sc-if value="{{row.where.isPlugin}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{row.where.tag}}" variant="primary" class-name="perm-tag"></x-import></sc-if>
+                      </span></div>
+                      <span class="perm-name">{{row.name}}</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="ab-perm-detail">
+                      <div class="ab-perm-detail__col">
+                        <p class="perm-detail__heading">Details</p>
+                        <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" href="{{row.who.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" href="{{row.where.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="{{row.name}}" link="{{onchain}}" children="{{row.id}}"></x-import></div>
+                          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                        </x-import>
+                      </div>
+                      <div class="ab-perm-detail__col"></div>
+                    </div>
+                  </x-import>
+                </x-import>
+                </sc-for>
                 </x-import>
               </div>
+              <div class="perm-expand">
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{toggleAll}}">{{expandLabel}}</x-import>
+              </div>
+              </sc-if>
+
+              <sc-if value="{{isGraph}}" hint-placeholder-val="{{no}}">
+              <div class="pg-container pg-container--spp" data-testid="permissions-graph-container">
+                <div class="pg-flow">
+                  <svg class="pg-background" aria-hidden="true"><defs><pattern id="ab-pg-dots" x="9.35" y="4.15" width="8.272" height="8.272" patternUnits="userSpaceOnUse"><circle cx="0.207" cy="0.207" r="0.207"></circle></pattern></defs><rect x="0" y="0" width="100%" height="100%" fill="url(#ab-pg-dots)"></rect></svg>
+                  <svg class="pg-edges" aria-hidden="true">
+                    <path d="M320,61 V162 Q320,170 328,170 H452 Q460,170 460,178 V200"></path>
+                    <path d="M460,61 V200"></path>
+                    <path d="M600,61 V162 Q600,170 592,170 H468 Q460,170 460,178 V200"></path>
+                    <path d="M780,61 V162 Q780,170 788,170 H842 Q850,170 850,178 V200"></path>
+                    <path d="M920,61 V162 Q920,170 912,170 H858 Q850,170 850,178 V200"></path>
+                    <path d="M850,231 V262 Q850,270 842,270 H468 Q460,270 460,262 V231"></path>
+<sc-if value="{{showDao}}" hint-placeholder-val="{{no}}">
+                    <path class="pg-edge--self" d="M348,215 H407"></path>
+                    <path d="M513,215 H797"></path>
+                    <path d="M460,231 V302 Q460,310 452,310 H348 Q340,310 340,318 V360"></path>
+</sc-if>
+                  </svg>
+                  <div class="pg-stack" style="left:320px;top:104px"><button type="button" class="pg-stack__item" title="REGISTER_STANDARD_CALLBACK_PERMISSION"><span>Register standard callback</span></button></div>
+                  <div class="pg-stack" style="left:460px;top:104px"><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button></div>
+                  <div class="pg-stack" style="left:600px;top:104px"><button type="button" class="pg-stack__item" title="SET_TRUSTED_FORWARDER_PERMISSION"><span>Set trusted forwarder</span></button></div>
+                  <div class="pg-stack" style="left:780px;top:104px"><button type="button" class="pg-stack__item" title="UPGRADE_PLUGIN_PERMISSION"><span>Upgrade plugin</span></button></div>
+                  <div class="pg-stack" style="left:920px;top:104px"><button type="button" class="pg-stack__item" title="SET_TARGET_CONFIG_PERMISSION"><span>Set target config</span></button></div>
+                  <div class="pg-stack" style="left:655px;top:266px"><button type="button" class="pg-stack__item" title="EXECUTE_PERMISSION"><span>Execute</span></button></div>
+<sc-if value="{{showDao}}" hint-placeholder-val="{{no}}">
+                  <div class="pg-stack" style="left:310px;top:192px"><button type="button" class="pg-stack__item" title="ROOT_PERMISSION"><span>Root</span></button><button type="button" class="pg-stack__item" title="UPGRADE_DAO_PERMISSION"><span>Upgrade dao</span></button><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button><button type="button" class="pg-stack__item" title="REGISTER_STANDARD_CALLBACK_PERMISSION"><span>Register standard callback</span></button><button type="button" class="pg-stack__item" title="SET_TRUSTED_FORWARDER_PERMISSION"><span>Set trusted forwarder</span></button></div>
+                  <div class="pg-stack" style="left:655px;top:197px"><button type="button" class="pg-stack__item" title="UPDATE_VOTING_SETTINGS_PERMISSION"><span>Update voting settings</span></button><button type="button" class="pg-stack__item" title="UPGRADE_PLUGIN_PERMISSION"><span>Upgrade plugin</span></button><button type="button" class="pg-stack__item" title="SET_TARGET_CONFIG_PERMISSION"><span>Set target config</span></button><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button></div>
+                  <div class="pg-stack" style="left:340px;top:327px"><button type="button" class="pg-stack__item" title="MINT_PERMISSION"><span>Mint</span></button></div>
+                  <div class="pg-node" style="left:340px;top:360px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian (MRD)</span><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+</sc-if>
+                  <div class="pg-node" style="left:320px;top:30px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:460px;top:30px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:600px;top:30px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:780px;top:30px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:920px;top:30px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:460px;top:200px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian DAO</span><span class="pg-node__subtitle">Primary DAO</span></div>
+                      <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian DAO" size="sm" src="assets/mock/avatar/meridian.svg"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-node" style="left:850px;top:200px">
+                    <div class="pg-node__body">
+                      <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian Token Voting</span><span class="pg-node__subtitle">Token Voting v1.3</span></div>
+                      <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="self-start"></x-import>
+                    </div>
+                  </div>
+                  <div class="pg-controls" aria-label="Control Panel">
+                    <button type="button" class="pg-controls__button" title="Zoom In" aria-label="Zoom In"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z"></path></svg></button>
+                    <button type="button" class="pg-controls__button" title="Zoom Out" aria-label="Zoom Out"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z"></path></svg></button>
+                    <button type="button" class="pg-controls__button" title="Fit View" aria-label="Fit View"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30"><path d="M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z"></path></svg></button>
+                  </div>
+                </div>
+                <div class="pg-expand">
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="EXPAND" aria-label="Expand graph" class-name="shadow-surface-sm"></x-import>
+                </div>
+              </div>
+              </sc-if>
             </div>
           </main>
         </div>
@@ -65,18 +210,70 @@
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"onNav":{"editor":null},"$preview":{"width":1440,"height":1100}}'>
-// PART of AddressBook.dc.html: Meridian DAO's permissions list (apps/app: modules/settings/components/permissionsList, on branch
-// f/address-book permissionEntityCell.tsx: "A named entity shows its name; one that is only an address shows it through the widget").
-// Plugins and the DAO keep their own names (plain text, with the TOKENVOTING tag or the DAO avatar); every address-only entity is an
-// AddressOutput (AbAddress stand-in; passive in the accordion row header, which is a button) and so shows the address book's name:
-// Guardian Safe (your workspace, saved for Ethereum), Northstar result relay (with entries=warnings: saved for Base, so a warning),
-// Lumen Labs › Audit desk (another workspace), and unnamed addresses. Below md each row is a card (.perm-card), from md an accordion
-// row (.perm-acc) whose details repeat the entities. Toolbar, filters and the graph view of DaoPermissions.dc.html are left out:
-// this page is here for its addresses. Rows are sample data on the workspace's mock addresses. Props: book, onNav (unused).
+// PART of AddressBook.dc.html: Meridian DAO's permissions page (apps/app: modules/permissions/pages/daoPermissionsPage/
+// daoPermissionsPageClient — unchanged on branch f/address-book — with modules/settings/components/permissionsList and
+// permissionsGraph as they are on the branch). Page chrome as DaoPermissions.dc.html: header with the collapsible description,
+// List/Graph toggle, the two filters ("Hide permissions granted to DAO" on by default; "Hide subplugin permissions" checked and
+// disabled, Meridian having no subplugins), list header with the Who/Where tooltips (drawn as their info icons, pitfall 8), and
+// "Expand all" / "Collapse all" under the list.
+// What the branch changed (permissionEntityUtils, permissionEntityCell, permissionGraphNode, buildPermissionGraph): an entity with a
+// name (the DAO, a plugin, the token) shows its name as plain text (with the DAO avatar or the plugin's type tag); an entity that is
+// only an address has no name of its own and is shown by AddressOutput (AbAddress stand-in), which names it from the address book:
+// Guardian Safe (your workspace), Northstar result relay (with entries=warnings: saved for Base, so a warning), Lumen Labs › Audit desk
+// (another workspace) and unnamed addresses. The same holds for the graph's nodes. The details (permissionDetailsList, unchanged) are
+// on-chain DefinitionList rows, which the kit draws with AddressOutput: Who and Where show the address as the address book names it
+// (linked to the explorer), with the entity's detail name below (the DAO's name, the plugin's "Token Voting v1.3"; none for an
+// address-only entity, whose truncated-address detail the branch removed); Permission shows the permission ID (its hash, the kit's
+// short form) with the permission name below; Condition "-". The details take the first of two columns (the second holds a condition
+// breakdown, none here). Below md each row is a card (.perm-card), from md an accordion row (.perm-acc).
+// Rows: Meridian DAO's grants (DaoPermissions.dc.html) plus sample grants to the workspace's mock addresses; sorted by the Where name
+// as the list sorts them (an unnamed Where sorts by its address). The graph is a static picture (React Flow is not in the kit bundle)
+// of the rows the filter shows; nodes and stacks do nothing on click (the node detail panel is not drawn). Props: book, onNav (unused).
+const DAO = '0xC8C322384903eE8f11F511b71d0504237886BCde', TV = '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', MRD = '0xc6cf3058f8fd5eb7074109b3b531364a4af59dae';
+const ID = { EXECUTE_PERMISSION: '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d', ROOT_PERMISSION: '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33', UPGRADE_DAO_PERMISSION: '0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc', SET_METADATA_PERMISSION: '0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b', REGISTER_STANDARD_CALLBACK_PERMISSION: '0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc', SET_TRUSTED_FORWARDER_PERMISSION: '0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c', MINT_PERMISSION: '0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c', UPDATE_VOTING_SETTINGS_PERMISSION: '0xbba35d41610b7d25c8e486006535c76bd423091563e694d206ae3d71ce949fe5', UPGRADE_PLUGIN_PERMISSION: '0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5', SET_TARGET_CONFIG_PERMISSION: '0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7' };
+const ent = (address, kind, label, extra) => Object.assign({
+  address, href: 'https://etherscan.io/address/' + address,
+  named: label != null, unnamed: label == null, label: label || '', isDao: kind === 'dao', isPlugin: kind === 'plugin', tag: '', detail: undefined
+}, extra || {});
+const E = {
+  dao: ent(DAO, 'dao', 'DAO', { detail: 'DAO' }),
+  tv: ent(TV, 'plugin', 'Meridian Token Voting', { tag: 'TOKENVOTING', detail: 'Token Voting v1.3' }),
+  mrd: ent(MRD, 'address', 'Meridian (MRD)'),
+  relay: ent('0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', 'address'),
+  audit: ent('0x8AC8D965669201C92279Ef49bE1a5564b908Ee27', 'address'),
+  m11: ent('0xbF2656cE7e3c0E9F5098060cf873c87430751EF9', 'address'),
+  guard: ent('0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e', 'address'),
+  m6: ent('0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d', 'address')
+};
+// Backend order; the list sorts it by the Where name (stable): DAO, Meridian (MRD), Meridian Token Voting.
+const ROWS = [
+  ['EXECUTE_PERMISSION', 'tv', 'dao'], ['ROOT_PERMISSION', 'dao', 'dao'], ['UPGRADE_DAO_PERMISSION', 'dao', 'dao'], ['SET_METADATA_PERMISSION', 'dao', 'dao'],
+  ['REGISTER_STANDARD_CALLBACK_PERMISSION', 'dao', 'dao'], ['SET_TRUSTED_FORWARDER_PERMISSION', 'dao', 'dao'],
+  ['REGISTER_STANDARD_CALLBACK_PERMISSION', 'relay', 'dao'], ['SET_METADATA_PERMISSION', 'audit', 'dao'], ['SET_TRUSTED_FORWARDER_PERMISSION', 'm11', 'dao'],
+  ['MINT_PERMISSION', 'dao', 'mrd'],
+  ['UPDATE_VOTING_SETTINGS_PERMISSION', 'dao', 'tv'], ['UPGRADE_PLUGIN_PERMISSION', 'dao', 'tv'], ['SET_TARGET_CONFIG_PERMISSION', 'dao', 'tv'], ['SET_METADATA_PERMISSION', 'dao', 'tv'],
+  ['UPGRADE_PLUGIN_PERMISSION', 'guard', 'tv'], ['SET_TARGET_CONFIG_PERMISSION', 'm6', 'tv']
+].map((r) => ({
+  name: r[0], id: ID[r[0]], who: E[r[1]], where: E[r[2]], daoGranted: r[1] === 'dao',
+  key: ID[r[0]] + '-' + E[r[1]].address.toLowerCase() + '-' + E[r[2]].address.toLowerCase() + '-0x0000000000000000000000000000000000000002'
+}));
 class Component extends DCLogic {
-  state = { expanded: [] };
+  state = { view: 'list', hideDao: true, expanded: [] };
   renderVals() {
-    return { yes: true, no: false, book: this.props.book, expanded: this.state.expanded, setExpanded: (v) => this.setState({ expanded: v || [] }) };
+    const s = this.state;
+    const rows = ROWS.filter((r) => !(s.hideDao && r.daoGranted));
+    const keys = rows.map((r) => r.key);
+    const allOpen = keys.length > 0 && keys.every((k) => s.expanded.indexOf(k) >= 0);
+    return {
+      yes: true, no: false, two: 2, book: this.props.book, rows, onchain: { isOnchainEntity: true },
+      view: s.view, isList: s.view !== 'graph', isGraph: s.view === 'graph',
+      hideDao: s.hideDao, showDao: !s.hideDao,
+      setView: (v) => { if (typeof v === 'string' && v) this.setState({ view: v }); },
+      setHideDao: (c) => this.setState({ hideDao: !!c, expanded: [] }),
+      expanded: s.expanded, setExpanded: (v) => this.setState({ expanded: Array.isArray(v) ? v : [] }),
+      expandLabel: allOpen ? 'Collapse all' : 'Expand all',
+      toggleAll: () => this.setState({ expanded: allOpen ? [] : keys.slice() })
+    };
   }
 }
 </script>

@@ -31,7 +31,8 @@
         <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
           <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
             <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Name"><div class="ab-admin-name"><p class="text-surface-secondary">Meridian Ecosystem</p><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian Ecosystem" size="md"></x-import></div></x-import></div>
-            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Description"><p class="text-surface-secondary">No description</p></x-import>
+            <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Description"><p class="text-surface-secondary">Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.</p></x-import></div>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Links"><div class="ab-stack ab-stack--12"><x-import component-from-global-scope="GovUiKit.Link" href="https://meridian.xyz" is-external="{{yes}}" show-url="{{yes}}">Website</x-import></div></x-import>
           </x-import>
         </x-import>
       </section>
@@ -46,14 +47,14 @@
         <div class="ab-stack ab-stack--12">
           <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
             <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row">
-              <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0"></x-import></sc-if>
-              <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0"></x-import></sc-if>
+              <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import></sc-if>
+              <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import></sc-if>
               <div class="ab-card-row__main">
                 <span class="ab-account__name">{{a.name}}</span>
-                <span class="ab-account__meta"><span class="text-surface-primary">Ethereum</span><span class="ab-account__addr"><dc-import name="AbAddress" book="{{book}}" address="{{a.address}}" address-only="{{yes}}" hint-size="100px,20px"></dc-import></span></span>
+                <span class="ab-account__meta"><span class="text-surface-primary">{{a.networkName}}</span><span class="ab-account__addr"><dc-import name="AbAddress" book="{{book}}" address="{{a.address}}" address-only="{{yes}}" copy="{{no}}" hint-size="100px,20px"></dc-import></span></span>
               </div>
               <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{accountMenu}}" constrain-content-width="{{no}}" size="md">
-                <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove</x-import>
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove from workspace</x-import>
               </x-import>
             </x-import>
           </sc-for>
@@ -65,7 +66,9 @@
 
     <aside class="page-aside">
       <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
-        <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Storage</x-import>
+        <div class="aside-card__header">
+          <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Storage</x-import>
+        </div>
         <div class="ab-stack ab-stack--group">
           <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
             <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published"><p class="text-surface-secondary">None</p></x-import></div>
@@ -95,8 +98,14 @@ class Component extends DCLogic {
     return {
       yes: true, no: false, book: this.props.book, aliases: this.props.aliases || [],
       onAdd: this.props.onAdd, onEdit: this.props.onEdit, onRemove: this.props.onRemove,
-      accounts: (book.accounts || []).map((a) => Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe' })),
-      accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'Account options' })
+      accounts: (book.accounts || []).map((a) => {
+        const net = (book.netByKey && book.netByKey(a.network)) || { name: 'Ethereum', logo: 'assets/networks/ethereum.svg' };
+        // NetworkBadge: the network logo as the avatar's badge, titled with the network name. Every mock account is on Ethereum; the
+        // path stays literal so the publish step finds it.
+        const badge = h('img', { src: 'assets/networks/ethereum.svg', alt: net.name, title: net.name, className: 'object-cover' });
+        return Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe', networkName: net.name, badge });
+      }),
+      accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' })
     };
   }
 }

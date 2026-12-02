@@ -21,16 +21,16 @@
     <div class="app-column">
       <div class="dao-slot">
         <sc-if value="{{show.members}}" hint-placeholder-val="{{true}}">
-          <dc-import name="AbMembers" book="{{book}}" scope="{{scope}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AbMembers" book="{{book}}" scope="{{scope}}" wallet="{{wallet}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AbMember" book="{{book}}" member="{{param}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AbMember" book="{{book}}" member="{{param}}" wallet="{{wallet}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="AbPermissions" book="{{book}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AbSafeTransactions" book="{{book}}" txs="{{safeTxs}}" on-review="{{openReview}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AbSafeTransactions" book="{{book}}" txs="{{safeTxs}}" wallet="{{wallet}}" on-review="{{openReview}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.admin}}" hint-placeholder-val="{{false}}">
           <dc-import name="AbAdmin" book="{{book}}" aliases="{{aliases}}" on-add="{{openAdd}}" on-edit="{{openEdit}}" on-remove="{{openRemove}}" hint-size="100%,900px"></dc-import>
@@ -90,16 +90,27 @@
 // Try in the name dialog: a name such as "0x team" (warning), "0xAbC123", "AbC1…dEf2", "treasury.eth", "Official ops", "Treasury ops" for
 // another address (same name), a network other than Ethereum (then the address shows "Base" and a warning); in Add address paste
 // 0x865f000000000000000000000000000000ffe089, which starts and ends like Treasury ops (look-alike warning).
+// Every selectable network of the app's NetworkInput, in networkDefinitions `order` (none is disabled). Robinhood's id is a mock.
 const NETS = [
+  { key: 'sepolia', id: 11155111, name: 'Ethereum Sepolia', logo: 'assets/networks/sepolia.svg', tag: 'Testnet' },
   { key: 'ethereum', id: 1, name: 'Ethereum', logo: 'assets/networks/ethereum.svg' },
   { key: 'base', id: 8453, name: 'Base', logo: 'assets/networks/base.svg' },
   { key: 'bnb', id: 56, name: 'BNB Smart Chain', logo: 'assets/networks/bnb.svg' },
   { key: 'monad', id: 143, name: 'Monad', logo: 'assets/networks/monad.svg' },
+  { key: 'robinhood', id: 46630, name: 'Robinhood Chain', logo: 'assets/networks/robinhood.svg' },
   { key: 'arbitrum', id: 42161, name: 'Arbitrum', logo: 'assets/networks/arbitrum.svg' },
   { key: 'polygon', id: 137, name: 'Polygon', logo: 'assets/networks/polygon.svg' },
   { key: 'avalanche', id: 43114, name: 'Avalanche', logo: 'assets/networks/avalanche.svg' },
   { key: 'optimism', id: 10, name: 'Optimism', logo: 'assets/networks/optimism.svg' },
-  { key: 'zksync', id: 324, name: 'zkSync', logo: 'assets/networks/zksync.svg' }
+  { key: 'katana', id: 747474, name: 'Katana', logo: 'assets/networks/katana.svg' },
+  { key: 'zksync', id: 324, name: 'zkSync', logo: 'assets/networks/zksync.svg' },
+  { key: 'citrea', id: 4114, name: 'Citrea', logo: 'assets/networks/citrea.svg' },
+  { key: 'chiliz', id: 88888, name: 'Chiliz', logo: 'assets/networks/chiliz.svg' },
+  { key: 'hemi', id: 43111, name: 'Hemi', logo: 'assets/networks/hemi.svg' },
+  { key: 'hoodi', id: 560048, name: 'Ethereum Hoodi', logo: 'assets/networks/hoodi.svg', tag: 'Testnet' },
+  { key: 'base_sepolia', id: 84532, name: 'Base Sepolia', logo: 'assets/networks/base_sepolia.svg', tag: 'Testnet' },
+  { key: 'bnb_testnet', id: 97, name: 'BNB Smart Chain Testnet', logo: 'assets/networks/bnb_testnet.svg', tag: 'Testnet' },
+  { key: 'polygon_amoy', id: 80002, name: 'Polygon Amoy', logo: 'assets/networks/polygon_amoy.svg', tag: 'Testnet' }
 ];
 const WORKSPACE = 'Meridian Ecosystem';
 // The workspace's members (WsMembers.dc.html), with their ENS names. 0x66b7… has an Aragon registry name (amara.aragon.eth), shown as "amara".
@@ -380,7 +391,7 @@ class Component extends DCLogic {
     const p = this.state.pop;
     if (p && p.el === el) return;
     if (p && p.pinned) return;
-    this.popTimer = setTimeout(() => this.setState({ pop: { address, chainId, el, addressOnly: !!addressOnly, pinned: false } }), 120);
+    this.popTimer = setTimeout(() => this.setState({ pop: { address, chainId, el, addressOnly: !!addressOnly, pinned: false } }), 300);
   };
   leave = () => {
     clearTimeout(this.popTimer);
@@ -440,6 +451,8 @@ class Component extends DCLogic {
     const ens = presetEns(s.kind);
     return {
       rev: JSON.stringify(s.aliases) + s.kind,
+      // AddressNetworkProvider: the route's network. The all-accounts and admin routes have none.
+      routeChainId: s.page === 'admin' || s.scope === 'all' ? undefined : 1,
       resolve: (address, chainId, opts) => store.resolve(address, chainId, opts),
       // useResolveAddressText: the name (with "<workspace> › " for another workspace's), else the short or full address.
       text: (address, chainId, complete) => { const r = store.resolve(address, chainId); return r.named ? r.text : complete ? r.checksum : r.short; },

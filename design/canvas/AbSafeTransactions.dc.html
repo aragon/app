@@ -19,86 +19,247 @@
     <main class="page-main page-main--titled">
       <header class="page-main__header">
         <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Transactions</x-import>
+        <sc-if value="{{connected}}" hint-placeholder-val="{{true}}">
+          <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" href="SafeTransactionFlow.dc.html">New transaction</x-import>
+        </sc-if>
       </header>
-      <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}" value="{{open}}" on-value-change="{{setOpen}}">
-        <div class="ab-stack">
-          <sc-for list="{{rows}}" as="t" hint-placeholder-count="3">
-            <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{t.id}}">
-              <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
-                <div class="ws-summary">
-                  <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" size="md"></x-import>
-                  <div class="ws-summary__text">
-                    <div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{t.identifier}}</span></div>
-                    <p class="ws-summary__description">{{t.title}}</p>
-                  </div>
-                  <x-import component-from-global-scope="GovUiKit.Tag" label="{{t.statusLabel}}" variant="{{t.statusVariant}}" class-name="shrink-0"></x-import>
-                </div>
-              </x-import>
-              <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
-                <div class="ws-safe-tx">
-                  <div class="ab-call">
-                    <div class="ws-safe-tx__call">
-                      <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
-                      <span class="ws-safe-tx__fn">{{t.fn}}</span>
-                    </div>
-                    <div class="ab-call__to"><span class="ab-call__term">To</span><dc-import name="AbAddress" book="{{book}}" address="{{t.to}}" hint-size="160px,24px"></dc-import></div>
-                  </div>
-                  <x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
-                    <div class="ab-votes" data-stands-in-for="AddressDisplayBoundary">
-                      <p class="ab-votes__title">Approvals <span class="ab-votes__count">{{t.countText}}</span></p>
-                      <sc-for list="{{t.signerRows}}" as="s" hint-placeholder-count="2">
-                        <div class="ab-votes__row">
-                          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s.address}}" size="sm"></x-import>
-                          <dc-import name="AbAddress" book="{{book}}" address="{{s.address}}" variant="boundary" hint-size="100%,48px"></dc-import>
-                          <x-import component-from-global-scope="GovUiKit.Tag" label="Approved" variant="success" class-name="shrink-0 ab-votes__tag"></x-import>
-                        </div>
-                      </sc-for>
-                    </div>
-                    <div class="ws-sv-actions">
-                      <sc-if value="{{t.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{t.review}}">Approve transaction</x-import></sc-if>
-                      <sc-if value="{{t.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
-                    </div>
-                  </x-import>
-                </div>
-              </x-import>
-            </x-import>
-          </sc-for>
-        </div>
+      <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
+        <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}" value="{{open}}" on-value-change="{{setOpen}}">
+          <x-import component-from-global-scope="GovUiKit.DataList.Container">
+<sc-if value="{{s0.on}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{s0.id}}"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{s0.identifier}}</span></div><p class="ws-summary__description">{{s0.date}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{s0.statusLabel}}" variant="info" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<div class="ab-boundary" data-stands-in-for="AddressDisplayBoundary">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{s0.progressDescription}}" show-status="{{s0.showStatus}}" threshold-indicator="{{s0.threshold}}" value="{{s0.progress}}" variant="neutral"></x-import></x-import>
+<sc-if value="{{s0.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{s0.waitingTitle}}" variant="warning"><p>{{s0.waitingText}}</p></x-import></div></sc-if>
+<div class="ws-sv-actions">
+<sc-if value="{{s0.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{s0.review}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{s0.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+<sc-if value="{{s0.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{s0.executeDisabled}}" on-click="{{noop}}">Execute Safe transaction</x-import></sc-if>
+<x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{noop}}">Reject transaction</x-import>
+</div>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes"><x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Confirmations" items-count="{{s0.voteCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{s0.a0}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s0.v0.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s0.v0.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s0.v0.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s0.a1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s0.v1.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s0.v1.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s0.v1.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s0.a2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s0.v2.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s0.v2.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s0.v2.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s0.a3}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s0.v3.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s0.v3.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s0.v3.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s0.a4}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s0.v4.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s0.v4.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s0.v4.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="DETAILS"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" description="Safe 1.4.1"><dc-import name="AbAddress" book="{{book}}" address="{{safeAddress}}" variant="boundary" href="{{safeExplorer}}" hint-size="100%,48px"></dc-import></x-import></div>
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations" children="3 of 5"></x-import></div>
+<x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce" children="5"></x-import>
+</x-import></x-import>
+</x-import></x-import>
+</div>
+<x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{s0.simEnabled}}" is-loading="{{s0.simulating}}" last-simulation="{{s0.lastSimulation}}" on-simulate="{{s0.simulate}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{s0.action}}" action-function-selector="{{s0.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import>
+</div></x-import></x-import></sc-if>
+<sc-if value="{{s1.on}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{s1.id}}"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{s1.identifier}}</span></div><p class="ws-summary__description">{{s1.date}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{s1.statusLabel}}" variant="info" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<div class="ab-boundary" data-stands-in-for="AddressDisplayBoundary">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{s1.progressDescription}}" show-status="{{s1.showStatus}}" threshold-indicator="{{s1.threshold}}" value="{{s1.progress}}" variant="neutral"></x-import></x-import>
+<sc-if value="{{s1.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{s1.waitingTitle}}" variant="warning"><p>{{s1.waitingText}}</p></x-import></div></sc-if>
+<div class="ws-sv-actions">
+<sc-if value="{{s1.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{s1.review}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{s1.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+<sc-if value="{{s1.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{s1.executeDisabled}}" on-click="{{noop}}">Execute Safe transaction</x-import></sc-if>
+<x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{noop}}">Reject transaction</x-import>
+</div>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes"><x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Confirmations" items-count="{{s1.voteCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{s1.a0}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s1.v0.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s1.v0.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s1.v0.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s1.a1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s1.v1.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s1.v1.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s1.v1.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s1.a2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s1.v2.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s1.v2.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s1.v2.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s1.a3}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s1.v3.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s1.v3.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s1.v3.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s1.a4}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s1.v4.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s1.v4.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s1.v4.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="DETAILS"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" description="Safe 1.4.1"><dc-import name="AbAddress" book="{{book}}" address="{{safeAddress}}" variant="boundary" href="{{safeExplorer}}" hint-size="100%,48px"></dc-import></x-import></div>
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations" children="3 of 5"></x-import></div>
+<x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce" children="5"></x-import>
+</x-import></x-import>
+</x-import></x-import>
+</div>
+<x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{s1.simEnabled}}" is-loading="{{s1.simulating}}" last-simulation="{{s1.lastSimulation}}" on-simulate="{{s1.simulate}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{s1.action}}" action-function-selector="{{s1.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import>
+</div></x-import></x-import></sc-if>
+<sc-if value="{{s2.on}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{s2.id}}"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{s2.identifier}}</span></div><p class="ws-summary__description">{{s2.date}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{s2.statusLabel}}" variant="info" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<div class="ab-boundary" data-stands-in-for="AddressDisplayBoundary">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{s2.progressDescription}}" show-status="{{s2.showStatus}}" threshold-indicator="{{s2.threshold}}" value="{{s2.progress}}" variant="neutral"></x-import></x-import>
+<sc-if value="{{s2.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{s2.waitingTitle}}" variant="warning"><p>{{s2.waitingText}}</p></x-import></div></sc-if>
+<div class="ws-sv-actions">
+<sc-if value="{{s2.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{s2.review}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{s2.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+<sc-if value="{{s2.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{s2.executeDisabled}}" on-click="{{noop}}">Execute Safe transaction</x-import></sc-if>
+<x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{noop}}">Reject transaction</x-import>
+</div>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes"><x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Confirmations" items-count="{{s2.voteCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{s2.a0}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s2.v0.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s2.v0.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s2.v0.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s2.a1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s2.v1.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s2.v1.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s2.v1.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s2.a2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s2.v2.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s2.v2.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s2.v2.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s2.a3}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s2.v3.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s2.v3.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s2.v3.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+<sc-if value="{{s2.a4}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-x-related--12-16 py-inset-item"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s2.v4.address}}" size="sm" responsive-size="{{mdSize}}"></x-import><div class="flex min-h-[46.5px] w-full min-w-0 shrink flex-col justify-center gap-y-tight"><span class="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary"><dc-import name="AbAddress" book="{{book}}" address="{{s2.v4.address}}" variant="boundary" hint-size="100%,48px"></dc-import><sc-if value="{{s2.v4.you}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import></sc-if></span></div><div class="flex items-center gap-x-tight--4-8 type-supporting text-surface-secondary"><x-import component-from-global-scope="GovUiKit.Tag" class-name="capitalize" label="approve" variant="success"></x-import></div></x-import></sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="DETAILS"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" description="Safe 1.4.1"><dc-import name="AbAddress" book="{{book}}" address="{{safeAddress}}" variant="boundary" href="{{safeExplorer}}" hint-size="100%,48px"></dc-import></x-import></div>
+<div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations" children="3 of 5"></x-import></div>
+<x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce" children="5"></x-import>
+</x-import></x-import>
+</x-import></x-import>
+</div>
+<x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{s2.simEnabled}}" is-loading="{{s2.simulating}}" last-simulation="{{s2.lastSimulation}}" on-simulate="{{s2.simulate}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{s2.action}}" action-function-selector="{{s2.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import>
+</div></x-import></x-import></sc-if>
+</x-import>
+        </x-import>
+        <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
       </x-import>
     </main>
+
+    <aside class="page-aside">
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+        <div class="aside-card__header">
+          <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Northstar Council Safe</x-import>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}">The 3-of-5 council Safe of Northstar. It holds the ecosystem treasury and executes the transactions the council approves.</x-import>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{count}}</x-import>
+            <p class="stat-card__label">Transactions</p>
+          </div>
+          <div class="stat-card">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{lastActivity}}</x-import>
+            <p class="stat-card__label">Last activity</p>
+          </div>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain" children="Ethereum"></x-import></div>
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><dc-import name="AbAddress" book="{{book}}" address="{{safeAddress}}" hint-size="160px,24px"></dc-import></x-import>
+        </x-import>
+        <div class="aside-octav">
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="{{octav}}" target="_blank" class-name="w-full">View on Octav</x-import>
+          <p class="aside-octav__text">Octav provides advanced treasury analytics.</p>
+        </div>
+      </x-import>
+    </aside>
   </div>
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"onReview":{"editor":null},"$preview":{"width":1100,"height":900}}'>
-// PART of AddressBook.dc.html: the Northstar Council Safe's pending transactions (apps/app: modules/workspace/components/
-// workspaceTransactionList/workspaceTransactionListItem, Safe rows; modules/safe/components/safeTransactionVoting on branch
-// f/address-book). A simplified transcription of the Safe rows of WsTransactions.dc.html, kept to what shows addresses:
-// - the call's target ("To"), an AddressOutput in the row (AbAddress stand-in, inline with its popover);
-// - the approvals: SafeTransactionVoting is wrapped in AddressDisplayBoundary on the branch (approving is a decision surface), so each
-//   signer shows its name and its full address, with no popover (AbAddress variant="boundary"). The Breakdown / Votes / Settings tabs of
-//   the app are folded into this one list.
-// "Approve transaction" calls onReview(id): the prototype opens AbSafeReviewDialog (Review Safe transaction), the decision surface
-// with every address named and in full; a confirmed approval adds the connected wallet (nadia.eth) to the signers.
-// Props: book, txs (the prototype's three queued transactions: id, identifier, title, fn, to, count, countText, signedByMe, ...),
-// onReview(id). The first transaction starts open.
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"wallet":{"editor":null},"onReview":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
+// PART of AddressBook.dc.html: the Transactions page of the Northstar Council Safe's scope on branch f/address-book. The page and its
+// Safe rows are WsTransactions.dc.html's (built from main): apps/app modules/workspace/components/workspaceTransactionList (DataList +
+// Accordion; no type toggles: the mock rows are all executions, and the toggles show only for more than one type),
+// workspaceTransactionListItem (header: avatar, account name, NCS-<nonce>, the queued date, Active / Executable tag; content: the
+// voting card, the simulation, the decoded action), modules/safe/components/safeTransactionVoting (Breakdown / Votes / Settings tabs,
+// Approve transaction / Approved / Execute Safe transaction, Reject transaction), workspaceSafeTransactionsAsideCard ->
+// workspaceSafeAsideCard (title, description, stats, Chain, Address, View on Octav). "New transaction" shows with a wallet (it leaves
+// for SafeTransactionFlow.dc.html, as in WsTransactions).
+// What the branch changed, and so what differs from WsTransactions:
+// - SafeTransactionVoting is wrapped in AddressDisplayBoundary (div[data-stands-in-for]): in the Votes tab each signer
+//   (VoteDataListItem.Structure, now an AddressOutput with no label) shows its name and its full address (AbAddress variant
+//   "boundary"); the "You" tag stays for the connected owner, listed first. In the Settings tab the Safe address row is the full address
+//   handed to AddressOutput (no truncated safeName any more): the Safe's name over its full address, linked to the explorer, "Safe 1.4.1".
+// - The decoded actions (TransactionExecutionActions) are under AddressDisplayBoundary too. They are the canvas kit's ProposalActions,
+//   built from main, so the addresses inside them show as on main (not redrawn: they are inside a kit component).
+// - The aside's Address row is an AddressOutput with no label: the Safe's name with its popover (AbAddress inline). On the branch it is
+//   also a link to the Safe app; the AbAddress stand-in has no inline link, so it is drawn without one.
+// The rows: the prototype's three queued transactions (nonces 5-7; the Safe's current nonce is 5, threshold 3 of 5). "Approve
+// transaction" calls onReview(id) (AbSafeReviewDialog). Execute Safe transaction and Reject transaction are inert (their dialogs are not
+// part of this prototype; WsTransactions.dc.html has them). The first row starts open.
+// Props: book, txs (id, nonce, fn, to, data, safeTxHash, count, required, ...), wallet ('connected' or not; missing = connected),
+// onReview(id).
 class Component extends DCLogic {
-  state = { open: 'tx5' };
+  state = { open: 'tx5', simulating: {}, simAt: {} };
+  timers = [];
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  simulate = (id) => () => {
+    this.setState((st) => ({ simulating: Object.assign({}, st.simulating, { [id]: true }) }));
+    this.timers.push(setTimeout(() => this.setState((st) => ({ simulating: Object.assign({}, st.simulating, { [id]: false }), simAt: Object.assign({}, st.simAt, { [id]: Date.now() }) })), 1200));
+  };
   renderVals() {
+    const kit = window.GovUiKit;
+    const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
     const OWNERS = ['0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', '0xAC6399087027F972e6D2AB830dC9b33CDa035642', '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', '0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81', '0x7331c334835fD8C5D6a351F67a517E6b0F452F63'];
+    // The owners who signed before the prototype starts (AddressBook.dc.html state.signers); the connected owner (index 0) joins once
+    // they approve, which raises the count the prototype passes.
     const SIGNERS = { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] };
+    const QUEUED_DAYS = { tx5: 4, tx6: 2, tx7: 1 };
+    const CURRENT_NONCE = 5;
+    const OWNER_COUNT = 5;
+    const day = 24 * 3600000;
+    const connected = this.props.wallet === undefined || this.props.wallet === 'connected';
     const txs = Array.isArray(this.props.txs) ? this.props.txs : [];
-    const rows = txs.map((t) => {
-      const signers = (SIGNERS[t.id] || []).concat(t.signedByMe ? [0] : []);
-      const ready = t.count >= t.required;
-      return Object.assign({}, t, {
-        statusLabel: ready ? 'Executable' : 'Active', statusVariant: ready ? 'success' : 'info',
-        signerRows: signers.map((i) => ({ address: OWNERS[i] })),
-        canApprove: !t.signedByMe, isApproved: !!t.signedByMe,
-        review: () => { if (typeof this.props.onReview === 'function') this.props.onReview(t.id); }
+    const row = (t) => {
+      if (!t) return { on: false, id: '' };
+      const base = SIGNERS[t.id] || [];
+      const withMe = (t.count || 0) > base.length;
+      // SafeMultisigVoteListView: the connected owner first.
+      const signers = (withMe ? [0] : []).concat(base);
+      const count = signers.length;
+      const required = t.required || 3;
+      const hasConfirmed = connected && withMe;
+      const awaiting = count < required;
+      const waiting = !awaiting && Number(t.nonce) > CURRENT_NONCE;
+      const votes = {};
+      for (let k = 0; k < 5; k += 1) {
+        votes['a' + k] = k < count;
+        votes['v' + k] = k < count ? { address: OWNERS[signers[k]], you: connected && signers[k] === 0 } : { address: '', you: false };
+      }
+      const d = t.data || '0x';
+      const word = (n) => BigInt('0x' + (d.slice(10 + 64 * n, 74 + 64 * n) || '0')).toString();
+      const action = t.fn === 'transfer'
+        ? { type: 'Transfer', from: SAFE, to: t.to, data: d, value: '0', inputData: { function: 'transfer', contract: 'USD Coin', parameters: [{ name: 'to', type: 'address', value: '0x' + d.slice(34, 74) }, { name: 'value', type: 'uint256', value: word(1) }] } }
+        : { type: 'Unknown', from: SAFE, to: t.to, data: d, value: '0', inputData: { function: t.fn, contract: 'Northstar Staged Governance', parameters: [{ name: '_proposalId', type: 'uint256', value: word(0) }, { name: '_stageId', type: 'uint16', value: word(1) }, { name: '_resultType', type: 'uint8', value: word(2) }, { name: '_tryAdvance', type: 'bool', value: word(3) === '0' ? 'false' : 'true' }] } };
+      const lastRun = this.state.simAt[t.id] || (Date.now() - 20 * 60000);
+      return Object.assign(votes, {
+        on: true, id: t.id,
+        identifier: 'NCS-' + t.nonce,
+        date: kit.formatterUtils.formatDate(Date.now() - (QUEUED_DAYS[t.id] || 1) * day, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+        statusLabel: awaiting ? 'Active' : 'Executable',
+        progress: (count / OWNER_COUNT) * 100, threshold: (required / OWNER_COUNT) * 100, showStatus: awaiting,
+        progressDescription: { value: count, text: 'of ' + OWNER_COUNT + ' members' },
+        waiting, waitingTitle: 'This transaction is queued behind nonce ' + CURRENT_NONCE + '.',
+        waitingText: 'It can be executed once the Safe reaches nonce ' + t.nonce + '.',
+        canApprove: awaiting && !hasConfirmed, isApproved: awaiting && hasConfirmed,
+        canExecute: !awaiting, executeDisabled: waiting,
+        review: () => { if (typeof this.props.onReview === 'function') this.props.onReview(t.id); },
+        voteCount: count, action, selector: d.slice(0, 10),
+        simEnabled: Date.now() - lastRun > 10 * 60000, simulating: !!this.state.simulating[t.id], simulate: this.simulate(t.id),
+        lastSimulation: { status: 'success', timestamp: lastRun, url: 'https://dashboard.tenderly.co/' }
       });
-    });
-    return { yes: true, no: false, book: this.props.book, rows, open: this.state.open, setOpen: (v) => this.setState({ open: v || '' }) };
+    };
+    const rows = [row(txs[0]), row(txs[1]), row(txs[2])];
+    const count = rows.filter((r) => r.on).length;
+    const newest = Math.min.apply(null, txs.map((t) => QUEUED_DAYS[t.id] || 1).concat([99]));
+    return {
+      yes: true, no: false, zero: 0, one: 1, two: 2, six: 6, pageSize: 20, mdSize: { md: 'md' },
+      noop: () => undefined, book: this.props.book, connected,
+      s0: rows[0], s1: rows[1], s2: rows[2], count,
+      lastActivity: count > 0 ? kit.formatterUtils.formatDate(Date.now() - newest * day, { format: kit.DateFormat.RELATIVE }) || '-' : '-',
+      safeAddress: SAFE, safeExplorer: 'https://etherscan.io/address/' + SAFE, octav: 'https://pro.octav.fi/?addresses=' + SAFE,
+      emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      open: this.state.open, setOpen: (v) => this.setState({ open: v || '' })
+    };
   }
 }
 </script>
