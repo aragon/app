@@ -974,8 +974,16 @@
       "title": "AbAdminAddressBook",
       "page": "address-book"
     },
-    "AbMember.dc.html": {
+    "AbContactCard.dc.html": {
       "x": 2500,
+      "y": 1700,
+      "w": 600,
+      "h": 400,
+      "title": "AbContactCard",
+      "page": "address-book"
+    },
+    "AbMember.dc.html": {
+      "x": 3180,
       "y": 1700,
       "w": 1440,
       "h": 2400,
@@ -983,7 +991,7 @@
       "page": "address-book"
     },
     "AbMembers.dc.html": {
-      "x": 4020,
+      "x": 4700,
       "y": 1700,
       "w": 1100,
       "h": 1100,
@@ -991,7 +999,7 @@
       "page": "address-book"
     },
     "AbPermissions.dc.html": {
-      "x": 5200,
+      "x": 5880,
       "y": 1700,
       "w": 1440,
       "h": 1100,
@@ -999,7 +1007,7 @@
       "page": "address-book"
     },
     "AbSafeTransactions.dc.html": {
-      "x": 6720,
+      "x": 7400,
       "y": 1700,
       "w": 1440,
       "h": 1400,
@@ -1007,7 +1015,7 @@
       "page": "address-book"
     },
     "AbNameAddressDialog.dc.html": {
-      "x": 8240,
+      "x": 8920,
       "y": 1700,
       "w": 1440,
       "h": 900,
@@ -1015,15 +1023,15 @@
       "page": "address-book"
     },
     "AbRemoveNameDialog.dc.html": {
-      "x": 9760,
-      "y": 1700,
+      "x": 0,
+      "y": 4220,
       "w": 1440,
       "h": 900,
       "title": "AbRemoveNameDialog",
       "page": "address-book"
     },
     "AbSafeReviewDialog.dc.html": {
-      "x": 0,
+      "x": 1520,
       "y": 4220,
       "w": 1440,
       "h": 900,
@@ -1147,6 +1155,7 @@
     "WrapFlowTxDialog.dc.html",
     "AbAdmin.dc.html",
     "AbAdminAddressBook.dc.html",
+    "AbContactCard.dc.html",
     "AbMember.dc.html",
     "AbMembers.dc.html",
     "AbPermissions.dc.html",

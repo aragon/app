@@ -13,6 +13,12 @@
                 "apps/app/src/modules/workspace/pages/workspaceAdminPage/workspaceAdminAddressBook.tsx"
             ]
         },
+        "AbContactCard": {
+            "sources": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/**",
+                "packages/gov-ui-kit/src/core/components/addressResolution/**"
+            ]
+        },
         "AbMember": {
             "route": "/workspace/[workspaceId]/[accountId]/members/[address]",
             "sources": [

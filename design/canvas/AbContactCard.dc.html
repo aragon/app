@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact card popover</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="dialog" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
+  <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
+  <div class="ab-card__top">
+    <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
+    <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
+      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" on-click="{{edit}}">{{editLabel}}</x-import>
+    </sc-if>
+  </div>
+  <div class="ab-card__ident">
+    <bdi class="ab-card__name">{{name}}</bdi>
+    <div class="ab-card__address">
+      <span class="ab-card__short">{{short}}</span>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" aria-label="{{copyLabel}}" title="{{copyLabel}}" on-click="{{copy}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" rel="noopener noreferrer" aria-label="View on Etherscan" title="View on Etherscan"></x-import>
+    </div>
+  </div>
+  <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+    <ul class="ab-card__rows">
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
+        <li class="{{row.cls}}">
+          <span class="ab-card__tile"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{row.icon}}" size="sm"></x-import></span>
+          <span class="ab-card__text"><strong class="ab-card__strong">{{row.strong}}</strong>{{row.rest}}</span>
+        </li>
+      </sc-for>
+    </ul>
+  </sc-if>
+</div>
+</sc-if>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"$preview":{"width":600,"height":400}}'>
+// PART of AddressBook.dc.html, mounted only with the tweak popoverLayout = "contactCard". DESIGN PROPOSAL, not product: a contact card
+// in place of the kit's address popover (data-design-variant="contactCard" on its root). Drawn with kit components (MemberAvatar xl,
+// Button, Icon) and kit tokens (proto.css .ab-card*).
+// How it replaces the kit popover without touching the kit: every address stays the kit's AddressOutput, with its own trigger, hover,
+// focus, tap and pin. With the variant on, AddressBook sets <html data-ab-popover="contactCard">, and a proto.css rule hides only the
+// kit's address popover (the Radix wrapper that holds [data-address-popover]); signing surfaces have no popover, so no card either.
+// This part watches the document (MutationObserver): while the kit has an address popover open, it reads the address from it (its
+// last full address; the popover the open trigger's aria-describedby points at) and the open trigger ([data-address-trigger] with
+// Radix's data-state "…-open"), and draws the card at the
+// trigger like the kit's tooltip: centred above it, below when there is no room, kept 8px inside the window. When the kit closes its
+// popover (the pointer left the trigger) the card stays while the pointer is on it and closes 200ms after it leaves both.
+// The card resolves the address with the kit's own useResolveAddress (through AbResolveAddress below, inside the prototype's
+// AddressResolutionProvider), so names, sources and warnings are the kit's. An addressOnly address (the kit popover shows only the
+// address) shows only its short address, with no name, rows or button, as the kit does.
+// Rows: "Saved to contacts" (your workspace's name, PERSON), "Saved in <workspace>" (another workspace's, APP_MEMBERS), "Account in
+// <workspace>" (a workspace account, BLOCKCHAIN_SMARTCONTRACT), "<name> on ENS" (the address's ENS name from useEnsName,
+// BLOCKCHAIN_BLOCKCHAIN), a name bound to one network says which; one row per kit warning, in the kit's copy (WARNING).
+// "Edit contact" (a name is saved in your workspace: the dialog in edit mode) / "Add contact" (otherwise: add mode, the address fixed).
+// Copy (COPY, then CHECKMARK) copies the checksummed address; LINK_EXTERNAL opens it on Etherscan (every route of this flow is Ethereum).
+// Props: book (ensName, aliases, workspace), chainId (the route's network, Ethereum where a route has none: every address here is on
+// Ethereum), onEditContact(address, chainId).
+// The kit's useResolveAddress as a component that reports its result to the card.
+window.AbResolveAddress = (p) => {
+  const r = GovUiKit.useResolveAddress(p.address, p.chainId);
+  const key = [r.label, r.source, r.sourceLabel, r.chainId, r.networkLabel, r.warnings.join(','), r.isResolved].join('|');
+  React.useEffect(() => { if (typeof p.onResult === 'function') p.onResult(p.address, r); }, [key, p.address]);
+  return null;
+};
+const GAP = 8;
+const FULL = /0x[0-9a-fA-F]{40}/g;
+const WARNING_KEY = { 'looks-like-address': 'looksLikeAddress', 'invalid-label': 'invalidLabel', 'address-like-name': 'addressLikeName', 'same-name-as-yours': 'sameNameAsYours', 'other-network': 'otherNetwork' };
+class Component extends DCLogic {
+  state = { open: false, address: '', addressOnly: false, rect: null, h: 0, resolved: null, copied: false };
+  componentDidMount() {
+    this.observer = new MutationObserver(() => this.sync());
+    this.observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
+    this.onMove = () => { if (this.trigger && this.state.open) this.setState({ rect: this.trigger.getBoundingClientRect() }); };
+    window.addEventListener('scroll', this.onMove, true);
+    window.addEventListener('resize', this.onMove);
+  }
+  componentWillUnmount() {
+    this.observer.disconnect();
+    window.removeEventListener('scroll', this.onMove, true);
+    window.removeEventListener('resize', this.onMove);
+    clearTimeout(this.closeTimer);
+    clearTimeout(this.copyTimer);
+  }
+  componentDidUpdate() {
+    const el = document.querySelector('[data-design-variant="contactCard"]');
+    if (el && el.offsetHeight !== this.state.h) this.setState({ h: el.offsetHeight });
+  }
+  // The kit's open address popover, and its trigger.
+  sync() {
+    // The open trigger, and the popover it describes (Radix points the trigger's aria-describedby at its tooltip); a closing popover
+    // can still be in the document for its exit animation, so it is never taken for the open one.
+    const triggers = document.querySelectorAll('[data-address-trigger][data-state$="open"]');
+    const trigger = triggers[triggers.length - 1];
+    const described = trigger && trigger.getAttribute('aria-describedby') ? document.getElementById(trigger.getAttribute('aria-describedby')) : null;
+    const wrapper = described && described.closest('[data-radix-popper-content-wrapper]');
+    const all = document.querySelectorAll('[data-address-popover]');
+    const pop = (wrapper && wrapper.querySelector('[data-address-popover]')) || all[all.length - 1];
+    const found = pop && trigger ? (pop.textContent || '').match(FULL) : null;
+    if (found) {
+      clearTimeout(this.closeTimer);
+      const address = found[found.length - 1];
+      // The kit popover of an addressOnly address holds the address row alone.
+      const addressOnly = pop.children.length === 1;
+      this.trigger = trigger;
+      const rect = trigger.getBoundingClientRect();
+      const s = this.state;
+      if (!s.open || s.address !== address || s.addressOnly !== addressOnly || !s.rect || s.rect.top !== rect.top || s.rect.left !== rect.left) {
+        this.setState({ open: true, address, addressOnly, rect, resolved: s.address === address ? s.resolved : null, copied: s.address === address && s.copied });
+      }
+    } else if (this.state.open && !this.hovering) {
+      this.scheduleClose();
+    }
+  }
+  scheduleClose() {
+    clearTimeout(this.closeTimer);
+    this.closeTimer = setTimeout(() => {
+      if (!this.hovering && !document.querySelector('[data-address-trigger][data-state$="open"]')) this.setState({ open: false });
+    }, 200);
+  }
+  renderVals() {
+    const s = this.state;
+    const book = this.props.book || {};
+    const chainId = this.props.chainId || 1;
+    const address = s.address ? GovUiKit.addressUtils.getChecksum(s.address) : '';
+    const short = address ? GovUiKit.addressUtils.truncateAddress(address) : '';
+    const r = !s.addressOnly && s.resolved && GovUiKit.addressUtils.isAddressEqual(s.resolved.address, address) ? s.resolved.r : null;
+    const copy = GovUiKit.coreCopy.addressOutput;
+    const workspace = book.workspace || '';
+    const net = (r && r.chainId) ? ' ' + (r.networkLabel || copy.unknownNetwork(r.chainId)) : '';
+    const rows = [];
+    if (r && r.label != null) {
+      if (r.source === 'workspace') rows.push({ icon: 'PERSON', strong: 'Saved', rest: ' to contacts' + (net ? ' for' + net : '') });
+      if (r.source === 'other-workspace') rows.push({ icon: 'APP_MEMBERS', strong: 'Saved', rest: ' in ' + (r.sourceLabel || '') + (net ? ' for' + net : '') });
+      if (r.source === 'known-account') rows.push({ icon: 'BLOCKCHAIN_SMARTCONTRACT', strong: 'Account', rest: ' in ' + workspace + (net ? ' on' + net : '') });
+    }
+    const ens = !s.addressOnly && address && book.ensName ? book.ensName(address) : '';
+    if (ens) rows.push({ icon: 'BLOCKCHAIN_BLOCKCHAIN', strong: ens, rest: ' on ENS' });
+    (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
+    rows.forEach((row) => { row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
+    const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
+    // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.min(420, vw - 2 * GAP);
+    let pos = 'visibility: hidden; width: ' + w + 'px; left: 0px; top: 0px;';
+    if (s.rect && s.h) {
+      const left = Math.max(GAP, Math.min(s.rect.left + s.rect.width / 2 - w / 2, vw - w - GAP));
+      const above = s.rect.top - GAP - s.h;
+      const top = above >= GAP ? above : Math.min(s.rect.bottom + GAP, Math.max(GAP, vh - s.h - GAP));
+      pos = 'width: ' + w + 'px; left: ' + Math.round(left) + 'px; top: ' + Math.round(top) + 'px;';
+    }
+    const name = (r && r.label) || short;
+    return {
+      open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
+      ariaLabel: 'Contact ' + name,
+      canEdit: !s.addressOnly && !!address, editLabel: saved ? 'Edit contact' : 'Add contact',
+      edit: () => {
+        this.hovering = false;
+        this.setState({ open: false });
+        if (typeof this.props.onEditContact === 'function') this.props.onEditContact(address, chainId);
+      },
+      copyIcon: s.copied ? 'CHECKMARK' : 'COPY', copyLabel: s.copied ? copy.copied : copy.copyAddress,
+      copy: () => {
+        try { navigator.clipboard.writeText(address); } catch (e) {}
+        clearTimeout(this.copyTimer);
+        this.setState({ copied: true });
+        this.copyTimer = setTimeout(() => this.setState({ copied: false }), 1500);
+      },
+      explorer: 'https://etherscan.io/address/' + address,
+      onResult: (a, result) => this.setState({ resolved: { address: a, r: result } }),
+      enter: () => { this.hovering = true; clearTimeout(this.closeTimer); },
+      leave: () => { this.hovering = false; this.scheduleClose(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

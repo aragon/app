@@ -61,6 +61,9 @@
 <sc-if value="{{dialog.remove}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<sc-if value="{{contactCard}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
+</sc-if>
 <sc-if value="{{dialog.review}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
@@ -68,7 +71,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"kit"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -84,6 +87,8 @@
 // decision surface), admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
 // Dialogs (state.dialog): connect, user, name (AbNameAddressDialog: add from the admin page or "Name this address" in a popover, edit
 // from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface).
+// Tweak `popoverLayout` (also ?popoverLayout=): kit (default, the kit's popover) | contactCard (DESIGN PROPOSAL: AbContactCard replaces
+// the popover everywhere it opens; signing surfaces have none in either layout).
 // Tweak `entries` (also ?entries=): populated (default: names from your workspace, accounts, another workspace and ENS, some addresses
 // unnamed) | empty (no saved names: the admin empty state; accounts, ENS and the other workspace still name addresses) | warnings
 // (adds a name saved for Base, a name another workspace gives that matches yours, a workspace name with an invisible character, ENS names
@@ -235,6 +240,7 @@ class Component extends DCLogic {
       if (q.get('dialog') === 'review') { s.page = 'transactions'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; }
       if (q.get('dialog') === 'add') { s.dialog = 'name'; s.nameCtx = { mode: 'add', address: M[6], chainId: 1 }; }
       if (q.get('entries')) s.entriesQuery = q.get('entries');
+      if (q.get('popoverLayout')) s.layoutQuery = q.get('popoverLayout');
       return s;
     } catch (e) { return {}; }
   }
@@ -248,7 +254,19 @@ class Component extends DCLogic {
     }, q);
     this.memo = {};
   }
+  // The popover layout: the tweak, or ?popoverLayout=. "kit" is the kit's own popover, untouched; "contactCard" is a design proposal
+  // (AbContactCard): <html data-ab-popover="contactCard"> lets proto.css hide the kit's address popover, and the card shows instead.
+  layout() { return (this.state.layoutQuery || this.props.popoverLayout) === 'contactCard' ? 'contactCard' : 'kit'; }
+  markLayout() {
+    try {
+      if (this.layout() === 'contactCard') document.documentElement.setAttribute('data-ab-popover', 'contactCard');
+      else document.documentElement.removeAttribute('data-ab-popover');
+    } catch (e) {}
+  }
+  componentDidMount() { this.markLayout(); }
+  componentWillUnmount() { try { document.documentElement.removeAttribute('data-ab-popover'); } catch (e) {} }
   componentDidUpdate(prev) {
+    this.markLayout();
     if (prev.entries !== this.props.entries && this.props.entries) {
       const kind = this.props.entries;
       this.setState({ kind, aliases: presetAliases(kind) });
@@ -274,6 +292,14 @@ class Component extends DCLogic {
   editAddress = (address, chainId) => {
     const broken = this.state.aliases.find((x) => same(x.address, address) && !GovUiKit.validateName(x.name).ok);
     this.setState({ dialog: 'name', nameCtx: broken ? { mode: 'edit', alias: broken } : { mode: 'add', address, chainId } });
+  };
+  // The contact card's "Edit contact" / "Add contact": a name saved in the workspace for this address opens in edit mode (the one for
+  // the screen's network, else the one for all networks, else any), otherwise the dialog adds one for the address.
+  editContact = (address, chainId) => {
+    const own = this.state.aliases.filter((x) => same(x.address, address));
+    const key = (netById(chainId) || {}).key;
+    const alias = own.find((x) => x.network === key) || own.find((x) => x.network == null) || own[0];
+    this.setState({ dialog: 'name', nameCtx: alias ? { mode: 'edit', alias } : { mode: 'add', address: checksum(address), chainId } });
   };
   nav = (target) => {
     let t = String(target || 'members');
@@ -354,6 +380,8 @@ class Component extends DCLogic {
       // account route has its account's network, Ethereum here; the all-accounts and admin routes have none).
       entries: this.entries(), resolve: this.resolver(), edit: this.editAddress,
       routeChainId: s.page === 'admin' || s.scope === 'all' ? undefined : 1,
+      // The card's network: the route's, and Ethereum where a route has none (every address of this flow is on Ethereum).
+      contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact,
       wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
       openAdmin: () => this.nav('admin'),
       dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
