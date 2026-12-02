@@ -362,6 +362,6 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-fixed-address__row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); }
 
 
-/* Tweak sourceMarks = marks (DESIGN PROPOSAL): a 16px mark before a name's source in the contact card. */
+/* Tweak sourceMarks = marks (DESIGN PROPOSAL): a 24px mark (the kit DaoAvatar sm; xs clips its initials) before a name's source in the contact card. */
 .ab-card__row, .ab-card__source { display: flex; align-items: center; gap: 8px; }
-.ab-card__ens { width: 16px; height: 16px; flex-shrink: 0; }
+.ab-card__ens { width: 24px; height: 24px; padding: 3px; box-sizing: border-box; flex-shrink: 0; }

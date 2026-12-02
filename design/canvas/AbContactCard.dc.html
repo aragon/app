@@ -21,7 +21,7 @@
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="md" class-name="shrink-0"></x-import>
     <div class="ab-card__ident">
       <p class="ab-card__name">{{name}}</p>
-      <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source"><sc-if value="{{sourceMark.ws}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{sourceMark.name}}" size="xs" class-name="shrink-0"></x-import></sc-if><sc-if value="{{sourceMark.ens}}" hint-placeholder-val="{{false}}"><img class="ab-card__ens" src="{{ensLogo}}" alt="ENS"></sc-if><span>{{source}}</span></p></sc-if>
+      <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source"><sc-if value="{{sourceMark.ws}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{sourceMark.name}}" size="sm" class-name="shrink-0"></x-import></sc-if><sc-if value="{{sourceMark.ens}}" hint-placeholder-val="{{false}}"><img class="ab-card__ens" src="{{ensLogo}}" alt="ENS"></sc-if><span>{{source}}</span></p></sc-if>
     </div>
     <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
       <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PEN" aria-label="Edit contact" title="Edit contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
@@ -35,7 +35,7 @@
     <ul class="ab-card__rows">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
         <li class="{{row.cls}}">
-          <sc-if value="{{row.markWs}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.wsName}}" size="xs" class-name="shrink-0"></x-import></sc-if>
+          <sc-if value="{{row.markWs}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.wsName}}" size="sm" class-name="shrink-0"></x-import></sc-if>
           <sc-if value="{{row.markEns}}" hint-placeholder-val="{{false}}"><img class="ab-card__ens" src="{{ensLogo}}" alt="ENS"></sc-if>
           <sc-if value="{{row.warning}}" hint-placeholder-val="{{false}}"><span class="ab-card__tile"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{row.icon}}" size="sm"></x-import></span></sc-if>
           <span class="ab-card__text"><strong class="ab-card__strong">{{row.strong}}</strong>{{row.rest}}</span>
