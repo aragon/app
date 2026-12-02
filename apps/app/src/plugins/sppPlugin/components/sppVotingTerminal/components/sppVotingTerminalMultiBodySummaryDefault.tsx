@@ -42,7 +42,7 @@ export const SppVotingTerminalMultiBodySummaryDefault: React.FC<
 
     return (
         <p className="type-title-item text-surface-primary">
-            <AddressOutput address={body} copy={false} />
+            <AddressOutput address={body} />
             {showStatus && (
                 <span className={classNames(style, 'lowercase')}>
                     {' '}

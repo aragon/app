@@ -35,9 +35,7 @@ describe('<DaoDataListItemStructure /> component', () => {
 
         const row = screen.getByRole('link');
         const revealButton = screen.getByRole('button', { name: 'patito.eth' });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('patito.eth'));
 

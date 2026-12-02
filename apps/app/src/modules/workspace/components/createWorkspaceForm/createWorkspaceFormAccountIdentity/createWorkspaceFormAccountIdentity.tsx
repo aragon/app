@@ -88,7 +88,6 @@ export const CreateWorkspaceFormAccountIdentity: React.FC<
                         <AddressOutput
                             address={address}
                             chainId={networkDefinitions[accountInfo.network].id}
-                            copy={false}
                         />
                     )}
                 </span>
@@ -98,7 +97,6 @@ export const CreateWorkspaceFormAccountIdentity: React.FC<
                             address={address}
                             addressOnly={true}
                             chainId={networkDefinitions[accountInfo.network].id}
-                            copy={false}
                         />
                     </span>
                 )}

@@ -10,15 +10,18 @@ Address names come from the app, not from props.
 - Names are checked before they show: safe to show (invisible and look-alike characters fail; joined emoji pass), not starting with `0x`, not imitating an address or a shortened address, and not the same as another name for a different address. A failing name still shows, with a warning, and its unsafe characters written as codes (`‹U+200B›`). Names that differ only by look-alike characters count as the same name.
 
 **`AddressOutput`.**
-- Shows the name, then the short address, with a dotted underline that opens a hover popover: the name, its source (your workspace, another workspace, known account, ENS), any warning, the full address with a copy button and, for an unnamed address, a "Name this address" button when the provider sets `onEdit`.
-- `AddressDisplayBoundary` marks a decision surface: below it every address shows its name and its full address, with no popover. A link (`href`) links the full address.
+- Shows the name, else the short address, with a dotted underline that opens a hover popover. The popover is titled with the name, else the short address, with a "Name this address" pencil beside the title of an unnamed address when the provider sets `onEdit`; then the name's source (your workspace, another workspace, known account, ENS), any warning, and the full address with its copy button.
+- A value that is not an address (a transaction hash) is never looked up: it shows its short form, and its popover holds the full value and its copy button.
+- `AddressDisplayBoundary` marks a decision surface: below it every address shows its full address with a copy button, and its name on the line below when there is one, with no popover. A link (`href`) links the full address.
 - New props: `chainId`, `text` (plain text for lists and titles), `addressOnly` (the short address only, for an address shown beside an entity's own name), `popover` (renamed from `reveal`; `popover={false}` turns off the popover and everything in it).
 - `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production.
-- A link or `text` has no inline copy button by default; copy is in the popover. Selecting a name and copying it adds its address.
+- **Breaking:** the `copy` prop is removed. There is no inline copy button: copy is in the popover only. Selecting a name and copying it adds its address.
 - `DataList.Item` lets the popover open inside list rows. The popover trigger no longer sets the help cursor.
 
 **Widgets name their addresses through the provider.** `ICompositeAddress` no longer has `name`, so `VoteDataListItem` voters, `AssetTransfer` participants and `ProposalDataListItem` publishers take an address (and avatar or link) only. `MemberDataListItem` no longer takes `ensName`. `ProposalDataListItem` marks the connected publisher with a "You" tag. `Wallet` names the connected address through the provider (or looks up ENS when there is none); its `user.name` still wins. `IWalletUser` is exported. `MemberAvatar` keeps `ensName` as an override.
 
-**Copy texts.** Added under `addressOutput`: the warnings, `unnamedAddress`, `nameThisAddress`, `copyAddress` and the signing-surface lines.
+**Copy texts.** Added under `addressOutput`: the warnings, `nameThisAddress`, `copyAddress` and the signing-surface lines.
 
-**Migration.** Remove `name` from composite addresses and `ensName` from `MemberDataListItem`, and wrap the app in `AddressResolutionProvider`. Replace `reveal={false}` with `popover={false}`.
+**`SmartContractFunctionDataListItem.Structure`.** The function selector sits on the right of the header, the function name on the left.
+
+**Migration.** Remove `name` from composite addresses and `ensName` from `MemberDataListItem`, and wrap the app in `AddressResolutionProvider`. Replace `reveal={false}` with `popover={false}`, and remove `copy` from `AddressOutput`.

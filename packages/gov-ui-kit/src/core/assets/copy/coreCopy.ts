@@ -44,8 +44,6 @@ export const coreCopy = {
         sourceEns: 'ENS',
         showAddress: (parts: string[]) => `${parts.join(', ')}, show address`,
         nameThisAddress: 'Name this address',
-        unnamedAddress: '(Unnamed address)',
-        noNameSaved: 'No name saved',
         copyAddress: 'Copy address',
         copied: 'Copied',
     },

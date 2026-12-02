@@ -83,7 +83,7 @@ describe('<AssetTransferAddress /> component', () => {
 
         const link = screen.getByRole('link');
         const buttons = screen.getAllByRole('button');
-        expect(buttons).toHaveLength(2);
+        expect(buttons).toHaveLength(1);
         for (const button of buttons) {
             expect(link).not.toContainElement(button);
         }

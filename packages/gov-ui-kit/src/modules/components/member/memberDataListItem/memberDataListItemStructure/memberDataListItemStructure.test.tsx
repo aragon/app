@@ -66,16 +66,15 @@ describe('<MemberDataListItem /> component', () => {
 
         const row = screen.getByRole('link');
         const revealButton = screen.getByRole('button', { name: /vitalik\.eth, show address/ });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('vitalik.eth'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(address);
     });
 
-    it('keeps the copy control available for a long ENS name', () => {
+    it('keeps the copy button of the popover available for a long ENS name', async () => {
+        const user = userEvent.setup();
         const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
             withName(
@@ -85,8 +84,8 @@ describe('<MemberDataListItem /> component', () => {
             ),
         );
 
-        expect(screen.getByText('michiganblockchain.eth')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+        await user.hover(screen.getByText('michiganblockchain.eth'));
+        expect(await screen.findByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
 
     it('renders and formats the delegation count of the member when defined', () => {

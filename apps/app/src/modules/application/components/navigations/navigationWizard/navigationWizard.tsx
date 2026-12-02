@@ -165,7 +165,6 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
                                                 displayDao.network
                                             ].id
                                         }
-                                        copy={false}
                                     />
                                 )}
                             </span>

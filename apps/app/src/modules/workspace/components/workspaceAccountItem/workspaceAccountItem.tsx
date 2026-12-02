@@ -87,7 +87,6 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                         <AddressOutput
                             address={address}
                             chainId={networkDefinitions[network].id}
-                            copy={false}
                         />
                     )}
                 </span>
@@ -99,7 +98,6 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                                 address={address}
                                 addressOnly={true}
                                 chainId={networkDefinitions[network].id}
-                                copy={false}
                             />
                         </span>
                     )}

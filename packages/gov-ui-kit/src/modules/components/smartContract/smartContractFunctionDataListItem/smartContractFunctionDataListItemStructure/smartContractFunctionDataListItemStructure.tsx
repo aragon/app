@@ -85,16 +85,26 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
 
     return (
         <DataList.Item className={classNames(containerClassName, className)} {...otherProps}>
-            <div className="flex flex-col gap-tight--fixed-6">
-                <div className="flex items-center gap-related">
-                    <p className={classNames('type-title-item--picker-row text-surface-primary', functionLabelStyle)}>
-                        {functionLabel}
-                    </p>
+            <div className="flex min-w-0 grow flex-col gap-tight--fixed-6">
+                {/* The function on the left, its selector on the right. */}
+                <div className="flex items-center justify-between gap-related">
+                    <div className="flex min-w-0 items-center gap-related">
+                        <p
+                            className={classNames(
+                                'type-title-item--picker-row text-surface-primary',
+                                functionLabelStyle,
+                            )}
+                        >
+                            {functionLabel}
+                        </p>
+                        {displayWarningFeedback && (
+                            <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        )}
+                    </div>
                     {functionSelector && (
-                        <p className="type-title-item--picker-row text-surface-secondary">{functionSelector}</p>
-                    )}
-                    {displayWarningFeedback && (
-                        <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        <p className="shrink-0 type-title-item--picker-row text-surface-secondary">
+                            {functionSelector}
+                        </p>
                     )}
                 </div>
                 <LinkBase

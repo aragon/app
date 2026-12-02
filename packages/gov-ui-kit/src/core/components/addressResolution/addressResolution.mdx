@@ -30,8 +30,8 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   fails: the address shows no name, and is asked again when it is next shown after a minute. A timeout counts as a
   failure.
   While that retry runs, the address is loading again, as on a first lookup: up to the 10 second limit if the RPC hangs.
-- **`onEdit`**: turns on the "Name this address" button in the popover of an address that shows no name. It does not
-  depend on `copy`, and goes away with the popover (`popover={false}`).
+- **`onEdit`**: turns on the "Name this address" pencil beside the popover title of an address that shows no name, or
+  whose name fails the checks. It goes away with the popover (`popover={false}`).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
 - **`useResolveAddress(address, chainId?)`**: `{ label, source, sourceLabel, chainId, networkLabel, warnings, isLoading,
@@ -41,12 +41,16 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   that needs a warning (`invalid-label`, `other-network`) gives the short address. `getResolvedAddressText(resolved)` is
   the same rule for a result of `useResolveAddress`: read the name through it, never `label` alone.
 - **`<AddressDisplayBoundary />`**: for screens where the user approves or signs. Below it every `AddressOutput` shows
-  the name and the full address together, with no popover and no edit button, and each warning as a line of text (icon
-  and text on the warning colour) between them. A name that looks like an address is not shown there: line 1 says so.
-  A link stays on the full address. An `addressOnly` address shows its full address alone.
+  the full address with its copy button, then the name on the line below when there is one, with no popover and no
+  edit button, and each warning as a line of text (icon and text on the warning colour) under them. An unnamed address
+  shows its full address alone. A name that looks like an address is not shown there: its line says so. A link stays on
+  the full address. An `addressOnly` address shows its full address alone.
 - **`addressOnly` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows the
   short address, never a name, with the popover holding the full address and its copy button. Use it instead of a
   plain `truncateAddress` text.
+- **The popover**: titled with the name, or with the short address when there is none. It holds the full address and
+  the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash,
+  is never looked up: it shows its short form, and its popover holds the full value and its copy button.
 
 Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
 characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`

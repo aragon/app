@@ -28,7 +28,7 @@ export const PermissionEntityListItem: React.FC<
         // Sentinels resolve to a human label whose truncated address is the
         // same string, so a description line would duplicate the primary.
         // Without that label the raw sentinel address is what shows, so it
-        // renders as an address and owns its own copy control.
+        // renders as an address, copied from its popover.
         return (
             <DefinitionList.Item
                 copyValue={entity.label != null ? entity.address : undefined}

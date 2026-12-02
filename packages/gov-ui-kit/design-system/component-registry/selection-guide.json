@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "c4efbe5a3bb53c1b773b1a94806e758b8245bb0943e4bdb5af176b3ffc85f703",
+            "sha256": "b5fc2d47c26f6c469f7b88058a9b2f549cf3c246190696af94bcf6d817ca0cd9",
             "totalRecords": 421,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -275,7 +275,7 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.",
+            "description": "Displays an address, named through the AddressResolutionProvider, or another value such as a transaction hash in its short form. A popover, titled with the name or the short form, holds the full value and the only copy button. An optional label overrides the name for an entity's own fixed name. Valid addresses are checksummed; other values are never looked up.",
             "useWhen": [
                 "Rendering a wallet/contract address read-only",
                 "Showing an address inside cards, rows or the Wallet component"
@@ -293,13 +293,14 @@
             ],
             "usageNotes": [],
             "constraints": [
-                "showCompleteAddress is ignored when label is set",
-                "A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies",
-                "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on"
+                "showCompleteAddress is ignored when a name shows",
+                "A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies",
+                "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
+                "There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:700",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:690",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]

@@ -32,7 +32,7 @@ const meta: Meta<typeof AddressOutput> = {
         },
         text: {
             control: 'boolean',
-            description: 'Plain text name for lists, tables and titles: no chip and no copy button. The popover stays.',
+            description: 'Plain text name for lists, tables and titles: no chip. The popover stays.',
         },
         showCompleteAddress: {
             control: 'boolean',
@@ -42,15 +42,11 @@ const meta: Meta<typeof AddressOutput> = {
         href: {
             control: 'text',
             description:
-                'URL the label links to, typically a block explorer. A link has no inline copy button by default: the address is copied from the popover, which opens on hover while a tap follows the link.',
+                'URL the label links to, typically a block explorer. The address is copied from the popover, which opens on hover while a tap follows the link.',
         },
         isExternal: {
             control: 'boolean',
             description: 'Whether the href link is external (new tab + arrow). Set false for in-app navigation.',
-        },
-        copy: {
-            control: 'boolean',
-            description: 'Renders an inline copy control that copies the full checksummed address.',
         },
         popover: {
             control: 'boolean',
@@ -70,8 +66,8 @@ type Story = StoryObj<typeof AddressOutput>;
 const address = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
 
 /**
- * Default usage. `popover` and `copy` are on by default: the popover shows the full checksummed address on hover,
- * keyboard focus and tap, with an inline copy control.
+ * Default usage. The popover is on by default: it shows the full checksummed address and its copy button on hover,
+ * keyboard focus and tap. There is no other copy button.
  */
 export const Default: Story = {
     args: { address },
@@ -107,10 +103,6 @@ export const Full: Story = {
 };
 
 /**
- * With `href`, the label is rendered as an external explorer link, so a tap keeps navigating. The popover then only
- * opens on hover, and holds the copy button: a link has no inline one.
- */
-/**
  * With `addressOnly`, the short address sits beside an entity's own name: no name is looked up, and the popover holds
  * the full address and its copy button.
  */
@@ -123,6 +115,10 @@ export const AddressOnly: Story = {
     ),
 };
 
+/**
+ * With `href`, the label is rendered as an external explorer link, so a tap keeps navigating. The popover then only
+ * opens on hover, and holds the copy button.
+ */
 export const Link: Story = {
     args: { address, href: `https://etherscan.io/address/${address}` },
     render: (props) => (
@@ -133,10 +129,10 @@ export const Link: Story = {
 };
 
 /**
- * Flags can be turned off independently.
+ * With the popover off, the address is plain text.
  */
 export const PlainText: Story = {
-    args: { address, copy: false, popover: false },
+    args: { address, popover: false },
     render: (props) => (
         <div className="flex h-20 items-end">
             <AddressOutput {...props} />
@@ -319,10 +315,19 @@ export const InvalidName: Story = {
 };
 
 /**
- * With `onEdit` set on the provider, the popover of an address without a name says "(Unnamed address)" and has a
- * button that names it, with or without `copy`. A named address has none: it is edited where it was saved.
+ * Every popover has a title: the name, or the short address when there is none. With `onEdit` set on the provider,
+ * the title of an unnamed address has a pencil beside it that names it. A named address has none: it is edited where
+ * it was saved.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
+
+/**
+ * A value that is not an address, such as a transaction hash, is never named: it shows its short form, and its popover
+ * holds the full value and its copy button, titled with the short form.
+ */
+export const NotAnAddress: Story = {
+    args: { address: '0x0f65cf9878581d13e76ae6c76bfaa408e93d978a568dcf2b4e3d1f6a8fead728' },
+};
 
 /**
  * While the resolver works, the short address shows. Nothing moves when the name arrives.
@@ -347,8 +352,9 @@ export const TextMode: Story = {
 };
 
 /**
- * On a decision surface, the name and the full address always show together, each warning as a line of text between
- * them. No popover, no edit button. A link stays on the full address.
+ * On a decision surface, the full address always shows with its copy button, with the name when there is one and each
+ * warning as a line of text. An unnamed address shows the address alone. No popover, no edit button. A link stays on
+ * the full address.
  */
 export const DecisionSurface: Story = {
     render: () => (

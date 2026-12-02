@@ -132,7 +132,6 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                 <AddressOutput
                     address={dao.address}
                     className="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"
-                    copy={false}
                     href={addressLink}
                     isExternal={true}
                 />

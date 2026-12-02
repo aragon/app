@@ -1,4 +1,8 @@
-import { addressUtils, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressDisplayBoundary,
+    addressUtils,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as smartContractService from '@/modules/governance/api/smartContractService';
 import { generateSmartContractAbi } from '@/modules/governance/testUtils';
@@ -74,6 +78,21 @@ describe('<PermissionEntityItem /> component', () => {
         expect(
             screen.getByText(addressUtils.truncateAddress(address)),
         ).toBeInTheDocument();
+    });
+
+    it('shows the entity name once beside an unnamed address where the user signs, with no other name text', () => {
+        const { container } = render(
+            <AddressBookWrapper names={{}}>
+                <AddressDisplayBoundary>
+                    {createTestComponent({ term: 'Where', label: 'Test andr' })}
+                </AddressDisplayBoundary>
+            </AddressBookWrapper>,
+        );
+
+        expect(screen.getAllByText('Test andr')).toHaveLength(1);
+        expect(container).toHaveTextContent(
+            new RegExp(`^Where${addressUtils.getChecksum(address)}Test andr$`),
+        );
     });
 
     it('omits the help text when the label is only the address again', () => {

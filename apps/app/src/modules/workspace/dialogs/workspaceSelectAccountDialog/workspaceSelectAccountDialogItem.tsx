@@ -153,7 +153,6 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                                 <AddressOutput
                                     address={address}
                                     chainId={networkDefinitions[network].id}
-                                    copy={false}
                                 />
                             )}
                         </span>
@@ -169,7 +168,6 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                                         address={address}
                                         addressOnly={true}
                                         chainId={networkDefinitions[network].id}
-                                        copy={false}
                                     />
                                 </span>
                             )}

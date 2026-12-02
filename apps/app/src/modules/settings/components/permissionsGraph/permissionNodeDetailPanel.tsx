@@ -38,8 +38,7 @@ export const PermissionNodeDetailPanel: React.FC<
         ANY_ADDR,
     );
 
-    // A node with no name is only an address, shown through the widget. The panel header is the drag handle and the
-    // address row below owns the copy control, so the reveal stays passive here.
+    // A node with no name is only an address, shown through the widget.
     const isAddressLabel = node.label == null;
 
     const explorerUrl = isSentinelAddress
@@ -65,7 +64,6 @@ export const PermissionNodeDetailPanel: React.FC<
                             <AddressOutput
                                 address={node.address}
                                 className="text-surface-primary-panel-title"
-                                copy={false}
                             />
                         ) : (
                             <p className="truncate text-surface-primary-panel-title">

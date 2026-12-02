@@ -64,9 +64,7 @@ describe('<VoteDataListItemStructure /> component', () => {
 
         const row = screen.getByRole('link');
         const revealButton = screen.getByRole('button', { name: /vitalik\.eth, show address/ });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('vitalik.eth'));
 

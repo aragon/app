@@ -334,9 +334,11 @@ describe('<PermissionsList /> component', () => {
         for (const permissionHash of permissionHashes) {
             expect(permissionHash.closest('a')).toBeNull();
         }
-        for (const copyIcon of screen.getAllByTestId(IconType.COPY)) {
-            await userEvent.click(copyIcon);
-        }
+        // A permission id is not an address: its popover holds the full value and its copy button.
+        await userEvent.hover(permissionHashes[0]);
+        await userEvent.click(
+            await screen.findByRole('button', { name: 'Copy' }),
+        );
         expect(clipboardCopySpy).toHaveBeenCalledWith(EXECUTE_PERMISSION_ID);
         expect(
             container.querySelector(`a[href*="${EXECUTE_PERMISSION_ID}"]`),

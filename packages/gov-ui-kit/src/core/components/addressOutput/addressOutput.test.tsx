@@ -32,10 +32,9 @@ describe('<AddressOutput /> component', () => {
     it('renders as valid phrasing content inside a paragraph', () => {
         const { container } = render(<p>{createTestComponent()}</p>);
         expect(container.querySelector('p div')).toBeNull();
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
     });
 
-    it('defaults to passive mode without copy control inside an interactive ancestor context', () => {
+    it('defaults to a passive trigger inside an interactive ancestor context', () => {
         render(
             <InteractiveAncestorContext.Provider value={true}>
                 {createTestComponent()}
@@ -55,16 +54,17 @@ describe('<AddressOutput /> component', () => {
         expect(screen.getByText(checksumAddress)).toBeInTheDocument();
     });
 
-    it('opens the popover and copies by default', async () => {
+    it('opens the popover by default, and copies the checksummed address from it', async () => {
         const user = userEvent.setup();
+        const copySpy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
         render(createTestComponent());
 
         await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
-        // The trigger and the copy button beside it; the popover of a raw address holds its own copy button.
-        expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
-        expect(screen.getAllByRole('button', { name: 'Copy address' }).length).toBeGreaterThan(0);
+        await user.click(screen.getAllByRole('button', { name: 'Copy address' })[0]);
+        expect(copySpy).toHaveBeenCalledWith(checksumAddress);
+        copySpy.mockRestore();
     });
 
     it('shows the checksummed address in the popover on hover', async () => {
@@ -108,7 +108,7 @@ describe('<AddressOutput /> component', () => {
 
     it('renders the label as an external link when href is set and keeps it navigable on tap', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, href: 'https://etherscan.io/address/x' }));
 
         const link = screen.getByRole('link');
         expect(link).toHaveAttribute('href', 'https://etherscan.io/address/x');
@@ -118,17 +118,15 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('has no inline copy button on a link unless copy is set, the popover holding one', async () => {
+    it.each([
+        { name: 'a plain address', props: {}, trigger: () => screen.getByRole('button', { name: '0xd8da…6045' }) },
+        { name: 'a link', props: { href: 'https://etherscan.io/address/x' }, trigger: () => screen.getByRole('link') },
+    ])('has no inline copy button on $name, the popover holding the only one', async ({ props, trigger }) => {
         const user = userEvent.setup();
-        const href = 'https://etherscan.io/address/x';
-        const { unmount } = render(createTestComponent({ href }));
+        render(createTestComponent(props));
         expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
-        await user.hover(screen.getByRole('link'));
+        await user.hover(trigger());
         expect(await screen.findByRole('button', { name: 'Copy address' })).toBeInTheDocument();
-        unmount();
-
-        render(createTestComponent({ href, copy: true }));
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
     });
 
     it('warns the developer once when an override label fails the checks', () => {
@@ -142,7 +140,7 @@ describe('<AddressOutput /> component', () => {
 
     it('does not open the popover on tap when href is set', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, href: 'https://etherscan.io/address/x' }));
 
         await user.pointer({ keys: '[TouchA]', target: screen.getByRole('link') });
 
@@ -151,7 +149,7 @@ describe('<AddressOutput /> component', () => {
 
     it('still opens the popover on hover after a tap when href is set', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ popover: true, copy: false, href: 'https://etherscan.io/address/x' }));
+        render(createTestComponent({ popover: true, href: 'https://etherscan.io/address/x' }));
 
         const link = screen.getByRole('link');
         await user.pointer({ keys: '[TouchA]', target: link });
@@ -160,19 +158,8 @@ describe('<AddressOutput /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
     });
 
-    it('copies the checksummed address from the copy control', async () => {
-        const user = userEvent.setup();
-        const copySpy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
+    it('has no popover and no button with the popover off', () => {
         render(createTestComponent({ popover: false }));
-
-        await user.click(screen.getByRole('button', { name: 'Copy' }));
-
-        expect(copySpy).toHaveBeenCalledWith(checksumAddress);
-        copySpy.mockRestore();
-    });
-
-    it('has no popover or copy when the flags are off', () => {
-        render(createTestComponent({ copy: false, popover: false }));
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
@@ -185,11 +172,6 @@ describe('<AddressOutput /> component', () => {
         await user.hover(screen.getByText('vitalik.eth'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(checksumAddress);
-    });
-
-    it('keeps the copy control inside an interactive ancestor when the flag is set explicitly', () => {
-        render(createTestComponent({ hasInteractiveAncestor: true, copy: true }));
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
     });
 
     const createTestDialog = (props?: Partial<IAddressOutputProps>) =>
@@ -207,19 +189,18 @@ describe('<AddressOutput /> component', () => {
             );
         };
 
-    it.each([
-        { name: 'the popover button', props: {} },
-        { name: 'the copy control', props: { href: 'https://etherscan.io/address/x', copy: true } },
-        { name: 'the copy control only', props: { popover: false } },
-    ])('keeps every tooltip closed when a dialog autofocuses $name', async ({ props }) => {
-        const user = userEvent.setup();
-        const TestDialog = createTestDialog(props);
+    it.each([{ name: 'the popover button', props: {} }])(
+        'keeps every tooltip closed when a dialog autofocuses $name',
+        async ({ props }) => {
+            const user = userEvent.setup();
+            const TestDialog = createTestDialog(props);
 
-        render(<TestDialog />);
-        await user.click(screen.getByRole('button', { name: 'Open' }));
+            render(<TestDialog />);
+            await user.click(screen.getByRole('button', { name: 'Open' }));
 
-        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    });
+            expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        },
+    );
 
     it.each([{ key: '{Enter}' }, { key: ' ' }])(
         'keeps every tooltip closed when the dialog is opened with $key',

@@ -40,7 +40,7 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
     });
 
     const displayName = address ? (
-        <AddressOutput address={address} copy={false} />
+        <AddressOutput address={address} />
     ) : undefined;
 
     const daoUrl = daoUtils.getDaoUrl(dao)!;
