@@ -35,7 +35,7 @@
       <x-import component-from-global-scope="GovUiKit.DataList.Container">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
           <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related px-inset-item py-inset-item--16-24">
-            <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md"></x-import>
+            <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md" class-name="shrink-0" badge="{{row.badge}}"></x-import>
             <div class="flex min-w-0 grow flex-col">
               <span class="ab-account__name">{{row.name}}</span>
               <span class="ab-account__meta"><span class="text-surface-primary">{{row.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
@@ -102,7 +102,9 @@ class Component extends DCLogic {
       const netObj = a.network == null ? null : (book.netByKey && book.netByKey(a.network)) || null;
       return {
         name: a.name, address: a.address, networkName: net, chainId: netObj ? netObj.id : 1,
-        logo: netObj ? netObj.logo : '', hasLogo: !!netObj, explorer: 'https://etherscan.io/address/' + a.address,
+        logo: netObj ? netObj.logo : '', hasLogo: !!netObj,
+        // The network as the avatar's badge, as the account rows above (WorkspaceAccountAvatar + NetworkBadge); none for All networks.
+        badge: netObj ? h('img', { src: netObj.logo, alt: netObj.name, title: netObj.name, className: 'object-cover' }) : undefined, explorer: 'https://etherscan.io/address/' + a.address,
         hasError: !result.ok, error: !result.ok && book.nameErrors ? book.nameErrors[result.reason] : '',
         trigger: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'sm', variant: 'tertiary', 'aria-label': 'Actions for ' + a.name }),
         menuTrigger: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'Actions for ' + a.name }),
