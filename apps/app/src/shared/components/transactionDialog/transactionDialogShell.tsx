@@ -1,4 +1,4 @@
-import { AlertCard, Dialog } from '@aragon/gov-ui-kit';
+import { AddressDisplayBoundary, AlertCard, Dialog } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
 import { NetworkSwitchAlert } from '../networkSwitchAlert';
 import { type ITransactionInfo, TransactionStatus } from '../transactionStatus';
@@ -48,8 +48,9 @@ export const TransactionDialogShell = <TStepId extends string>(
             </TransactionStatus.Container>
         );
 
+    // Every transaction dialog is a decision surface: addresses show their name and full address together.
     return (
-        <>
+        <AddressDisplayBoundary>
             <Dialog.Header description={description} title={title} />
             <Dialog.Content>
                 <div className="flex flex-col gap-section pb-group--12-16">
@@ -75,6 +76,6 @@ export const TransactionDialogShell = <TStepId extends string>(
                 </div>
             </Dialog.Content>
             {footer}
-        </>
+        </AddressDisplayBoundary>
     );
 };

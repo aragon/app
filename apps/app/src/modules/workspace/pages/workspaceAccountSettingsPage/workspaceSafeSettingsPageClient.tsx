@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     addressUtils,
     Card,
     ChainEntityType,
@@ -61,7 +62,6 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
     const { buildEntityUrl } = useDaoChain({ network });
 
     const address = addressUtils.getChecksum(rawAddress);
-    const truncatedAddress = addressUtils.truncateAddress(address);
 
     const isSafeServed = safeShortNameFromNetwork(network) != null;
     const { data: safeInfo, isError } = useSafeInfo(
@@ -84,7 +84,6 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
 
     const safeRow = safeSettingsUtils.addressRow({
         address,
-        safeName: truncatedAddress,
         safeHref,
         version: safeInfo?.version,
         t,
@@ -146,18 +145,15 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                                 </div>
                             </DefinitionList.Item>
                             <DefinitionList.Item
-                                copyValue={address}
                                 description={t(
                                     `${translationKey}.account.notChangeable`,
                                 )}
-                                link={{
-                                    href: safeHref,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(`${translationKey}.account.address`)}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    href={safeHref}
+                                />
                             </DefinitionList.Item>
                             {description != null && description !== '' && (
                                 <DefinitionList.Item
@@ -237,7 +233,7 @@ const SettingRow: React.FC<ISettingRowProps> = (props) => {
             link={row.link}
             term={row.term}
         >
-            {row.link == null ? (
+            {row.link == null && typeof row.definition === 'string' ? (
                 <p className="text-surface-secondary">{row.definition}</p>
             ) : (
                 row.definition

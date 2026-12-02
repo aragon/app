@@ -174,7 +174,6 @@ export const DaoProcessDetailsPageClient: React.FC<
             )}{' '}
             <AddressOutput
                 address={conditionAddress}
-                copy={false}
                 href={buildEntityUrl({
                     type: ChainEntityType.ADDRESS,
                     id: conditionAddress,

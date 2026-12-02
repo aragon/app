@@ -1,4 +1,4 @@
-import { addressUtils, ChainEntityType } from '@aragon/gov-ui-kit';
+import { AddressOutput, ChainEntityType } from '@aragon/gov-ui-kit';
 import type {
     IPermissionCheckGuardParams,
     IPermissionCheckGuardResult,
@@ -51,11 +51,13 @@ export const useSppExternalPermissionCheckProposalCreation = (
                     term: t(
                         'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
                     ),
-                    definition: addressUtils.truncateAddress(body.address),
-                    link: {
-                        href: addressLink,
-                        isExternal: true,
-                    },
+                    // The address, named through the address widget.
+                    definition: (
+                        <AddressOutput
+                            address={body.address}
+                            href={addressLink}
+                        />
+                    ),
                 },
                 {
                     term: t(

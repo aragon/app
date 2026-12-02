@@ -1,12 +1,16 @@
 'use client';
 
-import { AddressInput, addressUtils } from '@aragon/gov-ui-kit';
+import {
+    AddressDisplayBoundary,
+    AddressInput,
+    AddressOutput,
+    addressUtils,
+} from '@aragon/gov-ui-kit';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { Hex } from 'viem';
 import { mainnet } from 'viem/chains';
 import {
-    type ITransactionInfo,
     type ITransactionStatusStepMeta,
     TransactionStatus,
 } from '@/shared/components/transactionStatus';
@@ -107,10 +111,6 @@ export const LockToVoteSetupMembership: React.FC<
 
     const isTokenCheckCardVisible = !!importTokenAddress;
 
-    const transactionInfo: ITransactionInfo = {
-        title: addressUtils.truncateAddress(importTokenAddress),
-    };
-
     return (
         <div className="flex flex-col gap-section">
             <div className="flex flex-col gap-related--8-12">
@@ -129,14 +129,19 @@ export const LockToVoteSetupMembership: React.FC<
                     {...importTokenAddressField}
                 />
                 {isTokenCheckCardVisible && (
-                    <TransactionStatus.Container
-                        steps={steps}
-                        transactionInfo={transactionInfo}
-                    >
-                        {steps.map((step) => (
-                            <TransactionStatus.Step key={step.id} {...step} />
-                        ))}
-                    </TransactionStatus.Container>
+                    // The token the body will use is what the user decides on: its name and full address show
+                    // together.
+                    <AddressDisplayBoundary>
+                        <AddressOutput address={importTokenAddress} />
+                        <TransactionStatus.Container steps={steps}>
+                            {steps.map((step) => (
+                                <TransactionStatus.Step
+                                    key={step.id}
+                                    {...step}
+                                />
+                            ))}
+                        </TransactionStatus.Container>
+                    </AddressDisplayBoundary>
                 )}
             </div>
         </div>

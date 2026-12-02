@@ -99,11 +99,17 @@ export const PermissionGraphNode: React.FC<NodeProps<IPermissionFlowNode>> = ({
                 <InteractiveAncestorContext.Provider value={true}>
                     <PermissionGraphHandles />
                     <div className="flex min-w-0 flex-col gap-tight--fixed-2">
-                        <AddressOutput
-                            address={address}
-                            className="text-surface-primary"
-                            label={label}
-                        />
+                        {/* A named node shows its name; one that is only an address shows it through the widget. */}
+                        {label != null ? (
+                            <span className="truncate text-surface-primary">
+                                {label}
+                            </span>
+                        ) : (
+                            <AddressOutput
+                                address={address}
+                                className="text-surface-primary"
+                            />
+                        )}
                         <span className="truncate type-supporting--compact-detail text-surface-secondary">
                             {data.versionName ?? t(subtitleKey)}
                         </span>

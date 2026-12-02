@@ -5,11 +5,14 @@ import { initChangeSettingsActionViews } from '@/actions/core/changeSettings';
 import { initUpdateMetadataActionViews } from '@/actions/core/updateMetadata';
 import { initMultisigActionViews } from '@/actions/multisig';
 import { initTokenActionViews } from '@/actions/token';
-import * as ensModule from '@/modules/ens';
 import { generateToken } from '@/modules/finance/testUtils';
 import { generateMultisigActionChangeMembers } from '@/plugins/multisigPlugin/testUtils';
 import { MultisigProposalActionType } from '@/plugins/multisigPlugin/types';
 import { generateTokenActionTokenMint } from '@/plugins/tokenPlugin/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IProposalActionChangeSettings,
     ProposalActionType,
@@ -25,28 +28,11 @@ import {
 } from './proposalActionsItem';
 
 describe('<ProposalActionsItem /> component', () => {
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
-
     beforeAll(() => {
         initChangeSettingsActionViews();
         initUpdateMetadataActionViews();
         initMultisigActionViews();
         initTokenActionViews();
-    });
-
-    beforeEach(() => {
-        useEnsNameSpy.mockReturnValue({ data: null } as ReturnType<
-            typeof ensModule.useEnsName
-        >);
-        useEnsAvatarSpy.mockReturnValue({ data: null } as ReturnType<
-            typeof ensModule.useEnsAvatar
-        >);
-    });
-
-    afterEach(() => {
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -75,6 +61,19 @@ describe('<ProposalActionsItem /> component', () => {
 
     // Metadata actions are matched by type, so they carry no decoded input data and a valid target address.
     const target = { to: '0xa0Ab554dEa45be64F12E3B0085DDC59852eFF9fc' };
+
+    it('shows the addresses of an action with their name and full address', async () => {
+        const action = generateProposalAction(target);
+
+        render(
+            <AddressBookWrapper names={{ [target.to]: 'Treasury' }}>
+                {createTestComponent({ action })}
+            </AddressBookWrapper>,
+        );
+        await userEvent.click(screen.getAllByRole('button')[0]);
+
+        expectNameAndFullAddress('Treasury', target.to);
+    });
 
     it('renders the registered metadata view for DAO metadata update actions', async () => {
         const action = generateProposalActionUpdateMetadata({
@@ -190,19 +189,19 @@ describe('<ProposalActionsItem /> component', () => {
         async ({ type, term, otherTerm }) => {
             const membersCopyKey = (key: string) =>
                 `app.actions.multisig.multisigChangeMembersActionDetails.${key}`;
-            useEnsNameSpy.mockReturnValue({ data: 'dzepina.eth' } as ReturnType<
-                typeof ensModule.useEnsName
-            >);
+            const member = '0x92e9d0Cd7f5E87a2B2b19661aAa4C2e6D019472F';
             const action = generateMultisigActionChangeMembers({
                 ...target,
                 type,
-                members: [
-                    { address: '0x92e9d0Cd7f5E87a2B2b19661aAa4C2e6D019472F' },
-                ],
+                members: [{ address: member }],
                 currentMembers: 7,
             });
 
-            render(createTestComponent({ action }));
+            render(
+                <AddressBookWrapper names={{ [member]: 'dzepina.eth' }}>
+                    {createTestComponent({ action })}
+                </AddressBookWrapper>,
+            );
             await userEvent.click(screen.getAllByRole('button')[0]);
 
             expect(await screen.findByText('dzepina.eth')).toBeInTheDocument();

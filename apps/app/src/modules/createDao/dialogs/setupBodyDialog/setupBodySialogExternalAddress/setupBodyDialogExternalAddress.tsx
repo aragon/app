@@ -1,12 +1,13 @@
 import {
+    AddressDisplayBoundary,
     AddressInput,
+    AddressOutput,
     addressUtils,
     type IAddressInputResolvedValue,
 } from '@aragon/gov-ui-kit';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import {
-    type ITransactionInfo,
     type ITransactionStatusStepMeta,
     TransactionStatus,
 } from '@/shared/components/transactionStatus';
@@ -70,10 +71,8 @@ export const SetupBodyDialogExternalAddress: React.FC<
 
     const [addressInput, setAddressInput] = useState<string | undefined>(value);
 
-    const handleAddressAccept = (value?: IAddressInputResolvedValue) => {
+    const handleAddressAccept = (value?: IAddressInputResolvedValue) =>
         onReceiverChange(value?.address);
-        setValue('name', value?.name);
-    };
 
     const addressCheckStepLabelType = isSafeCheckLoading
         ? 'loading'
@@ -93,32 +92,34 @@ export const SetupBodyDialogExternalAddress: React.FC<
         },
     ];
 
-    const transactionInfo: ITransactionInfo = {
-        title: addressUtils.truncateAddress(value),
-    };
-
+    // The address the body will have is what the user decides on: its name and full address show together.
     return (
-        <div className="flex w-full flex-col gap-related">
-            <AddressInput
-                chainId={chainId}
-                helpText={t(
-                    'app.createDao.setupBodyDialog.externalAddress.address.helpText',
+        <AddressDisplayBoundary>
+            <div className="flex w-full flex-col gap-related">
+                <AddressInput
+                    chainId={chainId}
+                    helpText={t(
+                        'app.createDao.setupBodyDialog.externalAddress.address.helpText',
+                    )}
+                    onAccept={handleAddressAccept}
+                    onChange={setAddressInput}
+                    value={addressInput}
+                    {...addressField}
+                />
+                {value && (
+                    <>
+                        <AddressOutput address={value} />
+                        <TransactionStatus.Container steps={steps}>
+                            {steps.map((step) => (
+                                <TransactionStatus.Step
+                                    key={step.id}
+                                    {...step}
+                                />
+                            ))}
+                        </TransactionStatus.Container>
+                    </>
                 )}
-                onAccept={handleAddressAccept}
-                onChange={setAddressInput}
-                value={addressInput}
-                {...addressField}
-            />
-            {value && (
-                <TransactionStatus.Container
-                    steps={steps}
-                    transactionInfo={transactionInfo}
-                >
-                    {steps.map((step) => (
-                        <TransactionStatus.Step key={step.id} {...step} />
-                    ))}
-                </TransactionStatus.Container>
-            )}
-        </div>
+            </div>
+        </AddressDisplayBoundary>
     );
 };

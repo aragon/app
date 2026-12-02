@@ -1,7 +1,10 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as wagmi from 'wagmi';
-import * as ensModule from '@/modules/ens';
 import type { IMember } from '@/modules/governance/api/governanceService';
 import * as governanceService from '@/modules/governance/api/governanceService';
 import * as useMemberListData from '@/modules/governance/hooks/useMemberListData';
@@ -26,14 +29,11 @@ describe('<DaoMemberListDefault /> component', () => {
     const useConnectionSpy = jest.spyOn(wagmi, 'useConnection');
     const useMemberSpy = jest.spyOn(governanceService, 'useMember');
     const useMemberExistsSpy = jest.spyOn(governanceService, 'useMemberExists');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
 
-    const mockEnsNameByAddress = (entries: Record<string, string | null>) => {
-        useEnsNameSpy.mockImplementation(((address) => ({
-            data: address ? (entries[address] ?? null) : null,
-            isLoading: false,
-        })) as typeof ensModule.useEnsName);
+    // Member names come from the address book, so the rows are rendered under a provider that knows them.
+    let names: Record<string, string | null> = {};
+    const mockNamesByAddress = (entries: Record<string, string | null>) => {
+        names = entries;
     };
 
     beforeEach(() => {
@@ -60,14 +60,6 @@ describe('<DaoMemberListDefault /> component', () => {
         useMemberExistsSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: { status: false } }),
         );
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
     });
 
     afterEach(() => {
@@ -76,8 +68,7 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReset();
         useMemberSpy.mockReset();
         useMemberExistsSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
+        names = {};
     });
 
     const createTestComponent = (
@@ -91,22 +82,38 @@ describe('<DaoMemberListDefault /> component', () => {
             ...props,
         };
 
+        const entries = new Map(
+            Object.entries(names).flatMap(([address, label]) =>
+                label == null
+                    ? []
+                    : [
+                          [
+                              addressEntryKey(address, 0),
+                              { label, source: 'ens' as const },
+                          ],
+                      ],
+            ),
+        );
+
         return (
             <GukModulesProvider>
-                <DaoMemberListDefault {...completeProps} />
+                <AddressResolutionProvider entries={entries}>
+                    <DaoMemberListDefault {...completeProps} />
+                </AddressResolutionProvider>
             </GukModulesProvider>
         );
     };
 
     it('fetches and renders the multisig member list', () => {
         const resolvedEns = 'member-1';
+        const namedAddress = '0x4560000000000000000000000000000000000456';
         const members = [
             generateMember({ address: '0x123' }),
-            generateMember({ address: '0x456', ens: resolvedEns }),
+            generateMember({ address: namedAddress, ens: resolvedEns }),
         ];
-        mockEnsNameByAddress({
+        mockNamesByAddress({
             '0x123': null,
-            '0x456': resolvedEns,
+            [namedAddress]: resolvedEns,
         });
         useMemberListDataSpy.mockReturnValue({
             memberList: members,
@@ -159,7 +166,7 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReturnValue({
             address: userAddress,
         } as unknown as wagmi.UseConnectionReturnType);
-        mockEnsNameByAddress({
+        mockNamesByAddress({
             [userAddress]: 'you.eth',
             [otherAddress]: 'other.eth',
         });
@@ -202,7 +209,7 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReturnValue({
             address: userAddress,
         } as unknown as wagmi.UseConnectionReturnType);
-        mockEnsNameByAddress({
+        mockNamesByAddress({
             [otherMember.address]: 'other.eth',
         });
 
@@ -249,7 +256,7 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReturnValue({
             address: userAddress,
         } as unknown as wagmi.UseConnectionReturnType);
-        mockEnsNameByAddress({
+        mockNamesByAddress({
             [userAddress]: 'you.eth',
             [otherMember.address]: 'other.eth',
         });
@@ -297,7 +304,7 @@ describe('<DaoMemberListDefault /> component', () => {
         useConnectionSpy.mockReturnValue({
             address: userAddress,
         } as unknown as wagmi.UseConnectionReturnType);
-        mockEnsNameByAddress({
+        mockNamesByAddress({
             [userAddress]: 'you.eth',
             [otherMember.address]: 'other.eth',
         });

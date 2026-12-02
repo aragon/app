@@ -85,27 +85,31 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
 
     return (
         <DataList.Item className={classNames(containerClassName, className)} {...otherProps}>
-            <div className="flex flex-col gap-tight--fixed-6">
-                <div className="flex items-center gap-related">
-                    <p className={classNames('type-title-item--picker-row text-surface-primary', functionLabelStyle)}>
-                        {functionLabel}
-                    </p>
+            <div className="flex min-w-0 grow flex-col gap-tight--fixed-6">
+                {/* The function on the left, its selector on the right. */}
+                <div className="flex items-center justify-between gap-related">
+                    <div className="flex min-w-0 items-center gap-related">
+                        <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
+                        {displayWarningFeedback && (
+                            <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        )}
+                    </div>
                     {functionSelector && (
-                        <p className="type-title-item--picker-row text-surface-secondary">{functionSelector}</p>
-                    )}
-                    {displayWarningFeedback && (
-                        <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        <p className="shrink-0 type-title-item--picker-row text-surface-secondary">
+                            {functionSelector}
+                        </p>
                     )}
                 </div>
+                {/* Below md the label sits above the address, so the full address keeps the width of the card. */}
                 <LinkBase
-                    className="flex w-fit items-center gap-related--fixed-12"
+                    className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12"
                     href={blockExplorerHref}
                     target="_blank"
                 >
                     <p className="text-surface-secondary">{contractLabel}</p>
                     {/* Using solution from https://kizu.dev/nested-links/ to nest anchor tags */}
                     <object type="unknown">
-                        <AddressOutput address={contractAddress} href={blockExplorerHref} reveal={true} />
+                        <AddressOutput address={contractAddress} href={blockExplorerHref} />
                     </object>
                 </LinkBase>
             </div>

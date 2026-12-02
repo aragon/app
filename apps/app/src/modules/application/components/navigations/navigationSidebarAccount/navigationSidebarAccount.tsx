@@ -1,9 +1,9 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     Button,
-    type ICompositeAddress,
+    type IWalletUser,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -12,7 +12,7 @@ export interface INavigationSidebarAccountProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress;
+    user?: IWalletUser;
     /**
      * Opens the user dialog when connected, the connect-wallet dialog otherwise.
      */
@@ -43,8 +43,8 @@ export const NavigationSidebarAccount: React.FC<
         );
     }
 
-    const truncatedAddress = addressUtils.truncateAddress(user.address);
-
+    // A user with a profile name shows it and the plain short address below: resolving that address would repeat the
+    // name. Without one, the address alone, named by the address book. It is your own account, so it has no popover.
     return (
         <button
             // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar button
@@ -52,18 +52,25 @@ export const NavigationSidebarAccount: React.FC<
             onClick={onClick}
             type="button"
         >
-            <MemberAvatar
-                address={user.address}
-                ensName={user.name}
-                size="md"
-            />
+            <MemberAvatar address={user.address} size="md" />
             <span className="flex min-w-0 grow flex-col">
                 <span className="truncate type-control--tall-line text-surface-primary">
-                    {user.name ?? truncatedAddress}
+                    {user.name ?? (
+                        <AddressOutput
+                            address={user.address}
+                            hasInteractiveAncestor={true}
+                            popover={false}
+                        />
+                    )}
                 </span>
                 {user.name != null && (
                     <span className="truncate type-supporting--compact-detail text-surface-secondary">
-                        {truncatedAddress}
+                        <AddressOutput
+                            address={user.address}
+                            addressOnly={true}
+                            hasInteractiveAncestor={true}
+                            popover={false}
+                        />
                     </span>
                 )}
             </span>

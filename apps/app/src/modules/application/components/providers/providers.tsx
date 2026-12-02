@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import type { State } from 'wagmi';
 import { initActionViewRegistry } from '@/actions';
 import { initPluginRegistry } from '@/initPluginRegistry';
+import { AddressBookProvider } from '@/modules/addressBook/components/addressBookProvider';
 import { ImportedContractAbisProvider } from '@/modules/governance/components/importedContractAbisProvider';
 import { BlockNavigationContextProvider } from '@/shared/components/blockNavigationContext';
 import { DebugContextProvider } from '@/shared/components/debugProvider/debugProvider';
@@ -98,17 +99,22 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                     initialSnapshot={featureFlagsSnapshot}
                                 >
                                     <DialogProvider>
-                                        {/* Wraps the dialog root too, so an action composer rendered
+                                        {/* Inside the dialog provider, so the edit button beside an address opens
+                                        the dialog that names it, and above the dialog root, so dialogs show
+                                        names too. */}
+                                        <AddressBookProvider>
+                                            {/* Wraps the dialog root too, so an action composer rendered
                                             inside a dialog shares the imported contracts. */}
-                                        <ImportedContractAbisProvider>
-                                            <DesyncWatcher />
-                                            <SentryUserSync />
-                                            {children}
-                                            <DialogRoot
-                                                dialogs={providersDialogs}
-                                            />
-                                            <ReactQueryDevtools />
-                                        </ImportedContractAbisProvider>
+                                            <ImportedContractAbisProvider>
+                                                <DesyncWatcher />
+                                                <SentryUserSync />
+                                                {children}
+                                                <DialogRoot
+                                                    dialogs={providersDialogs}
+                                                />
+                                                <ReactQueryDevtools />
+                                            </ImportedContractAbisProvider>
+                                        </AddressBookProvider>
                                     </DialogProvider>
                                 </FeatureFlagsProvider>
                             </GukModulesProvider>

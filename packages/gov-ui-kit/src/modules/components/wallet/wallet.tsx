@@ -1,17 +1,27 @@
 import classNames from 'classnames';
-import { useId } from 'react';
+import { useContext, useId } from 'react';
 import { mainnet } from 'viem/chains';
 import { useEnsName } from 'wagmi';
 import { AddressOutput, addressUtils, InteractiveAncestorContext, StateSkeletonBar } from '../../../core';
+import { AddressResolutionContext } from '../../../core/components/addressResolution/addressResolutionProvider';
 import type { ICompositeAddress, IWeb3ComponentProps } from '../../types';
 import { useGukModulesContext } from '../gukModulesProvider';
 import { MemberAvatar } from '../member';
+
+export interface IWalletUser extends ICompositeAddress {
+    /**
+     * Optional override of the name, e.g. a profile name. Leave it unset normally: the address is named by the nearest
+     * `AddressResolutionProvider`. An override wins only if it passes the checks of a saved name; otherwise the resolved
+     * name shows.
+     */
+    name?: string;
+}
 
 export interface IWalletProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, IWeb3ComponentProps {
     /**
      * The connected user details.
      */
-    user?: ICompositeAddress;
+    user?: IWalletUser;
 }
 
 /**
@@ -21,26 +31,28 @@ export interface IWalletProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
  *
  * Usage notes:
  *
- * - The connected handle (name / ENS / truncated address) is hidden below the `md` breakpoint, leaving only the
- *   avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states
- *   use rounded rectangular buttons from `md` upward.
- * - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always
- *   mounted and only disabled, so it needs the provider's wagmi and React Query context. The ENS lookup runs only
- *   for a connected `user` without `name`.
+ * - The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The
+ *   disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md`
+ *   upward.
+ * - Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS
+ *   name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
+ * - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted
+ *   and only disabled, so it needs the provider's wagmi and React Query context.
  */
 export const Wallet: React.FC<IWalletProps> = (props) => {
     const { user, className, chainId = mainnet.id, wagmiConfig, ...otherProps } = props;
 
     const { copy } = useGukModulesContext();
 
+    // Without a provider nothing resolves, so the Wallet keeps ENS names by looking them up itself.
+    const hasResolution = useContext(AddressResolutionContext) != null;
     const { data: ensName, isLoading: isEnsLoading } = useEnsName({
         address: user == null ? undefined : addressUtils.getChecksum(user.address),
-        query: { enabled: user != null && user.name == null },
+        query: { enabled: user != null && user.name == null && !hasResolution },
         chainId,
         config: wagmiConfig,
     });
 
-    const resolvedUserHandle = user?.name ?? ensName ?? addressUtils.truncateAddress(user?.address);
     const contentId = useId();
 
     const buttonClassName = classNames(
@@ -70,7 +82,9 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
                         <AddressOutput
                             address={user.address}
                             className="truncate max-md:hidden"
-                            label={resolvedUserHandle}
+                            label={user.name ?? ensName ?? undefined}
+                            // The connected wallet is yours: its name is given, so there is nothing to reveal or name.
+                            popover={false}
                         />
                     )}
                     {user && (

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { DateTime } from 'luxon';
 import * as wagmi from 'wagmi';
-import { addressUtils } from '../../../../../core';
+import { AddressResolutionProvider, addressEntryKey, addressUtils } from '../../../../../core';
 import { modulesCopy } from '../../../../assets';
 import { ProposalStatus } from '../../proposalUtils';
 import { ProposalDataListItemStructure } from './proposalDataListItemStructure';
@@ -44,7 +44,7 @@ describe('<ProposalDataListItemStructure/> component', () => {
         expect(screen.getByText(children)).toBeInTheDocument();
     });
 
-    it("renders 'You' as the publisher if the connected address is the publisher address", async () => {
+    it("tags the publisher 'You' if the connected address is the publisher address", async () => {
         const publisher = { address: '0x0000000000000000000000000000000000000000', link: '#' };
 
         useConnectionMock.mockReturnValue({
@@ -54,26 +54,38 @@ describe('<ProposalDataListItemStructure/> component', () => {
 
         render(createTestComponent({ publisher }));
 
-        expect(await screen.findByRole('link', { name: 'You' })).toBeInTheDocument();
+        expect(await screen.findByText('You')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: '0x0000…0000' })).toBeInTheDocument();
     });
 
-    it('renders multiple publishers', () => {
-        const publishers = [
-            { name: 'abc', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'def', link: '#', address: '0x0000000000000000000000000000000000000000' },
+    it('names each publisher through the address resolution service', () => {
+        const first = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const second = '0x1111111111111111111111111111111111111111';
+        const entries = new Map([
+            [addressEntryKey(first, 0), { label: 'Ops wallet', source: 'workspace' as const }],
+            [addressEntryKey(second, 0), { label: 'Founder', source: 'workspace' as const }],
+        ]);
+        const publisher = [
+            { address: first, link: '#' },
+            { address: second, link: '#' },
         ];
 
-        render(createTestComponent({ publisher: publishers }));
+        render(
+            <AddressResolutionProvider entries={entries}>
+                {createTestComponent({ publisher })}
+            </AddressResolutionProvider>,
+        );
 
-        publishers.forEach((publisher) => expect(screen.getByText(publisher.name)).toBeInTheDocument());
+        expect(screen.getByText('Ops wallet')).toBeInTheDocument();
+        expect(screen.getByText('Founder')).toBeInTheDocument();
     });
 
     it(`renders '3+ creators' when the publishers are more than 3`, () => {
         const publishers = [
-            { name: 'abc', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'def', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'ghi', link: '#', address: '0x0000000000000000000000000000000000000000' },
-            { name: 'jkl', link: '#', address: '0x0000000000000000000000000000000000000000' },
+            { link: '#', address: '0x0000000000000000000000000000000000000000' },
+            { link: '#', address: '0x0000000000000000000000000000000000000001' },
+            { link: '#', address: '0x0000000000000000000000000000000000000002' },
+            { link: '#', address: '0x0000000000000000000000000000000000000003' },
         ];
 
         render(createTestComponent({ publisher: publishers }));

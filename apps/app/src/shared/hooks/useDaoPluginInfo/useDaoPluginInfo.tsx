@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     ChainEntityType,
     DateFormat,
     formatterUtils,
@@ -83,12 +84,7 @@ export const useDaoPluginInfo = (
                           release,
                           build,
                       }),
-            link: {
-                href: pluginLink,
-                isExternal: true,
-                isOnchainEntity: true,
-            },
-            definition: address,
+            definition: <AddressOutput address={address} href={pluginLink} />,
         },
         {
             term: t('app.shared.daoPluginInfo.launchedAt'),

@@ -9,7 +9,6 @@ import {
     VoteProposalDataListItem,
 } from '@aragon/gov-ui-kit';
 import { formatUnits } from 'viem';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type { IGetVoteListParams } from '@/modules/governance/api/governanceService';
 import type { IVoteListProps } from '@/modules/governance/components/voteList';
 import { VoteProposalListItem } from '@/modules/governance/components/voteList';
@@ -107,7 +106,7 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
 };
 
 /**
- * Wrapper for a single vote item that resolves the voter's ENS name.
+ * A single vote item. The kit names the voter through the address book and fetches its avatar by address.
  */
 const TokenVoteItem: React.FC<{
     vote: ITokenVote;
@@ -118,8 +117,6 @@ const TokenVoteItem: React.FC<{
 }> = (props) => {
     const { vote, dao, voteIndicator, voteIndicatorDescription, isVeto } =
         props;
-    const { data: ensName } = useEnsName(vote.member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
 
     return (
         <VoteDataListItem.Structure
@@ -130,8 +127,6 @@ const TokenVoteItem: React.FC<{
             voteIndicatorDescription={voteIndicatorDescription}
             voter={{
                 address: vote.member.address,
-                avatarSrc: ensAvatar ?? undefined,
-                name: ensName ?? undefined,
             }}
             votingPower={formatUnits(
                 BigInt(vote.votingPower),

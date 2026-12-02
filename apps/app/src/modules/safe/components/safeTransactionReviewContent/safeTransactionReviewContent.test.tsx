@@ -17,6 +17,10 @@ import { smartContractService } from '@/modules/governance/api/smartContractServ
 import { Network } from '@/shared/api/daoService';
 import { generateSafeTransaction } from '@/shared/testUtils';
 import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
+import {
     safeMultiSendAbi,
     safeTransactionEnvelopeUtils,
 } from '../../utils/safeTransactionEnvelopeUtils';
@@ -182,7 +186,10 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.fields.safe',
             ),
         ).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /0x5afe/i })).toHaveAttribute(
+        // The full address, still linking to the Safe app.
+        expect(
+            screen.getByRole('link', { name: new RegExp(safeAddress) }),
+        ).toHaveAttribute(
             'href',
             `https://app.safe.global/home?safe=eth:${safeAddress}`,
         );
@@ -198,6 +205,40 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.operation.call',
             ),
         ).toBeInTheDocument();
+    });
+
+    it('shows the Safe and each call target with their name and full address', () => {
+        render(
+            <AddressBookWrapper
+                names={{ [safeAddress]: 'Treasury Safe', [target]: 'Payroll' }}
+            >
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        expectNameAndFullAddress('Treasury Safe', safeAddress);
+        expectNameAndFullAddress('Payroll', target);
+    });
+
+    it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {
+        render(createTestComponent());
+
+        // This suite renders keys with their values, `key (name=value)`: fill the English text with them.
+        const line =
+            screen.getByText(/safeTransactionReviewDialog\.callTarget/)
+                .textContent ?? '';
+        const values = Object.fromEntries(
+            (/\((.*)\)$/.exec(line)?.[1] ?? '')
+                .split(',')
+                .map((pair) => pair.split('=')),
+        ) as Record<string, string>;
+        const text =
+            locales.app.safe.safeTransactionReviewDialog.callTarget.replace(
+                /\{\{\s*(\w+)\s*\}\}/g,
+                (placeholder, name: string) => values[name] ?? placeholder,
+            );
+
+        expect(text).not.toContain('{{');
     });
 
     it('warns that a transaction with a gas price pays a refund out of the Safe', () => {

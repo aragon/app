@@ -1,8 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as walletAccountApi from '@/modules/application/hooks/useWalletAccount';
-import type { IUseEnsNameReturn } from '@/modules/ens';
-import * as ensModule from '@/modules/ens';
 import {
     generateSppProposal,
     generateSppStage,
@@ -26,8 +24,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         walletAccountApi,
         'useWalletAccount',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useSafeBodyStateSpy = jest.spyOn(
         safeBodyStateApi,
         'useSafeMultisigBodyState',
@@ -47,11 +43,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         isStale: false,
     });
 
-    const unresolved = {
-        data: null,
-        isLoading: false,
-    } as unknown as IUseEnsNameReturn;
-
     beforeEach(() => {
         useWalletAccountSpy.mockReturnValue({
             address: viewer,
@@ -60,10 +51,6 @@ describe('<SafeMultisigVoteList /> component', () => {
             isReconnecting: false,
         });
         useSafeBodyStateSpy.mockReturnValue(bodyState);
-        useEnsNameSpy.mockReturnValue(unresolved);
-        useEnsAvatarSpy.mockReturnValue(
-            unresolved as unknown as ReturnType<typeof ensModule.useEnsAvatar>,
-        );
         useDaoPluginsSpy.mockImplementation(({ pluginAddress }) => [
             generateFilterComponentPlugin({
                 id: PluginInterfaceType.SAFE,
@@ -80,8 +67,6 @@ describe('<SafeMultisigVoteList /> component', () => {
 
     afterEach(() => {
         useWalletAccountSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useSafeBodyStateSpy.mockReset();
         useDaoPluginsSpy.mockReset();
     });

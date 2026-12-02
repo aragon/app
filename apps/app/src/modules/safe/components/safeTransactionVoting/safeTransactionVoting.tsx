@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     AlertCard,
     AlertInline,
     addressUtils,
@@ -240,7 +241,6 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             ? []
             : safeMultisigSettingsUtils.parseSettings({
                   address: safeAddress,
-                  safeName: addressUtils.truncateAddress(safeAddress),
                   safeHref: buildEntityUrl({
                       type: ChainEntityType.ADDRESS,
                       id: safeAddress,
@@ -342,83 +342,89 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
 
     const actions = renderActions();
 
+    // Approving or rejecting a Safe transaction is a decision surface: addresses show their name and full address
+    // together.
     return (
-        <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
-            <Tabs.Root
-                className="flex w-full flex-col gap-group-stepped"
-                defaultValue={ProposalVotingTab.BREAKDOWN}
-            >
-                <Tabs.List>
-                    {Object.values(ProposalVotingTab).map((tab) => (
-                        <Tabs.Trigger
-                            key={tab}
-                            label={copy.proposalVotingTabs[tab]}
-                            value={tab}
-                        />
-                    ))}
-                </Tabs.List>
-                <SafeMultisigProposalVotingBreakdownView
-                    approvalsAmount={signers.length}
-                    membersCount={isLoading ? undefined : owners.length}
-                    minApprovals={safeInfo?.threshold ?? 0}
+        <AddressDisplayBoundary>
+            <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+                <Tabs.Root
+                    className="flex w-full flex-col gap-group-stepped"
+                    defaultValue={ProposalVotingTab.BREAKDOWN}
                 >
-                    {readiness === SafeApprovalReadiness.WAITING_FOR_NONCE &&
-                        safeInfo != null &&
-                        transaction != null && (
+                    <Tabs.List>
+                        {Object.values(ProposalVotingTab).map((tab) => (
+                            <Tabs.Trigger
+                                key={tab}
+                                label={copy.proposalVotingTabs[tab]}
+                                value={tab}
+                            />
+                        ))}
+                    </Tabs.List>
+                    <SafeMultisigProposalVotingBreakdownView
+                        approvalsAmount={signers.length}
+                        membersCount={isLoading ? undefined : owners.length}
+                        minApprovals={safeInfo?.threshold ?? 0}
+                    >
+                        {readiness ===
+                            SafeApprovalReadiness.WAITING_FOR_NONCE &&
+                            safeInfo != null &&
+                            transaction != null && (
+                                <div className="pt-section">
+                                    <AlertCard
+                                        message={t(
+                                            `${translationKey}.waitingForNonce.title`,
+                                            { currentNonce: safeInfo.nonce },
+                                        )}
+                                        variant="warning"
+                                    >
+                                        <p>
+                                            {t(
+                                                `${translationKey}.waitingForNonce.description`,
+                                                { nonce: transaction.nonce },
+                                            )}
+                                        </p>
+                                    </AlertCard>
+                                </div>
+                            )}
+                        {rejection != null && safeInfo != null && (
                             <div className="pt-section">
                                 <AlertCard
                                     message={t(
-                                        `${translationKey}.waitingForNonce.title`,
-                                        { currentNonce: safeInfo.nonce },
+                                        `${translationKey}.rejectionQueued.title`,
                                     )}
                                     variant="warning"
                                 >
                                     <p>
                                         {t(
-                                            `${translationKey}.waitingForNonce.description`,
-                                            { nonce: transaction.nonce },
+                                            `${translationKey}.rejectionQueued.description`,
+                                            {
+                                                approvals:
+                                                    rejectionSigners.length,
+                                                threshold: safeInfo.threshold,
+                                                nonce: rejection.nonce,
+                                            },
                                         )}
                                     </p>
                                 </AlertCard>
                             </div>
                         )}
-                    {rejection != null && safeInfo != null && (
-                        <div className="pt-section">
-                            <AlertCard
-                                message={t(
-                                    `${translationKey}.rejectionQueued.title`,
-                                )}
-                                variant="warning"
-                            >
-                                <p>
-                                    {t(
-                                        `${translationKey}.rejectionQueued.description`,
-                                        {
-                                            approvals: rejectionSigners.length,
-                                            threshold: safeInfo.threshold,
-                                            nonce: rejection.nonce,
-                                        },
-                                    )}
-                                </p>
-                            </AlertCard>
-                        </div>
-                    )}
-                    {actions != null && (
-                        <div className="flex flex-col items-start gap-related pt-section md:flex-row md:items-center">
-                            {actions}
-                            {renderRejectAction()}
-                        </div>
-                    )}
-                </SafeMultisigProposalVotingBreakdownView>
-                <ProposalVoting.Votes>
-                    <SafeMultisigVoteListView
-                        connectedAddress={connectedAddress}
-                        isLoading={isLoading}
-                        signers={signers}
-                    />
-                </ProposalVoting.Votes>
-                <ProposalVoting.Details settings={settings} />
-            </Tabs.Root>
-        </Card>
+                        {actions != null && (
+                            <div className="flex flex-col items-start gap-related pt-section md:flex-row md:items-center">
+                                {actions}
+                                {renderRejectAction()}
+                            </div>
+                        )}
+                    </SafeMultisigProposalVotingBreakdownView>
+                    <ProposalVoting.Votes>
+                        <SafeMultisigVoteListView
+                            connectedAddress={connectedAddress}
+                            isLoading={isLoading}
+                            signers={signers}
+                        />
+                    </ProposalVoting.Votes>
+                    <ProposalVoting.Details settings={settings} />
+                </Tabs.Root>
+            </Card>
+        </AddressDisplayBoundary>
     );
 };

@@ -23,6 +23,7 @@ jest.mock('@/shared/components/dialogProvider', () => ({
     DialogProvider: (props: { children: ReactNode }) => (
         <div data-testid="dialog-provider-mock">{props.children}</div>
     ),
+    useDialogContext: () => ({ open: jest.fn() }),
 }));
 
 jest.mock('@/shared/components/dialogRoot', () => ({

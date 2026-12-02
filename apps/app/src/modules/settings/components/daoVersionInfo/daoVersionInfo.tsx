@@ -1,4 +1,8 @@
-import { ChainEntityType, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    ChainEntityType,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
@@ -38,14 +42,13 @@ export const DaoVersionInfo: React.FC<IDaoVersionInfoProps> = (props) => {
                 description={t('app.settings.daoVersionInfo.osValue', {
                     version: dao.version,
                 })}
-                link={{
-                    href: daoLink,
-                    isExternal: false,
-                    isOnchainEntity: true,
-                }}
                 term={t('app.settings.daoVersionInfo.osLabel')}
             >
-                {dao.address}
+                <AddressOutput
+                    address={dao.address}
+                    href={daoLink}
+                    isExternal={false}
+                />
             </DefinitionList.Item>
             {processPlugins?.map((plugin) => (
                 <DefinitionList.Item
@@ -58,16 +61,15 @@ export const DaoVersionInfo: React.FC<IDaoVersionInfoProps> = (props) => {
                         },
                     )}
                     key={plugin.uniqueId}
-                    link={{
-                        href: buildEntityUrl({
-                            type: ChainEntityType.ADDRESS,
-                            id: plugin.meta.address,
-                        }),
-                        isOnchainEntity: true,
-                    }}
                     term={daoUtils.getPluginName(plugin.meta)}
                 >
-                    {plugin.meta.address}
+                    <AddressOutput
+                        address={plugin.meta.address}
+                        href={buildEntityUrl({
+                            type: ChainEntityType.ADDRESS,
+                            id: plugin.meta.address,
+                        })}
+                    />
                 </DefinitionList.Item>
             ))}
         </DefinitionList.Container>

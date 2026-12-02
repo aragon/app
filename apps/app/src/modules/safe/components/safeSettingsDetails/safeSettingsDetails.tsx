@@ -52,7 +52,6 @@ export const SafeSettingsDetails: React.FC<ISafeSettingsDetailsProps> = (
     const rows = [
         safeSettingsUtils.addressRow({
             address,
-            safeName: addressUtils.truncateAddress(address),
             safeHref,
             version: safeInfo?.version,
             t,
@@ -72,7 +71,7 @@ export const SafeSettingsDetails: React.FC<ISafeSettingsDetailsProps> = (
                     link={row.link}
                     term={row.term}
                 >
-                    {row.link == null ? (
+                    {row.link == null && typeof row.definition === 'string' ? (
                         <p className="text-surface-secondary">
                             {row.definition}
                         </p>

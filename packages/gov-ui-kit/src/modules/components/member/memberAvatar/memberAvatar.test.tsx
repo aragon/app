@@ -74,6 +74,14 @@ describe('<MemberAvatar /> component', () => {
         );
     });
 
+    it('ignores an ENS name that fails the name checks', () => {
+        render(createTestComponent({ ensName: 'vault0x123456.eth' }));
+
+        expect(useEnsAddressMock).toHaveBeenCalledWith(
+            expect.objectContaining({ name: undefined, query: { enabled: false } }),
+        );
+    });
+
     it('falls back to the ENS metadata avatar only once the avatar lookup returns nothing', () => {
         const ensName = 'vitalik.eth';
         const metadataSrc = `https://metadata.ens.domains/mainnet/avatar/${ensName}`;

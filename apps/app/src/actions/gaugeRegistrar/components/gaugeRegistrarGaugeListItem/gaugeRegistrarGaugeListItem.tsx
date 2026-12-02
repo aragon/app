@@ -61,10 +61,7 @@ export const GaugeRegistrarGaugeListItem: React.FC<
                             {gauge.name}
                         </p>
                         <p className="type-supporting--compact-detail text-surface-secondary">
-                            <AddressOutput
-                                address={gauge.gaugeAddress}
-                                copy={false}
-                            />
+                            <AddressOutput address={gauge.gaugeAddress} />
                         </p>
                     </div>
                 </div>

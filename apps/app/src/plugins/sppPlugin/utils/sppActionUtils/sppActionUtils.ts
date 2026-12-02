@@ -1,4 +1,3 @@
-import { addressUtils } from '@aragon/gov-ui-kit';
 import { actionComposerUtils } from '@/modules/governance/components/actionComposer';
 import type { IActionComposerPluginData } from '@/modules/governance/types';
 import type { IDaoPlugin } from '@/shared/api/daoService';
@@ -33,7 +32,7 @@ class SppActionUtils {
                 {
                     id: address,
                     name: daoUtils.getPluginName(plugin),
-                    info: addressUtils.truncateAddress(address),
+                    address,
                     indexData: [address],
                 },
             ],

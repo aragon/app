@@ -9,7 +9,6 @@ import {
     type VoteIndicator,
 } from '@aragon/gov-ui-kit';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { VoteListFallback } from '@/modules/governance/components/voteList/voteListFallback';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
@@ -161,25 +160,18 @@ interface ISafeMultisigVoteListItemProps {
 }
 
 /**
- * Wrapper for a single confirmation that resolves the owner's ENS name.
+ * A single confirmation. The kit names the owner through the address book and fetches its avatar by address.
  */
 const SafeMultisigVoteListItem: React.FC<ISafeMultisigVoteListItemProps> = (
     props,
 ) => {
     const { signer, href, voteIndicator } = props;
 
-    const { data: ensName } = useEnsName(signer);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-
     return (
         <VoteDataListItem.Structure
             href={href}
             voteIndicator={voteIndicator}
-            voter={{
-                address: signer,
-                avatarSrc: ensAvatar ?? undefined,
-                name: ensName ?? undefined,
-            }}
+            voter={{ address: signer }}
         />
     );
 };

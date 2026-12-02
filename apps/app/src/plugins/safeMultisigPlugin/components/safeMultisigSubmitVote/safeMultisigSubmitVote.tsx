@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     AlertCard,
     AlertInline,
     Button,
@@ -433,200 +434,208 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     const readDescription = t(
         `${translationKey}.${safeInfo == null ? 'noDataDescription' : 'unreachableDescription'}`,
     );
+    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <div className="flex w-full flex-col gap-section">
-            {alerts.length > 0 && (
-                // biome-ignore lint/plugin/noPrimitiveSpacing: pulls the alerts into the section gap above them (24 - 16)
-                <div className="-mt-4 flex flex-col gap-related">
-                    {alerts.map((alert) =>
-                        alert.variant === 'info' ? (
-                            <AlertInline
-                                key={alert.key}
-                                message={alert.message}
-                                variant="info"
-                            />
-                        ) : (
-                            <AlertCard
-                                key={alert.key}
-                                message={alert.message}
-                                variant="warning"
-                            >
-                                {alert.key === 'nonceShared' && (
-                                    <p>
-                                        {t(
-                                            `${translationKey}.nonceSharedDescription`,
-                                        )}
-                                    </p>
-                                )}
-                                {alert.key === 'replaced' && (
-                                    <p>
-                                        {t(
-                                            `${translationKey}.replacedDescription`,
-                                        )}
-                                    </p>
-                                )}
-                                {alert.key === 'nonceQueued' && (
-                                    <p>
-                                        {t(
-                                            `${translationKey}.${blockerProposalUrl != null ? 'nonceQueuedDescriptionBlocker' : 'nonceQueuedDescription'}`,
-                                            {
-                                                transactionNonce:
-                                                    liveReport?.transaction
-                                                        .nonce,
-                                            },
-                                        )}
-                                        {blockerProposalUrl != null && (
-                                            <>
-                                                {' '}
-                                                <Link
-                                                    className="text-link-default hover:text-link-hover-action"
-                                                    href={blockerProposalUrl}
-                                                >
-                                                    {blockerProposalSlug}
-                                                </Link>
-                                                {'.'}
-                                            </>
-                                        )}
-                                    </p>
-                                )}
-                                {alert.key === 'rateLimited' && (
-                                    <p>{readDescription}</p>
-                                )}
-                                {(alert.key === 'stale' ||
-                                    alert.key === 'readFailed') && (
-                                    <div className="flex flex-col gap-group">
+        <AddressDisplayBoundary>
+            <div className="flex w-full flex-col gap-section">
+                {alerts.length > 0 && (
+                    // biome-ignore lint/plugin/noPrimitiveSpacing: pulls the alerts into the section gap above them (24 - 16)
+                    <div className="-mt-4 flex flex-col gap-related">
+                        {alerts.map((alert) =>
+                            alert.variant === 'info' ? (
+                                <AlertInline
+                                    key={alert.key}
+                                    message={alert.message}
+                                    variant="info"
+                                />
+                            ) : (
+                                <AlertCard
+                                    key={alert.key}
+                                    message={alert.message}
+                                    variant="warning"
+                                >
+                                    {alert.key === 'nonceShared' && (
+                                        <p>
+                                            {t(
+                                                `${translationKey}.nonceSharedDescription`,
+                                            )}
+                                        </p>
+                                    )}
+                                    {alert.key === 'replaced' && (
+                                        <p>
+                                            {t(
+                                                `${translationKey}.replacedDescription`,
+                                            )}
+                                        </p>
+                                    )}
+                                    {alert.key === 'nonceQueued' && (
+                                        <p>
+                                            {t(
+                                                `${translationKey}.${blockerProposalUrl != null ? 'nonceQueuedDescriptionBlocker' : 'nonceQueuedDescription'}`,
+                                                {
+                                                    transactionNonce:
+                                                        liveReport?.transaction
+                                                            .nonce,
+                                                },
+                                            )}
+                                            {blockerProposalUrl != null && (
+                                                <>
+                                                    {' '}
+                                                    <Link
+                                                        className="text-link-default hover:text-link-hover-action"
+                                                        href={
+                                                            blockerProposalUrl
+                                                        }
+                                                    >
+                                                        {blockerProposalSlug}
+                                                    </Link>
+                                                    {'.'}
+                                                </>
+                                            )}
+                                        </p>
+                                    )}
+                                    {alert.key === 'rateLimited' && (
                                         <p>{readDescription}</p>
-                                        {canRetryRead && (
-                                            <Button
-                                                className="w-fit"
-                                                iconLeft={IconType.RELOAD}
-                                                isLoading={isRefreshing}
-                                                onClick={handleRetry}
-                                                size="sm"
-                                                variant="warning"
-                                            >
-                                                {t(`${translationKey}.retry`)}
-                                            </Button>
+                                    )}
+                                    {(alert.key === 'stale' ||
+                                        alert.key === 'readFailed') && (
+                                        <div className="flex flex-col gap-group">
+                                            <p>{readDescription}</p>
+                                            {canRetryRead && (
+                                                <Button
+                                                    className="w-fit"
+                                                    iconLeft={IconType.RELOAD}
+                                                    isLoading={isRefreshing}
+                                                    onClick={handleRetry}
+                                                    size="sm"
+                                                    variant="warning"
+                                                >
+                                                    {t(
+                                                        `${translationKey}.retry`,
+                                                    )}
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
+                                </AlertCard>
+                            ),
+                        )}
+                    </div>
+                )}
+                {(showAction || queuedReportHref != null) && (
+                    <div className="flex flex-col items-start gap-related md:flex-row md:items-center">
+                        {showAction &&
+                            (showBundleChoice ? (
+                                <div className="flex w-full gap-related--fixed-8 md:w-fit">
+                                    <Button
+                                        className="w-full md:w-fit"
+                                        disabled={isActionDisabled}
+                                        onClick={() =>
+                                            handleVoteClick(bundleExecution)
+                                        }
+                                        size="md"
+                                        variant={actionVariant}
+                                    >
+                                        {t(
+                                            `${translationKey}.${bundleExecution ? bundleActionKey : signOnlyActionKey}`,
                                         )}
-                                    </div>
-                                )}
-                            </AlertCard>
-                        ),
-                    )}
-                </div>
-            )}
-            {(showAction || queuedReportHref != null) && (
-                <div className="flex flex-col items-start gap-related md:flex-row md:items-center">
-                    {showAction &&
-                        (showBundleChoice ? (
-                            <div className="flex w-full gap-related--fixed-8 md:w-fit">
+                                    </Button>
+                                    <Dropdown.Container
+                                        align="end"
+                                        constrainContentWidth={false}
+                                        customTrigger={
+                                            <Button
+                                                aria-label={t(
+                                                    `${translationKey}.moreVotingOptions`,
+                                                )}
+                                                className="shrink-0"
+                                                disabled={isActionDisabled}
+                                                iconLeft={IconType.CHEVRON_DOWN}
+                                                size="md"
+                                                variant={actionVariant}
+                                            />
+                                        }
+                                        disabled={isActionDisabled}
+                                    >
+                                        <Dropdown.Item
+                                            aria-checked={bundleExecution}
+                                            onSelect={() =>
+                                                setBundleExecution(true)
+                                            }
+                                            role="menuitemradio"
+                                            selected={bundleExecution}
+                                        >
+                                            {t(
+                                                `${translationKey}.${bundleActionKey}`,
+                                            )}
+                                        </Dropdown.Item>
+                                        <Dropdown.Item
+                                            aria-checked={!bundleExecution}
+                                            onSelect={() =>
+                                                setBundleExecution(false)
+                                            }
+                                            role="menuitemradio"
+                                            selected={!bundleExecution}
+                                        >
+                                            {t(
+                                                `${translationKey}.${signOnlyActionKey}`,
+                                            )}
+                                        </Dropdown.Item>
+                                    </Dropdown.Container>
+                                </div>
+                            ) : showSignOnly ? (
                                 <Button
                                     className="w-full md:w-fit"
-                                    disabled={isActionDisabled}
-                                    onClick={() =>
-                                        handleVoteClick(bundleExecution)
-                                    }
+                                    disabled={isLoading}
+                                    onClick={() => handleVoteClick(false)}
                                     size="md"
                                     variant={actionVariant}
                                 >
-                                    {t(
-                                        `${translationKey}.${bundleExecution ? bundleActionKey : signOnlyActionKey}`,
-                                    )}
+                                    {t(`${translationKey}.${signLabel}`)}
                                 </Button>
-                                <Dropdown.Container
-                                    align="end"
-                                    constrainContentWidth={false}
-                                    customTrigger={
-                                        <Button
-                                            aria-label={t(
-                                                `${translationKey}.moreVotingOptions`,
-                                            )}
-                                            className="shrink-0"
-                                            disabled={isActionDisabled}
-                                            iconLeft={IconType.CHEVRON_DOWN}
-                                            size="md"
-                                            variant={actionVariant}
-                                        />
+                            ) : (
+                                <Button
+                                    className="w-full md:w-fit"
+                                    disabled={
+                                        isActionDisabled ||
+                                        ((hasSettled || isWaitingForOwners) &&
+                                            completedLinkProps == null)
                                     }
-                                    disabled={isActionDisabled}
-                                >
-                                    <Dropdown.Item
-                                        aria-checked={bundleExecution}
-                                        onSelect={() =>
-                                            setBundleExecution(true)
-                                        }
-                                        role="menuitemradio"
-                                        selected={bundleExecution}
-                                    >
-                                        {t(
-                                            `${translationKey}.${bundleActionKey}`,
-                                        )}
-                                    </Dropdown.Item>
-                                    <Dropdown.Item
-                                        aria-checked={!bundleExecution}
-                                        onSelect={() =>
-                                            setBundleExecution(false)
-                                        }
-                                        role="menuitemradio"
-                                        selected={!bundleExecution}
-                                    >
-                                        {t(
-                                            `${translationKey}.${signOnlyActionKey}`,
-                                        )}
-                                    </Dropdown.Item>
-                                </Dropdown.Container>
-                            </div>
-                        ) : showSignOnly ? (
-                            <Button
-                                className="w-full md:w-fit"
-                                disabled={isLoading}
-                                onClick={() => handleVoteClick(false)}
-                                size="md"
-                                variant={actionVariant}
-                            >
-                                {t(`${translationKey}.${signLabel}`)}
-                            </Button>
-                        ) : (
-                            <Button
-                                className="w-full md:w-fit"
-                                disabled={
-                                    isActionDisabled ||
-                                    ((hasSettled || isWaitingForOwners) &&
-                                        completedLinkProps == null)
-                                }
-                                iconLeft={
-                                    hasSettled || isWaitingForOwners
-                                        ? IconType.CHECKMARK
-                                        : undefined
-                                }
-                                size="md"
-                                variant={actionVariant}
-                                {...(completedLinkProps ?? {
-                                    onClick:
+                                    iconLeft={
                                         hasSettled || isWaitingForOwners
-                                            ? undefined
-                                            : () => handleVoteClick(true),
-                                })}
-                            >
-                                {t(`${translationKey}.${buttonKey}`)}
-                            </Button>
-                        ))}
-                    {/* A contextual navigate-away action: one emphasis everywhere, so ghost in every
+                                            ? IconType.CHECKMARK
+                                            : undefined
+                                    }
+                                    size="md"
+                                    variant={actionVariant}
+                                    {...(completedLinkProps ?? {
+                                        onClick:
+                                            hasSettled || isWaitingForOwners
+                                                ? undefined
+                                                : () => handleVoteClick(true),
+                                    })}
+                                >
+                                    {t(`${translationKey}.${buttonKey}`)}
+                                </Button>
+                            ))}
+                        {/* A contextual navigate-away action: one emphasis everywhere, so ghost in every
                         state it appears rather than styled by its neighbour count. */}
-                    {queuedReportHref != null && safeExternalHref != null && (
-                        <Button
-                            className="w-full md:w-fit"
-                            href={safeExternalHref}
-                            iconRight={IconType.LINK_EXTERNAL}
-                            size="md"
-                            target="_blank"
-                            variant="ghost"
-                        >
-                            {t(`${translationKey}.viewInAccountQueue`)}
-                        </Button>
-                    )}
-                </div>
-            )}
-        </div>
+                        {queuedReportHref != null &&
+                            safeExternalHref != null && (
+                                <Button
+                                    className="w-full md:w-fit"
+                                    href={safeExternalHref}
+                                    iconRight={IconType.LINK_EXTERNAL}
+                                    size="md"
+                                    target="_blank"
+                                    variant="ghost"
+                                >
+                                    {t(`${translationKey}.viewInAccountQueue`)}
+                                </Button>
+                            )}
+                    </div>
+                )}
+            </div>
+        </AddressDisplayBoundary>
     );
 };

@@ -11,6 +11,7 @@ import {
     useImportWorkspace,
     useWorkspace,
     useWorkspaceList,
+    workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import {
@@ -72,7 +73,9 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
         }
 
         try {
-            const workspace = await importWorkspace(await file.text());
+            const workspace = await importWorkspace(
+                await workspaceService.readImportFile(file),
+            );
             await queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspaceList(),
             });

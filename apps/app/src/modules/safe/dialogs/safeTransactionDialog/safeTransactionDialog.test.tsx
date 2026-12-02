@@ -18,11 +18,18 @@ import {
     SafeServiceErrorCode,
 } from '@/shared/api/safeService';
 import { DialogProvider } from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
+import { SafeDialogId } from '../../constants/safeDialogId';
+import { safeDialogsDefinitions } from '../../constants/safeDialogsDefinitions';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
 import {
     SafeExecutionPendingError,
@@ -45,17 +52,30 @@ jest.mock('@safe-global/protocol-kit', () => ({
     EthSafeSignature: jest.fn(),
 }));
 
-// The review content verifies the payload on its own; the dialog only consumes its verdict.
+// The review content verifies the payload on its own; the dialog only consumes its verdict. It shows the Safe address,
+// to check how an address shows inside the dialog.
 jest.mock('../../components/safeTransactionReviewContent', () => ({
     SafeTransactionReviewContent: ({
         onGateChange,
+        safeAddress,
     }: {
         onGateChange: (isBlocked: boolean) => void;
-    }) => (
-        <button onClick={() => onGateChange(false)} type="button">
-            confirm-review
-        </button>
-    ),
+        safeAddress: string;
+    }) => {
+        const { AddressOutput } =
+            jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+                '@aragon/gov-ui-kit',
+            );
+
+        return (
+            <>
+                <AddressOutput address={safeAddress} />
+                <button onClick={() => onGateChange(false)} type="button">
+                    confirm-review
+                </button>
+            </>
+        );
+    },
 }));
 
 describe('<SafeTransactionDialog /> component', () => {
@@ -270,6 +290,24 @@ describe('<SafeTransactionDialog /> component', () => {
                 name: `${translationKey}.actions.confirm`,
             }),
         ).toBeDisabled();
+    });
+
+    it('shows the Safe address with its name and full address', async () => {
+        mockSafe({});
+        render(
+            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                <DialogAddressBoundary
+                    definition={
+                        safeDialogsDefinitions[SafeDialogId.TRANSACTION]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
+            </AddressBookWrapper>,
+        );
+
+        await screen.findByRole('button', { name: 'confirm-review' });
+        expectNameAndFullAddress('Treasury Safe', safeAddress);
     });
 
     it('signs the reviewed transaction and submits the confirmation to the Safe transaction service', async () => {

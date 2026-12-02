@@ -1,7 +1,10 @@
 'use client';
 
-import { addressUtils, DefinitionList } from '@aragon/gov-ui-kit';
-import { useEnsName } from '@/modules/ens';
+import {
+    AddressOutput,
+    addressUtils,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import { useSmartContractAbi } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
 
@@ -30,16 +33,15 @@ export interface IPermissionEntityItemProps {
 }
 
 /**
- * Renders one address of a permission action: the ENS name or the address as the link,
- * and the resolved name or the contract name underneath. The address stays the copied
- * value so it can be checked as it will execute.
+ * Renders one address of a permission action through the address widget. The entity's own name (the
+ * resolved name or the contract name) is its `label`: where the user signs it follows the saved name on
+ * one line. The address stays the copied value so it can be checked as it will execute.
  */
 export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
     props,
 ) => {
     const { term, address, label, href, network } = props;
 
-    const { data: ensName } = useEnsName(address);
     const truncatedAddress = addressUtils.truncateAddress(address);
     const resolvedLabel = label !== truncatedAddress ? label : undefined;
 
@@ -52,13 +54,12 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
     );
 
     return (
-        <DefinitionList.Item
-            copyValue={address}
-            description={resolvedLabel ?? contractAbi?.name}
-            link={{ href, isExternal: true, isOnchainEntity: true }}
-            term={term}
-        >
-            {ensName ?? address}
+        <DefinitionList.Item term={term}>
+            <AddressOutput
+                address={address}
+                href={href}
+                label={resolvedLabel ?? contractAbi?.name}
+            />
         </DefinitionList.Item>
     );
 };

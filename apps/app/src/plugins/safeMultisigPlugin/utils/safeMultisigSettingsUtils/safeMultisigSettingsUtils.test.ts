@@ -1,3 +1,4 @@
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import {
     generateSafeInfo,
     generateSafeMultisigTransaction,
@@ -12,7 +13,6 @@ describe('safeMultisigSettings utils', () => {
         params == null ? key : `${key}:${JSON.stringify(params)}`,
     );
 
-    const safeName = 'founders.safe.eth';
     const safeHref =
         'https://app.safe.global/home?safe=sep:0xd84C233A7D1578021d21E39785439bEdDB165F3D';
     afterEach(() => {
@@ -27,7 +27,6 @@ describe('safeMultisigSettings utils', () => {
             safeInfo,
             address: safeInfo.address,
             version: safeInfo.version,
-            safeName,
             safeHref,
             t,
             ...overrides,
@@ -131,22 +130,20 @@ describe('safeMultisigSettings utils', () => {
         });
         const safeRow = safeRowOf(parse(safeInfo));
 
-        expect(safeRow?.definition).toEqual(safeName);
-        expect(safeRow?.link?.href).toEqual(safeHref);
-        // The Safe's own account page is another product on another domain: leaving the app must be
-        // visible, not a surprise.
-        expect(safeRow?.link?.isExternal).toBe(true);
-        // Hands the row to the kit's address output: the label reads, the full address reveals.
-        expect(safeRow?.link?.isOnchainEntity).toBe(true);
-        // The truncated name is what reads well; the full address is what a user needs to paste.
-        expect(safeRow?.copyValue).toEqual(safeInfo.address);
+        // The kit's address output names it, copies it in full and links it out of the app in a new
+        // tab, so leaving for the Safe app is visible, not a surprise.
+        expect(safeRow?.definition).toEqual(
+            addressDefinition(safeInfo.address, safeHref),
+        );
     });
 
-    it('states the Safe without a link when the Safe app cannot address the network', () => {
-        const settings = parse(generateSafeInfo(), { safeHref: undefined });
+    it('states the Safe through the address output, unlinked, when the Safe app cannot address the network', () => {
+        const safeInfo = generateSafeInfo();
+        const settings = parse(safeInfo, { safeHref: undefined });
 
-        expect(safeRowOf(settings)?.definition).toEqual(safeName);
-        expect(safeRowOf(settings)?.link).toBeUndefined();
+        expect(safeRowOf(settings)?.definition).toEqual(
+            addressDefinition(safeInfo.address),
+        );
     });
 
     it('states an unknown version explicitly rather than trailing an empty qualifier', () => {

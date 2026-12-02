@@ -1,8 +1,14 @@
-import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
-import { render, screen } from '@testing-library/react';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type IDao, Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -127,6 +133,61 @@ describe('<WorkspaceAccountItem /> component', () => {
         expect(screen.queryByText('Demo DAO')).not.toBeInTheDocument();
     });
 
+    it('shows a named account once, with the plain short address below, when the address book names it too', () => {
+        // The workspace names the account (a known account) and ENS names the same address.
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(
+                                address,
+                                networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
+                            ),
+                            {
+                                label: 'Main treasury',
+                                source: 'known-account' as const,
+                            },
+                        ],
+                    ])
+                }
+                resolve={() =>
+                    Promise.resolve({ label: 'treasury.eth', source: 'ens' })
+                }
+            >
+                {createTestComponent({
+                    account: buildAccount({
+                        metadata: { name: 'Main treasury' },
+                    }),
+                })}
+            </AddressResolutionProvider>,
+        );
+
+        expect(screen.getAllByText('Main treasury')).toHaveLength(1);
+        expect(
+            screen.getByText(addressUtils.truncateAddress(address)),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('treasury.eth')).not.toBeInTheDocument();
+    });
+
+    it('titles the popover of the short address with the account name', async () => {
+        render(
+            createTestComponent({
+                accountInfo: buildAccountInfo({ name: 'Demo DAO' }),
+            }),
+        );
+
+        await userEvent.hover(
+            screen.getByText(addressUtils.truncateAddress(address)),
+        );
+
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Demo DAO')).toBeInTheDocument();
+        expect(
+            within(popover).queryByText(addressUtils.truncateAddress(address)),
+        ).not.toBeInTheDocument();
+    });
+
     it('displays the name and avatar of the DAO, which the registry does not store', () => {
         const dao = {
             name: 'Indexed DAO',
@@ -176,6 +237,26 @@ describe('<WorkspaceAccountItem /> component', () => {
             );
 
             expect(onRemove).toHaveBeenCalledTimes(1);
+        });
+
+        it('offers to name an unnamed account from the popover of its address', async () => {
+            render(
+                <AddressBookWrapper names={{}}>
+                    {createTestComponent({ onRemove: jest.fn() })}
+                </AddressBookWrapper>,
+            );
+
+            await userEvent.hover(
+                screen.getByRole('button', {
+                    name: addressUtils.truncateAddress(address),
+                }),
+            );
+
+            expect(
+                within(await screen.findByRole('tooltip')).getByRole('button', {
+                    name: 'Name this address',
+                }),
+            ).toBeInTheDocument();
         });
     });
 

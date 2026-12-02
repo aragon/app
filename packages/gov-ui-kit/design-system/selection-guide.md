@@ -68,6 +68,16 @@ Renders a proposal-action simulation summary (status, total actions, last-simula
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.tsx:16`
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.stories.tsx:1`
 
+### AddressDisplayBoundary
+
+`import { AddressDisplayBoundary } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:14`
+
 ### AddressInput
 
 `import { AddressInput } from '@aragon/gov-ui-kit';`
@@ -118,11 +128,21 @@ Text input that resolves wallet or contract addresses and ENS names.
 - `kit:src/modules/components/addressInput/addressInput.tsx:82`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
+### AddressNetworkProvider
+
+`import { AddressNetworkProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressNetworkProvider.tsx:13`
+
 ### AddressOutput
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.
+Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name; with addressOnly it only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -136,14 +156,26 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **Constraints**
 
-- showCompleteAddress is ignored when label is set
-- A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies
-- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on
+- showCompleteAddress is ignored when a name shows
+- A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
+- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
+- There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary
+- Under AddressDisplayBoundary a label shows muted and marked as an entity name, after the resolved name (`name · label`) or alone; once when they match ignoring case
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:61`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:537`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
+
+### AddressResolutionProvider
+
+`import { AddressResolutionProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:40`
 
 ### AlertCard
 
@@ -626,7 +658,7 @@ DefinitionListItem: individual item element of the DefinitionList compound (Comp
 
 **References**
 
-- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:25`
+- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:24`
 - `kit:src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx:1`
 
 ### DialogAlert.Content
@@ -856,6 +888,27 @@ Bundles WagmiProvider + QueryClientProvider (default chains/query client) and Gu
 **References**
 
 - `kit:src/modules/components/gukModulesProvider/gukModulesProvider.tsx:68`
+
+### HashOutput
+
+`import { HashOutput } from '@aragon/gov-ui-kit';`
+
+Displays a value that is not an address, such as a transaction hash, a permission id or a 32-byte value, in its short form. Its popover, titled with the short form, holds the full value and a copy button. It is never looked up.
+
+**Use when**
+
+- Showing a transaction hash, a permission id, a merkle root or another 32-byte value read-only
+
+**Constraints**
+
+- Never resolves a name: for an address use AddressOutput
+- A truthy href links the short form; the popover then opens on hover
+- Under AddressDisplayBoundary it shows the full value with its copy button, with no popover
+
+**References**
+
+- `kit:src/core/components/hashOutput/hashOutput.tsx:30`
+- `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading
 
@@ -1123,7 +1176,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **References**
 
-- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:35`
+- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:38`
 - `kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1`
 
 ### MemberDataListItem.Skeleton
@@ -1145,7 +1198,7 @@ MemberDataListItemStructure: presentational item structure driven by props of th
 
 **References**
 
-- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:52`
+- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:48`
 - `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.stories.tsx:1`
 
 ### Progress
@@ -1242,7 +1295,7 @@ ProposalDataListItemStructure: presentational item structure driven by props of 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:26`
+- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:24`
 - `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.stories.tsx:1`
 
 ### ProposalVoting.BodyContent
@@ -1813,8 +1866,9 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle (name / ENS / truncated address) is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
-- Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context. The ENS lookup runs only for a connected `user` without `name`.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
+- Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
 **Use when**
 
@@ -1827,7 +1881,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:31`
+- `kit:src/modules/components/wallet/wallet.tsx:42`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components
@@ -2449,6 +2503,18 @@ External URL normalization helper that adds a safe default protocol for host-lik
 ## Allowed values
 
 Enum props take a member (`icon={IconType.PLUS}`); string-union props take the quoted value (`object="ACTION"`).
+
+### AddressNameError
+
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+
+### AddressSource
+
+`'workspace'`, `'other-workspace'`, `'known-account'`, `'ens'`
+
+### AddressWarning
+
+`'looks-like-address'`, `'invalid-label'`, `'address-like-name'`, `'same-name-as-yours'`, `'other-network'`
 
 ### AlertVariant
 

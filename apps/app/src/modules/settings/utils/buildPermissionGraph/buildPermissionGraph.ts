@@ -7,6 +7,7 @@ import type {
 } from '@/shared/api/daoService';
 import { PermissionEntityExternalBrandId } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { ALLOW_FLAG } from '../../constants/permissionSentinels';
 import type {
@@ -38,6 +39,7 @@ export interface IBuildPermissionGraphParams {
     dao: IDao;
     daoPlugins?: IFilterComponentPlugin<IDaoPlugin>[];
     accountRefs?: IPermissionAccountRef[];
+    t: TranslationFunction;
 }
 
 type IResolveNodeContext = Omit<IBuildPermissionGraphParams, 'rows'>;
@@ -79,11 +81,11 @@ const resolveNode = (
     }
 
     if (enrichedEntity?.layer === 'dao') {
+        // No name: the node is only its address, shown through the widget.
         const label =
-            enrichedEntity.label == null ||
             enrichedEntity.label === 'Unknown address'
-                ? addressUtils.truncateAddress(enrichedEntity.address)
-                : enrichedEntity.label;
+                ? undefined
+                : (enrichedEntity.label ?? undefined);
 
         return {
             id,
@@ -170,7 +172,12 @@ const resolveGoverningBodyActorNode = (
     return {
         id,
         kind: 'actor',
-        label: `Members of ${baseNode.label}`,
+        // A multisig plugin always has a name; the short address only covers a body the backend could not name.
+        label: context.t('app.settings.permissionsGraph.membersOf', {
+            name:
+                baseNode.label ??
+                addressUtils.truncateAddress(baseNode.address),
+        }),
         layer: baseNode.layer,
         status: baseNode.status,
         brandId: baseNode.brandId,

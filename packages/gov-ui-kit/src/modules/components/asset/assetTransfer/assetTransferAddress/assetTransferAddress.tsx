@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { useId } from 'react';
-import { AddressOutput, addressUtils, Icon, IconType, LinkBase } from '../../../../../core';
+import { AddressOutput, Icon, IconType, LinkBase } from '../../../../../core';
 import type { ICompositeAddress } from '../../../../types';
 import { MemberAvatar } from '../../../member';
 
@@ -24,10 +24,6 @@ export interface IAssetTransferAddressProps {
 export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props) => {
     const { participant, addressUrl, txRole } = props;
 
-    const resolvedUserHandle =
-        participant.name != null && participant.name.length > 0
-            ? participant.name
-            : addressUtils.truncateAddress(participant.address);
     const contentId = useId();
 
     return (
@@ -68,7 +64,6 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                     address={participant.address}
                     avatarSrc={participant.avatarSrc}
                     className="group-hover:shadow-surface-md group-active:shadow-none"
-                    ensName={participant.name}
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">
@@ -77,7 +72,6 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                         <AddressOutput
                             address={participant.address}
                             className="truncate type-title-item--compact-list text-surface-primary"
-                            label={resolvedUserHandle}
                         />
                         <Icon
                             className="float-right icon-surface-default group-hover:icon-surface-default-asset-transfer group-active:icon-accent-active"

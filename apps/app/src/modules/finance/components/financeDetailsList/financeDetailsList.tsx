@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     DefinitionList,
@@ -48,18 +49,19 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                     </p>
                 </DefinitionList.Item>
                 <DefinitionList.Item
-                    link={{ href: daoAddressLink, isOnchainEntity: true }}
                     term={t('app.finance.financeDetailsList.vaultAddress')}
                 >
-                    {address}
+                    <AddressOutput address={address} href={daoAddressLink} />
                 </DefinitionList.Item>
                 {daoEns && (
                     <DefinitionList.Item
-                        copyValue={address}
-                        link={{ href: daoAddressLink, isOnchainEntity: true }}
                         term={t('app.finance.financeDetailsList.vaultEns')}
                     >
-                        {daoEns}
+                        <AddressOutput
+                            address={address}
+                            href={daoAddressLink}
+                            label={daoEns}
+                        />
                     </DefinitionList.Item>
                 )}
             </DefinitionList.Container>

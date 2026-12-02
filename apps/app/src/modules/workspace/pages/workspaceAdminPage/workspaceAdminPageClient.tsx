@@ -16,6 +16,7 @@ import { useWorkspace, workspaceService } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceEditDetailsDialogParams } from '../../dialogs/workspaceEditDetailsDialog';
 import { WorkspaceAdminAccounts } from './workspaceAdminAccounts';
+import { WorkspaceAdminAddressBook } from './workspaceAdminAddressBook';
 
 export interface IWorkspaceAdminPageClientProps {
     /**
@@ -133,6 +134,7 @@ export const WorkspaceAdminPageClient: React.FC<
                     </Card>
                 </Page.MainSection>
                 <WorkspaceAdminAccounts workspace={workspace} />
+                <WorkspaceAdminAddressBook workspace={workspace} />
             </Page.Main>
             <Page.Aside>
                 <Page.AsideCard

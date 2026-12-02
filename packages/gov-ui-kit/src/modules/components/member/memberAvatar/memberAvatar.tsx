@@ -4,13 +4,16 @@ import type { Address } from 'viem';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { useEnsAddress, useEnsAvatar, useEnsName } from 'wagmi';
-import { Avatar, addressUtils, type IAvatarProps, ssrUtils } from '../../../../core';
+import { Avatar, addressUtils, checkLabel, type IAvatarProps, ssrUtils } from '../../../../core';
+import { warnDroppedOverride } from '../../../../core/components/addressResolution/addressLabelUtils';
 import type { IWeb3ComponentProps } from '../../../types';
 import { ensUtils } from '../../../utils';
 
 export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb3ComponentProps {
     /**
-     * ENS name of the user to lookup avatar src.
+     * Optional override: an ENS name to look the avatar up from, for a name not yet set as the address's primary name.
+     * Leave it unset normally: the avatar is looked up from the address. A name that fails the checks of a saved name
+     * (safe to show, not looking like an address) is ignored.
      */
     ensName?: string;
     /**
@@ -33,7 +36,13 @@ export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb
  *   resolved address, generated only client-side (not during SSR).
  */
 export const MemberAvatar: React.FC<IMemberAvatarProps> = (props) => {
-    const { ensName, address, avatarSrc, chainId = mainnet.id, wagmiConfig, ...otherProps } = props;
+    const { ensName: ensNameProp, address, avatarSrc, chainId = mainnet.id, wagmiConfig, ...otherProps } = props;
+    const isEnsNameSafe = ensNameProp == null || checkLabel({ label: ensNameProp }).ok;
+    const ensName = isEnsNameSafe ? ensNameProp : undefined;
+
+    if (!isEnsNameSafe) {
+        warnDroppedOverride('MemberAvatar', 'ensName', ensNameProp);
+    }
 
     const isValidAddress = addressUtils.isAddress(address);
     const isValidENSName = ensUtils.isEnsName(ensName);

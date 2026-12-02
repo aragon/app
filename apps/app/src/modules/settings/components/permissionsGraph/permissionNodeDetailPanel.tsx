@@ -38,12 +38,8 @@ export const PermissionNodeDetailPanel: React.FC<
         ANY_ADDR,
     );
 
-    // Unresolved nodes are labelled with their own truncated address, so that
-    // case renders as an address instead of a name. The panel header is the
-    // drag handle and the address row below owns the copy control, so the
-    // reveal stays passive here.
-    const isAddressLabel =
-        addressUtils.truncateAddress(node.address) === node.label;
+    // A node with no name is only an address, shown through the widget.
+    const isAddressLabel = node.label == null;
 
     const explorerUrl = isSentinelAddress
         ? undefined
@@ -68,7 +64,6 @@ export const PermissionNodeDetailPanel: React.FC<
                             <AddressOutput
                                 address={node.address}
                                 className="text-surface-primary-panel-title"
-                                copy={false}
                             />
                         ) : (
                             <p className="truncate text-surface-primary-panel-title">
@@ -118,16 +113,14 @@ export const PermissionNodeDetailPanel: React.FC<
                         </DefinitionList.Item>
                         {!isSentinelAddress && (
                             <DefinitionList.Item
-                                link={{
-                                    href: explorerUrl,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.settings.daoPermissionsPage.graphView.detail.address',
                                 )}
                             >
-                                {node.address}
+                                <AddressOutput
+                                    address={node.address}
+                                    href={explorerUrl}
+                                />
                             </DefinitionList.Item>
                         )}
                     </DefinitionList.Container>

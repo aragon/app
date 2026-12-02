@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     ChainEntityType,
     DefinitionList,
     formatterUtils,
@@ -133,11 +134,6 @@ export const TokenProcessBodyField = (props: ITokenProcessBodyFieldProps) => {
               })
             : undefined;
 
-    const tokenProps = {
-        link: { href: tokenLink, isOnchainEntity: true },
-        description: tokenDescription,
-    };
-
     const contractInfo = useDaoPluginInfo({
         daoId,
         address: isExisting ? body.address : '',
@@ -164,10 +160,10 @@ export const TokenProcessBodyField = (props: ITokenProcessBodyFieldProps) => {
                     ),
                 )}
             <DefinitionList.Item
+                description={tokenDescription}
                 term={t('app.plugins.token.tokenProcessBodyField.tokenTerm')}
-                {...tokenProps}
             >
-                {tokenAddress}
+                <AddressOutput address={tokenAddress} href={tokenLink} />
             </DefinitionList.Item>
             {numberOfMembers! > 0 && (
                 <DefinitionList.Item
