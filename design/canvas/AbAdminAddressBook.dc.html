@@ -44,8 +44,8 @@
             <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
           </div>
           <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.trigger}}" constrain-content-width="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-select="{{row.edit}}">Edit</x-import>
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-select="{{row.remove}}">Remove</x-import>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="PEN" icon-position="left" on-select="{{row.edit}}">Edit</x-import>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-select="{{row.remove}}">Remove</x-import>
           </x-import>
         </x-import>
       </sc-for>

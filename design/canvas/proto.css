@@ -352,3 +352,8 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 /* DESIGN CHANGE (not in the branch code): no inline copy button beside an address on the page surfaces, since the hover has it. The copy
    in the kit popover, in the contact card and on signing surfaces (AddressDisplayBoundary) stays. */
 .ab-frame [data-address-trigger] + button[aria-label="Copy"]:not([data-design-variant="contactCard"] *) { display: none; }
+
+/* Tweak addressField = addressInput (DESIGN PROPOSAL): a fixed address in the name dialog is a read-only line, not a disabled input. */
+.ab-fixed-address { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.ab-fixed-address__label { margin: 0; } /* the kit field label: type-label text-surface-primary */
+.ab-fixed-address__row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); }

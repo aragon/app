@@ -23,7 +23,21 @@ body{margin:0}
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{close}}"></x-import>
   <x-import component-from-global-scope="GovUiKit.Dialog.Content">
     <div class="ab-form">
+      <sc-if value="{{useInputText}}" hint-placeholder-val="{{true}}">
       <x-import component-from-global-scope="GovUiKit.InputText" label="Address" placeholder="0x…" disabled="{{addressFixed}}" value="{{address}}" variant="{{addressVariant}}" alert="{{addressAlert}}" on-change="{{changeAddress}}"></x-import>
+      </sc-if>
+      <sc-if value="{{useAddressInput}}" hint-placeholder-val="{{false}}">
+      <x-import component-from-global-scope="GovUiKit.AddressInput" label="Address" placeholder="ENS or 0x…" chain-id="{{one}}" value="{{addressInputValue}}" variant="{{addressVariant}}" alert="{{addressAlert}}" on-change="{{changeAddressInput}}" on-accept="{{acceptAddress}}"></x-import>
+      </sc-if>
+      <sc-if value="{{useFixedAddress}}" hint-placeholder-val="{{false}}">
+      <div class="ab-fixed-address" data-design-variant="addressInput">
+        <p class="ab-fixed-address__label type-label text-surface-primary">Address</p>
+        <div class="ab-fixed-address__row">
+          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="sm"></x-import>
+          <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}" chain-id="{{one}}" address-only="{{yes}}" href="{{explorer}}" copy="{{yes}}" popover="{{no}}"></x-import>
+        </div>
+      </div>
+      </sc-if>
       <x-import component-from-global-scope="GovUiKit.InputText" label="Name" value="{{name}}" variant="{{nameVariant}}" alert="{{nameAlert}}" on-change="{{changeName}}"></x-import>
       <sc-if value="{{startsWithHex}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertInline" message="This name starts with 0x. People may take it for an address." variant="warning"></x-import>
@@ -73,7 +87,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"ctx":{"editor":null},"onSave":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"ctx":{"editor":null},"addressField":{"editor":null},"onSave":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: the app's WorkspaceAliasDialog (apps/app: modules/workspace/dialogs/workspaceAliasDialog/
 // workspaceAliasDialog.tsx + useAddressKind.ts, branch f/address-book), all real kit components (InputText, AlertInline, AlertCard,
 // InputContainer + Dropdown as the app's NetworkInput with its "All networks" option). Title "Add address" (also from "Name this
@@ -115,7 +129,7 @@ class Component extends DCLogic {
       address: start, name: alias ? alias.name : (ctx.name || ''),
       network: alias ? alias.network : account ? account.network : ctxNet ? ctxNet.key : null,
       networkTouched: false, addressDirty: false, nameDirty: !!alias, submitted: false, saving: false,
-      kind: null
+      kind: null, addressInput: start
     };
     this.startNetwork = this.state.network;
   }
@@ -133,7 +147,24 @@ class Component extends DCLogic {
     this.kt = setTimeout(() => this.setState({ kind: b.isContract(address) ? 'contract' : 'wallet' }, () => this.syncNetwork()), 700);
   }
   setAddress(v) {
-    this.setState({ address: v, addressDirty: true }, () => { this.syncNetwork(); this.checkKind(); });
+    this.setState({ address: v, addressDirty: true }, () => { this.syncNetwork(); this.checkKind(); this.suggestName(); });
+  }
+  // DESIGN CHANGE (not in the branch code): an empty, untouched Name takes the address's suggested name (ENS without its TLD, else the
+  // newest other workspace's name), as when the dialog opens for an address.
+  suggestName() {
+    const b = this.props.book || {}, s = this.state;
+    if (s.nameDirty || s.name || !isAddress(s.address) || typeof b.suggestName !== 'function') return;
+    const n = b.suggestName(s.address);
+    if (n) this.setState({ name: n });
+  }
+  // Tweak addressField = addressInput (DESIGN PROPOSAL): the kit's AddressInput takes an ENS name or an address. The canvas cannot reach
+  // ENS, so a mock ENS name (book.ensToAddress) resolves here; onAccept handles what the kit resolves itself.
+  setAddressInput(v) {
+    const b = this.props.book || {};
+    const raw = v || '';
+    const mock = typeof b.ensToAddress === 'function' ? b.ensToAddress(raw.trim()) : '';
+    this.setState({ addressInput: raw });
+    this.setAddress(mock || (isAddress(raw) ? raw : raw.trim() ? raw : ''));
   }
   // The app's effect: unless editing or picked by the user, the network follows the account's, else All networks for a wallet,
   // else the screen's network (or All networks on none).
@@ -211,6 +242,13 @@ class Component extends DCLogic {
       addressAlert: showAddressError ? { message: c.addressError, variant: 'critical' } : undefined,
       name: s.name, nameAlert: showNameError ? { message: c.nameError, variant: 'critical' } : undefined,
       changeAddress: (e) => this.setAddress((e && e.target ? e.target.value : '') || ''),
+      useInputText: this.props.addressField !== 'addressInput',
+      useAddressInput: this.props.addressField === 'addressInput' && !(c.isEdit || !!ctx.address),
+      useFixedAddress: this.props.addressField === 'addressInput' && (c.isEdit || !!ctx.address),
+      addressInputValue: s.addressInput || '', one: 1, yes: true, no: false,
+      explorer: 'https://etherscan.io/address/' + s.address,
+      changeAddressInput: (v) => this.setAddressInput(typeof v === 'string' ? v : (v && v.target ? v.target.value : '')),
+      acceptAddress: (val) => { if (val && val.address && !GovUiKit.addressUtils.isAddressEqual(val.address, this.state.address)) this.setAddress(val.address); },
       changeName: (e) => this.setState({ name: (e && e.target ? e.target.value : '') || '', nameDirty: true }),
       startsWithHex: c.result.ok && (c.result.warnings || []).indexOf('looks-like-address') >= 0,
       networkTrigger: trigger, allSelected: s.network == null, pickAll: () => pick(null),

@@ -56,7 +56,7 @@
   <dc-import name="DaoWalletUser" on-close="{{closeDialog}}" on-disconnect="{{disconnect}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{dialog.name}}" hint-placeholder-val="{{false}}">
-  <dc-import name="AbNameAddressDialog" book="{{book}}" ctx="{{nameCtx}}" on-save="{{saveName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
+  <dc-import name="AbNameAddressDialog" book="{{book}}" ctx="{{nameCtx}}" address-field="{{addressField}}" on-save="{{saveName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{dialog.remove}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
@@ -71,7 +71,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"inputText"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -243,6 +243,7 @@ class Component extends DCLogic {
       if (q.get('dialog') === 'add') { s.dialog = 'name'; s.nameCtx = { mode: 'add', address: M[6], chainId: 1 }; }
       if (q.get('entries')) s.entriesQuery = q.get('entries');
       if (q.get('popoverLayout')) s.layoutQuery = q.get('popoverLayout');
+      if (q.get('addressField')) s.addressFieldQuery = q.get('addressField');
       return s;
     } catch (e) { return {}; }
   }
@@ -367,6 +368,8 @@ class Component extends DCLogic {
       nets: NETS, netByKey, netById, nameErrors: NAME_ERRORS,
       ensName: (address) => ens[String(address).toLowerCase()] || '',
       otherNames: (address) => this.otherNames(address),
+      ensToAddress: (name) => { const n = String(name || '').toLowerCase(); const hit = Object.keys(ens).find((a) => ens[a] && ens[a].toLowerCase() === n); return hit ? checksum(hit) : ''; },
+      suggestName: (address) => this.ensSuggestion(address),
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
       workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases
     };
@@ -405,6 +408,9 @@ class Component extends DCLogic {
       entries: this.entries(), resolve: this.resolver(), edit: this.editAddress,
       routeChainId: s.page === 'admin' || s.scope === 'all' ? undefined : 1,
       // The card's network: the route's, and Ethereum where a route has none (every address of this flow is on Ethereum).
+      // Tweak addressField (also ?addressField=): inputText (the branch: InputText, disabled when the address is fixed) | addressInput
+      // (DESIGN PROPOSAL: the kit's AddressInput when typing one, a read-only address line when it is fixed).
+      addressField: (s.addressFieldQuery || this.props.addressField) === 'addressInput' ? 'addressInput' : 'inputText',
       contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact, dialogOpen: !!s.dialog,
       wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
       openAdmin: () => this.nav('admin'),

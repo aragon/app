@@ -34,7 +34,7 @@
     <ul class="ab-card__rows">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
         <li class="{{row.cls}}">
-          <span class="ab-card__tile"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{row.icon}}" size="sm"></x-import></span>
+          <sc-if value="{{row.warning}}" hint-placeholder-val="{{false}}"><span class="ab-card__tile"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{row.icon}}" size="sm"></x-import></span></sc-if>
           <span class="ab-card__text"><strong class="ab-card__strong">{{row.strong}}</strong>{{row.rest}}</span>
         </li>
       </sc-for>
@@ -155,7 +155,7 @@ class Component extends DCLogic {
     // Other workspaces' names for the address, newest first, one row each, the way ENS is listed: never the inline name.
     (!s.addressOnly && address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ icon: 'APP_MEMBERS', strong: o.name, rest: ' in ' + o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
-    rows.forEach((row) => { row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
+    rows.forEach((row) => { row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
     // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
     const vw = window.innerWidth, vh = window.innerHeight;
