@@ -31,24 +31,22 @@
     <p class="ab-noresults">{{noResultsText}}</p>
   </sc-if>
   <sc-if value="{{listVisible}}" hint-placeholder-val="{{false}}">
-    <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Contacts" items-count="{{rowCount}}" data-design-variant="contactRow">
-      <x-import component-from-global-scope="GovUiKit.DataList.Container">
-        <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
-          <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related px-inset-item py-inset-item--16-24">
-            <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md" class-name="shrink-0" badge="{{row.badge}}"></x-import>
-            <div class="flex min-w-0 grow flex-col">
-              <span class="ab-account__name">{{row.name}}</span>
-              <span class="ab-account__meta"><span class="text-surface-primary">{{row.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
-              <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
-            </div>
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.menuTrigger}}" constrain-content-width="{{no}}" size="md">
-              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="PEN" icon-position="left" on-select="{{row.edit}}">Edit</x-import>
-              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-select="{{row.remove}}">Remove</x-import>
-            </x-import>
+    <div class="ab-stack ab-stack--12" data-design-variant="contactRow">
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+        <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row">
+          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md" class-name="shrink-0" badge="{{row.badge}}"></x-import>
+          <div class="ab-card-row__main">
+            <span class="ab-account__name">{{row.name}}</span>
+            <span class="ab-account__meta"><span class="text-surface-primary">{{row.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
+            <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
+          </div>
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.menuTrigger}}" constrain-content-width="{{no}}" size="md">
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="PEN" icon-position="left" on-select="{{row.edit}}">Edit</x-import>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-select="{{row.remove}}">Remove</x-import>
           </x-import>
-        </sc-for>
-      </x-import>
-    </x-import>
+        </x-import>
+      </sc-for>
+    </div>
   </sc-if>
   <sc-if value="{{cardsVisible}}" hint-placeholder-val="{{true}}">
     <div class="ab-stack">
@@ -114,9 +112,9 @@ class Component extends DCLogic {
     });
     return {
       no: false, yes: true, rows, rowCount: rows.length,
-      // Tweak contactRow (AddressBook, via book.contactRow): branch = the branch's cards; list = DESIGN PROPOSAL, the kit's DataList
-      // (Root, Container, Item) with each row built exactly like the admin page's own account rows (workspaceAccountItem.tsx): avatar,
-      // the name in type-title-item--compact-card, then the network and the short address (AddressOutput addressOnly, no copy), and ⋮.
+      // Tweak contactRow (AddressBook, via book.contactRow): branch = the branch's cards; list = DESIGN PROPOSAL, each contact built
+      // exactly like the admin page's own removable account rows (workspaceAccountItem.tsx: a row with a menu is a Card with
+      // p-inset-surface, not a DataList.Item link): avatar with network badge, name, network and short address, and ⋮.
       listVisible: visible.length > 0 && book.contactRow === 'list', cardsVisible: visible.length > 0 && book.contactRow !== 'list',
       title: 'Contacts',
       hasAliases: aliases.length > 0, isEmpty: aliases.length === 0,
