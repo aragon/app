@@ -199,16 +199,11 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     });
 
     it('renders the member information', () => {
-        const ens = 'member.eth';
         const address = '0x1234567890123456789012345678901234567890';
         const member = generateMember({ address });
         useMemberSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: member }),
         );
-        useEnsNameSpy.mockReturnValue({
-            data: ens,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
         render(createTestComponent({ address }));
 
         expect(
@@ -229,16 +224,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         );
 
         expect(
-            screen.getByText(/daoMemberDetailsPage.aside.details.ens/),
-        ).toBeInTheDocument();
-        const memberEnsLink = screen.getByRole('link', { name: ens });
-        expect(memberEnsLink).toBeInTheDocument();
-        expect(memberEnsLink).toHaveAttribute(
-            'href',
-            expect.stringMatching(member.address),
-        );
-
-        expect(
             screen.getByText(
                 /daoMemberDetailsPage.aside.details.firstActivity/,
             ),
@@ -254,7 +239,28 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the shortened aragon name in the header but keeps the full ENS in the aside', () => {
+    it('never shows a name read from a reverse record alone, which the address may not own', () => {
+        const address = '0x1234567890123456789012345678901234567890';
+        useMemberSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateMember({ address }),
+            }),
+        );
+        // The page never shows a name taken from the reverse record.
+        useEnsNameSpy.mockReturnValue({
+            data: 'vitalik.eth',
+            isLoading: false,
+        } as ReturnType<typeof ensModule.useEnsName>);
+
+        render(createTestComponent({ address }));
+
+        expect(screen.queryByText(/vitalik\.eth/)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/daoMemberDetailsPage\.aside\.details\.ens/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows the shortened aragon name in the header, and the address in the aside', () => {
         const address = '0x1234567890123456789012345678901234567890';
         useMemberSpy.mockReturnValue(
             generateReactQueryResultSuccess({
@@ -273,9 +279,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         expect(
             screen.getByRole('heading', { level: 1, name: 'alice' }),
         ).toBeInTheDocument();
-        expect(
-            screen.getByRole('link', { name: 'alice.aragon.eth' }),
-        ).toBeInTheDocument();
+        expect(screen.queryByText('alice.aragon.eth')).not.toBeInTheDocument();
     });
 
     it('renders bio and ENS links when records are present', () => {

@@ -14,7 +14,8 @@ const ensReadExceptions = [
     'modules/application/dialogs/aragonProfileReleaseTransactionDialog/',
     'modules/application/dialogs/aragonProfileSetPrimaryEnsTransactionDialog/',
     'modules/application/dialogs/userDialog/',
-    // The ENS name is the key of a text-record lookup (delegate statement, profile records), not a display name.
+    // The ENS name keys the text records shown as the member's own (delegate statement, profile). `useEnsName` gives it
+    // only when its forward record points back to the address (pinned in `useEnsName.test.ts`).
     'modules/governance/components/delegationStatementCard/',
     'modules/governance/pages/daoMemberDetailsPage/',
 ];

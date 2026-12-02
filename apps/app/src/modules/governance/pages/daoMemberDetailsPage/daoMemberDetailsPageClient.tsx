@@ -156,9 +156,9 @@ export const DaoMemberDetailsPageClient: React.FC<
 
     const { data: ensName } = useEnsName(address);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
-    // The name of the member from the address book (ENS with the Aragon registry suffix stripped). The ENS name above
-    // is still read for the profile records, which the address book does not give.
-    // Without a name, the breadcrumb shows the short address and the title the full one, as before.
+    // The name of the member from the address book (ENS with the Aragon registry suffix stripped). The ENS name above,
+    // given only when its forward record points back to the address, keys the profile records: the address book has none.
+    // Without a name, the breadcrumb shows the short address and the title the full one.
     const memberName = useResolveAddressText(address);
     const title = useResolveAddressText(address, undefined, {
         showCompleteAddress: true,
@@ -302,19 +302,6 @@ export const DaoMemberDetailsPageClient: React.FC<
                                     href={addressUrl}
                                 />
                             </DefinitionList.Item>
-                            {ensName && addressUrl && (
-                                <DefinitionList.Item
-                                    term={t(
-                                        'app.governance.daoMemberDetailsPage.aside.details.ens',
-                                    )}
-                                >
-                                    <AddressOutput
-                                        address={address}
-                                        href={addressUrl}
-                                        label={ensName}
-                                    />
-                                </DefinitionList.Item>
-                            )}
                             <DefinitionList.Item
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.firstActivity',

@@ -2131,7 +2131,6 @@
         "aside": {
           "details": {
             "address": "Address",
-            "ens": "ENS",
             "firstActivity": "First activity",
             "latestActivity": "Latest activity",
             "latestActivityUnit": "{{unit}} ago",
