@@ -140,7 +140,7 @@
         </div>
         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
           <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain" children="Ethereum"></x-import></div>
-          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" copy-value="{{safeAddress}}" link="{{safeAppLink}}" children="{{safeAddress}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{safeAddress}}" address-only="{{yes}}" href="{{safeAppLink.href}}"></x-import></x-import>
         </x-import>
         <div class="aside-octav">
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="{{octav}}" target="_blank" class-name="w-full">View on Octav</x-import>
@@ -176,6 +176,8 @@
 // part of this prototype; WsTransactions.dc.html has them). The first row starts open.
 // Props: book, txs (id, nonce, fn, to, data, safeTxHash, count, required, ...), wallet ('connected' or not; missing = connected),
 // onReview(id).
+// DESIGN CHANGE (not in the branch code): a definition row whose term is an address (DAO address, Address, Plugin address, Safe
+// address) shows the address (AddressOutput addressOnly, linked), not the name it resolves to; party rows keep the resolved name.
 class Component extends DCLogic {
   state = { open: 'tx5', simulating: {}, simAt: {} };
   timers = [];

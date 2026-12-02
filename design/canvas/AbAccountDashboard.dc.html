@@ -114,7 +114,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contract</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="DAO address" link="{{dao.addressLink}}" children="{{dao.address}}"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="DAO address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{dao.address}}" address-only="{{yes}}" href="{{dao.addressLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="{{dao.address}}" link="{{dao.addressLink}}" children="{{dao.ens}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{dao.creationLink}}" children="{{dao.launched}}"></x-import>
               </x-import>
@@ -224,7 +224,7 @@ body{margin:0}
         <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}">The 3-of-5 council Safe of Northstar. It holds the ecosystem treasury and executes the transactions the council approves.</x-import>
         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
           <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
-          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" copy-value="{{safe.address}}" link="{{safe.addressLink}}" children="{{safe.address}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{safe.address}}" address-only="{{yes}}" href="{{safe.addressLink.href}}"></x-import></x-import>
         </x-import>
         <div class="flex flex-col items-center gap-y-related pt-inset-surface-flat--fixed-16">
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="{{safe.octav}}" target="_blank" class-name="w-full">View on Octav</x-import>
@@ -264,6 +264,8 @@ body{margin:0}
 // onReview(id), onNav(target).
 const hour = 3600000;
 const day = 24 * hour;
+// DESIGN CHANGE (not in the branch code): a definition row whose term is an address (DAO address, Address, Plugin address, Safe
+// address) shows the address (AddressOutput addressOnly, linked), not the name it resolves to; party rows keep the resolved name.
 class Component extends DCLogic {
   state = { body: 'tv' };
   click = (e) => {
