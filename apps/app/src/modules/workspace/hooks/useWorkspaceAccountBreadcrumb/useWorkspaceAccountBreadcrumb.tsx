@@ -30,8 +30,8 @@ export interface IUseWorkspaceAccountBreadcrumbParams {
  * the crumb scopes the selector to the account, which is allowed as the account is a first-class object.
  *
  * The label follows the workspace label (`workspaceUtils.getAccountLabel`): the name the workspace gave the account,
- * else the indexed name, else the truncated address. The registry is read on the client only, so the server and the
- * first client render show the indexed name.
+ * else the indexed name, else the truncated address. The page renders only once `WorkspaceGate` has read the
+ * workspace under the same query, so the workspace name is there from the first render.
  * @returns The account breadcrumb, or undefined outside a workspace, on a scoped selection and while the DAO loads.
  */
 export const useWorkspaceAccountBreadcrumb = (
