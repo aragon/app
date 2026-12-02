@@ -19,8 +19,11 @@
   <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
   <div class="ab-card__top">
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
-    <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="{{editLabel}}" title="{{editLabel}}" on-click="{{edit}}"></x-import>
+    <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="Edit contact" title="Edit contact" on-click="{{edit}}"></x-import>
+    </sc-if>
+    <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
+      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" icon-left="PLUS" on-click="{{edit}}">Contact</x-import>
     </sc-if>
   </div>
   <sc-if value="{{hasName}}" hint-placeholder-val="{{true}}">
@@ -68,7 +71,8 @@
 // Rows: "Saved to contacts" (your workspace's name, PERSON), "Saved in <workspace>" (another workspace's, APP_MEMBERS), "Account in
 // <workspace>" (a workspace account, BLOCKCHAIN_SMARTCONTRACT), "<name> on ENS" (the address's ENS name from useEnsName,
 // BLOCKCHAIN_BLOCKCHAIN), a name bound to one network says which; one row per kit warning, in the kit's copy (WARNING).
-// "Edit contact" (a name is saved in your workspace: the dialog in edit mode) / "Add contact" (otherwise: add mode, the address fixed).
+// A saved contact: the PEN icon button "Edit contact" (the dialog in edit mode). Not in your contacts (unnamed, ENS only, another
+// workspace's or an account name): a "+ Contact" button, as in the admin Contacts section (add mode, the address fixed).
 // Copy (COPY, then CHECKMARK) copies the checksummed address; LINK_EXTERNAL opens it on Etherscan (every route of this flow is Ethereum).
 // Props: book (ensName, aliases, workspace), chainId (the route's network, Ethereum where a route has none: every address here is on
 // Ethereum), onEditContact(address, chainId).
@@ -170,7 +174,7 @@ class Component extends DCLogic {
       yes: true, no: false, hasName: !!(r && r.label), noName: !(r && r.label),
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
-      canEdit: !s.addressOnly && !!address, editLabel: saved ? 'Edit contact' : 'Add contact',
+      canEditSaved: !s.addressOnly && !!address && saved, canAdd: !s.addressOnly && !!address && !saved,
       edit: () => {
         this.hovering = false;
         this.setState({ open: false });
