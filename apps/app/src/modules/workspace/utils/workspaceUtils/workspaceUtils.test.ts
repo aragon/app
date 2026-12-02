@@ -37,6 +37,26 @@ describe('workspace utils', () => {
         });
     });
 
+    describe('parseAccountId', () => {
+        it('returns the network and address of an account id, in any casing', () => {
+            const address = addressOne.toLowerCase();
+
+            expect(
+                workspaceUtils.parseAccountId(`citrea-mainnet-${address}`),
+            ).toEqual({ network: Network.CITREA_MAINNET, address });
+        });
+
+        it.each([
+            'all',
+            'not-an-account',
+            addressOne,
+            `unknown-network-${addressOne}`,
+            'citrea-mainnet-0x123',
+        ])('returns undefined for %s, which is not an account id', (id) => {
+            expect(workspaceUtils.parseAccountId(id)).toBeUndefined();
+        });
+    });
+
     describe('findAccountById', () => {
         const daoAccount: IWorkspaceAccount = {
             id: `citrea-mainnet-${addressOne}`,
@@ -73,14 +93,9 @@ describe('workspace utils', () => {
             );
         });
 
-        it.each([
-            'all',
-            'not-an-account',
-            `unknown-network-${addressOne}`,
-            'citrea-mainnet-0x123',
-        ])('finds no account for %s, which is not an account id', (id) => {
+        it('finds no account for a value that is not an account id', () => {
             expect(
-                workspaceUtils.findAccountById(accounts, id),
+                workspaceUtils.findAccountById(accounts, 'all'),
             ).toBeUndefined();
         });
 

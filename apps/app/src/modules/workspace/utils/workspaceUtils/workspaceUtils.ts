@@ -1,5 +1,6 @@
 import { addressUtils, ensUtils } from '@aragon/gov-ui-kit';
-import { getAddress } from 'viem';
+// biome-ignore lint/style/noRestrictedImports: parseAccountId also runs on server pages, where the gov-ui-kit client shim breaks; called with { strict: false } below.
+import { getAddress, isAddress } from 'viem';
 import { normalize } from 'viem/ens';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { Network } from '@/shared/api/daoService';
@@ -156,6 +157,24 @@ class WorkspaceUtils {
     };
 
     /**
+     * Parses an account ID, e.g. the `scope` of a URL or the account of an account route. Checks the shape only,
+     * `{network}-{address}` with a known network and an address in any casing: whether the account exists is for the
+     * lookup to tell.
+     * @param accountId - ID of the account, `{network}-{address}`.
+     * @returns The network and address it names, or undefined when it names none.
+     */
+    parseAccountId = (
+        accountId: string,
+    ): IWorkspaceNetworkAddress | undefined => {
+        const { network, address } = daoUtils.parseDaoId(accountId);
+        const isValid =
+            networkUtils.isValidNetwork(network) &&
+            isAddress(address, { strict: false });
+
+        return isValid ? { network, address } : undefined;
+    };
+
+    /**
      * Finds the account of the given list that an account ID names, e.g. the `scope` of a URL.
      *
      * Matches on network and address rather than on the ID string, because a stored ID is checksummed
@@ -171,12 +190,9 @@ class WorkspaceUtils {
         accounts: IWorkspaceAccount[],
         accountId: string,
     ): IWorkspaceAccount | undefined => {
-        const networkAddress = daoUtils.parseDaoId(accountId);
+        const networkAddress = this.parseAccountId(accountId);
 
-        if (
-            !networkUtils.isValidNetwork(networkAddress.network) ||
-            !addressUtils.isAddress(networkAddress.address)
-        ) {
+        if (networkAddress == null) {
             return undefined;
         }
 

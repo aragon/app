@@ -1,14 +1,11 @@
 import { notFound, redirect } from 'next/navigation-server';
 import { cache } from 'react';
-// biome-ignore lint/style/noRestrictedImports: server-only code cannot use the gov-ui-kit client shim; called with { strict: false } below.
-import { isAddress } from 'viem';
 import type { Network } from '@/shared/api/daoService';
 import type {
     IPageSearchParams,
     IWorkspaceAccountPageParams,
 } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspaceAccountInfo,
     workspaceQueryService,
@@ -63,14 +60,8 @@ class WorkspaceAccountInfoUtils {
      * @param accountId - ID of the account on the route, `{network}-{address}`.
      * @returns True when the ID can name an account.
      */
-    isValidAccountId = (accountId: string): boolean => {
-        const { network, address } = daoUtils.parseDaoId(accountId);
-
-        return (
-            networkUtils.isValidNetwork(network) &&
-            isAddress(address, { strict: false })
-        );
-    };
+    isValidAccountId = (accountId: string): boolean =>
+        workspaceUtils.parseAccountId(accountId) != null;
 
     /**
      * Looks the account of an account-scoped route up in the workspace accounts API. Never throws: a malformed ID
@@ -83,18 +74,18 @@ class WorkspaceAccountInfoUtils {
      */
     resolveAccount = cache(
         async (accountId: string): Promise<IWorkspaceAccountLookup> => {
-            if (!this.isValidAccountId(accountId)) {
+            const networkAddress = workspaceUtils.parseAccountId(accountId);
+
+            if (networkAddress == null) {
                 return {
                     accountInfo: undefined,
                     accountState: WorkspaceAccountState.NOT_FOUND,
                 };
             }
 
-            const { network, address } = daoUtils.parseDaoId(accountId);
-
             try {
                 const accountInfos = await workspaceQueryService.getAccounts({
-                    body: { accounts: [{ network, address }] },
+                    body: { accounts: [networkAddress] },
                 });
                 // The lookup names a single account, so its only entry is that account.
                 const accountInfo = accountInfos[0];

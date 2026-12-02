@@ -193,13 +193,8 @@ describe('workspaceUrl utils', () => {
             expect(workspaceUrlUtils.parseScope(undefined)).toBeUndefined();
         });
 
-        it.each([
-            `unknown-network-${address}`,
-            `${Network.ETHEREUM_MAINNET}-0x123`,
-            address,
-            'all',
-        ])('returns undefined for the malformed scope %s', (value) => {
-            expect(workspaceUrlUtils.parseScope(value)).toBeUndefined();
+        it('returns undefined for a malformed scope', () => {
+            expect(workspaceUrlUtils.parseScope('all')).toBeUndefined();
         });
     });
 
