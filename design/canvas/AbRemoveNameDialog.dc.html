@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remove a name</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.DialogAlert.Root" open="{{yes}}" variant="critical" on-open-change="{{openChange}}" hidden-description="Confirm the removal of a saved name">
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Header" title="{{title}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Content">
+    <div class="ab-remove">
+      <p class="ab-remove__text">This name will no longer show for this address.</p>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Footer" action-button="{{actionButton}}" cancel-button="{{cancelButton}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"alias":{"editor":null},"onRemove":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// PART of AddressBook.dc.html: the app's WorkspaceRemoveAliasDialog (apps/app: modules/workspace/dialogs/workspaceRemoveAliasDialog,
+// branch f/address-book; definition variant 'critical'), a kit DialogAlert: "Remove <name>?", "This name will no longer show for this
+// address.", Remove (loading ~0.5 s, then onRemove()) and Cancel (onClose()). The prototype then drops the name for that address and
+// network, and the address falls back to its next source (a known account, another workspace, ENS) or its short address everywhere.
+// Props: book (unused), alias ({ address, name, network }), onRemove(), onClose().
+class Component extends DCLogic {
+  state = { busy: false };
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const alias = this.props.alias || { name: '' };
+    const close = () => { if (!this.state.busy && typeof this.props.onClose === 'function') this.props.onClose(); };
+    return {
+      yes: true, title: 'Remove ' + alias.name + '?',
+      actionButton: { label: 'Remove', isLoading: this.state.busy, onClick: () => { this.setState({ busy: true }); this.t = setTimeout(() => { if (typeof this.props.onRemove === 'function') this.props.onRemove(); }, 500); } },
+      cancelButton: { label: 'Cancel', onClick: close },
+      openChange: (o) => { if (!o) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

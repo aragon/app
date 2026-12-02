@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address book section</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<section class="page-section page-section--compact ab-addressbook">
+  <div class="ab-section__head">
+    <div class="page-section__header">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">{{title}}</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{add}}">Add address</x-import>
+    </div>
+    <p class="ab-section__description">Names are saved in this browser only. They are not shared with other devices or people.</p>
+  </div>
+  <sc-if value="{{hasAliases}}" hint-placeholder-val="{{true}}">
+    <x-import component-from-global-scope="GovUiKit.InputSearch" aria-label="Search by name or address" placeholder="Search by name or address" value="{{search}}" on-change="{{onSearch}}"></x-import>
+  </sc-if>
+  <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+    <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No names yet" description="Add a name to see it instead of an address." is-stacked="{{no}}" object-illustration="{{walletIllustration}}" primary-button="{{emptyButton}}"></x-import>
+  </sc-if>
+  <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
+    <p class="ab-noresults">{{noResultsText}}</p>
+  </sc-if>
+  <sc-if value="{{hasVisible}}" hint-placeholder-val="{{true}}">
+    <div class="ab-stack">
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+        <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row">
+          <div class="ab-card-row__main ab-card-row__main--gap">
+            <div class="ab-alias__line">
+              <bdi class="ab-alias__name">{{row.name}}</bdi>
+              <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{row.address}}" size="sm"><span class="ab-alias__address">{{row.address}}</span></x-import>
+            </div>
+            <p class="ab-alias__note">{{row.networkName}}</p>
+            <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
+          </div>
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.trigger}}" constrain-content-width="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-select="{{row.edit}}">Edit</x-import>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-select="{{row.remove}}">Remove</x-import>
+          </x-import>
+        </x-import>
+      </sc-for>
+    </div>
+  </sc-if>
+</section>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"aliases":{"editor":null},"onAdd":{"editor":null},"onEdit":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":900,"height":600}}'>
+// PART of AbAdmin.dc.html: the Address book section of the Workspace admin page (apps/app: modules/workspace/pages/workspaceAdminPage/
+// workspaceAdminAddressBook.tsx, branch f/address-book). Page.MainSection "Address book (<count>)" with the secondary "Add address"
+// action and the local-storage note; a search (by name or address) once there are names; the names sorted by name, each a Card with
+// the name, the full address with its copy button (names are checked here, so the address shows in full and wraps on a narrow screen),
+// the network ("All networks" or its name) and, for a stored name that breaks the rules, the reason in red (it is shown nowhere else).
+// The ⋮ menu: Edit (onEdit(alias): the dialog in edit mode) and Remove (onRemove(alias): the confirmation). No names: the kit's
+// CardEmptyState "No names yet" with "Add address". A search with no match: "No results for “…”.".
+// Props: book (validateName, nameErrors, netByKey), aliases, onAdd(), onEdit(alias), onRemove(alias).
+class Component extends DCLogic {
+  state = { search: '' };
+  renderVals() {
+    const book = this.props.book || {};
+    const aliases = Array.isArray(this.props.aliases) ? this.props.aliases : [];
+    const q = this.state.search.trim().toLowerCase();
+    const visible = aliases
+      .filter((a) => a.name.toLowerCase().includes(q) || a.address.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const h = React.createElement;
+    const call = (fn, arg) => { if (typeof fn === 'function') fn(arg); };
+    const rows = visible.map((a) => {
+      const result = book.validateName ? book.validateName(a.name) : { ok: true };
+      const net = a.network == null ? 'All networks' : ((book.netByKey && book.netByKey(a.network)) || {}).name || 'Unknown network';
+      return {
+        name: a.name, address: a.address, networkName: net,
+        hasError: !result.ok, error: !result.ok && book.nameErrors ? book.nameErrors[result.reason] : '',
+        trigger: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'sm', variant: 'tertiary', 'aria-label': 'Actions for ' + a.name }),
+        edit: () => call(this.props.onEdit, a),
+        remove: () => call(this.props.onRemove, a)
+      };
+    });
+    return {
+      no: false, rows,
+      title: 'Address book (' + aliases.length + ')',
+      hasAliases: aliases.length > 0, isEmpty: aliases.length === 0,
+      noResults: aliases.length > 0 && visible.length === 0, hasVisible: visible.length > 0,
+      noResultsText: 'No results for “' + this.state.search.trim() + '”.',
+      search: this.state.search, onSearch: (e) => this.setState({ search: (e && e.target ? e.target.value : '') || '' }),
+      add: () => call(this.props.onAdd),
+      walletIllustration: { object: 'WALLET' },
+      emptyButton: { label: 'Add address', onClick: () => call(this.props.onAdd) }
+    };
+  }
+}
+</script>
+</body>
+</html>

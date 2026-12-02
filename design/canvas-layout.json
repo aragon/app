@@ -1,5 +1,11 @@
 {
     "note": "Press Play on a frame to use it full screen. Each frame is a whole flow, not one screen. Narrow the window to see its phone layout. Start with Landing: it leads to the workspace and to Explore, which links to the DAO and the two creation wizards.",
+    "pages": [
+        {
+            "id": "address-book",
+            "name": "Address book"
+        }
+    ],
     "rows": [
         {
             "title": "Start here",
@@ -81,6 +87,16 @@
                     "title": "Lock to vote"
                 }
             ]
+        },
+        {
+            "title": "Address book (f/address-book)",
+            "page": "address-book",
+            "artboards": [
+                {
+                    "file": "AddressBook.dc.html",
+                    "title": "Address book · names for addresses"
+                }
+            ]
         }
     ],
     "partPages": [
@@ -151,6 +167,15 @@
                 "WrapFlow.dc.html",
                 "LockFlow.dc.html"
             ]
+        },
+        {
+            "id": "parts-address-book",
+            "name": "Address book parts",
+            "page": "address-book",
+            "prototypes": [
+                "AddressBook.dc.html"
+            ],
+            "reuses": true
         }
     ]
 }

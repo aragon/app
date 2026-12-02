@@ -120,8 +120,8 @@ body{margin:0}
     <div class="ws-nav-group">
       <p class="ws-nav-group__label">Settings</p>
       <div class="app-nav-links">
-        <a class="app-nav-link" href="#" onClick="{{stop}}">
-          <x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-surface-disabled"></x-import>
+        <a class="app-nav-link" href="#" onClick="{{admin.go}}" aria-current="{{admin.current}}">
+          <x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="{{admin.iconClass}}"></x-import>
           Workspace admin
         </a>
       </div>
@@ -274,7 +274,7 @@ body{margin:0}
     <div class="ws-nav-group">
       <p class="ws-nav-group__label">Settings</p>
       <div class="app-nav-links">
-        <a class="app-nav-link" href="#" onClick="{{stop}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-surface-disabled"></x-import>Workspace admin</a>
+        <a class="app-nav-link" href="#" onClick="{{admin.go}}" aria-current="{{admin.current}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="{{admin.iconClass}}"></x-import>Workspace admin</a>
       </div>
     </div>
   </div>
@@ -284,7 +284,7 @@ body{margin:0}
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"enum","options":["all","meridian","atlas","northstar","safe"],"default":"all"},"active":{"editor":"enum","options":["overview","todos","proposals","transactions","assets","members","permissions","settings"],"default":"overview"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"todos":{"editor":null},"todoRows":{"editor":null},"on-nav":{"editor":null},"on-connect":{"editor":null},"on-user":{"editor":null},"$preview":{"width":1024,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"enum","options":["all","meridian","atlas","northstar","safe"],"default":"all"},"active":{"editor":"enum","options":["overview","todos","proposals","transactions","assets","members","permissions","settings"],"default":"overview"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"todos":{"editor":null},"todoRows":{"editor":null},"on-nav":{"editor":null},"on-connect":{"editor":null},"on-user":{"editor":null},"on-admin":{"editor":null},"$preview":{"width":1024,"height":900}}'>
 // Workspace navigation (apps/app: navigationWorkspace.tsx + navigationWorkspaceUtils.ts, workspaceSelector.tsx, workspaceAccountSelector.tsx):
 // the sidebar from lg, the top bar and the navigation dialog below lg.
 // Props: scope ('all' | account id: meridian | atlas | northstar | safe), active (section: overview | todos | proposals | transactions | assets |
@@ -296,7 +296,8 @@ body{margin:0}
 // The two selectors are stacked in one bordered group (kit Dropdown.Group). Each selector and its menu inside it are still drawn (class ws-menu*): the group's own `overflow-hidden` is lifted in app.css so the inline menus show, and a kit Dropdown.Container would need its whole trigger built with createElement.
 // Below lg the top bar carries a compact selector (workspace avatar, name, current account) that opens the navigation dialog.
 // The navigation dialog has no "Explore all DAOs" link (hideExplore). Menu rows carry the account's chain badge (kit Avatar `badge`).
-// "Add account" and "Workspace admin" (Settings group) have no screen yet.
+// "Add account" has no screen yet. "Workspace admin" (Settings group) does nothing unless the optional onAdmin() is given (AddressBook.dc.html
+// gives it: its admin page); with it the link calls onAdmin() and is the current one when active is 'admin'.
 class Component extends DCLogic {
   state = { navOpen: false, menu: '' };
   render0 = 0;
@@ -356,6 +357,13 @@ class Component extends DCLogic {
     const netBadge = h('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
     const stackAvatars = accounts.map((a) => h(GovUiKit.DaoAvatar, { key: a.id, name: a.name, src: a.avatar }));
     const userClick = (e) => { stop(e); closeAll(); if (typeof p.onUser === 'function') p.onUser(); };
+    // Optional: without onAdmin the link stays inert (today's behaviour).
+    const hasAdmin = typeof p.onAdmin === 'function';
+    const admin = {
+      current: hasAdmin && active === 'admin' ? 'page' : undefined,
+      iconClass: hasAdmin && active === 'admin' ? 'text-surface-primary' : 'text-surface-disabled',
+      go: (e) => { stop(e); if (hasAdmin) { closeAll(); p.onAdmin(); } }
+    };
     const connectClick = (e) => { stop(e); closeAll(); if (typeof p.onConnect === 'function') p.onConnect(); };
     return {
       yes: true, stop,
@@ -373,7 +381,7 @@ class Component extends DCLogic {
       closeMenu: (e) => { stop(e); this.setState({ menu: '' }); },
       current, netBadge, stackAvatars,
       options: [option('all', 'All accounts', '', undefined)].concat(accounts.map((a) => option(a.id, a.name, a.address, a.avatar))),
-      links, todos
+      links, todos, admin
     };
   }
 }

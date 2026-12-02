@@ -15,6 +15,10 @@
       "name": "Prototypes"
     },
     {
+      "id": "address-book",
+      "name": "Address book"
+    },
+    {
       "id": "parts",
       "name": "Parts"
     }
@@ -160,6 +164,16 @@
       "expand": "fill",
       "is_interactive": true
     },
+    "AddressBook.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1440,
+      "h": 900,
+      "title": "Address book · names for addresses",
+      "page": "address-book",
+      "expand": "fill",
+      "is_interactive": true
+    },
     "AragonLogo.dc.html": {
       "x": 0,
       "y": 300,
@@ -168,8 +182,16 @@
       "title": "AragonLogo",
       "page": "parts"
     },
-    "DaoDelegateForm.dc.html": {
+    "CreateProposalFlowNext.dc.html": {
       "x": 242,
+      "y": 300,
+      "w": 800,
+      "h": 48,
+      "title": "CreateProposalFlowNext",
+      "page": "parts"
+    },
+    "DaoDelegateForm.dc.html": {
+      "x": 1122,
       "y": 300,
       "w": 380,
       "h": 520,
@@ -177,7 +199,7 @@
       "page": "parts"
     },
     "DaoNav.dc.html": {
-      "x": 702,
+      "x": 1582,
       "y": 300,
       "w": 1024,
       "h": 900,
@@ -185,7 +207,7 @@
       "page": "parts"
     },
     "Footer.dc.html": {
-      "x": 1806,
+      "x": 2686,
       "y": 300,
       "w": 1440,
       "h": 65,
@@ -193,7 +215,7 @@
       "page": "parts"
     },
     "ResourcesInput.dc.html": {
-      "x": 3326,
+      "x": 4206,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -201,7 +223,7 @@
       "page": "parts"
     },
     "WizardActions.dc.html": {
-      "x": 4846,
+      "x": 5726,
       "y": 300,
       "w": 800,
       "h": 48,
@@ -209,7 +231,7 @@
       "page": "parts"
     },
     "WizardNav.dc.html": {
-      "x": 5726,
+      "x": 6606,
       "y": 300,
       "w": 1440,
       "h": 91,
@@ -217,15 +239,39 @@
       "page": "parts"
     },
     "WizardProgress.dc.html": {
-      "x": 7246,
-      "y": 300,
+      "x": 0,
+      "y": 1320,
       "w": 800,
       "h": 40,
       "title": "WizardProgress",
       "page": "parts"
     },
+    "WsNav.dc.html": {
+      "x": 880,
+      "y": 1320,
+      "w": 1024,
+      "h": 900,
+      "title": "WsNav",
+      "page": "parts"
+    },
+    "CreateProposalFlowAssetDialog.dc.html": {
+      "x": 1984,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "CreateProposalFlowAssetDialog",
+      "page": "parts"
+    },
+    "CreateProposalFlowSimulateDialog.dc.html": {
+      "x": 3504,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "CreateProposalFlowSimulateDialog",
+      "page": "parts"
+    },
     "DaoWalletConnect.dc.html": {
-      "x": 0,
+      "x": 5024,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -233,7 +279,7 @@
       "page": "parts"
     },
     "DaoWalletUser.dc.html": {
-      "x": 560,
+      "x": 5584,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -241,7 +287,7 @@
       "page": "parts"
     },
     "TxFlowDialog.dc.html": {
-      "x": 1120,
+      "x": 6144,
       "y": 1320,
       "w": 1440,
       "h": 900,
@@ -552,16 +598,8 @@
       "title": "WsMembers",
       "page": "parts"
     },
-    "WsNav.dc.html": {
-      "x": 6240,
-      "y": 13607,
-      "w": 1024,
-      "h": 900,
-      "title": "WsNav",
-      "page": "parts"
-    },
     "WsOverview.dc.html": {
-      "x": 7344,
+      "x": 6240,
       "y": 13607,
       "w": 1100,
       "h": 1100,
@@ -569,7 +607,7 @@
       "page": "parts"
     },
     "WsProposals.dc.html": {
-      "x": 8524,
+      "x": 7420,
       "y": 13607,
       "w": 1100,
       "h": 1300,
@@ -577,15 +615,15 @@
       "page": "parts"
     },
     "WsTodos.dc.html": {
-      "x": 0,
-      "y": 15827,
+      "x": 8600,
+      "y": 13607,
       "w": 1100,
       "h": 900,
       "title": "WsTodos",
       "page": "parts"
     },
     "WsTransactions.dc.html": {
-      "x": 1180,
+      "x": 0,
       "y": 15827,
       "w": 1440,
       "h": 1900,
@@ -593,7 +631,7 @@
       "page": "parts"
     },
     "SafeFlowTxDialog.dc.html": {
-      "x": 2700,
+      "x": 1520,
       "y": 15827,
       "w": 1440,
       "h": 900,
@@ -601,7 +639,7 @@
       "page": "parts"
     },
     "WsTransactionsAccountDialog.dc.html": {
-      "x": 4220,
+      "x": 3040,
       "y": 15827,
       "w": 1440,
       "h": 900,
@@ -609,7 +647,7 @@
       "page": "parts"
     },
     "WsWelcomeDialog.dc.html": {
-      "x": 5740,
+      "x": 4560,
       "y": 15827,
       "w": 1024,
       "h": 760,
@@ -736,36 +774,12 @@
       "title": "CreateProposalFlowMetadata",
       "page": "parts"
     },
-    "CreateProposalFlowNext.dc.html": {
-      "x": 2592,
-      "y": 23087,
-      "w": 800,
-      "h": 48,
-      "title": "CreateProposalFlowNext",
-      "page": "parts"
-    },
     "CreateProposalFlowSettings.dc.html": {
-      "x": 3472,
+      "x": 2592,
       "y": 23087,
       "w": 1216,
       "h": 800,
       "title": "CreateProposalFlowSettings",
-      "page": "parts"
-    },
-    "CreateProposalFlowAssetDialog.dc.html": {
-      "x": 4768,
-      "y": 23087,
-      "w": 1440,
-      "h": 900,
-      "title": "CreateProposalFlowAssetDialog",
-      "page": "parts"
-    },
-    "CreateProposalFlowSimulateDialog.dc.html": {
-      "x": 6288,
-      "y": 23087,
-      "w": 1440,
-      "h": 900,
-      "title": "CreateProposalFlowSimulateDialog",
       "page": "parts"
     },
     "CreateProcessFlowBodyCard.dc.html": {
@@ -943,6 +957,94 @@
       "h": 900,
       "title": "WrapFlowTxDialog",
       "page": "parts"
+    },
+    "AbAddress.dc.html": {
+      "x": 0,
+      "y": 1700,
+      "w": 480,
+      "h": 80,
+      "title": "AbAddress",
+      "page": "address-book"
+    },
+    "AbAddressPopover.dc.html": {
+      "x": 560,
+      "y": 1700,
+      "w": 440,
+      "h": 220,
+      "title": "AbAddressPopover",
+      "page": "address-book"
+    },
+    "AbAdmin.dc.html": {
+      "x": 1080,
+      "y": 1700,
+      "w": 1440,
+      "h": 1400,
+      "title": "AbAdmin",
+      "page": "address-book"
+    },
+    "AbAdminAddressBook.dc.html": {
+      "x": 2600,
+      "y": 1700,
+      "w": 900,
+      "h": 600,
+      "title": "AbAdminAddressBook",
+      "page": "address-book"
+    },
+    "AbMember.dc.html": {
+      "x": 3580,
+      "y": 1700,
+      "w": 1440,
+      "h": 1100,
+      "title": "AbMember",
+      "page": "address-book"
+    },
+    "AbMembers.dc.html": {
+      "x": 5100,
+      "y": 1700,
+      "w": 1100,
+      "h": 1100,
+      "title": "AbMembers",
+      "page": "address-book"
+    },
+    "AbPermissions.dc.html": {
+      "x": 6280,
+      "y": 1700,
+      "w": 1440,
+      "h": 1100,
+      "title": "AbPermissions",
+      "page": "address-book"
+    },
+    "AbSafeTransactions.dc.html": {
+      "x": 7800,
+      "y": 1700,
+      "w": 1100,
+      "h": 900,
+      "title": "AbSafeTransactions",
+      "page": "address-book"
+    },
+    "AbNameAddressDialog.dc.html": {
+      "x": 0,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "AbNameAddressDialog",
+      "page": "address-book"
+    },
+    "AbRemoveNameDialog.dc.html": {
+      "x": 1520,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "AbRemoveNameDialog",
+      "page": "address-book"
+    },
+    "AbSafeReviewDialog.dc.html": {
+      "x": 3040,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "AbSafeReviewDialog",
+      "page": "address-book"
     }
   },
   "order": [
@@ -960,7 +1062,9 @@
     "CreateProcessFlow.dc.html",
     "WrapFlow.dc.html",
     "LockFlow.dc.html",
+    "AddressBook.dc.html",
     "AragonLogo.dc.html",
+    "CreateProposalFlowNext.dc.html",
     "DaoDelegateForm.dc.html",
     "DaoNav.dc.html",
     "Footer.dc.html",
@@ -968,6 +1072,9 @@
     "WizardActions.dc.html",
     "WizardNav.dc.html",
     "WizardProgress.dc.html",
+    "WsNav.dc.html",
+    "CreateProposalFlowAssetDialog.dc.html",
+    "CreateProposalFlowSimulateDialog.dc.html",
     "DaoWalletConnect.dc.html",
     "DaoWalletUser.dc.html",
     "TxFlowDialog.dc.html",
@@ -1009,7 +1116,6 @@
     "WsAccountTodos.dc.html",
     "WsAssets.dc.html",
     "WsMembers.dc.html",
-    "WsNav.dc.html",
     "WsOverview.dc.html",
     "WsProposals.dc.html",
     "WsTodos.dc.html",
@@ -1032,10 +1138,7 @@
     "CreateWorkspaceFlowPublishDialog.dc.html",
     "CreateProposalFlowActions.dc.html",
     "CreateProposalFlowMetadata.dc.html",
-    "CreateProposalFlowNext.dc.html",
     "CreateProposalFlowSettings.dc.html",
-    "CreateProposalFlowAssetDialog.dc.html",
-    "CreateProposalFlowSimulateDialog.dc.html",
     "CreateProcessFlowBodyCard.dc.html",
     "CreateProcessFlowDesigner.dc.html",
     "CreateProcessFlowDuration.dc.html",
@@ -1057,7 +1160,18 @@
     "LockFlowLockDialog.dc.html",
     "LockFlowTxDialog.dc.html",
     "WrapFlowOnboardDialog.dc.html",
-    "WrapFlowTxDialog.dc.html"
+    "WrapFlowTxDialog.dc.html",
+    "AbAddress.dc.html",
+    "AbAddressPopover.dc.html",
+    "AbAdmin.dc.html",
+    "AbAdminAddressBook.dc.html",
+    "AbMember.dc.html",
+    "AbMembers.dc.html",
+    "AbPermissions.dc.html",
+    "AbSafeTransactions.dc.html",
+    "AbNameAddressDialog.dc.html",
+    "AbRemoveNameDialog.dc.html",
+    "AbSafeReviewDialog.dc.html"
   ],
   "notes": {
     "proto-start-here": {
@@ -1099,6 +1213,14 @@
       "kind": "title1",
       "maxW": 2960,
       "page": "prototypes"
+    },
+    "proto-address-book-f-address-book": {
+      "x": 0,
+      "y": 0,
+      "text": "Address book (f/address-book)",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "address-book"
     },
     "proto-how-to": {
       "x": -560,
@@ -1186,6 +1308,14 @@
       "kind": "title1",
       "maxW": 8000,
       "page": "parts"
+    },
+    "parts-address-book-parts": {
+      "x": 0,
+      "y": 1400,
+      "text": "Address book parts",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "address-book"
     }
   },
   "designSystems": [

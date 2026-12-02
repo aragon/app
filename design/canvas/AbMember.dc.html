@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Member page with names</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+      <div class="page-container" onClick="{{onClick}}">
+        <header class="page-header">
+          <div class="app-container page-header__inner">
+            <x-import component-from-global-scope="GovUiKit.Breadcrumbs" links="{{breadcrumbs}}"></x-import>
+            <div class="page-header__row">
+              <div class="page-header__text">
+                <div class="page-header__title">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1" class-name="ab-break">{{title}}</x-import>
+                </div>
+              </div>
+              <div class="page-header__avatar">
+                <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="2xl"></x-import>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-container page-content">
+          <main class="page-main">
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting activity</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{three}}" page-size="{{five}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container">
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-8" proposal-title="Fund the Q1 2027 Ecosystem Grants Program" vote-indicator="yes" date="{{dates.v8}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-6" proposal-title="Allocate 120 ETH to Uniswap v4 liquidity provisioning" vote-indicator="no" date="{{dates.v6}}" href="#"></x-import>
+<x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-5" proposal-title="Signal: Expand the delegate compensation framework" vote-indicator="yes" date="{{dates.v5}}" href="#"></x-import>
+</x-import>
+                <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+              </x-import>
+            </div>
+          </main>
+
+          <aside class="page-aside">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" link="{{addressLink}}" children="{{address}}"></x-import></div>
+                <sc-if value="{{hasEns}}" hint-placeholder-val="{{true}}">
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="{{address}}" link="{{addressLink}}" children="{{ens}}"></x-import></div>
+                </sc-if>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="First activity" children="November 1, 2025"></x-import></div>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Latest activity" children="1 day ago"></x-import>
+              </x-import>
+            </x-import>
+          </aside>
+        </div>
+      </div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"member":{"editor":"text","default":"0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089"},"onNav":{"editor":null},"$preview":{"width":1440,"height":1100}}'>
+// PART of AddressBook.dc.html: a member page (apps/app: modules/governance/pages/daoMemberDetailsPage/daoMemberDetailsPageClient on
+// branch f/address-book; in a workspace, workspaceAccountMemberDetailsPage). The title is useResolveAddressText(address,
+// { showCompleteAddress }): the name from the address book (your workspace's, a known account, "<workspace> › <name>" for another
+// workspace's, or ENS without .aragon.eth), else the full address; the breadcrumb ends with the same name or the short address.
+// It is plain text (no popover), so it reads book.text(). The ENS row of the details keeps the full ENS name (amara.aragon.eth).
+// MemberAvatar takes the address only (no ensName) on the branch. The voting activity is a sample (as DaoMember.dc.html), not this
+// member's. Props: book, member (address), onNav(target) ('members' from the breadcrumb).
+class Component extends DCLogic {
+  click = (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    const h = a.getAttribute('href');
+    e.preventDefault();
+    if (h && h.indexOf('#nav:') === 0 && typeof this.props.onNav === 'function') this.props.onNav(h.slice(5));
+  };
+  renderVals() {
+    const book = this.props.book;
+    const raw = this.props.member || '0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089';
+    const address = GovUiKit.addressUtils.isAddress(raw) ? GovUiKit.addressUtils.getChecksum(raw) : raw;
+    const text = (complete) => (book && book.text ? book.text(address, 1, complete) : (complete ? address : GovUiKit.addressUtils.truncateAddress(address)));
+    const ens = book && book.ensName ? book.ensName(address) : '';
+    const day = 86400000, now = Date.now();
+    return {
+      onClick: this.click, address, title: text(true), ens, hasEns: !!ens, three: 3, five: 5,
+      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: text(false) }],
+      addressLink: { href: 'https://etherscan.io/address/' + address, isOnchainEntity: true },
+      dates: { v8: now - 1.875 * day, v6: now - 5.875 * day, v5: now - 10.875 * day }
+    };
+  }
+}
+</script>
+</body>
+</html>

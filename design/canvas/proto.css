@@ -279,3 +279,111 @@
   .ld-title { font-size: clamp(1.25rem, calc(3.7vw - 11px), 2.5rem); }
   .ld-right { padding-left: 72px; }
 }
+
+/* Address book prototype */
+/* AddressBook.dc.html and its Ab* parts (branch f/address-book). AbAddress / AbAddressPopover stand in for the branch's kit
+   AddressOutput (packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx, addressChip.tsx), which the canvas kit
+   (main) does not have; the values are the kit classes those files use, written out with tokens. */
+/* The canvas wraps each part in a block div: an address sits inside text, so its wrapper must not break the line. */
+.sc-host:has(> .ab-addr) { display: contents; }
+/* root: inline-flex max-w-full min-w-0 items-center gap-related--fixed-8 */
+.ab-addr { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: 8px; vertical-align: bottom; }
+/* popover trigger: inline-flex min-w-0 items-center text-left; underline decoration-dotted decoration-(placeholder) underline-offset-2 */
+.ab-addr__trigger { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: var(--guk-space-gap-tight); text-align: left; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--guk-text-surface-placeholder); text-underline-offset: 2px; outline: none; }
+.ab-addr__trigger:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--guk-border-accent-primary); }
+.ab-addr__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* EndKeptName: the start of a name that looks like an address is cut, never its end */
+.ab-addr__endkept { display: flex; min-width: 0; }
+.ab-addr__start { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-addr__end { flex-shrink: 0; }
+/* WarningIcons: inline-flex shrink-0 text-warning-primary */
+.ab-addr__warn { display: inline-flex; flex-shrink: 0; color: var(--guk-text-warning-primary); }
+/* AddressChip: inline-flex shrink-0 items-center rounded-md bg-surface-secondary px-inset-tight--fixed-6 text-xs leading-normal text-surface-secondary */
+.ab-chip { display: inline-flex; flex-shrink: 0; align-items: center; border-radius: 6px; background: var(--guk-bg-surface-secondary); padding: 0 6px; font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--guk-text-surface-secondary); white-space: nowrap; }
+.ab-grow { min-width: 0; flex-grow: 1; }
+/* AddressOutputBoundary: inline-flex max-w-full min-w-0 flex-col gap-y-tight--fixed-2; line 1 flex h-6 items-center gap-x-tight */
+.ab-addr-b { display: inline-flex; max-width: 100%; min-width: 0; flex-direction: column; row-gap: 2px; }
+.ab-addr-b__line1 { display: flex; height: 24px; min-width: 0; align-items: center; column-gap: var(--guk-space-gap-tight); }
+.ab-addr-b__none { color: var(--guk-text-surface-secondary); }
+/* full address: type-body-compact--component-note type-mono break-all */
+.ab-addr-b__full { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); word-break: break-all; }
+.ab-addr-b__full--link { color: var(--guk-text-link-default); text-decoration: none; }
+.ab-addr-b__full--link:hover { color: var(--guk-text-link-hover); text-decoration: underline; }
+/* SigningWarning: flex items-center gap-tight--fixed-6 rounded-md bg-warning-subtle px-inset-tight--fixed-6 py-inset-tight text-xs text-warning-primary */
+.ab-signwarn { display: flex; align-items: center; gap: 6px; border-radius: 6px; background: var(--guk-bg-warning-subtle); padding: 4px 6px; font-size: 12px; line-height: 16px; color: var(--guk-text-warning-primary); }
+/* Popover card: w-102 rounded-xl border border-surface-default bg-surface-primary p-inset-tight--fixed-8 type-body-compact shadow-surface-sm */
+.ab-pop { position: fixed; z-index: 60; box-sizing: border-box; display: flex; width: min(408px, calc(100vw - 16px)); flex-direction: column; gap: var(--guk-space-gap-related); padding: 8px; border: 1px solid var(--guk-border-surface-default); border-radius: 12px; background: var(--guk-bg-surface-primary); box-shadow: var(--shadow-neutral-sm); color: var(--guk-text-surface-primary); font-size: var(--guk-type-font-size-body-compact--unstepped); line-height: 20px; text-align: left; }
+.ab-pop__block { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--guk-space-x-inset-tight); }
+.ab-pop__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--guk-space-gap-related); }
+.ab-pop__name { min-width: 0; overflow-wrap: anywhere; font-size: var(--guk-type-font-size-title-item--unstepped); line-height: var(--guk-type-line-height-title-item--unstepped); font-weight: 600; color: var(--guk-text-surface-primary); }
+.ab-pop__meta { flex-shrink: 0; font-size: 12px; line-height: 16px; color: var(--guk-text-surface-secondary); }
+.ab-pop__source { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--guk-text-surface-secondary); }
+.ab-pop__warn { display: flex; align-items: center; gap: 6px; padding: 0 var(--guk-space-x-inset-tight); font-size: 12px; line-height: 16px; color: var(--guk-text-warning-primary); }
+.ab-pop__warn--first { margin-top: 8px; }
+.ab-pop__unnamed { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 var(--guk-space-x-inset-tight); font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
+.ab-pop__address { display: flex; align-items: center; gap: 6px; }
+.ab-pop__mono { min-width: 0; flex: 1 1 0%; overflow-x: auto; border-radius: 8px; background: var(--guk-bg-surface-secondary); padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; line-height: 1.5; white-space: nowrap; color: var(--guk-text-surface-secondary); }
+/* memberDataListItemStructure.tsx: flex min-w-fit flex-col items-start justify-center gap-y-related py-inset-item--16-24 md:min-w-44 */
+.ab-member-item { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; row-gap: var(--guk-space-gap-related); padding-top: 16px; padding-bottom: 16px; }
+.ab-member-item__top { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+/* Heading h2 type-title-item--entity-list, inline-block w-full truncate */
+.ab-member-item__name { display: flex; width: 100%; min-width: 0; margin: 0; font-weight: 400; font-size: var(--guk-type-font-size-title-item--entity-list); line-height: var(--guk-type-line-height-title-item--entity-list); color: var(--guk-text-surface-primary); }
+@container app (min-width: 48rem) {
+    .ab-member-item { padding-top: 24px; padding-bottom: 24px; }
+    .ab-member-item__name { font-size: var(--guk-type-md-font-size-title-item--entity-list); line-height: var(--guk-type-md-line-height-title-item--entity-list); }
+}
+.ab-break { overflow-wrap: anywhere; }
+.ab-truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-stack { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.ab-stack--12 { gap: 12px; }
+.ab-stack--group { gap: var(--guk-space-gap-group-stepped); }
+/* pageMainSection.tsx: title block flex flex-col gap-related--fixed-8; description type-body--unstepped text-surface-secondary */
+.ab-section__head { display: flex; flex-direction: column; gap: 8px; }
+.ab-section__head .page-section__header { align-items: center; }
+.ab-section__description { margin: 0; font-size: var(--guk-type-font-size-body--unstepped); line-height: var(--guk-type-line-height-body--unstepped); color: var(--guk-text-surface-secondary); }
+.ab-section--12 { gap: 12px; }
+/* workspaceAdminPageClient.tsx: name flex items-center gap-related--fixed-8 */
+.ab-admin-name { display: flex; align-items: center; gap: 8px; }
+.ab-admin-name > p { margin: 0; }
+/* Card flex items-center gap-related p-inset-surface (workspaceAccountItem admin variant, workspaceAdminAddressBookItem) */
+.ab-card-row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); padding: var(--guk-space-y-inset-surface) var(--guk-space-x-inset-surface); }
+.ab-card-row__main { display: flex; min-width: 0; flex-grow: 1; flex-direction: column; }
+.ab-card-row__main--gap { gap: var(--guk-space-gap-tight); }
+/* type-title-item--compact-card text-surface-primary truncate */
+.ab-account__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-title-item--compact-list); line-height: var(--guk-type-line-height-title-item--compact-list); color: var(--guk-text-surface-primary); }
+/* flex gap-phrase truncate type-supporting--compact-meta; the address text-surface-secondary */
+.ab-account__meta { display: flex; min-width: 0; gap: var(--guk-space-gap-phrase, 4px); overflow: hidden; white-space: nowrap; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); }
+.ab-account__addr { display: flex; min-width: 0; color: var(--guk-text-surface-secondary); }
+/* workspaceAdminAddressBookItem: flex min-w-0 flex-wrap items-center gap-x-related gap-y-tight */
+.ab-alias__line { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; column-gap: var(--guk-space-gap-related); row-gap: var(--guk-space-gap-tight); }
+.ab-alias__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-body--unstepped); line-height: var(--guk-type-line-height-body--unstepped); color: var(--guk-text-surface-primary); }
+.ab-alias__address { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); word-break: break-all; color: var(--guk-text-surface-secondary); }
+.ab-alias__note { margin: 0; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
+.ab-alias__error { margin: 0; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-critical-primary); }
+/* type-supporting--body-size text-surface-secondary */
+.ab-noresults { margin: 0; font-size: var(--guk-type-font-size-supporting--body-size); line-height: var(--guk-type-line-height-supporting--body-size); color: var(--guk-text-surface-secondary); }
+/* workspaceAliasDialog form: flex flex-col gap-section py-group */
+.ab-form { display: flex; flex-direction: column; gap: var(--guk-space-gap-section); padding: var(--guk-space-gap-group) 0; }
+.ab-form__hint { margin: 0; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
+.ab-form .network-input { width: 100%; }
+.ab-lookalike { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; color: var(--guk-text-surface-primary); }
+/* workspaceRemoveAliasDialog: flex flex-col gap-group pb-group; type-supporting--body-size text-surface-secondary */
+.ab-remove { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); padding-bottom: var(--guk-space-gap-group); }
+.ab-remove__text { margin: 0; font-size: var(--guk-type-font-size-supporting--body-size); line-height: var(--guk-type-line-height-supporting--body-size); color: var(--guk-text-surface-secondary); }
+/* Safe transaction rows (AbSafeTransactions): the call, its target, and the approvals under the decision boundary */
+.ab-call { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ab-call__to { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: var(--guk-type-font-size-body-compact--unstepped); line-height: 20px; color: var(--guk-text-surface-primary); }
+.ab-call__term { flex-shrink: 0; color: var(--guk-text-surface-secondary); }
+.ab-votes { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); min-width: 0; }
+.ab-votes__title { margin: 0; font-size: var(--guk-type-font-size-title-item--picker-row); line-height: 24px; color: var(--guk-text-surface-primary); }
+.ab-votes__count { color: var(--guk-text-surface-secondary); }
+.ab-votes__row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); color: var(--guk-text-surface-primary); }
+.ab-votes__row > .sc-host:has(> .ab-addr) + * { margin-left: auto; }
+.ab-votes__row .ab-addr { flex-grow: 1; }
+/* SafeTransactionReviewRow under the boundary: the value is a name over a full address, so it wraps instead of truncating */
+.ab-review-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--guk-space-gap-group); }
+.ab-review-row dt { margin: 0; flex-shrink: 0; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-secondary); }
+.ab-review-row dd { margin: 0; display: flex; min-width: 0; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-primary); }
+/* A row whose value is an address: the name over the full address takes the row's width, under its label. */
+.ab-review-row--stack { flex-direction: column; align-items: stretch; gap: 4px; }
+@media (min-width: 48rem) { .ab-review-row dt, .ab-review-row dd { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; } }

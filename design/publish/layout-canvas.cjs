@@ -11,6 +11,10 @@
 //     pages and steps before dialogs.
 // The script fails if a .dc.html file in design/canvas is reached by no prototype, or a listed prototype is missing.
 //
+// Optional extra pages ("pages": [{ "id", "name" }]) sit between the first page and Parts. A row with "page" goes on
+// that page instead of the first, and a part group with "page" lays its parts out on that page, under its rows,
+// instead of on Parts: a feature's own tab, which still mounts the shared parts it reuses from Parts.
+//
 //   node design/publish/layout-canvas.cjs
 const fs = require('node:fs');
 const path = require('node:path');
@@ -102,6 +106,7 @@ const partPages = [
     // One row per group on the single Parts page: pages and steps first, then dialogs.
     return {
         title: page.name,
+        page: page.page ?? 'parts',
         files: [
             ...parts.filter((part) => !isDialog(part)),
             ...parts.filter(isDialog),
@@ -130,9 +135,12 @@ const slug = (text) =>
         .replace(/^-|-$/g, '')
         .slice(0, 30);
 
-// Page 1: the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
-let y = 0;
+// Page 1 (and any extra page): the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
+const extraPages = layout.pages ?? [];
+const pageTop = {};
 for (const row of layout.rows) {
+    const page = row.page ?? 'prototypes';
+    let y = pageTop[page] ?? 0;
     let x = 0;
     for (const { file, title } of row.artboards) {
         boards[file] = {
@@ -141,7 +149,7 @@ for (const row of layout.rows) {
             w: 1440,
             h: 900,
             title,
-            page: 'prototypes',
+            page,
             expand: 'fill',
             is_interactive: true,
         };
@@ -154,9 +162,9 @@ for (const row of layout.rows) {
         text: row.title,
         kind: 'title1',
         maxW: Math.min(Math.max(x - GAP_X, 1440), 8000),
-        page: 'prototypes',
+        page,
     };
-    y += TITLE + 900 + GAP_Y;
+    pageTop[page] = y + TITLE + 900 + GAP_Y;
 }
 if (layout.note) {
     notes['proto-how-to'] = {
@@ -168,16 +176,16 @@ if (layout.note) {
     };
 }
 
-// The Parts page: one titled row per group of prototypes.
-let top = 0;
+// The Parts page (or a group's own page): one titled row per group of prototypes.
 for (const group of partPages.filter((entry) => entry.files.length > 0)) {
+    let top = pageTop[group.page] ?? 0;
     notes[`parts-${slug(group.title)}`] = {
         x: 0,
         y: top,
         text: group.title,
         kind: 'title1',
         maxW: 8000,
-        page: 'parts',
+        page: group.page,
     };
     let rowTop = top + TITLE;
     for (let i = 0; i < group.files.length; i += PER_ROW) {
@@ -190,7 +198,7 @@ for (const group of partPages.filter((entry) => entry.files.length > 0)) {
                 y: rowTop,
                 ...size,
                 title: file.replace(/\.dc\.html$/, ''),
-                page: 'parts',
+                page: group.page,
             };
             order.push(file);
             x += size.w + GAP_X;
@@ -198,11 +206,12 @@ for (const group of partPages.filter((entry) => entry.files.length > 0)) {
         }
         rowTop += height + 120;
     }
-    top = rowTop + GAP_Y;
+    pageTop[group.page] = rowTop + GAP_Y;
 }
 
 canvas.pages = [
     { id: 'prototypes', name: 'Prototypes' },
+    ...extraPages.map(({ id, name }) => ({ id, name })),
     { id: 'parts', name: 'Parts' },
 ];
 canvas.boards = boards;

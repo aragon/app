@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address output</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<span class="ab-addr" data-stands-in-for="AddressOutput">
+<sc-if value="{{isInline}}" hint-placeholder-val="{{true}}">
+  <span class="ab-addr__trigger" role="button" tabindex="0" aria-label="{{ariaLabel}}" data-address-trigger="true" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}" onClick="{{click}}" onFocus="{{enter}}" onBlur="{{leave}}">
+    <sc-for list="{{r.items}}" as="w" hint-placeholder-count="0"><span class="ab-addr__warn" role="img" aria-label="{{w.text}}" title="{{w.text}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="WARNING" size="sm"></x-import></span></sc-for>
+    <sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><span class="ab-chip">{{r.chip}}</span></sc-if>
+    <sc-if value="{{endKept}}" hint-placeholder-val="{{false}}"><bdi class="ab-addr__endkept" dir="ltr"><span class="ab-addr__start" dir="rtl"><bdi dir="ltr">{{start}}</bdi></span><span class="ab-addr__end">{{end}}</span></bdi></sc-if>
+    <sc-if value="{{plain}}" hint-placeholder-val="{{true}}"><bdi class="ab-addr__label">{{shown}}</bdi></sc-if>
+  </span>
+</sc-if>
+<sc-if value="{{isBoundary}}" hint-placeholder-val="{{false}}">
+  <span class="ab-addr-b">
+    <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}">
+      <span class="ab-signwarn"><x-import component-from-global-scope="GovUiKit.Icon" icon="WARNING" size="sm" class-name="shrink-0"></x-import><span class="ab-grow">{{texts.addressLikeNameOnSigning}}</span></span>
+    </sc-if>
+    <sc-if value="{{b.line1}}" hint-placeholder-val="{{true}}">
+      <span class="ab-addr-b__line1">
+        <sc-for list="{{r.items}}" as="w" hint-placeholder-count="0"><span class="ab-addr__warn" role="img" aria-label="{{w.text}}" title="{{w.text}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="WARNING" size="sm"></x-import></span></sc-for>
+        <sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><span class="ab-chip">{{r.chip}}</span></sc-if>
+        <sc-if value="{{r.named}}" hint-placeholder-val="{{true}}"><bdi class="ab-addr__label">{{r.label}}</bdi></sc-if>
+        <sc-if value="{{r.unnamed}}" hint-placeholder-val="{{false}}"><span class="ab-addr-b__none">{{texts.noNameSaved}}</span></sc-if>
+      </span>
+    </sc-if>
+    <sc-for list="{{b.lines}}" as="w" hint-placeholder-count="0">
+      <span class="ab-signwarn"><x-import component-from-global-scope="GovUiKit.Icon" icon="WARNING" size="sm" class-name="shrink-0"></x-import><span class="ab-grow">{{w.signText}}</span></span>
+    </sc-for>
+    <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{r.checksum}}" size="sm" variant="{{b.clipVariant}}">
+      <sc-if value="{{b.isLink}}" hint-placeholder-val="{{false}}"><a class="ab-addr-b__full ab-addr-b__full--link" href="{{href}}" target="_blank" rel="noopener noreferrer">{{r.checksum}}</a></sc-if>
+      <sc-if value="{{b.notLink}}" hint-placeholder-val="{{true}}"><span class="ab-addr-b__full">{{r.checksum}}</span></sc-if>
+    </x-import>
+  </span>
+</sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"address":{"editor":"text","default":"0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089"},"chain":{"editor":null},"variant":{"editor":"enum","options":["inline","boundary"],"default":"inline"},"addressOnly":{"editor":"boolean","default":false},"complete":{"editor":"boolean","default":false},"passive":{"editor":"boolean","default":false},"href":{"editor":null},"$preview":{"width":480,"height":80}}'>
+// STAND-IN for the kit's AddressOutput as it is on branch f/address-book (packages/gov-ui-kit/src/core/components/addressOutput/
+// addressOutput.tsx). The canvas kit is built from main, whose AddressOutput takes the name as a prop and has no popover, warnings or
+// boundary display, so this part draws the branch's output with kit tokens (rules .ab-addr* in proto.css). Replace it with the kit
+// component once the canvas kit is synced past the branch.
+// Props:
+//   book      the prototype's address book (AddressBook.dc.html buildBook): resolve(), and hover/leave/pin for the popover.
+//   address   the address; chain = network id of the screen (default 1, Ethereum; the kit's chainId / AddressNetworkProvider).
+//   variant   'inline' (default): the name, or the short address, with a dotted underline that opens the popover (AbAddressPopover,
+//             drawn once by the prototype). Warning icons come first, a name from another workspace has its chip.
+//             'boundary': under AddressDisplayBoundary, where the user signs: the name on line 1 ("No name saved" without one), every
+//             warning as a line of text, then the full address with its copy button; no popover. A name that looks like an address is
+//             not shown there. With href the full address links.
+//   addressOnly  the short address only, beside an entity's own name (no name lookup).
+//   complete  the full address instead of the short one when unnamed (showCompleteAddress).
+//   passive   inside a link or button (hasInteractiveAncestor): the trigger is a plain span and a click goes to the row; hover still opens.
+// Without a book (the part shown on its own) it resolves nothing and shows the short address.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const book = p.book;
+    const chain = typeof p.chain === 'number' ? p.chain : 1;
+    const addressOnly = !!p.addressOnly;
+    const fallback = () => {
+      const ok = GovUiKit.addressUtils.isAddress(p.address || '');
+      const cs = ok ? GovUiKit.addressUtils.getChecksum(p.address) : (p.address || '');
+      return { valid: ok, checksum: cs, short: ok ? GovUiKit.addressUtils.truncateAddress(cs) : cs, named: false, unnamed: true, items: [], warnings: [] };
+    };
+    const r = book && typeof book.resolve === 'function' ? book.resolve(p.address, chain, { addressOnly }) : fallback();
+    const texts = (book && book.texts) || { noNameSaved: 'No name saved', addressLikeNameOnSigning: 'This address has an ENS name that looks like an address. It is not shown.' };
+    const isBoundary = p.variant === 'boundary';
+    const named = !!r.named && !addressOnly;
+    const shown = named ? r.label : (p.complete ? r.checksum : r.short);
+    // EndKeptName: a name that looks like an address loses its start, never its end (the domain always shows).
+    let start = '', end = '';
+    const endKept = named && !!r.addressLike;
+    if (endKept) {
+      const dot = r.label.lastIndexOf('.');
+      start = dot > 0 ? r.label.slice(0, dot) : r.label;
+      end = dot > 0 ? r.label.slice(dot) : '';
+    }
+    const el = (e) => (e && e.currentTarget) || null;
+    const ariaLabel = named
+      ? [].concat(r.source === 'other-workspace' ? ['Workspace “' + r.chip + '”'] : [], [r.label], r.items.map((w) => 'Warning: ' + w.text)).join(', ') + ', show address'
+      : shown;
+    const hasBook = !!(book && book.hover);
+    return {
+      r, texts, shown, start, end, endKept, plain: !endKept, href: p.href || '#',
+      hasChip: named && !!r.chip,
+      isInline: !isBoundary, isBoundary, ariaLabel,
+      b: {
+        hidden: !addressOnly && !!r.addressLike,
+        line1: !addressOnly && !r.addressLike,
+        lines: addressOnly || r.addressLike ? [] : r.items,
+        isLink: !!p.href, notLink: !p.href, clipVariant: p.href ? 'avatar' : 'avatar-neutral'
+      },
+      enter: (e) => { if (hasBook && r.valid) book.hover(p.address, chain, el(e), addressOnly); },
+      leave: () => { if (hasBook) book.leave(); },
+      click: (e) => {
+        if (!hasBook || !r.valid || p.passive) return; // a click in a link row belongs to the row
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        book.pin(p.address, chain, el(e), addressOnly);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

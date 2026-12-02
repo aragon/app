@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name an address</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="{{title}}" hidden-description="Name an address in the address book of the workspace">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="ab-form">
+      <x-import component-from-global-scope="GovUiKit.InputText" label="Address" placeholder="0x…" disabled="{{addressFixed}}" value="{{address}}" alert="{{addressAlert}}" on-change="{{changeAddress}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.InputText" label="Name" value="{{name}}" alert="{{nameAlert}}" on-change="{{changeName}}"></x-import>
+      <sc-if value="{{startsWithHex}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="This name starts with 0x. People may take it for an address." variant="warning"></x-import>
+      </sc-if>
+      <x-import component-from-global-scope="GovUiKit.InputContainer" id="ab-alias-network" label="Network" use-custom-wrapper="{{yes}}">
+        <x-import component-from-global-scope="GovUiKit.Dropdown.Container" align="start" class-name="w-full" custom-trigger="{{networkTrigger}}" constrain-content-width="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{allSelected}}" on-click="{{pickAll}}">
+            <span class="network-option">
+              <x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_BLOCKCHAIN" class-name="text-surface-secondary"></x-import>
+              <span class="network-option__name">All networks</span>
+            </span>
+          </x-import>
+          <sc-for list="{{networks}}" as="n" hint-placeholder-count="5">
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{n.selected}}" on-click="{{n.pick}}">
+              <span class="network-option">
+                <x-import component-from-global-scope="GovUiKit.Avatar" alt="{{n.name}}" size="sm" src="{{n.logo}}"></x-import>
+                <span class="network-option__name">{{n.name}}</span>
+              </span>
+            </x-import>
+          </sc-for>
+        </x-import>
+      </x-import>
+      <p class="ab-form__hint" aria-live="polite">{{networkHint}}</p>
+      <sc-if value="{{replaces}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{replacesText}}" variant="info"></x-import>
+      </sc-if>
+      <sc-if value="{{otherScope}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{otherScopeText}}" variant="info"></x-import>
+      </sc-if>
+      <sc-if value="{{sameName}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{sameNameText}}" variant="warning"></x-import>
+      </sc-if>
+      <sc-if value="{{lookAlike}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{lookAlikeText}}" variant="warning">
+          <div class="ab-lookalike" data-stands-in-for="AddressDisplayBoundary">
+            <dc-import name="AbAddress" book="{{book}}" address="{{lookAlikeAddress}}" chain="{{chainId}}" variant="boundary" hint-size="100%,48px"></dc-import>
+            <dc-import name="AbAddress" book="{{book}}" address="{{address}}" chain="{{chainId}}" variant="boundary" hint-size="100%,48px"></dc-import>
+          </div>
+        </x-import>
+      </sc-if>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"ctx":{"editor":null},"onSave":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// PART of AddressBook.dc.html: the app's WorkspaceAliasDialog (apps/app: modules/workspace/dialogs/workspaceAliasDialog/
+// workspaceAliasDialog.tsx + useAddressKind.ts, branch f/address-book), all real kit components (InputText, AlertInline, AlertCard,
+// InputContainer + Dropdown as the app's NetworkInput with its "All networks" option). Title "Add address" (also from "Name this
+// address" in a popover, with the address fixed) or "Edit name" (from the admin list: the address is fixed and the name opens checked).
+// - Address: required, a valid address ("Enter a valid address.").
+// - Name: the kit's validateName, checked as typed (react-hook-form mode onChange) and on Save; the messages are
+//   app.workspace.addressBook.nameError.*: empty, too long, hidden or special characters (try pasting a zero-width space), extra spaces,
+//   the › sign, looks like an address (0x + hex, look-alikes such as O for 0 included), looks like a shortened address (AbC1…dEf2), looks
+//   like an ENS name (a dot), confusing words ("official", "verified"…). A name that only starts with 0x passes with a warning.
+// - Network: All networks or one network. It starts on the saved name's network; for a workspace account on its network ("This account
+//   is on Ethereum."); else, from a screen with a network, the address type is checked ("Checking address type…" ~0.7 s): a wallet goes
+//   to All networks, a contract to the screen's network. A network the user picks is never overwritten. From the admin page there is no
+//   screen network: the hint is the general help.
+// - Notes and warnings: a name already saved for this address and network is replaced (info), one for another network is kept next to it
+//   (info), the same name already used for another address (warning, names compared as the kit compares them, look-alikes included), an
+//   address that starts and ends like a named one (warning, with both addresses named and in full: an AddressDisplayBoundary).
+// Save is disabled while a field shows an error; it saves after a short "saving" and calls onSave({ address, name, network,
+// previousNetwork }); the prototype stores it and closes. Cancel / X / Escape: onClose().
+// Props: book (validateName, normalizeName, nameErrors, nets, accounts, aliases, isContract, isAddress, checksum, same),
+//   ctx = { mode: 'add' | 'edit', address?, chainId?, alias? }, onSave(input), onClose().
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const book = props.book || {};
+    const ctx = props.ctx || {};
+    const alias = ctx.mode === 'edit' ? ctx.alias : null;
+    const start = alias ? alias.address : (ctx.address || '');
+    const ctxNet = ctx.chainId ? (book.netById ? book.netById(ctx.chainId) : null) : null;
+    const account = (book.accounts || []).find((a) => book.same && book.same(a.address, start));
+    this.state = {
+      address: start, name: alias ? alias.name : '',
+      network: alias ? alias.network : account ? account.network : ctxNet ? ctxNet.key : null,
+      networkTouched: false, addressDirty: false, nameDirty: !!alias, submitted: false, saving: false,
+      kind: null
+    };
+    this.startNetwork = this.state.network;
+  }
+  componentDidMount() { this.checkKind(); }
+  componentWillUnmount() { clearTimeout(this.kt); clearTimeout(this.st); }
+  ctxNet() { const b = this.props.book || {}, c = this.props.ctx || {}; return c.chainId && b.netById ? b.netById(c.chainId) : null; }
+  account(address) { const b = this.props.book || {}; return b.isAddress && b.isAddress(address) ? (b.accounts || []).find((a) => b.same(a.address, address)) : null; }
+  // useAddressKind: one read of the address code on the screen's network, for a new name of an address that is not an account.
+  checkKind() {
+    const b = this.props.book || {}, ctx = this.props.ctx || {};
+    const address = this.state.address;
+    clearTimeout(this.kt);
+    if (ctx.mode === 'edit' || !this.ctxNet() || this.account(address) || !(b.isAddress && b.isAddress(address))) { if (this.state.kind) this.setState({ kind: null }); return; }
+    this.setState({ kind: 'pending' });
+    this.kt = setTimeout(() => {
+      const kind = b.isContract(address) ? 'contract' : 'wallet';
+      const upd = { kind };
+      if (!this.state.networkTouched) upd.network = kind === 'wallet' ? null : this.ctxNet().key;
+      this.setState(upd);
+    }, 700);
+  }
+  setAddress(v) {
+    const acc = this.account(v);
+    const upd = { address: v, addressDirty: true };
+    if (acc && !this.state.networkTouched) upd.network = acc.network;
+    this.setState(upd, () => this.checkKind());
+  }
+  save() {
+    const r = this.computed();
+    this.setState({ submitted: true, addressDirty: true, nameDirty: true });
+    if (r.addressError || r.nameError) return;
+    this.setState({ saving: true });
+    const ctx = this.props.ctx || {};
+    this.st = setTimeout(() => {
+      if (typeof this.props.onSave === 'function') {
+        this.props.onSave({ address: this.state.address, name: this.state.name, network: this.state.network, previousNetwork: ctx.mode === 'edit' && ctx.alias ? ctx.alias.network : undefined });
+      }
+    }, 500);
+  }
+  computed() {
+    const b = this.props.book || {};
+    const s = this.state;
+    const ctx = this.props.ctx || {};
+    const isEdit = ctx.mode === 'edit' && !!ctx.alias;
+    const valid = !!(b.isAddress && b.isAddress(s.address));
+    const addressError = valid ? '' : 'Enter a valid address.';
+    const result = b.validateName ? b.validateName(s.name) : { ok: true, warnings: [] };
+    const nameError = result.ok ? '' : (b.nameErrors || {})[result.reason] || 'Enter a name.';
+    const aliases = b.aliases || [];
+    const key = (x) => x.address.toLowerCase() + ':' + (x.network || '');
+    const others = isEdit ? aliases.filter((x) => key(x) !== key(ctx.alias)) : aliases;
+    const scopeName = (n) => (n == null ? 'All networks' : (b.netByKey(n) || {}).name || 'Unknown network');
+    const replaced = valid ? others.find((x) => b.same(x.address, s.address) && (x.network || null) === (s.network || null)) : null;
+    const otherScope = valid && !isEdit && !replaced ? others.find((x) => b.same(x.address, s.address)) : null;
+    // workspaceAliasUtils.findSameName / findLookAlike over the workspace's other names and its accounts.
+    const named = others.map((x) => ({ address: x.address, name: x.name })).concat((b.accounts || []).map((a) => ({ address: a.address, name: a.name })));
+    const sameName = valid && s.name !== '' && b.normalizeName ? named.find((x) => !b.same(x.address, s.address) && b.normalizeName(x.name) === b.normalizeName(s.name)) : null;
+    const shape = (a) => { const hex = a.slice(2).toLowerCase(); return hex.slice(0, 4) + '…' + hex.slice(-4); };
+    const lookAlike = valid ? named.find((x) => !b.same(x.address, s.address) && shape(x.address) === shape(s.address)) : null;
+    return { isEdit, valid, addressError, nameError, result, replaced, otherScope, sameName, lookAlike, scopeName };
+  }
+  renderVals() {
+    const b = this.props.book || {};
+    const s = this.state;
+    const ctx = this.props.ctx || {};
+    const c = this.computed();
+    const h = React.createElement;
+    const net = s.network ? b.netByKey(s.network) : null;
+    const trigger = h('button', { type: 'button', className: 'network-input', 'aria-label': 'Network' },
+      net ? h(GovUiKit.Avatar, { alt: net.name, size: 'sm', src: net.logo, className: 'shrink-0' }) : h(GovUiKit.Icon, { icon: 'BLOCKCHAIN_BLOCKCHAIN', className: 'shrink-0 text-surface-secondary' }),
+      h('span', { className: 'network-input__name' }, net ? net.name : 'All networks'),
+      h(GovUiKit.Icon, { icon: 'CHEVRON_DOWN', className: 'shrink-0 text-surface-secondary' }));
+    const pick = (key) => this.setState({ network: key, networkTouched: true });
+    const ctxNet = this.ctxNet();
+    const account = this.account(s.address);
+    let networkHint = 'Use All networks for wallets. A contract can differ on each network: choose its network.';
+    if (!c.isEdit && account) networkHint = 'This account is on ' + b.netByKey(account.network).name + '.';
+    else if (!c.isEdit && ctxNet && c.valid && s.kind === 'pending') networkHint = 'Checking address type…';
+    else if (!c.isEdit && ctxNet && c.valid && s.kind === 'wallet') networkHint = 'This looks like a wallet. All networks is usually right.';
+    else if (!c.isEdit && ctxNet && c.valid && s.kind === 'contract') networkHint = 'This looks like a contract. A contract can differ on each network, so it is saved for ' + ctxNet.name + '.';
+    const showAddressError = (s.addressDirty || s.submitted) && !!c.addressError;
+    const showNameError = (s.nameDirty || s.submitted) && !!c.nameError;
+    const short = (a) => GovUiKit.addressUtils.truncateAddress(a);
+    const close = () => { if (!s.saving && typeof this.props.onClose === 'function') this.props.onClose(); };
+    return {
+      yes: true, no: false, book: this.props.book, chainId: ctx.chainId || 1,
+      title: c.isEdit ? 'Edit name' : 'Add address',
+      address: s.address, addressFixed: c.isEdit || !!ctx.address,
+      addressAlert: showAddressError ? { message: c.addressError, variant: 'critical' } : undefined,
+      name: s.name, nameAlert: showNameError ? { message: c.nameError, variant: 'critical' } : undefined,
+      changeAddress: (e) => this.setAddress((e && e.target ? e.target.value : '') || ''),
+      changeName: (e) => this.setState({ name: (e && e.target ? e.target.value : '') || '', nameDirty: true }),
+      startsWithHex: c.result.ok && (c.result.warnings || []).indexOf('looks-like-address') >= 0,
+      networkTrigger: trigger, allSelected: s.network == null, pickAll: () => pick(null),
+      networks: (b.nets || []).map((n) => ({ name: n.name, logo: n.logo, selected: s.network === n.key, pick: () => pick(n.key) })),
+      networkHint,
+      replaces: !!c.replaced, replacesText: c.replaced ? 'This address is already named “' + c.replaced.name + '” for ' + c.scopeName(c.replaced.network) + '. Saving replaces that name.' : '',
+      otherScope: !!c.otherScope, otherScopeText: c.otherScope ? 'This address is already named “' + c.otherScope.name + '” for ' + c.scopeName(c.otherScope.network) + '. This name is added next to it.' : '',
+      sameName: !!c.sameName, sameNameText: c.sameName ? 'You already use this name for ' + short(c.sameName.address) + '. Use another name?' : '',
+      lookAlike: !!c.lookAlike, lookAlikeAddress: c.lookAlike ? c.lookAlike.address : '',
+      lookAlikeText: c.lookAlike ? 'This address starts and ends like ' + short(c.lookAlike.address) + ' (' + c.lookAlike.name + '). Check the full address.' : '',
+      primary: { label: 'Save', onClick: () => this.save(), isLoading: s.saving, disabled: showAddressError || showNameError },
+      secondary: { label: 'Cancel', onClick: close },
+      close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

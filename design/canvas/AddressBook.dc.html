@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address book prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="app-page app-page--sidebar">
+  <div class="app-shell">
+    <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{noRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-admin="{{openAdmin}}" hint-size="256px,900px"></dc-import>
+
+    <div class="app-column">
+      <div class="dao-slot">
+        <sc-if value="{{show.members}}" hint-placeholder-val="{{true}}">
+          <dc-import name="AbMembers" book="{{book}}" scope="{{scope}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.member}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbMember" book="{{book}}" member="{{param}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.permissions}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbPermissions" book="{{book}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.transactions}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbSafeTransactions" book="{{book}}" txs="{{safeTxs}}" on-review="{{openReview}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.admin}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbAdmin" book="{{book}}" aliases="{{aliases}}" on-add="{{openAdd}}" on-edit="{{openEdit}}" on-remove="{{openRemove}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+      </div>
+
+      <div class="app-launcher">
+        <button type="button" aria-label="Ask Aragon">
+          <x-import component-from-global-scope="GovUiKit.Icon" icon="FEEDBACK" size="md"></x-import>
+          <span>Ask Aragon</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <dc-import name="Footer" with-sidebar="{{yes}}" hint-size="100%,65px"></dc-import>
+</div>
+<sc-if value="{{dialog.connect}}" hint-placeholder-val="{{false}}">
+  <dc-import name="DaoWalletConnect" on-close="{{closeDialog}}" on-pick="{{pickWallet}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+<sc-if value="{{dialog.user}}" hint-placeholder-val="{{false}}">
+  <dc-import name="DaoWalletUser" on-close="{{closeDialog}}" on-disconnect="{{disconnect}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+<sc-if value="{{dialog.name}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbNameAddressDialog" book="{{book}}" ctx="{{nameCtx}}" on-save="{{saveName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+<sc-if value="{{dialog.remove}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+<sc-if value="{{dialog.review}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+<sc-if value="{{popOpen}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbAddressPopover" book="{{book}}" pop="{{pop}}" hint-size="1px,1px"></dc-import>
+</sc-if>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"$preview":{"width":1440,"height":900}}'>
+// Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
+// its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
+// shows at once on every page, in the popover and in the dialogs.
+// App code: modules/addressBook (AddressBookProvider, addressBookUtils.buildEntries, resolveAddress), modules/workspace/pages/
+// workspaceAdminPage (workspaceAdminAddressBook), dialogs workspaceAliasDialog + workspaceRemoveAliasDialog; the kit's
+// addressResolution (AddressResolutionStore, addressLabelUtils) and AddressOutput (popover, warnings, AddressDisplayBoundary).
+// The kit on the canvas is built from main and has none of these: the resolver and the name checks are ported below (same rules,
+// same order), and AddressOutput, its popover and the decision-surface display are drawn by AbAddress / AbAddressPopover
+// (data-stands-in-for="AddressOutput"). Everything else is the real kit.
+//
+// Pages (state.page; WsNav targets as in Workspace.dc.html): members (all accounts, or Meridian DAO's), member (param = address; a
+// Meridian DAO member page), permissions (Meridian DAO), transactions (the Northstar Council Safe's pending transactions: Review opens the
+// decision surface), admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
+// Dialogs (state.dialog): connect, user, name (AbNameAddressDialog: add from the admin page or "Name this address" in a popover, edit
+// from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface).
+// Tweak `entries` (also ?entries=): populated (default: names from your workspace, accounts, another workspace and ENS, some addresses
+// unnamed) | empty (no saved names: the admin empty state; accounts, ENS and the other workspace still name addresses) | warnings
+// (adds a name saved for Base, a name another workspace gives that matches yours, a workspace name with an invisible character, ENS names
+// starting with 0x or looking like an address, and a stored name that fails the rules). Query: ?page=<page>&member=<address>&dialog=review|add.
+// Try in the name dialog: a name such as "0x team" (warning), "0xAbC123", "AbC1…dEf2", "treasury.eth", "Official ops", "Treasury ops" for
+// another address (same name), a network other than Ethereum (then the address shows "Base" and a warning); in Add address paste
+// 0x865f000000000000000000000000000000ffe089, which starts and ends like Treasury ops (look-alike warning).
+const NETS = [
+  { key: 'ethereum', id: 1, name: 'Ethereum', logo: 'assets/networks/ethereum.svg' },
+  { key: 'base', id: 8453, name: 'Base', logo: 'assets/networks/base.svg' },
+  { key: 'bnb', id: 56, name: 'BNB Smart Chain', logo: 'assets/networks/bnb.svg' },
+  { key: 'monad', id: 143, name: 'Monad', logo: 'assets/networks/monad.svg' },
+  { key: 'arbitrum', id: 42161, name: 'Arbitrum', logo: 'assets/networks/arbitrum.svg' },
+  { key: 'polygon', id: 137, name: 'Polygon', logo: 'assets/networks/polygon.svg' },
+  { key: 'avalanche', id: 43114, name: 'Avalanche', logo: 'assets/networks/avalanche.svg' },
+  { key: 'optimism', id: 10, name: 'Optimism', logo: 'assets/networks/optimism.svg' },
+  { key: 'zksync', id: 324, name: 'zkSync', logo: 'assets/networks/zksync.svg' }
+];
+const WORKSPACE = 'Meridian Ecosystem';
+// The workspace's members (WsMembers.dc.html), with their ENS names. 0x66b7… has an Aragon registry name (amara.aragon.eth), shown as "amara".
+const MEMBERS = [
+  ['0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', 'nadia.eth'], ['0xAC6399087027F972e6D2AB830dC9b33CDa035642', 'kofi-mensah.eth'],
+  ['0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', 'lenaweber.eth'], ['0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089', ''],
+  ['0xd7AE7a08d86bDd5C6D4d95961F6AF3264351aE7a', 'sofiaruiz.eth'], ['0xb8616bA616766BD8FbDC69deD1B02E41b482b98E', 'tomas.eth'],
+  ['0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d', ''], ['0x3696e5ef91009a09864EB6c1cdb58Eb0091df5D8', 'marcusj.eth'],
+  ['0x8a25fAaBBD80f71248328cf3A5867D3168210A46', 'chenwei.eth'], ['0x8AC8D965669201C92279Ef49bE1a5564b908Ee27', ''],
+  ['0x6Dd753D9eBC280a364354dBf6603d3f2A279a65C', 'jonas-b.eth'], ['0xbF2656cE7e3c0E9F5098060cf873c87430751EF9', ''],
+  ['0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81', 'ines-alvarez.eth'], ['0x7331c334835fD8C5D6a351F67a517E6b0F452F63', 'dmitri.eth'],
+  ['0x66b7d87059d8d1cf9da8842075250fd8a2e20805', 'amara.aragon.eth'], ['0xde0da1b2c117fda1a3e2dc30bc213d3b6baf40ec', 'oren.eth'],
+  ['0x78084649f806810005aca274afe28cd141a74124', 'priya-n.eth']
+];
+const M = MEMBERS.map((m) => m[0]);
+// The workspace's accounts: named with the workspace, so the kit knows them as "Known account" on their network.
+const ACCOUNTS = [
+  { id: 'meridian', name: 'Meridian DAO', address: '0xC8C322384903eE8f11F511b71d0504237886BCde', network: 'ethereum', type: 'dao', avatar: 'assets/mock/avatar/meridian.svg' },
+  { id: 'atlas', name: 'Atlas Grants Council', address: '0x31154ff59eA91264C4fd75aBA7D8a2Fc5a69d368', network: 'ethereum', type: 'dao', avatar: 'assets/mock/avatar/atlas.svg' },
+  { id: 'northstar', name: 'Northstar Protocol', address: '0xA767846912853E30403f3efb946A5250e8E6A063', network: 'ethereum', type: 'dao', avatar: 'assets/mock/avatar/northstar.svg' },
+  { id: 'safe', name: 'Northstar Council Safe', address: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2', network: 'ethereum', type: 'safe', avatar: 'assets/safeWallet.png' }
+];
+const GUARD = '0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e'; // the Northstar guardian Safe
+const RELAY = '0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09'; // target of the Safe's NSP-7 / NSP-8 transactions
+const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+// The useAddressKind check of the name dialog: these are contracts, every other address a wallet.
+const CONTRACTS = [GUARD, RELAY, USDC, '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', '0xc6cf3058f8fd5eb7074109b3b531364a4af59dae'].concat(ACCOUNTS.map((a) => a.address)).map((a) => a.toLowerCase());
+const T0 = 1795000000000;
+const presetAliases = (kind) => {
+  if (kind === 'empty') return [];
+  const list = [
+    { address: M[3], name: 'Treasury ops', network: null, updatedAt: T0 + 1 },
+    { address: M[1], name: 'Kofi (grants lead)', network: null, updatedAt: T0 + 2 },
+    { address: GUARD, name: 'Guardian Safe', network: 'ethereum', updatedAt: T0 + 3 },
+    { address: RELAY, name: 'Northstar result relay', network: kind === 'warnings' ? 'base' : 'ethereum', updatedAt: T0 + 4 }
+  ];
+  // Imported with the workspace: the zero-width space fails the rules, so it shows nowhere but the admin list, with its reason.
+  if (kind === 'warnings') list.push({ address: M[8], name: 'Chen\u200Bwei', network: null, updatedAt: T0 + 5 });
+  // Stored in checksum format, as workspaceAliasUtils.upsert stores them.
+  return list.map((x) => Object.assign({}, x, { address: checksum(x.address) }));
+};
+const presetOthers = (kind) => {
+  const lumen = { name: 'Lumen Labs', aliases: [{ address: M[9], name: 'Audit desk', network: null, updatedAt: T0 + 6 }] };
+  if (kind !== 'warnings') return [lumen];
+  lumen.aliases.push({ address: M[11], name: 'Treasury ops', network: null, updatedAt: T0 + 7 });
+  // A workspace whose name hides a zero-width space: its names show with a warning and the character as a code.
+  return [lumen, { name: 'Kiln\u200B', aliases: [{ address: M[15], name: 'Grants desk', network: null, updatedAt: T0 + 8 }] }];
+};
+const presetEns = (kind) => {
+  const ens = {};
+  MEMBERS.forEach((m) => { if (m[1]) ens[m[0].toLowerCase()] = m[1]; });
+  if (kind === 'warnings') { ens[M[10].toLowerCase()] = '0xb0ss.eth'; ens[M[16].toLowerCase()] = '0x780846.eth'; }
+  return ens;
+};
+
+// ---- Ported from packages/gov-ui-kit/src/core/components/addressResolution/addressLabelUtils.ts (branch f/address-book) ----
+const SEP = '›';
+const CONFUSING = ['official', 'verified', 'authentic', 'audited', 'trusted', 'legit'];
+const cpLen = (t) => Array.from(t).length;
+const unsafeCharacter = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Cs}\u2800]|[^\S ]/u;
+const manyMarks = /\p{M}{4,}/u;
+const emojiPart = /(?<=\p{Extended_Pictographic})\u{FE0F}|(?<=\p{Extended_Pictographic}[\u{FE0F}\u{1F3FB}-\u{1F3FF}]?)\u200D(?=\p{Extended_Pictographic})/u;
+const emojiParts = new RegExp(emojiPart.source, 'gu');
+const hasUnsafe = (t) => { const w = t.replace(emojiParts, ''); return unsafeCharacter.test(w) || manyMarks.test(w); };
+const isEmojiPart = (t, o) => { const r = new RegExp(emojiPart.source, 'uy'); r.lastIndex = o; return r.test(t); };
+const toReveal = new RegExp(unsafeCharacter.source + '|' + SEP, 'gu');
+const toCode = (c) => '‹U+' + (c.codePointAt(0) || 0).toString(16).toUpperCase().padStart(4, '0') + '›';
+const reveal = (t) => t.replace(toReveal, (c, o) => (isEmojiPart(t, o) ? c : toCode(c))).replace(new RegExp(manyMarks.source, 'gu'), (m) => m.replace(/./gsu, toCode));
+const toStandard = (t) => t.normalize('NFKC').toLowerCase();
+const LOOK = { 'o': '0', 'ο': '0', 'о': '0', 'օ': '0', 'ᴏ': '0', '×': 'x', '⨯': 'x', '✕': 'x', 'х': 'x', 'χ': 'x', 'з': '3', 'ч': '4', 'б': '6', 'l': '1', 'i': '1', 'ı': '1', '|': '1', 'а': 'a', 'α': 'a', 'ь': 'b', 'с': 'c', 'ϲ': 'c', 'ԁ': 'd', 'е': 'e', 'ε': 'e' };
+const toSkeleton = (t) => Array.from(toStandard(t), (c) => LOOK[c] || c).join('');
+const normalizeName = (t) => toSkeleton(t).replaceAll('\uFE0F', '').trim().replace(/\s+/gu, ' ');
+const isDigits = (t) => /^\d+$/.test(t);
+const looksLikeShort = (t) => [...toSkeleton(t).matchAll(/([0-9a-f]{3,})(?:…|⋯|\.{2,3}|·{2,3})([0-9a-f]{3,})/gu)].some((m) => !(isDigits(m[1] || '') && isDigits(m[2] || '')));
+const looksLikeStart = (t) => /0x[0-9a-f]{6,}/.test(toStandard(t).replace(/[^\p{L}\p{N}]/gu, '')) || /(?:^|[^\p{L}\p{N}])0x[0-9a-f]{4,}/u.test(toSkeleton(t));
+const classify = (t) => (looksLikeStart(t) || looksLikeShort(t) ? 'address' : toStandard(t).trim().startsWith('0x') ? 'prefix' : null);
+const unsafeReason = (t) => (t.trim().length === 0 ? 'empty' : t.includes(SEP) ? 'contains-separator' : hasUnsafe(t) ? 'invalid-characters' : cpLen(t) > 64 ? 'too-long' : null);
+const isSafe = (t) => unsafeReason(t) == null;
+const looksLikeEns = (t) => {
+  if (/\s/u.test(t)) return false;
+  const parts = t.split(/[.。．｡]/u);
+  const last = parts[parts.length - 1] || '';
+  return parts.length >= 2 && parts.every((p) => p.length > 0) && cpLen(last) >= 2 && /\p{L}/u.test(last);
+};
+const hasConfusing = (t) => toStandard(t).split(/[^\p{L}\p{N}]+/u).some((w) => CONFUSING.indexOf(w) >= 0);
+const validateName = (t) => {
+  const u = unsafeReason(t);
+  if (u != null && u !== 'too-long') return { ok: false, reason: u };
+  if (t !== t.trim() || t.includes('  ')) return { ok: false, reason: 'extra-spaces' };
+  if (cpLen(t) > 40) return { ok: false, reason: 'too-long' };
+  const kind = classify(t);
+  if (kind === 'address') return { ok: false, reason: looksLikeStart(t) ? 'looks-like-address' : 'looks-like-short-address' };
+  if (looksLikeEns(t)) return { ok: false, reason: 'looks-like-ens' };
+  if (hasConfusing(t)) return { ok: false, reason: 'confusing-word' };
+  return { ok: true, warnings: kind === 'prefix' ? ['looks-like-address'] : [] };
+};
+const checkLabel = (e) => {
+  const src = e.source === 'workspace' ? undefined : e.sourceLabel;
+  const texts = [e.label, src || undefined, e.networkLabel || undefined].filter((x) => x != null);
+  const kind = classify(e.label);
+  const addressLike = kind === 'address' || (src != null && classify(src) === 'address');
+  if (!texts.every(isSafe) || addressLike) return { ok: false, addressLike };
+  return { ok: true, warnings: kind === 'prefix' ? ['looks-like-address'] : [] };
+};
+const truncSrc = (t) => { const c = Array.from(t); return c.length > 12 ? c.slice(0, 12).join('') + '…' : t; };
+// ---- Copy: the kit's coreCopy.addressOutput and the app's en.json (app.workspace.addressBook.nameError) ----
+const TEXTS = {
+  looksLikeAddress: 'This name starts with 0x. Check the address below.',
+  invalidLabel: 'This name may not be safe. Check the address.',
+  addressLikeName: 'This name looks like an address. Check the address.',
+  addressLikeNameOnSigning: 'This address has an ENS name that looks like an address. It is not shown.',
+  sameNameAsYours: 'You saved this name for a different address. Check the address below.',
+  otherNetwork: 'This name was saved for another network. The same address can be a different contract here.',
+  otherNetworkOnSigning: (n) => 'Saved for ' + n + '. May be a different contract here.',
+  sourceWorkspace: 'Your workspace', sourceKnownAccount: 'Known account', sourceEns: 'ENS',
+  nameThisAddress: 'Name this address', unnamedAddress: '(Unnamed address)', noNameSaved: 'No name saved',
+  copyAddress: 'Copy address', copied: 'Copied', warning: 'Warning'
+};
+const WARNING_KEY = { 'looks-like-address': 'looksLikeAddress', 'invalid-label': 'invalidLabel', 'address-like-name': 'addressLikeName', 'same-name-as-yours': 'sameNameAsYours', 'other-network': 'otherNetwork' };
+const NAME_ERRORS = {
+  'empty': 'Enter a name.', 'too-long': 'Use 40 characters or fewer.', 'invalid-characters': 'Remove the hidden or special characters from the name.',
+  'extra-spaces': 'Remove the spaces at the start, at the end or in a row.', 'contains-separator': 'Remove the › sign from the name.',
+  'looks-like-address': 'This name looks like an address. Choose another name.',
+  'looks-like-short-address': 'This name looks like a shortened address, such as 0x12…ab34. Choose another name.',
+  'looks-like-ens': 'This name looks like an ENS name. Remove the dot or add a space.',
+  'confusing-word': 'This name uses a word such as “official” or “verified”. Choose another name.'
+};
+const netByKey = (k) => NETS.find((n) => n.key === k);
+const netById = (id) => NETS.find((n) => n.id === id);
+const chainOf = (network) => (network == null ? 0 : (netByKey(network) || {}).id);
+const isAddr = (a) => { try { return GovUiKit.addressUtils.isAddress(a); } catch (e) { return false; } };
+const checksum = (a) => { try { return GovUiKit.addressUtils.getChecksum(a); } catch (e) { return a; } };
+const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+
+// The provider's entries (addressBookUtils.buildEntries) and the store's lookup (AddressResolutionStore.get).
+const buildStore = (aliases, others, ens) => {
+  const byAddress = new Map();
+  const ownNames = new Map();
+  const add = (address, chainId, entry) => {
+    const a = address.toLowerCase();
+    const chains = byAddress.get(a) || new Map();
+    if (chains.has(chainId)) return;
+    chains.set(chainId, entry);
+    byAddress.set(a, chains);
+    if (entry.source === 'workspace' || entry.source === 'known-account') {
+      const n = normalizeName(entry.label);
+      const keys = ownNames.get(n) || new Set();
+      keys.add(a + ':' + chainId);
+      ownNames.set(n, keys);
+    }
+  };
+  const usable = (list) => list.filter((x) => validateName(x.name).ok && chainOf(x.network) != null);
+  usable(aliases).forEach((x) => add(x.address, chainOf(x.network), Object.assign({ label: x.name, source: 'workspace', sourceLabel: WORKSPACE }, x.network ? { networkLabel: netByKey(x.network).name } : {})));
+  ACCOUNTS.forEach((acc) => add(acc.address, chainOf(acc.network), { label: acc.name, source: 'known-account', networkLabel: netByKey(acc.network).name }));
+  others.forEach((w) => usable(w.aliases).forEach((x) => add(x.address, chainOf(x.network), Object.assign({ label: x.name, source: 'other-workspace', sourceLabel: w.name }, x.network ? { networkLabel: netByKey(x.network).name } : {}))));
+  const tiers = ['workspace', 'known-account', 'other-workspace'];
+  const pick = (a, chainId) => {
+    const chains = byAddress.get(a);
+    if (!chains) return null;
+    const cands = chainId ? [chainId, 0] : [0];
+    for (const tier of tiers) for (const c of cands) { const e = chains.get(c); if (e && e.source === tier) return { entry: e, chainId: c }; }
+    return null;
+  };
+  const pickOther = (a, chainId) => {
+    const here = chainId ? [chainId, 0] : [0];
+    const list = [...(byAddress.get(a) || [])].filter(([c, e]) => here.indexOf(c) < 0 && e.source === 'workspace').sort((x, y) => x[0] - y[0]);
+    return list.length ? { entry: list[0][1], chainId: list[0][0] } : null;
+  };
+  const fromEns = (a) => {
+    const n = ens[a];
+    if (!n) return null;
+    // resolveAddress: an Aragon registry name shows without its suffix.
+    return { entry: { label: n.endsWith('.aragon.eth') ? n.slice(0, -'.aragon.eth'.length) : n, source: 'ens' }, chainId: 0 };
+  };
+  const isTheirsMatchingYours = (entry, a) => {
+    if (entry.source === 'workspace' || entry.source === 'known-account') return false;
+    const keys = ownNames.get(normalizeName(entry.label));
+    return !!keys && [...keys].some((k) => k.split(':')[0] !== a);
+  };
+  const resolve = (address, chainId, opts) => {
+    const o = opts || {};
+    if (!isAddr(address)) return { valid: false, checksum: address, short: address, named: false, warnings: [], items: [] };
+    const a = address.toLowerCase();
+    const cs = checksum(address);
+    const base = { valid: true, checksum: cs, short: GovUiKit.addressUtils.truncateAddress(cs), named: false, unnamed: true, warnings: [], items: [] };
+    if (o.addressOnly) return Object.assign(base, { unnamed: false, addressOnly: true });
+    const hit = pick(a, chainId) || fromEns(a) || pickOther(a, chainId);
+    if (!hit) return base;
+    const { label, source, sourceLabel, networkLabel } = hit.entry;
+    const checked = checkLabel(hit.entry);
+    const show = checked.ok ? (t) => t : reveal;
+    const warnings = checked.ok ? checked.warnings.slice() : [checked.addressLike ? 'address-like-name' : 'invalid-label'];
+    if (checked.ok && isTheirsMatchingYours(hit.entry, a)) warnings.push('same-name-as-yours');
+    if (chainId && hit.chainId !== 0 && hit.chainId !== chainId) warnings.push('other-network');
+    // same-name-as-yours first, as the kit sorts them
+    warnings.sort((x, y) => Number(y === 'same-name-as-yours') - Number(x === 'same-name-as-yours'));
+    const src = sourceLabel != null ? reveal(sourceLabel) : undefined;
+    const net = networkLabel != null ? show(networkLabel) : undefined;
+    const shown = show(label);
+    const networkText = hit.chainId ? (net || 'Network ' + hit.chainId) : '';
+    const items = warnings.map((w) => ({
+      code: w, text: TEXTS[WARNING_KEY[w]],
+      signText: w === 'other-network' ? TEXTS.otherNetworkOnSigning(net || 'Network ' + hit.chainId) : TEXTS[WARNING_KEY[w]],
+      editable: w === 'invalid-label' || w === 'address-like-name'
+    }));
+    const sourceText = source === 'workspace' ? (src || TEXTS.sourceWorkspace) : source === 'known-account' ? (src || TEXTS.sourceKnownAccount) : source === 'ens' ? TEXTS.sourceEns : '';
+    return Object.assign(base, {
+      named: true, unnamed: false, label: shown, source, sourceText, networkText, warnings, items,
+      chip: source === 'other-workspace' ? truncSrc(src || '') : '',
+      text: source === 'other-workspace' && src != null ? truncSrc(src) + ' ' + SEP + ' ' + shown : shown,
+      addressLike: warnings.indexOf('address-like-name') >= 0
+    });
+  };
+  return { resolve };
+};
+
+class Component extends DCLogic {
+  static fromQuery() {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const s = {};
+      const page = q.get('page');
+      if (['members', 'member', 'permissions', 'transactions', 'admin'].indexOf(page) >= 0) s.page = page;
+      if (page === 'member') { s.scope = 'meridian'; s.param = q.get('member') || M[3]; }
+      if (page === 'permissions') s.scope = 'meridian';
+      if (page === 'transactions') s.scope = 'safe';
+      if (q.get('dialog') === 'review') { s.page = 'transactions'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; }
+      if (q.get('dialog') === 'add') { s.dialog = 'name'; s.nameCtx = { mode: 'add', address: M[6], chainId: 1 }; }
+      if (q.get('entries')) s.entriesQuery = q.get('entries');
+      return s;
+    } catch (e) { return {}; }
+  }
+  constructor(props) {
+    super(props);
+    const q = Component.fromQuery();
+    const kind = q.entriesQuery || props.entries || 'populated';
+    this.state = Object.assign({
+      page: 'members', scope: 'all', param: '', wallet: 'connected', dialog: '', nameCtx: null, removeKey: '', reviewId: '',
+      kind, aliases: presetAliases(kind), pop: null, signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }
+    }, q);
+    this.popTimer = null;
+  }
+  componentDidUpdate(prev) {
+    if (prev.entries !== this.props.entries && this.props.entries) {
+      const kind = this.props.entries;
+      this.setState({ kind, aliases: presetAliases(kind), pop: null });
+    }
+  }
+  componentDidMount() {
+    this.onDown = (e) => {
+      const p = this.state.pop;
+      if (!p) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('[data-address-popover]')) return;
+      if (p.el && p.el.contains && p.el.contains(t)) return;
+      this.closePop();
+    };
+    this.onKey = (e) => { if (e.key === 'Escape' && this.state.pop) this.closePop(); };
+    this.onScroll = () => {
+      const p = this.state.pop;
+      if (!p) return;
+      if (p.pinned) this.setState({ pop: Object.assign({}, p, { tick: (p.tick || 0) + 1 }) });
+      else this.closePop();
+    };
+    document.addEventListener('pointerdown', this.onDown, true);
+    document.addEventListener('keydown', this.onKey);
+    window.addEventListener('scroll', this.onScroll, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('pointerdown', this.onDown, true);
+    document.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('scroll', this.onScroll, true);
+    clearTimeout(this.popTimer);
+  }
+  // The popover (kit Tooltip): opens on hover, stays while the pointer is on it, a click or tap pins it.
+  hover = (address, chainId, el, addressOnly) => {
+    clearTimeout(this.popTimer);
+    const p = this.state.pop;
+    if (p && p.el === el) return;
+    if (p && p.pinned) return;
+    this.popTimer = setTimeout(() => this.setState({ pop: { address, chainId, el, addressOnly: !!addressOnly, pinned: false } }), 120);
+  };
+  leave = () => {
+    clearTimeout(this.popTimer);
+    if (this.state.pop && this.state.pop.pinned) return;
+    this.popTimer = setTimeout(() => this.setState({ pop: null }), 220);
+  };
+  keep = () => clearTimeout(this.popTimer);
+  pin = (address, chainId, el, addressOnly) => {
+    clearTimeout(this.popTimer);
+    const p = this.state.pop;
+    if (p && p.el === el && p.pinned) { this.setState({ pop: null }); return; }
+    this.setState({ pop: { address, chainId, el, addressOnly: !!addressOnly, pinned: true } });
+  };
+  closePop = () => { clearTimeout(this.popTimer); this.setState({ pop: null }); };
+  // "Name this address" in the popover: the dialog with the address fixed and the screen's network. A stored name that breaks the rules opens as an edit.
+  editAddress = (address, chainId) => {
+    const broken = this.state.aliases.find((x) => same(x.address, address) && !validateName(x.name).ok);
+    this.setState({ pop: null, dialog: 'name', nameCtx: broken ? { mode: 'edit', alias: broken } : { mode: 'add', address: checksum(address), chainId } });
+  };
+  nav = (target) => {
+    let t = String(target || 'members');
+    let scope = this.state.scope;
+    if (t.indexOf('all:') === 0) { scope = 'all'; t = t.slice(4); }
+    else if (t.indexOf('account:') === 0) {
+      const rest = t.slice(8);
+      const i = rest.indexOf(':');
+      scope = i < 0 ? rest : rest.slice(0, i);
+      t = i < 0 ? 'overview' : rest.slice(i + 1);
+    }
+    const i = t.indexOf(':');
+    const page = i < 0 ? t : t.slice(0, i);
+    const param = i < 0 ? '' : t.slice(i + 1);
+    if (['members', 'member', 'permissions', 'transactions', 'admin'].indexOf(page) < 0) return; // not in this prototype
+    if (page === 'member' || page === 'permissions') scope = 'meridian';
+    if (page === 'members' && scope !== 'all') scope = scope === 'safe' ? 'all' : 'meridian';
+    if (page === 'transactions') scope = 'safe';
+    this.setState({ page, scope: page === 'admin' ? this.state.scope : scope, param, pop: null }, () => {
+      try { window.scrollTo(0, 0); document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
+    });
+  };
+  // workspaceAliasUtils.upsert / remove: one name per address and network; an edited name moves to its new network.
+  saveName = (input) => {
+    const address = checksum(input.address);
+    const key = (x) => x.address.toLowerCase() + ':' + (x.network || '');
+    const replaced = [key({ address, network: input.network })];
+    if (input.previousNetwork !== undefined) replaced.push(key({ address, network: input.previousNetwork }));
+    const others = this.state.aliases.filter((x) => replaced.indexOf(key(x)) < 0);
+    this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: '', nameCtx: null });
+  };
+  removeName = () => {
+    const k = this.state.removeKey;
+    this.setState({ aliases: this.state.aliases.filter((x) => x.address.toLowerCase() + ':' + (x.network || '') !== k), dialog: '', removeKey: '' });
+  };
+  buildBook() {
+    const s = this.state;
+    const store = buildStore(s.aliases, presetOthers(s.kind), presetEns(s.kind));
+    const ens = presetEns(s.kind);
+    return {
+      rev: JSON.stringify(s.aliases) + s.kind,
+      resolve: (address, chainId, opts) => store.resolve(address, chainId, opts),
+      // useResolveAddressText: the name (with "<workspace> › " for another workspace's), else the short or full address.
+      text: (address, chainId, complete) => { const r = store.resolve(address, chainId); return r.named ? r.text : complete ? r.checksum : r.short; },
+      ensName: (address) => ens[String(address).toLowerCase()] || '',
+      hover: this.hover, leave: this.leave, keep: this.keep, pin: this.pin, close: this.closePop, edit: this.editAddress,
+      validateName, normalizeName, classify, nameErrors: NAME_ERRORS, texts: TEXTS, nets: NETS, netByKey, netById, isAddress: isAddr, checksum, same,
+      isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
+      workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const book = this.buildBook();
+    const show = {};
+    ['members', 'member', 'permissions', 'transactions', 'admin'].forEach((p) => { show[p] = s.page === p; });
+    const active = s.page === 'member' ? 'members' : s.page;
+    const SAFE_TXS = [
+      { id: 'tx5', nonce: 5, tag: 'NSP-7', title: 'Increase the bug bounty ceiling to 1M USDC', fn: 'reportProposalResult', to: RELAY,
+        data: '0x523039620000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000',
+        safeTxHash: '0x3ac225168df54212a25c1c01fd35bebfea408fdac2e31ddd6f80a4bbf9a5f1cb', domainHash: '0xb5553de315e0edf504d9150af82dafa5c4667fa618ed0a6f19c69b41166c5510', messageHash: '0x0b42b6393c1f53060fe3ddbfcd7aadcca894465a5a438f69c87d790b2299b9b2' },
+      { id: 'tx6', nonce: 6, tag: 'NSP-8', title: 'Seed NSP/ETH liquidity on Uniswap v4', fn: 'reportProposalResult', to: RELAY,
+        data: '0x523039620000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000',
+        safeTxHash: '0xf1918e8562236eb17adc8502332f4c9c82bc14e19bfc0aa10ab674ff75b3d2f3', domainHash: '0xa8982c89d80987fb9a510e25981ee9170206be21af3c8e0eb312ef1d3382e761', messageHash: '0xd1e8aeb79500496ef3dc2e57ba746a8315d048b7a664a2bf948db4fa91960483' },
+      { id: 'tx7', nonce: 7, tag: '', title: 'Safe transaction', fn: 'transfer', to: USDC,
+        data: '0xa9059cbb000000000000000000000000826e7eb63d237333d9063dc74e7ce8e222b0fc050000000000000000000000000000000000000000000000000000000a7a358200',
+        safeTxHash: '0x14bcc435f49d130d189737f9762feb25c44ef5b886bef833e31a702af6be4748', domainHash: '0xa766932420cc6e9072394bef2c036ad8972c44696fee29397bd5e2c06001f615', messageHash: '0xea00237ef11bd9615a3b6d2629f2c6259d67b19bb94947a1bd739bae3415141c' }
+    ];
+    const wallet = s.wallet === 'connected';
+    const safeTxs = SAFE_TXS.map((t) => {
+      const signers = s.signers[t.id] || [];
+      return Object.assign({}, t, {
+        safe: ACCOUNTS[3].address, nonceText: String(t.nonce), count: signers.length, required: 3,
+        countText: signers.length + ' of 3 signatures', ready: signers.length >= 3, signedByMe: wallet && signers.indexOf(0) >= 0,
+        identifier: '#' + t.nonce + (t.tag ? ' · ' + t.tag : '')
+      });
+    });
+    const removeAlias = s.aliases.find((x) => x.address.toLowerCase() + ':' + (x.network || '') === s.removeKey) || null;
+    const pop = s.pop ? Object.assign({}, s.pop, { r: book.resolve(s.pop.address, s.pop.chainId, { addressOnly: s.pop.addressOnly }) }) : null;
+    return {
+      yes: true, noRows: [], show, active, scope: s.scope, param: s.param, nav: this.nav, book, aliases: s.aliases,
+      wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
+      openAdmin: () => this.nav('admin'),
+      dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
+      closeDialog: () => this.setState({ dialog: '', nameCtx: null }),
+      pickWallet: () => this.setState({ wallet: 'connected', dialog: s.reviewId && s.page === 'transactions' ? 'review' : '' }),
+      disconnect: () => this.setState({ wallet: '', dialog: '' }),
+      nameCtx: s.nameCtx || { mode: 'add' }, saveName: this.saveName,
+      openAdd: () => this.setState({ dialog: 'name', nameCtx: { mode: 'add' } }),
+      openEdit: (alias) => this.setState({ dialog: 'name', nameCtx: { mode: 'edit', alias } }),
+      openRemove: (alias) => this.setState({ dialog: 'remove', removeKey: alias.address.toLowerCase() + ':' + (alias.network || '') }),
+      removeAlias, removeName: this.removeName,
+      safeTxs, reviewTx: safeTxs.find((t) => t.id === s.reviewId) || safeTxs[0],
+      openReview: (id) => this.setState({ reviewId: id, pop: null, dialog: s.wallet === 'connected' ? 'review' : 'connect' }),
+      approveTx: (id) => this.setState((st) => { const cur = st.signers[id] || []; return cur.indexOf(0) >= 0 ? null : { signers: Object.assign({}, st.signers, { [id]: cur.concat([0]) }) }; }),
+      popOpen: !!pop, pop
+    };
+  }
+}
+</script>
+</body>
+</html>

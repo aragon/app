@@ -1,5 +1,89 @@
 {
     "parts": {
+        "AbAddress": {
+            "sources": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/**",
+                "packages/gov-ui-kit/src/core/components/addressResolution/**",
+                "apps/app/src/modules/addressBook/**"
+            ]
+        },
+        "AbAddressPopover": {
+            "sources": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/**",
+                "packages/gov-ui-kit/src/core/components/addressResolution/**"
+            ]
+        },
+        "AbAdmin": {
+            "route": "/workspace/[workspaceId]/admin",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountItem/**"
+            ]
+        },
+        "AbAdminAddressBook": {
+            "route": "/workspace/[workspaceId]/admin",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/workspaceAdminAddressBook.tsx"
+            ]
+        },
+        "AbMember": {
+            "route": "/workspace/[workspaceId]/[accountId]/members/[address]",
+            "sources": [
+                "apps/app/src/modules/governance/pages/daoMemberDetailsPage/**",
+                "apps/app/src/modules/workspace/pages/workspaceAccountMemberDetailsPage/**"
+            ]
+        },
+        "AbMembers": {
+            "route": "/workspace/[workspaceId]/all/members",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceMembersPage/**",
+                "apps/app/src/modules/workspace/components/workspaceMemberList/**",
+                "packages/gov-ui-kit/src/modules/components/member/memberDataListItem/**"
+            ]
+        },
+        "AbNameAddressDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceAliasDialog/**",
+                "apps/app/src/modules/workspace/utils/workspaceAliasUtils/**",
+                "apps/app/src/shared/components/forms/networkInput/**"
+            ]
+        },
+        "AbPermissions": {
+            "route": "/workspace/[workspaceId]/[accountId]/permissions",
+            "sources": [
+                "apps/app/src/modules/settings/components/permissionsList/**",
+                "apps/app/src/modules/workspace/pages/workspaceAccountPermissionsPage/**"
+            ]
+        },
+        "AbRemoveNameDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceRemoveAliasDialog/**"
+            ]
+        },
+        "AbSafeReviewDialog": {
+            "sources": [
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
+                "apps/app/src/modules/safe/components/safeTransactionReviewContent/**"
+            ]
+        },
+        "AbSafeTransactions": {
+            "route": "/workspace/[workspaceId]/[accountId]/transactions",
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/**",
+                "apps/app/src/modules/safe/components/safeTransactionVoting/**"
+            ]
+        },
+        "AddressBook": {
+            "sources": [
+                "apps/app/src/modules/addressBook/**",
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceAliasDialog/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceRemoveAliasDialog/**",
+                "apps/app/src/modules/workspace/utils/workspaceAliasUtils/**",
+                "apps/app/src/modules/application/components/navigations/**",
+                "apps/app/src/shared/components/page/**"
+            ]
+        },
         "AragonLogo": {
             "sources": [
                 "apps/app/src/shared/components/aragonLogo/**"

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe transactions with names</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="page-container">
+  <div class="app-container page-content">
+    <main class="page-main page-main--titled">
+      <header class="page-main__header">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Transactions</x-import>
+      </header>
+      <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}" value="{{open}}" on-value-change="{{setOpen}}">
+        <div class="ab-stack">
+          <sc-for list="{{rows}}" as="t" hint-placeholder-count="3">
+            <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{t.id}}">
+              <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                <div class="ws-summary">
+                  <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" size="md"></x-import>
+                  <div class="ws-summary__text">
+                    <div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{t.identifier}}</span></div>
+                    <p class="ws-summary__description">{{t.title}}</p>
+                  </div>
+                  <x-import component-from-global-scope="GovUiKit.Tag" label="{{t.statusLabel}}" variant="{{t.statusVariant}}" class-name="shrink-0"></x-import>
+                </div>
+              </x-import>
+              <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                <div class="ws-safe-tx">
+                  <div class="ab-call">
+                    <div class="ws-safe-tx__call">
+                      <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
+                      <span class="ws-safe-tx__fn">{{t.fn}}</span>
+                    </div>
+                    <div class="ab-call__to"><span class="ab-call__term">To</span><dc-import name="AbAddress" book="{{book}}" address="{{t.to}}" hint-size="160px,24px"></dc-import></div>
+                  </div>
+                  <x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+                    <div class="ab-votes" data-stands-in-for="AddressDisplayBoundary">
+                      <p class="ab-votes__title">Approvals <span class="ab-votes__count">{{t.countText}}</span></p>
+                      <sc-for list="{{t.signerRows}}" as="s" hint-placeholder-count="2">
+                        <div class="ab-votes__row">
+                          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{s.address}}" size="sm"></x-import>
+                          <dc-import name="AbAddress" book="{{book}}" address="{{s.address}}" variant="boundary" hint-size="100%,48px"></dc-import>
+                          <x-import component-from-global-scope="GovUiKit.Tag" label="Approved" variant="success" class-name="shrink-0 ab-votes__tag"></x-import>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div class="ws-sv-actions">
+                      <sc-if value="{{t.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{t.review}}">Approve transaction</x-import></sc-if>
+                      <sc-if value="{{t.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+                    </div>
+                  </x-import>
+                </div>
+              </x-import>
+            </x-import>
+          </sc-for>
+        </div>
+      </x-import>
+    </main>
+  </div>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"onReview":{"editor":null},"$preview":{"width":1100,"height":900}}'>
+// PART of AddressBook.dc.html: the Northstar Council Safe's pending transactions (apps/app: modules/workspace/components/
+// workspaceTransactionList/workspaceTransactionListItem, Safe rows; modules/safe/components/safeTransactionVoting on branch
+// f/address-book). A simplified transcription of the Safe rows of WsTransactions.dc.html, kept to what shows addresses:
+// - the call's target ("To"), an AddressOutput in the row (AbAddress stand-in, inline with its popover);
+// - the approvals: SafeTransactionVoting is wrapped in AddressDisplayBoundary on the branch (approving is a decision surface), so each
+//   signer shows its name and its full address, with no popover (AbAddress variant="boundary"). The Breakdown / Votes / Settings tabs of
+//   the app are folded into this one list.
+// "Approve transaction" calls onReview(id): the prototype opens AbSafeReviewDialog (Review Safe transaction), the decision surface
+// with every address named and in full; a confirmed approval adds the connected wallet (nadia.eth) to the signers.
+// Props: book, txs (the prototype's three queued transactions: id, identifier, title, fn, to, count, countText, signedByMe, ...),
+// onReview(id). The first transaction starts open.
+class Component extends DCLogic {
+  state = { open: 'tx5' };
+  renderVals() {
+    const OWNERS = ['0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', '0xAC6399087027F972e6D2AB830dC9b33CDa035642', '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', '0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81', '0x7331c334835fD8C5D6a351F67a517E6b0F452F63'];
+    const SIGNERS = { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] };
+    const txs = Array.isArray(this.props.txs) ? this.props.txs : [];
+    const rows = txs.map((t) => {
+      const signers = (SIGNERS[t.id] || []).concat(t.signedByMe ? [0] : []);
+      const ready = t.count >= t.required;
+      return Object.assign({}, t, {
+        statusLabel: ready ? 'Executable' : 'Active', statusVariant: ready ? 'success' : 'info',
+        signerRows: signers.map((i) => ({ address: OWNERS[i] })),
+        canApprove: !t.signedByMe, isApproved: !!t.signedByMe,
+        review: () => { if (typeof this.props.onReview === 'function') this.props.onReview(t.id); }
+      });
+    });
+    return { yes: true, no: false, book: this.props.book, rows, open: this.state.open, setOpen: (v) => this.setState({ open: v || '' }) };
+  }
+}
+</script>
+</body>
+</html>

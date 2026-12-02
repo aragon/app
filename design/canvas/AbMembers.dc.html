@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members with names</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+      <div class="page-container" onClick="{{onClick}}">
+        <div class="app-container page-content">
+          <main class="page-main page-main--titled">
+            <header class="page-main__header">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
+            </header>
+            <div class="flex flex-col gap-related--8-12">
+              <div>
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
+                  <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="2">
+                    <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{tab.selected}}" on-select="{{tab.pick}}">{{tab.label}}</x-import>
+                  </sc-for>
+                </x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 lg:grid-cols-2">
+<sc-if value="{{show.r0}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m0.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r1}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m1.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xAC6399087027F972e6D2AB830dC9b33CDa035642" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xAC6399087027F972e6D2AB830dC9b33CDa035642" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r2}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m2.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r3}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m3.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r4}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m4.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xd7AE7a08d86bDd5C6D4d95961F6AF3264351aE7a" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xd7AE7a08d86bDd5C6D4d95961F6AF3264351aE7a" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r5}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m5.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xb8616bA616766BD8FbDC69deD1B02E41b482b98E" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xb8616bA616766BD8FbDC69deD1B02E41b482b98E" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r6}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m6.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r7}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m7.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x3696e5ef91009a09864EB6c1cdb58Eb0091df5D8" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x3696e5ef91009a09864EB6c1cdb58Eb0091df5D8" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r8}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m8.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x8a25fAaBBD80f71248328cf3A5867D3168210A46" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x8a25fAaBBD80f71248328cf3A5867D3168210A46" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r9}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m9.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r10}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m10.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x6Dd753D9eBC280a364354dBf6603d3f2A279a65C" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x6Dd753D9eBC280a364354dBf6603d3f2A279a65C" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r11}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m11.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r12}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m12.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r13}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m13.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x7331c334835fD8C5D6a351F67a517E6b0F452F63" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x7331c334835fD8C5D6a351F67a517E6b0F452F63" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r14}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m14.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x66b7d87059d8d1cf9da8842075250fd8a2e20805" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x66b7d87059d8d1cf9da8842075250fd8a2e20805" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r15}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m15.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0xde0da1b2c117fda1a3e2dc30bc213d3b6baf40ec" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0xde0da1b2c117fda1a3e2dc30bc213d3b6baf40ec" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+<sc-if value="{{show.r16}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{m16.href}}" class-name="ab-member-item"><div class="ab-member-item__top"><x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x78084649f806810005aca274afe28cd141a74124" size="md"></x-import></div><h2 class="ab-member-item__name"><dc-import name="AbAddress" book="{{book}}" address="0x78084649f806810005aca274afe28cd141a74124" passive="{{yes}}" hint-size="160px,28px"></dc-import></h2></x-import></sc-if>
+</x-import>
+                <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+              </x-import>
+            </div>
+          </main>
+
+          <aside class="page-aside">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+              <div class="aside-card__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{asideTitle}}</x-import>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-card">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{count}}</x-import>
+                  <p class="stat-card__label">Total members</p>
+                </div>
+                <div class="stat-card">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{accountsCount}}</x-import>
+                  <p class="stat-card__label">Accounts</p>
+                </div>
+              </div>
+            </x-import>
+          </aside>
+        </div>
+      </div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"scope":{"editor":"enum","options":["all","meridian"],"default":"all"},"onNav":{"editor":null},"$preview":{"width":1100,"height":1100}}'>
+// PART of AddressBook.dc.html: the workspace members page (apps/app: modules/workspace/pages/workspaceMembersPage,
+// components/workspaceMemberList/workspaceMemberListDefault on branch f/address-book) with each member named by the address book.
+// The row is the kit's MemberDataListItem.Structure as it is on the branch: MemberAvatar, then the member's address as an
+// AddressOutput in the title. The canvas kit's row (main) still takes ensName, so the row is drawn as a kit DataList.Item with a
+// real MemberAvatar and AbAddress (stand-in for AddressOutput, passive: the row is a link) in the title.
+// Each row names its member on the member's network (Ethereum: AddressNetworkProvider per row). Hover a name for its popover; a
+// row opens the member page (#nav:member:<address>). Props: book, scope ('all' = all 17 members of the four accounts, 'meridian' =
+// Meridian DAO's 12; the dropdown switches the same two), onNav(target).
+// Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
+class Component extends DCLogic {
+  state = { filter: '' };
+  click = (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#nav:"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    if (typeof this.props.onNav === 'function') this.props.onNav(a.getAttribute('href').slice(5));
+  };
+  renderVals() {
+    const f = this.state.filter || (this.props.scope === 'meridian' ? 'meridian' : 'all');
+    const ADDR = ["0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A", "0xAC6399087027F972e6D2AB830dC9b33CDa035642", "0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05", "0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089", "0xd7AE7a08d86bDd5C6D4d95961F6AF3264351aE7a", "0xb8616bA616766BD8FbDC69deD1B02E41b482b98E", "0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d", "0x3696e5ef91009a09864EB6c1cdb58Eb0091df5D8", "0x8a25fAaBBD80f71248328cf3A5867D3168210A46", "0x8AC8D965669201C92279Ef49bE1a5564b908Ee27", "0x6Dd753D9eBC280a364354dBf6603d3f2A279a65C", "0xbF2656cE7e3c0E9F5098060cf873c87430751EF9", "0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81", "0x7331c334835fD8C5D6a351F67a517E6b0F452F63", "0x66b7d87059d8d1cf9da8842075250fd8a2e20805", "0xde0da1b2c117fda1a3e2dc30bc213d3b6baf40ec", "0x78084649f806810005aca274afe28cd141a74124"];
+    const show = {}, vals = {};
+    let count = 0;
+    ADDR.forEach((a, i) => {
+      const on = f === 'all' || i < 12;
+      show['r' + i] = on;
+      if (on) count++;
+      vals['m' + i] = { href: '#nav:member:' + a };
+    });
+    const TABS = [{ key: 'all', label: 'All members' }, { key: 'meridian', label: 'Meridian DAO · Meridian Token Voting' }];
+    const cur = TABS.find((t) => t.key === f) || TABS[0];
+    return Object.assign({
+      yes: true, book: this.props.book, onClick: this.click, show, count, pageSize: 18,
+      filterLabel: cur.label, asideTitle: cur.label, accountsCount: f === 'all' ? 4 : 1,
+      tabs: TABS.map((t) => ({ label: t.label, selected: t.key === f, pick: () => this.setState({ filter: t.key }) }))
+    }, vals);
+  }
+}
+</script>
+</body>
+</html>

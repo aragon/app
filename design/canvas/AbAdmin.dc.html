@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace admin</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="page-container">
+  <div class="app-container page-content">
+    <main class="page-main page-main--titled">
+      <header class="page-main__header">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Workspace admin</x-import>
+      </header>
+
+      <section class="page-section">
+        <div class="ab-section__head">
+          <div class="page-section__header">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Details</x-import>
+            <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PEN">Edit details</x-import>
+          </div>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Name"><div class="ab-admin-name"><p class="text-surface-secondary">Meridian Ecosystem</p><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian Ecosystem" size="md"></x-import></div></x-import></div>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Description"><p class="text-surface-secondary">No description</p></x-import>
+          </x-import>
+        </x-import>
+      </section>
+
+      <section class="page-section ab-section--12">
+        <div class="ab-section__head">
+          <div class="page-section__header">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Accounts</x-import>
+            <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS">Add account</x-import>
+          </div>
+        </div>
+        <div class="ab-stack ab-stack--12">
+          <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row">
+              <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0"></x-import></sc-if>
+              <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0"></x-import></sc-if>
+              <div class="ab-card-row__main">
+                <span class="ab-account__name">{{a.name}}</span>
+                <span class="ab-account__meta"><span class="text-surface-primary">Ethereum</span><span class="ab-account__addr"><dc-import name="AbAddress" book="{{book}}" address="{{a.address}}" address-only="{{yes}}" hint-size="100px,20px"></dc-import></span></span>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{accountMenu}}" constrain-content-width="{{no}}" size="md">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove</x-import>
+              </x-import>
+            </x-import>
+          </sc-for>
+        </div>
+      </section>
+
+      <dc-import name="AbAdminAddressBook" book="{{book}}" aliases="{{aliases}}" on-add="{{onAdd}}" on-edit="{{onEdit}}" on-remove="{{onRemove}}" hint-size="100%,400px"></dc-import>
+    </main>
+
+    <aside class="page-aside">
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Storage</x-import>
+        <div class="ab-stack ab-stack--group">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published"><p class="text-surface-secondary">None</p></x-import></div>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Sync"><p class="text-surface-secondary">Local only</p></x-import>
+          </x-import>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="WITHDRAW" class-name="w-full">Export workspace</x-import>
+        </div>
+      </x-import>
+    </aside>
+  </div>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"aliases":{"editor":null},"onAdd":{"editor":null},"onEdit":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
+// PART of AddressBook.dc.html: the Workspace admin page (apps/app: modules/workspace/pages/workspaceAdminPage/
+// workspaceAdminPageClient, workspaceAdminAccounts, workspaceAccountItem (admin variant), workspaceAdminAddressBook on branch
+// f/address-book). Sections in the app's order: Details (name with avatar, description), Accounts, Address book (AbAdminAddressBook);
+// aside Storage (Published: None, Sync: Local only, Export workspace).
+// An account row shows its own name, then its network and its short address (AddressOutput addressOnly: no name lookup, the name is
+// beside it; AbAddress stand-in). Edit details, Add account, Remove account and Export are inert here (Workspace.dc.html and
+// CreateWorkspaceFlow.dc.html cover accounts).
+// Props: book, aliases (the workspace's saved names), onAdd(), onEdit(alias), onRemove(alias), passed to the address book section.
+class Component extends DCLogic {
+  renderVals() {
+    const book = this.props.book || {};
+    const h = React.createElement;
+    return {
+      yes: true, no: false, book: this.props.book, aliases: this.props.aliases || [],
+      onAdd: this.props.onAdd, onEdit: this.props.onEdit, onRemove: this.props.onRemove,
+      accounts: (book.accounts || []).map((a) => Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe' })),
+      accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'Account options' })
+    };
+  }
+}
+</script>
+</body>
+</html>
