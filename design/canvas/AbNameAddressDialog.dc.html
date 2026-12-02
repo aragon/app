@@ -97,7 +97,8 @@ body{margin:0}
 // Not drawn: the workspace picker (every page of this prototype has a workspace in its route) and the save error (saving never fails).
 // Names are compared with the kit's normalizeName (workspaceAliasUtils.findSameName).
 // Props: book (nameErrors, nets, netByKey, netById, accounts, aliases, isContract),
-//   ctx = { mode: 'add' | 'edit', address?, chainId?, alias? }, onSave(input), onClose().
+//   ctx = { mode: 'add' | 'edit', address?, chainId?, alias?, name? }, onSave(input), onClose(). name: a suggested name for add mode
+//   (DESIGN CHANGE: the address's ENS name without its TLD, prefilled; not in the branch code).
 // workspaceAliasDialog compares addresses with the kit's addressUtils.
 const isAddress = (a) => GovUiKit.addressUtils.isAddress(a);
 const isSame = (a, b) => GovUiKit.addressUtils.isAddressEqual(a, b);
@@ -111,7 +112,7 @@ class Component extends DCLogic {
     const ctxNet = ctx.chainId ? (book.netById ? book.netById(ctx.chainId) : null) : null;
     const account = (book.accounts || []).find((a) => isSame(a.address, start));
     this.state = {
-      address: start, name: alias ? alias.name : '',
+      address: start, name: alias ? alias.name : (ctx.name || ''),
       network: alias ? alias.network : account ? account.network : ctxNet ? ctxNet.key : null,
       networkTouched: false, addressDirty: false, nameDirty: !!alias, submitted: false, saving: false,
       kind: null

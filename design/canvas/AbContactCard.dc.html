@@ -15,7 +15,7 @@
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
-<div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="dialog" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
+<div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="group" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
   <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
   <div class="ab-card__top">
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
@@ -44,7 +44,7 @@
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"$preview":{"width":600,"height":400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"suspended":{"editor":null},"$preview":{"width":600,"height":400}}'>
 // PART of AddressBook.dc.html, mounted only with the tweak popoverLayout = "contactCard". DESIGN PROPOSAL, not product: a contact card
 // in place of the kit's address popover (data-design-variant="contactCard" on its root). Styled after the app's user dialog
 // (apps/app/src/modules/application/dialogs/userDialog/userDialog.tsx): avatar with a tertiary icon button (PEN) on the right, the name in
@@ -61,8 +61,8 @@
 // The card resolves the address with the kit's own useResolveAddress (through AbResolveAddress below, inside the prototype's
 // AddressResolutionProvider), so names, sources and warnings are the kit's. An addressOnly address (the kit popover shows only the
 // address) shows only its short address, with no name, rows or button, as the kit does.
-// Rows: "Saved to contacts" (your workspace's name, PERSON), "Saved in <workspace>" (another workspace's, APP_MEMBERS), "Account in
-// <workspace>" (a workspace account, BLOCKCHAIN_SMARTCONTRACT), "<name> on ENS" (the address's ENS name from useEnsName,
+// Rows, one pattern: "<name> in <current workspace>" (your contact, PERSON; an account, BLOCKCHAIN_SMARTCONTRACT), "<ens> on ENS", then
+// "<name> in <other workspace>" for each other workspace (APP_MEMBERS), newest first; "<name> on ENS" (the address's ENS name from useEnsName,
 // BLOCKCHAIN_BLOCKCHAIN), a name bound to one network says which; one row per kit warning, in the kit's copy (WARNING).
 // A saved contact: the PEN icon button "Edit contact" (the dialog in edit mode). Not in your contacts (unnamed, ENS only, another
 // workspace's or an account name): a "+ Contact" button, as in the admin Contacts section (add mode, the address fixed).
@@ -101,6 +101,8 @@ class Component extends DCLogic {
   }
   // The kit's open address popover, and its trigger.
   sync() {
+    // A dialog is open (the name dialog, the review…): no card, so it never sits over the dialog or takes its focus.
+    if (this.props.suspended) { if (this.state.open) { this.hovering = false; this.setState({ open: false }); } return; }
     // The open trigger, and the popover it describes (Radix points the trigger's aria-describedby at its tooltip); a closing popover
     // can still be in the document for its exit animation, so it is never taken for the open one.
     const triggers = document.querySelectorAll('[data-address-trigger][data-state$="open"]');
@@ -143,12 +145,15 @@ class Component extends DCLogic {
     const net = (r && r.chainId) ? ' ' + (r.networkLabel || copy.unknownNetwork(r.chainId)) : '';
     const rows = [];
     if (r && r.label != null) {
-      if (r.source === 'workspace') rows.push({ icon: 'PERSON', strong: 'Saved', rest: ' to contacts' + (net ? ' for' + net : '') });
-      if (r.source === 'other-workspace') rows.push({ icon: 'APP_MEMBERS', strong: 'Saved', rest: ' in ' + (r.sourceLabel || '') + (net ? ' for' + net : '') });
-      if (r.source === 'known-account') rows.push({ icon: 'BLOCKCHAIN_SMARTCONTRACT', strong: 'Account', rest: ' in ' + workspace + (net ? ' on' + net : '') });
+      // One pattern for every source: the name, then where it comes from ("Treasury ops in Meridian Ecosystem", "amara.aragon.eth on ENS").
+      if (r.source === 'workspace') rows.push({ icon: 'PERSON', strong: r.label, rest: ' in ' + workspace + (net ? ', for' + net : '') });
+      if (r.source === 'other-workspace') rows.push({ icon: 'APP_MEMBERS', strong: r.label, rest: ' in ' + (r.sourceLabel || '') + (net ? ', for' + net : '') });
+      if (r.source === 'known-account') rows.push({ icon: 'BLOCKCHAIN_SMARTCONTRACT', strong: r.label, rest: ' in ' + workspace + (net ? ', on' + net : '') });
     }
     const ens = !s.addressOnly && address && book.ensName ? book.ensName(address) : '';
     if (ens) rows.push({ icon: 'BLOCKCHAIN_BLOCKCHAIN', strong: ens, rest: ' on ENS' });
+    // Other workspaces' names for the address, newest first, one row each, the way ENS is listed: never the inline name.
+    (!s.addressOnly && address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ icon: 'APP_MEMBERS', strong: o.name, rest: ' in ' + o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
     rows.forEach((row) => { row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));

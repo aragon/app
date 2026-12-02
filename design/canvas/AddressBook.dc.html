@@ -16,7 +16,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.AddressResolutionProvider" entries="{{entries}}" resolve="{{resolve}}" on-edit="{{edit}}">
 <x-import component-from-global-scope="GovUiKit.AddressNetworkProvider" chain-id="{{routeChainId}}">
-<div class="app-page app-page--sidebar">
+<div class="app-page app-page--sidebar ab-frame">
   <div class="app-shell">
     <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{noRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-admin="{{openAdmin}}" hint-size="256px,900px"></dc-import>
 
@@ -62,7 +62,7 @@
   <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{contactCard}}" hint-placeholder-val="{{false}}">
-  <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
+  <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" suspended="{{dialogOpen}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{dialog.review}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
@@ -160,10 +160,12 @@ const presetAliases = (kind) => {
 };
 const presetOthers = (kind) => {
   const lumen = { id: 'lumen-labs', name: 'Lumen Labs', aliases: [{ address: M[9], name: 'Audit desk', network: null, updatedAt: T0 + 6 }] };
-  if (kind !== 'warnings') return [lumen];
+  // A second workspace naming the same address, earlier: the kit layout keeps Lumen Labs' newer name; the contact card lists both.
+  const northwind = { id: 'northwind', name: 'Northwind', aliases: [{ address: M[9], name: 'Audit multisig', network: null, updatedAt: T0 + 2 }] };
+  if (kind !== 'warnings') return [lumen, northwind];
   lumen.aliases.push({ address: M[11], name: 'Treasury ops', network: null, updatedAt: T0 + 7 });
   // A workspace whose name hides a zero-width space: its names show with a warning and the character as a code.
-  return [lumen, { id: 'kiln', name: 'Kiln\u200B', aliases: [{ address: M[15], name: 'Grants desk', network: null, updatedAt: T0 + 8 }] }];
+  return [lumen, northwind, { id: 'kiln', name: 'Kiln\u200B', aliases: [{ address: M[15], name: 'Grants desk', network: null, updatedAt: T0 + 8 }] }];
 };
 const presetEns = (kind) => {
   const ens = {};
@@ -276,9 +278,13 @@ class Component extends DCLogic {
   // the resolver is one function per set of ENS records, so the kit keeps what it resolved (a new resolver clears it).
   entries() {
     const s = this.state;
-    if (this.memo.aliases !== s.aliases || this.memo.kind !== s.kind) {
+    const layout = this.layout();
+    if (this.memo.aliases !== s.aliases || this.memo.kind !== s.kind || this.memo.layout !== layout) {
       const current = { id: 'meridian-ecosystem', name: WORKSPACE, aliases: s.aliases, accounts: ACCOUNTS };
-      this.memo = Object.assign({}, this.memo, { aliases: s.aliases, kind: s.kind, entries: buildEntries(current, presetOthers(s.kind)) });
+      // DESIGN CHANGE with the contact card (not in the branch code): an address shows only the current workspace's name (or ENS); other
+      // workspaces' names are not shown inline, they are listed in the card ("Audit desk in Lumen Labs") and offered when adding a name.
+      const others = layout === 'contactCard' ? [] : presetOthers(s.kind);
+      this.memo = Object.assign({}, this.memo, { aliases: s.aliases, kind: s.kind, layout, entries: buildEntries(current, others) });
     }
     return this.memo.entries;
   }
@@ -289,9 +295,26 @@ class Component extends DCLogic {
   }
   // AddressBookProvider's onEdit, "Name this address" beside an unnamed address: the name dialog for that address and the screen's
   // network (WorkspaceAliasDialog). A stored name that breaks the rules leaves its address raw: naming it opens that name, as an edit.
+  // DESIGN CHANGE (not in the branch code): adding a name prefills a suggestion, in order: the ENS name without its TLD
+  // ("nadia.eth" → "nadia", "amara.aragon.eth" → "amara"); a full ENS name fails the kit's validateName ("looks like ENS").
+  // Then, with no usable ENS name, the names other workspaces gave the address, newest first (otherNames): the dialog takes the first
+  // that passes; the list can hold any number of workspaces.
+  otherNames(address) {
+    return presetOthers(this.state.kind)
+      .flatMap((w) => w.aliases.filter((a) => same(a.address, address)).map((a) => ({ name: a.name, workspace: w.name, network: a.network, updatedAt: a.updatedAt })))
+      .filter((x) => GovUiKit.validateName(x.name).ok)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  ensSuggestion(address) {
+    const ens = presetEns(this.state.kind)[String(address).toLowerCase()] || '';
+    const label = ens ? ens.split('.')[0] : '';
+    if (label && GovUiKit.validateName(label).ok) return label;
+    const other = this.otherNames(address)[0];
+    return other ? other.name : '';
+  }
   editAddress = (address, chainId) => {
     const broken = this.state.aliases.find((x) => same(x.address, address) && !GovUiKit.validateName(x.name).ok);
-    this.setState({ dialog: 'name', nameCtx: broken ? { mode: 'edit', alias: broken } : { mode: 'add', address, chainId } });
+    this.setState({ dialog: 'name', nameCtx: broken ? { mode: 'edit', alias: broken } : { mode: 'add', address, chainId, name: this.ensSuggestion(address) } });
   };
   // The contact card's "Edit contact" / "Add contact": a name saved in the workspace for this address opens in edit mode (the one for
   // the screen's network, else the one for all networks, else any), otherwise the dialog adds one for the address.
@@ -299,7 +322,7 @@ class Component extends DCLogic {
     const own = this.state.aliases.filter((x) => same(x.address, address));
     const key = (netById(chainId) || {}).key;
     const alias = own.find((x) => x.network === key) || own.find((x) => x.network == null) || own[0];
-    this.setState({ dialog: 'name', nameCtx: alias ? { mode: 'edit', alias } : { mode: 'add', address: checksum(address), chainId } });
+    this.setState({ dialog: 'name', nameCtx: alias ? { mode: 'edit', alias } : { mode: 'add', address: checksum(address), chainId, name: this.ensSuggestion(address) } });
   };
   nav = (target) => {
     let t = String(target || 'members');
@@ -343,6 +366,7 @@ class Component extends DCLogic {
     return {
       nets: NETS, netByKey, netById, nameErrors: NAME_ERRORS,
       ensName: (address) => ens[String(address).toLowerCase()] || '',
+      otherNames: (address) => this.otherNames(address),
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
       workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases
     };
@@ -381,7 +405,7 @@ class Component extends DCLogic {
       entries: this.entries(), resolve: this.resolver(), edit: this.editAddress,
       routeChainId: s.page === 'admin' || s.scope === 'all' ? undefined : 1,
       // The card's network: the route's, and Ethereum where a route has none (every address of this flow is on Ethereum).
-      contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact,
+      contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact, dialogOpen: !!s.dialog,
       wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
       openAdmin: () => this.nav('admin'),
       dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
