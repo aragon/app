@@ -17,18 +17,22 @@
 <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
 <div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="group" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
   <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
-  <div class="ab-card__top">
-    <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
-    <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="Edit contact" title="Edit contact" on-click="{{edit}}"></x-import>
-    </sc-if>
-    <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" icon-left="PLUS" on-click="{{edit}}">Contact</x-import>
-    </sc-if>
+  <div class="ab-card__head">
+    <div class="ab-card__top">
+      <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
+      <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="Edit contact" title="Edit contact" on-click="{{edit}}"></x-import>
+      </sc-if>
+      <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PLUS" aria-label="Add contact" title="Add contact" on-click="{{edit}}"></x-import>
+      </sc-if>
+    </div>
+    <div class="ab-card__ident">
+      <p class="ab-card__name">{{name}}</p>
+      <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source">{{source}}</p></sc-if>
+    </div>
   </div>
-  <div class="ab-card__ident">
-    <p class="ab-card__name">{{name}}</p>
-  </div>
+  <div class="ab-card__body">
   <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
     <ul class="ab-card__rows">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
@@ -44,6 +48,7 @@
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" class-name="shrink-0" aria-label="{{copyLabel}}" title="{{copyLabel}}" on-click="{{copy}}"></x-import>
   </span>
+  </div>
 </div>
 </sc-if>
 </x-import>
@@ -148,17 +153,21 @@ class Component extends DCLogic {
     const copy = GovUiKit.coreCopy.addressOutput;
     const workspace = book.workspace || '';
     const net = (r && r.chainId) ? ' ' + (r.networkLabel || copy.unknownNetwork(r.chainId)) : '';
-    const rows = [];
+    // The winning name is the title, its source on the muted line under it (as the kit popover: the workspace's name, "Known
+    // account", "ENS"; a name for one network adds it). The rows below are the other names the address has, the raw material:
+    // ENS (when it is not the winner), then each other workspace's, newest first. One pattern: "<name> in <where>" / "<name> on ENS".
+    let source = '';
     if (r && r.label != null) {
-      // One pattern for every source: the name, then where it comes from ("Treasury ops in Meridian Ecosystem", "amara.aragon.eth on ENS").
-      if (r.source === 'workspace') rows.push({ icon: 'PERSON', strong: r.label, rest: ' in ' + workspace + (net ? ', for' + net : '') });
-      if (r.source === 'other-workspace') rows.push({ icon: 'APP_MEMBERS', strong: r.label, rest: ' in ' + (r.sourceLabel || '') + (net ? ', for' + net : '') });
-      if (r.source === 'known-account') rows.push({ icon: 'BLOCKCHAIN_SMARTCONTRACT', strong: r.label, rest: ' in ' + workspace + (net ? ', on' + net : '') });
+      if (r.source === 'workspace') source = workspace || copy.sourceWorkspace;
+      if (r.source === 'known-account') source = (workspace || '') + (workspace ? ' · ' : '') + copy.sourceKnownAccount;
+      if (r.source === 'other-workspace') source = r.sourceLabel || '';
+      if (r.source === 'ens') source = copy.sourceEns;
+      if (net && source) source += ' ·' + net;
     }
+    const rows = [];
     const ens = !s.addressOnly && address && book.ensName ? book.ensName(address) : '';
-    if (ens) rows.push({ icon: 'BLOCKCHAIN_BLOCKCHAIN', strong: ens, rest: ' on ENS' });
-    // Other workspaces' names for the address, newest first, one row each, the way ENS is listed: never the inline name.
-    (!s.addressOnly && address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ icon: 'APP_MEMBERS', strong: o.name, rest: ' in ' + o.workspace }));
+    if (ens && !(r && r.source === 'ens')) rows.push({ strong: ens, rest: ' on ENS' });
+    (!s.addressOnly && address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
     rows.forEach((row) => { row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
@@ -174,7 +183,7 @@ class Component extends DCLogic {
     }
     const name = (r && r.label) || short;
     return {
-      yes: true, no: false,
+      yes: true, no: false, source, hasSource: !!source,
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
       canEditSaved: !s.addressOnly && !!address && saved, canAdd: !s.addressOnly && !!address && !saved,
