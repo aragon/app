@@ -7,8 +7,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import { AssetList } from '@/modules/finance/components/assetList';
-import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
-import type { IDepositDialogParams } from '@/modules/finance/dialogs/depositDialog';
+import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
 import {
     DaoMemberList,
     featuredDelegatesTabId,
@@ -21,7 +20,6 @@ import { FeaturedDelegatesList } from '@/plugins/tokenPlugin/components/featured
 import { useFeaturedDelegatesPlugin } from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
 import type { IDao } from '@/shared/api/daoService';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPluginFilterUrlParam } from '@/shared/hooks/useDaoPluginFilterUrlParam';
@@ -59,7 +57,6 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
     const { dao, featuredDelegates } = props;
 
     const { t } = useTranslations();
-    const { open } = useDialogContext();
 
     const [proposalsCount, setProposalsCount] = useState<number>();
     const [assetsCount, setAssetsCount] = useState<number>();
@@ -137,21 +134,13 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
         ...createProposalAction,
     };
 
-    const handleDeposit = () => {
-        const params: IDepositDialogParams = {
+    const { action: depositAction, emptyState: assetsEmptyState } =
+        useDepositAction({
             network: dao.network,
             address: dao.address,
             name: daoUtils.getDaoDisplayName(dao),
             avatar: ipfsUtils.cidToSrc(dao.avatar),
-        };
-        open(FinanceDialogId.DEPOSIT, { params });
-    };
-
-    const depositAction = {
-        label: t('app.dashboard.daoDashboardPage.main.assets.action'),
-        iconLeft: IconType.DEPOSIT,
-        onClick: handleDeposit,
-    };
+        });
 
     const proposalsEmptyState: IDataListContainerState = {
         heading: t(
@@ -163,18 +152,6 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
         objectIllustration: { object: 'MAGNIFYING_GLASS' },
         isStacked: false,
         secondaryButton: proposalAction,
-    };
-
-    const assetsEmptyState: IDataListContainerState = {
-        heading: t(
-            'app.dashboard.daoDashboardPage.main.assets.emptyState.heading',
-        ),
-        description: t(
-            'app.dashboard.daoDashboardPage.main.assets.emptyState.description',
-        ),
-        objectIllustration: { object: 'WALLET' },
-        isStacked: false,
-        secondaryButton: depositAction,
     };
 
     const renderViewAllButton = (href: string) => (

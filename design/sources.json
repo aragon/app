@@ -741,7 +741,7 @@
             ]
         },
         "SafeFlow": {
-            "route": "/safe/[network]/[address]",
+            "route": "/workspace/[workspaceId]/[accountId]/overview",
             "sources": [
                 "apps/app/src/modules/safe/**",
                 "apps/app/src/modules/workspace/pages/workspaceAccountOverviewPage/**",
@@ -749,7 +749,7 @@
             ]
         },
         "SafeFlowPage": {
-            "route": "/safe/[network]/[address]",
+            "route": "/workspace/[workspaceId]/[accountId]/overview",
             "sources": [
                 "apps/app/src/modules/safe/**",
                 "apps/app/src/modules/workspace/pages/workspaceAccountOverviewPage/**",
@@ -764,7 +764,6 @@
         },
         "SafeFlowReviewDialog": {
             "sources": [
-                "apps/app/src/modules/safe/dialogs/safeTransactionReviewDialog/**",
                 "apps/app/src/modules/safe/components/safeTransactionReviewContent/**"
             ]
         },
@@ -917,8 +916,7 @@
             "route": "/workspace/[workspaceId]/[accountId]/settings",
             "sources": [
                 "apps/app/src/modules/workspace/pages/workspaceAccountSettingsPage/**",
-                "apps/app/src/modules/safe/components/safeSettingsDetails/**",
-                "apps/app/src/modules/safe/components/safeOwnerList/**"
+                "apps/app/src/modules/safe/components/safeSettingsDetails/**"
             ]
         },
         "WsAccountTodos": {

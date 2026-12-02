@@ -5,10 +5,7 @@ import {
     ChainEntityType,
     DefinitionList,
 } from '@aragon/gov-ui-kit';
-import {
-    safeAppAccountUrl,
-    safeShortNameFromNetwork,
-} from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
+import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { safeSettingsUtils } from '@/modules/safe/utils/safeSettingsUtils';
 import type { Network } from '@/shared/api/daoService';
 import { useSafeInfo } from '@/shared/api/safeService';
@@ -27,7 +24,7 @@ export interface ISafeSettingsDetailsProps {
 }
 
 /**
- * Settings rows of a Safe (address with Safe-app link and version, threshold, nonce). A Safe is
+ * Settings rows of a Safe (address with block-explorer link and version, threshold, nonce). A Safe is
  * not an installed plugin, so the generic contract/version rows do not apply: its configuration is
  * read live from the Safe itself.
  */
@@ -45,9 +42,10 @@ export const SafeSettingsDetails: React.FC<ISafeSettingsDetailsProps> = (
         { enabled: safeShortNameFromNetwork(network) != null },
     );
 
-    const safeHref =
-        safeAppAccountUrl({ network, address }) ??
-        buildEntityUrl({ type: ChainEntityType.ADDRESS, id: address });
+    const safeHref = buildEntityUrl({
+        type: ChainEntityType.ADDRESS,
+        id: address,
+    });
 
     const rows = [
         safeSettingsUtils.addressRow({

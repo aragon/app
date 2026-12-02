@@ -672,6 +672,27 @@ describe('workspace service', () => {
             expect(imported.accounts).toEqual([accountWithLinks]);
         });
 
+        it('rejects an account metadata URI that is not a string', async () => {
+            const [account] = buildBody().accounts;
+            const accountWithBadUri = {
+                ...account,
+                metadata: { name: 'Treasury', metadataUri: 42 },
+            };
+
+            await expect(
+                workspaceService.importWorkspace(
+                    JSON.stringify({
+                        version: 1,
+                        workspace: buildBody({
+                            accounts: [
+                                accountWithBadUri as unknown as IWorkspaceAccount,
+                            ],
+                        }),
+                    }),
+                ),
+            ).rejects.toThrow();
+        });
+
         it('rejects an account metadata link that is not a web URL', async () => {
             const [account] = buildBody().accounts;
             const accountWithBadLink = {

@@ -1,17 +1,11 @@
 'use client';
 
 import {
-    Accordion,
-    AlertInline,
-    DataListContainer,
     DataListPagination,
     DataListRoot,
     Toggle,
     ToggleGroup,
-    TransactionDataListItem,
 } from '@aragon/gov-ui-kit';
-import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
 import { TransactionSide } from '@/modules/finance/api/financeService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFilterUrlParam } from '@/shared/hooks/useFilterUrlParam';
@@ -20,19 +14,13 @@ import {
     type IGetWorkspaceTransactionsFilters,
     type IGetWorkspaceTransactionsParams,
     type IWorkspaceAccountRef,
-    type IWorkspaceTransaction,
     useWorkspaceTransactions,
     WorkspaceTransactionType,
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { workspaceCoverageUtils } from '../../utils/workspaceCoverageUtils';
-import {
-    workspaceSafeTransactionParam,
-    workspaceTransactionUtils,
-} from '../../utils/workspaceTransactionUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
-import { WorkspaceTransactionListItem } from './workspaceTransactionListItem';
+import { WorkspaceTransactionListContainer } from './workspaceTransactionListContainer';
 
 enum WorkspaceTransactionListTypeFilter {
     ALL = 'all',
@@ -194,35 +182,9 @@ export const WorkspaceTransactionList: React.FC<
         );
     const { daos, isPending: isDaosPending } = useWorkspaceDaos(accounts);
 
+    // The queued Safe transactions come first, so the row a link to one expands is always loaded.
     const transactions = data?.pages.flatMap((page) => page.data);
-    const accountsById = new Map(
-        accounts.map((account) => [account.id, account]),
-    );
     const metadata = data?.pages[0].metadata;
-
-    // A transfer between two selected accounts is listed once per account under the same ID.
-    const getItemId = (transaction: IWorkspaceTransaction) =>
-        `${workspaceUtils.buildAccountId(transaction.account)}-${transaction.id}`;
-
-    // A link to a Safe transaction (`workspaceTransactionUtils.getSafeTransactionUrl`) lands on its row expanded,
-    // as long as the row is among the loaded ones, which the queued transactions are: they come first. The
-    // reader's own choice then takes over, an empty one meaning they collapsed the row.
-    const linkedSafeTxHash = useSearchParams()
-        .get(workspaceSafeTransactionParam)
-        ?.toLowerCase();
-    const linkedTransaction =
-        linkedSafeTxHash == null
-            ? undefined
-            : transactions?.find(
-                  (transaction) =>
-                      workspaceTransactionUtils.isExecution(transaction) &&
-                      transaction.safeTxHash?.toLowerCase() ===
-                          linkedSafeTxHash,
-              );
-    const [selectedItemId, setSelectedItemId] = useState<string>();
-    const expandedItemId =
-        selectedItemId ??
-        (linkedTransaction == null ? '' : getItemId(linkedTransaction));
 
     // The list is incomplete as soon as one account of one loaded page could not be read at all. Saying so is what
     // stops a short list from reading as the complete history. A `partial` account — read, but not exhaustively —
@@ -232,17 +194,15 @@ export const WorkspaceTransactionList: React.FC<
         data?.pages.some((page) =>
             workspaceCoverageUtils.hasUnreadableAccounts(page.coverage),
         ) ?? false;
-    const isSingleAccount = accounts.length === 1;
 
-    const partialMessage = isSingleAccount
-        ? t('app.workspace.workspaceTransactionList.partialSingle')
-        : t('app.workspace.workspaceTransactionList.partial');
-
-    const emptyStateDescription = isSingleAccount
-        ? t(
-              'app.workspace.workspaceTransactionList.emptyState.descriptionSingle',
-          )
-        : t('app.workspace.workspaceTransactionList.emptyState.description');
+    const emptyStateDescription =
+        accounts.length === 1
+            ? t(
+                  'app.workspace.workspaceTransactionList.emptyState.descriptionSingle',
+              )
+            : t(
+                  'app.workspace.workspaceTransactionList.emptyState.description',
+              );
 
     // A selection with no account keeps every query disabled, which would otherwise leave the list loading forever
     // instead of showing its empty state. The DAOs are waited for because a row without one renders as the
@@ -293,57 +253,18 @@ export const WorkspaceTransactionList: React.FC<
                     ))}
                 </ToggleGroup>
             )}
-            {isPartial && (
-                <AlertInline message={partialMessage} variant="warning" />
-            )}
-            {/* The accordion container wraps the data list container rather than sitting inside it: the data list
-                container counts its direct children to paginate, and the items reach their accordion through context. */}
-            <Accordion.Container
-                isMulti={false}
-                onValueChange={(itemId) => setSelectedItemId(itemId ?? '')}
-                value={expandedItemId}
-            >
-                <DataListContainer
-                    emptyState={{
-                        heading: t(
-                            'app.workspace.workspaceTransactionList.emptyState.heading',
-                        ),
-                        description: emptyStateDescription,
-                    }}
-                    errorState={{
-                        heading: t(
-                            'app.workspace.workspaceTransactionList.errorState.heading',
-                        ),
-                        description: t(
-                            'app.workspace.workspaceTransactionList.errorState.description',
-                        ),
-                    }}
-                    SkeletonElement={TransactionDataListItem.Skeleton}
-                >
-                    {transactions?.map((transaction, index) => {
-                        const accountId = workspaceUtils.buildAccountId(
-                            transaction.account,
-                        );
-                        const dao = daos[accountId];
-                        const itemId = getItemId(transaction);
-
-                        return (
-                            <WorkspaceTransactionListItem
-                                account={accountsById.get(accountId)}
-                                dao={dao}
-                                index={index}
-                                key={itemId}
-                                nonceRivalsState={workspaceTransactionUtils.getNonceRivalsState(
-                                    transaction,
-                                    transactions,
-                                )}
-                                transaction={transaction}
-                                value={itemId}
-                            />
-                        );
-                    })}
-                </DataListContainer>
-            </Accordion.Container>
+            <WorkspaceTransactionListContainer
+                accounts={accounts}
+                daos={daos}
+                emptyState={{
+                    heading: t(
+                        'app.workspace.workspaceTransactionList.emptyState.heading',
+                    ),
+                    description: emptyStateDescription,
+                }}
+                isIncomplete={isPartial}
+                transactions={transactions}
+            />
             <DataListPagination />
         </DataListRoot>
     );

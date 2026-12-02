@@ -63,7 +63,7 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     const closeMock = jest.fn();
     const pushMock = jest.fn();
 
-    const createActionName = /workspaceTransactionsPage\.main\.action$/;
+    const createActionName = /useWorkspaceCreateTransactionAction\.label$/;
 
     const listMock = WorkspaceTransactionList as jest.Mock;
     const asideCardMock = WorkspaceTransactionsAsideCard as jest.Mock;

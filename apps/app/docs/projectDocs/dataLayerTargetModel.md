@@ -129,7 +129,7 @@ The member list by plugin family:
 
 ### Safe
 
-`info`, `queue` and `history` are called in every environment: by SPP stages whose body is a Safe and by the governance designer. Only the `/safe/...` account page is behind `safeAccountPage` (on in local and preview). All five read the Safe source of [decision 5](#decisions-on-the-open-rows).
+`info`, `queue` and `history` are called in every environment: by SPP stages whose body is a Safe, by the governance designer and by the Safe accounts of a workspace. All five read the Safe source of [decision 5](#decisions-on-the-open-rows).
 
 | Path | App caller | Target | Entity or use case | Milestone |
 |---|---|---|---|---|

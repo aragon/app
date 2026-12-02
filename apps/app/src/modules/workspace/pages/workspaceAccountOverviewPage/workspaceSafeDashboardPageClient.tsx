@@ -5,18 +5,29 @@ import {
     Button,
     CardEmptyState,
     IconType,
+    type IDataListContainerState,
 } from '@aragon/gov-ui-kit';
+import { useState } from 'react';
+import safeWallet from '@/assets/images/safeWallet.png';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
-import { SafePendingTransactionList } from '@/modules/safe/components/safePendingTransactionList';
+import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
+import { safeSettingsTranslationKey } from '@/modules/safe/utils/safeSettingsUtils';
 import type { Network } from '@/shared/api/daoService';
 import { SafeServiceError, useSafeInfo } from '@/shared/api/safeService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { WorkspaceAssetList } from '../../components/workspaceAssetList';
-import { WorkspaceMemberList } from '../../components/workspaceMemberList';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import { useWorkspaceAssetList } from '../../api/workspaceQueryService';
+import {
+    buildWorkspaceAssetListParams,
+    WorkspaceAssetList,
+} from '../../components/workspaceAssetList';
+import { WorkspaceQueuedTransactionList } from '../../components/workspaceQueuedTransactionList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
+import { useWorkspaceCreateTransactionAction } from '../../hooks/useWorkspaceCreateTransactionAction';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceSafeDashboardPageClientProps {
@@ -37,18 +48,18 @@ export interface IWorkspaceSafeDashboardPageClientProps {
 const translationKey = 'app.workspace.workspaceSafeDashboardPage';
 
 // The sizes of the DAO dashboard's previews, so both dashboards read alike.
-const dashboardMembersCount = 6;
+const dashboardQueuedCount = 3;
 const dashboardAssetsCount = 3;
 
 /**
- * Dashboard of a Safe account of a workspace, laid out as the DAO dashboard: a header with the account and the
- * threshold, owners and nonce of the Safe (the stats of the Safe account page), then the pending transactions in
- * place of the proposals — what a Safe has waiting on its owners — and previews of its owners and assets linking to
- * their pages. The aside is the Safe card of the transactions and assets pages, without its stats, which the header
- * already states.
+ * Overview of a Safe account of a workspace, the Safe's own page: a header with the balance, threshold and nonce of
+ * the Safe, the transactions queued on it — the rows of the workspace transactions page, so owners confirm, execute
+ * or reject them here — and a preview of its assets. The action of a section (create a transaction, deposit) sits in
+ * the empty state of its list, and next to its title once the list has content. The aside is the Safe card of the
+ * transactions and assets pages, without its stats, which the header already states.
  *
- * The pending transactions are read live from the Safe service, which some networks lack: there the section says so
- * and the rest of the page, read from the workspace endpoints, still renders.
+ * The threshold and nonce are read live from the Safe service, which some networks lack: there the queue says so and
+ * the rest of the page, read from the workspace endpoints, still renders.
  */
 export const WorkspaceSafeDashboardPageClient: React.FC<
     IWorkspaceSafeDashboardPageClientProps
@@ -59,6 +70,9 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     const { activeOption, scopedAccounts, isPending } =
         useWorkspaceAccountOptions();
 
+    const [queuedCount, setQueuedCount] = useState<number>();
+    const [assetsCount, setAssetsCount] = useState<number>();
+
     // The Safe service requires a checksummed address, which the route does not guarantee.
     const address = addressUtils.getChecksum(rawAddress);
 
@@ -67,7 +81,7 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
         { urlParams: { network, address } },
         { enabled: isSafeServed },
     );
-    const isPendingUnavailable =
+    const isQueueUnavailable =
         !isSafeServed ||
         SafeServiceError.isUnsupportedChainError(safeInfoError);
 
@@ -75,30 +89,72 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     const name = activeOption?.label ?? addressUtils.truncateAddress(address);
 
     const accountId = workspaceUtils.buildAccountId({ network, address });
-    const getSectionUrl = (section: string) =>
-        workspaceUtils.getAccountScopeUrl(workspaceId, accountId, section);
 
     const assetAccounts = scopedAccounts.map((scopedAccount) => ({
         network: scopedAccount.network,
         address: scopedAccount.address,
     }));
 
-    const stats = isPendingUnavailable
-        ? undefined
-        : [
-              {
-                  value: safeInfo?.threshold,
-                  label: t(`${translationKey}.stats.threshold`),
-              },
-              {
-                  value: safeInfo?.owners.length,
-                  label: t(`${translationKey}.stats.owners`),
-              },
-              {
-                  value: safeInfo?.nonce,
-                  label: t(`${translationKey}.stats.nonce`),
-              },
-          ];
+    // The first page of the asset list below, read under its own query key, so the balance costs no request.
+    const { data: assetListData } = useWorkspaceAssetList(
+        buildWorkspaceAssetListParams(assetAccounts, dashboardAssetsCount),
+        { enabled: assetAccounts.length > 0 },
+    );
+    const assetsFirstPage = assetListData?.pages[0];
+    const { totalValue } = useWorkspaceAssetStats(
+        assetsFirstPage?.metadata,
+        assetsFirstPage?.coverage ?? [],
+    );
+
+    const createTransactionAction = useWorkspaceCreateTransactionAction({
+        workspaceId,
+        accounts: scopedAccounts,
+        selectedAccount: account,
+    });
+
+    const { action: depositAction, emptyState: assetsEmptyState } =
+        useDepositAction({
+            network,
+            address,
+            name,
+            avatar:
+                ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src,
+        });
+
+    const hasQueued = queuedCount != null && queuedCount > 0;
+    const hasAssets = assetsCount != null && assetsCount > 0;
+
+    const queueEmptyState: IDataListContainerState = {
+        heading: t(`${translationKey}.main.queued.emptyState.heading`),
+        description: t(`${translationKey}.main.queued.emptyState.description`),
+        objectIllustration: { object: 'ACTION' },
+        isStacked: false,
+        secondaryButton:
+            createTransactionAction == null
+                ? undefined
+                : { ...createTransactionAction, iconLeft: IconType.PLUS },
+    };
+
+    const stats = [
+        {
+            value: totalValue,
+            label: t(`${translationKey}.stats.balance`),
+        },
+        {
+            value:
+                safeInfo == null
+                    ? '-'
+                    : t(`${safeSettingsTranslationKey}.thresholdOfOwners`, {
+                          threshold: safeInfo.threshold,
+                          total: safeInfo.owners.length,
+                      }),
+            label: t(`${translationKey}.stats.threshold`),
+        },
+        {
+            value: safeInfo?.nonce ?? '-',
+            label: t(`${translationKey}.stats.nonce`),
+        },
+    ];
 
     return (
         <>
@@ -106,73 +162,74 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
             <Page.Content>
                 <Page.Main>
                     <Page.MainSection
-                        description={t(
-                            `${translationKey}.main.pending.description`,
-                        )}
-                        title={t(`${translationKey}.main.pending.title`)}
+                        action={
+                            hasQueued &&
+                            !isQueueUnavailable &&
+                            createTransactionAction != null
+                                ? {
+                                      ...createTransactionAction,
+                                      iconLeft: IconType.PLUS,
+                                      variant: 'secondary',
+                                  }
+                                : undefined
+                        }
+                        title={t(`${translationKey}.main.queued.title`)}
                     >
-                        {isPendingUnavailable ? (
+                        {isQueueUnavailable ? (
                             <CardEmptyState
                                 description={t(
-                                    `${translationKey}.main.pending.unavailable`,
+                                    `${translationKey}.main.queued.unavailable`,
                                     {
                                         network:
                                             networkDefinitions[network].name,
                                     },
                                 )}
                                 heading={t(
-                                    `${translationKey}.main.pending.unavailableHeading`,
+                                    `${translationKey}.main.queued.unavailableHeading`,
                                 )}
                                 objectIllustration={{ object: 'CHAIN' }}
                             />
                         ) : (
-                            <SafePendingTransactionList
-                                address={address}
-                                currentNonce={safeInfo?.nonce}
-                                network={network}
-                                safeVersion={safeInfo?.version}
-                                threshold={safeInfo?.threshold}
+                            <WorkspaceQueuedTransactionList
+                                accounts={scopedAccounts}
+                                emptyState={queueEmptyState}
+                                isPending={isPending}
+                                onItemsCountChange={setQueuedCount}
+                                pageSize={dashboardQueuedCount}
                             />
                         )}
                     </Page.MainSection>
                     <Page.MainSection
-                        title={t(`${translationKey}.main.members.title`)}
-                    >
-                        <WorkspaceMemberList
-                            accounts={scopedAccounts}
-                            hidePagination={true}
-                            isPending={isPending}
-                            pageSize={dashboardMembersCount}
-                            workspaceId={workspaceId}
-                        />
-                        <Button
-                            className="self-start"
-                            href={getSectionUrl('members')}
-                            iconRight={IconType.CHEVRON_RIGHT}
-                            size="md"
-                            variant="tertiary"
-                        >
-                            {t(`${translationKey}.main.viewAllMembers`)}
-                        </Button>
-                    </Page.MainSection>
-                    <Page.MainSection
+                        action={
+                            hasAssets
+                                ? { ...depositAction, variant: 'secondary' }
+                                : undefined
+                        }
                         title={t(`${translationKey}.main.assets.title`)}
                     >
                         <WorkspaceAssetList
                             accounts={assetAccounts}
+                            emptyState={assetsEmptyState}
                             hidePagination={true}
                             isPending={isPending}
+                            onItemsCountChange={setAssetsCount}
                             pageSize={dashboardAssetsCount}
                         />
-                        <Button
-                            className="self-start"
-                            href={getSectionUrl('assets')}
-                            iconRight={IconType.CHEVRON_RIGHT}
-                            size="md"
-                            variant="tertiary"
-                        >
-                            {t(`${translationKey}.main.viewAllAssets`)}
-                        </Button>
+                        {hasAssets && (
+                            <Button
+                                className="self-start"
+                                href={workspaceUtils.getAccountScopeUrl(
+                                    workspaceId,
+                                    accountId,
+                                    'assets',
+                                )}
+                                iconRight={IconType.CHEVRON_RIGHT}
+                                size="md"
+                                variant="tertiary"
+                            >
+                                {t(`${translationKey}.main.viewAllAssets`)}
+                            </Button>
+                        )}
                     </Page.MainSection>
                 </Page.Main>
                 {account != null && (

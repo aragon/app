@@ -4,3 +4,7 @@ export {
     WorkspaceTransactionList,
     workspaceTransactionListTypeFilterParam,
 } from './workspaceTransactionList';
+export {
+    type IWorkspaceTransactionListContainerProps,
+    WorkspaceTransactionListContainer,
+} from './workspaceTransactionListContainer';

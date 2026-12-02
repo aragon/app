@@ -13,7 +13,10 @@ import {
     type ITransactionRequest,
     transactionUtils,
 } from '@/shared/utils/transactionUtils';
-import type { ICreateDaoFormData } from '../../components/createDaoForm';
+import type {
+    ICreateDaoFormData,
+    ICreateDaoFormMetadataData,
+} from '../../components/createDaoForm';
 import type { ICreateDaoPluginSettings } from '../../types';
 import { adminPluginSetupAbi } from './adminPluginSetupAbi';
 import { daoFactoryAbi } from './daoFactoryAbi';
@@ -38,9 +41,21 @@ export interface IBuildTransactionParams {
     pluginSettings?: ICreateDaoPluginSettings[];
 }
 
+export type PublishDaoDialogMetadataDetails = Pick<
+    ICreateDaoFormMetadataData,
+    'name' | 'description' | 'resources'
+>;
+
 class PublishDaoDialogUtils {
-    prepareMetadata = (formValues: ICreateDaoFormData, avatarCid?: string) => {
-        const { name, description, resources } = formValues;
+    /**
+     * Metadata of an account pinned on IPFS when it is created: its name, description, links and logo. Shared by the
+     * Aragon account, whose DAO references it onchain, and the Safe, which keeps it with its workspace account.
+     */
+    prepareMetadata = (
+        details: PublishDaoDialogMetadataDetails,
+        avatarCid?: string,
+    ) => {
+        const { name, description, resources } = details;
         const processedAvatar = ipfsUtils.cidToUri(avatarCid);
 
         return {

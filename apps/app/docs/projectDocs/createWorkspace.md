@@ -429,11 +429,16 @@ different thing from them being populated: see [the Safe aggregation gap](#known
 `workspaceTransactionsPage` is the assets page's twin: one page for both scopes, no section guard, one endpoint
 (`query/transactions`), the account from `useWorkspaceAccountOptions`. Its aside card follows the same rule as the
 assets one: a selected DAO gets the DAO card, and anything else — the aggregated scope or a Safe — gets
-`WorkspaceAllTransactionsAsideCard`, titled by the option's label when one is selected. The Safe write path is
-closed by construction rather than by a check at the edge: a Safe has no create destination (`getDaoUrl` cannot name
-one), so its row in the select-account dialog is dimmed and picking it navigates nowhere. `DispatchPanel` takes the account address as
-a *DAO* address, so it renders only beside a DAO card; tests pin all of this, as the next person to touch a
-Safe branch will be tempted to open it.
+`WorkspaceAllTransactionsAsideCard`, titled by the option's label when one is selected. "New transaction" is
+`useWorkspaceCreateTransactionAction`, shared with the Safe overview: a link to the create flow of the account in
+scope (`create/execute` for a DAO, the Safe transaction wizard at `create/transaction` for a Safe), or the account
+selection when several are in view, an account the wallet cannot use (no execute permission on a DAO, not an owner of
+a Safe) listed as disabled; none while the permissions are read. `DispatchPanel` takes the account address as
+a *DAO* address, so it renders only beside a DAO card.
+
+The rows (`WorkspaceTransactionListContainer`: the accordion of `WorkspaceTransactionListItem`, the link-to-expand
+of a Safe transaction and the "incomplete" warning) are shared with the queue of the Safe overview, so a queued Safe
+transaction reads, expands and is signed the same on both pages.
 
 ### Account scope
 
@@ -752,8 +757,8 @@ decides whether it gets the route at all.
 | `all/todos` | its queued transactions the wallet still has to sign, beside the proposals to vote on | backend (`query/todo`) |
 | `{accountId}/todos` | the same rows, narrowed to the Safe | backend (`query/todo`) |
 | `{accountId}/assets` | list and aside describe the Safe | client; no guard |
-| `{accountId}/transactions` | the same, read-only: no create action, dispatch panel is DAO-only | client; no guard |
-| `{accountId}/overview` | the Safe dashboard (threshold, owners, nonce, pending transactions, previews) | page `switch` |
+| `{accountId}/transactions` | the same; "New transaction" for an owner, dispatch panel is DAO-only | client; no guard |
+| `{accountId}/overview` | the Safe overview (balance, threshold, nonce, queued transactions, assets) | page `switch` |
 | `{accountId}/members` | its owners, settings in the aside | page `switch` |
 | `{accountId}/members/{address}` | redirect to its members page | page `switch` |
 | `{accountId}/settings` | read-only account and governance details | page `switch` |
@@ -816,19 +821,26 @@ client's external option uses too; `resolveAccountType` turns the state into the
 (`workspaceAccountInfoUtils.resolveAccountType`), renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO
 dashboard otherwise, like the members and settings routes.
 
-The Safe dashboard mirrors the DAO one:
+The Safe overview is the Safe's own page in the app (there is no standalone Safe page) and mirrors the DAO dashboard:
 
-- **Header** — the option's label as the title with the account's avatar (the Safe icon by default), and the
-  threshold, owners and nonce of the Safe as stats, those of the Safe account page.
-- **Pending transactions**, in place of the proposals — `SafePendingTransactionList`, the live queue of the Safe
-  service with its Review and Safe app links, as on the Safe account page. Where the Safe service does not serve the
-  network the section says so, and the stats are left out; the rest of the page reads the workspace endpoints and
-  still renders.
-- **Members** and **Assets** — `WorkspaceMemberList` and `WorkspaceAssetList` on the account, 6 owners and 3 assets
-  as on the DAO dashboard, with their pagination hidden (`hidePagination`) and a "View all" link to the account's
-  members and assets pages.
+- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance ·
+  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) · Nonce. The balance is the `totalAmountUsd` of the first
+  page of the asset list below, read under the list's own query key (`buildWorkspaceAssetListParams`), so it costs no
+  request. It reads "-" until it is known (`workspaceCoverageUtils.hasKnownTotals`): while the Safe's assets cannot be
+  read, an empty answer from a source that does not cover the Safe (`unverified`) is no "$0". Threshold and nonce
+  come from the Safe service and read "-" where it does not serve the network.
+- **Queued transactions** — `WorkspaceQueuedTransactionList`: the Safe's executions from `query/transactions`, read
+  page after page until the first executed one (the endpoint returns the queued ones first and has no status
+  filter), keeping the pending ones. The rows are those of the transactions page (`WorkspaceTransactionListContainer`),
+  so owners approve, execute or reject here. "New transaction" (`useWorkspaceCreateTransactionAction`, the action of
+  the transactions page) sits next to the heading when something is queued and in the small empty state otherwise.
+  Where the Safe service does not serve the network the section says so; the rest of the page still renders.
+- **Assets** — `WorkspaceAssetList` on the account, 3 assets as on the DAO dashboard, without pagination. "Deposit"
+  (`useDepositAction`, shared with the DAO dashboard) opens the Deposit dialog with the Safe's name, avatar, network
+  and address: next to the heading once there are assets, in the empty state otherwise. "View all" links to the
+  assets page while there are assets. There is no members section.
 - **Aside** — `WorkspaceSafeAsideCard`, the card of the transactions and assets pages (description, chain, address
-  linked to the Safe app, Octav), without stats since the header states them.
+  linked to the block explorer, Octav), without stats since the header states them.
 
 ### Settings page
 
@@ -840,15 +852,19 @@ The Safe page mirrors the DAO one, read-only and without actions (no Edit: a Saf
 its workspace name, description and avatar are edited on the admin page):
 
 - **Account** — the rows `DaoHierarchy` states a DAO with: the blockchain and the address, each with "Not
-  changeable" under it (the address standing where a DAO's ENS name would, linked to the Safe app with a copy
+  changeable" under it (the address standing where a DAO's ENS name would, linked to the block explorer with a copy
   button), and the description when the workspace stores one. Like the DAO section, it names no account: the
   workspace name and avatar of the Safe show in the account selector.
-- **Governance** — threshold, current nonce, guard and modules, the rows of the Safe account page
+- **Governance** — threshold, current nonce, guard and modules, the rows of a Safe body's settings
   (`safeSettingsUtils`). The threshold links to the Safe's members page, which lists the owners. When the Safe
   service does not cover the network or the read fails, the section says the configuration could not be loaded and
   the account section still renders.
-- **Contracts** (aside) — the Safe address with its version and Safe app link, as `DaoVersionInfo` states a DAO's
-  contracts.
+- **Contracts** (aside) — the Safe address with its version and block-explorer link, as `DaoVersionInfo` states a
+  DAO's contracts.
+
+Every link to a Safe opens the block explorer of its network, never the Safe web app: the address before
+execution, the execution transaction once a Safe body on a proposal has executed ("View on {explorer}" in
+`SafeMultisigSubmitVote`).
 
 ### Members page
 
@@ -877,7 +893,7 @@ hidden), because the group tab then shows more than the lone body tab does.
 `WorkspaceMembersAsideCard` dispatches like its proposals equivalent on the active tab's `kind`, a selected tab winning
 over the aggregate:
 
-- `WorkspaceSafeMembersAsideCard` — a Safe account tab. `SafeSettingsDetails`: the Safe (address, Safe app link,
+- `WorkspaceSafeMembersAsideCard` — a Safe account tab. `SafeSettingsDetails`: the Safe (address, block-explorer link,
   version), Threshold and Current nonce rows of the Safe body card, with no stats, description or Octav link. Titled
   by the tab's label, which is the option's label (`metadata.name ?? accounts-API name ?? truncated address`), so an
   unnamed Safe is titled by its truncated address with no "Safe" prefix.
@@ -894,8 +910,7 @@ over the aggregate:
 A Safe account's members page lists its owners only, and a DAO holding the Safe as a body lists the same owners under
 that body's tab. The two link differently, by decision:
 
-- **Owner of a Safe account** — links to the block explorer, as `SafeOwnerList` on `/safe/{network}/{address}`
-  does, and so do the Safe-only rows of the aggregated page, which already did. There is no in-app details page for
+- **Owner of a Safe account** — links to the block explorer, as do the Safe-only rows of the aggregated page. There is no in-app details page for
   a Safe owner: `DaoMemberDetailsPage` reads a DAO and reports body-scoped data (voting power, delegations, votes,
   proposals) that a standalone Safe does not have. `/{accountId}/members/{address}` on a Safe redirects to its
   members page.
@@ -1141,9 +1156,16 @@ as `ManageMembershipAddressList` expects), `threshold` and `accountType`. Steps:
 
 `buildCreateAccountRequest(form, { onCreated, t })` and `buildCreatedAccount(accountType, deployed)` are the one place
 that differs per account type. The request is `{ dialogId, params }`: ARAGON opens `PublishDaoDialog` with the
-multisig `plugin` and labels; SAFE opens `SafeDeployTransactionDialog` with the form's owners and threshold. A DAO
+multisig `plugin` and labels; SAFE opens `SafeDeployTransactionDialog` with the form's owners, threshold and details. A DAO
 keeps its name, description, logo and links in IPFS metadata, so its account has no `metadata`. A Safe has none
-on-chain, so its account stores the name, description, pinned logo and links in `metadata`. The Safe
+on-chain, so its account stores the name, description, pinned logo and links in `metadata`, plus `metadataUri`.
+
+Both dialogs start with the same "Pin data on IPFS" step (`usePinMetadata`): the logo first when there is one, then
+one JSON shaped by `publishDaoDialogUtils.prepareMetadata` (name, description, links, logo). A DAO references the
+JSON onchain; a Safe keeps its IPFS URI as `metadata.metadataUri`, which export and import carry like the other
+fields. The step is the same with or without a logo, a logo pinned by a failed attempt is not pinned again, and a
+retried preparation or signature pins nothing. A Safe then has four steps (pin, prepare, sign, confirm): it has no
+indexing step yet, since the backend does not index Safes. The Safe
 receipt is decoded on confirmation; Done hands the address to the wizard. Submit opens the deploy dialog stacked; closing it or a
 rejected wallet request returns to the filled-in wizard. The wizard closes only from `onCreated`: after indexing
 for Aragon, or after confirmation and Done for Safe.

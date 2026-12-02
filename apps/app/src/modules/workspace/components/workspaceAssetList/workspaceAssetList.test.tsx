@@ -142,6 +142,87 @@ describe('<WorkspaceAssetList /> component', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('renders the given empty state once every account was read', async () => {
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+    });
+
+    // An unread account's assets are unknown, not missing, so the list keeps saying so over the given empty state.
+    it('keeps its own empty state while an account could not be read', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNAVAILABLE)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(
+            await screen.findByText(
+                /workspaceAssetList\.emptyState\.unknownHeading$/,
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('No assets found')).not.toBeInTheDocument();
+    });
+
+    // The index returns no row for an address it does not hold (a Safe it does not index), which may still hold assets.
+    it('keeps its own empty state when an unverified account returned no row', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNVERIFIED)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(
+            await screen.findByText(/workspaceAssetList\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('No assets found')).not.toBeInTheDocument();
+    });
+
+    it('reports the total number of assets', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                data: [],
+                metadata: {
+                    page: 1,
+                    pageSize: 20,
+                    totalPages: 1,
+                    totalRecords: 7,
+                },
+            }),
+        );
+        const onItemsCountChange = jest.fn();
+        render(createTestComponent({ onItemsCountChange }));
+
+        await waitFor(() =>
+            expect(onItemsCountChange).toHaveBeenLastCalledWith(7),
+        );
+    });
+
     describe('pagination', () => {
         const useWorkspaceAssetListDataSpy = jest.spyOn(
             useWorkspaceAssetListDataHook,

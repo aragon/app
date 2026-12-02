@@ -176,4 +176,54 @@ describe('workspaceCoverage utils', () => {
             );
         });
     });
+
+    describe('hasKnownTotals', () => {
+        it('knows the totals of an available response, empty or not', () => {
+            const coverage = [buildCoverage()];
+            expect(workspaceCoverageUtils.hasKnownTotals(coverage, 0)).toBe(
+                true,
+            );
+            expect(workspaceCoverageUtils.hasKnownTotals(coverage, 3)).toBe(
+                true,
+            );
+        });
+
+        it('does not know the totals before the response is read', () => {
+            expect(workspaceCoverageUtils.hasKnownTotals(undefined, 3)).toBe(
+                false,
+            );
+            expect(
+                workspaceCoverageUtils.hasKnownTotals([buildCoverage()]),
+            ).toBe(false);
+        });
+
+        it('does not know the totals while an account could not be read', () => {
+            const coverage = [
+                buildCoverage(),
+                buildCoverage({ status: WorkspaceCoverageStatus.UNAVAILABLE }),
+            ];
+            expect(workspaceCoverageUtils.hasKnownTotals(coverage, 3)).toBe(
+                false,
+            );
+        });
+
+        // The index answers nothing for an address it does not hold, so an empty answer is no zero.
+        it('does not know the totals of an empty response with an unverified account', () => {
+            const coverage = [
+                buildCoverage({ status: WorkspaceCoverageStatus.UNVERIFIED }),
+            ];
+            expect(workspaceCoverageUtils.hasKnownTotals(coverage, 0)).toBe(
+                false,
+            );
+        });
+
+        it('knows the totals of the rows an unverified account returned', () => {
+            const coverage = [
+                buildCoverage({ status: WorkspaceCoverageStatus.UNVERIFIED }),
+            ];
+            expect(workspaceCoverageUtils.hasKnownTotals(coverage, 2)).toBe(
+                true,
+            );
+        });
+    });
 });

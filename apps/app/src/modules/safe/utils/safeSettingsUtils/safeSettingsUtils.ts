@@ -18,9 +18,8 @@ export interface ISafeAddressRowParams {
      */
     safeName: string;
     /**
-     * Where the Safe's address resolves: the Safe web app from a governance body, the block
-     * explorer from the account page. Absent when neither serves the network, in which case the
-     * row states the Safe without linking anywhere.
+     * Where the Safe's address resolves, the block explorer of its network. Absent when the network
+     * has no explorer, in which case the row states the Safe without linking anywhere.
      */
     safeHref?: string;
     /**
@@ -64,11 +63,11 @@ const buildContractLink = (
 
 /**
  * One description of a Safe, stated the same way wherever it appears: the body's Settings tab in a
- * proposal and the Safe's own account page are the same subject read from the same endpoint, so
- * they share these rows rather than each wording the account their own way.
+ * proposal and the Safe's settings in a workspace are the same subject read from the same
+ * endpoint, so they share these rows rather than each wording the account their own way.
  *
- * The rows a surface owns stay with that surface - the chain the account page states, the decided
- * configuration a reported body recovers from its transaction.
+ * The rows a surface owns stay with that surface - the chain the workspace settings state, the
+ * decided configuration a reported body recovers from its transaction.
  */
 class SafeSettingsUtils {
     /**

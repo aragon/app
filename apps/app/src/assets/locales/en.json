@@ -1724,11 +1724,6 @@
         },
         "main": {
           "assets": {
-            "action": "Deposit",
-            "emptyState": {
-              "description": "Send tokens to the account’s address to fund it.",
-              "heading": "No assets found"
-            },
             "title": "Assets"
           },
           "featuredDelegates": {
@@ -1937,6 +1932,13 @@
         "name": "Name",
         "network": "Network",
         "title": "Deposit"
+      },
+      "useDepositAction": {
+        "emptyState": {
+          "description": "Send tokens to the account’s address to fund it.",
+          "heading": "No assets found"
+        },
+        "label": "Deposit"
       },
       "financeDetailsList": {
         "chain": "Chain",
@@ -3383,7 +3385,7 @@
           "vetoOnly": "Veto only",
           "vetoed": "Vetoed",
           "vetoedAndExecuted": "Vetoed and executed",
-          "viewInAccountQueue": "View in Safe"
+          "viewOnExplorer": "View on {{explorer}}"
         },
         "safeMultisigVotePermissionCheck": {
           "ownerOnly": "Not an owner of this Safe",
@@ -3870,82 +3872,6 @@
         "submit": "Deploy Safe Account",
         "success": "Done"
       },
-      "safeAccountPage": {
-        "aside": {
-          "details": {
-            "chain": "Chain",
-            "title": "Details"
-          }
-        },
-        "header": {
-          "description": "An overview of this Safe account: its owners, signing threshold, contract version, nonce, transaction queue, balances, and any transaction guard or enabled modules that govern what it can do."
-        },
-        "main": {
-          "assets": {
-            "title": "Assets"
-          },
-          "owners": {
-            "title": "Owners"
-          },
-          "pending": {
-            "description": "Transactions waiting to be executed. Transactions below the current nonce can never execute and are not shown.",
-            "title": "Pending transactions"
-          }
-        },
-        "stats": {
-          "nonce": "Nonce",
-          "owners": "Owners",
-          "threshold": "Threshold"
-        },
-        "unsupportedNetwork": {
-          "description": "Safe does not run a transaction service on {{network}}, so this Safe cannot be read here.",
-          "heading": "Not supported on this network"
-        }
-      },
-      "safeBalanceList": {
-        "empty": {
-          "description": "This Safe does not hold any assets yet.",
-          "heading": "No assets"
-        },
-        "entity": "Assets",
-        "error": {
-          "description": "The balances of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load assets"
-        }
-      },
-      "safeOwnerList": {
-        "empty": {
-          "description": "No owners were reported for this Safe.",
-          "heading": "No owners"
-        },
-        "entity": "Owners",
-        "error": {
-          "description": "The owners of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load owners"
-        }
-      },
-      "safePendingTransactionList": {
-        "empty": {
-          "description": "This Safe has no transactions waiting to be executed.",
-          "heading": "No pending transactions"
-        },
-        "entity": "Transactions",
-        "error": {
-          "description": "The pending transactions of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load pending transactions"
-        },
-        "item": {
-          "confirmations": "{{count}} of {{required}} confirmations",
-          "confirmationCount": "{{count}} of {{required}}",
-          "nonceRival": "Another queued transaction uses this same nonce. Only one of them can execute; the other becomes permanently unexecutable.",
-          "review": "Review",
-          "transaction": "Safe transaction",
-          "waitingForTurn": "Fully signed. It executes once the Safe reaches this nonce; nonce {{currentNonce}} is next.",
-          "queuedOn": "Queued {{date}}"
-        },
-        "stale": "This queue could not be re-read from the Safe service, so it may be out of date.",
-        "staleWithTimestamp": "This queue could not be re-read from the Safe service, so it may be out of date. Last updated {{date}}."
-      },
       "safeSettings": {
         "currentNonce": "Current Safe nonce",
         "guard": "Transaction guard",
@@ -3996,7 +3922,6 @@
           "call": "Call",
           "delegateCall": "Delegate call"
         },
-        "title": "Review transaction",
         "detailsToggle": {
           "closed": "Verify transaction details",
           "opened": "Hide transaction details"
@@ -4977,7 +4902,6 @@
       },
       "workspaceTransactionsPage": {
         "main": {
-          "action": "New transaction",
           "title": "Transactions"
         }
       },
@@ -5037,6 +4961,9 @@
       "useWorkspaceAccountOptions": {
         "allAccounts": "All accounts"
       },
+      "useWorkspaceCreateTransactionAction": {
+        "label": "New transaction"
+      },
       "workspaceAccountSelector": {
         "account": "{{count}} account",
         "accounts": "{{count}} accounts",
@@ -5061,21 +4988,20 @@
           "assets": {
             "title": "Assets"
           },
-          "members": {
-            "title": "Members"
+          "queued": {
+            "emptyState": {
+              "description": "Create a transaction to send tokens or run actions from this Safe.",
+              "heading": "No queued transactions"
+            },
+            "title": "Queued transactions",
+            "unavailable": "Safe does not serve {{network}}, so the queued transactions of this Safe cannot be read.",
+            "unavailableHeading": "Queued transactions unavailable"
           },
-          "pending": {
-            "description": "Transactions waiting for the signatures of the owners of this Safe.",
-            "title": "Pending transactions",
-            "unavailable": "Safe does not serve {{network}}, so the pending transactions of this Safe cannot be read.",
-            "unavailableHeading": "Pending transactions unavailable"
-          },
-          "viewAllAssets": "View all",
-          "viewAllMembers": "View all"
+          "viewAllAssets": "View all"
         },
         "stats": {
+          "balance": "Balance",
           "nonce": "Nonce",
-          "owners": "Owners",
           "threshold": "Threshold"
         }
       },
