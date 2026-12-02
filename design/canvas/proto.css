@@ -339,7 +339,6 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--guk-space-gap-related); }
 .ab-card__ident { display: flex; min-width: 0; flex-direction: column; gap: var(--guk-space-gap-tight); }
 .ab-card__name { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-xl, 1.25rem); line-height: 1.25; font-weight: 400; color: var(--guk-text-surface-primary); } /* type-title-group--profile-card */
-.ab-card__name-address { font-size: var(--text-xl, 1.25rem); line-height: 1.25; color: var(--guk-text-surface-primary); } /* type-title-group--profile-card-address */
 .ab-card__address { display: flex; align-items: center; gap: var(--guk-space-gap-tight); }
 .ab-card__short { font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
 .ab-card__rows { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); margin: 0; padding: var(--guk-space-gap-related) 0 0; list-style: none; border-top: 1px solid var(--guk-border-surface-secondary); }
