@@ -71,7 +71,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"inputText"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"inputText"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"branch"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -244,6 +244,7 @@ class Component extends DCLogic {
       if (q.get('entries')) s.entriesQuery = q.get('entries');
       if (q.get('popoverLayout')) s.layoutQuery = q.get('popoverLayout');
       if (q.get('addressField')) s.addressFieldQuery = q.get('addressField');
+      if (q.get('contactRow')) s.contactRowQuery = q.get('contactRow');
       return s;
     } catch (e) { return {}; }
   }
@@ -368,6 +369,8 @@ class Component extends DCLogic {
       nets: NETS, netByKey, netById, nameErrors: NAME_ERRORS,
       ensName: (address) => ens[String(address).toLowerCase()] || '',
       otherNames: (address) => this.otherNames(address),
+      // Tweak contactRow (also ?contactRow=): branch (the branch's contact cards) | list (DESIGN PROPOSAL, see AbAdminAddressBook).
+      contactRow: (s.contactRowQuery || this.props.contactRow) === 'list' ? 'list' : 'branch',
       ensToAddress: (name) => { const n = String(name || '').toLowerCase(); const hit = Object.keys(ens).find((a) => ens[a] && ens[a].toLowerCase() === n); return hit ? checksum(hit) : ''; },
       suggestName: (address) => this.ensSuggestion(address),
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
