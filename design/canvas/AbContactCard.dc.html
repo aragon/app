@@ -69,8 +69,8 @@
 // trigger like the kit's tooltip: centred above it, below when there is no room, kept 8px inside the window. When the kit closes its
 // popover (the pointer left the trigger) the card stays while the pointer is on it and closes 200ms after it leaves both.
 // The card resolves the address with the kit's own useResolveAddress (through AbResolveAddress below, inside the prototype's
-// AddressResolutionProvider), so names, sources and warnings are the kit's. An addressOnly address (the kit popover shows only the
-// address) shows only its short address, with no name, rows or button, as the kit does.
+// AddressResolutionProvider), so names, sources and warnings are the kit's. Unlike the kit popover, an addressOnly address (an
+// account row, beside the account's own name) gets the full card too: the card is its own surface, so its name and actions show.
 // Rows, one pattern: "<name> in <current workspace>" (your contact, PERSON; an account, BLOCKCHAIN_SMARTCONTRACT), "<ens> on ENS", then
 // "<name> in <other workspace>" for each other workspace (APP_MEMBERS), newest first; "<name> on ENS" (the address's ENS name from useEnsName,
 // BLOCKCHAIN_BLOCKCHAIN), a name bound to one network says which; one row per kit warning, in the kit's copy (WARNING).
@@ -149,7 +149,7 @@ class Component extends DCLogic {
     const chainId = this.props.chainId || 1;
     const address = s.address ? GovUiKit.addressUtils.getChecksum(s.address) : '';
     const short = address ? GovUiKit.addressUtils.truncateAddress(address) : '';
-    const r = !s.addressOnly && s.resolved && GovUiKit.addressUtils.isAddressEqual(s.resolved.address, address) ? s.resolved.r : null;
+    const r = s.resolved && GovUiKit.addressUtils.isAddressEqual(s.resolved.address, address) ? s.resolved.r : null;
     const copy = GovUiKit.coreCopy.addressOutput;
     const workspace = book.workspace || '';
     const net = (r && r.chainId) ? ' ' + (r.networkLabel || copy.unknownNetwork(r.chainId)) : '';
@@ -165,9 +165,9 @@ class Component extends DCLogic {
       if (net && source) source += ' ·' + net;
     }
     const rows = [];
-    const ens = !s.addressOnly && address && book.ensName ? book.ensName(address) : '';
+    const ens = address && book.ensName ? book.ensName(address) : '';
     if (ens && !(r && r.source === 'ens')) rows.push({ strong: ens, rest: ' on ENS' });
-    (!s.addressOnly && address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace }));
+    (address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
     rows.forEach((row) => { row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
@@ -186,7 +186,7 @@ class Component extends DCLogic {
       yes: true, no: false, source, hasSource: !!source,
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
-      canEditSaved: !s.addressOnly && !!address && saved, canAdd: !s.addressOnly && !!address && !saved,
+      canEditSaved: !!address && saved, canAdd: !!address && !saved,
       edit: () => {
         this.hovering = false;
         this.setState({ open: false });
