@@ -144,8 +144,14 @@ workspace and "All accounts". All internal links are built through one helper so
    - Invalid means either malformed or "not found"
    - For `scope`, "not found" means the account does not exist. An account outside `ws` is valid (external option).
    - DECISION: we should remove such a param so that it falls back to default case
-   - An invalid `scope` is removed on the server (`redirect()`); an invalid `ws` on the client (`router.replace`), as
-     only the client can read the registry. Other params are kept.
+   - An invalid `ws` is removed on the client (`router.replace`), as only the client can read the registry. Other
+     params are kept.
+   - An invalid `scope` is removed on every page, so the selector falls back to "All accounts" everywhere; only the
+     mechanism differs. Section pages remove it on the server (`redirect()`), as they look the scope's account up
+     anyway to pick their view. Other pages (account pages, wizards, workspace settings) do not need the scope's data,
+     so the client removes it (`router.replace`): a malformed one before the page renders; one that names no account
+     once the account lookup, shared with the account selector, says so, while the page renders meanwhile so a valid
+     external scope never waits. A lookup that fails keeps the scope.
    - Exception: on `/workspace/{workspaceId}/settings` the workspace is the subject of the page, so an unknown ID shows
      "Workspace not found" instead of a fallback.
    - The "pick a workspace" prompt for shared links goes away: there is always a default workspace (Q9).

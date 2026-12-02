@@ -5,11 +5,13 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Page } from '@/shared/components/page';
+import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
     useDefaultWorkspace,
     useWorkspace,
     WorkspaceRegistryScope,
 } from '../../api/workspaceService';
+import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import {
@@ -39,8 +41,13 @@ export interface IWorkspaceGateProps {
  * A workspace the registry does not hold is the expected outcome of a shared link, as the registry lives on one
  * device. Named by `ws`, it is dropped from the URL, which falls back to the default workspace and keeps the page and
  * its other parameters; named by the path of a workspace page, there is no page to fall back to, so it gets a state of
- * its own instead of the error (`WorkspaceGateNotFound`). A `scope` that names no account is dropped the same way:
- * section pages redirect it on the server, the other pages here. Any other failure keeps the generic error.
+ * its own instead of the error (`WorkspaceGateNotFound`). Any other failure keeps the generic error.
+ *
+ * A `scope` that names no account is dropped the same way, so every page reads it as "All accounts". Section pages
+ * redirect it on the server already; on the other pages (account pages, the workspace settings page, the wizards) it is
+ * dropped here. A malformed one holds the page back until it is gone. A well-formed one the accounts API does not
+ * place is only known once the lookup answers, and a valid external scope must not wait on it, so the page renders
+ * meanwhile. A lookup that fails keeps the scope.
  *
  * Every page below runs with at least one workspace: the default one is created first when the persistent registry
  * is empty (`useDefaultWorkspace`), before any state above shows. A demo workspace lives in a registry of its own, so
@@ -76,12 +83,40 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
 
     const isUnknownWs =
         !isPathWorkspace && AragonBackendServiceError.isNotFoundError(error);
-    const isMalformedScope =
-        scope != null && workspaceUrlUtils.parseScope(scope) == null;
+
+    const scopeAccount = workspaceUrlUtils.parseScope(scope);
+    const isMalformedScope = scope != null && scopeAccount == null;
+
+    // A well-formed scope the workspace does not hold is looked up with the single-account query the account selector
+    // reads for its external option (`useWorkspaceAccountOptions`), so the two share one request.
+    const isExternalScope =
+        scope != null &&
+        scopeAccount != null &&
+        workspace.data != null &&
+        workspaceUtils.findAccountById(workspace.data.accounts, scope) == null;
+    const { data: scopeAccountInfos, error: scopeAccountError } =
+        useWorkspaceAccounts(
+            {
+                body: {
+                    accounts: isExternalScope ? [scopeAccount] : [],
+                },
+            },
+            { enabled: isExternalScope },
+        );
+    // A failed lookup does not prove the account missing, so only a definite not-found drops the scope.
+    const isUnknownScope =
+        isExternalScope &&
+        workspaceUtils.resolveAccountState(
+            scopeAccountInfos?.[0],
+            scopeAccountError,
+        ) === WorkspaceAccountState.NOT_FOUND;
+
+    // Only what is known without a lookup holds the page back; an unknown scope is dropped under the rendered page.
     const isDroppingParams = isUnknownWs || isMalformedScope;
+    const isDroppingScope = isMalformedScope || isUnknownScope;
 
     useEffect(() => {
-        if (!isDroppingParams) {
+        if (!isUnknownWs && !isDroppingScope) {
             return;
         }
 
@@ -90,20 +125,12 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
             `${pathname}?${searchParams.toString()}`,
             {
                 ws: isUnknownWs ? undefined : ws,
-                scope: isMalformedScope ? undefined : scope,
+                scope: isDroppingScope ? undefined : scope,
             },
         );
 
         router.replace(url);
-    }, [
-        isDroppingParams,
-        isUnknownWs,
-        isMalformedScope,
-        pathname,
-        searchParams,
-        scope,
-        router,
-    ]);
+    }, [isUnknownWs, isDroppingScope, pathname, searchParams, scope, router]);
 
     if (
         hasDefaultError ||

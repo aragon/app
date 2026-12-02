@@ -514,7 +514,7 @@ The shell around the pages:
   (`useWorkspaceUrlParams`), owns its loading lifecycle and provides its ID to the pages below
   (`useCurrentWorkspaceId`), so client pages take no `workspaceId` prop. It also drops, with `router.replace` and the
   rest of the URL kept, what the URL cannot serve: an unknown `ws`, falling back to the default workspace, and a
-  malformed `scope` on the pages the server does not redirect. See "Workspace not found".
+  `scope` that names no account on the pages the server does not redirect. See "Workspace not found".
 - **`useWorkspaceAccountOptions`** returns the options to switch to plus the raw `scope`, read through
   `useWorkspaceUrlParams`. It is a hook and not a context because both of its reads go through React Query, whose
   cache already shares them. An account the scope names but the workspace does not hold is an external option rather
@@ -1076,8 +1076,11 @@ The registry lives on one device, so a shared link usually names a workspace the
 - The default workspace always exists: the gate ensures it before any of its states shows (see Registry).
 - A `scope` the default workspace does not hold renders as an external option (see "External accounts" under
   Account scope), with the banner offering to add it.
-- A malformed `scope` is dropped the same way on the pages the server does not redirect: account pages, the
-  workspace settings page and the wizards.
+- A `scope` that names no account is dropped the same way on the pages the server does not redirect: account pages,
+  the workspace settings page and the wizards. A malformed one holds the page back until it is gone. A well-formed
+  one the workspace does not hold is looked up with the external option's single-account query, which the account
+  selector already makes, and dropped once the lookup places nothing; the page renders meanwhile, and a lookup that
+  fails keeps the scope.
 
 ## Getting started
 

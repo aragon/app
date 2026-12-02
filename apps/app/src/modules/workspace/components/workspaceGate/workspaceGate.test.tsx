@@ -1,11 +1,22 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
+import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
-import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import {
+    type IWorkspaceAccountInfo,
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+    workspaceQueryService,
+} from '../../api/workspaceQueryService';
+import {
+    type IWorkspace,
+    WorkspaceAccountType,
+    workspaceService,
+} from '../../api/workspaceService';
 import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
@@ -22,7 +33,21 @@ describe('<WorkspaceGate /> component', () => {
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const replaceMock = jest.fn();
 
-    const scope = 'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+
+    const scopeAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const scope = `ethereum-sepolia-${scopeAddress}`;
+
+    const buildAccountInfo = (
+        values?: Partial<IWorkspaceAccountInfo>,
+    ): IWorkspaceAccountInfo => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        address: scopeAddress,
+        type: WorkspaceAccountInfoType.UNKNOWN,
+        status: WorkspaceAccountInfoStatus.AVAILABLE,
+        indexed: false,
+        ...values,
+    });
 
     const notFoundError = new AragonBackendServiceError(
         AragonBackendServiceError.notFoundCode,
@@ -74,6 +99,7 @@ describe('<WorkspaceGate /> component', () => {
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
         replaceMock.mockReset();
+        getAccountsSpy.mockReset();
         localStorage.clear();
     });
 
@@ -85,7 +111,13 @@ describe('<WorkspaceGate /> component', () => {
 
         return (
             <GukModulesProvider>
-                <ReactQueryWrapper client={new QueryClient()}>
+                <ReactQueryWrapper
+                    client={
+                        new QueryClient({
+                            defaultOptions: { queries: { retry: false } },
+                        })
+                    }
+                >
                     <WorkspaceGate {...completeProps} />
                 </ReactQueryWrapper>
             </GukModulesProvider>
@@ -235,12 +267,87 @@ describe('<WorkspaceGate /> component', () => {
         expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
-    it('leaves a URL with a well-formed scope as it is', async () => {
+    it('leaves a URL with a scope the workspace holds as it is, without a lookup', async () => {
         mockSearchParams(`ws=demo&scope=${scope}`);
-        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        getWorkspaceSpy.mockResolvedValue({
+            ...buildWorkspace(),
+            accounts: [
+                {
+                    id: scope,
+                    type: WorkspaceAccountType.DAO,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: scopeAddress,
+                },
+            ],
+        });
         render(createTestComponent());
 
         expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(getAccountsSpy).not.toHaveBeenCalled();
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    it('leaves a URL with an external scope the accounts API places as it is', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        getAccountsSpy.mockResolvedValue([
+            buildAccountInfo({
+                type: WorkspaceAccountInfoType.SAFE,
+                status: WorkspaceAccountInfoStatus.AVAILABLE,
+            }),
+        ]);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    // Not the case of the malformed scope: the page renders while the lookup runs, so a valid one never waits.
+    it('drops an external scope the accounts API does not place, keeping the page rendered', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}&page=2`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        getAccountsSpy.mockResolvedValue([
+            buildAccountInfo({
+                status: WorkspaceAccountInfoStatus.UNSUPPORTED,
+            }),
+        ]);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                '/proposals?page=2&ws=demo',
+            ),
+        );
+        expect(getAccountsSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: {
+                    accounts: [
+                        {
+                            network: Network.ETHEREUM_SEPOLIA,
+                            address: scopeAddress,
+                        },
+                    ],
+                },
+            }),
+        );
+    });
+
+    it('keeps an external scope when the lookup fails', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        // Settles once the lookup has failed, so the assertion below sees its outcome.
+        const lookup = Promise.reject(new Error('failed'));
+        lookup.catch(() => undefined);
+        getAccountsSpy.mockReturnValue(lookup);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        await act(async () => {
+            await lookup.catch(() => undefined);
+        });
         expect(replaceMock).not.toHaveBeenCalled();
     });
 });
