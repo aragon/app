@@ -31,28 +31,23 @@
     <p class="ab-noresults">{{noResultsText}}</p>
   </sc-if>
   <sc-if value="{{listVisible}}" hint-placeholder-val="{{false}}">
-    <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-clist" data-design-variant="contactRow">
-      <div class="ab-clist__head" aria-hidden="true"><span>Name</span><span>Network</span><span></span></div>
-      <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
-        <div class="ab-clist__row">
-          <div class="ab-clist__who">
+    <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Contacts" items-count="{{rowCount}}" data-design-variant="contactRow">
+      <x-import component-from-global-scope="GovUiKit.DataList.Container">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+          <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related px-inset-item py-inset-item--16-24">
             <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md"></x-import>
-            <div class="ab-clist__ident">
-              <bdi class="ab-clist__name">{{row.name}}</bdi>
-              <span class="ab-clist__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" chain-id="{{row.chainId}}" address-only="{{yes}}" href="{{row.explorer}}" copy="{{yes}}" popover="{{no}}"></x-import></span>
+            <div class="flex min-w-0 grow flex-col">
+              <span class="ab-account__name">{{row.name}}</span>
+              <span class="ab-account__meta"><span class="text-surface-primary">{{row.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
               <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
             </div>
-          </div>
-          <div class="ab-clist__net">
-            <sc-if value="{{row.hasLogo}}" hint-placeholder-val="{{true}}"><img class="ab-clist__logo" src="{{row.logo}}" alt=""></sc-if>
-            <span>{{row.networkName}}</span>
-          </div>
-          <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.trigger}}" constrain-content-width="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="PEN" icon-position="left" on-select="{{row.edit}}">Edit</x-import>
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-select="{{row.remove}}">Remove</x-import>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.menuTrigger}}" constrain-content-width="{{no}}" size="md">
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="PEN" icon-position="left" on-select="{{row.edit}}">Edit</x-import>
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-select="{{row.remove}}">Remove</x-import>
+            </x-import>
           </x-import>
-        </div>
-      </sc-for>
+        </sc-for>
+      </x-import>
     </x-import>
   </sc-if>
   <sc-if value="{{cardsVisible}}" hint-placeholder-val="{{true}}">
@@ -110,14 +105,16 @@ class Component extends DCLogic {
         logo: netObj ? netObj.logo : '', hasLogo: !!netObj, explorer: 'https://etherscan.io/address/' + a.address,
         hasError: !result.ok, error: !result.ok && book.nameErrors ? book.nameErrors[result.reason] : '',
         trigger: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'sm', variant: 'tertiary', 'aria-label': 'Actions for ' + a.name }),
+        menuTrigger: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'Actions for ' + a.name }),
         edit: () => call(this.props.onEdit, a),
         remove: () => call(this.props.onRemove, a)
       };
     });
     return {
-      no: false, yes: true, rows,
-      // Tweak contactRow (AddressBook, via book.contactRow): branch = the branch's cards (default); list = DESIGN PROPOSAL, one card
-      // holding a list with a Name · Network header, avatar, name over the contact card's address line, a network column and ⋮.
+      no: false, yes: true, rows, rowCount: rows.length,
+      // Tweak contactRow (AddressBook, via book.contactRow): branch = the branch's cards; list = DESIGN PROPOSAL, the kit's DataList
+      // (Root, Container, Item) with each row built exactly like the admin page's own account rows (workspaceAccountItem.tsx): avatar,
+      // the name in type-title-item--compact-card, then the network and the short address (AddressOutput addressOnly, no copy), and ⋮.
       listVisible: visible.length > 0 && book.contactRow === 'list', cardsVisible: visible.length > 0 && book.contactRow !== 'list',
       title: 'Contacts',
       hasAliases: aliases.length > 0, isEmpty: aliases.length === 0,

@@ -358,20 +358,3 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-fixed-address__label { margin: 0; } /* the kit field label: type-label text-surface-primary */
 .ab-fixed-address__row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); }
 
-/* Tweak contactRow = list (DESIGN PROPOSAL): the admin Contacts as one card holding a list, after Safe's and Splits' address books. */
-.ab-clist { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.ab-clist__head, .ab-clist__row { display: grid; grid-template-columns: minmax(0, 1fr) 180px 40px; align-items: center; gap: var(--guk-space-gap-group); padding: 12px var(--guk-space-x-inset-surface); }
-.ab-clist__head { padding-top: 10px; padding-bottom: 10px; background: var(--guk-bg-surface-secondary); font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
-.ab-clist__row + .ab-clist__row { border-top: 1px solid var(--guk-border-surface-secondary); }
-.ab-clist__who { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related); }
-.ab-clist__ident { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.ab-clist__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--guk-text-surface-primary); }
-.ab-clist__addr { display: flex; min-width: 0; font-size: 14px; line-height: 20px; }
-.ab-clist__addr * { font-size: inherit !important; line-height: inherit !important; }
-.ab-clist__net { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
-.ab-clist__logo { width: 16px; height: 16px; flex-shrink: 0; }
-@media (max-width: 640px) {
-  .ab-clist__head { display: none; }
-  .ab-clist__row { grid-template-columns: minmax(0, 1fr) 40px; row-gap: 6px; }
-  .ab-clist__net { grid-column: 1; grid-row: 2; padding-left: calc(40px + var(--guk-space-gap-related)); }
-}
