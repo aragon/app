@@ -156,11 +156,12 @@ class Component extends DCLogic {
     // ENS (when it is not the winner), then each other workspace's, newest first. One pattern: "<name> in <where>" / "<name> on ENS".
     let source = '';
     if (r && r.label != null) {
-      if (r.source === 'workspace') source = workspace || copy.sourceWorkspace;
-      if (r.source === 'known-account') source = (workspace || '') + (workspace ? ' · ' : '') + copy.sourceKnownAccount;
-      if (r.source === 'other-workspace') source = r.sourceLabel || '';
-      if (r.source === 'ens') source = copy.sourceEns;
-      if (net && source) source += ' ·' + net;
+      // Worded like the rows below ("in <workspace>", "on ENS"), so a bare "ENS" never reads as a workspace's name.
+      if (r.source === 'workspace') source = 'in ' + (workspace || copy.sourceWorkspace);
+      if (r.source === 'known-account') source = 'Account in ' + (workspace || copy.sourceWorkspace);
+      if (r.source === 'other-workspace') source = 'in ' + (r.sourceLabel || '');
+      if (r.source === 'ens') source = 'on ENS';
+      if (net && source) source += (r.source === 'known-account' ? ', on' : ', for') + net;
     }
     const rows = [];
     const ens = address && book.ensName ? book.ensName(address) : '';
