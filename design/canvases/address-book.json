@@ -1,5 +1,9 @@
 {
     "assets": {
+        "assets/brands/ens.svg": {
+            "url": "/_blob/e73ad7d1753e4012169394f8d20d6ba5",
+            "sha256": "caf8eecdeffd2492b781e99afacfc16f79e2c34f15038305d4347a05844918d6"
+        },
         "assets/google.svg": {
             "url": "/_blob/a2f5a814997b3aa8b06f5384239866a8",
             "sha256": "c290edef444bb9d82eb614c98b21bcec8d59a07d0022288f235335e7c815a198"

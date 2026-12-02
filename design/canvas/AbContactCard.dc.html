@@ -21,7 +21,7 @@
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="md" class-name="shrink-0"></x-import>
     <div class="ab-card__ident">
       <p class="ab-card__name">{{name}}</p>
-      <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source">{{source}}</p></sc-if>
+      <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source"><sc-if value="{{sourceMark.ws}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{sourceMark.name}}" size="xs" class-name="shrink-0"></x-import></sc-if><sc-if value="{{sourceMark.ens}}" hint-placeholder-val="{{false}}"><img class="ab-card__ens" src="{{ensLogo}}" alt="ENS"></sc-if><span>{{source}}</span></p></sc-if>
     </div>
     <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
       <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PEN" aria-label="Edit contact" title="Edit contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
@@ -35,6 +35,8 @@
     <ul class="ab-card__rows">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
         <li class="{{row.cls}}">
+          <sc-if value="{{row.markWs}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.wsName}}" size="xs" class-name="shrink-0"></x-import></sc-if>
+          <sc-if value="{{row.markEns}}" hint-placeholder-val="{{false}}"><img class="ab-card__ens" src="{{ensLogo}}" alt="ENS"></sc-if>
           <sc-if value="{{row.warning}}" hint-placeholder-val="{{false}}"><span class="ab-card__tile"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{row.icon}}" size="sm"></x-import></span></sc-if>
           <span class="ab-card__text"><strong class="ab-card__strong">{{row.strong}}</strong>{{row.rest}}</span>
         </li>
@@ -165,10 +167,11 @@ class Component extends DCLogic {
     }
     const rows = [];
     const ens = address && book.ensName ? book.ensName(address) : '';
-    if (ens && !(r && r.source === 'ens')) rows.push({ strong: ens, rest: ' on ENS' });
-    (address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace }));
+    const marks = !!book.sourceMarks;
+    if (ens && !(r && r.source === 'ens')) rows.push({ strong: ens, rest: ' on ENS', markEns: marks });
+    (address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace, markWs: marks, wsName: o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
-    rows.forEach((row) => { row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
+    rows.forEach((row) => { row.markWs = !!row.markWs; row.markEns = !!row.markEns; row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
     // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -182,7 +185,10 @@ class Component extends DCLogic {
     }
     const name = (r && r.label) || short;
     return {
-      yes: true, no: false, source, hasSource: !!source,
+      yes: true, no: false, source, hasSource: !!source, ensLogo: book.ensLogo || '',
+      // The mark beside the source line: the workspace's avatar (your workspace for a contact or an account, the other workspace's for
+      // its name), the ENS logo for an ENS name.
+      sourceMark: !book.sourceMarks || !r || r.label == null ? { ws: false, ens: false } : r.source === 'ens' ? { ws: false, ens: true } : { ws: true, ens: false, name: r.source === 'other-workspace' ? (r.sourceLabel || '') : workspace },
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
       canEditSaved: !!address && saved, canAdd: !!address && !saved,
