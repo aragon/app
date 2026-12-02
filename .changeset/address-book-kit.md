@@ -15,7 +15,7 @@ Address names come from the app, not from props.
 - `AddressDisplayBoundary` marks a decision surface: below it every address shows its full address with a copy button, and its name on the line below when there is one, with no popover. A link (`href`) links the full address.
 - New props: `chainId`, `text` (plain text for lists and titles), `addressOnly` (the short address only, for an address shown beside an entity's own name), `popover` (renamed from `reveal`; `popover={false}` turns off the popover and everything in it).
 - `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production.
-- **Breaking:** the `copy` prop is removed. There is no inline copy button: copy is in the popover only. Selecting a name and copying it adds its address.
+- The `copy` prop is removed. There is no inline copy button: copy is in the popover only. Selecting a name and copying it adds its address.
 - `DataList.Item` lets the popover open inside list rows. The popover trigger no longer sets the help cursor.
 
 **Widgets name their addresses through the provider.** `ICompositeAddress` no longer has `name`, so `VoteDataListItem` voters, `AssetTransfer` participants and `ProposalDataListItem` publishers take an address (and avatar or link) only. `MemberDataListItem` no longer takes `ensName`. `ProposalDataListItem` marks the connected publisher with a "You" tag. `Wallet` names the connected address through the provider (or looks up ENS when there is none); its `user.name` still wins. `IWalletUser` is exported. `MemberAvatar` keeps `ensName` as an override.

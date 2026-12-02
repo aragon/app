@@ -363,6 +363,13 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
             expect(resolve).not.toHaveBeenCalled();
         });
+
+        it('keeps its popover in text mode', async () => {
+            const user = userEvent.setup();
+            render(<AddressOutput address={hash} text={true} />);
+            await user.hover(screen.getByRole('button', { name: '0x0f65cf98…8fead728' }));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent(hash);
+        });
     });
 
     describe('copy', () => {
@@ -414,12 +421,6 @@ describe('<AddressOutput /> address resolution', () => {
             await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
             const popover = await screen.findByRole('tooltip');
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
-        });
-
-        it('shows a value that is not an address as plain text, with no trigger', () => {
-            setup({ text: true, address: 'You' });
-            expect(screen.getByText('You')).toBeInTheDocument();
-            expect(screen.queryByRole('button')).not.toBeInTheDocument();
         });
     });
 
@@ -537,13 +538,18 @@ describe('<AddressOutput /> address resolution', () => {
             expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
         });
 
-        it('shows a value that is not an address as is', () => {
+        it('shows a value that is not an address in full, with the copy button of an address line', async () => {
+            const user = userEvent.setup();
+            const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
             render(
                 <AddressDisplayBoundary>
                     <AddressOutput address="not-an-address" />
                 </AddressDisplayBoundary>,
             );
             expect(screen.getByText('not-an-address')).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Copy' }));
+            expect(copy).toHaveBeenCalledWith('not-an-address');
+            copy.mockRestore();
         });
     });
 });

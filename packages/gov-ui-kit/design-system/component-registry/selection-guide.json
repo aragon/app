@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "b5fc2d47c26f6c469f7b88058a9b2f549cf3c246190696af94bcf6d817ca0cd9",
+            "sha256": "31bb19343722ff85af9ae2784ee0552b942bd2df11799f4c6583debaa279c0cc",
             "totalRecords": 421,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -300,7 +300,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:690",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:693",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]

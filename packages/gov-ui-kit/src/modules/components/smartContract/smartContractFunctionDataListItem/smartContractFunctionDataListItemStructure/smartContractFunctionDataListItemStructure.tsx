@@ -89,14 +89,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                 {/* The function on the left, its selector on the right. */}
                 <div className="flex items-center justify-between gap-related">
                     <div className="flex min-w-0 items-center gap-related">
-                        <p
-                            className={classNames(
-                                'type-title-item--picker-row text-surface-primary',
-                                functionLabelStyle,
-                            )}
-                        >
-                            {functionLabel}
-                        </p>
+                        <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
                         {displayWarningFeedback && (
                             <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
                         )}

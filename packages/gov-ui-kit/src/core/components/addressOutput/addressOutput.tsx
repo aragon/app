@@ -51,7 +51,7 @@ export interface IAddressOutputProps {
     chainId?: number;
     /**
      * Shows the name as plain text, for lists, tables and titles that have no room for a chip: no chip. The popover
-     * stays: on the name, its warnings, and on a raw address, to name it. A name from another
+     * stays. A name from another
      * workspace reads `<workspace> › <name>`.
      * @default false
      */
@@ -242,14 +242,13 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     } = props;
 
     const isValidAddress = addressUtils.isAddress(address);
-    // Only an address has a name to look up: not a transaction hash or another value, and not with `addressOnly`.
-    const resolved = useResolveAddress(isValidAddress && !addressOnly ? address : undefined, chainId);
+    // With `addressOnly` there is no name to look up.
+    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
     const isLink = href != null && href.length > 0;
 
     const override = checkOverride(addressOnly ? undefined : label);
     const hasLabelProp = override != null;
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
-    const hasName = hasLabelProp || resolvedLabel != null;
     const warnings = override?.warnings ?? resolved.warnings;
 
     // A link label and an interactive container both rule out a focusable trigger of our own.
@@ -382,9 +381,6 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             </Link>
         );
 
-    // In text mode the popover only exists when there is something to show: a name, or an address to name.
-    const hasPopoverInfo = hasName || warnings.length > 0;
-    const hasPopover = popover && (!text || hasPopoverInfo || isValidAddress);
     const network = chainId ?? contextChainId;
 
     // The value always closes the popover, on one line with its copy button.
@@ -512,7 +508,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     let output = labelElement;
 
-    if (hasPopover) {
+    if (popover) {
         output = (
             <Tooltip
                 // The light card of the kit's dropdown, since the popover holds an action.
@@ -596,10 +592,17 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
     const isValidAddress = addressUtils.isAddress(address);
-    const resolved = useResolveAddress(isValidAddress && !addressOnly ? address : undefined, chainId);
+    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
 
+    // A value that is not an address, such as a transaction hash, shows in full with its copy button, never named.
     if (!isValidAddress) {
-        return <span className={classNames('inline-block max-w-full break-all', className)}>{address}</span>;
+        return (
+            <span className={classNames('inline-flex max-w-full min-w-0', className)}>
+                <Clipboard copyValue={address} size="sm" variant="avatar-neutral">
+                    <span className="type-body-compact--component-note type-mono break-all">{address}</span>
+                </Clipboard>
+            </span>
+        );
     }
 
     const checksumAddress = addressUtils.getChecksum(address);

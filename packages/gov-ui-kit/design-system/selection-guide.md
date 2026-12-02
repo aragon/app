@@ -163,7 +163,7 @@ Displays an address, named through the AddressResolutionProvider, or another val
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:690`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:693`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
