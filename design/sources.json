@@ -1,18 +1,5 @@
 {
     "parts": {
-        "AbAddress": {
-            "sources": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/**",
-                "packages/gov-ui-kit/src/core/components/addressResolution/**",
-                "apps/app/src/modules/addressBook/**"
-            ]
-        },
-        "AbAddressPopover": {
-            "sources": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/**",
-                "packages/gov-ui-kit/src/core/components/addressResolution/**"
-            ]
-        },
         "AbAdmin": {
             "route": "/workspace/[workspaceId]/admin",
             "sources": [

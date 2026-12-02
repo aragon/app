@@ -51,7 +51,7 @@
               <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import></sc-if>
               <div class="ab-card-row__main">
                 <span class="ab-account__name">{{a.name}}</span>
-                <span class="ab-account__meta"><span class="text-surface-primary">{{a.networkName}}</span><span class="ab-account__addr"><dc-import name="AbAddress" book="{{book}}" address="{{a.address}}" address-only="{{yes}}" copy="{{no}}" hint-size="100px,20px"></dc-import></span></span>
+                <span class="ab-account__meta"><span class="text-surface-primary">{{a.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.address}}" address-only="{{yes}}" chain-id="{{a.chainId}}" copy="{{no}}"></x-import></span></span>
               </div>
               <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{accountMenu}}" constrain-content-width="{{no}}" size="md">
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove from workspace</x-import>
@@ -87,8 +87,8 @@
 // workspaceAdminPageClient, workspaceAdminAccounts, workspaceAccountItem (admin variant), workspaceAdminAddressBook on branch
 // f/address-book). Sections in the app's order: Details (name with avatar, description), Accounts, Address book (AbAdminAddressBook);
 // aside Storage (Published: None, Sync: Local only, Export workspace).
-// An account row shows its own name, then its network and its short address (AddressOutput addressOnly: no name lookup, the name is
-// beside it; AbAddress stand-in). Edit details, Add account, Remove account and Export are inert here (Workspace.dc.html and
+// An account row shows its own name, then its network and its short address: the kit's AddressOutput with addressOnly, the account's
+// chainId and copy={false} (workspaceAccountItem: no name lookup, the name is beside it). Edit details, Add account, Remove account and Export are inert here (Workspace.dc.html and
 // CreateWorkspaceFlow.dc.html cover accounts).
 // Props: book, aliases (the workspace's saved names), onAdd(), onEdit(alias), onRemove(alias), passed to the address book section.
 class Component extends DCLogic {
@@ -99,11 +99,11 @@ class Component extends DCLogic {
       yes: true, no: false, book: this.props.book, aliases: this.props.aliases || [],
       onAdd: this.props.onAdd, onEdit: this.props.onEdit, onRemove: this.props.onRemove,
       accounts: (book.accounts || []).map((a) => {
-        const net = (book.netByKey && book.netByKey(a.network)) || { name: 'Ethereum', logo: 'assets/networks/ethereum.svg' };
+        const net = (book.netByKey && book.netByKey(a.network)) || { name: 'Ethereum', id: 1, logo: 'assets/networks/ethereum.svg' };
         // NetworkBadge: the network logo as the avatar's badge, titled with the network name. Every mock account is on Ethereum; the
         // path stays literal so the publish step finds it.
         const badge = h('img', { src: 'assets/networks/ethereum.svg', alt: net.name, title: net.name, className: 'object-cover' });
-        return Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe', networkName: net.name, badge });
+        return Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe', networkName: net.name, chainId: net.id, badge });
       }),
       accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' })
     };

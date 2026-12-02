@@ -19,6 +19,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Review Safe transaction" hidden-description="Approve or execute the Safe transaction">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Review Safe transaction" on-close="{{dismiss}}"></x-import>
   <x-import component-from-global-scope="GovUiKit.Dialog.Content" description="Review the exact Safe transaction before approving or executing it.">
@@ -27,11 +28,12 @@ body{margin:0}
         <p class="sf-status">{{status}}</p>
       </sc-if>
       <sc-if value="{{showContent}}" hint-placeholder-val="{{true}}">
-        <div class="sf-review ab-boundary" data-stands-in-for="AddressDisplayBoundary">
+        <div class="sf-review">
+        <x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
           <dl class="sf-dl">
             <div class="ab-review-row">
               <dt>Safe</dt>
-              <dd><dc-import name="AbAddress" book="{{book}}" address="{{tx.safe}}" variant="boundary" href="{{safeHref}}" hint-size="100%,48px"></dc-import></dd>
+              <dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.safe}}" href="{{safeHref}}" is-external="{{yes}}"></x-import></dd>
             </div>
             <div class="ab-review-row">
               <dt>Network</dt>
@@ -49,8 +51,8 @@ body{margin:0}
                   <div class="ab-review-row"><dt>Safe tx gas</dt><dd>0</dd></div>
                   <div class="ab-review-row"><dt>Base gas</dt><dd>0</dd></div>
                   <div class="ab-review-row"><dt>Gas price</dt><dd>0</dd></div>
-                  <div class="ab-review-row"><dt>Gas token</dt><dd><dc-import name="AbAddress" book="{{book}}" address="{{zero40}}" variant="boundary" hint-size="100%,48px"></dc-import></dd></div>
-                  <div class="ab-review-row"><dt>Refund receiver</dt><dd><dc-import name="AbAddress" book="{{book}}" address="{{zero40}}" variant="boundary" hint-size="100%,48px"></dc-import></dd></div>
+                  <div class="ab-review-row"><dt>Gas token</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}"></x-import></dd></div>
+                  <div class="ab-review-row"><dt>Refund receiver</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}"></x-import></dd></div>
                 </dl>
                 <p class="sf-muted">Compare the domain hash and message hash below with the ones your hardware wallet shows. Matching values prove this screen sends what it displays; they cannot prove the transaction is safe.</p>
                 <dl class="sf-dl sf-dl--tight">
@@ -66,13 +68,14 @@ body{margin:0}
                       <span class="sf-call__name">{{tx.fn}}</span>
                     </div>
                     <span class="sf-muted">{{callTarget}}</span>
-                    <dc-import name="AbAddress" book="{{book}}" address="{{tx.to}}" variant="boundary" hint-size="100%,48px"></dc-import>
+                    <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.to}}"></x-import>
                     <span class="sf-mono">{{tx.data}}</span>
                   </li>
                 </ol>
               </div>
             </x-import>
           </div>
+        </x-import>
         </div>
       </sc-if>
     </div>
@@ -80,16 +83,17 @@ body{margin:0}
   <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
 </x-import>
 </x-import>
+</x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: the decision surface. The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/
 // safeTransactionDialog) with its review content (modules/safe/components/safeTransactionReviewContent) on branch f/address-book; layout,
 // copy and phases as SafeFlowTxDialog / SafeFlowReviewContent (built from main). What the branch changed:
-// - the content is wrapped in AddressDisplayBoundary (and the dialog's definition sets addressDisplayBoundary: true), so every address
-//   in it shows its name and its full address with a copy button, no popover (AbAddress variant "boundary"): the Safe (its full address
-//   links to the Safe app), the gas token and refund receiver (were truncated text on main; the zero address: "No name saved") and each
-//   call's target (named by your workspace: "Northstar result relay"; with entries=warnings it was saved for Base, so a warning line shows
-//   under the name; transaction #7's target, the USDC contract, has no name);
+// - the dialog's definition sets addressDisplayBoundary: true (DialogRoot wraps it) and the review content wraps itself in the kit's
+//   AddressDisplayBoundary, so every address in it is the kit's AddressOutput showing its name and its full address, with no popover:
+//   the Safe (href: the Safe app, isExternal), the gas token and refund receiver (the zero address) and each call's target (named by
+//   your workspace: "Northstar result relay"; with entries=warnings it was saved for Base, so the kit's warning shows; transaction #7's
+//   target, the USDC contract, has no name);
 // - a review row's value is no longer truncated: min-w-0 text-right (SafeTransactionReviewRow), so the name over the full address sits
 //   right-aligned beside its label;
 // - the call line: the target moved out of the "To … · … wei" text into its own AddressOutput below it, but en.json still reads
@@ -99,7 +103,7 @@ body{margin:0}
 // Phases (state `phase`): loading "Preparing the Safe transaction…" ~0.6 s, no content, no primary action -> ready ("Approve transaction")
 // -> signing "Approving the Safe transaction…" ~1.6 s, no primary action, Cancel disabled -> success "Your approval was added to the Safe
 // transaction." with the content and Done, no Cancel (onApplied(tx.id) is called once). Cancel / X / Escape: onClose().
-// Props: book, tx (from the prototype: id, safe, to, fn, data, nonceText, hashes), wallet, onApplied(id), onClose().
+// Props: book (unused), tx (from the prototype: id, safe, to, fn, data, nonceText, hashes), wallet, onApplied(id), onClose().
 class Component extends DCLogic {
   state = { phase: 'loading', open: false };
   componentDidMount() { this.t = setTimeout(() => this.setState({ phase: 'ready' }), 600); }
@@ -126,127 +130,6 @@ class Component extends DCLogic {
       zero40: '0x0000000000000000000000000000000000000000',
       safeHref: 'https://app.safe.global/home?safe=eth:' + (tx.safe || ''),
       callTarget: 'To {{target}} · 0 wei',
-      primary, secondary: phase === 'done' ? undefined : { label: 'Cancel', onClick: this.close, disabled: phase === 'signing' },
-      dismiss: this.close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); }
-    };
-  }
-}
-</script>
-<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
-<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="proto.css">
-<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
-<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
-<style>
-body{margin:0}
-</style>
-</helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Review Safe transaction" hidden-description="Approve or execute the Safe transaction">
-  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Review Safe transaction" on-close="{{dismiss}}"></x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" description="Review the exact Safe transaction before approving or executing it.">
-    <div class="sf-dialog-body">
-      <sc-if value="{{status}}" hint-placeholder-val="{{false}}">
-        <p class="sf-status">{{status}}</p>
-      </sc-if>
-      <sc-if value="{{showContent}}" hint-placeholder-val="{{true}}">
-        <div class="sf-review ab-boundary" data-stands-in-for="AddressDisplayBoundary">
-          <dl class="sf-dl">
-            <div class="ab-review-row">
-              <dt>Safe</dt>
-              <dd><dc-import name="AbAddress" book="{{book}}" address="{{tx.safe}}" variant="boundary" href="{{safeHref}}" hint-size="100%,48px"></dc-import></dd>
-            </div>
-            <div class="ab-review-row">
-              <dt>Network</dt>
-              <dd>Ethereum</dd>
-            </div>
-          </dl>
-          <div class="sf-alert">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="Recommended, especially with a hardware wallet: compare the hashes and calldata below with what your wallet displays before signing." variant="info"></x-import>
-          </div>
-          <div class="sf-box">
-            <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Verify transaction details" button-label-opened="Hide transaction details" collapsed-pixels="{{zero}}" is-open="{{open}}" on-toggle="{{toggle}}">
-              <div class="sf-details">
-                <dl class="sf-dl sf-dl--flush">
-                  <div class="ab-review-row"><dt>Nonce</dt><dd>{{tx.nonceText}}</dd></div>
-                  <div class="ab-review-row"><dt>Safe tx gas</dt><dd>0</dd></div>
-                  <div class="ab-review-row"><dt>Base gas</dt><dd>0</dd></div>
-                  <div class="ab-review-row"><dt>Gas price</dt><dd>0</dd></div>
-                  <div class="ab-review-row"><dt>Gas token</dt><dd><dc-import name="AbAddress" book="{{book}}" address="{{zero40}}" variant="boundary" hint-size="100%,48px"></dc-import></dd></div>
-                  <div class="ab-review-row"><dt>Refund receiver</dt><dd><dc-import name="AbAddress" book="{{book}}" address="{{zero40}}" variant="boundary" hint-size="100%,48px"></dc-import></dd></div>
-                </dl>
-                <p class="sf-muted">Compare the domain hash and message hash below with the ones your hardware wallet shows. Matching values prove this screen sends what it displays; they cannot prove the transaction is safe.</p>
-                <dl class="sf-dl sf-dl--tight">
-                  <div class="sf-hash"><dt>Domain hash</dt><dd>{{tx.domainHash}}</dd></div>
-                  <div class="sf-hash"><dt>Message hash</dt><dd>{{tx.messageHash}}</dd></div>
-                  <div class="sf-hash"><dt>Transaction hash</dt><dd>{{tx.safeTxHash}}</dd></div>
-                </dl>
-                <div class="sf-muted">Tip: cross-check the transaction hash with an independent hash tool like <x-import component-from-global-scope="GovUiKit.Link" href="https://github.com/Cyfrin/safe-hash-rs" is-external="{{yes}}" show-url="{{no}}" text-class-name="type-supporting--compact-detail">Cyfrin's safe-hash</x-import>.</div>
-                <ol class="sf-calls">
-                  <li class="sf-call">
-                    <div class="sf-call__head">
-                      <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
-                      <span class="sf-call__name">{{tx.fn}}</span>
-                    </div>
-                    <span class="sf-muted">{{callTarget}}</span>
-                    <dc-import name="AbAddress" book="{{book}}" address="{{tx.to}}" variant="boundary" hint-size="100%,48px"></dc-import>
-                    <span class="sf-mono">{{tx.data}}</span>
-                  </li>
-                </ol>
-              </div>
-            </x-import>
-          </div>
-        </div>
-      </sc-if>
-    </div>
-  </x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
-</x-import>
-</x-import>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
-// PART of AddressBook.dc.html: the decision surface. The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/
-// safeTransactionDialog, content modules/safe/components/safeTransactionReviewContent) on branch f/address-book: its definition sets
-// addressDisplayBoundary: true and the review content wraps itself in AddressDisplayBoundary, so every address in it shows its name
-// AND its full address with a copy button, and no popover: the Safe (a known account; its full address links to the Safe app), the gas
-// token and refund receiver (the zero address: "No name saved"), and the call's target (named by your workspace: "Northstar result
-// relay"; with entries=warnings it was saved for Base, so a warning line "Saved for Base. May be a different contract here." shows
-// under the name; transaction #7's target, the USDC contract, has no name). Drawn with AbAddress variant="boundary" (stand-in for the
-// branch's AddressOutputBoundary). Layout and copy as SafeFlowReviewContent / SafeFlowTxDialog; the transaction details start open here
-// (closed in the app) so the addresses in them show; "Hide transaction details" closes them.
-// Sequence: loading "Preparing the Safe transaction…" ~0.6 s -> ready ("Approve transaction") -> "Approving the Safe transaction…"
-// ~1.4 s -> "Your approval was added to the Safe transaction." + Done (onApplied(tx.id) is called once). Cancel / X / Escape: onClose().
-// Props: book, tx (from the prototype: id, safe, to, fn, data, nonceText, hashes), wallet, onApplied(id), onClose().
-class Component extends DCLogic {
-  state = { phase: 'loading', open: true };
-  componentDidMount() { this.t = setTimeout(() => this.setState({ phase: 'ready' }), 600); }
-  componentWillUnmount() { clearTimeout(this.t); }
-  approve = () => {
-    this.setState({ phase: 'signing' });
-    clearTimeout(this.t);
-    this.t = setTimeout(() => {
-      this.setState({ phase: 'done' });
-      if (typeof this.props.onApplied === 'function') this.props.onApplied((this.props.tx || {}).id);
-    }, 1400);
-  };
-  close = () => { if (this.state.phase !== 'signing' && typeof this.props.onClose === 'function') this.props.onClose(); };
-  renderVals() {
-    const tx = this.props.tx || {};
-    const phase = this.state.phase;
-    const status = { loading: 'Preparing the Safe transaction…', signing: 'Approving the Safe transaction…', done: 'Your approval was added to the Safe transaction.' }[phase] || '';
-    const primary = phase === 'done'
-      ? { label: 'Done', onClick: this.close }
-      : { label: 'Approve transaction', onClick: this.approve, isLoading: phase === 'signing', disabled: phase === 'loading' };
-    return {
-      yes: true, zero: 0, book: this.props.book, tx, status, showContent: phase !== 'done', open: this.state.open,
-      toggle: (o) => this.setState({ open: typeof o === 'boolean' ? o : !this.state.open }),
-      zero40: '0x0000000000000000000000000000000000000000',
-      safeHref: 'https://app.safe.global/home?safe=eth:' + (tx.safe || ''),
       primary, secondary: phase === 'done' ? undefined : { label: 'Cancel', onClick: this.close, disabled: phase === 'signing' },
       dismiss: this.close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); }
     };

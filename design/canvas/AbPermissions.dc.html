@@ -68,38 +68,40 @@
                 <div class="perm-card">
                   <p class="ab-perm-card__name">{{row.name}}</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" href="{{row.who.href}}" hint-size="140px,24px"></dc-import></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" href="{{row.where.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}" link="{{row.who.link}}" children="{{row.who.address}}"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}" link="{{row.where.link}}" children="{{row.where.address}}"></x-import></div>
                     <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="{{row.name}}" link="{{onchain}}" children="{{row.id}}"></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{row.key}}" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}">
                     <div class="perm-row">
                       <div class="perm-cell"><span class="perm-entity">
                         <sc-if value="{{row.who.named}}" hint-placeholder-val="{{yes}}"><span class="ab-truncate">{{row.who.label}}</span></sc-if>
-                        <sc-if value="{{row.who.unnamed}}" hint-placeholder-val="{{no}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" passive="{{yes}}" hint-size="140px,24px"></dc-import></sc-if>
+                        <sc-if value="{{row.who.unnamed}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.who.address}}"></x-import></sc-if>
                         <sc-if value="{{row.who.isDao}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.who.label}}" size="sm"></x-import></sc-if>
                         <sc-if value="{{row.who.isPlugin}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{row.who.tag}}" variant="primary" class-name="perm-tag"></x-import></sc-if>
                       </span></div>
                       <div class="perm-cell"><span class="perm-entity">
                         <sc-if value="{{row.where.named}}" hint-placeholder-val="{{yes}}"><span class="ab-truncate">{{row.where.label}}</span></sc-if>
-                        <sc-if value="{{row.where.unnamed}}" hint-placeholder-val="{{no}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" passive="{{yes}}" hint-size="140px,24px"></dc-import></sc-if>
+                        <sc-if value="{{row.where.unnamed}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.where.address}}"></x-import></sc-if>
                         <sc-if value="{{row.where.isDao}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{row.where.label}}" size="sm"></x-import></sc-if>
                         <sc-if value="{{row.where.isPlugin}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{row.where.tag}}" variant="primary" class-name="perm-tag"></x-import></sc-if>
                       </span></div>
                       <span class="perm-name">{{row.name}}</span>
                       <span class="perm-condition">-</span>
                     </div>
+                    </x-import>
                   </x-import>
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
                     <div class="ab-perm-detail">
                       <div class="ab-perm-detail__col">
                         <p class="perm-detail__heading">Details</p>
                         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.who.address}}" href="{{row.who.href}}" hint-size="140px,24px"></dc-import></x-import></div>
-                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}"><dc-import name="AbAddress" book="{{book}}" address="{{row.where.address}}" href="{{row.where.href}}" hint-size="140px,24px"></dc-import></x-import></div>
+                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{row.who.detail}}" link="{{row.who.link}}" children="{{row.who.address}}"></x-import></div>
+                          <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{row.where.detail}}" link="{{row.where.link}}" children="{{row.where.address}}"></x-import></div>
                           <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="{{row.name}}" link="{{onchain}}" children="{{row.id}}"></x-import></div>
                           <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                         </x-import>
@@ -144,53 +146,53 @@
                   <div class="pg-stack" style="left:655px;top:197px"><button type="button" class="pg-stack__item" title="UPDATE_VOTING_SETTINGS_PERMISSION"><span>Update voting settings</span></button><button type="button" class="pg-stack__item" title="UPGRADE_PLUGIN_PERMISSION"><span>Upgrade plugin</span></button><button type="button" class="pg-stack__item" title="SET_TARGET_CONFIG_PERMISSION"><span>Set target config</span></button><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button></div>
                   <div class="pg-stack" style="left:340px;top:327px"><button type="button" class="pg-stack__item" title="MINT_PERMISSION"><span>Mint</span></button></div>
                   <div class="pg-node" style="left:340px;top:360px">
-                    <div class="pg-node__body">
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
                       <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian (MRD)</span><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
 </sc-if>
                   <div class="pg-node" style="left:320px;top:30px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:460px;top:30px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x8AC8D965669201C92279Ef49bE1a5564b908Ee27" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:600px;top:30px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xbF2656cE7e3c0E9F5098060cf873c87430751EF9" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:780px;top:30px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:920px;top:30px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><dc-import name="AbAddress" book="{{book}}" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" passive="{{yes}}" hint-size="140px,24px"></dc-import><span class="pg-node__subtitle">Address</span></div>
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
+                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
                       <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:460px;top:200px">
-                    <div class="pg-node__body">
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
                       <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian DAO</span><span class="pg-node__subtitle">Primary DAO</span></div>
                       <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian DAO" size="sm" src="assets/mock/avatar/meridian.svg"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-node" style="left:850px;top:200px">
-                    <div class="pg-node__body">
+                    <x-import component-from-global-scope="GovUiKit.InteractiveAncestorContext.Provider" value="{{yes}}"><div class="pg-node__body">
                       <div class="pg-node__text"><span class="ab-truncate text-surface-primary">Meridian Token Voting</span><span class="pg-node__subtitle">Token Voting v1.3</span></div>
                       <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="self-start"></x-import>
-                    </div>
+                    </div></x-import>
                   </div>
                   <div class="pg-controls" aria-label="Control Panel">
                     <button type="button" class="pg-controls__button" title="Zoom In" aria-label="Zoom In"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z"></path></svg></button>
@@ -218,21 +220,22 @@
 // "Expand all" / "Collapse all" under the list.
 // What the branch changed (permissionEntityUtils, permissionEntityCell, permissionGraphNode, buildPermissionGraph): an entity with a
 // name (the DAO, a plugin, the token) shows its name as plain text (with the DAO avatar or the plugin's type tag); an entity that is
-// only an address has no name of its own and is shown by AddressOutput (AbAddress stand-in), which names it from the address book:
-// Guardian Safe (your workspace), Northstar result relay (with entries=warnings: saved for Base, so a warning), Lumen Labs › Audit desk
-// (another workspace) and unnamed addresses. The same holds for the graph's nodes. The details (permissionDetailsList, unchanged) are
-// on-chain DefinitionList rows, which the kit draws with AddressOutput: Who and Where show the address as the address book names it
-// (linked to the explorer), with the entity's detail name below (the DAO's name, the plugin's "Token Voting v1.3"; none for an
-// address-only entity, whose truncated-address detail the branch removed); Permission shows the permission ID (its hash, the kit's
-// short form) with the permission name below; Condition "-". The details take the first of two columns (the second holds a condition
-// breakdown, none here). Below md each row is a card (.perm-card), from md an accordion row (.perm-acc).
+// only an address has no name of its own and is the kit's AddressOutput (address only, as permissionEntityCell / permissionGraphNode
+// pass it; the node's with className text-surface-primary), which names it from the address book: Guardian Safe (your workspace),
+// Northstar result relay (with entries=warnings: saved for Base, so a warning), Lumen Labs › Audit desk (another workspace) and unnamed
+// addresses. The accordion header and the graph nodes are clickable, so they set the kit's InteractiveAncestorContext to true, as the
+// app does. The details (permissionDetailsList, PermissionAddressListItem) are the kit's on-chain DefinitionList rows: Who and Where with
+// the address as children, link { href: explorer, isExternal, isOnchainEntity } and the entity's detail name as description (none for
+// an address-only entity), which the kit draws as AddressOutput; Permission shows the permission ID (link { isOnchainEntity }) with the
+// permission name below; Condition "-". The details take the first of two columns (the second holds a condition breakdown, none here).
+// Below md each row is a card (.perm-card), from md an accordion row (.perm-acc).
 // Rows: Meridian DAO's grants (DaoPermissions.dc.html) plus sample grants to the workspace's mock addresses; sorted by the Where name
 // as the list sorts them (an unnamed Where sorts by its address). The graph is a static picture (React Flow is not in the kit bundle)
 // of the rows the filter shows; nodes and stacks do nothing on click (the node detail panel is not drawn). Props: book, onNav (unused).
 const DAO = '0xC8C322384903eE8f11F511b71d0504237886BCde', TV = '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', MRD = '0xc6cf3058f8fd5eb7074109b3b531364a4af59dae';
 const ID = { EXECUTE_PERMISSION: '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d', ROOT_PERMISSION: '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33', UPGRADE_DAO_PERMISSION: '0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc', SET_METADATA_PERMISSION: '0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b', REGISTER_STANDARD_CALLBACK_PERMISSION: '0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc', SET_TRUSTED_FORWARDER_PERMISSION: '0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c', MINT_PERMISSION: '0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c', UPDATE_VOTING_SETTINGS_PERMISSION: '0xbba35d41610b7d25c8e486006535c76bd423091563e694d206ae3d71ce949fe5', UPGRADE_PLUGIN_PERMISSION: '0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5', SET_TARGET_CONFIG_PERMISSION: '0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7' };
 const ent = (address, kind, label, extra) => Object.assign({
-  address, href: 'https://etherscan.io/address/' + address,
+  address, link: { href: 'https://etherscan.io/address/' + address, isExternal: true, isOnchainEntity: true },
   named: label != null, unnamed: label == null, label: label || '', isDao: kind === 'dao', isPlugin: kind === 'plugin', tag: '', detail: undefined
 }, extra || {});
 const E = {

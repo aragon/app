@@ -958,24 +958,8 @@
       "title": "WrapFlowTxDialog",
       "page": "parts"
     },
-    "AbAddress.dc.html": {
-      "x": 0,
-      "y": 1700,
-      "w": 480,
-      "h": 80,
-      "title": "AbAddress",
-      "page": "address-book"
-    },
-    "AbAddressPopover.dc.html": {
-      "x": 560,
-      "y": 1700,
-      "w": 440,
-      "h": 220,
-      "title": "AbAddressPopover",
-      "page": "address-book"
-    },
     "AbAdmin.dc.html": {
-      "x": 1080,
+      "x": 0,
       "y": 1700,
       "w": 1440,
       "h": 1400,
@@ -983,7 +967,7 @@
       "page": "address-book"
     },
     "AbAdminAddressBook.dc.html": {
-      "x": 2600,
+      "x": 1520,
       "y": 1700,
       "w": 900,
       "h": 600,
@@ -991,7 +975,7 @@
       "page": "address-book"
     },
     "AbMember.dc.html": {
-      "x": 3580,
+      "x": 2500,
       "y": 1700,
       "w": 1440,
       "h": 2400,
@@ -999,7 +983,7 @@
       "page": "address-book"
     },
     "AbMembers.dc.html": {
-      "x": 5100,
+      "x": 4020,
       "y": 1700,
       "w": 1100,
       "h": 1100,
@@ -1007,7 +991,7 @@
       "page": "address-book"
     },
     "AbPermissions.dc.html": {
-      "x": 6280,
+      "x": 5200,
       "y": 1700,
       "w": 1440,
       "h": 1100,
@@ -1015,7 +999,7 @@
       "page": "address-book"
     },
     "AbSafeTransactions.dc.html": {
-      "x": 7800,
+      "x": 6720,
       "y": 1700,
       "w": 1440,
       "h": 1400,
@@ -1023,23 +1007,23 @@
       "page": "address-book"
     },
     "AbNameAddressDialog.dc.html": {
-      "x": 0,
-      "y": 4220,
+      "x": 8240,
+      "y": 1700,
       "w": 1440,
       "h": 900,
       "title": "AbNameAddressDialog",
       "page": "address-book"
     },
     "AbRemoveNameDialog.dc.html": {
-      "x": 1520,
-      "y": 4220,
+      "x": 9760,
+      "y": 1700,
       "w": 1440,
       "h": 900,
       "title": "AbRemoveNameDialog",
       "page": "address-book"
     },
     "AbSafeReviewDialog.dc.html": {
-      "x": 3040,
+      "x": 0,
       "y": 4220,
       "w": 1440,
       "h": 900,
@@ -1161,8 +1145,6 @@
     "LockFlowTxDialog.dc.html",
     "WrapFlowOnboardDialog.dc.html",
     "WrapFlowTxDialog.dc.html",
-    "AbAddress.dc.html",
-    "AbAddressPopover.dc.html",
     "AbAdmin.dc.html",
     "AbAdminAddressBook.dc.html",
     "AbMember.dc.html",

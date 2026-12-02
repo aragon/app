@@ -59,10 +59,12 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{lookAlike}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{lookAlikeText}}" variant="warning">
-          <div class="ab-lookalike" data-stands-in-for="AddressDisplayBoundary">
-            <dc-import name="AbAddress" book="{{book}}" address="{{lookAlikeAddress}}" variant="boundary" hint-size="100%,48px"></dc-import>
-            <dc-import name="AbAddress" book="{{book}}" address="{{address}}" variant="boundary" hint-size="100%,48px"></dc-import>
-          </div>
+          <x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
+            <div class="ab-lookalike">
+              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{lookAlikeAddress}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}"></x-import>
+            </div>
+          </x-import>
         </x-import>
       </sc-if>
     </div>
@@ -77,7 +79,7 @@ body{margin:0}
 // InputContainer + Dropdown as the app's NetworkInput with its "All networks" option). Title "Add address" (also from "Name this
 // address" in a popover, with the address fixed) or "Edit name" (from the admin list: the address is fixed and the name opens checked).
 // - Address: required, a valid address ("Enter a valid address."). A field with an error has the critical variant (useFormField).
-// - Name: the kit's validateName, checked as typed (react-hook-form mode onChange) and on Save; the messages are
+// - Name: the kit's validateName (GovUiKit.validateName), checked as typed (react-hook-form mode onChange) and on Save; the messages are
 //   app.workspace.addressBook.nameError.*: empty, too long, hidden or special characters (try pasting a zero-width space), extra spaces,
 //   the › sign, looks like an address (0x + hex, look-alikes such as O for 0 included), looks like a shortened address (AbC1…dEf2), looks
 //   like an ENS name (a dot), confusing words ("official", "verified"…). A name that only starts with 0x passes with a warning.
@@ -90,11 +92,15 @@ body{margin:0}
 //   (info), the same name already used for another address (warning, names compared as the kit compares them, look-alikes included), an
 //   address that starts and ends like a named one (warning, with both addresses named and in full: an AddressDisplayBoundary).
 // Save is disabled while a field shows an error; it saves after a short "saving" and calls onSave({ address, name, network,
-// previousNetwork }); the prototype stores it and closes. Cancel / X / Escape: onClose(). The look-alike's two addresses take the
-// route's network from the book (AbAddress), as the app's take it from AddressNetworkProvider.
+// previousNetwork }); the prototype stores it and closes. Cancel / X / Escape: onClose(). The look-alike's two addresses are the kit's
+// AddressOutput under its AddressDisplayBoundary (name and full address), on the route's network from AddressNetworkProvider.
 // Not drawn: the workspace picker (every page of this prototype has a workspace in its route) and the save error (saving never fails).
-// Props: book (validateName, normalizeName, nameErrors, nets, accounts, aliases, isContract, isAddress, checksum, same),
+// Names are compared with the kit's normalizeName (workspaceAliasUtils.findSameName).
+// Props: book (nameErrors, nets, netByKey, netById, accounts, aliases, isContract),
 //   ctx = { mode: 'add' | 'edit', address?, chainId?, alias? }, onSave(input), onClose().
+// workspaceAliasDialog compares addresses with the kit's addressUtils.
+const isAddress = (a) => GovUiKit.addressUtils.isAddress(a);
+const isSame = (a, b) => GovUiKit.addressUtils.isAddressEqual(a, b);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -103,7 +109,7 @@ class Component extends DCLogic {
     const alias = ctx.mode === 'edit' ? ctx.alias : null;
     const start = alias ? alias.address : (ctx.address || '');
     const ctxNet = ctx.chainId ? (book.netById ? book.netById(ctx.chainId) : null) : null;
-    const account = (book.accounts || []).find((a) => book.same && book.same(a.address, start));
+    const account = (book.accounts || []).find((a) => isSame(a.address, start));
     this.state = {
       address: start, name: alias ? alias.name : '',
       network: alias ? alias.network : account ? account.network : ctxNet ? ctxNet.key : null,
@@ -115,13 +121,13 @@ class Component extends DCLogic {
   componentDidMount() { this.checkKind(); }
   componentWillUnmount() { clearTimeout(this.kt); clearTimeout(this.st); }
   ctxNet() { const b = this.props.book || {}, c = this.props.ctx || {}; return c.chainId && b.netById ? b.netById(c.chainId) : null; }
-  account(address) { const b = this.props.book || {}; return b.isAddress && b.isAddress(address) ? (b.accounts || []).find((a) => b.same(a.address, address)) : null; }
+  account(address) { const b = this.props.book || {}; return isAddress(address) ? (b.accounts || []).find((a) => isSame(a.address, address)) : null; }
   // useAddressKind: one read of the address code on the screen's network, for a new name of an address that is not an account.
   checkKind() {
     const b = this.props.book || {}, ctx = this.props.ctx || {};
     const address = this.state.address;
     clearTimeout(this.kt);
-    if (ctx.mode === 'edit' || !this.ctxNet() || this.account(address) || !(b.isAddress && b.isAddress(address))) { if (this.state.kind) this.setState({ kind: null }, () => this.syncNetwork()); return; }
+    if (ctx.mode === 'edit' || !this.ctxNet() || this.account(address) || !isAddress(address)) { if (this.state.kind) this.setState({ kind: null }, () => this.syncNetwork()); return; }
     this.setState({ kind: 'pending' }, () => this.syncNetwork());
     this.kt = setTimeout(() => this.setState({ kind: b.isContract(address) ? 'contract' : 'wallet' }, () => this.syncNetwork()), 700);
   }
@@ -156,21 +162,21 @@ class Component extends DCLogic {
     const s = this.state;
     const ctx = this.props.ctx || {};
     const isEdit = ctx.mode === 'edit' && !!ctx.alias;
-    const valid = !!(b.isAddress && b.isAddress(s.address));
+    const valid = isAddress(s.address);
     const addressError = valid ? '' : 'Enter a valid address.';
-    const result = b.validateName ? b.validateName(s.name) : { ok: true, warnings: [] };
+    const result = GovUiKit.validateName(s.name);
     const nameError = result.ok ? '' : (b.nameErrors || {})[result.reason] || 'Enter a name.';
     const aliases = b.aliases || [];
     const key = (x) => x.address.toLowerCase() + ':' + (x.network || '');
     const others = isEdit ? aliases.filter((x) => key(x) !== key(ctx.alias)) : aliases;
     const scopeName = (n) => (n == null ? 'All networks' : (b.netByKey(n) || {}).name || 'Unknown network');
-    const replaced = valid ? others.find((x) => b.same(x.address, s.address) && (x.network || null) === (s.network || null)) : null;
-    const otherScope = valid && !isEdit && !replaced ? others.find((x) => b.same(x.address, s.address)) : null;
+    const replaced = valid ? others.find((x) => isSame(x.address, s.address) && (x.network || null) === (s.network || null)) : null;
+    const otherScope = valid && !isEdit && !replaced ? others.find((x) => isSame(x.address, s.address)) : null;
     // workspaceAliasUtils.findSameName / findLookAlike over the workspace's other names and its accounts.
     const named = others.map((x) => ({ address: x.address, name: x.name })).concat((b.accounts || []).map((a) => ({ address: a.address, name: a.name })));
-    const sameName = valid && s.name !== '' && b.normalizeName ? named.find((x) => !b.same(x.address, s.address) && b.normalizeName(x.name) === b.normalizeName(s.name)) : null;
+    const sameName = valid && s.name !== '' ? named.find((x) => !isSame(x.address, s.address) && GovUiKit.normalizeName(x.name) === GovUiKit.normalizeName(s.name)) : null;
     const shape = (a) => { const hex = a.slice(2).toLowerCase(); return hex.slice(0, 4) + '…' + hex.slice(-4); };
-    const lookAlike = valid ? named.find((x) => !b.same(x.address, s.address) && shape(x.address) === shape(s.address)) : null;
+    const lookAlike = valid ? named.find((x) => !isSame(x.address, s.address) && shape(x.address) === shape(s.address)) : null;
     return { isEdit, valid, addressError, nameError, result, replaced, otherScope, sameName, lookAlike, scopeName };
   }
   renderVals() {

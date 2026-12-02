@@ -162,7 +162,7 @@
         }
     },
     "canvas": "https://claude.ai/artifact/EY8dTuibquqffbyFM9AKQn",
-    "canvasVersion": "1796220525-0970",
+    "canvasVersion": "1796222025-c080",
     "base": "f/address-book",
     "sourceCommit": "b32133bd702a562ac02aafd06f193e15c386bdef",
     "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
@@ -178,8 +178,10 @@
             "fonts/Manrope-SemiBold.ttf",
             "tokens.css",
             "tokens.json"
-        ]
+        ],
+        "note": "bundle.js and bundle.css on this canvas are built from this branch (packages/gov-ui-kit dist, f/address-book b32133b) as a window.GovUiKit IIFE with React, ReactDOM, react-hook-form and the jsx runtime mapped to the page globals; the other kit files are the design system artifact copy.",
+        "bundleSha256": "b13a37577d98b4ee748ddc9ae862e640e54daa0ac0be1c31964dc4fc223d2a76"
     },
-    "canvasDigest": "90c161d444537d017ae9b703259dd589d9739dd902e8b236c43e87768a9241de",
+    "canvasDigest": "23ab73758ffd5c71b43b59fdd4cfd0ffe340e55cb309d7f6ff2f1eb0ae6ff72c",
     "branch": "claude/kind-ptolemy-886uiq"
 }

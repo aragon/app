@@ -18,15 +18,15 @@
   <div class="ab-section__head">
     <div class="page-section__header">
       <x-import component-from-global-scope="GovUiKit.Heading" size="h2">{{title}}</x-import>
-      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{add}}">Add address</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{add}}">Contacts</x-import>
     </div>
-    <p class="ab-section__description">Names are saved in this browser only. They are not shared with other devices or people.</p>
+    <p class="ab-section__description">Names for addresses, saved in this browser only.</p>
   </div>
   <sc-if value="{{hasAliases}}" hint-placeholder-val="{{true}}">
     <x-import component-from-global-scope="GovUiKit.InputSearch" aria-label="Search by name or address" placeholder="Search by name or address" value="{{search}}" on-change="{{onSearch}}"></x-import>
   </sc-if>
   <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
-    <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No names yet" description="Add a name to see it instead of an address." is-stacked="{{no}}" object-illustration="{{walletIllustration}}" primary-button="{{emptyButton}}"></x-import>
+    <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No contacts yet" is-stacked="{{no}}" object-illustration="{{walletIllustration}}" primary-button="{{emptyButton}}"></x-import>
   </sc-if>
   <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
     <p class="ab-noresults">{{noResultsText}}</p>
@@ -55,6 +55,8 @@
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"aliases":{"editor":null},"onAdd":{"editor":null},"onEdit":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":900,"height":600}}'>
+// DESIGN CHANGE (canvas only, differs from the branch code): the section is titled "Contacts" with no count, its help text is one
+// short sentence, the add button reads "Contacts" (PLUS icon), and the empty state is "No contacts yet" with no description.
 // PART of AbAdmin.dc.html: the Address book section of the Workspace admin page (apps/app: modules/workspace/pages/workspaceAdminPage/
 // workspaceAdminAddressBook.tsx, branch f/address-book). Page.MainSection "Address book (<count>)" with the secondary "Add address"
 // action and the local-storage note; a search (by name or address) once there are names; the names sorted by name, each a Card with
@@ -62,7 +64,8 @@
 // the network ("All networks" or its name) and, for a stored name that breaks the rules, the reason in red (it is shown nowhere else).
 // The ⋮ menu: Edit (onEdit(alias): the dialog in edit mode) and Remove (onRemove(alias): the confirmation). No names: the kit's
 // CardEmptyState "No names yet" with "Add address". A search with no match: "No results for “…”.".
-// Props: book (validateName, nameErrors, netByKey), aliases, onAdd(), onEdit(alias), onRemove(alias).
+// Names are checked with the kit's validateName, the reason shown in the app's copy (book.nameErrors).
+// Props: book (nameErrors, netByKey), aliases, onAdd(), onEdit(alias), onRemove(alias).
 class Component extends DCLogic {
   state = { search: '' };
   renderVals() {
@@ -75,7 +78,7 @@ class Component extends DCLogic {
     const h = React.createElement;
     const call = (fn, arg) => { if (typeof fn === 'function') fn(arg); };
     const rows = visible.map((a) => {
-      const result = book.validateName ? book.validateName(a.name) : { ok: true };
+      const result = GovUiKit.validateName(a.name);
       const net = a.network == null ? 'All networks' : ((book.netByKey && book.netByKey(a.network)) || {}).name || 'Unknown network';
       return {
         name: a.name, address: a.address, networkName: net,
@@ -87,7 +90,7 @@ class Component extends DCLogic {
     });
     return {
       no: false, rows,
-      title: 'Address book (' + aliases.length + ')',
+      title: 'Contacts',
       hasAliases: aliases.length > 0, isEmpty: aliases.length === 0,
       noResults: aliases.length > 0 && visible.length === 0, hasVisible: visible.length > 0,
       noResultsText: 'No results for “' + this.state.search.trim() + '”.',

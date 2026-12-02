@@ -281,69 +281,8 @@
 }
 
 /* Address book prototype */
-/* AddressBook.dc.html and its Ab* parts (branch f/address-book). AbAddress / AbAddressPopover stand in for the branch's kit
-   AddressOutput (packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx, addressChip.tsx), which the canvas kit
-   (main) does not have; the values are the kit classes those files use, written out with tokens. */
-/* The canvas wraps each part in a block div: an address sits inside text, so its wrapper must not break the line. */
-.sc-host:has(> .ab-addr) { display: contents; }
-/* root: inline-flex max-w-full min-w-0 items-center gap-related--fixed-8 */
-.ab-addr { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: 8px; vertical-align: bottom; }
-/* popover trigger: inline-flex min-w-0 items-center text-left; underline decoration-dotted decoration-(placeholder) underline-offset-2 */
-.ab-addr__trigger { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: var(--guk-space-gap-tight); text-align: left; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--guk-text-surface-placeholder); text-underline-offset: 2px; outline: none; }
-.ab-addr__trigger:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--guk-border-accent-primary); }
-.ab-addr__trigger--link { cursor: pointer; }
-.ab-addr__name { display: flex; max-width: 100%; min-width: 0; align-items: center; column-gap: var(--guk-space-gap-tight); }
-button.ab-addr__trigger { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-.ab-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
-.ab-addr__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* EndKeptName: the start of a name that looks like an address is cut, never its end */
-.ab-addr__endkept { display: flex; min-width: 0; }
-.ab-addr__start { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ab-addr__end { flex-shrink: 0; }
-/* WarningIcons: inline-flex shrink-0 text-warning-primary */
-.ab-addr__warn { display: inline-flex; flex-shrink: 0; color: var(--guk-text-warning-primary); }
-/* AddressChip: inline-flex shrink-0 items-center rounded-md bg-surface-secondary px-inset-tight--fixed-6 text-xs leading-normal text-surface-secondary */
-.ab-chip { display: inline-flex; flex-shrink: 0; align-items: center; border-radius: 6px; background: var(--guk-bg-surface-secondary); padding: 0 6px; font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--guk-text-surface-secondary); white-space: nowrap; }
-.ab-grow { min-width: 0; flex-grow: 1; }
-/* AddressOutputBoundary: inline-flex max-w-full min-w-0 flex-col gap-y-tight--fixed-2; line 1 flex h-6 items-center gap-x-tight */
-.ab-addr-b { display: inline-flex; max-width: 100%; min-width: 0; flex-direction: column; row-gap: 2px; }
-.ab-addr-b__line1 { display: flex; height: 24px; min-width: 0; align-items: center; column-gap: var(--guk-space-gap-tight); }
-.ab-addr-b__none { color: var(--guk-text-surface-secondary); }
-/* full address: type-body-compact--component-note type-mono break-all */
-.ab-addr-b__full { font-family: var(--guk-type-mono, ui-monospace, monospace); font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); word-break: break-all; }
-.ab-addr-b__raw { display: inline-block; max-width: 100%; word-break: break-all; }
-/* SigningWarning: flex items-center gap-tight--fixed-6 rounded-md bg-warning-subtle px-inset-tight--fixed-6 py-inset-tight text-xs text-warning-primary */
-.ab-signwarn { display: flex; align-items: center; gap: 6px; border-radius: 6px; background: var(--guk-bg-warning-subtle); padding: var(--guk-space-y-inset-tight) 6px; font-size: 12px; line-height: 16px; color: var(--guk-text-warning-primary); }
-/* Popover card (kit Tooltip content): w-102 max-w-(available width) rounded-xl border border-surface-default bg-surface-primary p-inset-tight--fixed-8
-   type-body-compact--unstepped shadow-surface-sm, its Radix arrow (w-3 h-1) filled with bg-surface-primary. Width and place are set inline. */
-.ab-pop { position: fixed; z-index: 60; box-sizing: border-box; display: flex; width: 408px; flex-direction: column; gap: var(--guk-space-gap-related); padding: 8px; border: 1px solid var(--guk-border-surface-default); border-radius: 12px; background: var(--guk-bg-surface-primary); box-shadow: var(--shadow-neutral-sm); color: var(--guk-text-surface-primary); font-size: var(--guk-type-font-size-body-compact--unstepped); line-height: 20px; text-align: left; }
-.ab-pop__arrow { position: absolute; display: block; width: 12px; height: 4px; }
-.ab-pop__arrow svg { display: block; fill: var(--guk-bg-surface-primary); }
-.ab-pop__arrow--top { bottom: 0; transform: translateY(100%); }
-.ab-pop__arrow--bottom { top: 0; transform: translateY(-100%); }
-.ab-pop__arrow--bottom svg { transform: rotate(180deg); }
-.ab-pop__block { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--guk-space-x-inset-tight); }
-.ab-pop__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--guk-space-gap-related); }
-.ab-pop__name { min-width: 0; overflow-wrap: break-word; font-size: var(--guk-type-font-size-title-item--unstepped); line-height: var(--guk-type-line-height-title-item--unstepped); font-weight: 600; color: var(--guk-text-surface-primary); }
-.ab-pop__meta { flex-shrink: 0; font-size: 12px; line-height: 16px; color: var(--guk-text-surface-secondary); }
-.ab-pop__source { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--guk-text-surface-secondary); }
-.ab-pop__warn { display: flex; align-items: center; gap: 6px; padding: 0 var(--guk-space-x-inset-tight); font-size: 12px; line-height: 16px; color: var(--guk-text-warning-primary); }
-.ab-pop__warn--first { margin-top: 8px; }
-.ab-pop__unnamed { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 var(--guk-space-x-inset-tight); font-size: var(--guk-type-font-size-body-compact--component-note); line-height: var(--guk-type-line-height-body-compact--component-note); color: var(--guk-text-surface-secondary); }
-.ab-pop__address { display: flex; align-items: center; gap: 6px; }
-.ab-pop__mono { min-width: 0; flex: 1 1 0%; overflow-x: auto; border-radius: 8px; background: var(--guk-bg-surface-secondary); padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; line-height: 1.5; white-space: nowrap; color: var(--guk-text-surface-secondary); }
-/* memberDataListItemStructure.tsx: flex min-w-fit flex-col items-start justify-center gap-y-related py-inset-item--16-24 md:min-w-44 */
-.ab-member-item { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; row-gap: var(--guk-space-gap-related); padding-top: 16px; padding-bottom: 16px; }
-.ab-member-item__top { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-/* Heading h2 type-title-item--entity-list, inline-block w-full truncate */
-.ab-member-item__name { display: flex; width: 100%; min-width: 0; margin: 0; font-weight: 400; font-size: var(--guk-type-font-size-title-item--entity-list); line-height: var(--guk-type-line-height-title-item--entity-list); color: var(--guk-text-surface-primary); }
-@container app (min-width: 48rem) {
-    .ab-member-item { padding-top: 24px; padding-bottom: 24px; }
-    .ab-member-item__name { font-size: var(--guk-type-md-font-size-title-item--entity-list); line-height: var(--guk-type-md-line-height-title-item--entity-list); }
-}
-/* the delegation / voting power block: flex flex-col gap-y-related--fixed-8; each line Heading h3 type-supporting */
-.ab-member-item__info { display: flex; flex-direction: column; row-gap: 8px; }
-.ab-member-item__stat { margin: 0; font-weight: 400; }
+/* AddressBook.dc.html and its Ab* parts (branch f/address-book): the app markup around the kit. Every address is the kit's own
+   AddressOutput (with its popover and AddressDisplayBoundary), so none of it is drawn here. */
 /* permissionsListRow.tsx Accordion.ItemContent: flex flex-col gap-section--24-32 md:flex-row, two flex-1 columns (Details, and the
    condition breakdown when there is one); each column flex flex-col gap-related. The accordion only shows from md. */
 .ab-perm-detail { display: flex; flex-direction: row; gap: 32px; }
@@ -387,14 +326,8 @@ button.ab-addr__trigger { margin: 0; padding: 0; border: 0; background: none; fo
 /* workspaceRemoveAliasDialog: flex flex-col gap-group pb-group; type-supporting--body-size text-surface-secondary */
 .ab-remove { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); padding-bottom: var(--guk-space-gap-group); }
 .ab-remove__text { margin: 0; font-size: var(--guk-type-font-size-supporting--body-size); line-height: var(--guk-type-line-height-supporting--body-size); color: var(--guk-text-surface-secondary); }
-/* AddressDisplayBoundary renders no element of its own */
-.ab-boundary { display: contents; }
 /* SafeTransactionReviewRow on the branch: dd min-w-0 text-right, no truncate (a name over a full address wraps) */
 .ab-review-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--guk-space-gap-group); }
 .ab-review-row dt { margin: 0; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-secondary); }
 .ab-review-row dd { margin: 0; min-width: 0; text-align: right; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-primary); }
 @media (min-width: 48rem) { .ab-review-row dt, .ab-review-row dd { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; } }
-
-/* Stands in for the branch kit's DataList.Item (dataListItem.tsx): the hover trigger of an address is raised above the row's overlay
-   link, so its popover opens in a row with the row's pointer, and a click on it does not follow the row. The canvas kit (main) lacks it. */
-.pointer-events-none.contents [data-address-trigger] { pointer-events: auto; position: relative; z-index: 10; cursor: pointer; }
