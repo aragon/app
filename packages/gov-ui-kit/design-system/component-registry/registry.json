@@ -6,11 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "471d6d94734c8306704a0ee0d29c2c044382629e",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/components/breadcrumbs/breadcrumbs.stories.tsx"
-            ],
-            "sourceVersion": "3.1.0",
+            "commit": "2bc2f20af827d34d1f660e5df2d33ca5f3728e9f",
+            "dirty": [],
+            "sourceVersion": "3.2.0",
             "entrypoints": {
                 "js": [
                     "."
@@ -2966,7 +2964,7 @@
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                         "line": 6,
-                        "sha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8"
+                        "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                     }
                 ],
                 "evidenceStatus": [
@@ -2994,8 +2992,8 @@
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
-                        "status": "changed",
-                        "expectedSha256": "a3895b4cb4d4e659fbb008f833c3bed6b87d86508cfc09606133dd7518744ea8",
+                        "status": "current",
+                        "expectedSha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac",
                         "actualSha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                     }
                 ],
@@ -3004,7 +3002,7 @@
                     "by": null,
                     "at": null
                 },
-                "stale": true
+                "stale": false
             }
         },
         {
