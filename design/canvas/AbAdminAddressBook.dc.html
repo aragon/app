@@ -20,7 +20,7 @@
       <x-import component-from-global-scope="GovUiKit.Heading" size="h2">{{title}}</x-import>
       <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{add}}">Contact</x-import>
     </div>
-    <p class="ab-section__description">Name the addresses you work with, and that name shows instead of the address everywhere in this workspace. Contacts are saved in this browser only.</p>
+    <p class="ab-section__description">Names shown instead of addresses. Saved in this browser only.</p>
   </div>
   <sc-if value="{{hasAliases}}" hint-placeholder-val="{{true}}">
     <x-import component-from-global-scope="GovUiKit.InputSearch" aria-label="Search by name or address" placeholder="Search by name or address" value="{{search}}" on-change="{{onSearch}}"></x-import>
