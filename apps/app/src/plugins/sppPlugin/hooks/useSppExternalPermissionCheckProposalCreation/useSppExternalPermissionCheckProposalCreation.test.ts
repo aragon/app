@@ -7,6 +7,7 @@ import {
     generateDao,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSppStagePlugin } from '../../testUtils';
 import { VotingBodyBrandIdentity } from '../../types';
 import { useSppExternalPermissionCheckProposalCreation } from './useSppExternalPermissionCheckProposalCreation';
@@ -75,12 +76,10 @@ describe('useSppExternalPermissionCheckProposalCreation', () => {
                 [
                     {
                         term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
-                        definition: safeAddress,
-                        link: {
-                            href: `https://etherscan.io/address/${safeAddress}`,
-                            isExternal: true,
-                            isOnchainEntity: true,
-                        },
+                        definition: addressDefinition(
+                            safeAddress,
+                            `https://etherscan.io/address/${safeAddress}`,
+                        ),
                     },
                     {
                         term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.function',

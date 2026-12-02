@@ -6,12 +6,15 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "662bd3cebc128f82c5a82ddd2a34fcb3fe046cf9",
+            "commit": "992f70b1a1f95edff0a6e5c5bb7b212096fa6cc4",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.test.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressLabelUtils.ts"
+                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
+                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.test.tsx",
+                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
+                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItemContent.test.tsx",
+                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItemContent.tsx",
+                "packages/gov-ui-kit/src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx",
+                "packages/gov-ui-kit/src/modules/types/definitionSetting.ts"
             ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -7307,15 +7310,15 @@
                     "source": {
                         "repository": "kit",
                         "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                        "line": 25,
-                        "sha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                        "line": 24,
+                        "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                            "line": 7,
-                            "sha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                            "line": 6,
+                            "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                         }
                     ],
                     "stories": [
@@ -7323,7 +7326,7 @@
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                             "line": 1,
-                            "sha256": "e05b66ed775cbefdc166793cdc53ab4a81cf4e193451b44be34f4fbe09905df5"
+                            "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
                         }
                     ],
                     "tests": [
@@ -7331,13 +7334,13 @@
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItem.test.tsx",
                             "line": 1,
-                            "sha256": "c60aed46f5ba37a539f3029901d83acae6f8cfd7def7b8e876e0282f250c2908"
+                            "sha256": "cf80e4760113d20a2c10e17ea1cf83962dd5cfee739a87d32c9743ce9f51519b"
                         },
                         {
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItemContent.test.tsx",
                             "line": 1,
-                            "sha256": "738afd5f7a6de250c680a2135a52034235a6f85e89d3e58b648b1196433895d7"
+                            "sha256": "655fa45284610d4e39be7cd139542cc40453d5408eca4382271add2e1727dde8"
                         }
                     ],
                     "docs": []
@@ -7530,15 +7533,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                "line": 25,
-                "sha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                "line": 24,
+                "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                    "line": 7,
-                    "sha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                    "line": 6,
+                    "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                 }
             ],
             "stories": [
@@ -7546,7 +7549,7 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                     "line": 1,
-                    "sha256": "e05b66ed775cbefdc166793cdc53ab4a81cf4e193451b44be34f4fbe09905df5"
+                    "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
                 }
             ],
             "tests": [
@@ -7554,13 +7557,13 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.test.tsx",
                     "line": 1,
-                    "sha256": "c60aed46f5ba37a539f3029901d83acae6f8cfd7def7b8e876e0282f250c2908"
+                    "sha256": "cf80e4760113d20a2c10e17ea1cf83962dd5cfee739a87d32c9743ce9f51519b"
                 },
                 {
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItemContent.test.tsx",
                     "line": 1,
-                    "sha256": "738afd5f7a6de250c680a2135a52034235a6f85e89d3e58b648b1196433895d7"
+                    "sha256": "655fa45284610d4e39be7cd139542cc40453d5408eca4382271add2e1727dde8"
                 }
             ],
             "docs": [],
@@ -7593,7 +7596,7 @@
                         "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                         "status": "changed",
                         "expectedSha256": "601ebb9772695c3d70d3c6ce84cae59628e61a1d125991d2ef839756bf93f7ff",
-                        "actualSha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                        "actualSha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                     }
                 ],
                 "review": {
@@ -14202,8 +14205,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                "line": 7,
-                "sha256": "9d31888e25ae047f23dd7b85ed6fb909abf8b9b43a361869ec71cd11f0983031"
+                "line": 6,
+                "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
             },
             "props": [],
             "stories": [
@@ -14211,7 +14214,7 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                     "line": 1,
-                    "sha256": "e05b66ed775cbefdc166793cdc53ab4a81cf4e193451b44be34f4fbe09905df5"
+                    "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
                 }
             ],
             "tests": [
@@ -14219,13 +14222,13 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.test.tsx",
                     "line": 1,
-                    "sha256": "c60aed46f5ba37a539f3029901d83acae6f8cfd7def7b8e876e0282f250c2908"
+                    "sha256": "cf80e4760113d20a2c10e17ea1cf83962dd5cfee739a87d32c9743ce9f51519b"
                 },
                 {
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItemContent.test.tsx",
                     "line": 1,
-                    "sha256": "738afd5f7a6de250c680a2135a52034235a6f85e89d3e58b648b1196433895d7"
+                    "sha256": "655fa45284610d4e39be7cd139542cc40453d5408eca4382271add2e1727dde8"
                 }
             ],
             "docs": [],
@@ -14267,8 +14270,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/types/definitionSetting.ts",
-                "line": 3,
-                "sha256": "4e42ef85811e54e6569a72978368cc52bb2d0037a3c961a65202681038c6949e"
+                "line": 4,
+                "sha256": "edf0db078c135e4e8ec40a8839b8079c3433fb695f60552c8590a597d11c8f2b"
             },
             "props": [],
             "stories": [],
@@ -31908,7 +31911,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx",
                 "line": 7,
-                "sha256": "906db4f7570fab4a677bae1398305f24d78b611c7004afca67086cdd5e84930a"
+                "sha256": "562261b5cece995254b2ddce9002ee64e8bdc2d1938ed645533b072335999891"
             },
             "props": [
                 {
@@ -31992,7 +31995,7 @@
                         "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx",
                         "status": "changed",
                         "expectedSha256": "6fbf17d6439ddaf576f14e81ed3b97bbfe4257a913e80ff06e7549bc1558d264",
-                        "actualSha256": "906db4f7570fab4a677bae1398305f24d78b611c7004afca67086cdd5e84930a"
+                        "actualSha256": "562261b5cece995254b2ddce9002ee64e8bdc2d1938ed645533b072335999891"
                     },
                     {
                         "repository": "kit",

@@ -5,6 +5,7 @@ import {
 } from '@/plugins/sppPlugin/testUtils';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfo } from '../../testUtils';
 import * as settledReportApi from '../useSafeSettledReport';
 import { useSafeMultisigGovernanceSettings } from './useSafeMultisigGovernanceSettings';
@@ -85,7 +86,8 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         const safeRow = result.current.find(
             (setting) => setting.term === `${key}.safe`,
         );
-        expect(safeRow?.definition).toEqual(body);
-        expect(safeRow?.link?.isOnchainEntity).toBe(true);
+        expect(safeRow?.definition).toEqual(
+            addressDefinition(body, expect.anything()),
+        );
     });
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     addressUtils,
     Card,
     ChainEntityType,
@@ -144,18 +145,15 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                                 </div>
                             </DefinitionList.Item>
                             <DefinitionList.Item
-                                copyValue={address}
                                 description={t(
                                     `${translationKey}.account.notChangeable`,
                                 )}
-                                link={{
-                                    href: safeHref,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(`${translationKey}.account.address`)}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    href={safeHref}
+                                />
                             </DefinitionList.Item>
                             {description != null && description !== '' && (
                                 <DefinitionList.Item
@@ -235,7 +233,7 @@ const SettingRow: React.FC<ISettingRowProps> = (props) => {
             link={row.link}
             term={row.term}
         >
-            {row.link == null ? (
+            {row.link == null && typeof row.definition === 'string' ? (
                 <p className="text-surface-secondary">{row.definition}</p>
             ) : (
                 row.definition

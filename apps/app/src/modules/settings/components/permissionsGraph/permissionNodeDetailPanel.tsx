@@ -113,16 +113,14 @@ export const PermissionNodeDetailPanel: React.FC<
                         </DefinitionList.Item>
                         {!isSentinelAddress && (
                             <DefinitionList.Item
-                                link={{
-                                    href: explorerUrl,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.settings.daoPermissionsPage.graphView.detail.address',
                                 )}
                             >
-                                {node.address}
+                                <AddressOutput
+                                    address={node.address}
+                                    href={explorerUrl}
+                                />
                             </DefinitionList.Item>
                         )}
                     </DefinitionList.Container>

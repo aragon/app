@@ -1,3 +1,4 @@
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import {
     generateSafeInfo,
     generateSafeMultisigTransaction,
@@ -129,26 +130,20 @@ describe('safeMultisigSettings utils', () => {
         });
         const safeRow = safeRowOf(parse(safeInfo));
 
-        expect(safeRow?.definition).toEqual(safeInfo.address);
-        expect(safeRow?.link?.href).toEqual(safeHref);
-        // The Safe's own account page is another product on another domain: leaving the app must be
-        // visible, not a surprise.
-        expect(safeRow?.link?.isExternal).toBe(true);
-        // Hands the address to the kit's address output, which names it and copies it in full.
-        expect(safeRow?.link?.isOnchainEntity).toBe(true);
-        expect(safeRow?.copyValue).toEqual(safeInfo.address);
+        // The kit's address output names it, copies it in full and links it out of the app in a new
+        // tab, so leaving for the Safe app is visible, not a surprise.
+        expect(safeRow?.definition).toEqual(
+            addressDefinition(safeInfo.address, safeHref),
+        );
     });
 
     it('states the Safe through the address output, unlinked, when the Safe app cannot address the network', () => {
         const safeInfo = generateSafeInfo();
         const settings = parse(safeInfo, { safeHref: undefined });
 
-        expect(safeRowOf(settings)?.definition).toEqual(safeInfo.address);
-        expect(safeRowOf(settings)?.link).toEqual({
-            href: undefined,
-            isExternal: true,
-            isOnchainEntity: true,
-        });
+        expect(safeRowOf(settings)?.definition).toEqual(
+            addressDefinition(safeInfo.address),
+        );
     });
 
     it('states an unknown version explicitly rather than trailing an empty qualifier', () => {

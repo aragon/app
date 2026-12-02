@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     Avatar,
     addressUtils,
     ChainEntityType,
@@ -186,13 +187,15 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 </DefinitionList.Item>
             )}
             <DefinitionList.Item
-                copyValue={tokenSymbol ? payoutTokenAddress : undefined}
-                link={{ href: payoutTokenLink, isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.assetTerm',
                 )}
             >
-                {tokenSymbol ?? payoutTokenAddress}
+                <AddressOutput
+                    address={payoutTokenAddress}
+                    href={payoutTokenLink}
+                    label={tokenSymbol || undefined}
+                />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(

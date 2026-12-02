@@ -1,4 +1,8 @@
-import { ChainEntityType, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    ChainEntityType,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import type { ISetupBodyForm } from '@/modules/createDao/dialogs/setupBodyDialog';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -47,12 +51,11 @@ export const GovernanceBodiesFieldItemDefault: React.FC<
                 proposalType={body.proposalType}
             />
             <DefinitionList.Item
-                link={{ href: bodyAddressLink, isOnchainEntity: true }}
                 term={t(
                     'app.createDao.createProcessForm.governance.bodyField.default.address',
                 )}
             >
-                {body.address}
+                <AddressOutput address={body.address} href={bodyAddressLink} />
             </DefinitionList.Item>
             {createProcessFormUtils.isBodySafe(body) && (
                 <DefinitionList.Item

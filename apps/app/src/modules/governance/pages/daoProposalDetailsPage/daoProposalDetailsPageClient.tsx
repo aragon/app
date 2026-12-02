@@ -2,6 +2,7 @@
 
 import {
     ActionSimulation,
+    AddressOutput,
     AlertCard,
     CardCollapsible,
     ChainEntityType,
@@ -408,15 +409,14 @@ export const DaoProposalDetailsPageClient: React.FC<
                             </DefinitionList.Item>
                             {/* The address alone: the item shows it through the widget, which names it. */}
                             <DefinitionList.Item
-                                link={{
-                                    href: creatorLink,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.governance.daoProposalDetailsPage.aside.details.creator',
                                 )}
                             >
-                                {creator.address}
+                                <AddressOutput
+                                    address={creator.address}
+                                    href={creatorLink}
+                                />
                             </DefinitionList.Item>
                             <DefinitionList.Item
                                 link={{

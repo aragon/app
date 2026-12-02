@@ -1,6 +1,11 @@
 'use client';
 
-import { addressUtils, DefinitionList, HashOutput } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    addressUtils,
+    DefinitionList,
+    HashOutput,
+} from '@aragon/gov-ui-kit';
 import { PermissionsDefinitionList } from '@/modules/governance/components/permissionsDefinitionList';
 import { useSppPermissionCheckProposalCreation } from '@/plugins/sppPlugin/hooks/useSppPermissionCheckProposalCreation';
 import type { ISppPluginSettings } from '@/plugins/sppPlugin/types';
@@ -141,12 +146,13 @@ const DecodedRules: React.FC<{ rules: IDaoPermissionCondition['rules'] }> = ({
                                 {rule.conditionAddress != null &&
                                     rule.conditionAddress !== '' && (
                                         <DefinitionList.Item
-                                            link={{ isOnchainEntity: true }}
                                             term={t(
                                                 'app.settings.sppRuleConditionSlot.conditionAddress',
                                             )}
                                         >
-                                            {rule.conditionAddress}
+                                            <AddressOutput
+                                                address={rule.conditionAddress}
+                                            />
                                         </DefinitionList.Item>
                                     )}
                             </DefinitionList.Container>

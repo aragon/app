@@ -216,7 +216,8 @@ export const SafeAccountPageClient: React.FC<ISafeAccountPageClientProps> = (
                                     link={row.link}
                                     term={row.term}
                                 >
-                                    {row.link == null ? (
+                                    {row.link == null &&
+                                    typeof row.definition === 'string' ? (
                                         <p className="text-surface-secondary">
                                             {row.definition}
                                         </p>

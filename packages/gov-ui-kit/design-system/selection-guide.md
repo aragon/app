@@ -657,7 +657,7 @@ DefinitionListItem: individual item element of the DefinitionList compound (Comp
 
 **References**
 
-- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:25`
+- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:24`
 - `kit:src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx:1`
 
 ### DialogAlert.Content

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     ChainEntityType,
     DateFormat,
     DefinitionList,
@@ -292,28 +293,26 @@ export const DaoMemberDetailsPageClient: React.FC<
                     >
                         <DefinitionList.Container>
                             <DefinitionList.Item
-                                link={{
-                                    href: addressUrl,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.address',
                                 )}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    href={addressUrl}
+                                />
                             </DefinitionList.Item>
                             {ensName && addressUrl && (
                                 <DefinitionList.Item
-                                    copyValue={address}
-                                    link={{
-                                        href: addressUrl,
-                                        isOnchainEntity: true,
-                                    }}
                                     term={t(
                                         'app.governance.daoMemberDetailsPage.aside.details.ens',
                                     )}
                                 >
-                                    {ensName}
+                                    <AddressOutput
+                                        address={address}
+                                        href={addressUrl}
+                                        label={ensName}
+                                    />
                                 </DefinitionList.Item>
                             )}
                             <DefinitionList.Item

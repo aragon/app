@@ -1,6 +1,10 @@
 'use client';
 
-import { addressUtils, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    addressUtils,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import { useSmartContractAbi } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
 
@@ -51,10 +55,10 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
 
     return (
         <DefinitionList.Item
-            copyValue={address}
             description={resolvedLabel ?? contractAbi?.name}
-            link={{ href, isExternal: true, isOnchainEntity: true }}
             term={term}
-        />
+        >
+            <AddressOutput address={address} href={href} />
+        </DefinitionList.Item>
     );
 };

@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
+import { AddressOutput, DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import { useGukModulesContext } from '../../gukModulesProvider';
 import type { ITransactionDetailSummaryProps } from './transactionDetailSummary.api';
@@ -31,16 +31,8 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
     const transactionHref = buildEntityUrl({ type: ChainEntityType.TRANSACTION, id: transactionHash });
 
     // An internal `href` (e.g. a process detail page) takes precedence; otherwise the address links to the block
-    // explorer. The label defaults to the truncated address when not provided.
-    const executedByLabel = executorLabel ?? executorAddress;
-    const executedByLink =
-        executorAddress == null
-            ? executorHref == null
-                ? undefined
-                : { href: executorHref, isExternal: false }
-            : executorHref == null
-              ? { href: buildEntityUrl({ type: ChainEntityType.ADDRESS, id: executorAddress }), isOnchainEntity: true }
-              : { href: executorHref, isExternal: false, isOnchainEntity: true };
+    // explorer. An address is named by the address widget unless a label is given.
+    const executorAddressHref = executorHref ?? buildEntityUrl({ type: ChainEntityType.ADDRESS, id: executorAddress });
 
     const formattedDate = formatterUtils.formatDate(date, { format: DateFormat.YEAR_MONTH_DAY_TIME });
 
@@ -53,12 +45,24 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
         >
             <DefinitionList.Container {...otherProps}>
                 <DefinitionList.Item
-                    copyValue={executorAddress}
                     description={executorHelptext}
-                    link={executedByLink}
+                    link={
+                        executorAddress == null && executorHref != null
+                            ? { href: executorHref, isExternal: false }
+                            : undefined
+                    }
                     term={componentCopy.executedBy}
                 >
-                    {executedByLabel}
+                    {executorAddress == null ? (
+                        executorLabel
+                    ) : (
+                        <AddressOutput
+                            address={executorAddress}
+                            href={executorAddressHref}
+                            isExternal={executorHref == null}
+                            label={executorLabel}
+                        />
+                    )}
                 </DefinitionList.Item>
                 {proposalId != null && (
                     <DefinitionList.Item

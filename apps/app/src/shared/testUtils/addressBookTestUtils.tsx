@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     AddressResolutionProvider,
     addressEntryKey,
     addressUtils,
@@ -74,3 +75,9 @@ export const expectNameAndFullAddress = (name: string, address: string) => {
         ).not.toBeInTheDocument();
     }
 };
+
+/**
+ * Matches a settings definition that shows the address through `AddressOutput`, linked to `href` when given.
+ */
+export const addressDefinition = (address: string, href?: string) =>
+    expect.objectContaining({ type: AddressOutput, props: { address, href } });

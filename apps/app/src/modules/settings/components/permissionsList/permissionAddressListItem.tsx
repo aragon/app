@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     ChainEntityType,
     DefinitionList,
     useBlockExplorer,
@@ -21,16 +22,8 @@ export const PermissionAddressListItem: React.FC<
     });
 
     return (
-        <DefinitionList.Item
-            description={name}
-            link={{
-                href: explorerUrl,
-                isExternal: true,
-                isOnchainEntity: true,
-            }}
-            term={term}
-        >
-            {address}
+        <DefinitionList.Item description={name} term={term}>
+            <AddressOutput address={address} href={explorerUrl} />
         </DefinitionList.Item>
     );
 };

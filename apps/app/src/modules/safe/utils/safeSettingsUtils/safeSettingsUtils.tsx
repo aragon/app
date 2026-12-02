@@ -1,4 +1,4 @@
-import type { IDefinitionSetting } from '@aragon/gov-ui-kit';
+import { AddressOutput, type IDefinitionSetting } from '@aragon/gov-ui-kit';
 import type { Network } from '@/shared/api/daoService';
 import type { ISafeInfo } from '@/shared/api/safeService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
@@ -47,12 +47,10 @@ export interface ISafeContractRowsParams extends ISafeSettingsRowsParams {
     network: Network;
 }
 
-// Always an on-chain entity, linked or not, so the row shows the address through the kit widget, which names it.
-const buildAddressLink = (href?: string): IDefinitionSetting['link'] => ({
-    href,
-    isExternal: true,
-    isOnchainEntity: true,
-});
+// An address row, linked or not, shows the address through the kit widget, which names it and copies it.
+const addressDefinition = (address: string, href?: string) => (
+    <AddressOutput address={address} href={href} />
+);
 
 /**
  * One description of a Safe, stated the same way wherever it appears: the body's Settings tab in a
@@ -64,8 +62,8 @@ const buildAddressLink = (href?: string): IDefinitionSetting['link'] => ({
  */
 class SafeSettingsUtils {
     /**
-     * The Safe's identity. `isOnchainEntity` hands the address to the kit's address output, which
-     * names it, owns the reveal and copies the checksummed address.
+     * The Safe's identity, shown through the kit's address output, which names it, owns the popover
+     * and copies the checksummed address.
      *
      * Safe serves only the current version and a contract can be upgraded after a decision
      * executes, so the version can only ever mean "now" - which is why it sits under the live
@@ -76,9 +74,7 @@ class SafeSettingsUtils {
 
         return {
             term: t(`${safeSettingsTranslationKey}.safe`),
-            definition: address,
-            link: buildAddressLink(safeHref),
-            copyValue: address,
+            definition: addressDefinition(address, safeHref),
             description: t(`${safeSettingsTranslationKey}.versionHelp`, {
                 version:
                     version ??
@@ -129,9 +125,10 @@ class SafeSettingsUtils {
         if (safeInfo.guard != null) {
             rows.push({
                 term: t(`${safeSettingsTranslationKey}.guard`),
-                definition: safeInfo.guard,
-                link: buildAddressLink(buildAddressHref?.(safeInfo.guard)),
-                copyValue: safeInfo.guard,
+                definition: addressDefinition(
+                    safeInfo.guard,
+                    buildAddressHref?.(safeInfo.guard),
+                ),
             });
         }
 
@@ -163,9 +160,7 @@ class SafeSettingsUtils {
             description: string,
         ): IDefinitionSetting => ({
             term,
-            definition: address,
-            link: buildAddressLink(buildAddressHref?.(address)),
-            copyValue: address,
+            definition: addressDefinition(address, buildAddressHref?.(address)),
             description,
         });
 

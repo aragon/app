@@ -12,15 +12,10 @@ export interface IPolicySettingItem {
     term: string;
     value: string;
     description?: string;
-    link?: { href: string; isExternal?: boolean };
     /**
-     * Address for creating a link (will be converted to explorer link)
+     * Address of the setting, shown with its explorer link and named like any other address.
      */
     address?: string;
-    /**
-     * Copy value for the item
-     */
-    copyValue?: string;
 }
 
 /**
@@ -80,7 +75,6 @@ export const getPolicySettingsForCard = (
             term: t('app.settings.daoPolicyDetailsInfo.source'),
             value: sourceName,
             address: source.vaultAddress,
-            copyValue: source.vaultAddress,
         });
     }
 
@@ -96,7 +90,6 @@ export const getPolicySettingsForCard = (
                     ? `${token.name ?? token.symbol} ($${token.symbol})`
                     : undefined,
                 address: token.address,
-                copyValue: token.address,
             });
         }
 
@@ -108,7 +101,6 @@ export const getPolicySettingsForCard = (
                     term: t('app.settings.daoPolicyDetailsInfo.uniswapRouter'),
                     value: uniswapRouterAddress,
                     address: uniswapRouterAddress,
-                    copyValue: uniswapRouterAddress,
                 });
             }
         }
@@ -133,7 +125,6 @@ export const getPolicySettingsForCard = (
                 term: t('app.settings.daoPolicyDetailsInfo.gaugeVoter'),
                 value: policy.strategy.model.gaugeVoterAddress,
                 address: policy.strategy.model.gaugeVoterAddress,
-                copyValue: policy.strategy.model.gaugeVoterAddress,
             });
         }
     }

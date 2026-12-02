@@ -1,4 +1,4 @@
-import { ChainEntityType } from '@aragon/gov-ui-kit';
+import { AddressOutput, ChainEntityType } from '@aragon/gov-ui-kit';
 import type {
     IPermissionCheckGuardParams,
     IPermissionCheckGuardResult,
@@ -51,13 +51,13 @@ export const useSppExternalPermissionCheckProposalCreation = (
                     term: t(
                         'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
                     ),
-                    // The full address, which the list item names through the address widget.
-                    definition: body.address,
-                    link: {
-                        href: addressLink,
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    },
+                    // The address, named through the address widget.
+                    definition: (
+                        <AddressOutput
+                            address={body.address}
+                            href={addressLink}
+                        />
+                    ),
                 },
                 {
                     term: t(

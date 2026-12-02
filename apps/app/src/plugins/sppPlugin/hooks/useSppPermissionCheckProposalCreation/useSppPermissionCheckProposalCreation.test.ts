@@ -10,6 +10,7 @@ import {
     generateFilterComponentPlugin,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import {
     generateSppPluginSettings,
@@ -232,12 +233,10 @@ describe('useSppPermissionCheckProposalCreation', () => {
     const buildExpectedSafeGroup = (address: string) => [
         {
             term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
-            definition: address,
-            link: {
-                href: `https://etherscan.io/address/${address}`,
-                isExternal: true,
-                isOnchainEntity: true,
-            },
+            definition: addressDefinition(
+                address,
+                `https://etherscan.io/address/${address}`,
+            ),
         },
         {
             term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.function',

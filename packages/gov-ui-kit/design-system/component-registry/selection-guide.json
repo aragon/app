@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "839ca2419d3c875cc80ed457c4f83ce5eb133ab7b95254329a810e047cb70beb",
+            "sha256": "5d62e35de27ad9d8cda8593685a8b54bf73da6cf9013d0c02412ac35a30b43bd",
             "totalRecords": 423,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -1282,7 +1282,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:25",
+                "source": "kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:24",
                 "stories": [
                     "kit:src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx:1"
                 ]

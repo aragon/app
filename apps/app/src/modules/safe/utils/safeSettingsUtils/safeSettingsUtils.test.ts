@@ -1,6 +1,7 @@
 import locales from '@/assets/locales/en.json';
 import { Network } from '@/shared/api/daoService';
 import { generateSafeInfo } from '@/shared/testUtils';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { safeSettingsUtils } from './safeSettingsUtils';
 
 describe('safeSettings utils', () => {
@@ -57,14 +58,8 @@ describe('safeSettings utils', () => {
             t,
         });
 
-        // The full address, handed to the kit's address output even without a link, which names it.
-        expect(row.definition).toEqual(safeInfo.address);
-        expect(row.copyValue).toEqual(safeInfo.address);
-        expect(row.link).toEqual({
-            href: undefined,
-            isExternal: true,
-            isOnchainEntity: true,
-        });
+        // The address, shown through the kit's address output even without a link, which names it.
+        expect(row.definition).toEqual(addressDefinition(safeInfo.address));
         expect(row.description).toEqual('Safe unknown version');
     });
 
@@ -85,12 +80,7 @@ describe('safeSettings utils', () => {
             'Transaction guard',
             'Enabled modules',
         ]);
-        expect(rows[0].copyValue).toEqual(guard);
-        expect(rows[0].link).toEqual({
-            href: undefined,
-            isExternal: true,
-            isOnchainEntity: true,
-        });
+        expect(rows[0].definition).toEqual(addressDefinition(guard));
         expect(rows[1].definition).toEqual('2');
         expect(safeSettingsUtils.authorityRows({ safeInfo, t })).toEqual([]);
     });
@@ -103,11 +93,9 @@ describe('safeSettings utils', () => {
             t,
         });
 
-        expect(row.link).toEqual({
-            href: `https://explorer/${guard}`,
-            isExternal: true,
-            isOnchainEntity: true,
-        });
+        expect(row.definition).toEqual(
+            addressDefinition(guard, `https://explorer/${guard}`),
+        );
     });
 
     it('lists the guard and each module as contracts, naming the official modules', () => {
@@ -126,31 +114,37 @@ describe('safeSettings utils', () => {
         });
 
         expect(
-            rows.map(({ term, description, copyValue }) => ({
+            rows.map(({ term, description, definition }) => ({
                 term,
                 description,
-                copyValue,
+                definition,
             })),
         ).toEqual([
             {
                 term: 'Transaction guard',
                 description: 'Checks every transaction before it executes',
-                copyValue: guard,
+                definition: addressDefinition(
+                    guard,
+                    `https://explorer/${guard}`,
+                ),
             },
             {
                 term: 'Allowance module',
                 description: 'Safe module v0.1.0',
-                copyValue: allowanceModule,
+                definition: addressDefinition(
+                    allowanceModule,
+                    `https://explorer/${allowanceModule}`,
+                ),
             },
             {
                 term: 'Module',
                 description: 'Unrecognised module',
-                copyValue: unknownModule,
+                definition: addressDefinition(
+                    unknownModule,
+                    `https://explorer/${unknownModule}`,
+                ),
             },
         ]);
-        expect(rows[1].link?.href).toEqual(
-            `https://explorer/${allowanceModule}`,
-        );
     });
 
     it('lists no contracts for a Safe with neither guard nor modules, and links none without an href', () => {
@@ -170,10 +164,8 @@ describe('safeSettings utils', () => {
             t,
         });
 
-        expect(row.link).toEqual({
-            href: undefined,
-            isExternal: true,
-            isOnchainEntity: true,
-        });
+        expect(row.definition).toEqual(
+            addressDefinition('0x0000000000000000000000000000000000000022'),
+        );
     });
 });

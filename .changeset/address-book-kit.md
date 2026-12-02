@@ -24,4 +24,6 @@ Address names come from the app, not from props.
 
 **`SmartContractFunctionDataListItem.Structure`.** The function selector sits on the right of the header, the function name on the left.
 
-**Migration.** Remove `name` from composite addresses and `ensName` from `MemberDataListItem`, and wrap the app in `AddressResolutionProvider`. Replace `reveal={false}` with `popover={false}`, and remove `copy` from `AddressOutput`.
+**`DefinitionList.Item` and `IDefinitionSetting`.** `link.isOnchainEntity` is removed: an address is shown with an `<AddressOutput />` child, so there is one way to show an address. `IDefinitionSetting.definition` takes any React node, so a settings row can hold an `<AddressOutput />`.
+
+**Migration.** Remove `name` from composite addresses and `ensName` from `MemberDataListItem`, and wrap the app in `AddressResolutionProvider`. Replace `reveal={false}` with `popover={false}`, and remove `copy` from `AddressOutput`. Replace `link={{ href, isOnchainEntity: true }}` and a string child on `DefinitionList.Item` with `<AddressOutput address={…} href={…} />` as the child, an ENS name or symbol child becoming its `label`, and drop the `copyValue` beside it; in an `IDefinitionSetting`, set `definition` to that element instead.

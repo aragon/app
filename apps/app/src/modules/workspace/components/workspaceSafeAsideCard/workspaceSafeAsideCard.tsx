@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     Collapsible,
@@ -87,15 +88,9 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
                     {networkDefinitions[network].name}
                 </DefinitionList.Item>
                 <DefinitionList.Item
-                    copyValue={address}
-                    link={{
-                        href: addressLink,
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t('app.finance.transactionLinkedAccountInfo.address')}
                 >
-                    {address}
+                    <AddressOutput address={address} href={addressLink} />
                 </DefinitionList.Item>
             </DefinitionList.Container>
             <div className="flex flex-col items-center gap-y-related pt-group">
