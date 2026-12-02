@@ -24,7 +24,8 @@ const errorLogWindowMs = 30_000;
  * its forward record points back to the same address. The calls of a page start together; when the wagmi client has
  * `batch.multicall` (see `modules/application/constants/wagmi.ts`), viem groups them into a few multicalls. An address
  * with no name costs a single lookup. The checks run on the full name; only an Aragon registry name is shown without
- * its suffix, as `useEnsName` does. A failing RPC is logged at most once every 30 seconds.
+ * its suffix, as `useEnsName` does. A failing RPC rejects, so the kit asks again later instead of keeping "no name";
+ * it is logged at most once every 30 seconds.
  */
 export const createAddressResolver = (config: Config): AddressResolver => {
     let lastErrorLoggedAt = Number.NEGATIVE_INFINITY;
@@ -62,7 +63,7 @@ export const createAddressResolver = (config: Config): AddressResolver => {
                 });
             }
 
-            return null;
+            throw error;
         }
     };
 };

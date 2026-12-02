@@ -37,7 +37,7 @@ describe('addressBookUtils.buildEntries', () => {
     const build = (workspaces: IWorkspace[], currentId = 'current') =>
         addressBookUtils.buildEntries(workspaces, currentId);
 
-    it('maps an own name to a workspace entry for all networks, and a bound one to its network (inv. 20)', () => {
+    it('maps an own name to a workspace entry for all networks, and a bound one to its network', () => {
         const entries = build([
             workspace('current', {
                 aliases: [
@@ -65,7 +65,7 @@ describe('addressBookUtils.buildEntries', () => {
         });
     });
 
-    it('names the accounts of the current workspace, bound to their network (inv. 22)', () => {
+    it('names the accounts of the current workspace, bound to their network', () => {
         const entries = build([
             workspace('current', {
                 accounts: [
@@ -130,7 +130,7 @@ describe('addressBookUtils.buildEntries', () => {
         });
     });
 
-    it('ranks the same key: own, then the current accounts, then other workspaces (inv. 20)', () => {
+    it('ranks the same key: own, then the current accounts, then other workspaces', () => {
         const account = {
             id: `${Network.BASE_MAINNET}-${a}`,
             type: WorkspaceAccountType.SAFE,
@@ -160,7 +160,7 @@ describe('addressBookUtils.buildEntries', () => {
         ).toBe('Account');
     });
 
-    it('among other workspaces the most recently updated wins, ties by workspace id (inv. 20)', () => {
+    it('among other workspaces the most recently updated wins, ties by workspace id', () => {
         const mk = (id: string, updatedAt: number) =>
             workspace(id, { aliases: [alias({ name: id, updatedAt })] });
         const label = (workspaces: IWorkspace[]) =>
@@ -171,7 +171,7 @@ describe('addressBookUtils.buildEntries', () => {
         expect(label([mk('b', 5), mk('c', 5)])).toBe('b');
     });
 
-    it('checks every stored name each time, own, account and imported (inv. 21)', () => {
+    it('checks every stored name each time, own, account and imported', () => {
         const entries = build([
             workspace('current', {
                 aliases: [
@@ -212,7 +212,7 @@ describe('addressBookUtils.buildEntries', () => {
         expect(entries.get(addressKey())?.label).toBe('0xDAO');
     });
 
-    it('leaves out an alias whose network is no longer known, and keeps loading (inv. 23)', () => {
+    it('leaves out an alias whose network is no longer known, and keeps loading', () => {
         const entries = build([
             workspace('current', {
                 aliases: [

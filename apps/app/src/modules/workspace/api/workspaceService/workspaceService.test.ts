@@ -805,7 +805,7 @@ describe('workspace service', () => {
                 ),
             );
 
-        it('saves a name, edits the same address and network, and keeps a bound name apart (inv. 29)', async () => {
+        it('saves a name, edits the same address and network, and keeps a bound name apart', async () => {
             const { id } = await workspaceService.createWorkspace({
                 body: buildBody(),
             });
@@ -852,7 +852,7 @@ describe('workspace service', () => {
             expect(workspace.aliases).toEqual([]);
         });
 
-        it('rejects a wrong checksum on write (inv. 28) and a missing workspace', async () => {
+        it('rejects a wrong checksum on write and a missing workspace', async () => {
             const { id } = await workspaceService.createWorkspace({
                 body: buildBody(),
             });
@@ -874,7 +874,7 @@ describe('workspace service', () => {
             ).rejects.toMatchObject({ status: 404 });
         });
 
-        it('leaves storage unchanged when the write fails (inv. 27)', async () => {
+        it('leaves storage unchanged when the write fails', async () => {
             const { id } = await workspaceService.createWorkspace({
                 body: buildBody(),
             });
@@ -896,7 +896,7 @@ describe('workspace service', () => {
             expect(localStorage.getItem(workspaceStorageKey)).toBe(before);
         });
 
-        it('exports version 2 with the names and their network, and imports them back (inv. 27, 30)', async () => {
+        it('exports version 2 with the names and their network, and imports them back', async () => {
             const { id } = await workspaceService.createWorkspace({
                 body: buildBody(),
             });
@@ -925,7 +925,7 @@ describe('workspace service', () => {
             ]);
         });
 
-        it('keeps one name of a file that names the same address and network twice (inv. 29)', async () => {
+        it('keeps one name of a file that names the same address and network twice', async () => {
             const imported = await workspaceService.importWorkspace(
                 workspaceFile([alias(), alias({ name: 'Other' })]),
             );
@@ -934,7 +934,7 @@ describe('workspace service', () => {
             ]);
         });
 
-        it('loads a version 1 file and a stored workspace with an empty book (inv. 27)', async () => {
+        it('loads a version 1 file and a stored workspace with an empty book', async () => {
             const imported = await workspaceService.importWorkspace(
                 workspaceFile(undefined, 1),
             );
@@ -949,11 +949,11 @@ describe('workspace service', () => {
         });
 
         it.each([
-            ['an unknown network (inv. 30)', [alias({ network: 'nope' })]],
-            ['a wrong checksum (inv. 28)', [alias({ address: wrongChecksum })]],
-            ['an unknown key (inv. 25)', [alias({ extra: true })]],
+            ['an unknown network', [alias({ network: 'nope' })]],
+            ['a wrong checksum', [alias({ address: wrongChecksum })]],
+            ['an unknown key', [alias({ extra: true })]],
             [
-                'more than 500 aliases (inv. 24)',
+                'more than 500 aliases',
                 Array.from({ length: 501 }, (_, i) =>
                     alias({ address: `0x${i.toString(16).padStart(40, '0')}` }),
                 ),
@@ -965,7 +965,7 @@ describe('workspace service', () => {
             expect(localStorage.getItem(workspaceStorageKey)).toBeNull();
         });
 
-        it('checks a file size of 1 MB before parsing it (inv. 24)', async () => {
+        it('checks a file size of 1 MB before parsing it', async () => {
             const parse = jest.spyOn(JSON, 'parse');
             const big = ' '.repeat(1_000_001);
 
@@ -1001,7 +1001,7 @@ describe('workspace service', () => {
             ).resolves.toBe('{"version":2}');
         });
 
-        it('caps the registry at 100 workspaces and 5,000 aliases (inv. 24)', async () => {
+        it('caps the registry at 100 workspaces and 5,000 aliases', async () => {
             await expect(
                 workspaceService.importWorkspaceRegistry(registryOf(101)),
             ).rejects.toThrow();
@@ -1020,7 +1020,7 @@ describe('workspace service', () => {
             ).resolves.toHaveLength(50);
         });
 
-        it('caps the time of an imported name at the import time (inv. 26)', async () => {
+        it('caps the time of an imported name at the import time', async () => {
             const future = Date.now() + 10 ** 9;
             const imported = await workspaceService.importWorkspace(
                 workspaceFile([alias({ updatedAt: future })]),
@@ -1031,7 +1031,7 @@ describe('workspace service', () => {
             );
         });
 
-        it('changes nothing for __proto__ and constructor workspace ids (inv. 25)', async () => {
+        it('changes nothing for __proto__ and constructor workspace ids', async () => {
             const registry = `{"__proto__": ${JSON.stringify({ ...buildBody(), id: '__proto__' })}}`;
 
             await expect(
@@ -1041,7 +1041,7 @@ describe('workspace service', () => {
             expect(localStorage.getItem(workspaceStorageKey)).toBeNull();
         });
 
-        it('keeps the names of a registry round trip with their network (inv. 30)', async () => {
+        it('keeps the names of a registry round trip with their network', async () => {
             const aliases = [alias({ network: Network.BASE_MAINNET })];
             await workspaceService.importWorkspaceRegistry(
                 registryOf(1, aliases),

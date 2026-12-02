@@ -261,7 +261,7 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
     });
 
-    describe('edit button (inv. 12)', () => {
+    describe('edit button', () => {
         const openPopover = async (user: ReturnType<typeof userEvent.setup>, trigger: string) => {
             await user.hover(screen.getByRole('button', { name: trigger }));
             return screen.findByRole('tooltip');
@@ -323,7 +323,7 @@ describe('<AddressOutput /> address resolution', () => {
         });
     });
 
-    describe('copy (inv. 10)', () => {
+    describe('copy', () => {
         it('copies the checksummed address from the popover', async () => {
             const user = userEvent.setup();
             const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
@@ -349,7 +349,7 @@ describe('<AddressOutput /> address resolution', () => {
         });
     });
 
-    describe('text mode (inv. 16)', () => {
+    describe('text mode', () => {
         it('shows the label as plain text with a popover trigger, and no copy or edit button', () => {
             setup({ text: true }, { entry: own, onEdit: jest.fn() });
             expect(screen.getByRole('button', { name: 'Treasury, show address' })).toBeInTheDocument();
@@ -418,7 +418,7 @@ describe('<AddressOutput /> address resolution', () => {
         });
     });
 
-    describe('<AddressDisplayBoundary /> (inv. 11)', () => {
+    describe('<AddressDisplayBoundary />', () => {
         const inBoundary = (props?: Partial<IAddressOutputProps>, entry?: IAddressEntry) =>
             setup(props, {
                 entry,

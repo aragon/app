@@ -3,7 +3,7 @@ import { memo, type ReactNode } from 'react';
 import { addressEntryKey } from './addressLabelUtils';
 import { AddressNetworkProvider } from './addressNetworkProvider';
 import { AddressResolutionProvider, type AddressResolver, type IAddressEntry } from './addressResolutionProvider';
-import { AddressResolutionStore } from './addressResolutionStore';
+import { AddressResolutionStore, RESOLVE_TIMEOUT_MS, RETRY_AFTER_FAILURE_MS } from './addressResolutionStore';
 import { useResolveAddress } from './useResolveAddress';
 import { useResolveAddressText } from './useResolveAddressText';
 
@@ -41,7 +41,7 @@ describe('address resolution', () => {
         jest.useRealTimers();
     });
 
-    describe('inv. 1, 4, 6: lookup', () => {
+    describe('lookup', () => {
         it('returns an entry at once and never calls resolve', () => {
             const resolve = jest.fn();
             const { result } = hook(a, { entries: entriesOf([a, 0, own('Treasury')]), resolve });
@@ -85,7 +85,7 @@ describe('address resolution', () => {
         });
     });
 
-    describe('inv. 2, 3, 5: lazy resolution', () => {
+    describe('lazy resolution', () => {
         it('calls resolve once for 100 components and updates all of them', async () => {
             let finish: (entry: IAddressEntry | null) => void = () => undefined;
             const resolve = jest.fn(
@@ -176,8 +176,90 @@ describe('address resolution', () => {
             const { result, rerender } = hook(a, { resolve });
             await act(async () => undefined);
             expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
-            rerender();
+            for (let i = 0; i < 20; i++) {
+                rerender();
+            }
+            await act(async () => undefined);
             expect(resolve).toHaveBeenCalledTimes(1);
+        });
+
+        // Remounts the same rows under one provider, as a page shown again does.
+        const remountable = (resolve: AddressResolver) => {
+            const Show = () => <>{useResolveAddress(a).label ?? '-'}</>;
+            const tree = (isShown: boolean) => (
+                <AddressResolutionProvider resolve={resolve}>{isShown && <Show />}</AddressResolutionProvider>
+            );
+            const view = render(tree(true));
+            const showAgain = async () => {
+                view.rerender(tree(false));
+                view.rerender(tree(true));
+                await act(async () => undefined);
+            };
+
+            return { view, showAgain };
+        };
+
+        it('keeps a real "no name" for the session', async () => {
+            jest.useFakeTimers();
+            const resolve = jest.fn().mockResolvedValue(null);
+            const { showAgain } = remountable(resolve);
+            await act(async () => undefined);
+
+            jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS * 10);
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(1);
+        });
+
+        it('asks again after a failure, once the retry delay passed, and shows the name found', async () => {
+            jest.useFakeTimers();
+            const resolve = jest
+                .fn()
+                .mockRejectedValueOnce(new Error('rpc down'))
+                .mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
+            const { view, showAgain } = remountable(resolve);
+            await act(async () => undefined);
+            expect(view.container.textContent).toBe('-');
+
+            // Shown again before the delay: not asked.
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(1);
+
+            jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS);
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(2);
+            expect(view.container.textContent).toBe('vitalik.eth');
+        });
+
+        it('asks a failing resolver at most once per retry delay, however often the address renders', async () => {
+            jest.useFakeTimers();
+            const resolve = jest.fn().mockRejectedValue(new Error('rpc down'));
+            const { showAgain } = remountable(resolve);
+            await act(async () => undefined);
+
+            for (let minute = 1; minute <= 3; minute++) {
+                for (let i = 0; i < 10; i++) {
+                    await showAgain();
+                }
+                expect(resolve).toHaveBeenCalledTimes(minute);
+                jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS);
+            }
+        });
+
+        it('asks again after a timeout, once the retry delay passed', async () => {
+            jest.useFakeTimers();
+            const resolve = jest
+                .fn()
+                .mockReturnValueOnce(new Promise(() => undefined))
+                .mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
+            const { view, showAgain } = remountable(resolve);
+            await act(() => {
+                jest.advanceTimersByTime(RESOLVE_TIMEOUT_MS);
+            });
+            expect(view.container.textContent).toBe('-');
+
+            jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS);
+            await showAgain();
+            expect(view.container.textContent).toBe('vitalik.eth');
         });
 
         it('gives up after 10 s and ignores a late result', async () => {
@@ -210,7 +292,7 @@ describe('address resolution', () => {
         });
     });
 
-    describe('inv. 9: wake-ups, resolver change, cache cap', () => {
+    describe('wake-ups, resolver change, cache cap', () => {
         it('wakes only the components that asked about the changed address', () => {
             const counts: Record<string, number> = {};
             const Row = memo(({ address }: { address: string }) => {
@@ -319,7 +401,7 @@ describe('address resolution', () => {
         }, 30_000);
     });
 
-    describe('inv. 7: every source goes through checkLabel', () => {
+    describe('every source goes through checkLabel', () => {
         it.each([
             ['Vault 0x123456', 'Vault 0x123456', 'address-like-name'],
             ['０ｘ１２３４５６', '０ｘ１２３４５６', 'address-like-name'],
@@ -378,7 +460,7 @@ describe('address resolution', () => {
         });
     });
 
-    describe('inv. 14: same-name-as-yours', () => {
+    describe('same-name-as-yours', () => {
         it('warns on an other-workspace name equal to an own account name for another address', () => {
             const entries = entriesOf(
                 [a, 1, { label: 'Main Safe', source: 'known-account' }],
@@ -449,7 +531,7 @@ describe('address resolution', () => {
         });
     });
 
-    describe('inv. 17, 18, 19: network', () => {
+    describe('network', () => {
         const bound = own('Base Safe', { networkLabel: 'Base' });
 
         it('finds your bound name by address on every network: elsewhere with its network and a warning', async () => {

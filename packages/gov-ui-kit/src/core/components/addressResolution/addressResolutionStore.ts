@@ -8,6 +8,10 @@ import {
     revealUnsafeCharacters,
 } from './addressLabelUtils';
 
+/**
+ * Looks up the name of an address. Resolves `null` when the address has no name, and rejects when the lookup failed:
+ * a failure is asked again later, a `null` is not.
+ */
 export type AddressResolver = (address: string) => Promise<IAddressEntry | null>;
 
 export interface IResolvedAddress {
@@ -30,6 +34,18 @@ export interface IResolvedAddress {
 
 export const RESOLVE_TIMEOUT_MS = 10_000;
 export const MAX_RESOLVED_ADDRESSES = 5000;
+// A failed or timed-out lookup is asked again when the address is next shown after this delay, not before.
+export const RETRY_AFTER_FAILURE_MS = 60_000;
+
+// A lookup that failed: the address may be asked again from `retryAt`.
+interface IFailedLookup {
+    retryAt: number;
+}
+
+type CachedResult = IAddressEntry | null | IFailedLookup;
+
+const isFailure = (result?: CachedResult): result is IFailedLookup => result != null && 'retryAt' in result;
+const entryOf = (result?: CachedResult) => (result == null || isFailure(result) ? undefined : result);
 
 const NOT_RESOLVED: IResolvedAddress = { warnings: [], isLoading: false, isResolved: true };
 
@@ -65,8 +81,8 @@ export class AddressResolutionStore {
     private ownNames = new Map<string, Set<string>>();
     private entries: ReadonlyMap<string, IAddressEntry> = new Map();
 
-    // What the resolver returned, `null` included, oldest first. Keyed by address only.
-    private cache = new Map<string, IAddressEntry | null>();
+    // What the resolver returned, `null` and failures included, oldest first. Keyed by address only.
+    private cache = new Map<string, CachedResult>();
     private pending = new Set<string>();
     private resolver?: AddressResolver;
     // Changes with the resolver, so the results of an older one are ignored.
@@ -163,20 +179,20 @@ export class AddressResolutionStore {
     };
 
     /**
-     * Whether the resolver has to be asked about this address: nothing is known for the network and the resolver was
-     * not asked yet.
+     * Whether the resolver has to be asked about this address: nothing is known for the network and the resolver has
+     * no answer for it, or only a failure older than `RETRY_AFTER_FAILURE_MS`.
      */
     needsResolve = (address: string, chainId?: number) =>
-        this.resolver != null && !this.cache.has(address) && this.pick(address, chainId) == null;
+        this.resolver != null && !this.hasAnswer(address) && this.pick(address, chainId) == null;
 
     /**
-     * Asks the resolver about the address, at most once, with a time limit. The result is ignored when the resolver was
-     * replaced in the meantime or when it came after the limit.
+     * Asks the resolver about the address, with a time limit: once, or again after a failure. The result is ignored
+     * when the resolver was replaced in the meantime or when it came after the limit.
      */
     request = (address: string) => {
         const resolver = this.resolver;
 
-        if (resolver == null || this.cache.has(address) || this.pending.has(address)) {
+        if (resolver == null || this.hasAnswer(address) || this.pending.has(address)) {
             return;
         }
 
@@ -184,7 +200,7 @@ export class AddressResolutionStore {
         this.pending.add(address);
 
         let isSettled = false;
-        const settle = (entry: IAddressEntry | null) => {
+        const settle = (entry: CachedResult) => {
             if (isSettled || generation !== this.generation) {
                 return;
             }
@@ -195,15 +211,13 @@ export class AddressResolutionStore {
             this.store(address, entry);
         };
 
-        const timer = setTimeout(() => settle(null), RESOLVE_TIMEOUT_MS);
+        const fail = () => settle({ retryAt: Date.now() + RETRY_AFTER_FAILURE_MS });
+        const timer = setTimeout(fail, RESOLVE_TIMEOUT_MS);
 
         try {
-            resolver(address).then(
-                (entry) => settle(entry ?? null),
-                () => settle(null),
-            );
+            resolver(address).then((entry) => settle(entry ?? null), fail);
         } catch {
-            settle(null);
+            fail();
         }
     };
 
@@ -329,14 +343,23 @@ export class AddressResolutionStore {
         return otherNetwork == null ? undefined : { entry: otherNetwork[1], chainId: otherNetwork[0] };
     };
 
+    // A name or a `null` is kept for the session; a failure until its retry time.
+    private hasAnswer = (address: string) => {
+        const result = this.cache.get(address);
+
+        return isFailure(result) ? Date.now() < result.retryAt : result !== undefined;
+    };
+
     private fromCache = (address: string) => {
-        const entry = this.cache.get(address);
+        const entry = entryOf(this.cache.get(address));
 
         return entry?.label ? { entry, chainId: 0 } : undefined;
     };
 
-    private store = (address: string, entry: IAddressEntry | null) => {
-        this.cache.set(address, entry);
+    private store = (address: string, result: CachedResult) => {
+        // Set again, so a retried address counts as the newest.
+        this.cache.delete(address);
+        this.cache.set(address, result);
 
         if (this.cache.size > MAX_RESOLVED_ADDRESSES) {
             const oldest = this.cache.keys().next().value;
@@ -360,7 +383,7 @@ export class AddressResolutionStore {
     };
 
     private hasCandidateNamed = (address: string, names: Set<string>) => {
-        const candidates = [...(this.byAddress.get(address)?.values() ?? []), this.cache.get(address)];
+        const candidates = [...(this.byAddress.get(address)?.values() ?? []), entryOf(this.cache.get(address))];
 
         return candidates.some((entry) => entry != null && !isOwn(entry) && names.has(normalizeName(entry.label)));
     };

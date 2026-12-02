@@ -173,7 +173,7 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **References**
 
-- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:39`
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:40`
 
 ### AlertCard
 

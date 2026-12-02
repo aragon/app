@@ -1,5 +1,6 @@
 import { ChainEntityType } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import type { IAddressDelta } from '../../utils/simulationTypes';
 import {
     type ISimulationFlowVisualizationItemProps,
@@ -62,5 +63,25 @@ describe('<SimulationFlowVisualizationItem /> component', () => {
         expect(
             container.querySelectorAll('button[aria-label="Copy"]'),
         ).toHaveLength(0);
+    });
+    it('names the linked address through the address book, never with an ENS name sent by the backend', () => {
+        const buildEntityUrl = () => 'https://etherscan.io/address/1234';
+        const fromBackend = {
+            address,
+            label: 'Treasury',
+            role: 'wallet' as const,
+            isKnown: true,
+            tokens: [],
+            ens: 'spoofed.eth',
+        };
+
+        render(
+            <AddressBookWrapper names={{ [address]: 'Ops multisig' }}>
+                {createTestComponent({ item: fromBackend, buildEntityUrl })}
+            </AddressBookWrapper>,
+        );
+
+        expect(screen.getByRole('link')).toHaveTextContent('Ops multisig');
+        expect(screen.queryByText('spoofed.eth')).not.toBeInTheDocument();
     });
 });

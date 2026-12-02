@@ -25,8 +25,11 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   found by address: every tier for the network, then for all networks, ENS included (the resolver is asked first);
   only when none has a name, your own workspace names for another network, the lowest chain id first. A name taken from another network shows its network and, when
   the network is known, the `other-network` warning, since the same address can be another contract there.
-- **`resolve`**: called once for each unknown address, with a 10 second limit. Keep the function stable: a new one clears
-  what was resolved. A `null`, an error or a timeout leaves the address unresolved.
+- **`resolve`**: called once for each unknown address, and again after a failed lookup, with a 10 second limit. Keep the function stable: a new one clears
+  what was resolved. Return `null` for an address with no name: it is not asked again. Throw or reject when the lookup
+  fails: the address shows no name, and is asked again when it is next shown after a minute. A timeout counts as a
+  failure.
+  While that retry runs, the address is loading again, as on a first lookup: up to the 10 second limit if the RPC hangs.
 - **`onEdit`**: turns on the "Name this address" button in the popover of an address that shows no name. It does not
   depend on `copy`, and goes away with the popover (`popover={false}`).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all

@@ -9,7 +9,7 @@ const noop = () => () => undefined;
 
 /**
  * Name of an address, from the nearest `AddressResolutionProvider`. A known address answers at once; an unknown one
- * asks the resolver of the app once for all components. Without a provider nothing resolves.
+ * asks the resolver of the app once for all components, and again after a failed lookup. Without a provider nothing resolves.
  * @param address The address, or any other value, which resolves to nothing.
  * @param chainId The network of the address. Defaults to the one of the nearest `AddressNetworkProvider`.
  */

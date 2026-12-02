@@ -16,7 +16,7 @@ describe('workspaceAliasUtils', () => {
     });
 
     describe('parse', () => {
-        it('rebuilds the records from known fields and checksums the address (inv. 25, 28)', () => {
+        it('rebuilds the records from known fields and checksums the address', () => {
             expect(workspaceAliasUtils.parse([raw()], now)).toEqual([
                 {
                     address: checksum,
@@ -45,10 +45,7 @@ describe('workspaceAliasUtils', () => {
             ['not an address', [raw({ address: '0x123' })]],
             ['a name that is not a string', [raw({ name: 1 })]],
             ['a name that is too long', [raw({ name: 'a'.repeat(201) })]],
-            [
-                'an unknown network (inv. 30)',
-                [raw({ network: 'not-a-network' })],
-            ],
+            ['an unknown network', [raw({ network: 'not-a-network' })]],
             ['a network that is not a string or null', [raw({ network: 1 })]],
             ['a time that is not a number', [raw({ updatedAt: '1' })]],
             ['a negative time', [raw({ updatedAt: -1 })]],
@@ -56,7 +53,7 @@ describe('workspaceAliasUtils', () => {
             expect(() => workspaceAliasUtils.parse(value, now)).toThrow();
         });
 
-        it('keeps one name per address and network: the newer, or the later one on a tie (inv. 29)', () => {
+        it('keeps one name per address and network: the newer, or the later one on a tie', () => {
             const newer = workspaceAliasUtils.parse(
                 [
                     raw({ name: 'New', updatedAt: now - 10 }),
@@ -76,7 +73,7 @@ describe('workspaceAliasUtils', () => {
             expect(tie).toEqual([expect.objectContaining({ name: 'Second' })]);
         });
 
-        it('keeps a name and a network-bound name for one address (inv. 29)', () => {
+        it('keeps a name and a network-bound name for one address', () => {
             const aliases = workspaceAliasUtils.parse(
                 [raw(), raw({ network: Network.BASE_MAINNET, name: 'Base' })],
                 now,
@@ -84,7 +81,7 @@ describe('workspaceAliasUtils', () => {
             expect(aliases).toHaveLength(2);
         });
 
-        it('keeps names that fail the name rules: they are checked when the address book is built (inv. 21)', () => {
+        it('keeps names that fail the name rules: they are checked when the address book is built', () => {
             expect(
                 workspaceAliasUtils.parse(
                     [raw({ name: 'Official Treasury' })],
@@ -93,7 +90,7 @@ describe('workspaceAliasUtils', () => {
             ).toHaveLength(1);
         });
 
-        it('caps the time at the import time (inv. 26)', () => {
+        it('caps the time at the import time', () => {
             expect(
                 workspaceAliasUtils.parse(
                     [raw({ updatedAt: now + 99_999 })],
@@ -102,7 +99,7 @@ describe('workspaceAliasUtils', () => {
             ).toBe(now);
         });
 
-        it('rejects more than 500 aliases in a workspace (inv. 24)', () => {
+        it('rejects more than 500 aliases in a workspace', () => {
             const many = (count: number) =>
                 Array.from({ length: count }, (_, i) =>
                     raw({ address: `0x${i.toString(16).padStart(40, '0')}` }),
@@ -126,7 +123,7 @@ describe('workspaceAliasUtils', () => {
             ]);
         });
 
-        it('edits the alias of an existing address and network, whatever the address case (inv. 29)', () => {
+        it('edits the alias of an existing address and network, whatever the address case', () => {
             const aliases = workspaceAliasUtils.upsert([], input, now);
             const next = workspaceAliasUtils.upsert(
                 aliases,

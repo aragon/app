@@ -23,7 +23,8 @@ export interface IAddressResolutionProviderProps {
     entries?: ReadonlyMap<string, IAddressEntry>;
     /**
      * Called once for each address that is not known. Keep the function stable: a new one clears what was resolved.
-     * After 10 seconds without an answer the address stays unresolved.
+     * Resolve `null` for no name, reject for a failed lookup: a failure, or 10 seconds without an answer, is asked again
+     * when the address is next shown after a minute.
      */
     resolve?: AddressResolver;
     /**

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "17fa82b4d1f1b760684be71b9c45952ca64fea6a1eff15b53cd3ebe6b1fc520b",
+            "sha256": "c4efbe5a3bb53c1b773b1a94806e758b8245bb0943e4bdb5af176b3ffc85f703",
             "totalRecords": 421,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -321,7 +321,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:39",
+                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:40",
                 "stories": []
             }
         },

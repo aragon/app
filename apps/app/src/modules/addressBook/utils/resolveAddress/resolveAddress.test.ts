@@ -23,7 +23,7 @@ describe('createAddressResolver', () => {
         jest.resetAllMocks();
     });
 
-    it('returns the reverse name when its forward record points back to the address (inv. 31)', async () => {
+    it('returns the reverse name when its forward record points back to the address', async () => {
         getEnsNameMock.mockResolvedValue('vitalik.eth');
         getEnsAddressMock.mockResolvedValue(address);
 
@@ -68,7 +68,7 @@ describe('createAddressResolver', () => {
         });
     });
 
-    it('does not use a reverse name without a matching forward record (inv. 31)', async () => {
+    it('does not use a reverse name without a matching forward record', async () => {
         getEnsNameMock.mockResolvedValue('vitalik.eth');
 
         getEnsAddressMock.mockResolvedValue(other);
@@ -95,11 +95,11 @@ describe('createAddressResolver', () => {
         expect(getEnsAddressMock).not.toHaveBeenCalled();
     });
 
-    it('returns null and reports an RPC failure', async () => {
+    it('rejects on an RPC failure, so it is not kept as "no name", and reports it', async () => {
         const error = new Error('rpc down');
         getEnsNameMock.mockRejectedValue(error);
 
-        await expect(resolve(address)).resolves.toBeNull();
+        await expect(resolve(address)).rejects.toBe(error);
         expect(logEnsError).toHaveBeenCalledWith(
             error,
             expect.objectContaining({ hook: 'resolveAddress', address }),
@@ -115,11 +115,11 @@ describe('createAddressResolver', () => {
             (_, i) => `0x${(i + 1).toString(16).padStart(40, '0')}`,
         );
 
-        await Promise.all(addresses.map(failing));
+        await Promise.allSettled(addresses.map(failing));
         expect(logEnsError).toHaveBeenCalledTimes(1);
 
         jest.advanceTimersByTime(30_000);
-        await failing(address);
+        await expect(failing(address)).rejects.toThrow('rpc down');
         expect(logEnsError).toHaveBeenCalledTimes(2);
         jest.useRealTimers();
     });
