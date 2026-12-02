@@ -578,6 +578,15 @@ describe('<AddressOutput /> address resolution', () => {
             expect(entity.parentElement).toHaveTextContent(/^Also known as: Treasury$/);
         });
 
+        it('lets a linked full address wrap, never cut', () => {
+            inBoundary({ href: 'https://explorer.test/address' }, own);
+            // The kit's Link truncates its text by default; here both its box and its text box must wrap instead.
+            // jsdom applies no CSS, so the wrapping class is what can be checked.
+            const fullAddress = screen.getByText(checksum);
+            expect(fullAddress.parentElement).toHaveClass('whitespace-normal!');
+            expect(screen.getByRole('link', { name: new RegExp(checksum) })).toHaveClass('whitespace-normal!');
+        });
+
         it('keeps the link on the full address', () => {
             inBoundary({ href: 'https://explorer.test/address', isExternal: true }, own);
             expect(screen.getByText('Treasury')).toBeInTheDocument();

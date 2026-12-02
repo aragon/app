@@ -76,7 +76,13 @@ export const FullValue: React.FC<{ value: string; href?: string; isExternal?: bo
     return (
         <Clipboard copyValue={value} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
             {isLink ? (
-                <Link className="min-w-0" href={href} isExternal={isExternal}>
+                // The full value is never cut where the user signs: the link's box and text wrap instead of truncating.
+                <Link
+                    className="min-w-0 whitespace-normal!"
+                    href={href}
+                    isExternal={isExternal}
+                    textClassName="whitespace-normal!"
+                >
                     {text}
                 </Link>
             ) : (

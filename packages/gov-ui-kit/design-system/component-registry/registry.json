@@ -6,12 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "1dc7e22b81ed59a73725c6e4089a774ad7406f38",
+            "commit": "0ae3fd80ddd014a280742493fc385bb38c039034",
             "dirty": [
-                "packages/gov-ui-kit/src/core/assets/copy/coreCopy.ts",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
                 "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressResolution.mdx"
+                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx"
             ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -1456,7 +1454,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "ce97e699276ff6af037a8b792cc800f7e0fdc4082009ccc46dd7b68e9a23b55f"
+                    "sha256": "9474d3313410ed68e2ca25882412fd7fa35ff9260bf3d82f4c241ff9e41d18a8"
                 },
                 {
                     "repository": "kit",
@@ -3643,7 +3641,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "34035dbb1a1309add4a1376ddaacaf95fc2ec4256390d4de9e5e7feb162e82d2"
+                "sha256": "d8029c55f4e2236c4c4a07555b7a8e026f03dd794d747a91fcc67b1b9b457099"
             },
             "props": [],
             "stories": [],
@@ -11459,7 +11457,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "ce97e699276ff6af037a8b792cc800f7e0fdc4082009ccc46dd7b68e9a23b55f"
+                    "sha256": "9474d3313410ed68e2ca25882412fd7fa35ff9260bf3d82f4c241ff9e41d18a8"
                 },
                 {
                     "repository": "kit",

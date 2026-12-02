@@ -220,6 +220,27 @@ describe('<SafeTransactionReviewContent /> component', () => {
         expectNameAndFullAddress('Payroll', target);
     });
 
+    it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {
+        render(createTestComponent());
+
+        // This suite renders keys with their values, `key (name=value)`: fill the English text with them.
+        const line =
+            screen.getByText(/safeTransactionReviewDialog\.callTarget/)
+                .textContent ?? '';
+        const values = Object.fromEntries(
+            (/\((.*)\)$/.exec(line)?.[1] ?? '')
+                .split(',')
+                .map((pair) => pair.split('=')),
+        ) as Record<string, string>;
+        const text =
+            locales.app.safe.safeTransactionReviewDialog.callTarget.replace(
+                /\{\{\s*(\w+)\s*\}\}/g,
+                (placeholder, name: string) => values[name] ?? placeholder,
+            );
+
+        expect(text).not.toContain('{{');
+    });
+
     it('warns that a transaction with a gas price pays a refund out of the Safe', () => {
         const gasRefund = 'app.safe.safeTransactionReviewDialog.gasRefund';
         const { rerender } = render(createTestComponent());
