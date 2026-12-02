@@ -225,7 +225,7 @@ local storage for real requests is a single-method change:
 - `getWorkspaceList()` → every stored workspace, read by the workspace switcher through `useWorkspaceList`. The
   publish dialog invalidates it after creating a workspace so the new one is listed straight away.
 - `ensureDefaultWorkspace()` → `{ workspace, isCreated }`: the default workspace, the first one of the persistent
-  registry, after creating an empty "My workspace" when the registry holds none. Read through `useDefaultWorkspace`
+  registry, after creating an empty "My workspace" when the registry holds none. Read through `useDefaultWorkspaceId`
   (see below).
 - `createWorkspace({ body })` where `body` is `Omit<IWorkspace, 'id'>` → assigns a UUID (`crypto.randomUUID()`),
   writes to the persistent registry, resolves with the full `IWorkspace`.
@@ -279,7 +279,7 @@ creates an empty "My workspace" when the persistent registry is empty. `createWo
 - **Default workspace** — the first workspace of the persistent registry, in insertion order. A default the user
   picks can come later.
 - **Who ensures it** — `WorkspaceGate` (every workspace page and wizard) and the `/workspace` entry route, through
-  the `useDefaultWorkspace` query. Never on a demo workspace, whose pages must not reach the persistent registry: that
+  the `useDefaultWorkspaceId` query. Never on a demo workspace, whose pages must not reach the persistent registry: that
   would drop the demo registry.
 - **A query that may write** — the write is idempotent (read and write in one step, nothing written once a workspace
   exists), and as a query it is shared by every reader and deduplicated across concurrent renders and strict mode,
@@ -1084,7 +1084,7 @@ The registry lives on one device, so a shared link usually names a workspace the
 
 ## Getting started
 
-`/workspace` (`WorkspaceEntryPageClient`) reads the default workspace (`useDefaultWorkspace`, which creates it on a
+`/workspace` (`WorkspaceEntryPageClient`) reads the default workspace (`useDefaultWorkspaceId`, which creates it on a
 first visit) and the onboarding state, and decides:
 
 | Onboarding | Wallet | Outcome |
@@ -1389,7 +1389,7 @@ src/modules/workspace/
 │   ├── queries/useWorkspace/{useWorkspace.ts,index.ts}
 │   ├── queries/index.ts
 │   ├── mutations/useAddWorkspaceAccount/{useAddWorkspaceAccount.ts,index.ts}
-│   ├── queries/useDefaultWorkspace/{useDefaultWorkspace.ts,index.ts}
+│   ├── queries/useDefaultWorkspaceId/{useDefaultWorkspaceId.ts,index.ts}
 │   ├── mutations/useAddWorkspaceAccounts/{useAddWorkspaceAccounts.ts,index.ts}
 │   ├── mutations/useCreateWorkspace/{useCreateWorkspace.ts,index.ts}
 │   ├── mutations/index.ts

@@ -6,9 +6,9 @@ import { workspaceOnboardingUtils } from '../../../../utils/workspaceOnboardingU
 import type { IWorkspace } from '../../domain';
 import { workspaceService } from '../../workspaceService';
 import { workspaceServiceKeys } from '../../workspaceServiceKeys';
-import { useDefaultWorkspace } from './useDefaultWorkspace';
+import { useDefaultWorkspaceId } from './useDefaultWorkspaceId';
 
-describe('useDefaultWorkspace query', () => {
+describe('useDefaultWorkspaceId query', () => {
     const ensureDefaultWorkspaceSpy = jest.spyOn(
         workspaceService,
         'ensureDefaultWorkspace',
@@ -17,7 +17,7 @@ describe('useDefaultWorkspace query', () => {
     const workspace = { id: 'default' } as IWorkspace;
 
     const renderWithClient = (client: QueryClient) =>
-        renderHook(() => useDefaultWorkspace(), {
+        renderHook(() => useDefaultWorkspaceId(), {
             wrapper: ({ children }: { children: ReactNode }) => (
                 <ReactQueryWrapper client={client}>
                     {children}
@@ -40,7 +40,7 @@ describe('useDefaultWorkspace query', () => {
 
         const { result } = renderWithClient(client);
 
-        await waitFor(() => expect(result.current.data).toEqual(workspace));
+        await waitFor(() => expect(result.current.data).toBe(workspace.id));
         expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
         expect(invalidateQueriesSpy).not.toHaveBeenCalled();
     });
@@ -55,7 +55,7 @@ describe('useDefaultWorkspace query', () => {
 
         const { result } = renderWithClient(client);
 
-        await waitFor(() => expect(result.current.data).toEqual(workspace));
+        await waitFor(() => expect(result.current.data).toBe(workspace.id));
         expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
         expect(invalidateQueriesSpy).toHaveBeenCalledWith({
             queryKey: workspaceServiceKeys.workspaceList(),
@@ -73,10 +73,10 @@ describe('useDefaultWorkspace query', () => {
         const second = renderWithClient(client);
 
         await waitFor(() =>
-            expect(first.result.current.data).toEqual(workspace),
+            expect(first.result.current.data).toBe(workspace.id),
         );
         await waitFor(() =>
-            expect(second.result.current.data).toEqual(workspace),
+            expect(second.result.current.data).toBe(workspace.id),
         );
         expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
     });

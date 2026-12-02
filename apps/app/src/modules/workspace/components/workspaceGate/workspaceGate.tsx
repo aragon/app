@@ -7,7 +7,7 @@ import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Page } from '@/shared/components/page';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
-    useDefaultWorkspace,
+    useDefaultWorkspaceId,
     useWorkspace,
     WorkspaceRegistryScope,
 } from '../../api/workspaceService';
@@ -50,7 +50,7 @@ export interface IWorkspaceGateProps {
  * meanwhile. A lookup that fails keeps the scope.
  *
  * Every page below runs with at least one workspace: the default one is created first when the persistent registry
- * is empty (`useDefaultWorkspace`), before any state above shows. A demo workspace lives in a registry of its own, so
+ * is empty (`useDefaultWorkspaceId`), before any state above shows. A demo workspace lives in a registry of its own, so
  * its pages never touch the persistent one, which would also drop the demo registry.
  */
 export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
@@ -67,7 +67,7 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
             WorkspaceRegistryScope.DEMO;
 
     // Retrying is pointless as the registry is read from local storage and fails the same way every time.
-    const defaultWorkspace = useDefaultWorkspace({
+    const defaultWorkspaceIdQuery = useDefaultWorkspaceId({
         enabled: !isDemo,
         retry: false,
     });
@@ -77,8 +77,8 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
     );
 
     // A disabled query stays pending, so the default workspace is only waited for where it is read.
-    const isDefaultPending = !isDemo && defaultWorkspace.isPending;
-    const hasDefaultError = !isDemo && defaultWorkspace.error != null;
+    const isDefaultPending = !isDemo && defaultWorkspaceIdQuery.isPending;
+    const hasDefaultError = !isDemo && defaultWorkspaceIdQuery.error != null;
     const { error } = workspace;
 
     const isUnknownWs =

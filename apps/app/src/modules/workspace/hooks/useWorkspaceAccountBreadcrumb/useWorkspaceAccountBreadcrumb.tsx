@@ -1,7 +1,7 @@
 import { addressUtils, type IBreadcrumbsLink } from '@aragon/gov-ui-kit';
 import type { IDao } from '@/shared/api/daoService';
 import {
-    useDefaultWorkspace,
+    useDefaultWorkspaceId,
     useWorkspace,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
@@ -46,11 +46,11 @@ export const useWorkspaceAccountBreadcrumb = (
     const ws = workspaceParams?.ws;
 
     // Same query and options as `useWorkspaceUrlParams`, which reads the default workspace when the URL names none.
-    const { data: defaultWorkspace } = useDefaultWorkspace({
+    const { data: defaultWorkspaceId } = useDefaultWorkspaceId({
         enabled: isAllAccounts && ws == null,
         retry: false,
     });
-    const workspaceId = ws ?? defaultWorkspace?.id;
+    const workspaceId = ws ?? defaultWorkspaceId;
 
     const { data: workspace } = useWorkspace(
         { urlParams: { id: workspaceId ?? '' } },
