@@ -26,7 +26,7 @@ body{margin:0}
             <div class="page-header__row">
               <div class="page-header__text">
                 <div class="page-header__title">
-                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">{{dao.name}}</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{dao.address}}" label="{{dao.name}}" copy="{{no}}"></x-import></x-import>
                   <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">{{dao.description}}</x-import>
                 </div>
                 <div class="page-header__stats">
@@ -144,7 +144,7 @@ body{margin:0}
       <div class="page-header__row">
         <div class="page-header__text">
           <div class="page-header__title">
-            <x-import component-from-global-scope="GovUiKit.Heading" size="h1">{{safe.name}}</x-import>
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h1"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{safe.address}}" copy="{{no}}"></x-import></x-import>
           </div>
           <div class="page-header__stats">
             <div class="page-stat"><div class="page-stat__value"><p>3</p></div><p class="page-stat__label">Threshold</p></div>
@@ -266,6 +266,9 @@ const hour = 3600000;
 const day = 24 * hour;
 // DESIGN CHANGE (not in the branch code): a definition row whose term is an address (DAO address, Address, Plugin address, Safe
 // address) shows the address (AddressOutput addressOnly, linked), not the name it resolves to; party rows keep the resolved name.
+// DESIGN CHANGE (not in the branch code): the account page title is the kit AddressOutput, so it hovers like every address (the
+// contact card); a DAO passes its own name as label, a Safe resolves from its address (an imported Safe with no name shows its short
+// address).
 class Component extends DCLogic {
   state = { body: 'tv' };
   click = (e) => {
