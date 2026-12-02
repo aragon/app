@@ -162,7 +162,7 @@
         }
     },
     "canvas": "https://claude.ai/artifact/EY8dTuibquqffbyFM9AKQn",
-    "canvasVersion": "1796220242-5fac",
+    "canvasVersion": "1796220525-0970",
     "base": "f/address-book",
     "sourceCommit": "b32133bd702a562ac02aafd06f193e15c386bdef",
     "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
@@ -180,6 +180,6 @@
             "tokens.json"
         ]
     },
-    "canvasDigest": "a46d9c67d29feac5a20ad6403cb6c8189a59ea4420aafb692216c58d76425b75",
+    "canvasDigest": "90c161d444537d017ae9b703259dd589d9739dd902e8b236c43e87768a9241de",
     "branch": "claude/kind-ptolemy-886uiq"
 }

@@ -394,3 +394,7 @@ button.ab-addr__trigger { margin: 0; padding: 0; border: 0; background: none; fo
 .ab-review-row dt { margin: 0; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-secondary); }
 .ab-review-row dd { margin: 0; min-width: 0; text-align: right; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-primary); }
 @media (min-width: 48rem) { .ab-review-row dt, .ab-review-row dd { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; } }
+
+/* Stands in for the branch kit's DataList.Item (dataListItem.tsx): the hover trigger of an address is raised above the row's overlay
+   link, so its popover opens in a row with the row's pointer, and a click on it does not follow the row. The canvas kit (main) lacks it. */
+.pointer-events-none.contents [data-address-trigger] { pointer-events: auto; position: relative; z-index: 10; cursor: pointer; }
