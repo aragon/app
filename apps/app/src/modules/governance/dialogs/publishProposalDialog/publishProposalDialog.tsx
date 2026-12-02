@@ -60,6 +60,9 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
     const { t } = useTranslations();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    // Where the dialog leads when the new proposal has no page to open: not indexed in time, or no slug yet.
+    const proposalsFallbackUrl =
+        indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals');
     const [indexedProposalSlug, setIndexedProposalSlug] = useState<string>();
     const proposalDaoId = daoUtils.resolvePluginDaoId(daoId, plugin, dao);
     const rendersProposalStatusCard =
@@ -137,9 +140,7 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
         // linked-account plugin, keeping the workspace selection. Without a slug there is no proposal page to open.
         if (workspaceParams != null && dao != null) {
             if (!slug) {
-                return (
-                    indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals')!
-                );
+                return proposalsFallbackUrl!;
             }
 
             const account = {
@@ -214,9 +215,7 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             }}
             customSteps={customSteps}
             description={t(`${namespace}.description`)}
-            indexingFallbackUrl={
-                indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals')
-            }
+            indexingFallbackUrl={proposalsFallbackUrl}
             intent={{ id: intentId, scope: intentScope }}
             network={dao?.network}
             onIndexed={rendersProposalStatusCard ? handleIndexed : undefined}
