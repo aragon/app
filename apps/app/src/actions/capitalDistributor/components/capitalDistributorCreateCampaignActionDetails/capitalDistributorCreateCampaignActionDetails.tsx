@@ -7,6 +7,7 @@ import {
     DateFormat,
     DefinitionList,
     formatterUtils,
+    HashOutput,
     type IProposalAction,
     type IProposalActionComponentProps,
     NumberFormat,
@@ -201,12 +202,11 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 {t(payoutTypeKey)}
             </DefinitionList.Item>
             <DefinitionList.Item
-                link={{ isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.merkleRootTerm',
                 )}
             >
-                {merkleRoot}
+                <HashOutput value={merkleRoot} />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(

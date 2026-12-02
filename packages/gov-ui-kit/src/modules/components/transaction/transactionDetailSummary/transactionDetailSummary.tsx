@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { DateFormat, DefinitionList, formatterUtils } from '../../../../core';
+import { DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import { useGukModulesContext } from '../../gukModulesProvider';
 import type { ITransactionDetailSummaryProps } from './transactionDetailSummary.api';
@@ -70,11 +70,8 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
                     </DefinitionList.Item>
                 )}
                 <DefinitionList.Item term={componentCopy.totalActions}>{totalActions}</DefinitionList.Item>
-                <DefinitionList.Item
-                    link={{ href: transactionHref, isOnchainEntity: true }}
-                    term={componentCopy.transaction}
-                >
-                    {transactionHash}
+                <DefinitionList.Item term={componentCopy.transaction}>
+                    <HashOutput href={transactionHref} value={transactionHash} />
                 </DefinitionList.Item>
                 <DefinitionList.Item term={componentCopy.executedOn}>{formattedDate}</DefinitionList.Item>
             </DefinitionList.Container>

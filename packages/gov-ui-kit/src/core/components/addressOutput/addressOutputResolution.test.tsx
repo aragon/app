@@ -345,30 +345,39 @@ describe('<AddressOutput /> address resolution', () => {
 
     describe('a value that is not an address', () => {
         const hash = '0x0f65cf9878581d13e76ae6c76bfaa408e93d978a568dcf2b4e3d1f6a8fead728';
+        const short = '0x0f65cf98…8fead728';
+        let warn: jest.SpyInstance;
 
-        it('never asks the resolver, and shows its short form with a popover titled with it', async () => {
-            const user = userEvent.setup();
+        beforeEach(() => {
+            warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            warn.mockRestore();
+        });
+
+        it('hands it to HashOutput, never asking the resolver, and tells the developer to use HashOutput', () => {
             const resolve = jest.fn().mockResolvedValue(null);
             render(
                 <AddressResolutionProvider onEdit={jest.fn()} resolve={resolve}>
                     <AddressOutput address={hash} />
                 </AddressResolutionProvider>,
             );
-            const short = '0x0f65cf98…8fead728';
-            await user.hover(screen.getByRole('button', { name: short }));
-            const popover = await screen.findByRole('tooltip');
-            expect(within(popover).getByText(short)).toBeInTheDocument();
-            expect(popover).toHaveTextContent(hash);
-            expect(within(popover).getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: short })).toBeInTheDocument();
             expect(resolve).not.toHaveBeenCalled();
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('HashOutput'));
         });
 
-        it('keeps its popover in text mode', async () => {
-            const user = userEvent.setup();
-            render(<AddressOutput address={hash} text={true} />);
-            await user.hover(screen.getByRole('button', { name: '0x0f65cf98…8fead728' }));
-            expect(await screen.findByRole('tooltip')).toHaveTextContent(hash);
+        it('keeps a passive trigger inside an interactive container', () => {
+            setup({ address: hash, hasInteractiveAncestor: true });
+            expect(screen.getByText(short)).toBeInTheDocument();
+            expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        });
+
+        it('shows the short form alone with the popover off', () => {
+            setup({ address: hash, popover: false });
+            expect(screen.getByText(short)).toBeInTheDocument();
+            expect(screen.queryByRole('button')).not.toBeInTheDocument();
         });
     });
 
@@ -536,20 +545,6 @@ describe('<AddressOutput /> address resolution', () => {
             expect(screen.getByTestId('address-chip')).toBeInTheDocument();
             expect(screen.getByText(checksum)).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-        });
-
-        it('shows a value that is not an address in full, with the copy button of an address line', async () => {
-            const user = userEvent.setup();
-            const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
-            render(
-                <AddressDisplayBoundary>
-                    <AddressOutput address="not-an-address" />
-                </AddressDisplayBoundary>,
-            );
-            expect(screen.getByText('not-an-address')).toBeInTheDocument();
-            await user.click(screen.getByRole('button', { name: 'Copy' }));
-            expect(copy).toHaveBeenCalledWith('not-an-address');
-            copy.mockRestore();
         });
     });
 });

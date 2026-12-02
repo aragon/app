@@ -247,23 +247,33 @@ export const checkLabel = (
     return { ok: true, warnings: kind === 'prefix' ? ['looks-like-address'] : [] };
 };
 
-const warnedOverrides = new Set<string>();
+const warnedMessages = new Set<string>();
+
+// Warns the developer once per message, never in production.
+const warnOnce = (message: string) => {
+    // Bundlers write the mode in place of `process.env.NODE_ENV`; without one, `process` may not exist.
+    const isProduction = typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
+
+    if (isProduction || warnedMessages.has(message)) {
+        return;
+    }
+
+    warnedMessages.add(message);
+    // biome-ignore lint/suspicious/noConsole: a warning for developers, never shown in production.
+    console.warn(message);
+};
 
 /**
  * Tells the developer, once per value and never in production, that an override name was dropped by the checks.
  */
-export const warnDroppedOverride = (component: string, prop: string, value: string) => {
-    // Bundlers write the mode in place of `process.env.NODE_ENV`; without one, `process` may not exist.
-    const isProduction = typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
+export const warnDroppedOverride = (component: string, prop: string, value: string) =>
+    warnOnce(`${component}: the ${prop} "${value}" fails the name checks, so the resolved name shows instead.`);
 
-    if (isProduction || warnedOverrides.has(value)) {
-        return;
-    }
-
-    warnedOverrides.add(value);
-    // biome-ignore lint/suspicious/noConsole: a warning for developers, never shown in production.
-    console.warn(`${component}: the ${prop} "${value}" fails the name checks, so the resolved name shows instead.`);
-};
+/**
+ * Tells the developer, once per value and never in production, that `AddressOutput` got a value that is not an address.
+ */
+export const warnNotAnAddress = (value: string) =>
+    warnOnce(`AddressOutput: "${value}" is not an address. Show it with HashOutput.`);
 
 /**
  * Cuts the name of a workspace at 12 code points, with an ellipsis.

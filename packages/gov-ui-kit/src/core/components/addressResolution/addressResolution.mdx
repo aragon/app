@@ -49,8 +49,9 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   short address, never a name, with the popover holding the full address and its copy button. Use it instead of a
   plain `truncateAddress` text.
 - **The popover**: titled with the name, or with the short address when there is none. It holds the full address and
-  the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash,
-  is never looked up: it shows its short form, and its popover holds the full value and its copy button.
+  the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash, a
+  permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover, titled with the short
+  form and holding the full value and its copy button. It is never looked up.
 
 Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
 characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`

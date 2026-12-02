@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "31bb19343722ff85af9ae2784ee0552b942bd2df11799f4c6583debaa279c0cc",
-            "totalRecords": 421,
-            "entryCount": 150,
-            "uiEntryCount": 143,
+            "sha256": "839ca2419d3c875cc80ed457c4f83ce5eb133ab7b95254329a810e047cb70beb",
+            "totalRecords": 423,
+            "entryCount": 151,
+            "uiEntryCount": 144,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -275,7 +275,7 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address, named through the AddressResolutionProvider, or another value such as a transaction hash in its short form. A popover, titled with the name or the short form, holds the full value and the only copy button. An optional label overrides the name for an entity's own fixed name. Valid addresses are checksummed; other values are never looked up.",
+            "description": "Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
             "useWhen": [
                 "Rendering a wallet/contract address read-only",
                 "Showing an address inside cards, rows or the Wallet component"
@@ -300,7 +300,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:693",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:494",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -1855,6 +1855,34 @@
             "references": {
                 "source": "kit:src/modules/components/gukModulesProvider/gukModulesProvider.tsx:68",
                 "stories": []
+            }
+        },
+        {
+            "id": "govkit:HashOutput",
+            "kind": "component",
+            "name": "HashOutput",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "HashOutput"
+            },
+            "description": "Displays a value that is not an address, such as a transaction hash, a permission id or a 32-byte value, in its short form. Its popover, titled with the short form, holds the full value and a copy button. It is never looked up.",
+            "useWhen": [
+                "Showing a transaction hash, a permission id, a merkle root or another 32-byte value read-only"
+            ],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [
+                "Never resolves a name: for an address use AddressOutput",
+                "A truthy href links the short form; the popover then opens on hover",
+                "Under AddressDisplayBoundary it shows the full value with its copy button, with no popover"
+            ],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:30",
+                "stories": [
+                    "kit:src/core/components/hashOutput/hashOutput.stories.tsx:1"
+                ]
             }
         },
         {

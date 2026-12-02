@@ -15,6 +15,7 @@ export * from './documentParser';
 export * from './dropdown';
 export * from './forms';
 export * from './gukCoreProvider';
+export * from './hashOutput';
 export * from './heading';
 export * from './icon';
 export * from './illustrations';

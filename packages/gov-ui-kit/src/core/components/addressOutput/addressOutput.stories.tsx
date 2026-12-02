@@ -322,14 +322,6 @@ export const InvalidName: Story = {
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 
 /**
- * A value that is not an address, such as a transaction hash, is never named: it shows its short form, and its popover
- * holds the full value and its copy button, titled with the short form.
- */
-export const NotAnAddress: Story = {
-    args: { address: '0x0f65cf9878581d13e76ae6c76bfaa408e93d978a568dcf2b4e3d1f6a8fead728' },
-};
-
-/**
  * While the resolver works, the short address shows. Nothing moves when the name arrives.
  */
 export const Loading: Story = { render: () => <Resolved resolve={() => new Promise<null>(() => undefined)} /> };

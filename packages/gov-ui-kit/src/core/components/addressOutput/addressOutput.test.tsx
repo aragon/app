@@ -23,12 +23,6 @@ describe('<AddressOutput /> component', () => {
         expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
     });
 
-    it('renders the truncated hash when the value is a 32-byte hash and no label is provided', () => {
-        const hash = '0x1c72fdb5dc2f8b1c1f01e7429b8848e0d761b31f675994f7d1340e8a13e781d9';
-        render(createTestComponent({ address: hash }));
-        expect(screen.getByText('0x1c72fdb5…13e781d9')).toBeInTheDocument();
-    });
-
     it('renders as valid phrasing content inside a paragraph', () => {
         const { container } = render(<p>{createTestComponent()}</p>);
         expect(container.querySelector('p div')).toBeNull();
@@ -240,15 +234,5 @@ describe('<AddressOutput /> component', () => {
         await user.click(screen.getByRole('button', { name: 'Open' }));
 
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    });
-
-    it('displays the value as is when it is not a valid address', async () => {
-        const user = userEvent.setup();
-        const hash = '0x9a8f4e2c1d7b6a5039e8c2b4f16d70a3c85be1924d6f30ab7c5e918d24f6b07a';
-        render(createTestComponent({ popover: true, address: hash, label: 'transaction' }));
-
-        await user.hover(screen.getByRole('button', { name: 'transaction' }));
-
-        expect(await screen.findByRole('tooltip')).toHaveTextContent(hash);
     });
 });

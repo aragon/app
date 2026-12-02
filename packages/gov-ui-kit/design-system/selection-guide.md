@@ -142,7 +142,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider, or another value such as a transaction hash in its short form. A popover, titled with the name or the short form, holds the full value and the only copy button. An optional label overrides the name for an entity's own fixed name. Valid addresses are checksummed; other values are never looked up.
+Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -163,7 +163,7 @@ Displays an address, named through the AddressResolutionProvider, or another val
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:693`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:494`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -887,6 +887,27 @@ Bundles WagmiProvider + QueryClientProvider (default chains/query client) and Gu
 **References**
 
 - `kit:src/modules/components/gukModulesProvider/gukModulesProvider.tsx:68`
+
+### HashOutput
+
+`import { HashOutput } from '@aragon/gov-ui-kit';`
+
+Displays a value that is not an address, such as a transaction hash, a permission id or a 32-byte value, in its short form. Its popover, titled with the short form, holds the full value and a copy button. It is never looked up.
+
+**Use when**
+
+- Showing a transaction hash, a permission id, a merkle root or another 32-byte value read-only
+
+**Constraints**
+
+- Never resolves a name: for an address use AddressOutput
+- A truthy href links the short form; the popover then opens on hover
+- Under AddressDisplayBoundary it shows the full value with its copy button, with no popover
+
+**References**
+
+- `kit:src/core/components/hashOutput/hashOutput.tsx:30`
+- `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading
 

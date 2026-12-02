@@ -11,7 +11,7 @@ Address names come from the app, not from props.
 
 **`AddressOutput`.**
 - Shows the name, else the short address, with a dotted underline that opens a hover popover. The popover is titled with the name, else the short address, with a "Name this address" pencil beside the title of an unnamed address when the provider sets `onEdit`; then the name's source (your workspace, another workspace, known account, ENS), any warning, and the full address with its copy button.
-- A value that is not an address (a transaction hash) is never looked up: it shows its short form, and its popover holds the full value and its copy button.
+- New `HashOutput` for a value that is not an address (a transaction hash, a permission id, a 32-byte value): its short form, with the popover of `AddressOutput` titled with it, holding the full value and its copy button, and an optional link. It is never looked up. Under `AddressDisplayBoundary` it shows the full value with its copy button. `AddressOutput` shows only addresses.
 - `AddressDisplayBoundary` marks a decision surface: below it every address shows its full address with a copy button, and its name on the line below when there is one, with no popover. A link (`href`) links the full address.
 - New props: `chainId`, `text` (plain text for lists and titles), `addressOnly` (the short address only, for an address shown beside an entity's own name), `popover` (renamed from `reveal`; `popover={false}` turns off the popover and everything in it).
 - `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production.
