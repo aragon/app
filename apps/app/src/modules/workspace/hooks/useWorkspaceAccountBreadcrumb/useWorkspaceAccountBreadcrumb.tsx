@@ -1,16 +1,14 @@
 import { addressUtils, type IBreadcrumbsLink } from '@aragon/gov-ui-kit';
+import { useContext } from 'react';
 import type { IDao } from '@/shared/api/daoService';
-import {
-    useDefaultWorkspaceId,
-    useWorkspace,
-    WorkspaceAccountType,
-} from '../../api/workspaceService';
+import { useWorkspace, WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
 import {
     type IWorkspaceUrlParams,
     workspaceUrlUtils,
 } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
+import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 
 export interface IUseWorkspaceAccountBreadcrumbParams {
     /**
@@ -45,12 +43,8 @@ export const useWorkspaceAccountBreadcrumb = (
         workspaceParams != null && workspaceParams.scope == null;
     const ws = workspaceParams?.ws;
 
-    // Same query and options as `useWorkspaceUrlParams`, which reads the default workspace when the URL names none.
-    const { data: defaultWorkspaceId } = useDefaultWorkspaceId({
-        enabled: isAllAccounts && ws == null,
-        retry: false,
-    });
-    const workspaceId = ws ?? defaultWorkspaceId;
+    // Provided by `WorkspaceGate`, which has already resolved it (`ws`, else the default workspace); null outside it.
+    const workspaceId = useContext(CurrentWorkspaceIdContext);
 
     const { data: workspace } = useWorkspace(
         { urlParams: { id: workspaceId ?? '' } },
