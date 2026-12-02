@@ -1153,7 +1153,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **References**
 
-- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:39`
+- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:38`
 - `kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1`
 
 ### MemberDataListItem.Skeleton

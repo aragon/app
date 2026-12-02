@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "fc5fa4d2d76e9fd32d202c48750b7926c793dbec692f6c220a478bad62871214",
+            "sha256": "17fa82b4d1f1b760684be71b9c45952ca64fea6a1eff15b53cd3ebe6b1fc520b",
             "totalRecords": 421,
             "entryCount": 150,
             "uiEntryCount": 143,
@@ -2245,7 +2245,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:39",
+                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:38",
                 "stories": [
                     "kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1"
                 ]
