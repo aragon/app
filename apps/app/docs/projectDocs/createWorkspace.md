@@ -544,8 +544,9 @@ carry its metadata.
 `WorkspaceSelector`, the workspace avatar pill, switches workspace: a dropdown of every stored workspace plus "Create
 workspace" and "Import workspace" items. Picking one opens `/overview?ws={id}`: the scope belongs to the previous
 workspace, so it is dropped. "Create workspace" passes the current path and query as `returnTo`, so leaving the
-wizard lands back there; an import opens the imported workspace's overview. The pill used to open the navigation
-dialog, so the dialog now opens from the menu button, placed first in the bar and visible at every width.
+wizard lands back there; an import opens the imported workspace's overview. Both selectors head the sidebar (from
+`lg`) and the navigation dialog (below it). Below `lg` the bar carries a compact button instead — workspace avatar and
+name over the label of the active scope — that opens the dialog, next to the wallet.
 
 #### External accounts
 
