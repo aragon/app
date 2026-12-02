@@ -32,10 +32,11 @@ body{margin:0}
       <sc-if value="{{useFixedAddress}}" hint-placeholder-val="{{false}}">
       <div class="ab-fixed-address" data-design-variant="addressInput">
         <p class="ab-fixed-address__label type-label text-surface-primary">Address</p>
-        <div class="ab-fixed-address__row">
-          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="sm"></x-import>
-          <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}" chain-id="{{one}}" address-only="{{yes}}" href="{{explorer}}" copy="{{yes}}" popover="{{no}}"></x-import>
-        </div>
+        <span class="flex items-center gap-tight--fixed-6">
+          <span class="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary">{{address}}</span>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{fixedCopyIcon}}" class-name="shrink-0" aria-label="Copy address" title="Copy address" on-click="{{fixedCopy}}"></x-import>
+        </span>
       </div>
       </sc-if>
       <x-import component-from-global-scope="GovUiKit.InputText" label="Name" value="{{name}}" variant="{{nameVariant}}" alert="{{nameAlert}}" on-change="{{changeName}}"></x-import>
@@ -246,6 +247,9 @@ class Component extends DCLogic {
       useAddressInput: this.props.addressField === 'addressInput' && !(c.isEdit || !!ctx.address),
       useFixedAddress: this.props.addressField === 'addressInput' && (c.isEdit || !!ctx.address),
       addressInputValue: s.addressInput || '', one: 1, yes: true, no: false,
+      // A fixed address: the full address row the contact card ends with (the kit popover's PopoverAddress + PopoverCopy, with the explorer).
+      fixedCopyIcon: s.fixedCopied ? 'CHECKMARK' : 'COPY',
+      fixedCopy: () => { try { navigator.clipboard.writeText(s.address); } catch (e) {} this.setState({ fixedCopied: true }); clearTimeout(this.fct); this.fct = setTimeout(() => this.setState({ fixedCopied: false }), 1500); },
       explorer: 'https://etherscan.io/address/' + s.address,
       changeAddressInput: (v) => this.setAddressInput(typeof v === 'string' ? v : (v && v.target ? v.target.value : '')),
       acceptAddress: (val) => { if (val && val.address && !GovUiKit.addressUtils.isAddressEqual(val.address, this.state.address)) this.setAddress(val.address); },

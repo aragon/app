@@ -18,19 +18,17 @@
 <div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="group" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
   <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
   <div class="ab-card__head">
-    <div class="ab-card__top">
-      <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
-      <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
-        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="Edit contact" title="Edit contact" on-click="{{edit}}"></x-import>
-      </sc-if>
-      <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
-        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PLUS" aria-label="Add contact" title="Add contact" on-click="{{edit}}"></x-import>
-      </sc-if>
-    </div>
+    <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="md" class-name="shrink-0"></x-import>
     <div class="ab-card__ident">
       <p class="ab-card__name">{{name}}</p>
       <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><p class="ab-card__source">{{source}}</p></sc-if>
     </div>
+    <sc-if value="{{canEditSaved}}" hint-placeholder-val="{{true}}">
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PEN" aria-label="Edit contact" title="Edit contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
+    </sc-if>
+    <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PLUS" aria-label="Add contact" title="Add contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
+    </sc-if>
   </div>
   <div class="ab-card__body">
   <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
