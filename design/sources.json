@@ -1,5 +1,19 @@
 {
     "parts": {
+        "AbAccountDashboard": {
+            "route": "/workspace/[workspaceId]/[accountId]/overview",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAccountOverviewPage/**",
+                "apps/app/src/modules/dashboard/**",
+                "apps/app/src/modules/governance/components/daoProposalList/**",
+                "apps/app/src/modules/governance/components/daoMemberList/**",
+                "apps/app/src/modules/finance/components/assetList/**",
+                "apps/app/src/modules/safe/components/safePendingTransactionList/**",
+                "apps/app/src/modules/workspace/components/workspaceMemberList/**",
+                "apps/app/src/modules/workspace/components/workspaceSafeAsideCard/**",
+                "packages/gov-ui-kit/src/core/components/definitionList/**"
+            ]
+        },
         "AbAdmin": {
             "route": "/workspace/[workspaceId]/admin",
             "sources": [
@@ -17,6 +31,15 @@
             "sources": [
                 "packages/gov-ui-kit/src/core/components/addressOutput/**",
                 "packages/gov-ui-kit/src/core/components/addressResolution/**"
+            ]
+        },
+        "AbDashboard": {
+            "route": "/workspace/[workspaceId]/all/overview",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceDetailsPage/**",
+                "apps/app/src/modules/workspace/components/workspaceTodoPreview/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountItem/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountAvatar/**"
             ]
         },
         "AbMember": {
@@ -56,7 +79,8 @@
         "AbSafeReviewDialog": {
             "sources": [
                 "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
-                "apps/app/src/modules/safe/components/safeTransactionReviewContent/**"
+                "apps/app/src/modules/safe/components/safeTransactionReviewContent/**",
+                "apps/app/src/modules/safe/dialogs/safeTransactionReviewDialog/**"
             ]
         },
         "AbSafeTransactions": {

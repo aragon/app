@@ -20,9 +20,9 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
-<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Review Safe transaction" hidden-description="Approve or execute the Safe transaction">
-  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Review Safe transaction" on-close="{{dismiss}}"></x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" description="Review the exact Safe transaction before approving or executing it.">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="{{title}}" hidden-description="{{hiddenDescription}}">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{dismiss}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" description="{{description}}" class-name="{{contentClass}}">
     <div class="sf-dialog-body">
       <sc-if value="{{status}}" hint-placeholder-val="{{false}}">
         <p class="sf-status">{{status}}</p>
@@ -80,12 +80,14 @@ body{margin:0}
       </sc-if>
     </div>
   </x-import>
+  <sc-if value="{{hasFooter}}" hint-placeholder-val="{{true}}">
   <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+  </sc-if>
 </x-import>
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"readOnly":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: the decision surface. The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/
 // safeTransactionDialog) with its review content (modules/safe/components/safeTransactionReviewContent) on branch f/address-book; layout,
 // copy and phases as SafeFlowTxDialog / SafeFlowReviewContent (built from main). What the branch changed:
@@ -104,9 +106,12 @@ body{margin:0}
 // -> signing "Approving the Safe transaction…" ~1.6 s, no primary action, Cancel disabled -> success "Your approval was added to the Safe
 // transaction." with the content and Done, no Cancel (onApplied(tx.id) is called once). Cancel / X / Escape: onClose().
 // Props: book (unused), tx (from the prototype: id, safe, to, fn, data, nonceText, hashes), wallet, onApplied(id), onClose().
+// readOnly (true from a Safe dashboard's "Review"): the app's SafeTransactionReviewDialog (modules/safe/dialogs/safeTransactionReviewDialog)
+// instead: Dialog.Header "Review transaction" (app.safe.safeTransactionReviewDialog.title), Dialog.Content pb-inset-surface holding the same
+// review content, no description, no footer and no phases; it needs no wallet (its definition has no requiresWallet).
 class Component extends DCLogic {
-  state = { phase: 'loading', open: false };
-  componentDidMount() { this.t = setTimeout(() => this.setState({ phase: 'ready' }), 600); }
+  state = { phase: this.props && this.props.readOnly ? 'ready' : 'loading', open: false };
+  componentDidMount() { if (this.state.phase === 'loading') this.t = setTimeout(() => this.setState({ phase: 'ready' }), 600); }
   componentWillUnmount() { clearTimeout(this.t); }
   approve = () => {
     this.setState({ phase: 'signing' });
@@ -124,7 +129,12 @@ class Component extends DCLogic {
     let primary;
     if (phase === 'ready') primary = { label: 'Approve transaction', onClick: this.approve };
     else if (phase === 'done') primary = { label: 'Done', onClick: this.close };
+    const readOnly = !!this.props.readOnly;
     return {
+      title: readOnly ? 'Review transaction' : 'Review Safe transaction',
+      hiddenDescription: readOnly ? 'Review transaction' : 'Approve or execute the Safe transaction',
+      description: readOnly ? undefined : 'Review the exact Safe transaction before approving or executing it.',
+      contentClass: readOnly ? 'pb-inset-surface' : undefined, hasFooter: !readOnly,
       yes: true, no: false, zero: 0, book: this.props.book, tx, status, showContent: phase !== 'loading', open: this.state.open,
       toggle: (o) => this.setState({ open: typeof o === 'boolean' ? o : !this.state.open }),
       zero40: '0x0000000000000000000000000000000000000000',

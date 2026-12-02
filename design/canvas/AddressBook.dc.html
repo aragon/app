@@ -22,6 +22,12 @@
 
     <div class="app-column">
       <div class="dao-slot">
+        <sc-if value="{{show.dashboard}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbDashboard" book="{{book}}" txs="{{safeTxs}}" wallet="{{wallet}}" on-nav="{{nav}}" on-connect="{{connect}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.accountDashboard}}" hint-placeholder-val="{{false}}">
+          <dc-import name="AbAccountDashboard" book="{{book}}" account="{{scope}}" txs="{{safeTxs}}" on-review="{{openReadReview}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
         <sc-if value="{{show.members}}" hint-placeholder-val="{{true}}">
           <dc-import name="AbMembers" book="{{book}}" scope="{{scope}}" wallet="{{wallet}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
         </sc-if>
@@ -65,13 +71,13 @@
   <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" suspended="{{dialogOpen}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{dialog.review}}" hint-placeholder-val="{{false}}">
-  <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
+  <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" read-only="{{reviewReadOnly}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 </x-import>
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"inputText"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"branch"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -82,17 +88,21 @@
 // GovUiKit.AddressNetworkProvider (the route's network), and every address below is a GovUiKit.AddressOutput (directly, or inside
 // the kit's DefinitionList / *DataListItem rows), with its popover, warnings and AddressDisplayBoundary.
 //
-// Pages (state.page; WsNav targets as in Workspace.dc.html): members (all accounts, or Meridian DAO's), member (param = address; a
+// Pages (state.page; WsNav targets as in Workspace.dc.html): overview (the sidebar's Dashboard: AbDashboard for all accounts, or
+// AbAccountDashboard for the selected account: the DAO dashboard of Meridian DAO, Atlas Grants Council or Northstar Protocol, the
+// Safe dashboard of the Northstar Council Safe, whose Review opens the read-only review dialog), members (all accounts, or Meridian DAO's), member (param = address; a
 // Meridian DAO member page), permissions (Meridian DAO), transactions (the Northstar Council Safe's pending transactions: Review opens the
 // decision surface), admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
 // Dialogs (state.dialog): connect, user, name (AbNameAddressDialog: add from the admin page or "Name this address" in a popover, edit
-// from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface).
+// from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface; with reviewReadOnly, from a
+// Safe dashboard, the read-only review dialog).
 // Tweak `popoverLayout` (also ?popoverLayout=): kit (the kit's popover) | contactCard (default, set on the canvas; DESIGN PROPOSAL: AbContactCard replaces
 // the popover everywhere it opens; signing surfaces have none in either layout).
 // Tweak `entries` (also ?entries=): populated (default: names from your workspace, accounts, another workspace and ENS, some addresses
 // unnamed) | empty (no saved names: the admin empty state; accounts, ENS and the other workspace still name addresses) | warnings
 // (adds a name saved for Base, a name another workspace gives that matches yours, a workspace name with an invisible character, ENS names
-// starting with 0x or looking like an address, and a stored name that fails the rules). Query: ?page=<page>&member=<address>&dialog=review|add.
+// starting with 0x or looking like an address, and a stored name that fails the rules). Query: ?page=<page>&member=<address>&dialog=review|add|safeReview,
+// ?page=overview&account=<meridian|atlas|northstar|safe>.
 // Try in the name dialog: a name such as "0x team" (warning), "0xAbC123", "AbC1…dEf2", "treasury.eth", "Official ops", "Treasury ops" for
 // another address (same name), a network other than Ethereum (then the address shows "Base" and a warning); in Add address paste
 // 0x865f000000000000000000000000000000ffe089, which starts and ends like Treasury ops (look-alike warning).
@@ -119,6 +129,9 @@ const NETS = [
   { key: 'polygon_amoy', id: 80002, name: 'Polygon Amoy', logo: 'assets/networks/polygon_amoy.svg', tag: 'Testnet' }
 ];
 const WORKSPACE = 'Meridian Ecosystem';
+// The pages this prototype draws (state.page), and the accounts a dashboard can be scoped to.
+const PAGES = ['overview', 'members', 'member', 'permissions', 'transactions', 'admin'];
+const ACCOUNT_IDS = ['meridian', 'atlas', 'northstar', 'safe'];
 // The workspace's members (WsMembers.dc.html), with their ENS names. 0x66b7… has an Aragon registry name (amara.aragon.eth), shown as "amara".
 const MEMBERS = [
   ['0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', 'nadia.eth'], ['0xAC6399087027F972e6D2AB830dC9b33CDa035642', 'kofi-mensah.eth'],
@@ -159,9 +172,9 @@ const presetAliases = (kind) => {
   return list.map((x) => Object.assign({}, x, { address: checksum(x.address) }));
 };
 const presetOthers = (kind) => {
-  const lumen = { id: 'lumen-labs', name: 'Lumen Labs', aliases: [{ address: M[9], name: 'Audit desk', network: null, updatedAt: T0 + 6 }] };
+  const lumen = { id: 'lumen-labs', name: 'Lumen Labs', aliases: [{ address: M[9], name: 'Audit desk', network: null, updatedAt: T0 + 6 }, { address: M[1], name: 'Kofi M.', network: null, updatedAt: T0 + 5 }] };
   // A second workspace naming the same address, earlier: the kit layout keeps Lumen Labs' newer name; the contact card lists both.
-  const northwind = { id: 'northwind', name: 'Northwind', aliases: [{ address: M[9], name: 'Audit multisig', network: null, updatedAt: T0 + 2 }] };
+  const northwind = { id: 'northwind', name: 'Northwind', aliases: [{ address: M[9], name: 'Audit multisig', network: null, updatedAt: T0 + 2 }, { address: M[1], name: 'Grants reviewer', network: null, updatedAt: T0 + 3 }] };
   if (kind !== 'warnings') return [lumen, northwind];
   lumen.aliases.push({ address: M[11], name: 'Treasury ops', network: null, updatedAt: T0 + 7 });
   // A workspace whose name hides a zero-width space: its names show with a warning and the character as a code.
@@ -235,11 +248,14 @@ class Component extends DCLogic {
       const q = new URLSearchParams(window.location.search);
       const s = {};
       const page = q.get('page');
-      if (['members', 'member', 'permissions', 'transactions', 'admin'].indexOf(page) >= 0) s.page = page;
+      if (PAGES.indexOf(page) >= 0) s.page = page;
+      // ?page=overview&account=<meridian|atlas|northstar|safe>: that account's dashboard (none: all accounts).
+      if (page === 'overview' && ACCOUNT_IDS.indexOf(q.get('account')) >= 0) s.scope = q.get('account');
       if (page === 'member') { s.scope = 'meridian'; s.param = q.get('member') || M[3]; }
       if (page === 'permissions') s.scope = 'meridian';
       if (page === 'transactions') s.scope = 'safe';
       if (q.get('dialog') === 'review') { s.page = 'transactions'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; }
+      if (q.get('dialog') === 'safeReview') { s.page = 'overview'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; s.reviewReadOnly = true; }
       if (q.get('dialog') === 'add') { s.dialog = 'name'; s.nameCtx = { mode: 'add', address: M[6], chainId: 1 }; }
       if (q.get('entries')) s.entriesQuery = q.get('entries');
       if (q.get('popoverLayout')) s.layoutQuery = q.get('popoverLayout');
@@ -254,7 +270,7 @@ class Component extends DCLogic {
     const kind = q.entriesQuery || props.entries || 'populated';
     this.state = Object.assign({
       page: 'members', scope: 'all', param: '', wallet: 'connected', dialog: '', nameCtx: null, removeKey: '', reviewId: '',
-      kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }
+      reviewReadOnly: false, kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }
     }, q);
     this.memo = {};
   }
@@ -339,9 +355,10 @@ class Component extends DCLogic {
     const i = t.indexOf(':');
     const page = i < 0 ? t : t.slice(0, i);
     const param = i < 0 ? '' : t.slice(i + 1);
-    if (['members', 'member', 'permissions', 'transactions', 'admin'].indexOf(page) < 0) return; // not in this prototype
+    if (PAGES.indexOf(page) < 0) return; // not in this prototype
     if (page === 'member' || page === 'permissions') scope = 'meridian';
     if (page === 'members' && scope !== 'all') scope = scope === 'safe' ? 'all' : 'meridian';
+    if (page === 'overview' && scope !== 'all' && ACCOUNT_IDS.indexOf(scope) < 0) scope = 'all';
     if (page === 'transactions') scope = 'safe';
     this.setState({ page, scope: page === 'admin' ? this.state.scope : scope, param }, () => {
       try { window.scrollTo(0, 0); document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
@@ -370,7 +387,7 @@ class Component extends DCLogic {
       ensName: (address) => ens[String(address).toLowerCase()] || '',
       otherNames: (address) => this.otherNames(address),
       // Tweak contactRow (also ?contactRow=): branch (the branch's contact cards) | list (DESIGN PROPOSAL, see AbAdminAddressBook).
-      contactRow: (s.contactRowQuery || this.props.contactRow) === 'list' ? 'list' : 'branch',
+      contactRow: (s.contactRowQuery || this.props.contactRow || 'list') === 'list' ? 'list' : 'branch',
       ensToAddress: (name) => { const n = String(name || '').toLowerCase(); const hit = Object.keys(ens).find((a) => ens[a] && ens[a].toLowerCase() === n); return hit ? checksum(hit) : ''; },
       suggestName: (address) => this.ensSuggestion(address),
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
@@ -381,7 +398,9 @@ class Component extends DCLogic {
     const s = this.state;
     const book = this.buildBook();
     const show = {};
-    ['members', 'member', 'permissions', 'transactions', 'admin'].forEach((p) => { show[p] = s.page === p; });
+    PAGES.forEach((p) => { show[p] = s.page === p; });
+    show.dashboard = s.page === 'overview' && s.scope === 'all';
+    show.accountDashboard = s.page === 'overview' && s.scope !== 'all';
     const active = s.page === 'member' ? 'members' : s.page;
     const SAFE_TXS = [
       { id: 'tx5', nonce: 5, tag: 'NSP-7', title: 'Increase the bug bounty ceiling to 1M USDC', fn: 'reportProposalResult', to: RELAY,
@@ -413,13 +432,13 @@ class Component extends DCLogic {
       // The card's network: the route's, and Ethereum where a route has none (every address of this flow is on Ethereum).
       // Tweak addressField (also ?addressField=): inputText (the branch: InputText, disabled when the address is fixed) | addressInput
       // (DESIGN PROPOSAL: the kit's AddressInput when typing one, a read-only address line when it is fixed).
-      addressField: (s.addressFieldQuery || this.props.addressField) === 'addressInput' ? 'addressInput' : 'inputText',
+      addressField: (s.addressFieldQuery || this.props.addressField || 'addressInput') === 'addressInput' ? 'addressInput' : 'inputText',
       contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact, dialogOpen: !!s.dialog,
       wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
       openAdmin: () => this.nav('admin'),
       dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
       closeDialog: () => this.setState({ dialog: '', nameCtx: null }),
-      pickWallet: () => this.setState({ wallet: 'connected', dialog: s.reviewId && s.page === 'transactions' ? 'review' : '' }),
+      pickWallet: () => this.setState({ wallet: 'connected', reviewReadOnly: false, dialog: s.reviewId && s.page === 'transactions' ? 'review' : '' }),
       disconnect: () => this.setState({ wallet: '', dialog: '' }),
       nameCtx: s.nameCtx || { mode: 'add' }, saveName: this.saveName,
       openAdd: () => this.setState({ dialog: 'name', nameCtx: { mode: 'add' } }),
@@ -427,7 +446,9 @@ class Component extends DCLogic {
       openRemove: (alias) => this.setState({ dialog: 'remove', removeKey: alias.address.toLowerCase() + ':' + (alias.network || '') }),
       removeAlias, removeName: this.removeName,
       safeTxs, reviewTx: safeTxs.find((t) => t.id === s.reviewId) || safeTxs[0],
-      openReview: (id) => this.setState({ reviewId: id, dialog: s.wallet === 'connected' ? 'review' : 'connect' }),
+      openReview: (id) => this.setState({ reviewId: id, reviewReadOnly: false, dialog: s.wallet === 'connected' ? 'review' : 'connect' }),
+      // A Safe dashboard's "Review": the read-only review dialog, which needs no wallet.
+      openReadReview: (id) => this.setState({ reviewId: id, reviewReadOnly: true, dialog: 'review' }), reviewReadOnly: !!s.reviewReadOnly,
       approveTx: (id) => this.setState((st) => { const cur = st.signers[id] || []; return cur.indexOf(0) >= 0 ? null : { signers: Object.assign({}, st.signers, { [id]: cur.concat([0]) }) }; })
     };
   }
