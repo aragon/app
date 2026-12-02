@@ -71,7 +71,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"kit"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -87,7 +87,7 @@
 // decision surface), admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
 // Dialogs (state.dialog): connect, user, name (AbNameAddressDialog: add from the admin page or "Name this address" in a popover, edit
 // from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface).
-// Tweak `popoverLayout` (also ?popoverLayout=): kit (default, the kit's popover) | contactCard (DESIGN PROPOSAL: AbContactCard replaces
+// Tweak `popoverLayout` (also ?popoverLayout=): kit (the kit's popover) | contactCard (default, set on the canvas; DESIGN PROPOSAL: AbContactCard replaces
 // the popover everywhere it opens; signing surfaces have none in either layout).
 // Tweak `entries` (also ?entries=): populated (default: names from your workspace, accounts, another workspace and ENS, some addresses
 // unnamed) | empty (no saved names: the admin empty state; accounts, ENS and the other workspace still name addresses) | warnings
@@ -256,7 +256,7 @@ class Component extends DCLogic {
   }
   // The popover layout: the tweak, or ?popoverLayout=. "kit" is the kit's own popover, untouched; "contactCard" is a design proposal
   // (AbContactCard): <html data-ab-popover="contactCard"> lets proto.css hide the kit's address popover, and the card shows instead.
-  layout() { return (this.state.layoutQuery || this.props.popoverLayout) === 'contactCard' ? 'contactCard' : 'kit'; }
+  layout() { return (this.state.layoutQuery || this.props.popoverLayout || 'contactCard') === 'contactCard' ? 'contactCard' : 'kit'; }
   markLayout() {
     try {
       if (this.layout() === 'contactCard') document.documentElement.setAttribute('data-ab-popover', 'contactCard');

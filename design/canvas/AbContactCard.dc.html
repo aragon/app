@@ -20,17 +20,20 @@
   <div class="ab-card__top">
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="xl"></x-import>
     <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" on-click="{{edit}}">{{editLabel}}</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="PEN" aria-label="{{editLabel}}" title="{{editLabel}}" on-click="{{edit}}"></x-import>
     </sc-if>
   </div>
-  <div class="ab-card__ident">
-    <bdi class="ab-card__name">{{name}}</bdi>
-    <div class="ab-card__address">
-      <span class="ab-card__short">{{short}}</span>
-      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" aria-label="{{copyLabel}}" title="{{copyLabel}}" on-click="{{copy}}"></x-import>
-      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" rel="noopener noreferrer" aria-label="View on Etherscan" title="View on Etherscan"></x-import>
+  <sc-if value="{{hasName}}" hint-placeholder-val="{{true}}">
+    <div class="ab-card__ident">
+      <p class="ab-card__name">{{name}}</p>
+      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}" chain-id="{{chainId}}" address-only="{{yes}}" href="{{explorer}}" copy="{{yes}}" popover="{{no}}" class-name="type-supporting--body-size"></x-import>
     </div>
-  </div>
+  </sc-if>
+  <sc-if value="{{noName}}" hint-placeholder-val="{{false}}">
+    <div class="ab-card__ident">
+      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}" chain-id="{{chainId}}" address-only="{{yes}}" href="{{explorer}}" copy="{{yes}}" popover="{{no}}" class-name="ab-card__name-address"></x-import>
+    </div>
+  </sc-if>
   <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
     <ul class="ab-card__rows">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
@@ -47,8 +50,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"$preview":{"width":600,"height":400}}'>
 // PART of AddressBook.dc.html, mounted only with the tweak popoverLayout = "contactCard". DESIGN PROPOSAL, not product: a contact card
-// in place of the kit's address popover (data-design-variant="contactCard" on its root). Drawn with kit components (MemberAvatar xl,
-// Button, Icon) and kit tokens (proto.css .ab-card*).
+// in place of the kit's address popover (data-design-variant="contactCard" on its root). Styled after the app's user dialog
+// (apps/app/src/modules/application/dialogs/userDialog/userDialog.tsx): avatar with a tertiary icon button (PEN) on the right, the name in
+// the profile-card title style over the kit's AddressOutput (addressOnly, linked to the explorer with its external icon, the kit's inline
+// Clipboard, no popover); an unnamed address is the title itself, once. Kit components (MemberAvatar xl, Button, AddressOutput, Icon).
 // How it replaces the kit popover without touching the kit: every address stays the kit's AddressOutput, with its own trigger, hover,
 // focus, tap and pin. With the variant on, AddressBook sets <html data-ab-popover="contactCard">, and a proto.css rule hides only the
 // kit's address popover (the Radix wrapper that holds [data-address-popover]); signing surfaces have no popover, so no card either.
@@ -162,6 +167,7 @@ class Component extends DCLogic {
     }
     const name = (r && r.label) || short;
     return {
+      yes: true, no: false, hasName: !!(r && r.label), noName: !(r && r.label),
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
       canEdit: !s.addressOnly && !!address, editLabel: saved ? 'Edit contact' : 'Add contact',
