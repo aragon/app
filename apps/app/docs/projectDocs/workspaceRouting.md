@@ -3,7 +3,9 @@
 Decision record for scoping workspace pages to an account through a path segment instead of the `?account=` query
 parameter.
 
-- **Status:** accepted 2026-09-30 in the Workspace Routing Sync (Fabrice François, Milos Dzepina). Implemented in
+- **Status:** superseded 2026-12-02 by [workspaceRoutingV2.md](./workspaceRoutingV2.md), which takes the workspace
+  and the scope out of the path. Kept for history; the routes and open questions below no longer describe the app.
+  Accepted 2026-09-30 in the Workspace Routing Sync (Fabrice François, Milos Dzepina). Implemented in
   [#1439](https://github.com/aragon/app/pull/1439). Follow-ups: [#1441](https://github.com/aragon/app/pull/1441),
   [#1451](https://github.com/aragon/app/pull/1451).
 - **Details:** [createWorkspace.md → Account scope](./createWorkspace.md#account-scope).
@@ -74,7 +76,8 @@ One URL is one state. The path says **what** the page shows. The query string is
 
 - Move `proposals`, `members` and `transactions` onto account-scoped routes (target: end of the sprint after
   2026-09-30).
-- When an account-owned entity, such as a proposal, is opened from the `all` scope, switch the scope to its account.
+- **Superseded.** ~~When an account-owned entity, such as a proposal, is opened from the `all` scope, switch the scope
+  to its account.~~ v2 rules the opposite: opening an account page never changes the scope.
 - **Resolved** (see [Resolved](#resolved)). Decide how to handle accounts that are not part of the workspace.
 - **Resolved** (see [Resolved](#resolved)). Decide how to handle links with workspace ID which is not found locally or in user's registry. Redirect to first available workspace? Show 404 Not found?
   - **Resolved** (see [Resolved](#resolved)). How to share links related to specific accounts? Users should see any account data even if it's not in their workspace, plus, we should show an option to add that account to a selected user's workspace.

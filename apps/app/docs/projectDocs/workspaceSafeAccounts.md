@@ -5,7 +5,7 @@ here: the point is to name every place the current implementation assumes "accou
 there today, and separate what the app already has from what is genuinely missing.
 
 Companion notes: [`createWorkspace.md`](./createWorkspace.md) (the implementation of record),
-[`workspaceRouting.md`](./workspaceRouting.md) (the v1 account-scope ADR),
+[`workspaceRouting.md`](./workspaceRouting.md) (the v1 account-scope ADR, superseded),
 [`workspaceRoutingV2.md`](./workspaceRoutingV2.md) (the routing in place),
 
 - **Read on:** `app-1140-v1-of-workspaces-supporting-multiple-daos` @ `a64853af3`, plus
