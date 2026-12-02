@@ -62,7 +62,7 @@ body{margin:0}
           </sc-for>
         </x-import>
       </x-import>
-      <p class="ab-form__hint" aria-live="polite">{{networkHint}}</p>
+      <sc-if value="{{networkHint}}" hint-placeholder-val="{{false}}"><p class="ab-form__hint" aria-live="polite">{{networkHint}}</p></sc-if>
       <sc-if value="{{replaces}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{replacesText}}" variant="info"></x-import>
       </sc-if>
@@ -226,7 +226,9 @@ class Component extends DCLogic {
     const pick = (key) => this.setState({ network: key, networkTouched: true });
     const ctxNet = this.ctxNet();
     const account = this.account(s.address);
-    let networkHint = 'Use All networks for wallets. A contract can differ on each network: choose its network.';
+    // DESIGN CHANGE (not in the branch code): no general help under Network; only the hints about this address (account, checking,
+    // wallet, contract) show.
+    let networkHint = '';
     if (!c.isEdit && account) networkHint = 'This account is on ' + b.netByKey(account.network).name + '.';
     else if (!c.isEdit && ctxNet && c.valid && s.kind === 'pending') networkHint = 'Checking address type…';
     else if (!c.isEdit && ctxNet && c.valid && s.kind === 'wallet') networkHint = 'This looks like a wallet. All networks is usually right.';
