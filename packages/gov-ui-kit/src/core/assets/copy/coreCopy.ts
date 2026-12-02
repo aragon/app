@@ -42,6 +42,7 @@ export const coreCopy = {
         sourceOtherWorkspace: (name: string) => `Workspace “${name}”`,
         sourceKnownAccount: 'Known account',
         sourceEns: 'ENS',
+        alsoKnownAs: 'Also known as',
         showAddress: (parts: string[]) => `${parts.join(', ')}, show address`,
         nameThisAddress: 'Name this address',
         copyAddress: 'Copy address',

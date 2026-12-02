@@ -100,8 +100,9 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                         </p>
                     )}
                 </div>
+                {/* Below md the label sits above the address, so the full address keeps the width of the card. */}
                 <LinkBase
-                    className="flex w-fit items-center gap-related--fixed-12"
+                    className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12"
                     href={blockExplorerHref}
                     target="_blank"
                 >

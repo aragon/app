@@ -60,24 +60,28 @@ describe('<PermissionEntityItem /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('names the address through the address book', () => {
+    it('shows the saved name, then the entity name, on one line where the user signs', () => {
         render(
             <AddressBookWrapper names={{ [address]: 'vitalik.eth' }}>
-                {createTestComponent({ label: 'Token Voting' })}
+                <AddressDisplayBoundary>
+                    {createTestComponent({ label: 'Token Voting' })}
+                </AddressDisplayBoundary>
             </AddressBookWrapper>,
         );
 
-        expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
-        expect(screen.getByText('Token Voting')).toBeInTheDocument();
+        const saved = screen.getByText('vitalik.eth');
+        expect(saved.parentElement).toHaveTextContent(
+            /vitalik\.eth.*Token Voting/,
+        );
     });
 
-    it('shows a resolved name as help text', () => {
+    it('shows the entity name in place of the short address outside the signing view', () => {
         render(createTestComponent({ label: 'Token Voting' }));
 
         expect(screen.getByText('Token Voting')).toBeInTheDocument();
         expect(
-            screen.getByText(addressUtils.truncateAddress(address)),
-        ).toBeInTheDocument();
+            screen.queryByText(addressUtils.truncateAddress(address)),
+        ).not.toBeInTheDocument();
     });
 
     it('shows the entity name once beside an unnamed address where the user signs, with no other name text', () => {
@@ -91,7 +95,30 @@ describe('<PermissionEntityItem /> component', () => {
 
         expect(screen.getAllByText('Test andr')).toHaveLength(1);
         expect(container).toHaveTextContent(
-            new RegExp(`^Where${addressUtils.getChecksum(address)}Test andr$`),
+            new RegExp(
+                `^Where${addressUtils.getChecksum(address)}Also known as: Test andr$`,
+            ),
+        );
+    });
+
+    it('shows a contract name chosen by its deployer as a muted entity name, never as a saved name, where the user signs', () => {
+        useSmartContractAbiSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateSmartContractAbi({ name: 'Treasury' }),
+            }),
+        );
+        render(
+            <AddressBookWrapper names={{}}>
+                <AddressDisplayBoundary>
+                    {createTestComponent({ network: Network.ETHEREUM_MAINNET })}
+                </AddressDisplayBoundary>
+            </AddressBookWrapper>,
+        );
+
+        const name = screen.getByText('Treasury');
+        expect(name.closest('.text-surface-tertiary')).not.toBeNull();
+        expect(name.parentElement).toHaveTextContent(
+            /^Also known as: Treasury$/,
         );
     });
 

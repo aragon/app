@@ -142,7 +142,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
+Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -160,10 +160,11 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 - A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
 - There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary
+- Under AddressDisplayBoundary a label shows muted and marked as an entity name, after the resolved name (`name · label`) or alone; once when they match ignoring case
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:494`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:535`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider

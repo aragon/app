@@ -468,6 +468,12 @@ describe('<AddressOutput /> address resolution', () => {
         });
     });
 
+    it('lets the entity name win over a saved name outside the signing boundary', () => {
+        setup({ label: 'PluginSetupProcessor' }, { entry: own });
+        expect(screen.getByText('PluginSetupProcessor')).toBeInTheDocument();
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+    });
+
     describe('<AddressDisplayBoundary />', () => {
         const inBoundary = (props?: Partial<IAddressOutputProps>, entry?: IAddressEntry) =>
             setup(props, {
@@ -514,6 +520,62 @@ describe('<AddressOutput /> address resolution', () => {
             expect(screen.queryByRole('button', { name: /show address|Name this address/ })).not.toBeInTheDocument();
             await user.hover(screen.getByText('Treasury'));
             expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        });
+
+        it('shows a saved name and the entity name on one line, the entity name after it, each with a hidden prefix', () => {
+            inBoundary({ label: 'PluginSetupProcessor' }, own);
+            const saved = screen.getByText('Treasury');
+            const entity = screen.getByText('PluginSetupProcessor');
+            expect(saved.compareDocumentPosition(entity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+            expect(saved.parentElement).toHaveTextContent(
+                /^Your workspace: Treasury·, Also known as: PluginSetupProcessor$/,
+            );
+            expect(entity.closest('.text-surface-tertiary')).not.toBeNull();
+        });
+
+        it('says where the name comes from to a screen reader', () => {
+            inBoundary({ label: 'PluginSetupProcessor' }, { label: 'vitalik.eth', source: 'ens' });
+            expect(screen.getByText('vitalik.eth').parentElement).toHaveTextContent(
+                /^ENS: vitalik\.eth·, Also known as: PluginSetupProcessor$/,
+            );
+        });
+
+        it('keeps the skeleton while the name loads, also with a label', () => {
+            render(
+                <AddressResolutionProvider resolve={() => new Promise(() => undefined)}>
+                    <AddressDisplayBoundary>
+                        <AddressOutput address={address} label="PluginSetupProcessor" />
+                    </AddressDisplayBoundary>
+                </AddressResolutionProvider>,
+            );
+            expect(screen.queryByText('PluginSetupProcessor')).not.toBeInTheDocument();
+            expect(screen.getByText(checksum)).toBeInTheDocument();
+        });
+
+        it('shows the label with the line that says a name looking like an address is hidden', () => {
+            inBoundary(
+                { label: 'PluginSetupProcessor' },
+                { label: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.eth', source: 'ens' },
+            );
+            expect(screen.getByText('PluginSetupProcessor')).toBeInTheDocument();
+            expect(
+                screen.getByText('This address has an ENS name that looks like an address. It is not shown.'),
+            ).toBeInTheDocument();
+            expect(screen.queryByText('This name looks like an address. Check the address.')).not.toBeInTheDocument();
+            expect(screen.queryByText(/eb48\.eth/)).not.toBeInTheDocument();
+        });
+
+        it('shows the name once when the saved name and the entity name match, ignoring case', () => {
+            inBoundary({ label: 'treasury' }, own);
+            expect(screen.getAllByText(/treasury/i)).toHaveLength(1);
+            expect(screen.queryByText(/Also known as/)).not.toBeInTheDocument();
+        });
+
+        it('never shows the entity name as the name: with no name it stays muted and marked as an entity name', () => {
+            inBoundary({ label: 'Treasury' });
+            const entity = screen.getByText('Treasury');
+            expect(entity.closest('.text-surface-tertiary')).not.toBeNull();
+            expect(entity.parentElement).toHaveTextContent(/^Also known as: Treasury$/);
         });
 
         it('keeps the link on the full address', () => {

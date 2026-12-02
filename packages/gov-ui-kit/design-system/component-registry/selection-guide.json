@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "5d62e35de27ad9d8cda8593685a8b54bf73da6cf9013d0c02412ac35a30b43bd",
+            "sha256": "2b49b807efd58d5bea5fdb996fa7c6f1551c355e77ccc2587122c2be57fffa74",
             "totalRecords": 423,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -275,7 +275,7 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
+            "description": "Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
             "useWhen": [
                 "Rendering a wallet/contract address read-only",
                 "Showing an address inside cards, rows or the Wallet component"
@@ -296,11 +296,12 @@
                 "showCompleteAddress is ignored when a name shows",
                 "A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies",
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
-                "There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary"
+                "There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary",
+                "Under AddressDisplayBoundary a label shows muted and marked as an entity name, after the resolved name (`name · label`) or alone; once when they match ignoring case"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:494",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:535",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]

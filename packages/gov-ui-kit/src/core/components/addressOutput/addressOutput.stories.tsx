@@ -209,9 +209,10 @@ const Resolved: React.FC<{
     boundary?: boolean;
     text?: boolean;
     addressOnly?: boolean;
+    label?: string;
     resolve?: () => Promise<null>;
-}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, addressOnly, resolve }) => {
-    const output = <AddressOutput address={address} addressOnly={addressOnly} text={text} />;
+}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, addressOnly, label, resolve }) => {
+    const output = <AddressOutput address={address} addressOnly={addressOnly} label={label} text={text} />;
 
     return (
         <AddressResolutionProvider
@@ -345,8 +346,8 @@ export const TextMode: Story = {
 
 /**
  * On a decision surface, the full address always shows with its copy button, with the name when there is one and each
- * warning as a line of text. An unnamed address shows the address alone. No popover, no edit button. A link stays on
- * the full address.
+ * warning as a line of text. A saved name and an entity's own name (`label`) share the line, the label muted. An
+ * unnamed address shows the address alone. No popover, no edit button. A link stays on the full address.
  */
 export const DecisionSurface: Story = {
     render: () => (
@@ -356,6 +357,7 @@ export const DecisionSurface: Story = {
                 entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
             />
             <Resolved boundary={true} />
+            <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} label="PluginSetupProcessor" />
             <Resolved boundary={true} entry={{ label: 'Vault 0x123456', source: 'workspace' }} />
             <Resolved boundary={true} resolve={() => new Promise<null>(() => undefined)} />
         </div>

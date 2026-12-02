@@ -64,4 +64,6 @@ except the pointer when the address is a link or sits in a `DataList.Item` that 
 
 `label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own fixed name,
 such as a token symbol. Leave it unset normally. An override wins only if it passes the same checks; otherwise the
-resolved name shows.
+resolved name shows. Under `<AddressDisplayBoundary />` it never takes the place of a name, since a contract's name is
+chosen by its deployer: it shows muted and marked as an entity name, after the resolved name (`name · label`) or alone
+when there is none, and once when they match ignoring case.

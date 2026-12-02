@@ -33,7 +33,9 @@ export interface IAddressOutputProps {
      * Optional override of the name, for an entity's own fixed name (a token symbol, a DAO's ENS name, a contract
      * name). Leave it unset normally: the name then comes from the `AddressResolutionProvider`, or the truncated address
      * shows. An override wins only if it passes the checks of a saved name (safe to show, not looking like an address);
-     * otherwise the resolved name shows.
+     * otherwise the resolved name shows. Under `AddressDisplayBoundary` it never takes the place of a name: it shows muted
+     * and marked as an entity name, after the resolved name (`name · label`), or alone when there is none, and once when
+     * the two match ignoring case.
      */
     label?: string;
     /**
@@ -429,21 +431,39 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     }
 
     const override = checkOverride(label);
-    const hasLabelProp = override != null;
-    const warnings = override?.warnings ?? resolved.warnings;
-    const name = override?.label ?? resolved.label;
-    const chipName = !hasLabelProp && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
+    // Where the user signs, the entity's own name never takes the place of a name: it is chosen by whoever deployed the
+    // contract, so it always shows muted and marked, after the resolved name when there is one. A resolved name that
+    // looks like an address is not shown, and a line says so.
+    const isResolvedNameHidden = resolved.warnings.includes('address-like-name');
+    const resolvedName = isResolvedNameHidden ? undefined : resolved.label;
+    const entityName =
+        override != null && override.label.toLowerCase() !== resolvedName?.toLowerCase() ? override.label : undefined;
+    // A hidden name has its own line, below, so its warning is not repeated.
+    const warnings = [
+        ...new Set([
+            ...(isResolvedNameHidden ? [] : resolved.warnings),
+            ...(entityName == null ? [] : (override?.warnings ?? [])),
+        ]),
+    ];
+    const chipName = resolvedName != null && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
+    // Where the name comes from, said to a screen reader before it when an entity name follows.
+    const sourceText = {
+        workspace: resolved.sourceLabel || texts.sourceWorkspace,
+        'known-account': resolved.sourceLabel || texts.sourceKnownAccount,
+        ens: texts.sourceEns,
+    };
 
-    const isNameHidden = warnings.includes('address-like-name');
+    // With no label to show instead, the line saying the name is hidden takes the place of the name.
+    const isNameHidden = isResolvedNameHidden && override == null;
 
-    // No name, no line: nothing says the address has none.
+    // No name, no line: nothing says the address has none. While the name loads, a label waits too, so nothing moves.
     let nameLine: React.ReactNode;
-    if (!hasLabelProp && resolved.isLoading) {
+    if (resolved.isLoading) {
         nameLine = <StateSkeletonBar size="lg" width={96} />;
     } else if (isNameHidden) {
         // A name that looks like an address is not shown where you sign: it could pass for the address itself.
         nameLine = <SigningWarning>{texts.addressLikeNameOnSigning}</SigningWarning>;
-    } else if (name != null) {
+    } else if (resolvedName != null || entityName != null) {
         nameLine = (
             <>
                 <WarningIcons texts={texts} warnings={warnings} />
@@ -453,7 +473,23 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
                         <AddressChip name={chipName} />
                     </>
                 )}
-                <bdi className="truncate">{name}</bdi>
+                {resolvedName != null &&
+                    entityName != null &&
+                    resolved.source != null &&
+                    resolved.source !== 'other-workspace' && (
+                        <span className="sr-only">{sourceText[resolved.source]}: </span>
+                    )}
+                {resolvedName != null && <bdi className="truncate">{resolvedName}</bdi>}
+                {entityName != null && (
+                    <span className="flex min-w-0 shrink items-center gap-x-tight text-surface-tertiary">
+                        {resolvedName != null && <span aria-hidden={true}>·</span>}
+                        <span className="sr-only">
+                            {resolvedName != null && ', '}
+                            {texts.alsoKnownAs}:{' '}
+                        </span>
+                        <bdi className="truncate">{entityName}</bdi>
+                    </span>
+                )}
             </>
         );
     }
@@ -461,15 +497,20 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     // Where the user signs, every warning is a line of text, not only an icon.
     const warningLines = isNameHidden
         ? []
-        : sortWarnings(warnings).map((warning) => (
-              <SigningWarning key={warning}>
-                  {warning === 'other-network'
-                      ? texts.otherNetworkOnSigning(
-                            resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId ?? ''),
-                        )
-                      : texts[warningTextKey[warning]]}
-              </SigningWarning>
-          ));
+        : [
+              ...(isResolvedNameHidden
+                  ? [<SigningWarning key="hidden-name">{texts.addressLikeNameOnSigning}</SigningWarning>]
+                  : []),
+              ...sortWarnings(warnings).map((warning) => (
+                  <SigningWarning key={warning}>
+                      {warning === 'other-network'
+                          ? texts.otherNetworkOnSigning(
+                                resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId ?? ''),
+                            )
+                          : texts[warningTextKey[warning]]}
+                  </SigningWarning>
+              )),
+          ];
 
     return (
         <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-tight--fixed-2', className)}>

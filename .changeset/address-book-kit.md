@@ -12,7 +12,7 @@ Address names come from the app, not from props.
 **`AddressOutput`.**
 - Shows the name, else the short address, with a dotted underline that opens a hover popover. The popover is titled with the name, else the short address, with a "Name this address" pencil beside the title of an unnamed address when the provider sets `onEdit`; then the name's source (your workspace, another workspace, known account, ENS), any warning, and the full address with its copy button.
 - New `HashOutput` for a value that is not an address (a transaction hash, a permission id, a 32-byte value): its short form, with the popover of `AddressOutput` titled with it, holding the full value and its copy button, and an optional link. It is never looked up. Under `AddressDisplayBoundary` it shows the full value with its copy button. `AddressOutput` shows only addresses.
-- `AddressDisplayBoundary` marks a decision surface: below it every address shows its full address with a copy button, and its name on the line below when there is one, with no popover. A link (`href`) links the full address.
+- `AddressDisplayBoundary` marks a decision surface: below it every address shows its full address with a copy button, and its name on the line below when there is one, with no popover. A link (`href`) links the full address. There a `label` never takes the place of a name: it shows muted and marked as an entity name, after the resolved name (`name · label`) or alone when there is none, and once when they match ignoring case.
 - New props: `chainId`, `text` (plain text for lists and titles), `addressOnly` (the short address only, for an address shown beside an entity's own name), `popover` (renamed from `reveal`; `popover={false}` turns off the popover and everything in it).
 - `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production.
 - The `copy` prop is removed. There is no inline copy button: copy is in the popover only. Selecting a name and copying it adds its address.
@@ -22,7 +22,7 @@ Address names come from the app, not from props.
 
 **Copy texts.** Added under `addressOutput`: the warnings, `nameThisAddress`, `copyAddress` and the signing-surface lines.
 
-**`SmartContractFunctionDataListItem.Structure`.** The function selector sits on the right of the header, the function name on the left.
+**`SmartContractFunctionDataListItem.Structure`.** The function selector sits on the right of the header, the function name on the left. Below `md` the contract name sits above the address.
 
 **`DefinitionList.Item` and `IDefinitionSetting`.** `link.isOnchainEntity` is removed: an address is shown with an `<AddressOutput />` child, so there is one way to show an address. `IDefinitionSetting.definition` takes any React node, so a settings row can hold an `<AddressOutput />`.
 
