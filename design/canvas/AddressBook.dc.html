@@ -77,7 +77,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"signingAddresses":{"editor":"enum","options":["main","branch"],"default":"main"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -262,6 +262,7 @@ class Component extends DCLogic {
       if (q.get('addressField')) s.addressFieldQuery = q.get('addressField');
       if (q.get('contactRow')) s.contactRowQuery = q.get('contactRow');
       if (q.get('sourceMarks')) s.sourceMarksQuery = q.get('sourceMarks');
+      if (q.get('signingAddresses')) s.signingQuery = q.get('signingAddresses');
       return s;
     } catch (e) { return {}; }
   }
@@ -325,6 +326,9 @@ class Component extends DCLogic {
       .sort((a, b) => b.updatedAt - a.updatedAt);
   }
   ensSuggestion(address) {
+    // A workspace account starts from its own name (the pen on its card edits that name as a contact).
+    const account = ACCOUNTS.find((a) => same(a.address, address));
+    if (account && account.name && GovUiKit.validateName(account.name).ok) return account.name;
     const ens = presetEns(this.state.kind)[String(address).toLowerCase()] || '';
     const label = ens ? ens.split('.')[0] : '';
     if (label && GovUiKit.validateName(label).ok) return label;
@@ -399,6 +403,9 @@ class Component extends DCLogic {
     };
   }
   renderVals() {
+    // Tweak signingAddresses (also ?signingAddresses=): main (default; signing screens render addresses like everywhere else, as on main)
+    // | branch (the kit's AddressDisplayBoundary: name and full address, no popover). Read by AbSigningBoundary in the Safe parts.
+    window.__abSigningAddresses = (this.state.signingQuery || this.props.signingAddresses || 'main') === 'branch' ? 'branch' : 'main';
     const s = this.state;
     const book = this.buildBook();
     const show = {};

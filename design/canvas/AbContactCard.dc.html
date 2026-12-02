@@ -173,7 +173,8 @@ class Component extends DCLogic {
     (address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace, markWs: marks, wsName: o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
     rows.forEach((row) => { row.markWs = !!row.markWs; row.markEns = !!row.markEns; row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
-    const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
+    // A name in this workspace (a saved contact, or an account's name) gets the pen; only an address with no name of ours gets the plus.
+    const saved = !!address && ((book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address)) || !!(r && r.source === 'known-account'));
     // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
     const vw = window.innerWidth, vh = window.innerHeight;
     const w = Math.min(440, vw - 2 * GAP);

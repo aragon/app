@@ -19,7 +19,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
+<x-import component-from-global-scope="AbSigningBoundary">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="{{title}}" hidden-description="{{hiddenDescription}}">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{dismiss}}"></x-import>
   <x-import component-from-global-scope="GovUiKit.Dialog.Content" description="{{description}}" class-name="{{contentClass}}">
@@ -29,11 +29,11 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{showContent}}" hint-placeholder-val="{{true}}">
         <div class="sf-review">
-        <x-import component-from-global-scope="GovUiKit.AddressDisplayBoundary">
+        <x-import component-from-global-scope="AbSigningBoundary">
           <dl class="sf-dl">
             <div class="ab-review-row">
               <dt>Safe</dt>
-              <dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.safe}}" href="{{safeHref}}" is-external="{{yes}}"></x-import></dd>
+              <dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.safe}}" address-only="{{addrOnly}}" href="{{safeHref}}" is-external="{{yes}}"></x-import></dd>
             </div>
             <div class="ab-review-row">
               <dt>Network</dt>
@@ -51,8 +51,8 @@ body{margin:0}
                   <div class="ab-review-row"><dt>Safe tx gas</dt><dd>0</dd></div>
                   <div class="ab-review-row"><dt>Base gas</dt><dd>0</dd></div>
                   <div class="ab-review-row"><dt>Gas price</dt><dd>0</dd></div>
-                  <div class="ab-review-row"><dt>Gas token</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}"></x-import></dd></div>
-                  <div class="ab-review-row"><dt>Refund receiver</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}"></x-import></dd></div>
+                  <div class="ab-review-row"><dt>Gas token</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}" address-only="{{addrOnly}}"></x-import></dd></div>
+                  <div class="ab-review-row"><dt>Refund receiver</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zero40}}" address-only="{{addrOnly}}"></x-import></dd></div>
                 </dl>
                 <p class="sf-muted">Compare the domain hash and message hash below with the ones your hardware wallet shows. Matching values prove this screen sends what it displays; they cannot prove the transaction is safe.</p>
                 <dl class="sf-dl sf-dl--tight">
@@ -68,7 +68,7 @@ body{margin:0}
                       <span class="sf-call__name">{{tx.fn}}</span>
                     </div>
                     <span class="sf-muted">{{callTarget}}</span>
-                    <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.to}}"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.to}}" address-only="{{addrOnly}}"></x-import>
                     <span class="sf-mono">{{tx.data}}</span>
                   </li>
                 </ol>
@@ -109,6 +109,9 @@ body{margin:0}
 // readOnly (true from a Safe dashboard's "Review"): the app's SafeTransactionReviewDialog (modules/safe/dialogs/safeTransactionReviewDialog)
 // instead: Dialog.Header "Review transaction" (app.safe.safeTransactionReviewDialog.title), Dialog.Content pb-inset-surface holding the same
 // review content, no description, no footer and no phases; it needs no wallet (its definition has no requiresWallet).
+// Tweak signingAddresses (AddressBook): branch = the kit's AddressDisplayBoundary (name and full address, no popover, as on the branch);
+// main (default) = no boundary, addresses render inline as everywhere else (as on main, with the address book's names and the card).
+window.AbSigningBoundary = window.AbSigningBoundary || ((p) => window.__abSigningAddresses === 'branch' ? React.createElement(GovUiKit.AddressDisplayBoundary, null, p.children) : React.createElement(React.Fragment, null, p.children));
 class Component extends DCLogic {
   state = { phase: this.props && this.props.readOnly ? 'ready' : 'loading', open: false };
   componentDidMount() { if (this.state.phase === 'loading') this.t = setTimeout(() => this.setState({ phase: 'ready' }), 600); }
@@ -123,6 +126,9 @@ class Component extends DCLogic {
   };
   close = () => { if (this.state.phase !== 'signing' && typeof this.props.onClose === 'function') this.props.onClose(); };
   renderVals() {
+    // signingAddresses main: each row shows its address (short, linked), as the settings page's address rows; the name and the full
+    // address are in the hover. branch: the boundary's name and full address.
+    const addrOnly = window.__abSigningAddresses !== 'branch';
     const tx = this.props.tx || {};
     const phase = this.state.phase;
     const status = { loading: 'Preparing the Safe transaction…', signing: 'Approving the Safe transaction…', done: 'Your approval was added to the Safe transaction.' }[phase] || '';
@@ -131,6 +137,7 @@ class Component extends DCLogic {
     else if (phase === 'done') primary = { label: 'Done', onClick: this.close };
     const readOnly = !!this.props.readOnly;
     return {
+      addrOnly,
       title: readOnly ? 'Review transaction' : 'Review Safe transaction',
       hiddenDescription: readOnly ? 'Review transaction' : 'Approve or execute the Safe transaction',
       description: readOnly ? undefined : 'Review the exact Safe transaction before approving or executing it.',
