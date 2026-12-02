@@ -28,7 +28,6 @@
   </div>
   <div class="ab-card__ident">
     <p class="ab-card__name">{{name}}</p>
-    <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{address}}" chain-id="{{chainId}}" address-only="{{yes}}" href="{{explorer}}" copy="{{yes}}" popover="{{no}}" class-name="type-supporting--body-size"></x-import>
   </div>
   <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
     <ul class="ab-card__rows">
@@ -40,6 +39,11 @@
       </sc-for>
     </ul>
   </sc-if>
+  <span class="flex items-center gap-tight--fixed-6 ab-card__address-row">
+    <span class="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary">{{address}}</span>
+    <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
+    <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" class-name="shrink-0" aria-label="{{copyLabel}}" title="{{copyLabel}}" on-click="{{copy}}"></x-import>
+  </span>
 </div>
 </sc-if>
 </x-import>
@@ -48,8 +52,9 @@
 // PART of AddressBook.dc.html, mounted only with the tweak popoverLayout = "contactCard". DESIGN PROPOSAL, not product: a contact card
 // in place of the kit's address popover (data-design-variant="contactCard" on its root). Styled after the app's user dialog
 // (apps/app/src/modules/application/dialogs/userDialog/userDialog.tsx): avatar with a tertiary icon button (PEN) on the right, the name in
-// the profile-card title style over the kit's AddressOutput (addressOnly, linked to the explorer with its external icon, the kit's inline
-// Clipboard, no popover). An unnamed address gets the same treatment, its short address as the name. Kit components (MemberAvatar xl, Button, AddressOutput, Icon).
+// the profile-card title style, then the rows. The card always ends with the kit popover's own address row (addressOutput.tsx
+// PopoverAddress + PopoverCopy: the full address in its grey mono box, a tertiary copy button), plus a tertiary LINK_EXTERNAL explorer
+// button before copy, in AddressInput's order. An unnamed address has its short address as the name. Kit components (MemberAvatar xl, Button, AddressOutput, Icon).
 // How it replaces the kit popover without touching the kit: every address stays the kit's AddressOutput, with its own trigger, hover,
 // focus, tap and pin. With the variant on, AddressBook sets <html data-ab-popover="contactCard">, and a proto.css rule hides only the
 // kit's address popover (the Radix wrapper that holds [data-address-popover]); signing surfaces have no popover, so no card either.
@@ -159,7 +164,7 @@ class Component extends DCLogic {
     const saved = !!address && (book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address));
     // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
     const vw = window.innerWidth, vh = window.innerHeight;
-    const w = Math.min(420, vw - 2 * GAP);
+    const w = Math.min(440, vw - 2 * GAP);
     let pos = 'visibility: hidden; width: ' + w + 'px; left: 0px; top: 0px;';
     if (s.rect && s.h) {
       const left = Math.max(GAP, Math.min(s.rect.left + s.rect.width / 2 - w / 2, vw - w - GAP));

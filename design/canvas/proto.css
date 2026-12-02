@@ -335,7 +335,7 @@
 /* DESIGN PROPOSAL (AddressBook.dc.html tweak popoverLayout = "contactCard", AbContactCard.dc.html): with the variant on, the kit's
    address popover is hidden (only it: the Radix wrapper holding [data-address-popover]) and the contact card shows instead. */
 html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([data-address-popover]) { visibility: hidden !important; pointer-events: none !important; }
-.ab-card { position: fixed; z-index: 60; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--guk-space-gap-group); padding: 24px; border: 1px solid var(--guk-border-surface-default); border-radius: 16px; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); text-align: left; }
+.ab-card { position: fixed; z-index: 60; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--guk-space-gap-group); padding: 20px; border: 1px solid var(--guk-border-surface-default); border-radius: 16px; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); text-align: left; }
 .ab-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--guk-space-gap-related); }
 .ab-card__ident { display: flex; min-width: 0; flex-direction: column; gap: var(--guk-space-gap-tight); }
 .ab-card__name { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-xl, 1.25rem); line-height: 1.25; font-weight: 400; color: var(--guk-text-surface-primary); } /* type-title-group--profile-card */
