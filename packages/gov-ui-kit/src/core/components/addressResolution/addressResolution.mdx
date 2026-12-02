@@ -46,8 +46,9 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   shows its full address alone. A name that looks like an address is not shown there: its line says so. A link stays on
   the full address. An `addressOnly` address shows its full address alone.
 - **`addressOnly` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows the
-  short address, never a name, with the popover holding the full address and its copy button. Use it instead of a
-  plain `truncateAddress` text.
+  short address, never a name, with the popover holding the full address and its copy button. Pass the entity's name as
+  `label`: it titles the popover (after the usual checks), and no name is looked up. Use it instead of a plain
+  `truncateAddress` text.
 - **The popover**: titled with the name, or with the short address when there is none. It holds the full address and
   the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash, a
   permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover, titled with the short

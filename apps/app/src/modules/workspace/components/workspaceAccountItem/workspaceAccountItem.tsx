@@ -98,6 +98,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                                 address={address}
                                 addressOnly={true}
                                 chainId={networkDefinitions[network].id}
+                                label={name}
                             />
                         </span>
                     )}

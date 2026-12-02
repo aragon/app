@@ -35,7 +35,7 @@ export interface IAddressOutputProps {
      * shows. An override wins only if it passes the checks of a saved name (safe to show, not looking like an address);
      * otherwise the resolved name shows. Under `AddressDisplayBoundary` it never takes the place of a name: it shows muted
      * and marked as an entity name, after the resolved name (`name · label`), or alone when there is none, and once when
-     * the two match ignoring case.
+     * the two match ignoring case. With `addressOnly` it only titles the popover.
      */
     label?: string;
     /**
@@ -85,8 +85,9 @@ export interface IAddressOutputProps {
     hasInteractiveAncestor?: boolean;
     /**
      * Shows the address only, never a name, for an entity whose own name the caller shows next to it (a DAO card, a
-     * gauge). No name is looked up, and `label` is ignored. The popover keeps the full address and its copy button, with
-     * no name and no button to name it. Under `AddressDisplayBoundary` it shows the full address alone. `popover` and
+     * gauge). No name is looked up. Pass that entity name as `label`: it titles the popover (after the same checks as
+     * any override), while the inline text stays the short address. The popover keeps the full address and its copy
+     * button, with no button to name it. Under `AddressDisplayBoundary` it shows the full address alone. `popover` and
      * `href` work as usual.
      * @default false
      */
@@ -203,7 +204,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
     const isLink = href != null && href.length > 0;
 
-    const override = checkOverride(addressOnly ? undefined : label);
+    // With `addressOnly` the label only titles the popover: the inline text stays the short address.
+    const override = checkOverride(label);
     const hasLabelProp = override != null;
     const resolvedLabel = hasLabelProp ? undefined : resolved.label;
     const warnings = override?.warnings ?? resolved.warnings;
@@ -216,7 +218,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     // What the label says: the override, the name as is, or the text form for places with no chip.
     let shownLabel: string | undefined;
-    if (override != null) {
+    if (override != null && !addressOnly) {
         shownLabel = override.label;
     } else if (resolvedLabel != null) {
         shownLabel =

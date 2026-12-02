@@ -97,6 +97,7 @@ export const CreateWorkspaceFormAccountIdentity: React.FC<
                             address={address}
                             addressOnly={true}
                             chainId={networkDefinitions[accountInfo.network].id}
+                            label={resolvedName}
                         />
                     </span>
                 )}

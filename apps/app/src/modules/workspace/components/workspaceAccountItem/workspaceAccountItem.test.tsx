@@ -170,6 +170,24 @@ describe('<WorkspaceAccountItem /> component', () => {
         expect(screen.queryByText('treasury.eth')).not.toBeInTheDocument();
     });
 
+    it('titles the popover of the short address with the account name', async () => {
+        render(
+            createTestComponent({
+                accountInfo: buildAccountInfo({ name: 'Demo DAO' }),
+            }),
+        );
+
+        await userEvent.hover(
+            screen.getByText(addressUtils.truncateAddress(address)),
+        );
+
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Demo DAO')).toBeInTheDocument();
+        expect(
+            within(popover).queryByText(addressUtils.truncateAddress(address)),
+        ).not.toBeInTheDocument();
+    });
+
     it('displays the name and avatar of the DAO, which the registry does not store', () => {
         const dao = {
             name: 'Indexed DAO',

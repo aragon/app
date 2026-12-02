@@ -103,14 +103,14 @@ export const Full: Story = {
 };
 
 /**
- * With `addressOnly`, the short address sits beside an entity's own name: no name is looked up, and the popover holds
- * the full address and its copy button.
+ * With `addressOnly`, the short address sits beside an entity's own name: no name is looked up. The entity name passed
+ * as `label` titles the popover, which holds the full address and its copy button.
  */
 export const AddressOnly: Story = {
     render: () => (
         <div className="flex h-20 items-end gap-2 text-sm">
-            <span className="text-neutral-800">Ethereum Sepolia</span>
-            <Resolved addressOnly={true} entry={{ label: 'Treasury', source: 'workspace' }} />
+            <span className="text-neutral-800">Test andr · Avalanche</span>
+            <Resolved addressOnly={true} entry={{ label: 'Treasury', source: 'workspace' }} label="Test andr" />
         </div>
     ),
 };

@@ -221,6 +221,7 @@ export const WorkspaceAccountSelector: React.FC<
                                             ].id
                                         }
                                         hasInteractiveAncestor={true}
+                                        label={getName(activeOption)}
                                     />
                                 </span>
                             )}
@@ -277,6 +278,7 @@ export const WorkspaceAccountSelector: React.FC<
                                             ].id
                                         }
                                         hasInteractiveAncestor={true}
+                                        label={getName(option)}
                                     />
                                 </span>
                             )}

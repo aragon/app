@@ -63,7 +63,11 @@ export const GovernanceBodyInfo: React.FC<IGovernanceBodyInfoProps> = (
                 </p>
                 {address != null && bodyName != null && (
                     <p className="type-supporting--row-value text-surface-secondary">
-                        <AddressOutput address={address} addressOnly={true} />
+                        <AddressOutput
+                            address={address}
+                            addressOnly={true}
+                            label={bodyName}
+                        />
                     </p>
                 )}
             </div>

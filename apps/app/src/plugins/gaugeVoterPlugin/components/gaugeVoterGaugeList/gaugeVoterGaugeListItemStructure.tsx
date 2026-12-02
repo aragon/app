@@ -174,6 +174,7 @@ export const GaugeVoterGaugeListItemStructure: React.FC<
                             <AddressOutput
                                 address={gauge.address}
                                 addressOnly={true}
+                                label={gauge.name}
                             />
                         </p>
                     )}

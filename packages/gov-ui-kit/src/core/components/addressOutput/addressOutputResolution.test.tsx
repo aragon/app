@@ -434,17 +434,40 @@ describe('<AddressOutput /> address resolution', () => {
     });
 
     describe('addressOnly', () => {
-        it('shows the short address, never a name, and asks no resolver', () => {
+        it('shows the short address inline, never a name, and asks no resolver', () => {
             const resolve = jest.fn();
             render(
                 <AddressResolutionProvider entries={entriesOf(own)} onEdit={jest.fn()} resolve={resolve}>
-                    <AddressOutput address={address} addressOnly={true} label="USDC" />
+                    <AddressOutput address={address} addressOnly={true} label="Test andr" />
                 </AddressResolutionProvider>,
             );
             expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
             expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
-            expect(screen.queryByText('USDC')).not.toBeInTheDocument();
+            expect(screen.queryByText('Test andr')).not.toBeInTheDocument();
             expect(resolve).not.toHaveBeenCalled();
+        });
+
+        it('titles the popover with the entity name given as label, with no pencil', async () => {
+            const user = userEvent.setup();
+            setup({ addressOnly: true, label: 'Test andr' }, { entry: own, onEdit: jest.fn() });
+            await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
+            const popover = await screen.findByRole('tooltip');
+            expect(within(popover).getByText('Test andr')).toBeInTheDocument();
+            expect(within(popover).queryByText('Treasury')).not.toBeInTheDocument();
+            expect(popover).toHaveTextContent(checksum);
+            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+        });
+
+        it('drops a label that fails the name checks, with a warning for developers, and titles with the short address', async () => {
+            const user = userEvent.setup();
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+            setup({ addressOnly: true, label: 'Vault 0x7654321' });
+            await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
+            const popover = await screen.findByRole('tooltip');
+            expect(within(popover).queryByText(/Vault/)).not.toBeInTheDocument();
+            expect(within(popover).getByText('0xd8da…6045')).toBeInTheDocument();
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('Vault 0x7654321'));
+            warn.mockRestore();
         });
 
         it('keeps the popover with the short address as title, and the full address with its copy button', async () => {
