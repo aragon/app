@@ -160,10 +160,11 @@ class Component extends DCLogic {
     if (r && r.label != null) {
       // Worded like the rows below ("in <workspace>", "on ENS"), so a bare "ENS" never reads as a workspace's name.
       if (r.source === 'workspace') source = 'in ' + (workspace || copy.sourceWorkspace);
-      if (r.source === 'known-account') source = 'Account in ' + (workspace || copy.sourceWorkspace);
+      if (r.source === 'known-account') source = 'in ' + (workspace || copy.sourceWorkspace);
       if (r.source === 'other-workspace') source = 'in ' + (r.sourceLabel || '');
       if (r.source === 'ens') source = 'on ENS';
-      if (net && source) source += (r.source === 'known-account' ? ', on' : ', for') + net;
+      // DESIGN CHANGE: the kit popover also shows "Known account" for an account and the entry's network beside the name; the card
+      // drops both (the network is part of the address; a name saved for another network shows the kit's otherNetwork warning row).
     }
     const rows = [];
     const ens = address && book.ensName ? book.ensName(address) : '';
