@@ -1,4 +1,4 @@
-import { truncateSourceLabel } from '../addressResolution';
+import { truncateSourceLabel } from '../addressResolution/addressLabelUtils';
 
 export interface IAddressChipProps {
     /**

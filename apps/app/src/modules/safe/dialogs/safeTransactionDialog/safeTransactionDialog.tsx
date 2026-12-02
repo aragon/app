@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    AddressDisplayBoundary,
-    addressUtils,
-    Dialog,
-    invariant,
-} from '@aragon/gov-ui-kit';
+import { addressUtils, Dialog, invariant } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type Hex, isHex } from 'viem';
@@ -748,9 +743,8 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                     )
                   : undefined;
 
-    // A dialog that signs for a Safe is a decision surface: addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 onClose={handleDismiss}
                 title={t(`${translationKey}.title`)}
@@ -789,6 +783,6 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                         : undefined
                 }
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };

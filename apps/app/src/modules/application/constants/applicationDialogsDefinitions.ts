@@ -74,6 +74,7 @@ export const applicationDialogsDefinitions: Record<
     },
     [ApplicationDialogId.ARAGON_PROFILE_RELEASE_ALERT]: {
         Component: AragonProfileReleaseAlertDialog,
+        addressDisplayBoundary: true,
         hiddenTitle:
             'app.application.aragonProfileReleaseAlertDialog.a11y.title',
         hiddenDescription:
@@ -90,6 +91,7 @@ export const applicationDialogsDefinitions: Record<
     },
     [ApplicationDialogId.ARAGON_PROFILE_RENAME]: {
         Component: AragonProfileRenameDialog,
+        addressDisplayBoundary: true,
         hiddenTitle: 'app.application.aragonProfileRenameDialog.a11y.title',
         hiddenDescription:
             'app.application.aragonProfileRenameDialog.a11y.description',

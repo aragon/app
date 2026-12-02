@@ -14,6 +14,7 @@ import {
     PolicyStrategyType,
 } from '@/shared/api/daoService/domain/daoPolicy';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { generateDialogContext } from '@/shared/testUtils';
@@ -23,6 +24,7 @@ import {
 } from '@/shared/testUtils/addressBookTestUtils';
 import { SimulationFlowVisualization } from '../../components/simulationFlowVisualization';
 import { CapitalFlowDialogId } from '../../constants/capitalFlowDialogId';
+import { capitalFlowDialogsDefinitions } from '../../constants/capitalFlowDialogsDefinitions';
 import type { IProcessedSimulation } from '../../utils/simulationTypes';
 import {
     DispatchSimulationDialog,
@@ -270,12 +272,20 @@ describe('<DispatchSimulationDialog /> component', () => {
         render(
             <GukModulesProvider>
                 <AddressBookWrapper names={{ [recipient]: 'Payroll' }}>
-                    <DispatchSimulationDialog
-                        location={{
-                            id: CapitalFlowDialogId.DISPATCH_SIMULATION,
-                            params,
-                        }}
-                    />
+                    <DialogAddressBoundary
+                        definition={
+                            capitalFlowDialogsDefinitions[
+                                CapitalFlowDialogId.DISPATCH_SIMULATION
+                            ]
+                        }
+                    >
+                        <DispatchSimulationDialog
+                            location={{
+                                id: CapitalFlowDialogId.DISPATCH_SIMULATION,
+                                params,
+                            }}
+                        />
+                    </DialogAddressBoundary>
                 </AddressBookWrapper>
             </GukModulesProvider>,
         );

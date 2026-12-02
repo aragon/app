@@ -1,6 +1,6 @@
 'use client';
 
-import { AddressDisplayBoundary, invariant } from '@aragon/gov-ui-kit';
+import { invariant } from '@aragon/gov-ui-kit';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import type { Network } from '@/shared/api/daoService';
 import {
@@ -59,38 +59,35 @@ export const CapitalDistributorClaimDialog: React.FC<
         open(CapitalDistributorPluginDialogId.CLAIM_TRANSACTION, { params });
     };
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
-            <WizardDialog.Container<ICapitalDistributorClaimDialogForm>
-                className="pt-inset-surface-flat--fixed-8 pb-inset-tight--fixed-6"
-                defaultValues={{ recipient: address }}
-                description={campaign.description}
-                formId="capitalDistributorClaim"
-                onSubmit={handleSubmit}
-                submitLabel={t(
-                    'app.plugins.capitalDistributor.capitalDistributorClaimDialog.submit',
-                )}
-                title={campaign.title}
+        <WizardDialog.Container<ICapitalDistributorClaimDialogForm>
+            className="pt-inset-surface-flat--fixed-8 pb-inset-tight--fixed-6"
+            defaultValues={{ recipient: address }}
+            description={campaign.description}
+            formId="capitalDistributorClaim"
+            onSubmit={handleSubmit}
+            submitLabel={t(
+                'app.plugins.capitalDistributor.capitalDistributorClaimDialog.submit',
+            )}
+            title={campaign.title}
+        >
+            <WizardDialog.Step id="overview" meta={{ name: '' }} order={1}>
+                <CapitalDistributorClaimDialogDetails
+                    campaign={campaign}
+                    plugin={plugin}
+                />
+            </WizardDialog.Step>
+            <WizardDialog.Step
+                className="flex grow flex-col gap-section"
+                id="claim"
+                meta={{ name: '' }}
+                order={2}
             >
-                <WizardDialog.Step id="overview" meta={{ name: '' }} order={1}>
-                    <CapitalDistributorClaimDialogDetails
-                        campaign={campaign}
-                        plugin={plugin}
-                    />
-                </WizardDialog.Step>
-                <WizardDialog.Step
-                    className="flex grow flex-col gap-section"
-                    id="claim"
-                    meta={{ name: '' }}
-                    order={2}
-                >
-                    <CapitalDistributorClaimDialogInputs
-                        network={network}
-                        plugin={plugin}
-                    />
-                </WizardDialog.Step>
-            </WizardDialog.Container>
-        </AddressDisplayBoundary>
+                <CapitalDistributorClaimDialogInputs
+                    network={network}
+                    plugin={plugin}
+                />
+            </WizardDialog.Step>
+        </WizardDialog.Container>
     );
 };

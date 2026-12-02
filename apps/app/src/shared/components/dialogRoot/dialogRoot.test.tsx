@@ -1,9 +1,13 @@
-import { invariant } from '@aragon/gov-ui-kit';
+import { AddressOutput, addressUtils, invariant } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAccount';
 import { generateDialogContext } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectNameAndFullAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { testLogger } from '@/test/utils';
 import * as useDialogContext from '../dialogProvider';
 import { DialogRoot, type IDialogRootProps } from './dialogRoot';
@@ -59,6 +63,42 @@ describe('<DialogRoot /> component', () => {
         );
         const { container } = render(createTestComponent());
         expect(container).toBeEmptyDOMElement();
+    });
+
+    describe('addressDisplayBoundary', () => {
+        const address = '0xabcdef0123456789abcdef0123456789abcdef01';
+        const dialogId = 'address-dialog';
+        const AddressDialog = () => <AddressOutput address={address} />;
+
+        const renderDialog = (addressDisplayBoundary?: boolean) => {
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ locations: [{ id: dialogId }] }),
+            );
+            const dialogs = {
+                [dialogId]: {
+                    Component: AddressDialog,
+                    addressDisplayBoundary,
+                },
+            };
+            render(
+                <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                    {createTestComponent({ dialogs })}
+                </AddressBookWrapper>,
+            );
+        };
+
+        it('shows the name and the full address of each address in a flagged dialog', () => {
+            renderDialog(true);
+            expectNameAndFullAddress('Treasury', address);
+        });
+
+        it('shows only the name in a dialog without the flag', () => {
+            renderDialog();
+            expect(screen.getByText('Treasury')).toBeInTheDocument();
+            expect(
+                screen.queryByText(addressUtils.getChecksum(address)),
+            ).not.toBeInTheDocument();
+        });
     });
 
     it('renders the component linked to the current active dialog', () => {

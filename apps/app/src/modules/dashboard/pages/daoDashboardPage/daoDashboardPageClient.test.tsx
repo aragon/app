@@ -1,8 +1,5 @@
 import type * as GovUiKit from '@aragon/gov-ui-kit';
-import {
-    addressUtils,
-    GukModulesProvider,
-} from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import * as wagmi from 'wagmi';

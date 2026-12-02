@@ -1,5 +1,4 @@
 import {
-    AddressDisplayBoundary,
     addressUtils,
     Button,
     Card,
@@ -146,9 +145,8 @@ export const DispatchDialog: React.FC<IDispatchDialogProps> = (props) => {
           ]
         : undefined;
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 description={t('app.capitalFlow.dispatchDialog.description')}
                 onClose={close}
@@ -285,6 +283,6 @@ export const DispatchDialog: React.FC<IDispatchDialogProps> = (props) => {
                     variant="wizard"
                 />
             )}
-        </AddressDisplayBoundary>
+        </>
     );
 };

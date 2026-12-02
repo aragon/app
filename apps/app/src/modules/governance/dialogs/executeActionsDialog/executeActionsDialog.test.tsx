@@ -7,6 +7,7 @@ import { Network } from '@/shared/api/daoService';
 import * as BlockNavigation from '@/shared/components/blockNavigationContext';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
@@ -18,6 +19,8 @@ import {
 } from '@/shared/testUtils/addressBookTestUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { testLogger } from '@/test/utils';
+import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import { governanceDialogsDefinitions } from '../../constants/governanceDialogsDefinitions';
 import { ExecuteActionsDialog } from './executeActionsDialog';
 import type {
     IExecuteActionsDialogParams,
@@ -138,7 +141,15 @@ describe('<ExecuteActionsDialog /> component', () => {
     it('shows an address in its content with its name and full address', () => {
         render(
             <AddressBookWrapper names={{ [shownAddress]: 'Treasury' }}>
-                {createTestComponent()}
+                <DialogAddressBoundary
+                    definition={
+                        governanceDialogsDefinitions[
+                            GovernanceDialogId.EXECUTE_ACTIONS
+                        ]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
             </AddressBookWrapper>,
         );
 

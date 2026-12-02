@@ -1,10 +1,4 @@
-import {
-    AddressDisplayBoundary,
-    Dialog,
-    DialogFooter,
-    IconType,
-    invariant,
-} from '@aragon/gov-ui-kit';
+import { Dialog, DialogFooter, IconType, invariant } from '@aragon/gov-ui-kit';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -262,9 +256,8 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
             disabled: !isReady,
         }));
 
-    // A dialog that sends a transaction is a decision surface: addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 description={t(
                     'app.governance.executeActionsDialog.description',
@@ -292,6 +285,6 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
                     disabled: submitState === 'success',
                 }}
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };

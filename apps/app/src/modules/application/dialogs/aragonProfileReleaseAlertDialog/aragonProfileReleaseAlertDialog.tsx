@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    AddressDisplayBoundary,
-    DialogAlert,
-    DialogAlertFooter,
-    invariant,
-} from '@aragon/gov-ui-kit';
+import { DialogAlert, DialogAlertFooter, invariant } from '@aragon/gov-ui-kit';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -40,9 +35,8 @@ export const AragonProfileReleaseAlertDialog: React.FC<
         });
     };
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <DialogAlert.Header
                 title={t(
                     'app.application.aragonProfileReleaseAlertDialog.title',
@@ -70,6 +64,6 @@ export const AragonProfileReleaseAlertDialog: React.FC<
                     onClick: handleCancel,
                 }}
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };

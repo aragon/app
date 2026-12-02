@@ -4,7 +4,8 @@ import type { Address } from 'viem';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { useEnsAddress, useEnsAvatar, useEnsName } from 'wagmi';
-import { Avatar, addressUtils, checkLabel, type IAvatarProps, ssrUtils, warnDroppedOverride } from '../../../../core';
+import { Avatar, addressUtils, checkLabel, type IAvatarProps, ssrUtils } from '../../../../core';
+import { warnDroppedOverride } from '../../../../core/components/addressResolution/addressLabelUtils';
 import type { IWeb3ComponentProps } from '../../../types';
 import { ensUtils } from '../../../utils';
 

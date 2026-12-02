@@ -18,6 +18,7 @@ import {
     SafeServiceErrorCode,
 } from '@/shared/api/safeService';
 import { DialogProvider } from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -27,6 +28,8 @@ import {
     expectNameAndFullAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
+import { SafeDialogId } from '../../constants/safeDialogId';
+import { safeDialogsDefinitions } from '../../constants/safeDialogsDefinitions';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
 import {
     SafeExecutionPendingError,
@@ -293,7 +296,13 @@ describe('<SafeTransactionDialog /> component', () => {
         mockSafe({});
         render(
             <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
-                {createTestComponent()}
+                <DialogAddressBoundary
+                    definition={
+                        safeDialogsDefinitions[SafeDialogId.TRANSACTION]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
             </AddressBookWrapper>,
         );
 

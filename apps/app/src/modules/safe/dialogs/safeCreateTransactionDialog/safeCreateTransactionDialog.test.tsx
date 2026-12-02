@@ -19,6 +19,7 @@ import {
 } from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
@@ -31,6 +32,7 @@ import {
     generateSafeNextNonceResponse,
 } from '@/shared/testUtils/generators/safeResponse';
 import { SafeDialogId } from '../../constants/safeDialogId';
+import { safeDialogsDefinitions } from '../../constants/safeDialogsDefinitions';
 import {
     type SafeProtocolKit,
     SafeProtocolKitError,
@@ -346,7 +348,13 @@ describe('<SafeCreateTransactionDialog /> component', () => {
     it('shows the Safe address with its name and full address', async () => {
         render(
             <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
-                {createTestComponent()}
+                <DialogAddressBoundary
+                    definition={
+                        safeDialogsDefinitions[SafeDialogId.CREATE_TRANSACTION]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
             </AddressBookWrapper>,
         );
 

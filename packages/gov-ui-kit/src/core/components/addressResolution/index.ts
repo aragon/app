@@ -1,19 +1,13 @@
 export {
-    ADDRESS_TEXT_SEPARATOR,
     type AddressNameError,
     type AddressNameResult,
     type AddressSource,
     type AddressWarning,
     addressEntryKey,
     checkLabel,
-    classifyAddressLike,
-    formatAddressText,
     type IAddressEntry,
-    isSafeToDisplay,
     normalizeName,
-    truncateSourceLabel,
     validateName,
-    warnDroppedOverride,
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';
 export {

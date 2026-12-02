@@ -4,7 +4,7 @@
 
 Address names come from the app, not from props.
 
-**Address resolution.** New `AddressResolutionProvider` and `AddressNetworkProvider`, the `useResolveAddress` and `useResolveAddressText` hooks, and the name helpers `addressEntryKey`, `checkLabel`, `classifyAddressLike`, `formatAddressText`, `getResolvedAddressText`, `normalizeName` and `validateName`. The provider says which name an address has; the kit shows it.
+**Address resolution.** New `AddressResolutionProvider` and `AddressNetworkProvider`, the `useResolveAddress` and `useResolveAddressText` hooks, and the name helpers `addressEntryKey`, `checkLabel`, `getResolvedAddressText`, `normalizeName` and `validateName`. The provider says which name an address has; the kit shows it.
 
 - A name saved by the user is found by address on every network: the one for the current network first, then the one for all networks, then one saved for another network. Accounts, other workspaces and ENS match the current network or all networks only. A name from another network shows its network and a warning, and is used last, after ENS.
 - Names are checked before they show: safe to show (invisible and look-alike characters fail; joined emoji pass), not starting with `0x`, not imitating an address or a shortened address, and not the same as another name for a different address. A failing name still shows, with a warning, and its unsafe characters written as codes (`‹U+200B›`). Names that differ only by look-alike characters count as the same name.
@@ -13,7 +13,7 @@ Address names come from the app, not from props.
 - Shows the name, then the short address, with a dotted underline that opens a hover popover: the name, its source (your workspace, another workspace, known account, ENS), any warning, the full address with a copy button and, for an unnamed address, a "Name this address" button when the provider sets `onEdit`.
 - `AddressDisplayBoundary` marks a decision surface: below it every address shows its name and its full address, with no popover. A link (`href`) links the full address.
 - New props: `chainId`, `text` (plain text for lists and titles), `addressOnly` (the short address only, for an address shown beside an entity's own name), `popover` (renamed from `reveal`; `popover={false}` turns off the popover and everything in it).
-- `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production (`warnDroppedOverride`).
+- `label` is an optional override for an entity's own name (a token symbol, a contract name). It wins only if it passes the name checks. A dropped override logs a warning outside production.
 - A link or `text` has no inline copy button by default; copy is in the popover. Selecting a name and copying it adds its address.
 - `DataList.Item` lets the popover open inside list rows. The popover trigger no longer sets the help cursor.
 

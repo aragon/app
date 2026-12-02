@@ -1,6 +1,6 @@
 'use client';
 
-import { AddressDisplayBoundary, Dialog, invariant } from '@aragon/gov-ui-kit';
+import { Dialog, invariant } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useConnectedWalletGuard } from '@/modules/application/hooks/useConnectedWalletGuard';
@@ -491,9 +491,8 @@ export const SafeCreateTransactionDialog: React.FC<
                 ? t(`${copyKey}.${successKey}`)
                 : undefined;
 
-    // A dialog that signs for a Safe is a decision surface: addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 onClose={handleDismiss}
                 title={t(`${copyKey}.title`)}
@@ -528,6 +527,6 @@ export const SafeCreateTransactionDialog: React.FC<
                     disabled: isDismissBlocked,
                 }}
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };

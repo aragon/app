@@ -6,6 +6,7 @@ import {
     PolicyStrategyType,
 } from '@/shared/api/daoService/domain/daoPolicy';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
@@ -13,6 +14,7 @@ import {
     expectNameAndFullAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { CapitalFlowDialogId } from '../../constants/capitalFlowDialogId';
+import { capitalFlowDialogsDefinitions } from '../../constants/capitalFlowDialogsDefinitions';
 import { DispatchDialog, type IDispatchDialogParams } from './dispatchDialog';
 
 jest.mock('@/shared/components/dialogProvider');
@@ -45,12 +47,20 @@ describe('<DispatchDialog /> component', () => {
             <GukModulesProvider>
                 <AddressBookWrapper names={{ [router]: 'Main router' }}>
                     <Dialog.Root open={true}>
-                        <DispatchDialog
-                            location={{
-                                id: CapitalFlowDialogId.DISPATCH,
-                                params,
-                            }}
-                        />
+                        <DialogAddressBoundary
+                            definition={
+                                capitalFlowDialogsDefinitions[
+                                    CapitalFlowDialogId.DISPATCH
+                                ]
+                            }
+                        >
+                            <DispatchDialog
+                                location={{
+                                    id: CapitalFlowDialogId.DISPATCH,
+                                    params,
+                                }}
+                            />
+                        </DialogAddressBoundary>
                     </Dialog.Root>
                 </AddressBookWrapper>
             </GukModulesProvider>,

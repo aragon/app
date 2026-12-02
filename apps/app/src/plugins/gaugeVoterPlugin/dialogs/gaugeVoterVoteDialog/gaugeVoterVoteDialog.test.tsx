@@ -3,12 +3,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
     expectNameAndFullAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { GaugeVoterPluginDialogId } from '../../constants/gaugeVoterPluginDialogId';
+import { gaugeVoterPluginDialogsDefinitions } from '../../constants/gaugeVoterPluginDialogsDefinitions';
 import { generateGauge } from '../../testUtils';
 import {
     GaugeVoterVoteDialog,
@@ -114,7 +116,15 @@ describe('<GaugeVoterVoteDialog /> component', () => {
     it('shows each gauge with its name and full address', () => {
         render(
             <AddressBookWrapper names={{ [gaugeA.address]: 'Main gauge' }}>
-                {createTestComponent()}
+                <DialogAddressBoundary
+                    definition={
+                        gaugeVoterPluginDialogsDefinitions[
+                            GaugeVoterPluginDialogId.VOTE_GAUGES
+                        ]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
             </AddressBookWrapper>,
         );
 

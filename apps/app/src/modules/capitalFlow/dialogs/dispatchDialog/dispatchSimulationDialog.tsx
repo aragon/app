@@ -1,5 +1,4 @@
 import {
-    AddressDisplayBoundary,
     Button,
     Card,
     Dialog,
@@ -156,9 +155,8 @@ export const DispatchSimulationDialog: React.FC<
         void simulateDispatch();
     };
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 description={t(
                     'app.capitalFlow.dispatchSimulationDialog.description',
@@ -260,6 +258,6 @@ export const DispatchSimulationDialog: React.FC<
                 }}
                 variant="wizard"
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };
