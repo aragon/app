@@ -166,7 +166,7 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:587`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:585`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -2512,7 +2512,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressSource
 
-`'workspace'`, `'other-workspace'`, `'known-account'`, `'dao'`, `'ens'`
+`'workspace'`, `'other-workspace'`, `'dao'`, `'ens'`
 
 ### AddressWarning
 

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "e6c6f9e77b2968edb74f711b3294b16375ba2ff4936609007bd3f07b5731653a",
+            "sha256": "1b52082e5baecde379e1c3e35375546e86975ded53a8ca4816bbba50adc2bf23",
             "totalRecords": 429,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -303,7 +303,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:587",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:585",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3919,14 +3919,13 @@
                 "'looks-like-ens'",
                 "'confusing-word'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:62"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:56"
         },
         {
             "name": "AddressSource",
             "values": [
                 "'workspace'",
                 "'other-workspace'",
-                "'known-account'",
                 "'dao'",
                 "'ens'"
             ],
@@ -3941,7 +3940,7 @@
                 "'same-name-as-yours'",
                 "'other-network'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:50"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:44"
         },
         {
             "name": "AlertVariant",

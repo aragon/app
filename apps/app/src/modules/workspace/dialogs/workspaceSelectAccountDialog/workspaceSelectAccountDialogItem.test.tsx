@@ -120,7 +120,7 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
                                     [
                                         {
                                             label: 'Ops Safe',
-                                            source: 'known-account' as const,
+                                            source: 'workspace' as const,
                                         },
                                     ],
                                 ],
@@ -160,7 +160,7 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
                                     [
                                         {
                                             label: 'Vault 0x123456',
-                                            source: 'known-account' as const,
+                                            source: 'workspace' as const,
                                         },
                                     ],
                                 ],

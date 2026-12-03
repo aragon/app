@@ -1,14 +1,16 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     DataList,
     DateFormat,
     formatterUtils,
     useGukModulesContext,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import {
@@ -17,6 +19,7 @@ import {
     type IWorkspaceTodoTransactionItem,
     WorkspaceTodoType,
 } from '../../hooks/useWorkspaceTodoData';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
@@ -90,19 +93,27 @@ const buildTransactionDisplay = (
     workspaceId: string,
     t: TranslationFunction,
     accountName?: string,
+    accountAvatar?: string,
 ): IWorkspaceTodoDisplay => {
     const { account, transaction, hasNonceRival } = todo;
 
     return {
         avatar: (
             <WorkspaceAccountAvatar
-                avatar={account.metadata?.avatar}
+                avatar={accountAvatar}
                 name={accountName}
                 type={account.type}
             />
         ),
-        // Titled as on the transactions page the row links to, so the transaction is recognised there.
-        title: accountName ?? addressUtils.truncateAddress(account.address),
+        // Titled as on the transactions page the row links to, so the transaction is recognised there. The row is a
+        // link, so the address adds no control of its own.
+        title: (
+            <AddressOutput
+                address={account.address}
+                chainId={networkDefinitions[account.network].id}
+                hasInteractiveAncestor={true}
+            />
+        ),
         identifier: workspaceTransactionUtils.getSafeTransactionTitle(
             transaction.nonce,
             accountName,
@@ -142,6 +153,11 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
     const transactionAccount =
         todo.type === WorkspaceTodoType.PROPOSAL ? undefined : todo.account;
     const accountName = useWorkspaceAccountName(transactionAccount);
+    const accountAvatar = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        transactionAccount?.address,
+        transactionAccount?.network,
+    )?.avatar;
     const { copy } = useGukModulesContext();
 
     const { href, ...summary } =
@@ -152,7 +168,13 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
                   t,
                   copy.proposalDataListItemStatus.left,
               )
-            : buildTransactionDisplay(todo, workspaceId, t, accountName);
+            : buildTransactionDisplay(
+                  todo,
+                  workspaceId,
+                  t,
+                  accountName,
+                  accountAvatar,
+              );
 
     return (
         <DataList.Item className="flex items-center py-inset-item" href={href}>

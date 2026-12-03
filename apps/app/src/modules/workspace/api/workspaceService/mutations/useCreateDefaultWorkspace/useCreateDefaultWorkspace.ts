@@ -1,12 +1,16 @@
 import { type MutationOptions, useMutation } from '@tanstack/react-query';
-import type { IWorkspace, IWorkspaceAccount } from '../../domain';
+import type { IWorkspace } from '../../domain';
 import { workspaceService } from '../../workspaceService';
+import type { ICreateDefaultWorkspaceParams } from '../../workspaceService.api';
 
 export const useCreateDefaultWorkspace = (
-    options?: MutationOptions<IWorkspace, unknown, IWorkspaceAccount[]>,
+    options?: MutationOptions<
+        IWorkspace,
+        unknown,
+        ICreateDefaultWorkspaceParams
+    >,
 ) =>
     useMutation({
-        mutationFn: (accounts) =>
-            workspaceService.createDefaultWorkspace(accounts),
+        mutationFn: (params) => workspaceService.createDefaultWorkspace(params),
         ...options,
     });

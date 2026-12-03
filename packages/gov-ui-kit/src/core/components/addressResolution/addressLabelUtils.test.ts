@@ -170,7 +170,7 @@ describe('addressLabelUtils', () => {
 
         it('fails a label that looks like an address or is unsafe', () => {
             expect(checkLabel({ label: 'Vault 0x123456', source: 'ens' })).toEqual({ ok: false, isAddressLike: true });
-            expect(checkLabel({ label: 'a‮b', source: 'known-account' })).toEqual({ ok: false, isAddressLike: false });
+            expect(checkLabel({ label: 'a‮b', source: 'workspace' })).toEqual({ ok: false, isAddressLike: false });
         });
 
         it('refuses a name that hides a variation selector, so it cannot pass as another', () => {
@@ -220,9 +220,8 @@ describe('addressLabelUtils', () => {
     });
 
     describe('formatAddressText', () => {
-        it('returns the label alone for own, account and ENS names', () => {
+        it('returns the label alone for own and ENS names', () => {
             expect(formatAddressText({ label: 'Treasury', source: 'workspace' })).toBe('Treasury');
-            expect(formatAddressText({ label: 'Safe', source: 'known-account' })).toBe('Safe');
             expect(formatAddressText({ label: 'vitalik.eth', source: 'ens' })).toBe('vitalik.eth');
         });
 

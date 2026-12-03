@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
@@ -52,7 +52,6 @@ describe('<WorkspaceTodoListItem /> component', () => {
         type: WorkspaceAccountType.SAFE,
         network,
         address: safeAddress,
-        metadata: { name: 'Treasury Safe' },
     };
 
     const buildProposalTodo = (
@@ -185,6 +184,22 @@ describe('<WorkspaceTodoListItem /> component', () => {
 
             expect(screen.getByText('Treasury Safe')).toBeInTheDocument();
             expect(screen.getByText('TS-12')).toBeInTheDocument();
+        });
+
+        it('titles an unnamed account with its address as a popover trigger', () => {
+            render(
+                <GukModulesProvider>
+                    <WorkspaceTodoListItem
+                        todo={buildTransactionTodo()}
+                        workspaceId="my-workspace"
+                    />
+                </GukModulesProvider>,
+            );
+
+            const title = screen.getByText(
+                addressUtils.truncateAddress(safeAddress),
+            );
+            expect(title.closest('[data-address-trigger]')).not.toBeNull();
         });
 
         it('counts the signatures against the threshold read from the Safe', () => {

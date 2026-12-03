@@ -4,7 +4,11 @@ import type {
     IRequestUrlParams,
 } from '@/shared/api/httpService';
 import type { IWorkspaceAliasInput } from '../../utils/workspaceAliasUtils';
-import type { IWorkspace, IWorkspaceAccount } from './domain';
+import type {
+    IWorkspace,
+    IWorkspaceAccount,
+    IWorkspaceAccountDetails,
+} from './domain';
 
 export interface IGetWorkspaceUrlParams {
     /**
@@ -24,6 +28,17 @@ export interface ICreateWorkspaceBody extends Omit<IWorkspace, 'id'> {}
 export interface ICreateWorkspaceParams
     extends IRequestBodyParams<ICreateWorkspaceBody> {}
 
+export interface ICreateDefaultWorkspaceParams {
+    /**
+     * Accounts of the new workspace.
+     */
+    accounts: IWorkspaceAccount[];
+    /**
+     * Name and details of the accounts that have them, by account ID, saved as their aliases.
+     */
+    details?: Record<string, IWorkspaceAccountDetails>;
+}
+
 /**
  * Body of the add-workspace-account request.
  */
@@ -32,6 +47,10 @@ export interface IAddWorkspaceAccountBody {
      * Account to append to the workspace.
      */
     account: IWorkspaceAccount;
+    /**
+     * Name and details of the account, saved as the alias of its address on its network.
+     */
+    details?: IWorkspaceAccountDetails;
 }
 
 export interface IAddWorkspaceAccountParams
@@ -87,7 +106,7 @@ export interface IWorkspaceExport {
     /**
      * Version of the export format.
      */
-    version: 1 | 2;
+    version: 3;
     /**
      * The exported workspace.
      */

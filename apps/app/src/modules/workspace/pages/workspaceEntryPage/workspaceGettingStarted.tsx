@@ -22,6 +22,7 @@ import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     useCreateDefaultWorkspace,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
@@ -55,6 +56,10 @@ export const WorkspaceGettingStarted: React.FC = () => {
     } = useWorkspaceAccountSuggestions(address);
 
     const [selected, setSelected] = useState<IWorkspaceAccount[]>([]);
+    // The name and details of the accounts created here, by account ID: saved as their aliases.
+    const [createdDetails, setCreatedDetails] = useState<
+        Record<string, IWorkspaceAccountDetails>
+    >({});
     const [isAddressViewOpen, setIsAddressViewOpen] = useState(false);
     // An account added by address or created stays listed even unchecked, so the list is no longer empty.
     const [hasKeptAccount, setHasKeptAccount] = useState(false);
@@ -100,8 +105,14 @@ export const WorkspaceGettingStarted: React.FC = () => {
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
         openCreateAccount({
-            onCreated: (account) => {
+            onCreated: (account, details) => {
                 setHasKeptAccount(true);
+                if (details != null) {
+                    setCreatedDetails((current) => ({
+                        ...current,
+                        [account.id]: details,
+                    }));
+                }
                 setSelected((current) =>
                     current.some((selected) =>
                         workspaceUtils.isSameNetworkAddress(selected, account),
@@ -149,12 +160,12 @@ export const WorkspaceGettingStarted: React.FC = () => {
         }
 
         isCreatingRef.current = true;
-        createWorkspace(accounts);
+        createWorkspace({ accounts, details: createdDetails });
     };
 
     // Busy until the navigation leaves the page.
     const isBusy = isPending || isSuccess;
-    const isAddingLater = isBusy && variables?.length === 0;
+    const isAddingLater = isBusy && variables?.accounts.length === 0;
 
     const hasNoAccounts =
         address != null &&

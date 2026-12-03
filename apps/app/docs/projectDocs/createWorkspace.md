@@ -54,12 +54,9 @@ interface IWorkspaceAccount {
     type: WorkspaceAccountType;     // always DAO in v1 (no UI field)
     address: string;
     network: Network;
-    metadata?: {                    // omitted entirely when the user adds none
-        name: string;
-        description?: string;
-        avatar?: string;            // ipfs:// URI
-    };
 }
+// An account's name, description, avatar and links are the workspace alias of its address on its network
+// (`IWorkspaceAlias`, kept in `aliases`); the account itself stores nothing else.
 
 // workspaceTarget.ts
 interface IWorkspaceTarget {
@@ -402,8 +399,8 @@ const { scopedAccounts, isPending } = useWorkspaceAccountOptions();
 ```
 
 Going through one endpoint throughout keeps the single accounts summing to the aggregated view, since both come out
-of the same aggregation. Option labels use the same precedence as the overview rows — `metadata.name ?? accounts-API
-name ?? truncated address` — so an option and its row never disagree.
+of the same aggregation. Option labels use the same rule as the overview rows — your name for the address, else the DAO's
+own, else what the address book knows, else the truncated address — so an option and its row never disagree.
 
 Two properties of that lookup are load-bearing:
 
@@ -481,11 +478,10 @@ Two pieces replace the old provider:
 Every account becomes an option, a Safe included. `activeOption` is resolved from the route through
 `workspaceUtils.findAccountById`, so a lowercased address on a shared link still lands on its account instead of
 widening the page to the whole workspace under a URL naming one. The selector renders a Safe like the overview rows
-do: `metadata.avatar`, falling back to the Safe wallet logo, with `metadata.name ?? accounts-API name ?? truncated
-address` as its label. Its DAO branch reaches the same precedence by another route: `useWorkspaceDaos` resolves
-`metadata.avatar ?? dao.avatar` into every DAO it returns, so both branches prefer the owner's chosen avatar and
-fall back — a Safe to the wallet logo, a DAO to its own. The Safe branch exists only because a Safe has no DAO to
-carry its metadata.
+do: the avatar of your alias for it, falling back to the Safe wallet logo, with the option's label. Its DAO branch
+reaches the same precedence by another route: `useWorkspaceDaos` resolves your alias's avatar over `dao.avatar` into
+every DAO it returns, so both branches prefer the owner's chosen avatar and fall back — a Safe to the wallet logo, a
+DAO to its own.
 
 #### External accounts
 
@@ -880,7 +876,7 @@ over the aggregate:
 
 - `WorkspaceSafeMembersAsideCard` — a Safe account tab. `SafeSettingsDetails`: the Safe (address, Safe app link,
   version), Threshold and Current nonce rows of the Safe body card, with no stats, description or Octav link. Titled
-  by the tab's label, which is the option's label (`metadata.name ?? accounts-API name ?? truncated address`), so an
+  by the tab's label, which is the option's label (your name, else the DAO's own, else the truncated address), so an
   unnamed Safe is titled by its truncated address with no "Safe" prefix.
 - `WorkspaceBodyMembersAsideCard` — a body is selected, or a single body covers the whole list. The
   `SETTINGS_PLUGIN_INFO` slot of the tab's body, with `DaoPluginInfo` (`type=BODY`, on the tab's account) as the
@@ -978,9 +974,8 @@ A Safe the backend could not read is reported through the coverage and warned ab
 
 Each account renders as a `WorkspaceAccountItem`. The **type tag comes from the registry**, not from a lookup: it
 was resolved at creation time and decides which APIs the workspace pages query, so the row keeps showing it even
-when the lookup fails. Names are resolved with one batched `useWorkspaceAccounts` call, because the registry does
-not store the DAO name — and the account metadata name wins over it, being what the workspace owner chose to call
-the account.
+when the lookup fails. The DAO's own name comes from one batched `useWorkspaceAccounts` call, because the registry does
+not store it; your alias for the address wins over it, being what the workspace owner chose to call the account.
 
 `WorkspaceAccountAvatar` takes the account's `network` and passes `NetworkBadge` (`shared/components/networkBadge`)
 as the kit `Avatar` badge: the network logo, named and titled by the network (some rows show the network in text,
@@ -1142,8 +1137,9 @@ as `ManageMembershipAddressList` expects), `threshold` and `accountType`. Steps:
 `buildCreateAccountRequest(form, { onCreated, t })` and `buildCreatedAccount(accountType, deployed)` are the one place
 that differs per account type. The request is `{ dialogId, params }`: ARAGON opens `PublishDaoDialog` with the
 multisig `plugin` and labels; SAFE opens `SafeDeployTransactionDialog` with the form's owners and threshold. A DAO
-keeps its name, description, logo and links in IPFS metadata, so its account has no `metadata`. A Safe has none
-on-chain, so its account stores the name, description, pinned logo and links in `metadata`. The Safe
+keeps its name, description, logo and links in IPFS metadata, so it gets no alias. A Safe has none on-chain, so
+`onCreated` also returns its name, description, pinned logo and links, which are saved as the alias of its address on
+its network when the account is added. The Safe
 receipt is decoded on confirmation; Done hands the address to the wizard. Submit opens the deploy dialog stacked; closing it or a
 rejected wallet request returns to the filled-in wizard. The wizard closes only from `onCreated`: after indexing
 for Aragon, or after confirmation and Done for Safe.

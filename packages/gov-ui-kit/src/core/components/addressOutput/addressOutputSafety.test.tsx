@@ -40,7 +40,7 @@ describe('<AddressOutput /> safety', () => {
         ['leading space', ' Main Safe'],
     ])('%s matches your name for same-name-as-yours', (_, name) => {
         const entries = entriesOf(
-            [yours, { label: 'Main Safe', source: 'known-account' }],
+            [yours, { label: 'Main Safe', source: 'workspace' }],
             [attacker, { label: name, source: 'other-workspace', sourceLabel: 'Workspace C' }],
         );
         const { result } = renderHook(() => useResolveAddress(attacker), {

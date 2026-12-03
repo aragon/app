@@ -12,6 +12,9 @@ const shortAddressExceptions = [
     'modules/workspace/hooks/useWorkspaceAccountOptions/useWorkspaceAccountOptions.ts',
     'modules/workspace/hooks/useWorkspaceMemberTabs/useWorkspaceMemberTabs.ts',
     'modules/settings/utils/buildPermissionGraph/buildPermissionGraph.ts',
+    // An account in a title or a translated sentence: its name, else its short address.
+    'modules/workspace/hooks/useWorkspaceAccountText/useWorkspaceAccountText.ts',
+    'modules/workspace/components/workspaceTodoPreview/workspaceTodoPreviewItem.tsx',
     // Props that take a string: avatar initials, a checkbox name, translated messages, a radio card description.
     'plugins/gaugeVoterPlugin/components/gaugeVoterGaugeList/gaugeVoterGaugeListItemStructure.tsx',
     'modules/workspace/dialogs/workspaceSelectAccountDialog/workspaceSelectAccountDialogItem.tsx',

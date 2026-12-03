@@ -254,7 +254,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
     });
 
     it('shows a named account once, with the plain short address below, in the trigger and the menu', async () => {
-        // The account is also named by the workspace (known account) and by ENS for the same address.
+        // The account is also named by the workspace (an account of the workspace) and by ENS for the same address.
         const chainId = networkDefinitions[Network.ETHEREUM_SEPOLIA].id;
         mockAccountOptions({ activeOption: daoOption, isAllAccounts: false });
         render(
@@ -266,7 +266,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
                             [
                                 {
                                     label: 'Demo DAO',
-                                    source: 'known-account' as const,
+                                    source: 'workspace' as const,
                                 },
                             ],
                         ],
@@ -586,16 +586,21 @@ describe('<WorkspaceAccountSelector /> component', () => {
         ).toHaveAttribute('src', safeWallet.src);
     });
 
-    it('prefers the stored avatar of a Safe option', async () => {
+    it('shows the avatar your workspace keeps for a Safe option', async () => {
         stubImageLoading();
-        const safeWithAvatar = {
-            ...safeOption,
-            account: {
-                ...safeAccount,
-                metadata: { name: 'Treasury Safe', avatar: 'safe-cid' },
-            },
-        };
-        mockAccountOptions({ options: [allAccountsOption, safeWithAvatar] });
+        getWorkspaceSpy.mockResolvedValue({
+            ...workspace,
+            aliases: [
+                {
+                    address: safeAddress,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    name: 'Treasury Safe',
+                    avatar: 'safe-cid',
+                    updatedAt: 1,
+                },
+            ],
+        });
+        mockAccountOptions({ options: [allAccountsOption, safeOption] });
         render(createTestComponent());
 
         await userEvent.click(screen.getByRole('button'));

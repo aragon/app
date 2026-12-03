@@ -3,12 +3,14 @@ import type { IWorkspaceAccountInfo } from '../../api/workspaceQueryService';
 import type {
     ICreateWorkspaceBody,
     IWorkspaceAccount,
-    IWorkspaceAccountMetadata,
+    IWorkspaceAccountDetails,
+    IWorkspaceAlias,
 } from '../../api/workspaceService';
 import type {
     ICreateWorkspaceFormAccount,
     ICreateWorkspaceFormData,
 } from '../../components/createWorkspaceForm';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IBuildWorkspaceParams {
@@ -45,17 +47,26 @@ class PublishWorkspaceDialogUtils {
             description,
             avatar: avatarUri ?? null,
             links: resources,
-            accounts: accounts.map((account, index) =>
-                this.buildAccount(
-                    account,
-                    accountInfos,
-                    accountAvatarUris[index],
-                ),
+            accounts: accounts.map((account) =>
+                this.buildAccount(account, accountInfos),
             ),
             targets: targets.map(({ address, network }) => ({
                 address,
                 network,
             })),
+            // The name and details of each named account are the alias of its address on its network.
+            aliases: accounts.reduce<IWorkspaceAlias[]>(
+                (aliases, account, index) =>
+                    workspaceAliasUtils.addAccount(
+                        aliases,
+                        account,
+                        this.buildAccountDetails(
+                            account,
+                            accountAvatarUris[index],
+                        ),
+                    ),
+                [],
+            ),
         };
     };
 
@@ -83,7 +94,6 @@ class PublishWorkspaceDialogUtils {
     private buildAccount = (
         account: ICreateWorkspaceFormAccount,
         accountInfos: IWorkspaceAccountInfo[],
-        avatarUri?: string,
     ): IWorkspaceAccount => {
         const { address, network } = account;
 
@@ -105,14 +115,13 @@ class PublishWorkspaceDialogUtils {
             type,
             address,
             network,
-            metadata: this.buildAccountMetadata(account, avatarUri),
         };
     };
 
-    private buildAccountMetadata = (
+    private buildAccountDetails = (
         account: ICreateWorkspaceFormAccount,
         avatarUri?: string,
-    ): IWorkspaceAccountMetadata | undefined => {
+    ): IWorkspaceAccountDetails | undefined => {
         if (!this.hasMetadata(account)) {
             return undefined;
         }
@@ -121,8 +130,8 @@ class PublishWorkspaceDialogUtils {
 
         return {
             name: name.trim(),
-            description: description.trim() === '' ? undefined : description,
-            avatar: avatarUri,
+            ...(description.trim() !== '' && { description }),
+            ...(avatarUri != null && { avatar: avatarUri }),
         };
     };
 }

@@ -27,7 +27,7 @@ describe('workspaceFormUtils', () => {
     });
 
     describe('buildFormValues', () => {
-        it('maps the stored workspace to the form values', () => {
+        it('maps the stored workspace to the details form values', () => {
             expect(
                 workspaceFormUtils.buildFormValues(buildWorkspace()),
             ).toEqual({
@@ -35,14 +35,6 @@ describe('workspaceFormUtils', () => {
                 description: 'A demo workspace',
                 avatar: undefined,
                 resources: [{ name: 'Website', url: 'https://aragon.org' }],
-                targets: [{ address, network: Network.CITREA_MAINNET }],
-                accounts: [
-                    {
-                        address,
-                        network: Network.ETHEREUM_SEPOLIA,
-                        metadata: undefined,
-                    },
-                ],
             });
         });
 
@@ -53,24 +45,6 @@ describe('workspaceFormUtils', () => {
 
             expect(values.avatar).toEqual({
                 url: expect.stringContaining('/ipfs/workspace-cid'),
-            });
-        });
-
-        it('maps the account metadata, defaulting a missing description to an empty string', () => {
-            const workspace = buildWorkspace();
-            workspace.accounts[0].metadata = {
-                name: 'Main DAO',
-                avatar: 'ipfs://account-cid',
-            };
-
-            const values = workspaceFormUtils.buildFormValues(workspace);
-
-            expect(values.accounts[0].metadata).toEqual({
-                name: 'Main DAO',
-                description: '',
-                avatar: {
-                    url: expect.stringContaining('/ipfs/account-cid'),
-                },
             });
         });
     });

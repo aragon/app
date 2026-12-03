@@ -208,7 +208,9 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
                 `/workspace/${defaultWorkspace.id}/${accountId}/proposals`,
             ),
         );
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([]);
+        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith({
+            accounts: [],
+        });
         expect(invalidateQueriesSpy).toHaveBeenCalledWith({
             queryKey: workspaceServiceKeys.workspaceList(),
         });

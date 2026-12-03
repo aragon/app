@@ -5267,7 +5267,8 @@
           "addMany": "Add {{count}} accounts",
           "createAccount": "Create a new account"
         },
-        "error": "Unable to add the accounts. Try again."
+        "error": "Unable to add the accounts. Try again.",
+        "secondName": "\"{{newName}}\" will be this account's name on {{network}}. On other networks it stays \"{{oldName}}\"."
       },
       "workspaceCreateAccountDialog": {
         "title": "Create account",

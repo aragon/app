@@ -9,6 +9,7 @@ import {
     StateSkeletonCircular,
 } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WorkspaceAccountType } from '../../api/workspaceService';
@@ -19,6 +20,7 @@ import {
     type IWorkspaceTodoTransactionItem,
     WorkspaceTodoType,
 } from '../../hooks/useWorkspaceTodoData';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
@@ -129,6 +131,7 @@ const buildTransactionDisplay = (
     workspaceId: string,
     t: TranslationFunction,
     accountName?: string,
+    accountAvatar?: string,
 ): IWorkspaceTodoPreviewDisplay => {
     const { account, transaction, hasNonceRival } = todo;
 
@@ -144,7 +147,7 @@ const buildTransactionDisplay = (
     return {
         avatar: (
             <WorkspaceAccountAvatar
-                avatar={account.metadata?.avatar}
+                avatar={accountAvatar}
                 name={accountName}
                 type={account.type}
             />
@@ -180,11 +183,22 @@ export const WorkspaceTodoPreviewItem: React.FC<
     const transactionAccount =
         todo.type === WorkspaceTodoType.PROPOSAL ? undefined : todo.account;
     const accountName = useWorkspaceAccountName(transactionAccount);
+    const accountAvatar = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        transactionAccount?.address,
+        transactionAccount?.network,
+    )?.avatar;
 
     const { avatar, title, meta, action } =
         todo.type === WorkspaceTodoType.PROPOSAL
             ? buildProposalDisplay(todo, workspaceId, t)
-            : buildTransactionDisplay(todo, workspaceId, t, accountName);
+            : buildTransactionDisplay(
+                  todo,
+                  workspaceId,
+                  t,
+                  accountName,
+                  accountAvatar,
+              );
 
     return (
         <div className={rowClassName}>

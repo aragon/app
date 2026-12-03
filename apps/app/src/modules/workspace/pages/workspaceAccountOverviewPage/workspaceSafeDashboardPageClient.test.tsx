@@ -60,7 +60,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe', description: 'Pays the grants' },
     };
 
     const mockActiveOption = (

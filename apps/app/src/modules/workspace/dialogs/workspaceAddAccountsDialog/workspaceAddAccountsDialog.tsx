@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCard, Dialog, invariant } from '@aragon/gov-ui-kit';
+import { AlertCard, addressUtils, Dialog, invariant } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
@@ -9,8 +9,10 @@ import {
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     useAddWorkspaceAccount,
     useWorkspace,
     workspaceServiceKeys,
@@ -54,6 +56,10 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const { mutateAsync: addWorkspaceAccount } = useAddWorkspaceAccount();
 
     const [selected, setSelected] = useState<IWorkspaceAccount[]>([]);
+    // The name and details of the accounts created here, by account ID: saved as their aliases.
+    const [createdDetails, setCreatedDetails] = useState<
+        Record<string, IWorkspaceAccountDetails>
+    >({});
 
     // The suggestions belong to the wallet, so another wallet starts from an empty selection.
     const { address } = useWalletAccount();
@@ -71,7 +77,13 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const handleCreateAccount = () =>
         openCreateAccount(
             {
-                onCreated: (account) =>
+                onCreated: (account, details) => {
+                    if (details != null) {
+                        setCreatedDetails((current) => ({
+                            ...current,
+                            [account.id]: details,
+                        }));
+                    }
                     setSelected((current) =>
                         current.some((selected) =>
                             workspaceUtils.isSameNetworkAddress(
@@ -81,7 +93,8 @@ export const WorkspaceAddAccountsDialog: React.FC<
                         )
                             ? current
                             : [...current, account],
-                    ),
+                    );
+                },
             },
             { stack: true },
         );
@@ -95,7 +108,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
             for (const account of selected) {
                 await addWorkspaceAccount({
                     urlParams: { id: workspaceId },
-                    body: { account },
+                    body: { account, details: createdDetails[account.id] },
                 });
                 // Leaves the selection once held, so a retry after a failure counts and adds only the rest.
                 setSelected((current) =>
@@ -128,6 +141,27 @@ export const WorkspaceAddAccountsDialog: React.FC<
         }
     };
 
+    // A named account whose address already has your name for all networks gets a second name, for its network.
+    const secondNames = selected.flatMap((account) => {
+        const allNetworksName = workspace?.aliases?.find(
+            (alias) =>
+                alias.network == null &&
+                addressUtils.isAddressEqual(alias.address, account.address),
+        )?.name;
+        const newName = createdDetails[account.id]?.name;
+
+        return allNetworksName == null || newName == null
+            ? []
+            : [
+                  {
+                      id: account.id,
+                      network: networkDefinitions[account.network].name,
+                      newName,
+                      oldName: allNetworksName,
+                  },
+              ];
+    });
+
     const addLabel =
         selected.length === 0
             ? t('app.workspace.workspaceAddAccountsDialog.action.add')
@@ -156,6 +190,16 @@ export const WorkspaceAddAccountsDialog: React.FC<
                         workspaceAccounts={workspace.accounts}
                     />
                 )}
+                {secondNames.map(({ id, ...names }) => (
+                    <AlertCard
+                        key={id}
+                        message={t(
+                            'app.workspace.workspaceAddAccountsDialog.secondName',
+                            names,
+                        )}
+                        variant="info"
+                    />
+                ))}
                 {hasError && (
                     <AlertCard
                         message={t(

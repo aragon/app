@@ -112,7 +112,7 @@ export const WorkspaceGateAccountPrompt: React.FC<
 
     const handleConfirm = () => {
         if (activeId === pendingDefaultWorkspaceId) {
-            createDefaultWorkspace([]);
+            createDefaultWorkspace({ accounts: [] });
         } else if (activeId != null) {
             openInWorkspace(activeId);
         }

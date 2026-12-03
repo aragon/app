@@ -109,6 +109,148 @@ describe('workspaceAliasUtils', () => {
         });
     });
 
+    describe('details', () => {
+        const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        const details = {
+            description: 'Pays the grants',
+            avatar,
+            links: [{ name: 'Site', url: 'https://aragon.org' }],
+        };
+        const link = (override?: Record<string, unknown>) => ({
+            name: 'Site',
+            url: 'https://aragon.org',
+            ...override,
+        });
+
+        it('reads the description, avatar and links of a record', () => {
+            expect(workspaceAliasUtils.parse([raw(details)], now)).toEqual([
+                expect.objectContaining({ address: checksum, ...details }),
+            ]);
+        });
+
+        it('accepts a CIDv1 avatar', () => {
+            const cidV1 = `ipfs://b${'a'.repeat(58)}`;
+            expect(
+                workspaceAliasUtils.parse([raw({ avatar: cidV1 })], now)[0]
+                    .avatar,
+            ).toBe(cidV1);
+        });
+
+        it.each([
+            [
+                'a link that is not http or https',
+                { links: [link({ url: 'javascript:alert(1)' })] },
+            ],
+            [
+                'more than 10 links',
+                { links: Array.from({ length: 11 }, () => link()) },
+            ],
+            [
+                'a link name over 128 characters',
+                { links: [link({ name: 'a'.repeat(129) })] },
+            ],
+            [
+                'a link URL over 2048 characters',
+                { links: [link({ url: `https://a.org/${'a'.repeat(2048)}` })] },
+            ],
+            ['a link with an unknown key', { links: [link({ extra: 1 })] }],
+            [
+                'a description over 480 characters',
+                { description: 'a'.repeat(481) },
+            ],
+            [
+                'an avatar that is a web URL',
+                { avatar: 'https://example.org/a.png' },
+            ],
+            ['an avatar that is not a CID', { avatar: 'ipfs://notacid' }],
+        ])('rejects %s, on import and on write', (_, bad) => {
+            expect(() => workspaceAliasUtils.parse([raw(bad)], now)).toThrow();
+            expect(() =>
+                workspaceAliasUtils.upsert(
+                    [],
+                    { address: lower, name: 'Treasury', network: null, ...bad },
+                    now,
+                ),
+            ).toThrow();
+        });
+
+        it('keeps the details on a rename that does not change them', () => {
+            const [stored] = workspaceAliasUtils.upsert(
+                [],
+                { address: lower, name: 'Treasury', network: null, ...details },
+                now,
+            );
+            expect(
+                workspaceAliasUtils.upsert(
+                    [stored],
+                    { address: lower, name: 'Vault', network: null },
+                    now + 1,
+                ),
+            ).toEqual([expect.objectContaining({ name: 'Vault', ...details })]);
+        });
+    });
+
+    describe('find', () => {
+        const all = {
+            address: checksum,
+            name: 'All',
+            network: null,
+            updatedAt: now,
+        };
+        const base = { ...all, name: 'Base', network: Network.BASE_MAINNET };
+
+        it('prefers the name for the network, else the one for all networks', () => {
+            expect(
+                workspaceAliasUtils.find(
+                    [all, base],
+                    lower,
+                    Network.BASE_MAINNET,
+                ),
+            ).toBe(base);
+            expect(
+                workspaceAliasUtils.find(
+                    [all, base],
+                    lower,
+                    Network.ETHEREUM_MAINNET,
+                ),
+            ).toBe(all);
+            expect(workspaceAliasUtils.find([base], lower)).toBeUndefined();
+        });
+    });
+
+    describe('addAccount', () => {
+        const account = { address: lower, network: Network.BASE_MAINNET };
+
+        it('saves the name of an account as the alias of its address, on its network', () => {
+            expect(
+                workspaceAliasUtils.addAccount([], account, {
+                    name: 'Ops Safe',
+                }),
+            ).toEqual([
+                expect.objectContaining({
+                    address: checksum,
+                    name: 'Ops Safe',
+                    network: Network.BASE_MAINNET,
+                }),
+            ]);
+            expect(workspaceAliasUtils.addAccount([], account)).toEqual([]);
+        });
+
+        it('refuses a named account when the workspace holds 500 names', () => {
+            const aliases = Array.from({ length: 500 }, (_, i) => ({
+                address: `0x${(i + 1).toString(16).padStart(40, '0')}`,
+                name: 'a',
+                network: null,
+                updatedAt: now,
+            }));
+            expect(() =>
+                workspaceAliasUtils.addAccount(aliases, account, {
+                    name: 'Ops Safe',
+                }),
+            ).toThrow();
+        });
+    });
+
     describe('upsert', () => {
         const input = { address: lower, name: 'Treasury', network: null };
 

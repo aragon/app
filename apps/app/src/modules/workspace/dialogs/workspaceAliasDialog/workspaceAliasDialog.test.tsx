@@ -211,7 +211,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(getSaveButton()).toBeEnabled();
     });
 
-    it("warns when the address is like one of the workspace's accounts, and compares the name with aliases only", async () => {
+    it("warns when the address is like one of the workspace's accounts, and when the account's name is taken", async () => {
         const lookAlike = '0xd8dA000000000000000000000000000000006045';
         await workspaceService.addWorkspaceAccount({
             urlParams: { id: workspace.id },
@@ -221,8 +221,8 @@ describe('<WorkspaceAliasDialog /> component', () => {
                     type: WorkspaceAccountType.SAFE,
                     address: treasury,
                     network: Network.ETHEREUM_MAINNET,
-                    metadata: { name: 'Main Safe' },
                 },
+                details: { name: 'Main Safe' },
             },
         });
         render(createTestComponent());
@@ -235,9 +235,10 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 /workspaceAliasDialog\.warning\.lookAlike\b/,
             ),
         ).toBeInTheDocument();
+        // The name of an account is an alias, so it is a name already taken.
         expect(
-            screen.queryByText(/workspaceAliasDialog.warning.sameName/),
-        ).not.toBeInTheDocument();
+            screen.getByText(/workspaceAliasDialog.warning.sameName/),
+        ).toBeInTheDocument();
     });
 
     it('edits a saved name with its address fixed, and shows why a stored name is not valid', async () => {
@@ -484,7 +485,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             );
         });
 
-        it('starts on the network of a known account, with no check', async () => {
+        it('starts on the network of an account of the workspace, with no check', async () => {
             await workspaceService.addWorkspaceAccount({
                 urlParams: { id: workspace.id },
                 body: {
@@ -514,7 +515,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
             expect(getBytecodeMock).not.toHaveBeenCalled();
         });
 
-        it("starts with a workspace account's name, which the popover renames, on the account's network", async () => {
+        it("renames an account's name: the form opens with the alias the account was added with", async () => {
             await workspaceService.addWorkspaceAccount({
                 urlParams: { id: workspace.id },
                 body: {
@@ -523,11 +524,16 @@ describe('<WorkspaceAliasDialog /> component', () => {
                         type: WorkspaceAccountType.SAFE,
                         address: treasury,
                         network: Network.POLYGON_MAINNET,
-                        metadata: { name: 'Ops Safe' },
                     },
+                    details: { name: 'Ops Safe' },
                 },
             });
-            render(createTestComponent({ address: treasury }));
+            render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: networkDefinitions[Network.POLYGON_MAINNET].id,
+                }),
+            );
 
             expect(await getAddressInput()).toBeDisabled();
             expect(getNameInput()).toHaveValue('Ops Safe');

@@ -27,6 +27,7 @@ import {
 } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
@@ -115,11 +116,15 @@ export const WorkspaceAccountSelector: React.FC<
         return null;
     }
 
-    // A DAO's avatar comes from the indexed DAO (the registry stores none), a Safe's from its metadata.
+    // A DAO's avatar comes from the indexed DAO (the registry stores none), a Safe's from your name for it.
     const getAccountAvatar = (account?: IWorkspaceAccount) =>
         account?.type === WorkspaceAccountType.DAO
             ? daos[account.id]?.avatar
-            : account?.metadata?.avatar;
+            : workspaceAliasUtils.find(
+                  workspace?.aliases,
+                  account?.address,
+                  account?.network,
+              )?.avatar;
 
     // The stack clones kit avatars, so it can't take WorkspaceAccountAvatar and resolves the Safe logo itself.
     const getStackAvatar = (account?: IWorkspaceAccount) => {

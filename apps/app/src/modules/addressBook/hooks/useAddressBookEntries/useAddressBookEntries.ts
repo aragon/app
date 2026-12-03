@@ -8,6 +8,7 @@ import {
 } from '@/modules/workspace/api/workspaceService';
 import type { IWorkspacePageParams } from '@/shared/types';
 import { addressBookUtils } from '../../utils/addressBookUtils';
+import { useCurrentWorkspace } from '../useCurrentWorkspace';
 import { useDaoNames } from '../useDaoNames';
 
 // One empty list, so a failed load does not change the entries on every render.
@@ -22,10 +23,7 @@ export const useAddressBookEntries = () => {
     // Null outside the App Router, e.g. in tests that do not mock the route.
     const workspaceId = useParams<Partial<IWorkspacePageParams>>()?.workspaceId;
     const { data: workspaces, isError } = useWorkspaceList();
-    const workspace = addressBookUtils.getCurrentWorkspace(
-        workspaces ?? [],
-        workspaceId,
-    );
+    const workspace = useCurrentWorkspace();
     // A list that failed to load is an empty one, so the DAO names still come.
     const daoNames = useDaoNames(
         workspaces ?? (isError ? noWorkspaces : undefined),

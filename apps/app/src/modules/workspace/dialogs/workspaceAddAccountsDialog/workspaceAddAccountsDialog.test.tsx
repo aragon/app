@@ -1,4 +1,5 @@
 import { Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
@@ -124,9 +125,12 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
             ...props,
         };
 
+        // One client per render for both providers, so no test reads a workspace cached by another.
+        const queryClient = new QueryClient();
+
         return (
-            <ReactQueryWrapper>
-                <GukModulesProvider>
+            <ReactQueryWrapper client={queryClient}>
+                <GukModulesProvider queryClient={queryClient}>
                     <Dialog.Root open={true}>
                         <WorkspaceAddAccountsDialog {...completeProps} />
                     </Dialog.Root>
@@ -271,5 +275,49 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
             undefined,
         );
         expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('says a created account gets its own name when its address has your name for all networks, and adds both', async () => {
+        const created = buildAccount(
+            '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+        );
+        await workspaceService.upsertWorkspaceAlias({
+            urlParams: { id: workspace.id },
+            body: {
+                address: created.address,
+                name: 'Everywhere',
+                network: null,
+            },
+        });
+        render(createTestComponent());
+
+        await userEvent.click(
+            await screen.findByRole('button', {
+                name: 'app.workspace.workspaceAddAccountsDialog.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+
+        expect(
+            await screen.findByText(
+                /workspaceAddAccountsDialog\.secondName.*newName=Ops Safe.*oldName=Everywhere/,
+            ),
+        ).toBeInTheDocument();
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(closeSpy).toHaveBeenCalledWith('WORKSPACE_ADD_ACCOUNTS'),
+        );
+        const stored = await workspaceService.getWorkspace({
+            urlParams: { id: workspace.id },
+        });
+        expect(stored.accounts).toEqual([held, created]);
+        expect(
+            stored.aliases?.map(({ name, network }) => [name, network]),
+        ).toEqual([
+            ['Everywhere', null],
+            ['Ops Safe', Network.ETHEREUM_MAINNET],
+        ]);
     });
 });

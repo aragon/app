@@ -72,7 +72,7 @@ describe('addressBookUtils.buildEntries', () => {
         ]);
     });
 
-    it('names the accounts of the current workspace, bound to their network', () => {
+    it('names no address from the account list: the name of an account is its alias', () => {
         const entries = build([
             workspace('current', {
                 accounts: [
@@ -81,40 +81,6 @@ describe('addressBookUtils.buildEntries', () => {
                         type: WorkspaceAccountType.SAFE,
                         address: b,
                         network: Network.BASE_MAINNET,
-                        metadata: { name: 'Ops Safe' },
-                    },
-                    // A DAO account without metadata has no stored name: the DAO API is never read here.
-                    {
-                        id: `${Network.BASE_MAINNET}-${c}`,
-                        type: WorkspaceAccountType.DAO,
-                        address: c,
-                        network: Network.BASE_MAINNET,
-                    },
-                ],
-            }),
-        ]);
-
-        expect(entries.get(addressEntryKey(b, baseId))).toEqual([
-            {
-                label: 'Ops Safe',
-                source: 'known-account',
-                networkLabel: 'Base',
-            },
-        ]);
-        expect(entries.has(addressEntryKey(c, baseId))).toBe(false);
-    });
-
-    it('does not use the accounts of other workspaces as names', () => {
-        const entries = build([
-            workspace('current'),
-            workspace('other', {
-                accounts: [
-                    {
-                        id: `${Network.BASE_MAINNET}-${b}`,
-                        type: WorkspaceAccountType.SAFE,
-                        address: b,
-                        network: Network.BASE_MAINNET,
-                        metadata: { name: 'Their Safe' },
                     },
                 ],
             }),
@@ -141,21 +107,13 @@ describe('addressBookUtils.buildEntries', () => {
         ]);
     });
 
-    it('keeps every name of a key: own, then the current accounts, then other workspaces', () => {
-        const account = {
-            id: `${Network.BASE_MAINNET}-${a}`,
-            type: WorkspaceAccountType.SAFE,
-            address: a,
-            network: Network.BASE_MAINNET,
-            metadata: { name: 'Account' },
-        };
+    it('keeps every name of a key: own, then other workspaces', () => {
         const other = workspace('other', {
             aliases: [alias({ name: 'Theirs', network: Network.BASE_MAINNET })],
         });
 
         const names = build([
             workspace('current', {
-                accounts: [account],
                 aliases: [
                     alias({ name: 'Mine', network: Network.BASE_MAINNET }),
                 ],
@@ -164,11 +122,7 @@ describe('addressBookUtils.buildEntries', () => {
         ]).get(addressEntryKey(a, baseId));
 
         expect(names?.map(({ label, source }) => `${label}:${source}`)).toEqual(
-            [
-                'Mine:workspace',
-                'Account:known-account',
-                'Theirs:other-workspace',
-            ],
+            ['Mine:workspace', 'Theirs:other-workspace'],
         );
     });
 
@@ -196,22 +150,6 @@ describe('addressBookUtils.buildEntries', () => {
                     alias({ name: 'Official Treasury' }),
                     alias({ address: b, name: 'treasury.eth' }),
                     alias({ address: c, name: 'Vault 0x123456' }),
-                ],
-                accounts: [
-                    {
-                        id: 'x',
-                        type: WorkspaceAccountType.SAFE,
-                        address: a,
-                        network: Network.BASE_MAINNET,
-                        metadata: { name: 'Official Aragon Treasury' },
-                    },
-                    {
-                        id: 'y',
-                        type: WorkspaceAccountType.SAFE,
-                        address: b,
-                        network: Network.BASE_MAINNET,
-                        metadata: { name: 'treasury.eth' },
-                    },
                 ],
             }),
             workspace('other', {

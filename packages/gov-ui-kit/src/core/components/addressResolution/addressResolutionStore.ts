@@ -70,7 +70,7 @@ const ownNamesKey = (ownNames: Map<string, Set<string>>) =>
         .sort()
         .join('|');
 
-const isOwn = (entry: IAddressEntry) => entry.source === 'workspace' || entry.source === 'known-account';
+const isOwn = (entry: IAddressEntry) => entry.source === 'workspace';
 const tierOf = (entry: IAddressEntry) => ADDRESS_SOURCE_TIERS.indexOf(entry.source);
 
 const parseKey = (key: string) => {
@@ -132,7 +132,7 @@ export class AddressResolutionStore {
     }
 
     /**
-     * Whether a name is one of your own names (your workspace and its accounts) for another address, compared as
+     * Whether a name is one of your own names (your workspace) for another address, compared as
      * `normalizeName` does. Your name for this address, on any network, does not count.
      */
     isYourNameForAnotherAddress = (name: string, value: string) => {

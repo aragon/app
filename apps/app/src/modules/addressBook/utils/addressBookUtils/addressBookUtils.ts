@@ -63,11 +63,10 @@ class AddressBookUtils {
 
     /**
      * Builds the entries the kit reads, in one pass over the workspaces: the own names of the current workspace (the
-     * route's, else the first by name), its accounts (bound to their network, only the names stored with the
-     * workspace), then the names of the other workspaces, the most recently updated first (ties go to the lowest
-     * workspace ID), then the names of DAOs and plugins, each on its own network. A key keeps every name, in that
-     * order. Every stored name is checked with `validateName` each time, so a name that fails the rules is left out
-     * whatever way it was stored. The kit checks every name it shows, those of DAOs included.
+     * route's, else the first by name), then the names of the other workspaces, the most recently updated first (ties
+     * go to the lowest workspace ID), then the names of DAOs and plugins, each on its own network. A key keeps every
+     * name, in that order. Every stored name is checked with `validateName` each time, so a name that fails the rules
+     * is left out whatever way it was stored. The kit checks every name it shows, those of DAOs included.
      */
     buildEntries = (
         workspaces: IWorkspace[],
@@ -87,27 +86,6 @@ class AddressBookUtils {
                 source: 'workspace',
                 sourceLabel: current?.name,
             });
-        }
-
-        for (const account of current?.accounts ?? []) {
-            const name = account.metadata?.name;
-            const chainId = this.getChainId(account.network);
-
-            if (
-                typeof name === 'string' &&
-                chainId != null &&
-                validateName(name).ok
-            ) {
-                this.addKey(
-                    entries,
-                    addressEntryKey(account.address, chainId),
-                    {
-                        label: name,
-                        source: 'known-account',
-                        networkLabel: networkDefinitions[account.network].name,
-                    },
-                );
-            }
         }
 
         const others = workspaces
@@ -160,7 +138,7 @@ class AddressBookUtils {
     getCurrentWorkspace = (
         workspaces: IWorkspace[],
         currentWorkspaceId?: string,
-    ) =>
+    ): IWorkspace | undefined =>
         workspaces.find((workspace) => workspace.id === currentWorkspaceId) ??
         [...workspaces].sort(
             (x, y) =>

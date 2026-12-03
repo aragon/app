@@ -90,7 +90,7 @@ describe('<CreateWorkspaceFormAccountIdentity /> component', () => {
                                 [
                                     {
                                         label: 'Ops Safe',
-                                        source: 'known-account' as const,
+                                        source: 'workspace' as const,
                                     },
                                 ],
                             ],

@@ -24,7 +24,7 @@ describe('workspace import of unknown fields', () => {
 
     it('rejects a workspace export with an unknown workspace field', async () => {
         const file = JSON.stringify({
-            version: 2,
+            version: 3,
             workspace: { ...body, verified: true },
         });
 
@@ -34,7 +34,7 @@ describe('workspace import of unknown fields', () => {
 
     it('rejects a workspace export with an unknown account field', async () => {
         const file = JSON.stringify({
-            version: 2,
+            version: 3,
             workspace: { ...body, accounts: [{ ...account, isOwn: true }] },
         });
 

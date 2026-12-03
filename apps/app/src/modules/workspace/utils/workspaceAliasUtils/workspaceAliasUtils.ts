@@ -1,9 +1,14 @@
 import { addressUtils, normalizeName, validateName } from '@aragon/gov-ui-kit';
-import type { Network } from '@/shared/api/daoService';
+import type { IResource, Network } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
-import type { IWorkspaceAlias } from '../../api/workspaceService/domain';
+import type {
+    IWorkspaceAccount,
+    IWorkspaceAccountDetails,
+    IWorkspaceAlias,
+    IWorkspaceAliasDetails,
+} from '../../api/workspaceService/domain';
 
-export interface IWorkspaceAliasInput {
+export interface IWorkspaceAliasInput extends IWorkspaceAliasDetails {
     address: string;
     name: string;
     network: Network | null;
@@ -23,6 +28,10 @@ export interface INamedAddress {
 }
 
 const aliasKeys = ['address', 'name', 'network', 'updatedAt'];
+const detailKeys = ['description', 'avatar', 'links'];
+const linkKeys = ['name', 'url'];
+// An IPFS URI of a CIDv0 (base58btc) or a CIDv1 (base32), nothing else.
+const avatarPattern = /^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{50,})$/;
 
 class WorkspaceAliasUtils {
     /**
@@ -35,6 +44,15 @@ class WorkspaceAliasUtils {
      * book is built, this only bounds what is stored.
      */
     readonly maxStoredNameLength = 200;
+
+    /**
+     * Bounds of the details of a name, checked on import and on every write.
+     */
+    readonly maxDescriptionLength = 480;
+    readonly maxLinks = 10;
+    readonly maxLinkNameLength = 128;
+    readonly maxLinkUrlLength = 2048;
+    readonly maxAvatarLength = 128;
 
     /**
      * Reads the aliases of an imported workspace. Records are rebuilt from the known fields, anything else rejects the
@@ -92,20 +110,26 @@ class WorkspaceAliasUtils {
             throw new Error(`The name is not valid (${result.reason}).`);
         }
 
+        const key = this.buildKey({ address, network });
+        const previousKey =
+            previousNetwork === undefined
+                ? key
+                : this.buildKey({ address, network: previousNetwork });
+        const previous = aliases.find(
+            (stored) => this.buildKey(stored) === previousKey,
+        );
+        // A rename keeps the details it does not change.
         const alias: IWorkspaceAlias = {
+            ...this.pickDetails(previous),
+            ...this.parseDetails(input),
             address,
             name,
             network,
             updatedAt: now,
         };
-        const replaced = new Set([this.buildKey(alias)]);
-
-        if (previousNetwork !== undefined) {
-            replaced.add(this.buildKey({ address, network: previousNetwork }));
-        }
 
         const others = aliases.filter(
-            (stored) => !replaced.has(this.buildKey(stored)),
+            (stored) => ![key, previousKey].includes(this.buildKey(stored)),
         );
 
         if (others.length >= this.maxAliasesPerWorkspace) {
@@ -115,6 +139,49 @@ class WorkspaceAliasUtils {
         }
 
         return [...others, alias];
+    };
+
+    /**
+     * Saves the name and details of an account as the alias of its address on its network.
+     *
+     * @throws {Error} when the details are not valid, or the workspace holds too many names.
+     */
+    addAccount = (
+        aliases: IWorkspaceAlias[],
+        account: Pick<IWorkspaceAccount, 'address' | 'network'>,
+        details?: IWorkspaceAccountDetails,
+    ): IWorkspaceAlias[] =>
+        details == null
+            ? aliases
+            : this.upsert(
+                  aliases,
+                  {
+                      ...details,
+                      address: account.address,
+                      network: account.network,
+                  },
+                  Date.now(),
+              );
+
+    /**
+     * The name of an address on a network as the address book shows it: the one saved for the network, else the one
+     * for all networks.
+     */
+    find = (
+        aliases: IWorkspaceAlias[] = [],
+        address?: string,
+        network?: Network,
+    ): IWorkspaceAlias | undefined => {
+        const named = aliases.filter(
+            (alias) =>
+                address != null &&
+                addressUtils.isAddressEqual(alias.address, address),
+        );
+
+        return (
+            named.find((alias) => alias.network === network) ??
+            named.find((alias) => alias.network == null)
+        );
     };
 
     remove = (
@@ -181,8 +248,8 @@ class WorkspaceAliasUtils {
         const keys = Object.keys(record);
 
         if (
-            keys.length !== aliasKeys.length ||
-            !keys.every((key) => aliasKeys.includes(key))
+            !aliasKeys.every((key) => keys.includes(key)) ||
+            !keys.every((key) => [...aliasKeys, ...detailKeys].includes(key))
         ) {
             throw new Error('An alias has missing or unknown fields.');
         }
@@ -208,12 +275,82 @@ class WorkspaceAliasUtils {
         }
 
         return {
+            ...this.parseDetails(record),
             address: this.parseAddress(address),
             name,
             network: this.parseNetwork(network),
             updatedAt: Math.min(updatedAt, importedAt),
         };
     };
+
+    // The details of a record, each checked against its bounds: text, an IPFS avatar, http or https links.
+    private parseDetails = (record: object): IWorkspaceAliasDetails => {
+        const { description, avatar, links } = record as Record<
+            string,
+            unknown
+        >;
+
+        if (
+            description !== undefined &&
+            (typeof description !== 'string' ||
+                description.length > this.maxDescriptionLength)
+        ) {
+            throw new Error('The description of an alias is not valid.');
+        }
+
+        if (
+            avatar !== undefined &&
+            (typeof avatar !== 'string' ||
+                avatar.length > this.maxAvatarLength ||
+                !avatarPattern.test(avatar))
+        ) {
+            throw new Error('The avatar of an alias must be an IPFS URI.');
+        }
+
+        if (
+            links !== undefined &&
+            (!Array.isArray(links) || links.length > this.maxLinks)
+        ) {
+            throw new Error('The links of an alias are not valid.');
+        }
+
+        return {
+            ...(description !== undefined && { description }),
+            ...(avatar !== undefined && { avatar }),
+            ...(links !== undefined && { links: links.map(this.parseLink) }),
+        };
+    };
+
+    private parseLink = (value: unknown): IResource => {
+        const { name, url } = (value ?? {}) as Record<string, unknown>;
+        const isValid =
+            typeof value === 'object' &&
+            Object.keys(value as object).every((key) =>
+                linkKeys.includes(key),
+            ) &&
+            typeof name === 'string' &&
+            name.length <= this.maxLinkNameLength &&
+            typeof url === 'string' &&
+            url.length <= this.maxLinkUrlLength &&
+            URL.canParse(url) &&
+            ['http:', 'https:'].includes(new URL(url).protocol);
+
+        if (!isValid) {
+            throw new Error('A link of an alias is not valid.');
+        }
+
+        return { name: name as string, url: url as string };
+    };
+
+    private pickDetails = (
+        alias?: IWorkspaceAliasDetails,
+    ): IWorkspaceAliasDetails => ({
+        ...(alias?.description !== undefined && {
+            description: alias.description,
+        }),
+        ...(alias?.avatar !== undefined && { avatar: alias.avatar }),
+        ...(alias?.links !== undefined && { links: alias.links }),
+    });
 
     // A mixed-case address must match its checksum; an all-lowercase one is accepted and checksummed.
     private parseAddress = (value: unknown): string => {

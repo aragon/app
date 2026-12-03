@@ -9,19 +9,13 @@ export const ADDRESS_TEXT_SEPARATOR = '›';
 /**
  * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown.
  */
-export type AddressSource = 'workspace' | 'other-workspace' | 'known-account' | 'dao' | 'ens';
+export type AddressSource = 'workspace' | 'other-workspace' | 'dao' | 'ens';
 
 /**
- * Tiers in order of preference: your own names, then the current workspace's accounts, then other workspaces, then the
- * names of DAOs and their plugins, then ENS.
+ * Tiers in order of preference: your own names, then other workspaces, then the names of DAOs and their plugins, then
+ * ENS.
  */
-export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = [
-    'workspace',
-    'known-account',
-    'other-workspace',
-    'dao',
-    'ens',
-];
+export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = ['workspace', 'other-workspace', 'dao', 'ens'];
 
 export interface IAddressEntry {
     /**

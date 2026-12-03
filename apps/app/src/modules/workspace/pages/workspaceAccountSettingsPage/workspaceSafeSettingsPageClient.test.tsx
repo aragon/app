@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as useCurrentWorkspaceModule from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
 import {
@@ -8,11 +9,7 @@ import {
     generateReactQueryResultSuccess,
     generateSafeInfoResponse,
 } from '@/shared/testUtils';
-import {
-    type IWorkspaceAccount,
-    WorkspaceAccountType,
-} from '../../api/workspaceService';
-import * as useWorkspaceAccountOptionsHook from '../../hooks/useWorkspaceAccountOptions';
+import { generateWorkspace } from '../../testUtils';
 import {
     type IWorkspaceSafeSettingsPageClientProps,
     WorkspaceSafeSettingsPageClient,
@@ -23,44 +20,29 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
 
     const useSafeInfoSpy = jest.spyOn(safeServiceApi, 'useSafeInfo');
-    const useWorkspaceAccountOptionsSpy = jest.spyOn(
-        useWorkspaceAccountOptionsHook,
-        'useWorkspaceAccountOptions',
+    const useCurrentWorkspaceSpy = jest.spyOn(
+        useCurrentWorkspaceModule,
+        'useCurrentWorkspace',
     );
 
-    const safeAccount: IWorkspaceAccount = {
-        id: accountId,
-        type: WorkspaceAccountType.SAFE,
-        address,
-        network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe', description: 'Pays the grants' },
-    };
-
-    const mockActiveOption = (
-        option?: Partial<useWorkspaceAccountOptionsHook.IWorkspaceAccountOption>,
-    ) => {
-        const activeOption: useWorkspaceAccountOptionsHook.IWorkspaceAccountOption =
-            {
-                id: accountId,
-                label: 'Grants Safe',
-                account: safeAccount,
-                isAllAccounts: false,
-                isExternal: false,
-                ...option,
-            };
-
-        useWorkspaceAccountOptionsSpy.mockReturnValue({
-            options: [activeOption],
-            accountId,
-            activeOption,
-            isAllAccounts: false,
-            scopedAccounts: [safeAccount],
-            isPending: false,
-        });
-    };
+    // The description your workspace keeps for the Safe.
+    const mockDescription = (description?: string) =>
+        useCurrentWorkspaceSpy.mockReturnValue(
+            generateWorkspace({
+                aliases: [
+                    {
+                        address,
+                        network: Network.ETHEREUM_SEPOLIA,
+                        name: 'Grants Safe',
+                        updatedAt: 1,
+                        ...(description != null && { description }),
+                    },
+                ],
+            }),
+        );
 
     beforeEach(() => {
-        mockActiveOption();
+        mockDescription('Pays the grants');
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateSafeInfoResponse({
@@ -76,7 +58,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
 
     afterEach(() => {
         useSafeInfoSpy.mockReset();
-        useWorkspaceAccountOptionsSpy.mockReset();
+        useCurrentWorkspaceSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -145,9 +127,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     });
 
     it('leaves the summary out for an account with no description', () => {
-        mockActiveOption({
-            account: { ...safeAccount, metadata: { name: 'Grants Safe' } },
-        });
+        mockDescription();
         render(createTestComponent());
 
         expect(
@@ -155,15 +135,8 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('renders the blockchain and address of the Safe while no option resolves the account', () => {
-        useWorkspaceAccountOptionsSpy.mockReturnValue({
-            options: [],
-            accountId,
-            activeOption: undefined,
-            isAllAccounts: false,
-            scopedAccounts: [],
-            isPending: true,
-        });
+    it('renders the blockchain and address of the Safe when your workspace keeps nothing for it', () => {
+        useCurrentWorkspaceSpy.mockReturnValue(generateWorkspace());
         render(createTestComponent());
 
         expect(screen.getByText('Ethereum Sepolia')).toBeInTheDocument();

@@ -287,7 +287,7 @@ export const NetworkBound: Story = {
     render: () => (
         <Resolved
             chainId={8453}
-            entry={{ label: 'Base Safe', source: 'known-account', networkLabel: 'Base' }}
+            entry={{ label: 'Base Safe', source: 'workspace', networkLabel: 'Base' }}
             entryChainId={8453}
         />
     ),

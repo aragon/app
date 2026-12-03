@@ -30,7 +30,6 @@ describe('<WorkspaceSafeTransactionsAsideCard /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address: safeAddress,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe' },
     };
 
     const mockTransactions = (options?: {

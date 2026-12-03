@@ -9,7 +9,6 @@ import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
-    type IWorkspaceAccountMetadata,
     type IWorkspaceAlias,
     type IWorkspaceTarget,
     WorkspaceAccountType,
@@ -17,6 +16,7 @@ import {
 } from './domain';
 import type {
     IAddWorkspaceAccountParams,
+    ICreateDefaultWorkspaceParams,
     ICreateWorkspaceParams,
     IGetWorkspaceParams,
     IRemoveWorkspaceAccountParams,
@@ -46,10 +46,9 @@ interface IWorkspaceStorage {
 }
 
 /**
- * Version of the single-workspace export format, bumped on breaking changes to it. Version 2 carries the aliases of
- * the workspace; version 1 files still import, with an empty address book.
+ * Version of the single-workspace export format, bumped on breaking changes to it. Only this version imports.
  */
-const workspaceExportVersion = 2;
+const workspaceExportVersion = 3;
 
 /**
  * Limits of an imported file, so a hostile file cannot fill the browser storage.
@@ -76,8 +75,7 @@ const hasOnlyKeys = (value: object, keys: readonly string[]) =>
     Object.keys(value).every((key) => keys.includes(key));
 
 const linkKeys = ['name', 'url'];
-const accountMetadataKeys = ['name', 'description', 'avatar', 'links'];
-const accountKeys = ['id', 'type', 'address', 'network', 'metadata'];
+const accountKeys = ['id', 'type', 'address', 'network'];
 const targetKeys = ['address', 'network'];
 const workspaceKeys = [
     'id',
@@ -95,28 +93,12 @@ const pickLink = (link: IResource): IResource => ({
     url: link.url,
 });
 
-const pickAccount = (account: IWorkspaceAccount): IWorkspaceAccount => {
-    const { id, type, address, network, metadata } = account;
-
-    return {
-        id,
-        type,
-        address,
-        network,
-        ...(metadata != null && {
-            metadata: {
-                name: metadata.name,
-                ...(metadata.description != null && {
-                    description: metadata.description,
-                }),
-                ...(metadata.avatar != null && { avatar: metadata.avatar }),
-                ...(metadata.links != null && {
-                    links: metadata.links.map(pickLink),
-                }),
-            },
-        }),
-    };
-};
+const pickAccount = ({
+    id,
+    type,
+    address,
+    network,
+}: IWorkspaceAccount): IWorkspaceAccount => ({ id, type, address, network });
 
 /**
  * Copies the known fields of a stored workspace, so a field the app does not know is never exported.
@@ -137,17 +119,25 @@ const pickWorkspaceFields = (
         network,
     })),
     aliases: (workspace.aliases ?? []).map(
-        ({ address, name, network, updatedAt }) => ({
+        ({
             address,
             name,
             network,
             updatedAt,
+            description,
+            avatar,
+            links,
+        }) => ({
+            address,
+            name,
+            network,
+            updatedAt,
+            ...(description !== undefined && { description }),
+            ...(avatar !== undefined && { avatar }),
+            ...(links !== undefined && { links: links.map(pickLink) }),
         }),
     ),
 });
-
-const isOptionalString = (value: unknown) =>
-    value == null || typeof value === 'string';
 
 const isWorkspaceLink = (value: unknown): value is IResource => {
     if (value == null || typeof value !== 'object') {
@@ -162,26 +152,6 @@ const isWorkspaceLink = (value: unknown): value is IResource => {
         typeof link.url === 'string' &&
         URL.canParse(link.url) &&
         ['http:', 'https:'].includes(new URL(link.url).protocol)
-    );
-};
-
-const isWorkspaceAccountMetadata = (
-    value: unknown,
-): value is IWorkspaceAccountMetadata => {
-    if (value == null || typeof value !== 'object' || Array.isArray(value)) {
-        return false;
-    }
-
-    const metadata = value as Partial<IWorkspaceAccountMetadata>;
-
-    return (
-        hasOnlyKeys(metadata, accountMetadataKeys) &&
-        typeof metadata.name === 'string' &&
-        isOptionalString(metadata.description) &&
-        isOptionalString(metadata.avatar) &&
-        (metadata.links == null ||
-            (Array.isArray(metadata.links) &&
-                metadata.links.every(isWorkspaceLink)))
     );
 };
 
@@ -206,9 +176,7 @@ const isWorkspaceAccount = (value: unknown): value is IWorkspaceAccount => {
             workspaceUtils.buildAccountId({
                 network: account.network,
                 address: account.address,
-            }) &&
-        (account.metadata == null ||
-            isWorkspaceAccountMetadata(account.metadata))
+            })
     );
 };
 
@@ -267,19 +235,17 @@ const parseWorkspaceExport = (rawExport: string): Omit<IWorkspace, 'id'> => {
     const workspaceExport = parsed as Partial<IWorkspaceExport> | null;
 
     if (
-        (workspaceExport?.version !== workspaceExportVersion &&
-            workspaceExport?.version !== 1) ||
+        workspaceExport?.version !== workspaceExportVersion ||
         !isWorkspaceBody(workspaceExport.workspace)
     ) {
         throw new Error('The selected file is not a valid workspace export.');
     }
 
     const { id: _id, ...workspace } = workspaceExport.workspace as IWorkspace;
-    // Version 1 files have no address book.
-    const aliases =
-        workspaceExport.version === 1
-            ? []
-            : workspaceAliasUtils.parse(workspace.aliases ?? [], Date.now());
+    const aliases = workspaceAliasUtils.parse(
+        workspace.aliases ?? [],
+        Date.now(),
+    );
 
     return { ...workspace, aliases };
 };
@@ -411,15 +377,29 @@ class WorkspaceService {
         Object.values(this.getStoredWorkspaces(this.getStorage(scope)));
 
     /**
-     * Persists the default workspace with the given accounts next to the stored ones.
+     * Persists the default workspace with the given accounts next to the stored ones, the details of each account (by
+     * its ID) saved as its alias.
      *
+     * @throws {Error} when the details of an account are not valid.
      * @throws {AragonBackendServiceError} `workspaceStorageError` when browser storage rejects the write.
      */
     createDefaultWorkspace = async (
-        accounts: IWorkspaceAccount[],
+        params: ICreateDefaultWorkspaceParams,
     ): Promise<IWorkspace> => {
+        const { accounts, details = {} } = params;
         const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
-        const defaultWorkspace = this.buildDefaultWorkspace(accounts);
+        const defaultWorkspace = this.buildDefaultWorkspace(
+            accounts,
+            accounts.reduce<IWorkspaceAlias[]>(
+                (aliases, account) =>
+                    workspaceAliasUtils.addAccount(
+                        aliases,
+                        account,
+                        details[account.id],
+                    ),
+                [],
+            ),
+        );
         this.persistWorkspaces(
             {
                 ...this.getStoredWorkspaces(target),
@@ -452,8 +432,10 @@ class WorkspaceService {
     /**
      * Appends an account to a stored workspace, reading and writing the registry in one step rather than taking the
      * whole workspace from the caller, so a change stored since the caller read it (e.g. from another tab) is kept.
-     * An account the workspace already holds is not added twice.
+     * An account the workspace already holds is not added twice. Its details are saved as the alias of its address on
+     * its network.
      *
+     * @throws {Error} when the details are not valid, or the workspace holds too many names.
      * @throws {AragonBackendServiceError} `notFoundCode` when the workspace is not stored, `workspaceStorageError`
      * when local storage rejects to write.
      */
@@ -462,7 +444,7 @@ class WorkspaceService {
     ): Promise<IWorkspace> => {
         const { urlParams, body } = params;
         const { id } = urlParams;
-        const { account } = body;
+        const { account, details } = body;
 
         const target = this.getWorkspaceStorage(id);
         const workspaces = this.getStoredWorkspaces(target);
@@ -483,6 +465,11 @@ class WorkspaceService {
         const workspace: IWorkspace = {
             ...storedWorkspace,
             accounts: [...storedWorkspace.accounts, account],
+            aliases: workspaceAliasUtils.addAccount(
+                storedWorkspace.aliases ?? [],
+                account,
+                details,
+            ),
         };
 
         this.persistWorkspaces({ ...workspaces, [id]: workspace }, target);
@@ -768,6 +755,7 @@ class WorkspaceService {
      */
     private buildDefaultWorkspace = (
         accounts: IWorkspaceAccount[],
+        aliases: IWorkspaceAlias[],
     ): IWorkspace => ({
         id: `${workspaceUtils.slugify(defaultWorkspaceName)}-${crypto.randomUUID().slice(0, 8)}`,
         name: defaultWorkspaceName,
@@ -776,6 +764,7 @@ class WorkspaceService {
         links: [],
         accounts,
         targets: [],
+        aliases,
     });
 
     /**
@@ -809,9 +798,16 @@ class WorkspaceService {
         target: IWorkspaceStorage,
     ) => {
         const { storage, key } = target;
+        // Accounts keep only their four fields: anything stored on them before (a name) is dropped, not converted.
+        const stored = Object.fromEntries(
+            Object.entries(workspaces).map(([id, workspace]) => [
+                id,
+                { ...workspace, accounts: workspace.accounts.map(pickAccount) },
+            ]),
+        );
 
         try {
-            storage.setItem(key, JSON.stringify(workspaces));
+            storage.setItem(key, JSON.stringify(stored));
         } catch (error: unknown) {
             throw this.buildStorageError(error);
         }

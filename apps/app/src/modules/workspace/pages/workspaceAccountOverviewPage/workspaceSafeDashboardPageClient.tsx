@@ -8,6 +8,7 @@ import {
     IconType,
 } from '@aragon/gov-ui-kit';
 import safeWallet from '@/assets/images/safeWallet.png';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { SafePendingTransactionList } from '@/modules/safe/components/safePendingTransactionList';
 import type { Network } from '@/shared/api/daoService';
@@ -21,6 +22,7 @@ import { WorkspaceMemberList } from '../../components/workspaceMemberList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAccountText } from '../../hooks/useWorkspaceAccountText';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceSafeDashboardPageClientProps {
@@ -79,8 +81,12 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     // The option's label is the account's text already; the address alone serves until the options load.
     const addressText = useWorkspaceAccountText({ network, address });
     const name = activeOption?.label ?? addressText;
-    const avatar =
-        ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src;
+    const alias = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        address,
+        network,
+    );
+    const avatar = ipfsUtils.cidToSrc(alias?.avatar) ?? safeWallet.src;
 
     const accountId = workspaceUtils.buildAccountId({ network, address });
     const getSectionUrl = (section: string) =>

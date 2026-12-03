@@ -9,6 +9,7 @@ import {
     DefinitionList,
     type IDefinitionSetting,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import {
     safeAppAccountUrl,
     safeShortNameFromNetwork,
@@ -20,7 +21,7 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceSafeSettingsPageClientProps {
@@ -58,7 +59,6 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
     const { workspaceId, network, address: rawAddress } = props;
 
     const { t } = useTranslations();
-    const { activeOption } = useWorkspaceAccountOptions();
     const { buildEntityUrl } = useDaoChain({ network });
 
     const address = addressUtils.getChecksum(rawAddress);
@@ -69,7 +69,9 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
         { enabled: isSafeServed },
     );
 
-    const description = activeOption?.account?.metadata?.description?.trim();
+    const description = workspaceAliasUtils
+        .find(useCurrentWorkspace()?.aliases, address, network)
+        ?.description?.trim();
 
     const safeHref =
         safeAppAccountUrl({ network, address }) ??

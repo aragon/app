@@ -135,7 +135,7 @@ describe('<WorkspaceAccountItem /> component', () => {
     });
 
     it('shows a named account once, with the plain short address below, when the address book names it too', () => {
-        // The workspace names the account (a known account) and ENS names the same address.
+        // Your workspace names the account and ENS names the same address.
         render(
             <AddressResolutionProvider
                 entries={
@@ -148,7 +148,7 @@ describe('<WorkspaceAccountItem /> component', () => {
                             [
                                 {
                                     label: 'Main treasury',
-                                    source: 'known-account' as const,
+                                    source: 'workspace' as const,
                                 },
                             ],
                         ],
@@ -158,11 +158,7 @@ describe('<WorkspaceAccountItem /> component', () => {
                     Promise.resolve([{ label: 'treasury.eth', source: 'ens' }])
                 }
             >
-                {createTestComponent({
-                    account: buildAccount({
-                        metadata: { name: 'Main treasury' },
-                    }),
-                })}
+                {createTestComponent()}
             </AddressResolutionProvider>,
         );
 

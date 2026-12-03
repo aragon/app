@@ -4,7 +4,7 @@
 
 Add the address book: names for addresses, saved per workspace and network.
 
-- Store, with workspace export version 2 and bounded imports. A provider feeds the kit, so every address in the app shows its name.
+- One store: the workspace's names (aliases) hold every name, with an optional description, avatar (`ipfs://` only) and links (http and https only), all bounded. Accounts keep only their ID, type, address and network; a named account saves its name and details as the alias of its address on its network, and keeps it when removed. Workspace export version 3; earlier files no longer import, and names stored on accounts before are dropped. A provider feeds the kit, so every address in the app shows its name.
 - Names show in accounts, workspace titles, navigation, member lists, the member page, vote lists and the permissions views. An unnamed address shows its ENS name (Aragon registry names without `.aragon.eth`), else its short address. The member page drops its separate ENS row: the address row shows the name, ENS included, only when the ENS name points back to the address.
 - The address popover lists every name of the address, each with where it comes from: your workspace, other workspaces, DAOs and their plugins, ENS. The name a DAO or plugin chose for itself is marked "(self-reported)", unless the DAO is an account of the workspace. ENS is looked up when nothing else names the address, or when the popover opens.
 - A "Name this address" or "Rename" button in every address popover, opening the name dialog with your name filled in; with one workspace the name is saved there without asking. The workspace admin settings have an address book section to add, edit and remove names.

@@ -194,7 +194,7 @@ describe('<SafeMultisigProposalVotingSummary /> component', () => {
         expect(screen.getByText('0x0000…0001')).toBeInTheDocument();
     });
 
-    // The body is a contract, so its name is saved for its network: the page's network decides.
+    // The body is a contract, so its name holds on its network only: the page's network decides.
     it.each([
         { network: Network.ETHEREUM_MAINNET, expected: 'Treasury Safe' },
         { network: Network.BASE_MAINNET, expected: '0x0000…0001' },
@@ -210,7 +210,7 @@ describe('<SafeMultisigProposalVotingSummary /> component', () => {
                     [
                         {
                             label: 'Treasury Safe',
-                            source: 'known-account' as const,
+                            source: 'dao' as const,
                         },
                     ],
                 ],

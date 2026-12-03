@@ -223,7 +223,7 @@ describe('<AddressOutput /> address resolution', () => {
             );
             const { rerender } = render(tree(new Map()));
             expect(screen.queryByRole('img', { name: /You saved this name/ })).not.toBeInTheDocument();
-            rerender(tree(new Map([[addressEntryKey(other, 0), [{ label: 'Treasury', source: 'known-account' }]]])));
+            rerender(tree(new Map([[addressEntryKey(other, 0), [{ label: 'Treasury', source: 'workspace' }]]])));
             expect(screen.getByRole('img', { name: /You saved this name/ })).toBeInTheDocument();
         });
     });
@@ -549,11 +549,8 @@ describe('<AddressOutput /> address resolution', () => {
             return screen.findByRole('tooltip');
         };
 
-        it.each([
-            ['your workspace', own],
-            ['your workspace accounts', { label: 'Treasury', source: 'known-account' }],
-        ] as const)('is your own name from %s, with the pencil to rename it', async (_, entry) => {
-            setup(undefined, { entry, onEdit: jest.fn() });
+        it('is your own name, with the pencil to rename it', async () => {
+            setup(undefined, { entry: own, onEdit: jest.fn() });
             const popover = await hover('Treasury, show address');
             expect(within(popover).getByText('Treasury')).toBeInTheDocument();
             expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();

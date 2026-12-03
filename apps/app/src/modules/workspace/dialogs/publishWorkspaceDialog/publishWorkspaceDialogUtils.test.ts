@@ -73,12 +73,12 @@ describe('publishWorkspaceDialog utils', () => {
                         type: WorkspaceAccountType.DAO,
                         address: accountAddress,
                         network: Network.ETHEREUM_SEPOLIA,
-                        metadata: undefined,
                     },
                 ],
                 targets: [
                     { address: targetAddress, network: Network.CITREA_MAINNET },
                 ],
+                aliases: [],
             });
         });
 
@@ -93,7 +93,10 @@ describe('publishWorkspaceDialog utils', () => {
             expect(workspace.avatar).toEqual('ipfs://workspace-cid');
         });
 
-        it('stores the account metadata when the account has been named', () => {
+        const avatarCid =
+            'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+
+        it('saves a named account as the alias of its address, on its network, the account keeping four fields', () => {
             const values = buildValues({
                 accounts: [
                     buildAccount({
@@ -107,18 +110,31 @@ describe('publishWorkspaceDialog utils', () => {
 
             const workspace = publishWorkspaceDialogUtils.buildWorkspace({
                 values,
-                accountAvatarUris: ['ipfs://account-cid'],
+                accountAvatarUris: [avatarCid],
                 accountInfos,
             });
 
-            expect(workspace.accounts[0].metadata).toEqual({
-                name: 'Main multisig',
-                description: 'The main multisig',
-                avatar: 'ipfs://account-cid',
-            });
+            expect(workspace.accounts).toEqual([
+                {
+                    id: `ethereum-sepolia-${accountAddress}`,
+                    type: WorkspaceAccountType.DAO,
+                    address: accountAddress,
+                    network: Network.ETHEREUM_SEPOLIA,
+                },
+            ]);
+            expect(workspace.aliases).toEqual([
+                {
+                    address: accountAddress,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    name: 'Main multisig',
+                    description: 'The main multisig',
+                    avatar: avatarCid,
+                    updatedAt: expect.any(Number),
+                },
+            ]);
         });
 
-        it('omits the account metadata when the metadata section has been left empty', () => {
+        it('saves no alias when the metadata section has been left empty', () => {
             const values = buildValues({
                 accounts: [
                     buildAccount({ metadata: { name: '', description: '' } }),
@@ -131,10 +147,10 @@ describe('publishWorkspaceDialog utils', () => {
                 accountInfos,
             });
 
-            expect(workspace.accounts[0].metadata).toBeUndefined();
+            expect(workspace.aliases).toEqual([]);
         });
 
-        it('omits an empty account metadata description', () => {
+        it('omits an empty description from the alias', () => {
             const values = buildValues({
                 accounts: [
                     buildAccount({
@@ -149,7 +165,7 @@ describe('publishWorkspaceDialog utils', () => {
                 accountInfos,
             });
 
-            expect(workspace.accounts[0].metadata?.description).toBeUndefined();
+            expect(workspace.aliases?.[0]).not.toHaveProperty('description');
         });
     });
 

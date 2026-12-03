@@ -9,11 +9,10 @@ export type IAddressTitle = Pick<IResolvedName, 'label' | 'warnings'> & Partial<
 export const isResolvedName = (name?: IAddressTitle): name is IResolvedName => name?.source != null;
 
 /**
- * Whether a name is yours (your workspace and its accounts) on this network or on all networks.
+ * Whether a name is yours (your workspace) on this network or on all networks.
  */
 const isYoursOn = (name: IResolvedName, network?: number) =>
-    (name.source === 'workspace' || name.source === 'known-account') &&
-    (name.chainId === 0 || name.chainId === network);
+    name.source === 'workspace' && (name.chainId === 0 || name.chainId === network);
 
 /**
  * A given name passes the checks of a saved name: safe to show, and not looking like an address. One that fails is

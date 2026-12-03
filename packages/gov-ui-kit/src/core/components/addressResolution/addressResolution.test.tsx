@@ -343,14 +343,13 @@ describe('address resolution', () => {
     });
 
     describe('ordered list', () => {
-        it('lists every name, by tier: yours (network, then all), accounts, other workspaces, DAO, ENS, other networks', async () => {
+        it('lists every name, by tier: yours (network, then all), other workspaces, DAO, ENS, other networks', async () => {
             const entries = entriesOf(
                 [a, 137, own('Polygon thing')],
                 [a, 0, own('Everywhere')],
                 [a, 0, other('Newest', { sourceLabel: 'W1' })],
                 [a, 0, other('Older', { sourceLabel: 'W2' })],
                 [a, 8453, { label: 'Some DAO', source: 'dao' }],
-                [a, 8453, { label: 'Account', source: 'known-account' }],
                 [a, 8453, own('Base Safe')],
             );
             const resolve = jest.fn().mockResolvedValue([{ label: 'a.eth', source: 'ens' }]);
@@ -359,7 +358,6 @@ describe('address resolution', () => {
             expect(result.current.names.map(({ label, chainId }) => `${label}:${chainId}`)).toEqual([
                 'Base Safe:8453',
                 'Everywhere:0',
-                'Account:8453',
                 'Newest:0',
                 'Older:0',
                 'Some DAO:8453',
@@ -557,7 +555,7 @@ describe('address resolution', () => {
         ])(
             'shows %p with a warning and its unsafe characters made visible, from every source',
             async (label, shown, warning) => {
-                for (const source of ['workspace', 'known-account', 'other-workspace', 'ens'] as const) {
+                for (const source of ['workspace', 'other-workspace', 'ens'] as const) {
                     const entry = { label, source, sourceLabel: 'W' };
                     const expected = {
                         label: shown,
@@ -600,7 +598,7 @@ describe('address resolution', () => {
                 warnings: ['address-like-name'],
             });
             const account = hook(a, {
-                entries: entriesOf([a, 0, { label: '0×AbC1…dEf2', source: 'known-account' }]),
+                entries: entriesOf([a, 0, own('0×AbC1…dEf2')]),
             });
             expect(account.result.current.warnings).toEqual(['address-like-name']);
         });
@@ -617,11 +615,8 @@ describe('address resolution', () => {
     });
 
     describe('same-name-as-yours', () => {
-        it('warns on an other-workspace name equal to an own account name for another address', () => {
-            const entries = entriesOf(
-                [a, 1, { label: 'Main Safe', source: 'known-account' }],
-                [b, 0, other('Main Safe')],
-            );
+        it('warns on an other-workspace name equal to your name for another address on one network', () => {
+            const entries = entriesOf([a, 1, own('Main Safe')], [b, 0, other('Main Safe')]);
             const { result } = hook(b, { entries });
             expect(result.current).toMatchObject({ label: 'Main Safe', warnings: ['same-name-as-yours'] });
         });
@@ -733,7 +728,7 @@ describe('address resolution', () => {
         it('looks for your names saved for another network only when no tier has a name here', () => {
             const entries = entriesOf(
                 [a, 137, own('Polygon thing')],
-                [a, 1, { label: 'Treasury', source: 'known-account' }],
+                [a, 1, { label: 'Treasury', source: 'dao' }],
                 [b, 137, own('Polygon thing')],
                 [b, 0, { label: 'b.eth', source: 'ens' }],
             );
@@ -760,11 +755,8 @@ describe('address resolution', () => {
             expect(result.current).toMatchObject({ label: 'Polygon thing', warnings: ['other-network'] });
         });
 
-        it('finds only your own names on another network, not the accounts, other workspaces or ENS', () => {
-            const entries = entriesOf(
-                [a, 137, { label: 'Account', source: 'known-account' }],
-                [b, 137, other('Theirs')],
-            );
+        it('finds only your own names on another network, not DAOs, other workspaces or ENS', () => {
+            const entries = entriesOf([a, 137, { label: 'Some DAO', source: 'dao' }], [b, 137, other('Theirs')]);
             expect(hook(a, { entries, chainId: 1 }).result.current.label).toBeUndefined();
             expect(hook(b, { entries, chainId: 1 }).result.current.label).toBeUndefined();
         });
@@ -780,12 +772,12 @@ describe('address resolution', () => {
             expect(hook(a, { entries, chainId: 1 }, 8453).result.current.label).toBe('Base Safe');
         });
 
-        it('ranks across tiers: own beats the accounts, accounts beat other workspaces, then ENS', () => {
+        it('ranks across tiers: own beats other workspaces, other workspaces beat DAOs, then ENS', () => {
             const entries = entriesOf(
                 [a, 0, own('Mine')],
                 [a, 8453, other('Theirs')],
-                [b, 8453, { label: 'Account', source: 'known-account' }],
-                [b, 0, other('Theirs')],
+                [b, 8453, other('Account')],
+                [b, 0, { label: 'Some DAO', source: 'dao' }],
                 [c, 0, { label: 'x.eth', source: 'ens' }],
                 [c, 8453, other('Theirs')],
             );

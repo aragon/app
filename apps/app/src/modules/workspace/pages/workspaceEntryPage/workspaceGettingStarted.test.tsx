@@ -212,7 +212,10 @@ describe('<WorkspaceGettingStarted /> component', () => {
                 `/workspace/${workspace.id}/all/overview`,
             ),
         );
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([]);
+        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith({
+            accounts: [],
+            details: {},
+        });
         expect(workspaceWelcomeUtils.isWelcomePending()).toBe(true);
     });
 
@@ -226,7 +229,10 @@ describe('<WorkspaceGettingStarted /> component', () => {
         await userEvent.click(getAddButton());
 
         await waitFor(() => expect(replaceMock).toHaveBeenCalled());
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([first, second]);
+        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith({
+            accounts: [first, second],
+            details: {},
+        });
     });
 
     it('disables adding until an account is picked', async () => {
@@ -303,6 +309,29 @@ describe('<WorkspaceGettingStarted /> component', () => {
             undefined,
         );
         expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it('creates the workspace with the name of an account it created, saved as its alias', async () => {
+        const created = buildAccount(
+            '0x9cE7B2b1F8a1A7d2dF0E43a4f7C2B1a3E5d6C7b8',
+        );
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.workspace.workspaceGettingStarted.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith({
+                accounts: [created],
+                details: { [created.id]: { name: 'Ops Safe' } },
+            }),
+        );
     });
 
     it('tells how far the scan of the networks is while suggestions load', () => {

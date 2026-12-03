@@ -7,6 +7,7 @@ import {
     IconType,
     Tag,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -16,6 +17,7 @@ import {
     WorkspaceAccountType,
 } from '../../api/workspaceService';
 import { useWorkspaceAccountRowName } from '../../hooks/useWorkspaceAccountText';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
@@ -60,7 +62,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     const { t } = useTranslations();
 
-    const { type, address, network, metadata } = account;
+    const { type, address, network } = account;
     const isDao = type === WorkspaceAccountType.DAO;
     const chainId = networkDefinitions[network].id;
 
@@ -70,7 +72,12 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
         accountInfo,
         dao,
     );
-    const avatar = dao?.avatar ?? metadata?.avatar;
+    const alias = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        address,
+        network,
+    );
+    const avatar = dao?.avatar ?? alias?.avatar;
 
     // A named account shows its name, with the short address and its popover below. An unnamed one is titled by its
     // address with the popover; its trigger is a button, which a link row lifts above its overlay so it can be hovered.

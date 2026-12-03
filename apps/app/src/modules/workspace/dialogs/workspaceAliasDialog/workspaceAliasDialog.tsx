@@ -70,25 +70,17 @@ interface IWorkspaceAliasFormData {
 const formId = 'workspaceAliasForm';
 const namespace = 'app.workspace.workspaceAliasDialog';
 
-// Your name for the address in a workspace, as the popover shows it: the one for the network, else for all networks.
+// Your name for the address in a workspace, as the popover shows it.
 const findOwnAlias = (
     workspace: IWorkspace | undefined,
     address?: string,
     chainId?: number,
-) => {
-    const network =
-        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId);
-    const aliases = (workspace?.aliases ?? []).filter(
-        (stored) =>
-            address != null &&
-            addressUtils.isAddressEqual(stored.address, address),
+) =>
+    workspaceAliasUtils.find(
+        workspace?.aliases,
+        address,
+        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId),
     );
-
-    return (
-        aliases.find((stored) => stored.network === network) ??
-        aliases.find((stored) => stored.network == null)
-    );
-};
 
 /**
  * Adds a name for an address to the address book of a workspace, or edits a saved one.
@@ -235,7 +227,8 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             addressUtils.isAddressEqual(account.address, value),
         );
     const startAddress = alias?.address ?? fixedAddress ?? '';
-    // Saved name: its network. Known account: its own network. Else the screen's network, or All networks on none.
+    // Saved name: its network. An account of the workspace: its own network. Else the screen's network, or All
+    // networks on none.
     const startNetwork =
         alias != null
             ? alias.network
@@ -245,9 +238,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         mode: 'onChange',
         defaultValues: {
             address: startAddress,
-            // A workspace account's name, which the popover shows as yours, starts the alias that renames it.
-            name:
-                alias?.name ?? findAccount(startAddress)?.metadata?.name ?? '',
+            name: alias?.name ?? '',
             network: startNetwork,
         },
     });

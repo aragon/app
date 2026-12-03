@@ -182,7 +182,6 @@ const NameScope: React.FC<{ name: IResolvedName; texts: CoreCopy['addressOutput'
     const sourceText = {
         // The name of the workspace, or the generic text when it has none.
         workspace: name.sourceLabel || texts.sourceWorkspace,
-        'known-account': name.sourceLabel || texts.sourceKnownAccount,
         dao: name.isSelfReported ? texts.sourceDaoSelfReported : texts.sourceDao,
         ens: texts.sourceEns,
     };
@@ -503,7 +502,6 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     // Where the name comes from, said to a screen reader before it when an entity name follows.
     const sourceText = {
         workspace: name?.sourceLabel || texts.sourceWorkspace,
-        'known-account': name?.sourceLabel || texts.sourceKnownAccount,
         dao: texts.sourceDao,
         ens: texts.sourceEns,
     };

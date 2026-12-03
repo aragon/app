@@ -52,7 +52,6 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
         type: WorkspaceAccountType.SAFE,
         network,
         address: safeAddress,
-        metadata: { name: 'Treasury' },
     };
 
     const buildProposalTodo = (

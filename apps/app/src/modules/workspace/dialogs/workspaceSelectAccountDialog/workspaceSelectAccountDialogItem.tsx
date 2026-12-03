@@ -9,6 +9,7 @@ import {
     Tag,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -19,6 +20,7 @@ import {
 } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
 import { useWorkspaceAccountRowName } from '../../hooks/useWorkspaceAccountText';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 
 export type IWorkspaceSelectAccountDialogItemProps = IDataListItemProps & {
     /**
@@ -92,7 +94,7 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
 
     const { t } = useTranslations();
 
-    const { type, address, network, metadata } = account;
+    const { type, address, network } = account;
     const isDao = type === WorkspaceAccountType.DAO;
     const chainId = networkDefinitions[network].id;
 
@@ -105,7 +107,12 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
         accountInfo,
         dao,
     );
-    const avatar = dao?.avatar ?? metadata?.avatar;
+    const alias = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        address,
+        network,
+    );
+    const avatar = dao?.avatar ?? alias?.avatar;
 
     const checkboxLabel =
         nameText == null
