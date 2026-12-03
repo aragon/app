@@ -56,7 +56,10 @@ describe('<WorkspaceAccountPermissionsPage /> component', () => {
         props?: Partial<IWorkspaceAccountPermissionsPageProps>,
     ) => {
         const completeProps: IWorkspaceAccountPermissionsPageProps = {
-            params: Promise.resolve({ workspaceId: 'demo', accountId }),
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+            }),
             ...props,
         };
         const Component = await WorkspaceAccountPermissionsPage(completeProps);
@@ -72,7 +75,6 @@ describe('<WorkspaceAccountPermissionsPage /> component', () => {
         expect(screen.getByTestId('dao-permissions-mock')).toBeInTheDocument();
         expect(sectionGuardMock).toHaveBeenCalledWith(
             expect.objectContaining({
-                workspaceId: 'demo',
                 accountId,
                 section: 'permissions',
             }),

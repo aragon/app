@@ -18,6 +18,8 @@ import type {
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceProposalListData } from '../../hooks/useWorkspaceProposalListData';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 /**
@@ -75,10 +77,6 @@ export interface IWorkspaceProposalListDefaultProps {
      * Whether the page is scoped to a single account, which the empty and error copy then names.
      */
     isAccountScoped?: boolean;
-    /**
-     * ID of the workspace, used to link each row to the proposal details page of its account.
-     */
-    workspaceId: string;
 }
 
 /**
@@ -100,10 +98,11 @@ export const WorkspaceProposalListDefault: React.FC<
         isDaosPending,
         isPending,
         isAccountScoped,
-        workspaceId,
     } = props;
 
     const { t } = useTranslations();
+    // Rows link to the proposal page of their account, keeping the selection of the list.
+    const { ws, scope } = useWorkspaceUrlParams();
 
     const isSingleAccount = accounts.length === 1;
 
@@ -159,10 +158,13 @@ export const WorkspaceProposalListDefault: React.FC<
                     const href =
                         proposalSlug == null
                             ? undefined
-                            : workspaceUtils.getAccountScopeUrl(
-                                  workspaceId,
-                                  accountId,
+                            : workspaceUrlUtils.getAccountUrl(
+                                  {
+                                      network: proposal.network,
+                                      address: proposal.daoAddress,
+                                  },
                                   `proposals/${proposalSlug}`,
+                                  { ws, scope },
                               );
 
                     return (

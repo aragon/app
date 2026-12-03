@@ -23,12 +23,15 @@ export const WorkspaceCreateTransactionPage: React.FC<
     IWorkspaceCreateTransactionPageProps
 > = async (props) => {
     const { params } = props;
-    const { workspaceId } = await params;
+    const { network, address } = await params;
 
     return (
         <Page.Container>
-            <WorkspaceGate workspaceId={workspaceId}>
-                <WorkspaceCreateTransactionPageClient />
+            <WorkspaceGate>
+                <WorkspaceCreateTransactionPageClient
+                    address={address}
+                    network={network}
+                />
             </WorkspaceGate>
         </Page.Container>
     );

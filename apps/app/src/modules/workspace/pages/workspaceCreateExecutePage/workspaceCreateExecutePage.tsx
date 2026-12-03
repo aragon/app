@@ -3,9 +3,8 @@ import { notFound } from 'next/navigation-original';
 import { CreateExecuteActionsPage } from '@/modules/governance/pages/createExecuteActionsPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { WorkspaceGate } from '../../components/workspaceGate';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceCreateExecutePageProps {
     /**
@@ -15,8 +14,8 @@ export interface IWorkspaceCreateExecutePageProps {
 }
 
 /**
- * Page of `/workspace/{workspaceId}/{accountId}/create/execute`: the DAO's direct-execute page, redirecting to the
- * account's workspace transactions when the wallet cannot execute. The layout guards the account; the page renders
+ * Page of `/account/{network}/{address}/create/execute`: the DAO's direct-execute page, redirecting to the
+ * transactions scoped to the account when the wallet cannot execute. The layout guards the account; the page renders
  * `WorkspaceGate`, as it sits outside `LayoutWorkspace`.
  */
 export const WorkspaceCreateExecutePage: React.FC<
@@ -28,16 +27,13 @@ export const WorkspaceCreateExecutePage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
-    const exitPath = workspaceUtils.getAccountScopeUrl(
-        workspaceId,
-        accountId,
-        'transactions',
-    );
+    const { network, address } = await params;
+    const exitPath = workspaceUrlUtils.getSectionUrl('transactions', {
+        scope: workspaceUrlUtils.buildScope({ network, address }),
+    });
 
     return (
-        <WorkspaceGate workspaceId={workspaceId}>
+        <WorkspaceGate>
             <CreateExecuteActionsPage
                 exitPath={exitPath}
                 params={Promise.resolve({ network, addressOrEns: address })}

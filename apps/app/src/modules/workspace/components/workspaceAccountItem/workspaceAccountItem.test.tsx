@@ -12,6 +12,7 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import * as useWorkspaceUrlParamsModule from '../../hooks/useWorkspaceUrlParams';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 import {
     type IWorkspaceAccountItemProps,
@@ -24,6 +25,24 @@ jest.mock('../workspaceAccountAvatar', () => ({
 
 describe('<WorkspaceAccountItem /> component', () => {
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
+
+    beforeEach(() => {
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: 'demo',
+            scope: undefined,
+            workspaceId: 'demo',
+            isPathWorkspace: false,
+        });
+    });
+
+    afterEach(() => {
+        useWorkspaceUrlParamsSpy.mockReset();
+    });
 
     const buildAccount = (
         account?: Partial<IWorkspaceAccount>,
@@ -51,7 +70,6 @@ describe('<WorkspaceAccountItem /> component', () => {
     ) => {
         const completeProps: IWorkspaceAccountItemProps = {
             account: buildAccount(),
-            workspaceId: 'demo',
             ...props,
         };
 
@@ -87,14 +105,14 @@ describe('<WorkspaceAccountItem /> component', () => {
     });
 
     it.each([WorkspaceAccountType.DAO, WorkspaceAccountType.SAFE])(
-        'links a %s account to its pages inside the workspace',
+        'links a %s account to the overview scoped to it, in the workspace of the URL',
         (type) => {
             const account = buildAccount({ type });
             render(createTestComponent({ account }));
 
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
-                `/workspace/demo/${account.id}/overview`,
+                `/overview?ws=demo&scope=${account.id}`,
             );
         },
     );

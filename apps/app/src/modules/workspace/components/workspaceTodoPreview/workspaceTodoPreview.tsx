@@ -22,10 +22,6 @@ export interface IWorkspaceTodoPreviewProps {
      */
     accounts: IWorkspaceAccount[];
     /**
-     * ID of the workspace, which the rows link into.
-     */
-    workspaceId: string;
-    /**
      * Number of to-dos displayed before the rest is left to `viewAllHref`.
      */
     previewSize: number;
@@ -43,7 +39,7 @@ export interface IWorkspaceTodoPreviewProps {
 export const WorkspaceTodoPreview: React.FC<IWorkspaceTodoPreviewProps> = (
     props,
 ) => {
-    const { accounts, workspaceId, previewSize, viewAllHref } = props;
+    const { accounts, previewSize, viewAllHref } = props;
 
     const { t } = useTranslations();
 
@@ -75,7 +71,6 @@ export const WorkspaceTodoPreview: React.FC<IWorkspaceTodoPreviewProps> = (
                         <WorkspaceTodoPreviewItem
                             key={workspaceTodoUtils.getTodoKey(todo)}
                             todo={todo}
-                            workspaceId={workspaceId}
                         />
                     ))}
                 </Card>

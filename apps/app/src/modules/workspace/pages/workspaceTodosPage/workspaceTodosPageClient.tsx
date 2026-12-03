@@ -6,27 +6,20 @@ import { WorkspaceTodoList } from '../../components/workspaceTodoList';
 import { WorkspaceTodosAsideCard } from '../../components/workspaceTodosAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 
-export interface IWorkspaceTodosPageClientProps {
-    /**
-     * ID of the workspace.
-     */
-    workspaceId: string;
-}
+export interface IWorkspaceTodosPageClientProps {}
 
 const workspaceTodosCount = 12;
 
 /**
- * To-dos of the connected wallet, scoped to the account on the route: every account of the workspace, or just the one
- * named. It is the data list the overview previews, paginated, with its totals on the aside.
+ * To-dos of the connected wallet, scoped to the selection: every account of the workspace, or just the one the scope
+ * names. It is the data list the overview previews, paginated, with its totals on the aside.
  */
 export const WorkspaceTodosPageClient: React.FC<
     IWorkspaceTodosPageClientProps
-> = (props) => {
-    const { workspaceId } = props;
-
+> = () => {
     const { t } = useTranslations();
 
-    // Every account of the workspace, or just the one the route names, held by the workspace or not.
+    // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const { activeOption, scopedAccounts, isPending } =
         useWorkspaceAccountOptions();
 
@@ -37,7 +30,6 @@ export const WorkspaceTodosPageClient: React.FC<
                     accounts={scopedAccounts}
                     isPending={isPending}
                     pageSize={workspaceTodosCount}
-                    workspaceId={workspaceId}
                 />
             </Page.Main>
             <Page.Aside>

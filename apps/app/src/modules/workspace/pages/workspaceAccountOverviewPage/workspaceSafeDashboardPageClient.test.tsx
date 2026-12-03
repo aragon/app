@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import { SafePendingTransactionList } from '@/modules/safe/components/safePendingTransactionList';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
@@ -78,7 +79,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
 
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [activeOption],
-            accountId,
+            scope: accountId,
             activeOption,
             isAllAccounts: false,
             scopedAccounts: [safeAccount],
@@ -90,14 +91,21 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     const mockUnresolvedOption = () =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId,
+            scope: accountId,
             activeOption: undefined,
             isAllAccounts: false,
             scopedAccounts: [],
             isPending: true,
         });
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
     beforeEach(() => {
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=demo&scope=${accountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
         mockActiveOption();
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
@@ -113,6 +121,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     });
 
     afterEach(() => {
+        useSearchParamsSpy.mockReset();
         useSafeInfoSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         pendingListMock.mockClear();
@@ -125,7 +134,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         props?: Partial<IWorkspaceSafeDashboardPageClientProps>,
     ) => {
         const completeProps: IWorkspaceSafeDashboardPageClientProps = {
-            workspaceId: 'demo',
             network: Network.ETHEREUM_SEPOLIA,
             address,
             ...props,
@@ -222,12 +230,11 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         expect(screen.getByTestId('asset-list-mock')).toBeInTheDocument();
     });
 
-    it('previews the owners of the Safe without pagination, linking to its members page', () => {
+    it('previews the owners of the Safe without pagination, linking to the members of the scope', () => {
         render(createTestComponent());
 
         expect(memberListMock).toHaveBeenCalledWith(
             {
-                workspaceId: 'demo',
                 accounts: [safeAccount],
                 pageSize: 6,
                 hidePagination: true,
@@ -237,10 +244,10 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
         expect(
             screen.getByRole('link', { name: /viewAllMembers/ }),
-        ).toHaveAttribute('href', `/workspace/demo/${accountId}/members`);
+        ).toHaveAttribute('href', `/members?ws=demo&scope=${accountId}`);
     });
 
-    it('previews the assets of the Safe without pagination, linking to its assets page', () => {
+    it('previews the assets of the Safe without pagination, linking to the assets of the scope', () => {
         render(createTestComponent());
 
         expect(assetListMock).toHaveBeenCalledWith(
@@ -254,7 +261,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
         expect(
             screen.getByRole('link', { name: /viewAllAssets/ }),
-        ).toHaveAttribute('href', `/workspace/demo/${accountId}/assets`);
+        ).toHaveAttribute('href', `/assets?ws=demo&scope=${accountId}`);
     });
 
     it('renders the Safe aside card of the account without stats, which the header states', () => {

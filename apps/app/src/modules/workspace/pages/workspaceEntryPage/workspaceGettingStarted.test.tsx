@@ -210,9 +210,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
         await userEvent.click(getLaterButton());
 
         await waitFor(() =>
-            expect(replaceMock).toHaveBeenCalledWith(
-                `/workspace/${workspace.id}/all/overview`,
-            ),
+            expect(replaceMock).toHaveBeenCalledWith('/overview'),
         );
         expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
             urlParams: { id: workspace.id },

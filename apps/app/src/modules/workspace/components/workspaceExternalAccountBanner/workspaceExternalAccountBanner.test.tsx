@@ -7,18 +7,19 @@ import * as NextNavigation from 'next/navigation';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import {
+    type IWorkspaceAccountInfo,
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+    workspaceQueryService,
+} from '../../api/workspaceQueryService';
+import {
     type IWorkspace,
     type IWorkspaceAccount,
     WorkspaceAccountType,
     workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
-import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
-import type {
-    IUseWorkspaceAccountOptionsResult,
-    IWorkspaceAccountOption,
-} from '../../hooks/useWorkspaceAccountOptions';
-import * as useWorkspaceAccountOptionsModule from '../../hooks/useWorkspaceAccountOptions';
+import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import { WorkspaceExternalAccountBanner } from './workspaceExternalAccountBanner';
 
 describe('<WorkspaceExternalAccountBanner /> component', () => {
@@ -31,10 +32,7 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
         workspaceService,
         'addWorkspaceAccount',
     );
-    const useWorkspaceAccountOptionsSpy = jest.spyOn(
-        useWorkspaceAccountOptionsModule,
-        'useWorkspaceAccountOptions',
-    );
+    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
@@ -82,26 +80,24 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
         accounts: [externalAccount],
     });
 
-    const externalOption: IWorkspaceAccountOption = {
-        id: externalAccount.id,
-        label: 'External DAO',
-        account: externalAccount,
-        isAllAccounts: false,
-        isExternal: true,
-    };
+    const buildAccountInfo = (
+        accountInfo?: Partial<IWorkspaceAccountInfo>,
+    ): IWorkspaceAccountInfo => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        address: externalAddress,
+        type: WorkspaceAccountInfoType.DAO,
+        status: WorkspaceAccountInfoStatus.AVAILABLE,
+        indexed: true,
+        name: 'External DAO',
+        ...accountInfo,
+    });
 
-    const mockAccountOptions = (
-        result?: Partial<IUseWorkspaceAccountOptionsResult>,
-    ) =>
-        useWorkspaceAccountOptionsSpy.mockReturnValue({
-            options: [externalOption],
-            accountId: externalAccount.id,
-            activeOption: externalOption,
-            isAllAccounts: false,
-            scopedAccounts: [externalAccount],
-            isPending: false,
-            ...result,
-        });
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
 
     beforeEach(() => {
         getWorkspaceListSpy.mockResolvedValue([
@@ -110,32 +106,25 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
             holdingWorkspace,
         ]);
         getWorkspaceSpy.mockResolvedValue(currentWorkspace);
+        getAccountsSpy.mockResolvedValue([buildAccountInfo()]);
         addWorkspaceAccountSpy.mockImplementation(({ urlParams }) =>
             Promise.resolve(buildWorkspace({ id: urlParams.id })),
         );
-        mockAccountOptions();
-        useParamsSpy.mockReturnValue({
-            workspaceId: currentWorkspace.id,
-            accountId: externalAccount.id,
-        });
+        useParamsSpy.mockReturnValue({});
         useRouterSpy.mockReturnValue({
             push: pushMock,
         } as unknown as AppRouterInstance);
-        usePathnameSpy.mockReturnValue(
-            `/workspace/${currentWorkspace.id}/${externalAccount.id}/assets`,
-        );
-        useSearchParamsSpy.mockReturnValue(
-            new URLSearchParams('page=2') as unknown as ReturnType<
-                typeof NextNavigation.useSearchParams
-            >,
+        usePathnameSpy.mockReturnValue('/assets');
+        mockSearchParams(
+            `ws=${currentWorkspace.id}&scope=${externalAccount.id}&page=2`,
         );
     });
 
     afterEach(() => {
         getWorkspaceListSpy.mockReset();
         getWorkspaceSpy.mockReset();
+        getAccountsSpy.mockReset();
         addWorkspaceAccountSpy.mockReset();
-        useWorkspaceAccountOptionsSpy.mockReset();
         useParamsSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
@@ -146,7 +135,9 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
     const createTestComponent = (queryClient = new QueryClient()) => (
         <GukModulesProvider>
             <ReactQueryWrapper client={queryClient}>
-                <WorkspaceExternalAccountBanner />
+                <CurrentWorkspaceIdContext.Provider value={currentWorkspace.id}>
+                    <WorkspaceExternalAccountBanner />
+                </CurrentWorkspaceIdContext.Provider>
             </ReactQueryWrapper>
         </GukModulesProvider>
     );
@@ -154,35 +145,94 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
     const getAddToCurrentButton = () =>
         screen.findByRole('button', { name: /addToCurrent$/ });
 
-    it('renders nothing for an account the workspace holds', () => {
-        mockAccountOptions({
-            activeOption: { ...externalOption, isExternal: false },
+    const message =
+        'app.workspace.workspaceExternalAccountBanner.message (account=External DAO,workspace=Current Workspace)';
+
+    it('names the account in scope and the workspace it is not part of', async () => {
+        render(createTestComponent());
+
+        expect(await screen.findByText(message)).toBeInTheDocument();
+        expect(getAccountsSpy).toHaveBeenCalledWith({
+            body: {
+                accounts: [
+                    {
+                        network: Network.ETHEREUM_SEPOLIA,
+                        address: externalAddress,
+                    },
+                ],
+            },
+        });
+    });
+
+    // On an account page the banner is about the page account, whatever the selector is scoped to.
+    it('reads the page account rather than the scope on an account page', async () => {
+        useParamsSpy.mockReturnValue({
+            network: Network.ETHEREUM_SEPOLIA,
+            address: externalAddress,
+        });
+        mockSearchParams(`ws=${currentWorkspace.id}`);
+        render(createTestComponent());
+
+        expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
+    it('renders nothing for a page account the workspace holds, even with an external scope', async () => {
+        useParamsSpy.mockReturnValue({
+            network: Network.ETHEREUM_SEPOLIA,
+            address: heldAddress,
         });
         const { container } = render(createTestComponent());
 
+        await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
         expect(container).toBeEmptyDOMElement();
+        expect(getAccountsSpy).not.toHaveBeenCalled();
     });
 
-    it('names the account and the workspace it is not part of', async () => {
-        render(createTestComponent());
+    it.each([
+        { network: Network.ETHEREUM_SEPOLIA, address: '0x1234' },
+        { network: 'notanet', address: externalAddress },
+    ])(
+        'renders nothing and looks nothing up for a page account that names no account (%o)',
+        async (params) => {
+            useParamsSpy.mockReturnValue(params);
+            mockSearchParams(
+                `ws=${currentWorkspace.id}&scope=${externalAccount.id}`,
+            );
+            const { container } = render(createTestComponent());
 
-        expect(
-            await screen.findByText(
-                'app.workspace.workspaceExternalAccountBanner.message (account=External DAO,workspace=Current Workspace)',
-            ),
-        ).toBeInTheDocument();
+            await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
+            expect(container).toBeEmptyDOMElement();
+            expect(getAccountsSpy).not.toHaveBeenCalled();
+        },
+    );
+
+    it('renders nothing for a scope the workspace holds', async () => {
+        mockSearchParams(`ws=${currentWorkspace.id}&scope=${heldAccount.id}`);
+        const { container } = render(createTestComponent());
+
+        await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
+        expect(container).toBeEmptyDOMElement();
+        expect(getAccountsSpy).not.toHaveBeenCalled();
     });
+
+    it.each(['', 'scope=not-an-account'])(
+        'renders nothing without an account to look at (%s)',
+        async (query) => {
+            mockSearchParams(query);
+            const { container } = render(createTestComponent());
+
+            await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
+            expect(container).toBeEmptyDOMElement();
+            expect(getAccountsSpy).not.toHaveBeenCalled();
+        },
+    );
 
     // The workspace is loaded by the gate, while the list only feeds the other workspaces and may still be loading.
     it('names the current workspace and offers to add to it before the list loads', async () => {
         getWorkspaceListSpy.mockReturnValue(new Promise(() => undefined));
         render(createTestComponent());
 
-        expect(
-            await screen.findByText(
-                'app.workspace.workspaceExternalAccountBanner.message (account=External DAO,workspace=Current Workspace)',
-            ),
-        ).toBeInTheDocument();
+        expect(await screen.findByText(message)).toBeInTheDocument();
         expect(await getAddToCurrentButton()).toBeEnabled();
     });
 
@@ -225,25 +275,46 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
         expect(items[0]).toHaveTextContent(otherWorkspace.name);
     });
 
-    it('appends the account to another workspace and opens the same page there', async () => {
-        render(createTestComponent());
-
+    const addToOtherWorkspace = async () => {
         await userEvent.click(
             await screen.findByRole('button', { name: /addToOther$/ }),
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: otherWorkspace.name }),
         );
+    };
+
+    it('appends the account to another workspace and opens the same page there', async () => {
+        render(createTestComponent());
+
+        await addToOtherWorkspace();
 
         await waitFor(() =>
             expect(pushMock).toHaveBeenCalledWith(
-                `/workspace/${otherWorkspace.id}/${externalAccount.id}/assets?page=2`,
+                `/assets?page=2&ws=${otherWorkspace.id}&scope=${externalAccount.id}`,
             ),
         );
         expect(addWorkspaceAccountSpy).toHaveBeenCalledWith({
             urlParams: { id: otherWorkspace.id },
             body: { account: externalAccount },
         });
+    });
+
+    it('opens the settings page of the other workspace from a workspace settings page', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: currentWorkspace.id });
+        usePathnameSpy.mockReturnValue(
+            `/workspace/${currentWorkspace.id}/settings`,
+        );
+        mockSearchParams(`scope=${externalAccount.id}`);
+        render(createTestComponent());
+
+        await addToOtherWorkspace();
+
+        await waitFor(() =>
+            expect(pushMock).toHaveBeenCalledWith(
+                `/workspace/${otherWorkspace.id}/settings?scope=${externalAccount.id}`,
+            ),
+        );
     });
 
     it('hides the other workspaces when there is none to add to', async () => {
@@ -274,32 +345,40 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
 
     // The account is only known once the accounts API has placed the address as a DAO or a Safe, so the banner
     // never shows actions it cannot enable.
+    it('renders nothing while the lookup is pending', async () => {
+        getAccountsSpy.mockReturnValue(new Promise(() => undefined));
+        const { container } = render(createTestComponent());
+
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        expect(container).toBeEmptyDOMElement();
+    });
+
     it.each([
-        { case: 'the lookup is pending', isPending: true },
         {
             case: 'the address is neither a DAO nor a Safe',
-            accountState: WorkspaceAccountState.NOT_FOUND,
+            info: { status: WorkspaceAccountInfoStatus.UNSUPPORTED },
         },
         {
             case: 'the lookup is unavailable',
-            accountState: WorkspaceAccountState.UNAVAILABLE,
+            info: { status: WorkspaceAccountInfoStatus.UNAVAILABLE },
         },
-        { case: 'the lookup placed nothing' },
-    ])(
-        'renders nothing while the account is not resolved because $case',
-        ({ isPending = false, accountState }) => {
-            mockAccountOptions({
-                activeOption: {
-                    ...externalOption,
-                    account: undefined,
-                    accountState,
-                },
-                scopedAccounts: [],
-                isPending,
-            });
-            const { container } = render(createTestComponent());
+        {
+            case: 'the type is unknown',
+            info: { type: WorkspaceAccountInfoType.UNKNOWN },
+        },
+    ])('renders nothing because $case', async ({ info }) => {
+        getAccountsSpy.mockResolvedValue([buildAccountInfo(info)]);
+        const { container } = render(createTestComponent());
 
-            expect(container).toBeEmptyDOMElement();
-        },
-    );
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it('renders nothing when the lookup placed nothing', async () => {
+        getAccountsSpy.mockResolvedValue([]);
+        const { container } = render(createTestComponent());
+
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        expect(container).toBeEmptyDOMElement();
+    });
 });

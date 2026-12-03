@@ -2,22 +2,15 @@
 import { notFound } from 'next/navigation-original';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspacePageParams } from '@/shared/types';
-import { WorkspaceSectionGuard } from '../../components/workspaceSectionGuard';
-import { workspaceAllAccountsSegment } from '../../utils/workspaceUtils';
+import type { IPageSearchParams } from '@/shared/types';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { WorkspaceProposalsPageClient } from './workspaceProposalsPageClient';
 
 export interface IWorkspaceProposalsPageProps {
     /**
-     * URL parameters of the page. `accountId` is set only on the account-scoped route: the aggregated one spells
-     * the account `all`, a static segment that wins over `[accountId]`, so Next.js passes no such parameter
-     * there — which is exactly what tells the two routes apart here.
-     *
-     * The aggregated sentinel is accepted as well, so that removing the static `all/proposals` route — which would
-     * let the aggregated URL fall through to `[accountId]/proposals` with `accountId: 'all'` — degrades to the
-     * ungated page rather than gating the aggregated route on an account that does not exist.
+     * Search parameters of the page, carrying the workspace selection.
      */
-    params: Promise<IWorkspacePageParams & { accountId?: string }>;
+    searchParams: Promise<IPageSearchParams>;
 }
 
 /**
@@ -26,12 +19,10 @@ export interface IWorkspaceProposalsPageProps {
 export const workspaceProposalsCount = 10;
 
 /**
- * Proposals of a workspace, serving both the aggregated route and the account-scoped one, which re-export this
- * same page. The client resolves which accounts to read from the route.
+ * `/proposals`: the proposals of the scope, every account of the workspace or one DAO account. A Safe has no proposals,
+ * so `/proposals?scope={safe}` redirects to its overview (`workspaceAccountInfoUtils.resolveSectionScope`).
  *
- * Only the account-scoped route is wrapped in `WorkspaceSectionGuard`, which redirects a Safe to its overview: the
- * client keeps DAO accounts only, so a Safe would otherwise get an empty list. The aggregated route names no account
- * and needs no guard. See "Safe support by route" in `docs/projectDocs/createWorkspace.md`.
+ * The client is keyed by the scope, so its tabs and filters start over when the scope changes.
  *
  * Nothing is prefetched: the proposal queries need the account list, which only exists in the local-storage
  * registry and is therefore resolved on the client (see `docs/projectDocs/createWorkspace.md`).
@@ -39,34 +30,24 @@ export const workspaceProposalsCount = 10;
 export const WorkspaceProposalsPage: React.FC<
     IWorkspaceProposalsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
     }
 
-    const { workspaceId, accountId } = await params;
-
-    const page = (
-        <Page.Container>
-            <WorkspaceProposalsPageClient
-                pageSize={workspaceProposalsCount}
-                workspaceId={workspaceId}
-            />
-        </Page.Container>
+    // Validates the scope, redirecting a URL that cannot be served; the client resolves the accounts it reads.
+    const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
+        'proposals',
+        await searchParams,
     );
 
-    if (accountId == null || accountId === workspaceAllAccountsSegment) {
-        return page;
-    }
-
     return (
-        <WorkspaceSectionGuard
-            accountId={accountId}
-            section="proposals"
-            workspaceId={workspaceId}
-        >
-            {page}
-        </WorkspaceSectionGuard>
+        <Page.Container>
+            <WorkspaceProposalsPageClient
+                key={scopeAccount?.accountId}
+                pageSize={workspaceProposalsCount}
+            />
+        </Page.Container>
     );
 };

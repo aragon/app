@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation-server';
+import { notFound } from 'next/navigation-server';
 import type { ReactElement } from 'react';
 import {
     type ILayoutWizardCreateProposalProps,
@@ -21,15 +21,11 @@ jest.mock('next/navigation-server', () => ({
     notFound: jest.fn(() => {
         throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
     }),
-    redirect: jest.fn(() => {
-        throw new Error('NEXT_REDIRECT');
-    }),
 }));
 
 describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
-    const redirectMock = redirect as jest.MockedFunction<typeof redirect>;
     const resolveAccountTypeSpy = jest.spyOn(
         workspaceAccountInfoUtils,
         'resolveAccountType',
@@ -47,7 +43,6 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
         isEnabledSpy.mockReset();
         resolveAccountTypeSpy.mockReset();
         notFoundMock.mockClear();
-        redirectMock.mockClear();
     });
 
     const createTestComponent = async (
@@ -55,8 +50,8 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
     ) => {
         const completeProps: ILayoutWizardCreateWorkspaceProposalProps = {
             params: Promise.resolve({
-                workspaceId: 'demo',
-                accountId,
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
                 pluginAddress,
             }),
             children: <div data-testid="page-mock" />,
@@ -84,7 +79,6 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
         expect(guard.type).toBe(WorkspaceSectionGuard);
         expect(guard.props).toEqual(
             expect.objectContaining({
-                workspaceId: 'demo',
                 accountId,
                 section: 'create',
                 subsection: 'proposal',
@@ -93,13 +87,12 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
         expect(layout.type).toBe(LayoutWizardCreateProposal);
     });
 
-    it('redirects a Safe to its overview', async () => {
+    it('renders the 404 page for a Safe', async () => {
         resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.SAFE);
         const { guard } = await createTestComponent();
 
-        await expect(runGuard(guard)).rejects.toThrow('NEXT_REDIRECT');
-        expect(redirectMock).toHaveBeenCalledWith(
-            `/workspace/demo/${accountId}/overview`,
+        await expect(runGuard(guard)).rejects.toThrow(
+            'NEXT_HTTP_ERROR_FALLBACK;404',
         );
     });
 
@@ -129,12 +122,10 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
         });
     });
 
-    it('exits the wizard to the proposals of the account in the workspace', async () => {
+    it('exits the wizard to the proposals scoped to the account', async () => {
         const { layout } = await createTestComponent();
 
-        expect(layout.props.exitPath).toEqual(
-            `/workspace/demo/${accountId}/proposals`,
-        );
+        expect(layout.props.exitPath).toEqual(`/proposals?scope=${accountId}`);
     });
 
     it('renders the page inside the wizard layout', async () => {
@@ -145,21 +136,23 @@ describe('<LayoutWizardCreateWorkspaceProposal /> component', () => {
     });
 
     it.each([
-        'all',
-        'not-an-account',
-        `unknown-network-${address}`,
-        `${Network.ETHEREUM_SEPOLIA}-0x123`,
-    ])('renders the 404 page for the account segment "%s"', async (segment) => {
-        await expect(
-            createTestComponent({
-                params: Promise.resolve({
-                    workspaceId: 'demo',
-                    accountId: segment,
-                    pluginAddress,
+        { network: 'unknown-network' as Network, address },
+        { network: Network.ETHEREUM_SEPOLIA, address: '0x123' },
+        { network: Network.ETHEREUM_SEPOLIA, address: 'not-an-address' },
+    ])(
+        'renders the 404 page for the account $network/$address',
+        async ({ network, address: accountAddress }) => {
+            await expect(
+                createTestComponent({
+                    params: Promise.resolve({
+                        network,
+                        address: accountAddress,
+                        pluginAddress,
+                    }),
                 }),
-            }),
-        ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
-    });
+            ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+        },
+    );
 
     it('renders the 404 page when the workspaces flag is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);

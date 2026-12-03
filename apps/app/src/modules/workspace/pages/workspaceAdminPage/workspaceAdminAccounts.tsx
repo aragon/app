@@ -99,7 +99,6 @@ export const WorkspaceAdminAccounts: React.FC<IWorkspaceAdminAccountsProps> = (
                             dao={daos[account.id]}
                             key={account.id}
                             onRemove={() => handleRemove(account)}
-                            workspaceId={id}
                         />
                     ))}
                 </div>

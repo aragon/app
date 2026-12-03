@@ -9,10 +9,16 @@ import {
 } from './errorBoundaryClass';
 
 export interface IErrorBoundaryProps
-    extends Omit<IErrorBoundaryClassProps, 'pathname'> {}
+    extends Omit<IErrorBoundaryClassProps, 'pathname'> {
+    /**
+     * Resets the error state when it changes, on top of a pathname change: e.g. the workspace selection, which lives
+     * on the query.
+     */
+    resetKey?: string;
+}
 
 export const ErrorBoundary: React.FC<IErrorBoundaryProps> = (props) => {
-    const { fallback, ...otherProps } = props;
+    const { fallback, resetKey, ...otherProps } = props;
     const pathname = usePathname();
     const featureFlags = useOptionalFeatureFlags();
     const exploreHref =
@@ -21,7 +27,7 @@ export const ErrorBoundary: React.FC<IErrorBoundaryProps> = (props) => {
     return (
         <ErrorBoundaryClass
             fallback={fallback ?? <ErrorFeedback exploreHref={exploreHref} />}
-            pathname={pathname}
+            pathname={resetKey != null ? `${pathname}#${resetKey}` : pathname}
             {...otherProps}
         />
     );

@@ -17,7 +17,8 @@ In scope:
 - A `/create/workspace` wizard page modelled on `/create/dao`: workspace metadata, a list of targets, a list of
   accounts (each account with optional metadata).
 - A mocked, `localStorage`-backed workspace registry.
-- A `/workspace/{workspaceId}` overview page with the workspace layout and navigation.
+- The workspace pages (`/overview?ws=…` and the other sections, see [Routes and layouts](#routes-and-layouts)) with
+  the workspace layout and navigation.
 - A CTA on the explore page.
 - The whole feature behind the `workspaces` feature flag.
 
@@ -39,7 +40,7 @@ byte-compatible with branch 1096 apart from the addition called out below.
 ```ts
 // workspace.ts
 interface IWorkspace {
-    id: string;                     // `workspaceId` URL parameter, a UUID
+    id: string;                     // a UUID: the `ws` query parameter, or the path of /workspace/{id}/settings
     name: string;
     description: string;
     avatar: string | null;          // ipfs:// URI or null
@@ -210,7 +211,7 @@ Submit sequence:
    `resources` → `links` (same rename `publishDaoDialogUtils.prepareMetadata` does), avatar files → `ipfs://`
    URIs via `ipfsUtils.cidToUri`, account ids via `workspaceUtils.buildAccountId`, `type: DAO`.
 4. `useCreateWorkspace` → `workspaceService.createWorkspace`, which assigns the id and persists.
-5. Success state links to `/workspace/{id}`.
+5. Success state links to the new workspace's overview, `/overview?ws={id}`.
 
 Pinning works from the client because `usePinFile` wraps `pinFileAction`, a `'use server'` server action —
 `NEXT_SECRET_IPFS_JWT` never reaches the browser.
@@ -239,7 +240,7 @@ local storage for real requests is a single-method change:
   `links` → replaces those fields of the stored workspace, reading it in the same step like `addWorkspaceAccount`.
   Called by `WorkspaceEditDetailsDialog`.
 - `removeWorkspaceAccount({ urlParams: { id }, body: { accountId } })` → drops one account; a workspace not holding
-  it is returned unchanged. Rejects like `addWorkspaceAccount`. Called by the admin page.
+  it is returned unchanged. Rejects like `addWorkspaceAccount`. Called by the workspace settings page.
 - `exportWorkspace({ urlParams: { id } })` → one workspace as `{ version: 1, workspace }`, without its ID. Links
   saved without a protocol get `https://`: the resources input accepts them, the import validation does not.
 - `importWorkspace(json)` → validates an `exportWorkspace` file and stores it as a **new** workspace with a new UUID,
@@ -256,7 +257,9 @@ workspaces therefore never appear together or overwrite one another.
 
 The registry is never taken from the URL inside the service. A workspace's registry follows from its ID
 (`workspaceUtils.getRegistryScope`, demo IDs are reserved), new workspaces always land on the persistent one, and
-`getWorkspaceList(scope)` takes it from `useWorkspaceList`, which derives it from the route's `workspaceId`. The same
+`getWorkspaceList(scope)` takes it from `useWorkspaceList`, which derives it from the workspace the URL names (the
+path of `/workspace/{id}/settings`, else `ws`), without resolving the default workspace: lists are read outside the
+workspace pages too, where nothing must create one. The same
 `WorkspaceRegistryScope` is part of the list query key, so a cached demo list never answers for the persistent one
 (e.g. `/workspace` deciding where to go right after the demo). `workspaceServiceKeys.workspaceList()` without a scope
 matches both lists, which is what writes invalidate.
@@ -282,12 +285,11 @@ creates an empty "My workspace" when the persistent registry is empty. `createWo
   exists), and as a query it is shared by every reader and deduplicated across concurrent renders and strict mode,
   which a mutation fired from an effect is not. Two tabs reading an empty registry at the same instant could each
   create one; accepted, as the first one stays the default and the other is an ordinary empty workspace.
-- **On creation** — the query invalidates the workspace lists read while the registry was empty. Created by the entry
-  route (`marksOnboarding`), it also marks the onboarding pending (`workspaceOnboardingUtils`, see
-  [Getting started](#getting-started)); created by the gate, on the way to a shared link, it does not, so that visitor
-  is never sent away from the workspace they just opened. The mark is written in the query function, on creation
-  only, as a cached result must not mark it again once Getting started is done; the flag is part of the query key,
-  so a workspace one reader created is never taken for one the other did.
+- **On creation** — the query invalidates the workspace lists read while the registry was empty and marks the
+  onboarding pending (`workspaceOnboardingUtils`, see [Getting started](#getting-started)), whichever page created
+  it. A visitor arriving by a shared link stays on the shared page, as only the `/workspace` entry route reads the
+  marker; they get Getting started the next time they enter through it with a wallet. The mark is written in the
+  query function, on creation only, as a cached result must not mark it again once Getting started is done.
 - **Not from `/create/workspace`** — the create wizard is not behind the gate and creates nothing first: a new user
   who starts there gets no "My workspace", the created workspace becomes the default, and Getting started is not owed.
 
@@ -298,15 +300,16 @@ acceptable, as only outside tampering can produce it.
 
 ### Consequence: no server prefetch
 
-`localStorage` is client-only, so the aggregated (`all/`) pages are thin `Page.Container` shells with **no**
+`localStorage` is client-only, so the pages on "All accounts" are thin `Page.Container` shells with **no**
 `prefetchQuery`; their client components call `useWorkspace`, and `workspaceService` rejects when called on the
 server. This diverges from the prefetch-then-hydrate pattern in `dataFetching.md` and is the one shape that can
 work with a client-side registry. It reverts to the normal pattern when a real registry lands. Do not add a server
 prefetch of anything that comes out of the registry while it is `localStorage`-backed — it will always miss and can
 produce hydration mismatches.
 
-**The account-scoped routes are the exception, and not one that breaks the rule.** They read nothing from the
-registry: an account ID is a DAO ID, so `LayoutWorkspaceAccount` resolves the DAO straight from the path. The
+**Pages naming an account are the exception, and not one that breaks the rule.** They read nothing from the
+registry: an account ID is a DAO ID, so the DAO is read straight from the URL — by `LayoutWorkspaceAccount` for the
+account on the path of an account page, by `WorkspaceDaoBoundary` for a DAO `scope` of a section page. The
 *workspace* still cannot be prefetched; the *account* always can.
 
 ## Routes and layouts
@@ -325,43 +328,50 @@ src/app/create/dao/layout.tsx` → existing `LayoutWizardCreateDao`
   (`src/modules/workspace/components/layoutWizardCreateWorkspace/`, same body as `LayoutWizardCreateDao` with
   `name="app.workspace.layoutWizardCreateWorkspace.name"`)
 - **add** `src/app/create/workspace/page.tsx` → `CreateWorkspacePage`
-- **add** the workspace route tree, every section scoped to an account:
+- **add** the workspace route tree, sections at the root and pages of an account under `/account` (routing v2, see
+  [workspaceRoutingV2.md](./workspaceRoutingV2.md)):
 
 ```
 src/app/workspace/
-├─ page.tsx                   WorkspaceEntryPage: opens the default workspace, or Getting started
-src/app/workspace/[workspaceId]/
-├─ (workspacePage)/           route group: every page with the workspace navigation
-│  ├─ layout.tsx              LayoutWorkspace (WorkspaceGate + navigation)
-│  ├─ not-found.tsx           NotFoundBase, so a 404 keeps the workspace navigation
-│  ├─ all/
-│  │  ├─ {overview,proposals,assets,transactions,members}/page.tsx
-│  │  └─ [...section]/page.tsx   WorkspaceSectionNotFoundPage
-│  └─ [accountId]/
-│     ├─ layout.tsx           LayoutWorkspaceAccount (account lookup + DAO read)
-│     ├─ overview/page.tsx    WorkspaceAccountOverviewPage (the DAO dashboard, or the Safe dashboard)
-│     ├─ assets/page.tsx      WorkspaceAssetsPage, the same page the aggregated route renders
-│     ├─ transactions/page.tsx   WorkspaceTransactionsPage, likewise the aggregated route's own page
-│     ├─ proposals/page.tsx   WorkspaceProposalsPage, likewise
-│     ├─ proposals/[proposalSlug]/page.tsx   WorkspaceProposalDetailsPage, the DAO details page reused
-│     ├─ members/page.tsx     WorkspaceAccountMembersPage
-│     └─ [...section]/page.tsx   WorkspaceSectionNotFoundPage
+└─ page.tsx                   WorkspaceEntryPage: opens the default workspace, or Getting started
+src/app/(workspace)/          route group: every page with the workspace navigation
+├─ layout.tsx                 LayoutWorkspace (flag, CMS overrides; LayoutWorkspaceContent: gate, navigation, banner)
+├─ not-found.tsx              NotFoundBase, so a 404 keeps the workspace navigation
+├─ {overview,todos,proposals,members,assets,transactions}/page.tsx   the sections, aggregated over `scope`
+├─ account/[network]/[address]/
+│  ├─ layout.tsx              LayoutWorkspaceAccount (account lookup + DAO read)
+│  ├─ page.tsx, {overview,todos,proposals,members,assets,transactions}/page.tsx
+│  │                          WorkspaceAccountSectionRedirectPage: redirects to /{section}?scope={account}
+│  ├─ proposals/[proposalSlug]/page.tsx   WorkspaceProposalDetailsPage (+ generateMetadata)
+│  ├─ members/[memberAddress]/page.tsx    WorkspaceAccountMemberDetailsPage
+│  ├─ settings/page.tsx       WorkspaceAccountSettingsPage
+│  ├─ permissions/page.tsx    WorkspaceAccountPermissionsPage
+│  └─ [...segments]/page.tsx  WorkspaceSectionNotFoundPage
+└─ workspace/[workspaceId]/settings/page.tsx   WorkspaceAdminPage
+src/app/(wizard)/account/[network]/[address]/create/
+├─ [pluginAddress]/proposal/{layout,page}.tsx   LayoutWizardCreateWorkspaceProposal, WorkspaceCreateProposalPage
+├─ execute/{layout,page}.tsx                    LayoutWizardCreateWorkspaceExecute, WorkspaceCreateExecutePage
+└─ transaction/{layout,page}.tsx                LayoutWizardCreateWorkspaceTransaction, WorkspaceCreateTransactionPage
 ```
 
-Each scope needs its own `[...section]` catch-all — `all/` is a static segment holding real pages, so a miss below
-it never falls through to the account-scoped one — and both re-export the same page, so the two 404 identically.
-A real section page wins over the catch-all, being more specific, which is all it takes to add a section.
+The two route groups share `/account/[network]/[address]`: the wizards sit in `(wizard)`, outside the workspace
+layout, and their static `create/…` routes win over the `[...segments]` catch-all of `(workspace)`, which catches
+`create` alone and any other path below an account. The catch-all keeps such a miss inside the workspace: an
+unmatched URL is handled by the root not-found boundary, which renders without the workspace navigation, while a
+`notFound()` raised from it reaches `(workspace)/not-found.tsx`. A real page wins over it, being more specific. The
+member param is `[memberAddress]`, as a route cannot repeat `[address]`. A URL matching no route at all
+(`/workspace/{id}`, `/account/{network}`) gets the root 404.
 
-The `all/` directory is static and sits beside the dynamic `[accountId]/`. Next resolves static segments first, so
-each gets its own route file, its own RSC and its own prefetch behaviour — which is what lets the account tree
-prefetch a DAO while the aggregate tree does not try to.
+`useSearchParams` in the shell's client components needs no Suspense boundary because every workspace route renders
+dynamically: the flag check in `LayoutWorkspace` reads `headers()`. Keep it there, or the sections, which have no path
+params, would be prerendered and fail the build.
 
 `LayoutWizard` is an async server component that resolves a DAO from `params` when present; with no params it
 just renders `NavigationWizard` with no DAO, which is what both create flows want.
 
 ## Workspace layout
 
-`/workspace/{workspaceId}` is wrapped by `LayoutWorkspace`
+Every page of `(workspace)` is wrapped by `LayoutWorkspace`
 (`src/modules/application/components/layouts/layoutWorkspace/`), adapted from the same file on branch 1096. Three
 differences, all forced by this branch:
 
@@ -371,40 +381,44 @@ differences, all forced by this branch:
 | `Page.Error` when the workspace lookup fails | No lookup to fail here; the page renders the not-found empty state itself |
 | `NavigationWorkspace` receives the resolved `workspace` | Receives the `workspaceId` and resolves the workspace itself with `useWorkspace` on the client |
 
-`src/app/workspace/[workspaceId]/layout.tsx` is byte-identical to 1096's, so it merges cleanly — the divergence is
-contained in the layout component. When a real registry lands, the fetch/hydrate shape of 1096 becomes correct
+The workspace is on the query, which a layout cannot read, so `LayoutWorkspaceContent` resolves it on the client like
+the gate does (`useWorkspaceUrlParams`) and shows a spinner alone until the default workspace is read. It renders
+the navigation beside `WorkspaceGate`, and under the gate `WorkspaceExternalAccountBanner` and the pages' error
+boundary, which resets on a `ws` or `scope` change too (`resetKey`), as those keep the pathname. When a real registry lands, the fetch/hydrate shape of 1096 becomes correct
 again and this layout should adopt it.
 
-`navigationWorkspaceUtils.buildLinks` builds the section links through `workspaceUtils.getAccountScopeUrl`, scoped to
-the account on the route, at orders 100-500: Overview, Proposals, Members, Assets, Transactions. It lists them all
-(Proposals aside, see below), including the ones that have no account-scoped route yet — so under an account scope those links lead to the
-section-not-found page until the route lands. Permissions and Settings follow at orders 600-700. Three sections are
-served for some scopes alone (`workspaceSectionScopes`, read through `workspaceUtils.isSectionServed`): proposals for
-the aggregated scope and a DAO account, permissions for a DAO account, settings for a DAO or a Safe account. Their
-links are hidden elsewhere, and under an account scope appear once the workspace read tells the account type. The
-map is keyed by `WorkspaceAccountSection`, the union of `workspaceAccountSections` (one entry per route under
-`[accountId]`), so a mistyped section fails type-check; it lists only the restricted sections. It is the single declaration of
-which account types have which section: the navigation and the account selector read it, and so does
-`WorkspaceSectionGuard`, which redirects a route an account type does not have to the account's overview (see
-"Safe support by route"). For a DAO, `WorkspaceAccountPermissionsPage` and `WorkspaceAccountSettingsPage` render
-the DAO pages as is, like the members page; the links inside them (plugin settings details, automations) still lead
-to the `/dao/…` routes. For a Safe, `WorkspaceAccountSettingsPage` renders `WorkspaceSafeSettingsPageClient` (see
-"Safe support by route"). Switching account from any of the three sections lands an option that does not have it
-on its overview instead.
+`navigationWorkspaceUtils.buildLinks` builds the section links through `workspaceUrlUtils.getSectionUrl`, carrying `ws`
+and `scope` as the URL has them, at orders 100-500: Dashboard, Proposals, Transactions, Assets, Members. Permissions
+and Settings follow at orders 600-700 and lead to the pages of the account in scope (`workspaceUrlUtils.getAccountUrl`);
+they are hidden on "All accounts", for a scope that names no account, and for an account type without them. Three
+are served for some scopes alone (`workspaceSectionScopes`, read through `workspaceUtils.isSectionServed`): proposals
+for "All accounts" and a DAO account, permissions for a DAO account, settings for a DAO or a Safe account. Under an
+account scope their links appear once the workspace read tells the account type. The map is keyed by
+`WorkspaceAccountSection`, the union of `workspaceAccountSections` (one entry per route folder under
+`/account/[network]/[address]`, the wizards' `create` included), so a mistyped section fails type-check; it lists only
+the restricted ones. It is the single declaration of which account types have which section: the navigation and the
+account selector read it, a section page redirects to `/overview` from it (`workspaceAccountInfoUtils.resolveSectionScope`)
+and `WorkspaceSectionGuard` 404s an account page or a wizard from it (see "Safe support by route"). For a DAO,
+`WorkspaceAccountPermissionsPage` and `WorkspaceAccountSettingsPage` render the DAO pages as is, like the members page;
+the links inside them (plugin settings details, automations) still lead to the `/dao/…` routes. For a Safe,
+`WorkspaceAccountSettingsPage` renders `WorkspaceSafeSettingsPageClient` (see "Safe support by route").
 
-`navigationWorkspaceUtils.buildWorkspaceLinks` builds the links of the workspace itself — Workspace admin, to the
-admin page — rendered below a divider. Both lists fill the sidebar (from `lg`) and the navigation dialog (below it).
-The account selector closes with an Add account item opening the Add accounts dialog.
+`navigationWorkspaceUtils.buildWorkspaceLinks` builds the link of the workspace itself — Workspace admin, to
+`/workspace/{workspaceId}/settings?scope` — rendered below a divider. Both lists fill the sidebar (from `lg`) and the
+navigation dialog (below it); the dialog stays open per location, the pathname with `ws` and `scope`, so picking an
+option from its selectors closes it. `NavigationLinksItem` compares the path alone, the query left out, so a link
+carrying the selection is active on its page. The account selector closes with an Add account item opening the Add
+accounts dialog.
 
 ### Assets page
 
 `workspaceAssetsPage` mirrors `daoAssetsPage`: `Page.Main` with the asset list, plus an aside. **One page serves
-both scopes** — `/workspace/{workspaceId}/all/assets` and `/workspace/{workspaceId}/{accountId}/assets` — unlike
-the account overview, which renders `DaoDashboardPage` as is for a DAO. Delegating to the DAO assets page would read the DAO
+every scope** — `/assets` on "All accounts" and `/assets?scope={account}` — unlike the account overview, which renders `DaoDashboardPage` as is for a DAO. Delegating to the DAO assets page would read the DAO
 finance API instead, which breaks the invariant below and has nothing to show for a Safe.
 
-For the same reason **no `WorkspaceSectionGuard` wraps it**: every account type has the assets section, so there
-is nothing to redirect. Whether the account exists is settled above it, by `LayoutWorkspaceAccount`. That the page
+For the same reason its scope is only validated: every account type has the assets section, so there is nothing to
+redirect to. `workspaceAccountInfoUtils.resolveSectionScope` settles whether the account exists and redirects a scope
+naming none. That the page
 serves a Safe is a claim about its data path, not about what comes back for a Safe (see
 [the Safe aggregation gap](#known-gaps)).
 
@@ -421,13 +435,13 @@ name ?? truncated address` — so an option and its row never disagree.
 
 Two properties of that lookup are load-bearing:
 
-- **`useWorkspaceAccountOptions` is the single resolver of the route's account.** Every account type is an option,
+- **`useWorkspaceAccountOptions` is the single resolver of the scope on the client.** Every account type is an option,
   so `activeOption` is the answer to "which account is this page about" and no page keeps a lookup of its own. It
   resolves through `workspaceUtils.findAccountById`, which matches on network and address rather than on the ID
   string, because a stored ID is checksummed while a URL may carry any casing. The assets, transactions and
   proposals pages used to resolve the route themselves precisely because the option could not be trusted for that;
   the blind spot is now closed in the one place instead of three.
-- **Only the aggregated segment reads as every account.** Pages take `scopedAccounts` from the hook instead of
+- **Only a URL without `scope` reads as every account.** Pages take `scopedAccounts` from the hook instead of
   deriving the selection themselves, and it is never widened: an account the hook cannot (yet) name scopes the page
   to nothing (see "External accounts" under Account scope).
 
@@ -441,58 +455,75 @@ different thing from them being populated: see [the Safe aggregation gap](#known
 
 #### Transactions page
 
-`workspaceTransactionsPage` is the assets page's twin: one page for both scopes, no section guard, one endpoint
-(`query/transactions`), the account from `useWorkspaceAccountOptions`. Its aside card follows the same rule as the
-assets one: a selected DAO gets the DAO card, and anything else — the aggregated scope or a Safe — gets
-`WorkspaceAllTransactionsAsideCard`, titled by the option's label when one is selected. The Safe write path is
-closed by construction rather than by a check at the edge: a Safe has no create destination (`getDaoUrl` cannot name
-one), so its row in the select-account dialog is dimmed and picking it navigates nowhere. `DispatchPanel` takes the account address as
-a *DAO* address, so it renders only beside a DAO card; tests pin all of this, as the next person to touch a
-Safe branch will be tempted to open it.
+`workspaceTransactionsPage` is the assets page's twin: one page for every scope, the scope only validated, one
+endpoint (`query/transactions`), the account from `useWorkspaceAccountOptions`. Its aside card follows the account
+type: a DAO gets the DAO card, a Safe `WorkspaceSafeTransactionsAsideCard`, and "All accounts"
+`WorkspaceAllTransactionsAsideCard`. `DispatchPanel` takes the account address as a *DAO* address, so it renders only
+beside the DAO card; tests pin this, as the next person to touch a Safe branch will be tempted to open it.
+
+The create action opens the wizard of the account it is for, on the account's path: `create/execute` for a DAO the
+wallet can execute on, `create/transaction` for a Safe the wallet owns (`useWorkspaceAccountsExecutePermission`); an
+account the wallet cannot act on is dimmed in the select-account dialog. The link carries `ws` and `scope` and the
+current page as `returnTo` (see "Wizards" under Account scope).
 
 ### Account scope
 
-**The path says what you are looking at; the query string says how.** The account a page shows is therefore a path
-segment, not a parameter:
+The workspace and the account selection live on the query, so every URL carries them, and the path says which page
+it is (routing v2, option A of [workspaceRoutingV2.md](./workspaceRoutingV2.md)):
 
-| Route | Shows |
+| URL | Shows |
 | --- | --- |
-| `/workspace/{workspaceId}/all/{section}` | every account of the workspace, aggregated |
-| `/workspace/{workspaceId}/{accountId}/{section}` | one account |
+| `/{section}?ws&scope` | a section, aggregated over the scope: every account without `scope`, one account with it |
+| `/account/{network}/{address}/{page}?ws&scope` | a page of one account: a proposal, a member, its settings, its permissions |
+| `/account/{network}/{address}/create/…?ws&scope` | a wizard on one account |
+| `/account/{network}/{address}[/{section}]` | redirect only, to `/{section or overview}?scope={network}-{address}` |
+| `/workspace/{workspaceId}/settings?scope` | the workspace itself |
 
-The account segment is always filled — by an account ID or by the `all` sentinel
-(`workspaceUtils.workspaceAllAccountsSegment`). It cannot collide with an account ID, which is always
-`{network}-{address}`. URLs are built only through `workspaceUtils.getAccountScopeUrl`. Three redirects fill in the
-segments a URL is missing (`next.config.mjs`): `/workspace/{workspaceId}` opens `all/overview`; a section with no
-account in front of it — the shape these URLs had before the account moved onto the path — opens the same section
-under `all`; and an account scope with no section, `all` included, opens the overview of that account. The account
-rule matches the account segment **on its shape**, so that a section is never read as an account and sent on to a
-second redirect. All three are temporary (307): a permanent one is cached by the browser, which would go on
-resolving URLs against a shape the app no longer serves.
+- **`ws`** is a workspace ID; a URL without it opens the default workspace. **`scope`** is `{network}-{address}`; a URL
+  without it is on "All accounts". An account ID is also a DAO ID, so the server resolves an account from the URL
+  without reading the registry.
+- **The page account and the scope are independent.** An account page names its account on the path and carries the
+  scope as it is: opening an account page never changes the scope, and changing the scope never changes the page
+  account. The scope changes through the selectors, the account rows of the overview (`/overview?scope={account}`)
+  and one link, the threshold row of a Safe's settings page, which opens `/members?scope={safe}`, the only page
+  listing that Safe's owners.
+- **One URL builder.** Every workspace URL is built by `workspaceUrlUtils` (`getSectionUrl`, `getAccountUrl`,
+  `getWorkspacePageUrl`, `withWorkspaceParams`). It carries `ws` and `scope` exactly as the current URL has them: it
+  never adds the default `ws` and never normalises either value. Account paths and new scopes use the checksummed
+  address (`getAccountUrl`, `buildScope`); `parseScope` checks the shape of a scope, any casing accepted.
+- **Reading the URL.** `useWorkspaceUrlParams` returns `ws`, `scope` and the resolved `workspaceId` (the path of a
+  workspace page, else `ws`, else the default workspace, read only when the URL names none). Its `ws` is the workspace
+  the URL names, the path ID included, so the links of `/workspace/{id}/settings` keep that workspace. Server pages
+  read `workspaceUrlUtils.getUrlParams(searchParams)`; a layout cannot read the search parameters at all.
+- **Section pages resolve the scope on the server**, with `workspaceAccountInfoUtils.resolveSectionScope(section,
+  searchParams)`: no scope reads as "All accounts"; a malformed scope, or one naming an address that is neither a DAO
+  nor a Safe, redirects to the same section without it, `ws` and the other parameters kept; a lookup that cannot tell
+  throws, for the error boundary; an account type without the section (`/proposals?scope={safe}`) redirects to
+  `/overview`, `ws` and `scope` kept. `/overview` and `/members` branch on the result (`WorkspaceAccountOverviewPage`,
+  `WorkspaceAccountMembersPage`, a DAO's DAO read and hydrated by `WorkspaceDaoBoundary`); the other sections only
+  validate. Each page client is keyed by the scope, so its tabs and filters start over when it changes.
+- **Account section redirects are server pages** (`WorkspaceAccountSectionRedirectPage`), not `next.config`
+  redirects, so an unknown account is a 404 like on every account page. They are 307s and carry an incoming `ws`,
+  adding none.
+- **Filters survive.** `useFilterUrlParam` writes with `replaceState` over `window.location.search`, so `ws` and
+  `scope` stay on the URL through a filter change.
 
-The account scopes the path **before** the section, mirroring `/dao/{network}/{addressOrEns}/{section}`, so that
-everything below one account shares a scope. That is what lets `LayoutWorkspaceAccount` fetch the account's DAO
-once and hydrate it for every section below, the way `LayoutDao` does for the DAO pages — an account ID *is* a DAO
-ID, so the server resolves it without reading the registry. A failed DAO read fails the route only for a DAO: a
-workspace holds Safes as well, and a Safe has no DAO (see "Account existence and the account lookup").
+The shell around the pages:
 
-Why not a parameter: the selection used to live on `?account=`, moved with `history.replaceState`. That never
-re-runs the server component, so the account was invisible to the server and nothing about an account-scoped page
-could be prefetched. It also could not express an account the workspace does not hold — `?account=X` asserts *"the
-selected option is X"*, and there is no honest value for it when X is not an option.
+- **`WorkspaceGate`**, rendered by `LayoutWorkspaceContent` and by each wizard page, resolves the workspace
+  (`useWorkspaceUrlParams`), owns its loading lifecycle and provides its ID to the pages below
+  (`useCurrentWorkspaceId`), so client pages take no `workspaceId` prop. It also drops, with `router.replace` and the
+  rest of the URL kept, what the URL cannot serve: an unknown `ws`, falling back to the default workspace, and a
+  malformed `scope` on the pages the server does not redirect. See "Workspace not found".
+- **`useWorkspaceAccountOptions`** returns the options to switch to plus the raw `scope`, read through
+  `useWorkspaceUrlParams`. It is a hook and not a context because both of its reads go through React Query, whose
+  cache already shares them. An account the scope names but the workspace does not hold is an external option rather
+  than an undefined `activeOption` (see "External accounts" below), so what is being *looked at* never silently reads
+  as "All accounts". On an account page it is the selector's scope, not the page account.
+- **Resets.** Anything that resets on a pathname change also resets on a `ws` or `scope` change, which keeps the
+  pathname: the pages' error boundary, the mobile navigation dialog and `TransactionDetailDialog`.
 
-Two pieces replace the old provider:
-
-- **`WorkspaceGate`**, in `LayoutWorkspace`, owns the workspace loading lifecycle — a spinner while it loads, an
-  error when it fails — so every page below can assume a loaded workspace. See "Workspace not found" below for
-  the states it renders for a workspace the registry does not hold.
-- **`useWorkspaceAccountOptions`** returns the options to switch to plus the `accountId` from the route, read with
-  `useParams()`. It is a hook and not a context because both of its reads go through React Query, whose cache
-  already shares them. An account the URL names but the workspace does not hold is an external option rather than
-  an undefined `activeOption` (see "External accounts" below), so what is being *looked at* never silently reads as
-  the aggregated scope.
-
-Every account becomes an option, a Safe included. `activeOption` is resolved from the route through
+Every account becomes an option, a Safe included. `activeOption` is resolved from the scope through
 `workspaceUtils.findAccountById`, so a lowercased address on a shared link still lands on its account instead of
 widening the page to the whole workspace under a URL naming one. The selector renders a Safe like the overview rows
 do: `metadata.avatar`, falling back to the Safe wallet logo, with `metadata.name ?? accounts-API name ?? truncated
@@ -501,11 +532,26 @@ address` as its label. Its DAO branch reaches the same precedence by another rou
 fall back — a Safe to the wallet logo, a DAO to its own. The Safe branch exists only because a Safe has no DAO to
 carry its metadata.
 
+`WorkspaceAccountSelector` links every option, each URL built afresh so the filters of the previous scope are dropped:
+
+- on a section page, the same section with the new scope, or `/overview` when the account type lacks it;
+- on an account page, the parent section (`workspaceUrlUtils.getPathSection`): a proposal opens `/proposals`, a member
+  `/members`, and settings and permissions `/overview`;
+- on `/workspace/{id}/settings`, the same page with the new scope.
+
+"All accounts" removes `scope`.
+
+`WorkspaceSelector`, the workspace avatar pill, switches workspace: a dropdown of every stored workspace plus "Create
+workspace" and "Import workspace" items. Picking one opens `/overview?ws={id}`: the scope belongs to the previous
+workspace, so it is dropped. "Create workspace" passes the current path and query as `returnTo`, so leaving the
+wizard lands back there; an import opens the imported workspace's overview. The pill used to open the navigation
+dialog, so the dialog now opens from the menu button, placed first in the bar and visible at every width.
+
 #### External accounts
 
-An account the workspace does not hold — a shared link opened in another workspace (`WorkspaceGateAccountPrompt`),
-or a slug collision landing on the reader's own workspace — becomes an **external** option (`isExternal: true`),
-listed last and marked "Not in this workspace" in the selector:
+An account the workspace does not hold — a scope from a link shared from another workspace, or the path account of an
+account page — is looked up with a single-account `POST /v2/workspaces/query/accounts`. As a scope it becomes an
+**external** option (`isExternal: true`), listed last and marked "Not in this workspace" in the selector:
 
 | External account | `activeOption.accountState` | `activeOption.account` | `scopedAccounts` | `isPending` |
 | --- | --- | --- | --- | --- |
@@ -514,46 +560,48 @@ listed last and marked "Not in this workspace" in the selector:
 | `unsupported`, or the whole-request 404 | `NOT_FOUND` | undefined | `[]` | `false` |
 | `unavailable`, or the lookup fails otherwise | `UNAVAILABLE` | undefined | `[]` | `false` |
 
-Its type and name come from a single-account `POST /v2/workspaces/query/accounts` lookup — the same query key
-`WorkspaceGateAccountPrompt` reads, so after the prompt's redirect it is already cached. The account is only
-synthesized once the type is known because `IWorkspaceAccount.type` is required and every consumer branches on it;
-until then the label is the truncated address. The state comes from `workspaceUtils.resolveAccountState`, the rule
-`workspaceAccountInfoUtils.resolveAccount` applies on the server, so the client and the server agree on what the
-account is. The selector
-reads the DAOs of every option rather than of the workspace accounts, so an external DAO gets its avatar too.
+The lookup shares its query key with `WorkspaceExternalAccountBanner`, so one of the two finds it cached. The account
+is only synthesized once the type is known because `IWorkspaceAccount.type` is required and every consumer branches
+on it; until then the label is the truncated address. The state comes from `workspaceUtils.resolveAccountState`, the
+rule `workspaceAccountInfoUtils.resolveAccount` applies on the server, so the client and the server agree on what the
+account is. The selector reads the DAOs of every option rather than of the workspace accounts, so an external DAO
+gets its avatar too.
 
 An external account that is no longer pending and has no `account` has nothing to list, so the assets,
-transactions and proposals pages render `WorkspaceAccountStateCard` in place of the list and the aside. The proposals page needs it despite its
-section guard: the client lookup can still fail where the server one
-answered, or the reverse. While the lookup is pending, each list stays in its loading
-state (`isPending`) rather than showing its empty state.
+transactions and proposals pages render `WorkspaceAccountStateCard` in place of the list and the aside; its action
+opens `/overview` on "All accounts". The proposals page needs it although the server resolved the scope: the client
+lookup can still fail where the server one answered, or the reverse. While the lookup is pending, each list stays in
+its loading state (`isPending`) rather than showing its empty state.
 
-`WorkspaceExternalAccountBanner`, rendered by `LayoutWorkspaceAccount` above every section the way `BannerDao` is by
-`LayoutDao`, offers to add the external account: "Add to this workspace", and "Add to another workspace" as a
-dropdown of the other workspaces that do not hold it yet (hidden when there is none). Both append the external
-option's own `account` — checksummed ID, resolved type — through `addWorkspaceAccount`, then invalidate the workspace
-list and the target workspace. They stay disabled until that account exists, i.e. until the accounts API places the
-address as a DAO or a Safe, the same accounts `validateAccountInfo` lets the create form add.
+`WorkspaceExternalAccountBanner`, rendered by the shell above every page the way `BannerDao` is by `LayoutDao`, offers
+to add the account being looked at when the workspace does not hold it: the page account on an account page, the
+scope anywhere else. It renders once the accounts API places that account as a DAO or a Safe, the same accounts
+`validateAccountInfo` lets the create form add: "Add to this workspace", and "Add to another workspace" as a dropdown
+of the other workspaces that do not hold it yet (hidden when there is none). Both append the account — checksummed
+ID, resolved type — through `addWorkspaceAccount`, then invalidate the workspace list and the target workspace.
 
-- Added to this workspace: the page stays. After the invalidation the account is held, the option stops being
-  external and the banner goes.
-- Added to another workspace: the same page opens there (`router.push` to `workspaceUtils.getWorkspaceSwapUrl`,
-  section and query string kept), so Back returns to where the account was added from.
+- Added to this workspace: the page stays. After the invalidation the account is held and the banner goes.
+- Added to another workspace: the same page opens there, only `ws` replaced (`workspaceUrlUtils.withWorkspaceParams`;
+  from a workspace's settings page, the other workspace's settings page), so Back returns to where the account was
+  added from.
 - A failed write (local storage full) replaces the banner message with an error and keeps the actions.
 - An account in the `NOT_FOUND` state gets no banner: it can never be added, and the page already says it is not
   found.
 
-`WorkspaceSelector`, the workspace avatar pill, switches workspace: a dropdown of every stored workspace plus a
-"Create workspace" item. Picking one opens its aggregated overview, since account IDs belong to the previous
-workspace. The pill used to open the navigation dialog, so the dialog now opens from the menu button, placed first
-in the bar and visible at every width.
+#### Wizards
+
+The create-proposal and create-transaction entry points (the proposals and transactions pages) open the wizard of the
+picked account under `/account/{network}/{address}/create/…`, carrying `ws` and `scope` and passing the current path
+and query as `returnTo`. `useWizardReturnTo` reads it, honouring in-app paths only, and every exit of the wizard
+returns there: the close link of `NavigationWizard` and the execute permission guard (`useExecutePermissionCheckGuard`).
+Without it, the exit is the proposals or transactions of the wizard's account, `?scope={network}-{address}`, as a
+layout cannot read the query. A created Safe transaction opens `/transactions` with the wizard's `ws` and `scope`. The
+wizards sit outside the workspace layout, so each page renders `WorkspaceGate` itself, and a wizard the account type
+lacks is a 404 (`WorkspaceSectionGuard` in its layout).
 
 The aside is `WorkspaceAssetsAsideCard`, a router over one card per account type: `WorkspaceDaoAssetsAsideCard` for
-a DAO account and `WorkspaceAllAssetsAsideCard` for the aggregated scope and for anything without a card of its
-own. A Safe is the second case: it gets the totals card, **titled by the option's label** so that the card names the
-Safe it describes. This is a deliberate stand-in rather than a missing branch — the card sums the response, which is
-what a Safe card would do anyway; a per-type card is worth writing only once a Safe has something of its own to
-say.
+a DAO account, `WorkspaceSafeAssetsAsideCard` for a Safe, and `WorkspaceAllAssetsAsideCard` for "All accounts" and for
+anything without a card of its own.
 
 `WorkspaceAllAssetsAsideCard` is fed `totalAmountUsd`, `totalRecords` and `spamCount` from the response for the
 selected accounts; it shares its query key with the list, so the totals cost no extra request.
@@ -611,10 +659,9 @@ Nothing is prefetched: the asset queries need the account list, which only exist
 
 ### Proposals page
 
-`/workspace/{workspaceId}/all/proposals` and `/workspace/{workspaceId}/{accountId}/proposals` are one page,
-`workspaceProposalsPage`, as on the assets and transactions pages. **Only DAO accounts take part** — Safes have no
-indexed proposals. The aggregated route therefore sends only the DAO accounts, and an account scope naming a Safe
-never renders: `WorkspaceSectionGuard` redirects it to the Safe's overview (see below).
+`/proposals` is one page for every scope, `workspaceProposalsPage`, as on the assets and transactions pages. **Only
+DAO accounts take part** — Safes have no indexed proposals. "All accounts" therefore sends only the DAO accounts, and a
+scope naming a Safe never renders: `resolveSectionScope` redirects it to `/overview?scope={safe}` (see below).
 
 Every scope reads `POST /v2/workspaces/query/proposals` through `workspaceQueryService.getProposalList`, so an
 account sums into the aggregated view. `DaoProposalList` is deliberately **not** reused for an account scope, as an
@@ -626,17 +673,16 @@ explicit and never expands a DAO into its linked accounts.
 
 #### The scope
 
-`workspaceProposalsPageClient` reads `scopedAccounts`, which the hook resolves from the route's account by network
-and address and so accepts any casing, as `LayoutWorkspaceAccount` does, and keeps its DAO accounts. Only a DAO
-account becomes the scope; a Safe is redirected by
-`WorkspaceSectionGuard` before the content renders, so the DAO narrowing below is never asked about one.
+`workspaceProposalsPageClient` reads `scopedAccounts`, which the hook resolves from the `scope` by network and
+address and so accepts any casing, and keeps its DAO accounts. Only a DAO account becomes the scope; a Safe is
+redirected on the server before the content renders, so the DAO narrowing below is never asked about one.
 
 Four questions look like one and are not. Keeping them apart is what the predicates below are for:
 
 | Question | Predicate | Where |
 | --- | --- | --- |
 | Would the row tag and the tab label repeat themselves? | one account contributing them | `workspaceProposalListDefault`, `useWorkspaceProposalTabs`, `workspaceMemberList` |
-| How does the page present itself in its empty and error copy? | the route names an account (`isAccountScoped`) | `useWorkspaceProposalListData` |
+| How does the page present itself in its empty and error copy? | the scope names an account (`isAccountScoped`) | `useWorkspaceProposalListData` |
 | What does the aside card describe? | the process the list is narrowed to, else the scope | `useWorkspaceProposalTabs`, `workspaceProposalsAsideCard` |
 | Is there exactly one DAO to subscribe to? | the DAO of a selected process, else the only account in view | `workspaceProposalsPageClient` |
 
@@ -719,22 +765,23 @@ scope, since a process tab names one account whether or not the route does:
 to a single DAO.
 
 The "New proposal" action asks for the account first (`WorkspaceSelectAccountDialog`) and then for the process
-(`SelectPluginDialog`), skipping the account step when the route has already named one — the plugin dialog is then
+(`SelectPluginDialog`), skipping the account step when the scope already names one — the plugin dialog is then
 not stacked and offers no back action, there being nothing underneath to go back to. Creating a proposal stays a
 single-DAO act: the per-DAO permission check runs through one `usePermissionCheckGuard` instance whose `check` is
-called with the DAO and plugin of the selection, and the flow then hands over to that DAO's own create page.
+called with the DAO and plugin of the selection, and the flow then opens the workspace create-proposal wizard of that
+account (`/account/{network}/{address}/create/{plugin}/proposal`, see "Wizards" under Account scope).
 
 #### Details page
 
-`/workspace/{workspaceId}/{accountId}/proposals/{proposalSlug}` is `WorkspaceProposalDetailsPage`, which renders
-`DaoProposalDetailsPage` unchanged behind `WorkspaceSectionGuard` (as the proposals section) and only adapts the route parameters — the same
-shape `WorkspaceAccountMemberDetailsPage` uses. The adaptation is free: `resolveDaoId` returns
-`` `${network}-${addressOrEns}` `` for a plain address with no request, so the two halves `parseDaoId` splits out of
-`accountId` reconstruct that same `accountId`.
+`/account/{network}/{address}/proposals/{proposalSlug}` is `WorkspaceProposalDetailsPage`, which renders
+`DaoProposalDetailsPage` unchanged behind `WorkspaceSectionGuard` (as the proposals section, so a Safe 404s) and only
+adapts the route parameters — the same shape `WorkspaceAccountMemberDetailsPage` uses. The adaptation is free:
+`resolveDaoId` returns `` `${network}-${addressOrEns}` `` for a plain address with no request, the account ID the
+layout read.
 
 Metadata is adapted rather than dropped. `generateProposalMetadata` cannot be re-exported as it stands — it
-destructures `{ proposalSlug, addressOrEns, network }`, which this route does not carry — so
-`workspaceMetadataUtils.generateProposalMetadata` parses `accountId` and delegates. It sits in
+destructures `{ proposalSlug, addressOrEns, network }`, and this route names the address `address` — so
+`workspaceMetadataUtils.generateProposalMetadata` renames it and delegates. It sits in
 `modules/workspace/utils/workspaceMetadataUtils/`, beside the module's other utils and matching
 `governanceMetadataUtils`, rather than in the route file: no `page.tsx` here is tested, and this adaptation is
 worth covering. Its card names the DAO rather than the workspace, which is correct: a proposal lives on the DAO.
@@ -744,70 +791,75 @@ It carries the `workspaces` flag gate of its own. Next resolves metadata indepen
 backend for a feature that does not exist yet, and could title the 404 document with a real proposal.
 
 Both proposals lists link into it. `workspaceProposalListDefault` builds
-``workspaceUtils.getAccountScopeUrl(workspaceId, accountId, `proposals/${slug}`)`` per row and passes it as the
-`href` of `DaoProposalListDefaultItem` / `SppProposalListItem`, which default to `proposalUtils.getProposalUrl` so
-the DAO pages are unaffected. The account comes from the proposal's own DAO, so a row of the aggregated list enters
-the scope of the account it belongs to rather than staying under `all`. A proposal whose plugin cannot be resolved
-has no slug, so it gets no href and the row renders unlinked.
+``workspaceUrlUtils.getAccountUrl({ network, address }, `proposals/${slug}`, { ws, scope })`` per row and passes it as
+the `href` of `DaoProposalListDefaultItem` / `SppProposalListItem`, which default to `proposalUtils.getProposalUrl`
+so the DAO pages are unaffected. The account comes from the proposal's own DAO, while `ws` and `scope` stay as the
+list has them: a proposal opened from "All accounts" keeps "All accounts" selected. A proposal whose plugin cannot be
+resolved has no slug, so it gets no href and the row renders unlinked.
 
 ### Safe support by route
 
-A Safe has no proposals and no permissions, and will not get them. Which account types have which section is
+A Safe has no proposals and no permissions, and will not get them. Which account types have which section or page is
 declared once, in `workspaceSectionScopes` (`workspaceUtils.ts`), and read through `workspaceUtils.isSectionServed`
-by the navigation, the account selector and `WorkspaceSectionGuard`. A test fails when a route folder under
-`[accountId]` is missing from `workspaceAccountSections`. The table says what a Safe gets; `workspaceSectionScopes`
-decides whether it gets the route at all.
+by the navigation, the account selector, `resolveSectionScope` and `WorkspaceSectionGuard`. A test fails when a route
+folder under `/account/[network]/[address]`, in either route group, is missing from `workspaceAccountSections`. The
+table says what a Safe gets; `workspaceSectionScopes` decides whether it gets the route at all.
 
-| Route | What a Safe gets | Decided by |
+| URL | What a Safe gets | Decided by |
 | --- | --- | --- |
-| `all/assets`, `all/transactions` | included in the selection | client (`scopedAccounts`) |
-| `all/members` | its owners are in the list (sandbox, 2026-10-28; see Known gaps) | client |
-| `all/proposals` | excluded from the request: DAO proposals only | client DAO filter |
-| `all/overview` | listed with the DAOs; the to-do list reads its queue when the wallet owns it | — |
-| `all/todos` | its queued transactions the wallet still has to sign, beside the proposals to vote on | backend (`query/todo`) |
-| `{accountId}/todos` | the same rows, narrowed to the Safe | backend (`query/todo`) |
-| `{accountId}/assets` | list and aside describe the Safe | client; no guard |
-| `{accountId}/transactions` | the same, read-only: no create action, dispatch panel is DAO-only | client; no guard |
-| `{accountId}/overview` | the Safe dashboard (threshold, owners, nonce, pending transactions, previews) | page `switch` |
-| `{accountId}/members` | its owners, settings in the aside | page `switch` |
-| `{accountId}/members/{address}` | redirect to its members page | page `switch` |
-| `{accountId}/settings` | read-only account and governance details | page `switch` |
-| `{accountId}/proposals`, `…/proposals/{slug}`, `…/permissions` | no link; the URL redirects to its overview | `WorkspaceSectionGuard` |
+| `/assets`, `/transactions` | included in the selection | client (`scopedAccounts`) |
+| `/members` | its owners are in the list (sandbox, 2026-10-28; see Known gaps) | client |
+| `/proposals` | excluded from the request: DAO proposals only | client DAO filter |
+| `/overview` | listed with the DAOs; the to-do list reads its queue when the wallet owns it | — |
+| `/todos` | its queued transactions the wallet still has to sign, beside the proposals to vote on | backend (`query/todo`) |
+| `/todos?scope={safe}` | the same rows, narrowed to the Safe | backend (`query/todo`) |
+| `/assets?scope={safe}` | list and aside describe the Safe | client |
+| `/transactions?scope={safe}` | the same; the create action opens the Safe transaction wizard when the wallet owns the Safe; the dispatch panel is DAO-only | client |
+| `/overview?scope={safe}` | the Safe dashboard (threshold, owners, nonce, pending transactions, previews) | page `switch` |
+| `/members?scope={safe}` | its owners, settings in the aside | page `switch` |
+| `/proposals?scope={safe}` | redirect to `/overview?scope={safe}` | `resolveSectionScope` |
+| `/account/{network}/{safe}/members/{address}` | 404, as every account page a Safe lacks | page `switch` |
+| `/account/{network}/{safe}/settings` | read-only account and governance details | page `switch` |
+| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal` | 404 | `WorkspaceSectionGuard` |
+| `/account/{network}/{safe}/create/transaction` | the Safe transaction wizard (a DAO 404s here) | `WorkspaceSectionGuard` |
 
-- **A Safe is an account option on every section.** Where it lacks the section, the option links to its overview,
-  as does the aggregated option on permissions and settings; a URL that gets there anyway is redirected by the guard.
-- **`/{accountId}/proposals` is guarded although the page needs no DAO.** The page is shared with the aggregated
-  route and keeps DAO accounts only, so a Safe would get an empty "no proposals" list. The guard wraps only a route
-  with an `accountId` other than `all` (the aggregated route is a static segment and passes none; the sentinel check
-  keeps a deleted `all/proposals/page.tsx` from guarding an account named `all`).
+- **A Safe is an account option on every section.** Where it lacks the section, the option links to `/overview`; a
+  URL that gets there anyway is redirected by `resolveSectionScope`. An account page or a wizard the type lacks is a
+  404 instead: its account is a required path param, so there is no other page to fall back to.
+- **`/proposals?scope={safe}` is redirected although the page needs no DAO.** The page keeps DAO accounts only, so a
+  Safe would get an empty "no proposals" list.
 
 #### Account existence and the account lookup
 
-An account route goes through these steps on the server, then the client:
+An account page goes through these steps on the server, then the client:
 
 | # | Where | What happens |
 | --- | --- | --- |
-| 1 | `LayoutWorkspaceAccount` | `notFound()` for a malformed ID (`isValidAccountId`: invalid network or address), before any request |
+| 1 | `LayoutWorkspaceAccount` | `notFound()` for a malformed path account (`isValidAccountId`: invalid network or address), before any request |
 | 2 | `LayoutWorkspaceAccount` → `resolveAccountType` | one `POST query/accounts` lookup, read as below, in parallel with the DAO read; a DAO whose DAO read fails throws |
-| 3 | `WorkspaceSectionGuard` | proposals, proposal details, permissions: redirect to the overview when the type lacks the section |
-| 4 | page `switch` | overview, members, member details, settings: Safe branch or DAO branch, exhaustive (`satisfies never`) |
-| 5 | client | assets, transactions, proposals, members re-resolve an external account (`useWorkspaceAccountOptions`), stay loading on `isPending` |
+| 3 | `WorkspaceSectionGuard` | proposal details, permissions, wizards: 404 when the type lacks the page |
+| 4 | page `switch` | member details, settings: Safe branch or DAO branch, exhaustive (`satisfies never`) |
+
+A section page resolves its `scope` through the same cached lookup (`resolveSectionScope`), with redirects in place
+of the 404s (see Account scope); `/overview` and `/members` then switch on the type, and the client re-resolves an
+external scope (`useWorkspaceAccountOptions`) and stays loading on `isPending`. The account section redirect pages
+(`WorkspaceAccountSectionRedirectPage`) 404 an unknown account before redirecting.
 
 `workspaceAccountInfoUtils.resolveAccount` reads the lookup through `workspaceUtils.resolveAccountState`, the rule the
 client's external option uses too; `resolveAccountType` turns the state into the route outcome:
 
-| Lookup | `WorkspaceAccountState` | Route |
-| --- | --- | --- |
-| DAO, available | `DAO` | renders |
-| Safe, available | `SAFE` | renders |
-| malformed ID (no request sent), `unsupported`, or the whole-request 404 (see Known gaps) | `NOT_FOUND` | `notFound()`: workspace not-found page, navigation kept |
-| `unavailable`, request failed, empty answer, or type `unknown` | `UNAVAILABLE` / undefined | throws: `LayoutWorkspace`'s error boundary renders `ErrorFeedback`, navigation kept |
+| Lookup | `WorkspaceAccountState` | Account page | Section page (`scope`) |
+| --- | --- | --- | --- |
+| DAO, available | `DAO` | renders | renders |
+| Safe, available | `SAFE` | renders | renders |
+| malformed ID (no request sent), `unsupported`, or the whole-request 404 (see Known gaps) | `NOT_FOUND` | `notFound()`: workspace not-found page, navigation kept | redirect without `scope` |
+| `unavailable`, request failed, empty answer, or type `unknown` | `UNAVAILABLE` / undefined | throws: the shell's error boundary renders `ErrorFeedback`, navigation kept | throws, likewise |
 
 - **Why the layout throws.** Layout and page render in parallel, so a layout cannot replace its page with a state of
   its own, but a throwing layout is discarded with its page. Rendering a page without a type would send a Safe down
   its DAO branch.
-- **Cost.** A transient lookup failure fails every account section, assets and transactions included, with the
-  generic error: no workspace `error.tsx` exists and production strips server error messages.
+- **Cost.** A transient lookup failure fails the page with the generic error: no workspace `error.tsx` exists and
+  production strips server error messages.
 - **One request.** `resolveAccount` is wrapped in React `cache` (Next.js does not memoize a POST), so the layout, the
   guard and the pages share one lookup, and none for a malformed ID: the pages render beside the layout's 404 and
   would otherwise each send one. It is not hydrated: the navigation creates that query before the layout's
@@ -819,17 +871,18 @@ client's external option uses too; `resolveAccountType` turns the state into the
 
 | Item | Today | Possible fix |
 | --- | --- | --- |
-| Miscased account address (wrong EIP-55 checksum) | the backend answers 400, so the route shows the generic error, even for a real DAO or Safe | redirect to the checksummed URL in `proxyUtils` (see Known gaps) |
-| Account that is neither a DAO nor a Safe | the generic "Page not found", whose action leaves the workspace | make `(workspacePage)/not-found.tsx` a client component: when the route names an account the client cannot place (`useWorkspaceAccountOptions`), render "Account not found" linking to every account, else `NotFoundBase`. It must ask the lookup rather than the params, as the `[...section]` catch-all 404s under valid accounts too |
-| Transient lookup failure | generic error on every account section | accepted: one check in the layout over per-page messages |
+| Miscased account address (wrong EIP-55 checksum) | the backend answers 400, so the page shows the generic error, even for a real DAO or Safe | redirect to the checksummed URL in `proxyUtils` (see Known gaps) |
+| Account page for an address that is neither a DAO nor a Safe | the generic "Page not found", whose action leaves the workspace | make `(workspace)/not-found.tsx` a client component: when the path names an account the client cannot place, render "Account not found" linking to every account, else `NotFoundBase`. It must ask the lookup rather than the params, as the `[...segments]` catch-all 404s under valid accounts too |
+| Transient lookup failure | generic error on the page | accepted: one check in the layout over per-page messages |
 | Members page, external account | no `WorkspaceAccountStateCard` when the client lookup fails | see Known gaps |
 | DAO pages rendered under workspace routes | some still redirect client-side with `RedirectToUrl` | server `redirect()`, follow-up PR |
 
 ### Dashboard page
 
-`/{accountId}/overview` serves a DAO and a Safe. `WorkspaceAccountOverviewPage` reads the account type
-(`workspaceAccountInfoUtils.resolveAccountType`), renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO
-dashboard otherwise, like the members and settings routes.
+`/overview?scope={account}` serves a DAO and a Safe. `WorkspaceDetailsPage` resolves the scope
+(`workspaceAccountInfoUtils.resolveSectionScope`) and hands the account to `WorkspaceAccountOverviewPage`, which
+renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO dashboard otherwise, its DAO read and hydrated by
+`WorkspaceDaoBoundary`, like the members section.
 
 The Safe dashboard mirrors the DAO one:
 
@@ -840,26 +893,29 @@ The Safe dashboard mirrors the DAO one:
   network the section says so, and the stats are left out; the rest of the page reads the workspace endpoints and
   still renders.
 - **Members** and **Assets** — `WorkspaceMemberList` and `WorkspaceAssetList` on the account, 6 owners and 3 assets
-  as on the DAO dashboard, with their pagination hidden (`hidePagination`) and a "View all" link to the account's
-  members and assets pages.
+  as on the DAO dashboard, with their pagination hidden (`hidePagination`) and a "View all" link to `/members` and
+  `/assets` of the same scope.
 - **Aside** — `WorkspaceSafeAsideCard`, the card of the transactions and assets pages (description, chain, address
   linked to the Safe app, Octav), without stats since the header states them.
 
 ### Settings page
 
-`/{accountId}/settings` serves a DAO and a Safe; the aggregated scope has no settings. `WorkspaceAccountSettingsPage`
+`/account/{network}/{address}/settings` serves a DAO and a Safe; "All accounts" has no settings link.
+`WorkspaceAccountSettingsPage`
 reads the account type (`workspaceAccountInfoUtils.resolveAccountType`), renders
 `WorkspaceSafeSettingsPageClient` for a Safe and the DAO settings page otherwise, like the members routes.
 
 The Safe page mirrors the DAO one, read-only and without actions (no Edit: a Safe is configured in the Safe app, and
-its workspace name, description and avatar are edited on the admin page):
+its workspace name, description and avatar are edited on the workspace settings page):
 
 - **Account** — the rows `DaoHierarchy` states a DAO with: the blockchain and the address, each with "Not
   changeable" under it (the address standing where a DAO's ENS name would, linked to the Safe app with a copy
   button), and the description when the workspace stores one. Like the DAO section, it names no account: the
   workspace name and avatar of the Safe show in the account selector.
 - **Governance** — threshold, current nonce, guard and modules, the rows of the Safe account page
-  (`safeSettingsUtils`). The threshold links to the Safe's members page, which lists the owners. When the Safe
+  (`safeSettingsUtils`). The threshold links to `/members?scope={safe}` (`ws` kept), which lists the owners, whatever
+  scope the reader is on: the one link outside the selectors that changes the scope (see Account scope). The account,
+  description included, is read from the workspace (`useCurrentWorkspaceId`), not from the scope. When the Safe
   service does not cover the network or the read fails, the section says the configuration could not be loaded and
   the account section still renders.
 - **Contracts** (aside) — the Safe address with its version and Safe app link, as `DaoVersionInfo` states a DAO's
@@ -867,9 +923,9 @@ its workspace name, description and avatar are edited on the admin page):
 
 ### Members page
 
-`/workspace/{workspaceId}/all/members` is the aggregated route; the account-scoped one renders this page for a Safe
-account, narrowed to that account, and the DAO members page (`WorkspaceAccountMembersPage`) otherwise, an account ID
-being a DAO ID. The accounts in view are all of them, not just the DAOs, since Safe accounts take part here, unlike
+`/members` is one route for every scope. `WorkspaceMembersPage` resolves the scope: on "All accounts" and for a Safe
+it renders this page (for a Safe, through `WorkspaceAccountMembersPage`, narrowed to that account), and for a DAO the
+DAO members page, an account ID being a DAO ID. The accounts in view are all of them, not just the DAOs, since Safe accounts take part here, unlike
 proposals, their owners being members of the workspace.
 
 `WorkspaceMembersPageClient` reads no workspace of its own: the list, the tabs and the aside all take
@@ -912,8 +968,8 @@ that body's tab. The two link differently, by decision:
 - **Owner of a Safe account** — links to the block explorer, as `SafeOwnerList` on `/safe/{network}/{address}`
   does, and so do the Safe-only rows of the aggregated page, which already did. There is no in-app details page for
   a Safe owner: `DaoMemberDetailsPage` reads a DAO and reports body-scoped data (voting power, delegations, votes,
-  proposals) that a standalone Safe does not have. `/{accountId}/members/{address}` on a Safe redirects to its
-  members page.
+  proposals) that a standalone Safe does not have. `/account/{network}/{safe}/members/{address}` is a 404, like any
+  account page an account type lacks; a member a DAO does not have redirects to `/members`, `ws` and `scope` kept.
 - **Member of a Safe body of a DAO** — opens `DaoMemberDetailsPage` on that body, like a member of any other body.
   Member links name the body by its tab ID (`getPluginTabId`), the only body ID on the member routes. The backend
   reports a Safe's owners under the Safe account only, never under the DAO holding it as a body, and the Safe body
@@ -946,12 +1002,12 @@ the connect dialog) rather than vanishing, and when nothing is waiting it says s
 is waiting on them.
 
 Neither surface acts in place: a to-do leads to where it is acted on, the proposal page of its account for a vote
-and, for a signature, that transaction among the ones of its Safe.
+and, for a signature, that transaction among the transactions of the scope. Both keep `ws` and `scope`.
 
 The preview is one card of compact rows (`WorkspaceTodoPreviewItem`), each with the button leading there. A
 proposal row reads "`SLUG · title` / Vote · ends in 5 days" with a primary Vote button; a Safe row reads "Safe
 transaction #nonce / Sign · Treasury · 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
-and, when there are more, "View all" leads to `/workspace/{workspaceId}/all/todos`.
+and, when there are more, "View all" leads to `/todos` (`ws` kept).
 
 The to-dos page (`WorkspaceTodosPage`) is a data list like the other workspace lists (`DataListRoot` /
 `DataListContainer`), paginated, with the counts by kind on its aside (`WorkspaceTodosAsideCard`, read under the
@@ -959,7 +1015,7 @@ list's query, hidden without a wallet). Both kinds are one data-list item (`Work
 being the link. A proposal row reads "`title` `SLUG` / 5 days left" (the
 deadline worded as the proposal rows word it), tagged "Vote", and links to the proposal page of its account. A Safe
 row is titled as on the transactions page, "`Treasury Safe` `TS-12` / 1 of 2 signatures", tagged "Sign", and links
-to that transaction among the ones of its Safe (`workspaceTransactionUtils.getSafeTransactionUrl`): the URL names
+to the transactions of the scope, which hold it (`workspaceTransactionUtils.getSafeTransactionUrl`): the URL names
 it by its hash (`safetx`), and `WorkspaceTransactionList` expands the row of that hash on arrival, as long as it is
 among the loaded rows, which the queued transactions are since they come first.
 
@@ -969,12 +1025,12 @@ long title is truncated the same way everywhere: on one line, its identifier kep
 preview's included, is `WorkspaceAccountAvatar`, shared with the account rows; what the two kinds of row derive
 alike (the link of a proposal, the signatures a transaction needs) comes from `workspaceTodoUtils`.
 
-The page has no filter of its own; it is a section like the others, served for every scope, so an account-scoped
-URL narrows it to that account. The navigation is three labelled groups
+The page has no filter of its own; it is a section like the others, served for every scope, so a `scope` narrows it
+to that account. The navigation is three labelled groups
 (`INavigationLinkGroup`): "Inbox" with the "To-dos" link, shown only while a wallet is connected and badged with the
 number waiting in the account scope it opens (`navigationWorkspaceUtils.buildInboxLinks`; the count comes from the
-same query as the to-dos page and the overview, so it costs no extra request); the sections of the account in scope under the workspace name; and "Workspace" with the
-admin link.
+same query as the to-dos page and the overview, so it costs no extra request); the sections of the scope under the workspace name; and "Workspace" with the
+Workspace admin link.
 
 Eligibility is computed by the backend. `useWorkspaceTodoData` posts the accounts and the wallet address to
 `query/todo` (`useWorkspaceTodo`), which answers from its stored rows: the wallet's plugin memberships across the DAO
@@ -1006,24 +1062,22 @@ external account the selector has not resolved yet shows its label's initials, u
 
 ### Workspace not found
 
-The registry lives on one device, so a shared `/workspace/{id}/…` link usually names a workspace the reader does
-not have. `WorkspaceGate` splits `AragonBackendServiceError.notFoundCode` from every other failure, which keeps the
-generic `Page.Error`, and branches on the account segment read with `useParams()`:
+The registry lives on one device, so a shared link usually names a workspace the reader does not have.
+`WorkspaceGate` splits `AragonBackendServiceError.notFoundCode` from every other failure, which keeps the generic
+`Page.Error`, and branches on where the URL names the workspace:
 
-| Link | `resolveAccountScope(accountId)` | State |
-| --- | --- | --- |
-| Pure workspace link (`all/…`, an invalid account segment) | `all` | `WorkspaceGateNotFound`: "Go to my workspaces" (the `/workspace` entry route) and "Create workspace" |
-| Account link (`{accountId}/…`, deeper segments included) | the account ID | `WorkspaceGateAccountPrompt`: open the same page in one of the reader's workspaces |
+| Named by | State |
+| --- | --- |
+| `ws` (a section, an account page, a wizard) | dropped with `router.replace`, the other parameters kept, so Back skips the dead link; the same page opens in the default workspace, a spinner meanwhile |
+| the path, `/workspace/{id}/settings` | `WorkspaceGateNotFound`: "Go to my workspaces" (the `/workspace` entry route) and "Create workspace" |
 
-- Both render in the gate rather than through `notFound()`: `NotFoundBase` is generic ("Explore DAOs"), and the
-  check runs on the client, so the status stays 200 either way.
-- The prompt labels the account with the accounts-API name, falling back to the truncated address, and lists
-  `useWorkspaceList` as a radio group, the first workspace preselected. Confirm `router.replace`s to
-  `workspaceUtils.getWorkspaceSwapUrl(pathname, id, query)`: only the workspace segment changes, so the section,
-  deeper segments and query string stay, and Back does not land on the dead link again.
-- The list is never empty: the gate ensures the default workspace before any of its states shows (see Registry).
-- The redirect lands on an account the chosen workspace may not hold, which renders as an external option (see
-  "External accounts" under Account scope).
+- `WorkspaceGateNotFound` renders in the gate rather than through `notFound()`: `NotFoundBase` is generic ("Explore
+  DAOs"), and the check runs on the client, so the status stays 200 either way.
+- The default workspace always exists: the gate ensures it before any of its states shows (see Registry).
+- A `scope` the default workspace does not hold renders as an external option (see "External accounts" under
+  Account scope), with the banner offering to add it.
+- A malformed `scope` is dropped the same way on the pages the server does not redirect: account pages, the
+  workspace settings page and the wizards.
 
 ## Getting started
 
@@ -1032,15 +1086,19 @@ first visit) and the onboarding state, and decides:
 
 | Onboarding | Wallet | Outcome |
 | --- | --- | --- |
-| done | any | `router.replace` to the default workspace's aggregated overview, so Back skips the redirect |
+| done | any | `router.replace('/overview')`, the default workspace being the one a URL without `ws` opens, so Back skips the redirect |
 | pending | none | `router.replace('/')` |
 | pending | connected | Getting started (`WorkspaceGettingStarted`) |
 
 The onboarding state is a device-level marker, `aragon-ftue-getting-started` (`workspaceOnboardingUtils`): `pending`
-from the moment this route creates the default workspace, `done` once Getting started adds accounts or is skipped. A
-missing marker reads as done, so users who held a workspace before the app started creating one never see Getting
-started, and neither do visitors whose default workspace `WorkspaceGate` created on the way to a shared link: they
-already use it, and a pending marker would send them to the landing page from here while no wallet is connected. It replaces the "registry is empty" trigger, which the default workspace makes unreachable.
+from the moment the app creates the default workspace, on this route or behind `WorkspaceGate` on the way to a shared
+link, `done` once Getting started adds accounts or is skipped. A missing marker reads as done, so users who held a
+workspace before the app started creating one never see Getting started. Only this route reads it: an invited
+visitor stays on the page they opened, and the landing page sends them here once they connect a wallet, so they get
+Getting started then; without a wallet, entering here sends them to the landing page rather than to their still empty
+workspace. A visitor who already added an account through `WorkspaceExternalAccountBanner` still gets Getting started,
+which adds the picked accounts beside it. It replaces the "registry is empty" trigger, which the default workspace
+makes unreachable.
 
 The wallet reads as disconnected until it settles, so a pending onboarding waits for it before deciding, rendering
 nothing meanwhile (no spinner: the wait is short). A done onboarding redirects as soon as the default workspace is
@@ -1073,7 +1131,7 @@ The content column is 800px wide at most, with 32px between the header, the body
 - **Actions** — "Add accounts later" and "Add N accounts" call `addWorkspaceAccounts` on the default workspace (none
   for later, which writes nothing), then invalidate the workspace and the lists, mark the onboarding done
   (`workspaceOnboardingUtils.markOnboardingDone`) and the welcome pending (`workspaceWelcomeUtils.markPendingWelcome`)
-  and `router.replace` to the default workspace's aggregated overview, where the workspace layout opens
+  and `router.replace('/overview')`, the default workspace's overview, where the workspace layout opens
   `WorkspaceWelcomeDialog` (`WorkspaceDialogId.WELCOME`, "Your workspace is ready") once, marking it seen. A ref holds
   the write to one call; the buttons stay busy after success until the navigation leaves the page. A failed write
   keeps the onboarding pending.
@@ -1086,9 +1144,10 @@ The content column is 800px wide at most, with 32px between the header, the body
 
 ## Workspace admin
 
-`/workspace/{workspaceId}/admin` (`WorkspaceAdminPage`, inside `(workspacePage)`) is where a workspace is seen and
-changed without the wizard. The `admin` segment is static, so it wins over `[accountId]`; the navigation reads it as
-the aggregated scope (`resolveAccountScope`).
+`/workspace/{workspaceId}/settings` (`WorkspaceAdminPage`, in `(workspace)`, the Workspace admin link of the
+navigation) is where a workspace is seen and changed without the wizard. It is the one page naming its workspace on
+the path, so an unknown ID there shows "Workspace not found" (see above); its links carry that ID as `ws` and the
+`scope` as it is.
 
 - **Details** (in `WorkspaceAdminPageClient`) — name with avatar, description, links. "Edit details" opens
   `WorkspaceEditDetailsDialog` (`WorkspaceDialogId.EDIT_DETAILS`, params `{ workspaceId }`), which reuses
@@ -1100,12 +1159,13 @@ the aggregated scope (`resolveAccountScope`).
 - **Storage** (aside of `WorkspaceAdminPageClient`) — Published "None" and Sync "Local only". "Export workspace"
   downloads `{workspaceId}.json` from `exportWorkspace`.
 - **Import** — the workspace selector's "Import workspace" item opens the file picker at once; a valid export becomes
-  a new workspace and opens on its overview, the lists invalidated so the selector holds it.
+  a new workspace and opens on its overview (`/overview?ws={id}`), the lists invalidated so the selector holds it.
 
 ## Add accounts
 
 `WorkspaceAddAccountsDialog` (`WorkspaceDialogId.ADD_ACCOUNTS`, params `{ workspaceId }`) adds existing accounts to a
-workspace without the wizard. It opens from the account selector, the admin page and the overview's empty state,
+workspace without the wizard. It opens from the account selector, the workspace settings page and the overview's
+empty state,
 through `useWorkspaceAddAccountsDialog`: the dialog requires a wallet, so the hook asks to connect one first.
 
 - **Selector** (`WorkspaceAccountSelect`) — a multi-select on `DataListSelect`, the shell of the withdraw asset
@@ -1213,10 +1273,9 @@ Every route gate is the same server-side check — `await featureFlags.isEnabled
 | --- | --- |
 | `/create/workspace` | `LayoutWizardCreateWorkspace` and `createWorkspacePage` |
 | `/workspace` | `workspaceEntryPage` |
-| `/workspace/{workspaceId}/…` | `LayoutWorkspace` and every workspace page |
-| `/workspace/{workspaceId}/{accountId}/…` | `LayoutWorkspaceAccount`, on top of the above |
-| `/workspace/{workspaceId}/all/assets` and `/{accountId}/assets` | `workspaceAssetsPage` (server) — same, one page for both |
-| `/workspace/{workspaceId}/all/proposals` and `/{accountId}/proposals` | `workspaceProposalsPage` (server) — same, one page for both |
+| `(workspace)`: the sections, the account pages, `/workspace/{workspaceId}/settings` | `LayoutWorkspace` and every workspace page, the account section redirects included |
+| `/account/{network}/{address}/…` | `LayoutWorkspaceAccount`, on top of the above |
+| `/account/{network}/{address}/create/…` (`(wizard)`) | the wizard layouts and the wizard pages |
 | Explore CTA | `exploreDaosPageClient` (client) — `useFeatureFlags().isEnabled('workspaces')` |
 
 Notes:
@@ -1224,13 +1283,13 @@ Notes:
 - The layouts are gated, not only the pages: a layout still renders around its page's 404, so with only the pages
   gated a disabled feature would show the workspace navigation, the gate's error state and the wizard, and the
   layouts would still prefetch from the backend. A 404 raised in `LayoutWorkspace` sits above
-  `workspace/[workspaceId]/not-found.tsx`, so it falls through to the root not-found page, without the workspace
+  `(workspace)/not-found.tsx`, so it falls through to the root not-found page, without the workspace
   navigation.
 - Nested layouts and pages render in parallel, so the 404 of a parent layout does not stop a child from running.
   That is why `LayoutWorkspaceAccount` and the pages keep their own check. The flag snapshot is cached per request
   (`React.cache`), so the repeated checks cost one read.
-- The redirects in `next.config.mjs` stay ungated — the flags are read at runtime, which the config cannot do — and
-  only fill in missing segments of URLs that now resolve to a 404.
+- `next.config.mjs` holds no workspace redirect: the account section redirects are server pages, gated like the
+  others. The check also keeps every workspace route dynamic (see Routes and layouts).
 - `notFound()` must not be imported from `next/navigation`: that is aliased to the client-hooks wrapper
   (`src/shared/lib/nextNavigation`), which cannot re-export server functions. See the comment in
   `src/shared/utils/notFoundUtils/notFoundUtils.ts`.
@@ -1298,8 +1357,10 @@ than storing a guessed type, which surfaces as the dialog's error state with a r
 - `src/modules/explore/pages/exploreDaosPageClient.tsx` — a fourth `CtaCard` in the CTA row. It must use
   `onClick: () => router.push('/create/workspace')`, **not** `href`: `CtaCard` forces `target="_blank"` plus an
   external-link icon whenever `href` is set.
-- `src/shared/types/workspacePageParams.ts` — `IWorkspacePageParams { workspaceId: string }`, exported from
-  `src/shared/types/index.ts` (ported verbatim from 1096).
+- `src/shared/types/workspace*PageParams.ts` — the route params: `IWorkspacePageParams { workspaceId }` (the
+  workspace settings page), `IWorkspaceAccountPageParams { network, address }` and its extensions for a member
+  (`memberAddress`), a proposal (`proposalSlug`) and the create-proposal wizard (`pluginAddress`), exported from
+  `src/shared/types/index.ts`.
 - `src/assets/locales/en.json` — `app.workspace.*` (new top-level module namespace),
   `app.shared.networkInput.*`, and one new explore CTA block.
 
@@ -1325,7 +1386,8 @@ src/modules/workspace/
 │   ├── queries/useWorkspace/{useWorkspace.ts,index.ts}
 │   ├── queries/index.ts
 │   ├── mutations/useAddWorkspaceAccount/{useAddWorkspaceAccount.ts,index.ts}
-│   ├── mutations/useCreateDefaultWorkspace/{useCreateDefaultWorkspace.ts,index.ts}
+│   ├── queries/useDefaultWorkspace/{useDefaultWorkspace.ts,index.ts}
+│   ├── mutations/useAddWorkspaceAccounts/{useAddWorkspaceAccounts.ts,index.ts}
 │   ├── mutations/useCreateWorkspace/{useCreateWorkspace.ts,index.ts}
 │   ├── mutations/index.ts
 │   ├── {workspaceService.ts,workspaceService.api.ts,workspaceServiceKeys.ts,workspaceService.test.ts,index.ts}
@@ -1337,7 +1399,8 @@ src/modules/workspace/
 │   ├── createWorkspaceFormAccounts/{createWorkspaceFormAccounts.tsx,createWorkspaceFormAccountsItem.tsx,index.ts}
 │   └── index.ts
 ├── components/workspaceAccountItem/{workspaceAccountItem.tsx,index.ts}
-├── components/workspaceGate/{workspaceGate.tsx,workspaceGateNotFound.tsx,workspaceGateAccountPrompt.tsx,index.ts}
+├── components/workspaceGate/{workspaceGate.tsx,workspaceGateNotFound.tsx,index.ts}
+├── components/workspaceDaoBoundary/{workspaceDaoBoundary.tsx,index.ts}
 ├── components/workspaceExternalAccountBanner/{workspaceExternalAccountBanner.tsx,index.ts}
 ├── components/workspaceAccountStateCard/{workspaceAccountStateCard.tsx,index.ts}
 ├── components/workspaceSectionGuard/{workspaceSectionGuard.tsx,index.ts}
@@ -1352,6 +1415,8 @@ src/modules/workspace/
 ├── pages/workspaceEntryPage/{workspaceEntryPage.tsx,workspaceEntryPageClient.tsx,workspaceGettingStarted.tsx,index.ts}
 ├── components/workspaceAccountSelector/{workspaceAccountSelector.tsx,index.ts}
 ├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
+├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
+├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
 ├── components/workspaceSelector/{workspaceSelector.tsx,index.ts}
 ├── components/workspaceAssetList/{workspaceAssetList.tsx,index.ts}
 ├── components/workspaceAssetsAsideCard/{workspaceAssetsAsideCard.tsx,workspaceAllAssetsAsideCard.tsx,workspaceDaoAssetsAsideCard.tsx,index.ts}
@@ -1366,6 +1431,8 @@ src/modules/workspace/
 ├── utils/workspaceFormUtils/{workspaceFormUtils.ts,index.ts}
 ├── utils/workspaceUtils/{workspaceUtils.ts,workspaceUtils.test.ts,index.ts}
 ├── utils/workspaceAccountInfoUtils/{workspaceAccountInfoUtils.ts,index.ts}
+├── utils/workspaceUrlUtils/{workspaceUrlUtils.ts,index.ts}
+├── pages/workspaceAccountSectionRedirectPage/{workspaceAccountSectionRedirectPage.tsx,index.ts}
 └── index.ts
 
 src/modules/application/components/layouts/layoutWorkspace/{layoutWorkspace.tsx,index.ts}
@@ -1373,7 +1440,8 @@ src/modules/application/components/navigations/navigationWorkspace/{navigationWo
 src/app/create/dao/layout.tsx
 src/app/create/workspace/{page.tsx,layout.tsx}
 src/app/workspace/page.tsx
-src/app/workspace/[workspaceId]/{layout.tsx,page.tsx,assets/page.tsx}
+src/app/(workspace)/…   and   src/app/(wizard)/…   (see Routes and layouts)
+src/modules/application/hooks/useWizardReturnTo/{useWizardReturnTo.ts,index.ts}
 ```
 
 Modified: `providersDialogs.ts`, `exploreDaosPageClient.tsx`, `src/shared/types/index.ts`, `en.json`,
@@ -1401,10 +1469,10 @@ Whichever branch lands second must reconcile:
 | `api/workspaceQueryService/` vs 1096's `api/workspaceFinanceService/` | 1096 splits the query API per resource; this keeps one service for the whole `query/*` surface |
 | `constants/workspaceMocks.ts` | removed on this branch: the registry has no mock workspaces; the only seed is the default workspace of `ensureDefaultWorkspace` |
 | `index.ts` | both export from the module root — additive |
-| `src/app/workspace/[workspaceId]/layout.tsx` | identical in both branches |
+| `src/app/workspace/[workspaceId]/layout.tsx` | gone here: routing v2 moved the workspace to the query, and the layout to `src/app/(workspace)/layout.tsx` |
 | `application/components/layouts/layoutWorkspace/` | 1096 fetches and hydrates, this one cannot (local-storage registry) |
 | `application/components/navigations/navigationWorkspace/` | 1096 takes the resolved workspace, this one resolves it client-side; `buildLinks` lists different pages |
-| `src/app/workspace/[workspaceId]/` | both add `assets/page.tsx`; 1096 also adds members and transactions |
+| `src/app/workspace/[workspaceId]/` | 1096 adds assets, members and transactions pages there; here they are sections under `src/app/(workspace)/` |
 
 Paths, type names and file layout were chosen to match 1096 exactly so the merge is additive wherever possible.
 Keep it that way when extending this.
@@ -1427,8 +1495,6 @@ Keep it that way when extending this.
 - **Admin page Storage values are fixed** ("None", "Local only") until workspaces can be published.
 - **Import is a stopgap.** It opens the file picker straight from the selector and reports an invalid file with a
   browser alert, as the app has no toast.
-- **The workspace list query key does not name its registry.** A demo and a local list share one cache entry, so
-  the selector refetches on every workspace change; keying the list by registry would remove that.
 - The 100-account request limit is not enforced in the UI; a longer list fails at submit with a 400.
 - **The to-do list is a v1 built on memberships, not voting power.** A token holder is listed for a proposal even
   when their balance at its snapshot was zero, since the backend judges eligibility on its current membership rows.

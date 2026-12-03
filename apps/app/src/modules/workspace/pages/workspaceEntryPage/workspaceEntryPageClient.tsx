@@ -10,10 +10,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { useDefaultWorkspace } from '../../api/workspaceService';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceGettingStarted } from './workspaceGettingStarted';
 
 export interface IWorkspaceEntryPageClientProps {}
@@ -26,12 +23,9 @@ export const WorkspaceEntryPageClient: React.FC<
     const { t } = useTranslations();
     const router = useRouter();
     // Retrying is pointless as the registry is read from local storage and fails the same way every time.
-    // Only this route marks Getting started owed when it creates the default workspace, as it is the way in from the
-    // landing page.
-    const { data: defaultWorkspace, error } = useDefaultWorkspace(
-        { marksOnboarding: true },
-        { retry: false },
-    );
+    const { data: defaultWorkspace, error } = useDefaultWorkspace({
+        retry: false,
+    });
     const { address, isConnecting, isReconnecting } = useWalletAccount();
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
@@ -78,13 +72,8 @@ export const WorkspaceEntryPageClient: React.FC<
 
     useEffect(() => {
         if (outcome === 'open' && defaultWorkspaceId != null) {
-            router.replace(
-                workspaceUtils.getAccountScopeUrl(
-                    defaultWorkspaceId,
-                    workspaceAllAccountsSegment,
-                    'overview',
-                ),
-            );
+            // The default workspace is the one a URL without `ws` opens.
+            router.replace(workspaceUrlUtils.getSectionUrl('overview'));
         } else if (outcome === 'landing') {
             router.replace('/');
         }

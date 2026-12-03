@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation-original';
 import { CreateProposalPage } from '@/modules/governance/pages/createProposalPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceCreateProposalPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { WorkspaceGate } from '../../components/workspaceGate';
 
 export interface IWorkspaceCreateProposalPageProps {
@@ -14,7 +13,7 @@ export interface IWorkspaceCreateProposalPageProps {
 }
 
 /**
- * Page of `/workspace/{workspaceId}/{accountId}/create/{pluginAddress}/proposal`: the DAO's create-proposal page. The
+ * Page of `/account/{network}/{address}/create/{pluginAddress}/proposal`: the DAO's create-proposal page. The
  * layout guards the account; the page renders `WorkspaceGate`, as it sits outside `LayoutWorkspace`.
  */
 export const WorkspaceCreateProposalPage: React.FC<
@@ -26,11 +25,10 @@ export const WorkspaceCreateProposalPage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId, pluginAddress } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
+    const { network, address, pluginAddress } = await params;
 
     return (
-        <WorkspaceGate workspaceId={workspaceId}>
+        <WorkspaceGate>
             <CreateProposalPage
                 params={Promise.resolve({
                     network,

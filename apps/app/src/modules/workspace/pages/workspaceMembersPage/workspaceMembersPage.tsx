@@ -2,44 +2,48 @@
 import { notFound } from 'next/navigation-original';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspacePageParams } from '@/shared/types';
+import type { IPageSearchParams } from '@/shared/types';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
+import { WorkspaceAccountMembersPage } from '../workspaceAccountMembersPage/workspaceAccountMembersPage';
+import { workspaceMembersCount } from './workspaceMembersConstants';
 import { WorkspaceMembersPageClient } from './workspaceMembersPageClient';
 
 export interface IWorkspaceMembersPageProps {
     /**
-     * URL parameters of the page.
+     * Search parameters of the page, carrying the workspace selection.
      */
-    params: Promise<IWorkspacePageParams>;
+    searchParams: Promise<IPageSearchParams>;
 }
 
 /**
- * Number of members read per page. Matches the DAO members page; the workspace API caps the page size at 50.
- */
-export const workspaceMembersCount = 18;
-
-/**
- * Aggregated members of a workspace.
+ * `/members`: the aggregated members of the workspace on "All accounts", the members of the account otherwise
+ * (`WorkspaceAccountMembersPage`). The scope is resolved here, as a layout cannot read the search parameters
+ * (`workspaceAccountInfoUtils.resolveSectionScope`).
  *
- * Nothing is prefetched: the member query needs the account list, which only exists in the local-storage registry
- * and is therefore resolved on the client (see `docs/projectDocs/createWorkspace.md`).
+ * Nothing is prefetched for "All accounts": the member query needs the account list, which only exists in the
+ * local-storage registry and is therefore resolved on the client (see `docs/projectDocs/createWorkspace.md`).
  */
 export const WorkspaceMembersPage: React.FC<
     IWorkspaceMembersPageProps
 > = async (props) => {
-    const { params } = props;
+    const { searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
     }
 
-    const { workspaceId } = await params;
+    const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
+        'members',
+        await searchParams,
+    );
+
+    if (scopeAccount != null) {
+        return <WorkspaceAccountMembersPage account={scopeAccount} />;
+    }
 
     return (
         <Page.Container>
-            <WorkspaceMembersPageClient
-                pageSize={workspaceMembersCount}
-                workspaceId={workspaceId}
-            />
+            <WorkspaceMembersPageClient pageSize={workspaceMembersCount} />
         </Page.Container>
     );
 };

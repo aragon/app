@@ -16,7 +16,7 @@ export interface IWorkspaceAssetsPageClientProps {
 }
 
 /**
- * Assets of a workspace, scoped to the account on the route.
+ * Assets of a workspace, scoped to the selection (`scope`).
  *
  * Every scope reads the workspace query API, the aggregated one over all accounts and an account over just that
  * one. Going through the same endpoint throughout keeps the accounts summing to the aggregated view, since both
@@ -29,7 +29,7 @@ export const WorkspaceAssetsPageClient: React.FC<
 
     const { t } = useTranslations();
 
-    // Every account of the workspace, or just the one the route names, held by the workspace or not.
+    // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const { activeOption, scopedAccounts, isPending } =
         useWorkspaceAccountOptions();
 

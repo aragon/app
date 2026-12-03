@@ -1,10 +1,10 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspacePageParams } from '@/shared/types';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -16,7 +16,8 @@ import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAccountsExecutePermission } from '../../hooks/useWorkspaceAccountsExecutePermission';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceTransactionsPageClientProps {
     /**
@@ -26,7 +27,7 @@ export interface IWorkspaceTransactionsPageClientProps {
 }
 
 /**
- * Transactions of a workspace, scoped to the account on the route.
+ * Transactions of a workspace, scoped to the selection (`scope`).
  *
  * One page serves both scopes, as the assets page does: every scope reads the same workspace query endpoint, so a
  * single account sums into the aggregated view, and a Safe account — which has no DAO page to delegate to — is
@@ -40,10 +41,15 @@ export const WorkspaceTransactionsPageClient: React.FC<
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
-    const { workspaceId } =
-        useParams<Pick<IWorkspacePageParams, 'workspaceId'>>();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const { ws, scope } = useWorkspaceUrlParams();
 
-    // Every account of the workspace, or just the one the route names, held by the workspace or not.
+    // The wizard exits back to this page, scope and filters included.
+    const query = searchParams.toString();
+    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
+
+    // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const {
         activeOption,
         scopedAccounts: accountsToDisplay,
@@ -63,12 +69,13 @@ export const WorkspaceTransactionsPageClient: React.FC<
         useWorkspaceAccountsExecutePermission(accountsToDisplay);
 
     const getCreateTransactionUrl = (account: IWorkspaceAccount) =>
-        workspaceUtils.getAccountScopeUrl(
-            workspaceId,
-            account.id,
+        workspaceUrlUtils.getAccountUrl(
+            account,
             account.type === WorkspaceAccountType.DAO
                 ? 'create/execute'
                 : 'create/transaction',
+            { ws, scope },
+            { [wizardReturnToParam]: returnTo },
         );
 
     const canCreateTransactionFor = (account: IWorkspaceAccount) =>

@@ -2,9 +2,9 @@
 
 import { DaoAvatar, Dropdown, Icon, IconType } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ChangeEvent, useRef } from 'react';
-import { wizardReturnToParam } from '@/modules/application/components/navigations/navigationWizard';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import {
@@ -13,10 +13,7 @@ import {
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceSelectorProps {
     /**
@@ -35,6 +32,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
 
     const router = useRouter();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
 
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
@@ -45,21 +43,19 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
     const { mutateAsync: importWorkspace } = useImportWorkspace();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // The account scope belongs to the previous workspace, so the new one opens on its aggregated overview.
+    // The scope belongs to the previous workspace, so the new one opens on its overview on "All accounts".
     const handleSelectWorkspace = (id: string) =>
-        router.push(
-            workspaceUtils.getAccountScopeUrl(
-                id,
-                workspaceAllAccountsSegment,
-                'overview',
-            ),
-        );
+        router.push(workspaceUrlUtils.getSectionUrl('overview', { ws: id }));
 
-    // Exiting the wizard lands back on the workspace page it was opened from.
-    const handleCreateWorkspace = () =>
+    // Exiting the wizard lands back on the workspace page it was opened from, workspace and scope included.
+    const handleCreateWorkspace = () => {
+        const query = searchParams.toString();
+        const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
+
         router.push(
-            `/create/workspace?${wizardReturnToParam}=${encodeURIComponent(pathname)}`,
+            `/create/workspace?${wizardReturnToParam}=${encodeURIComponent(returnTo)}`,
         );
+    };
 
     const handleImportWorkspace = async (
         event: ChangeEvent<HTMLInputElement>,

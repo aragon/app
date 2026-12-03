@@ -6,8 +6,8 @@ import { notFound } from 'next/navigation-original';
 import { DaoPermissionsPage } from '@/modules/permissions/pages/daoPermissionsPage/daoPermissionsPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { WorkspaceSectionGuard } from '../../components/workspaceSectionGuard';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 
 export interface IWorkspaceAccountPermissionsPageProps {
     /**
@@ -22,7 +22,7 @@ export interface IWorkspaceAccountPermissionsPageProps {
  * shape of the route parameters.
  *
  * Permissions exist for a DAO alone: the navigation hides the link for the aggregated scope and for a Safe, and
- * `WorkspaceSectionGuard` redirects a Safe that reaches the URL to its overview.
+ * `WorkspaceSectionGuard` 404s a Safe that reaches the URL.
  */
 export const WorkspaceAccountPermissionsPage: React.FC<
     IWorkspaceAccountPermissionsPageProps
@@ -33,15 +33,12 @@ export const WorkspaceAccountPermissionsPage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
+    const accountParams = await params;
+    const { network, address } = accountParams;
+    const accountId = workspaceAccountInfoUtils.getAccountId(accountParams);
 
     return (
-        <WorkspaceSectionGuard
-            accountId={accountId}
-            section="permissions"
-            workspaceId={workspaceId}
-        >
+        <WorkspaceSectionGuard accountId={accountId} section="permissions">
             <DaoPermissionsPage
                 params={Promise.resolve({ network, addressOrEns: address })}
             />

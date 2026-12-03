@@ -5,8 +5,8 @@ import { notFound } from 'next/navigation-original';
 import { DaoProposalDetailsPage } from '@/modules/governance/pages/daoProposalDetailsPage/daoProposalDetailsPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IWorkspaceAccountProposalPageParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { WorkspaceSectionGuard } from '../../components/workspaceSectionGuard';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 
 export interface IWorkspaceProposalDetailsPageProps {
     /**
@@ -19,8 +19,8 @@ export interface IWorkspaceProposalDetailsPageProps {
  * Details of one proposal of one account of a workspace.
  *
  * Proposals exist for a DAO alone, so this is the DAO branch only: the DAO proposal details page is rendered as is
- * and only the shape of the route parameters is adapted. `WorkspaceSectionGuard`, as the proposals section, redirects
- * a Safe that reaches the URL to its overview.
+ * and only the shape of the route parameters is adapted. `WorkspaceSectionGuard`, as the proposals section, 404s a
+ * Safe that reaches the URL.
  *
  * Deliberately deferred: the page's breadcrumb and its error `actionLink` resolve to `/dao/…`, as do the voter,
  * publisher and settings links of its nested plugin components, so a reader who uses one leaves the workspace. The
@@ -35,15 +35,14 @@ export const WorkspaceProposalDetailsPage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId, proposalSlug } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
+    const { network, address, proposalSlug } = await params;
+    const accountId = workspaceAccountInfoUtils.getAccountId({
+        network,
+        address,
+    });
 
     return (
-        <WorkspaceSectionGuard
-            accountId={accountId}
-            section="proposals"
-            workspaceId={workspaceId}
-        >
+        <WorkspaceSectionGuard accountId={accountId} section="proposals">
             <DaoProposalDetailsPage
                 params={Promise.resolve({
                     network,

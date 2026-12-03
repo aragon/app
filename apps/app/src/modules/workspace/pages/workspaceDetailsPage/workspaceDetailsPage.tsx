@@ -2,37 +2,47 @@
 import { notFound } from 'next/navigation-original';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspacePageParams } from '@/shared/types';
+import type { IPageSearchParams } from '@/shared/types';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
+import { WorkspaceAccountOverviewPage } from '../workspaceAccountOverviewPage/workspaceAccountOverviewPage';
 import { WorkspaceDetailsPageClient } from './workspaceDetailsPageClient';
 
 export interface IWorkspaceDetailsPageProps {
     /**
-     * URL parameters of the page.
+     * Search parameters of the page, carrying the workspace selection.
      */
-    params: Promise<IWorkspacePageParams>;
+    searchParams: Promise<IPageSearchParams>;
 }
 
 /**
- * Overview of a workspace: its metadata, the accounts it aggregates and its targets.
+ * `/overview`: the overview of the workspace on "All accounts" (its metadata, the accounts it aggregates and its
+ * targets), the dashboard of the account otherwise (`WorkspaceAccountOverviewPage`). The scope is resolved here, as a
+ * layout cannot read the search parameters (`workspaceAccountInfoUtils.resolveSectionScope`).
  *
- * Nothing is prefetched: the page renders the workspace itself, which only exists in the local-storage registry and
- * is therefore resolved on the client (see `docs/projectDocs/createWorkspace.md`). The dashboard of a single
- * account is an account-scoped page, which — the account being on its path — can prefetch the DAO it needs.
+ * Nothing is prefetched for "All accounts": the page renders the workspace itself, which only exists in the
+ * local-storage registry and is therefore resolved on the client (see `docs/projectDocs/createWorkspace.md`).
  */
 export const WorkspaceDetailsPage: React.FC<
     IWorkspaceDetailsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
     }
 
-    const { workspaceId } = await params;
+    const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
+        'overview',
+        await searchParams,
+    );
+
+    if (scopeAccount != null) {
+        return <WorkspaceAccountOverviewPage account={scopeAccount} />;
+    }
 
     return (
         <Page.Container>
-            <WorkspaceDetailsPageClient workspaceId={workspaceId} />
+            <WorkspaceDetailsPageClient />
         </Page.Container>
     );
 };

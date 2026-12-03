@@ -5,7 +5,6 @@ import { workspaceMetadataUtils } from './workspaceMetadataUtils';
 
 describe('workspaceMetadataUtils', () => {
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
     const proposalSlug = 'MUL-4';
 
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
@@ -26,15 +25,15 @@ describe('workspaceMetadataUtils', () => {
         generateProposalMetadataSpy.mockReset();
     });
 
-    const buildParams = (params?: { accountId?: string }) => ({
+    const buildParams = (params?: { address?: string }) => ({
         params: Promise.resolve({
-            workspaceId: 'demo',
-            accountId: params?.accountId ?? accountId,
+            network: Network.ETHEREUM_SEPOLIA,
+            address: params?.address ?? address,
             proposalSlug,
         }),
     });
 
-    it('generates the metadata of the proposal from the account on the route', async () => {
+    it('generates the metadata of the proposal from the account on the path', async () => {
         const metadata = await workspaceMetadataUtils.generateProposalMetadata(
             buildParams(),
         );
@@ -53,7 +52,7 @@ describe('workspaceMetadataUtils', () => {
 
     it('passes a mis-cased account through unchanged', async () => {
         await workspaceMetadataUtils.generateProposalMetadata(
-            buildParams({ accountId: accountId.toLowerCase() }),
+            buildParams({ address: address.toLowerCase() }),
         );
 
         const generateParams =

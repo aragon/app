@@ -17,7 +17,7 @@ import {
 // The list is tested on its own; here it only needs to say what it was asked for.
 jest.mock('../../components/workspaceTodoList', () => ({
     WorkspaceTodoList: (props: IWorkspaceTodoListProps) => (
-        <p>{`list ${props.workspaceId} ${props.accounts.map((account) => account.id).join(',')} ${props.isPending ? 'pending' : 'ready'}`}</p>
+        <p>{`list ${props.accounts.map((account) => account.id).join(',')} ${props.isPending ? 'pending' : 'ready'}`}</p>
     ),
 }));
 
@@ -43,7 +43,7 @@ describe('<WorkspaceTodosPageClient /> component', () => {
     const mockOptions = (result?: Partial<IUseWorkspaceAccountOptionsResult>) =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId: 'all',
+            scope: undefined,
             isAllAccounts: true,
             scopedAccounts: [account],
             isPending: false,
@@ -62,7 +62,6 @@ describe('<WorkspaceTodosPageClient /> component', () => {
         props?: Partial<IWorkspaceTodosPageClientProps>,
     ) => {
         const completeProps: IWorkspaceTodosPageClientProps = {
-            workspaceId: 'demo',
             ...props,
         };
 
@@ -81,11 +80,11 @@ describe('<WorkspaceTodosPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('lists the to-dos of the accounts of the route scope', () => {
+    it('lists the to-dos of the accounts of the scope', () => {
         render(createTestComponent());
 
         expect(
-            screen.getByText(`list demo ${account.id} ready`),
+            screen.getByText(`list ${account.id} ready`),
         ).toBeInTheDocument();
     });
 
@@ -93,7 +92,7 @@ describe('<WorkspaceTodosPageClient /> component', () => {
         mockOptions({ scopedAccounts: [], isPending: true });
         render(createTestComponent());
 
-        expect(screen.getByText(/^list demo\s+pending/)).toBeInTheDocument();
+        expect(screen.getByText(/^list\s+pending/)).toBeInTheDocument();
         expect(screen.queryByText(/^aside/)).not.toBeInTheDocument();
     });
 
@@ -105,9 +104,9 @@ describe('<WorkspaceTodosPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('titles the aside with the account the route is scoped to', () => {
+    it('titles the aside with the account in scope', () => {
         mockOptions({
-            accountId: account.id,
+            scope: account.id,
             isAllAccounts: false,
             activeOption: {
                 id: account.id,

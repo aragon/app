@@ -4,6 +4,5 @@ export {
     type WorkspaceAccountSection,
     type WorkspaceAccountSubsection,
     workspaceAccountSections,
-    workspaceAllAccountsSegment,
     workspaceUtils,
 } from './workspaceUtils';

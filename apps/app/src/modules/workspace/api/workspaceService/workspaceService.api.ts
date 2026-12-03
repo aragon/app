@@ -70,17 +70,6 @@ export interface IEnsureDefaultWorkspaceResult {
 }
 
 /**
- * Parameters of the default workspace query.
- */
-export interface IDefaultWorkspaceParams {
-    /**
-     * Whether creating the default workspace marks Getting started owed. Only the `/workspace` entry route sets it: a
-     * default workspace created on the way to a shared link is opened as it is.
-     */
-    marksOnboarding?: boolean;
-}
-
-/**
  * Body of the update-workspace-details request: the fields the workspace admin page edits.
  */
 export interface IUpdateWorkspaceDetailsBody

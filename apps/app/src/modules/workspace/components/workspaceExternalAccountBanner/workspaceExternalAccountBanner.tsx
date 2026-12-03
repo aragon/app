@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dropdown, IconType } from '@aragon/gov-ui-kit';
+import { addressUtils, Button, Dropdown, IconType } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     useParams,
@@ -8,24 +8,33 @@ import {
     useRouter,
     useSearchParams,
 } from 'next/navigation';
+import { useMemo } from 'react';
 import { Banner } from '@/shared/components/banner';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
+import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
     type IWorkspace,
+    type IWorkspaceAccount,
     useAddWorkspaceAccount,
     useWorkspace,
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
-import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceExternalAccountBannerProps {}
 
 /**
- * Banner of the account-scoped workspace pages when the route names an account the workspace does not hold (an
- * external option of `useWorkspaceAccountOptions`), offering to add it to this workspace or to another one.
+ * Banner of the workspace pages when the account being looked at is not held by the workspace, offering to add it to
+ * this workspace or to another one. The account is the page account on an account page, the scope anywhere else.
+ *
+ * Rendered by the workspace shell under `WorkspaceGate`, so the workspace has loaded. It shows only once the accounts
+ * API has placed the account as a DAO or a Safe: until then there is nothing to add, and a page that cannot serve
+ * the account says so itself.
  */
 export const WorkspaceExternalAccountBanner: React.FC<
     IWorkspaceExternalAccountBannerProps
@@ -36,14 +45,38 @@ export const WorkspaceExternalAccountBanner: React.FC<
     const searchParams = useSearchParams();
     const queryClient = useQueryClient();
 
-    const { workspaceId } =
-        useParams<Pick<IWorkspaceAccountPageParams, 'workspaceId'>>();
-    const { activeOption, accountId } = useWorkspaceAccountOptions();
+    const workspaceId = useCurrentWorkspaceId();
+    const { scope, isPathWorkspace } = useWorkspaceUrlParams();
+    // Present on the account pages alone.
+    const { network, address } =
+        useParams<Partial<IWorkspaceAccountPageParams>>();
 
     const { data: currentWorkspace } = useWorkspace({
         urlParams: { id: workspaceId },
     });
     const { data: workspaces = [] } = useWorkspaceList();
+
+    // Both shape-checked before any lookup. A path that names no account is a 404 already, whose banner falls back
+    // to nothing rather than to the scope: the page account is what the page is about.
+    const subject = useMemo(
+        () =>
+            network != null && address != null
+                ? workspaceUrlUtils.parseScope(`${network}-${address}`)
+                : workspaceUrlUtils.parseScope(scope),
+        [network, address, scope],
+    );
+    const isHeld =
+        subject != null &&
+        currentWorkspace?.accounts.some((account) =>
+            workspaceUtils.isSameNetworkAddress(account, subject),
+        ) === true;
+    const isLookedUp = subject != null && currentWorkspace != null && !isHeld;
+
+    // The same single-account query `useWorkspaceAccountOptions` reads for an external scope, so usually cached.
+    const { data: accountInfos } = useWorkspaceAccounts(
+        { body: { accounts: isLookedUp ? [subject] : [] } },
+        { enabled: isLookedUp },
+    );
 
     const {
         mutate: addWorkspaceAccount,
@@ -51,20 +84,40 @@ export const WorkspaceExternalAccountBanner: React.FC<
         isError,
     } = useAddWorkspaceAccount();
 
-    const account = activeOption?.account;
+    // The lookup names a single account, so its only entry is that account.
+    const accountInfo = isLookedUp ? accountInfos?.[0] : undefined;
+    const accountType = workspaceUtils.getAccountType(accountInfo);
 
-    // Until the API resolves the address as a DAO or a Safe there is nothing to add: the lookup is pending, the
-    // address is not found or unavailable (both said by the page), or the lookup resolved nothing.
-    if (!activeOption?.isExternal || account == null) {
+    if (accountInfo == null || accountType == null) {
         return null;
     }
+
+    const account: IWorkspaceAccount = {
+        id: workspaceUtils.buildAccountId(accountInfo),
+        type: accountType,
+        network: accountInfo.network,
+        address: accountInfo.address,
+    };
+    const label =
+        accountInfo.name ?? addressUtils.truncateAddress(accountInfo.address);
 
     const otherWorkspaces = workspaces.filter(
         (workspace) =>
             workspace.id !== workspaceId &&
-            workspaceUtils.findAccountById(workspace.accounts, accountId) ==
+            workspaceUtils.findAccountById(workspace.accounts, account.id) ==
                 null,
     );
+
+    // The same page in the other workspace. A page of a workspace itself names it on the path, any other page by `ws`.
+    const getTargetUrl = (targetId: string) =>
+        isPathWorkspace
+            ? workspaceUrlUtils.getWorkspacePageUrl(targetId, 'settings', {
+                  scope,
+              })
+            : workspaceUrlUtils.withWorkspaceParams(
+                  `${pathname}?${searchParams.toString()}`,
+                  { ws: targetId, scope },
+              );
 
     const handleAdded = async (target: IWorkspace) => {
         await Promise.all([
@@ -79,13 +132,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
         ]);
 
         if (target.id !== workspaceId) {
-            router.push(
-                workspaceUtils.getWorkspaceSwapUrl(
-                    pathname,
-                    target.id,
-                    searchParams.toString(),
-                ),
-            );
+            router.push(getTargetUrl(target.id));
         }
     };
 
@@ -102,7 +149,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
     const message = isError
         ? t(`${translationNamespace}.error`)
         : t(`${translationNamespace}.message`, {
-              account: activeOption.label,
+              account: label,
               workspace: currentWorkspace?.name ?? '',
           });
 

@@ -1,7 +1,7 @@
+export { workspaceMembersCount } from './workspaceMembersConstants';
 export {
     type IWorkspaceMembersPageProps,
     WorkspaceMembersPage,
-    workspaceMembersCount,
 } from './workspaceMembersPage';
 export {
     type IWorkspaceMembersPageClientProps,

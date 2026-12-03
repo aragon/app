@@ -21,7 +21,10 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
-import { useWorkspaceAccountOptions } from './useWorkspaceAccountOptions';
+import {
+    allAccountsOptionId,
+    useWorkspaceAccountOptions,
+} from './useWorkspaceAccountOptions';
 
 describe('useWorkspaceAccountOptions hook', () => {
     const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
@@ -30,6 +33,24 @@ describe('useWorkspaceAccountOptions hook', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
     const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    /**
+     * Mocks the URL of a section page: the workspace on `ws`, the account on `scope`, none for "All accounts".
+     */
+    const mockUrl = (params: { workspaceId: string; scope?: string }) => {
+        const query = new URLSearchParams({ ws: params.workspaceId });
+
+        if (params.scope != null) {
+            query.set('scope', params.scope);
+        }
+
+        useSearchParamsSpy.mockReturnValue(
+            query as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
+    };
 
     const daoAccount: IWorkspaceAccount = {
         id: `${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
@@ -57,7 +78,8 @@ describe('useWorkspaceAccountOptions hook', () => {
     });
 
     beforeEach(() => {
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo', accountId: 'all' });
+        useParamsSpy.mockReturnValue({});
+        mockUrl({ workspaceId: 'demo' });
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         getAccountsSpy.mockResolvedValue([
             {
@@ -73,6 +95,7 @@ describe('useWorkspaceAccountOptions hook', () => {
 
     afterEach(() => {
         useParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         getWorkspaceSpy.mockReset();
         getAccountsSpy.mockReset();
     });
@@ -142,19 +165,20 @@ describe('useWorkspaceAccountOptions hook', () => {
         );
     });
 
-    it('reads the aggregated segment of the route as every account', async () => {
+    it('reads a URL without a scope as every account', async () => {
         const { result } = renderTestHook();
 
         await waitFor(() => expect(result.current.options).toHaveLength(3));
-        expect(result.current.accountId).toEqual('all');
+        expect(result.current.scope).toBeUndefined();
         expect(result.current.isAllAccounts).toBeTruthy();
         expect(result.current.activeOption?.isAllAccounts).toBeTruthy();
+        expect(result.current.activeOption?.id).toEqual(allAccountsOptionId);
     });
 
-    it('reads the account of the route as the active option', async () => {
-        useParamsSpy.mockReturnValue({
+    it('reads the account the scope names as the active option', async () => {
+        mockUrl({
             workspaceId: 'demo',
-            accountId: daoAccount.id,
+            scope: daoAccount.id,
         });
         const { result } = renderTestHook();
 
@@ -164,7 +188,7 @@ describe('useWorkspaceAccountOptions hook', () => {
         expect(result.current.isAllAccounts).toBeFalsy();
     });
 
-    it('resolves the aggregated option for the all-accounts segment', async () => {
+    it('resolves the aggregated option without a scope', async () => {
         const { result } = renderTestHook();
 
         await waitFor(() => expect(result.current.options).toHaveLength(3));
@@ -173,9 +197,9 @@ describe('useWorkspaceAccountOptions hook', () => {
     });
 
     it('resolves the active option of a Safe account', async () => {
-        useParamsSpy.mockReturnValue({
+        mockUrl({
             workspaceId: 'demo',
-            accountId: safeAccount.id,
+            scope: safeAccount.id,
         });
         const { result } = renderTestHook();
 
@@ -184,28 +208,41 @@ describe('useWorkspaceAccountOptions hook', () => {
         );
     });
 
-    // `LayoutWorkspaceAccount` accepts any casing while stored IDs are checksummed, so this must not widen to "none".
-    it('resolves the active option for a lowercased account segment', async () => {
+    // A URL may carry any casing while stored IDs are checksummed, so this must not widen to "none".
+    it('resolves the active option for a lowercased scope', async () => {
         const lowercased = `${Network.ETHEREUM_SEPOLIA}-${safeAddress.toLowerCase()}`;
-        useParamsSpy.mockReturnValue({
+        mockUrl({
             workspaceId: 'demo',
-            accountId: lowercased,
+            scope: lowercased,
         });
         const { result } = renderTestHook();
 
         await waitFor(() =>
             expect(result.current.activeOption?.id).toEqual(safeAccount.id),
         );
-        expect(result.current.accountId).toEqual(lowercased);
+        expect(result.current.scope).toEqual(lowercased);
     });
 
-    it('aggregates on a route with no account segment', async () => {
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
+    it('reads the accounts of the default workspace when the URL names none', async () => {
+        const ensureDefaultWorkspaceSpy = jest
+            .spyOn(workspaceService, 'ensureDefaultWorkspace')
+            .mockResolvedValue({
+                workspace: buildWorkspace({ id: 'default' }),
+                isCreated: false,
+            });
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams() as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
         const { result } = renderTestHook();
 
         await waitFor(() => expect(result.current.options).toHaveLength(3));
-        expect(result.current.accountId).toEqual('all');
-        expect(result.current.isAllAccounts).toBeTruthy();
+        expect(getWorkspaceSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ urlParams: { id: 'default' } }),
+        );
+
+        ensureDefaultWorkspaceSpy.mockRestore();
     });
 
     describe('external account', () => {
@@ -239,9 +276,9 @@ describe('useWorkspaceAccountOptions hook', () => {
             );
 
         beforeEach(() => {
-            useParamsSpy.mockReturnValue({
+            mockUrl({
                 workspaceId: 'demo',
-                accountId: externalAccountId,
+                scope: externalAccountId,
             });
         });
 
@@ -260,7 +297,7 @@ describe('useWorkspaceAccountOptions hook', () => {
                 }),
             );
             expect(result.current.activeOption?.isExternal).toBeTruthy();
-            expect(result.current.accountId).toEqual(externalAccountId);
+            expect(result.current.scope).toEqual(externalAccountId);
             expect(result.current.isAllAccounts).toBeFalsy();
         });
 
@@ -415,10 +452,10 @@ describe('useWorkspaceAccountOptions hook', () => {
             ]);
         });
 
-        it('holds the account of the route for an account the workspace holds', async () => {
-            useParamsSpy.mockReturnValue({
+        it('holds the account of the scope for an account the workspace holds', async () => {
+            mockUrl({
                 workspaceId: 'demo',
-                accountId: safeAccount.id,
+                scope: safeAccount.id,
             });
             const { result } = renderTestHook();
 

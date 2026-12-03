@@ -4888,15 +4888,6 @@
           "open": "Go to my workspaces"
         }
       },
-      "workspaceGateAccountPrompt": {
-        "description": "Open {{account}} in one of your workspaces instead?",
-        "heading": "This workspace isn't on this device",
-        "label": "Workspace",
-        "action": {
-          "confirm": "Open",
-          "create": "Create workspace"
-        }
-      },
       "workspaceEntryPage": {
         "error": {
           "description": "Something went wrong while opening your workspace. Please try again later.",
@@ -5155,13 +5146,6 @@
       },
       "layoutWizardCreateWorkspaceTransaction": {
         "name": "Create transaction"
-      },
-      "workspaceCreateTransactionPage": {
-        "action": "View transactions",
-        "unsupported": {
-          "title": "Transaction creation unavailable",
-          "description": "Transactions can only be created here for a Safe account of the workspace."
-        }
       },
       "demo": {
         "error": "The demo workspace could not be installed. Reload the page to try again.",

@@ -14,10 +14,6 @@ import { WorkspaceMemberListDefault } from './workspaceMemberListDefault';
 
 export interface IWorkspaceMemberListProps {
     /**
-     * ID of the workspace, used to link each member to the members page of its account.
-     */
-    workspaceId: string;
-    /**
      * Accounts to aggregate the members of, DAOs and Safes alike.
      */
     accounts: IWorkspaceAccount[];
@@ -56,8 +52,7 @@ export interface IWorkspaceMemberListProps {
 export const WorkspaceMemberList: React.FC<IWorkspaceMemberListProps> = (
     props,
 ) => {
-    const { workspaceId, accounts, pageSize, hidePagination, isPending } =
-        props;
+    const { accounts, pageSize, hidePagination, isPending } = props;
 
     const { filterTabs, hasTabs, activeTab } = useWorkspaceMemberTabs({
         accounts,
@@ -105,7 +100,6 @@ export const WorkspaceMemberList: React.FC<IWorkspaceMemberListProps> = (
             isPending={isPending}
             pageSize={pageSize}
             visiblePluginsByAccountId={visiblePluginsByAccountId}
-            workspaceId={workspaceId}
         />
     );
 

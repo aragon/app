@@ -46,7 +46,13 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
     } = props;
 
     const pathname = usePathname();
-    const isActive = href != null && pathname.includes(href) && href !== '/';
+    // Compared on the path alone: the workspace links carry the workspace selection on the query.
+    const hrefPath = href?.split(/[?#]/)[0];
+    const isActive =
+        hrefPath != null &&
+        hrefPath !== '' &&
+        hrefPath !== '/' &&
+        pathname.includes(hrefPath);
 
     const linkClassNames = classNames(
         'truncate type-control text-link-secondary-default hover:text-link-secondary-hover-nav active:text-link-secondary-active',

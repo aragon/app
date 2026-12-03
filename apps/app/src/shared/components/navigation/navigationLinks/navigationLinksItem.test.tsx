@@ -101,4 +101,38 @@ describe('<NavigationLinksItem /> component', () => {
         expect(link).toHaveAttribute('aria-current', 'page');
         expect(link.className).toContain('text-surface-selected-label');
     });
+
+    it('renders a link carrying a query string as active when its path matches the pathname', () => {
+        usePathnameSpy.mockReturnValue('/proposals');
+        render(
+            createTestComponent({
+                variant: 'row',
+                href: '/proposals?ws=demo&scope=ethereum-mainnet-0x123',
+            }),
+        );
+
+        expect(screen.getByRole('link')).toHaveAttribute(
+            'aria-current',
+            'page',
+        );
+    });
+
+    it('does not render a link carrying a query string as active when its path does not match', () => {
+        usePathnameSpy.mockReturnValue('/proposals');
+        render(
+            createTestComponent({
+                variant: 'row',
+                href: '/members?scope=proposals',
+            }),
+        );
+
+        expect(screen.getByRole('link')).not.toHaveAttribute('aria-current');
+    });
+
+    it('never renders a link with an empty path as active', () => {
+        usePathnameSpy.mockReturnValue('/proposals');
+        render(createTestComponent({ variant: 'row', href: '?ws=demo' }));
+
+        expect(screen.getByRole('link')).not.toHaveAttribute('aria-current');
+    });
 });

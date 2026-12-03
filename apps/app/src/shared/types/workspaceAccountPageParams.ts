@@ -1,12 +1,15 @@
-import type { IWorkspacePageParams } from './workspacePageParams';
+import type { Network } from '../api/daoService';
 
-export interface IWorkspaceAccountPageParams extends IWorkspacePageParams {
+export interface IWorkspaceAccountPageParams {
     /**
-     * ID of the workspace account the page is scoped to, in the `{network}-{address}` format, or
-     * `workspaceAllAccountsSegment` when the page aggregates every account of the workspace.
-     *
-     * For a DAO account it doubles as the DAO ID, which is what lets the server resolve the account without reading
-     * the workspace registry — the registry lives on local storage and cannot be read during a server render.
+     * Network of the account the page belongs to.
      */
-    accountId: string;
+    network: Network;
+    /**
+     * Address of the account the page belongs to, in any casing: links carry the checksummed one.
+     *
+     * The account is on the path, so the server resolves it without reading the workspace registry, which lives on
+     * local storage and cannot be read during a server render.
+     */
+    address: string;
 }

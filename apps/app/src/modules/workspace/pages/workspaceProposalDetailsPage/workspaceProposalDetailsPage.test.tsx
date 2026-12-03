@@ -58,8 +58,8 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
     ) => {
         const completeProps: IWorkspaceProposalDetailsPageProps = {
             params: Promise.resolve({
-                workspaceId: 'demo',
-                accountId,
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
                 proposalSlug,
             }),
             ...props,
@@ -79,7 +79,6 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
         ).toBeInTheDocument();
         expect(sectionGuardMock).toHaveBeenCalledWith(
             expect.objectContaining({
-                workspaceId: 'demo',
                 accountId,
                 section: 'proposals',
             }),
@@ -102,12 +101,12 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
     });
 
     it('passes a mis-cased account through unchanged', async () => {
-        const lowercaseId = accountId.toLowerCase();
+        const lowercaseAddress = address.toLowerCase();
         render(
             await createTestComponent({
                 params: Promise.resolve({
-                    workspaceId: 'demo',
-                    accountId: lowercaseId,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: lowercaseAddress,
                     proposalSlug,
                 }),
             }),
@@ -115,8 +114,7 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
 
         expect(sectionGuardMock).toHaveBeenCalledWith(
             expect.objectContaining({
-                workspaceId: 'demo',
-                accountId: lowercaseId,
+                accountId: `${Network.ETHEREUM_SEPOLIA}-${lowercaseAddress}`,
                 section: 'proposals',
             }),
             undefined,

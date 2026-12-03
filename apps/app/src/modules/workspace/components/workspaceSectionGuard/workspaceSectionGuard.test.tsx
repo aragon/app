@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { redirect } from 'next/navigation-server';
+import { notFound } from 'next/navigation-server';
 import { Network } from '@/shared/api/daoService';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
@@ -10,17 +10,16 @@ import {
 } from './workspaceSectionGuard';
 
 jest.mock('next/navigation-server', () => ({
-    redirect: jest.fn(() => {
-        throw new Error('NEXT_REDIRECT');
+    notFound: jest.fn(() => {
+        throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
     }),
 }));
 
 describe('<WorkspaceSectionGuard /> component', () => {
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
-    const overviewUrl = `/workspace/demo/${accountId}/overview`;
 
-    const redirectMock = redirect as jest.MockedFunction<typeof redirect>;
+    const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
     const resolveAccountTypeSpy = jest.spyOn(
         workspaceAccountInfoUtils,
         'resolveAccountType',
@@ -31,14 +30,13 @@ describe('<WorkspaceSectionGuard /> component', () => {
 
     afterEach(() => {
         resolveAccountTypeSpy.mockReset();
-        redirectMock.mockClear();
+        notFoundMock.mockClear();
     });
 
     const createTestComponent = async (
         props?: Partial<IWorkspaceSectionGuardProps>,
     ) => {
         const completeProps: IWorkspaceSectionGuardProps = {
-            workspaceId: 'demo',
             accountId,
             section: 'permissions',
             children: <div data-testid="page-mock" />,
@@ -54,18 +52,17 @@ describe('<WorkspaceSectionGuard /> component', () => {
         render(await createTestComponent());
 
         expect(screen.getByTestId('page-mock')).toBeInTheDocument();
-        expect(redirectMock).not.toHaveBeenCalled();
+        expect(notFoundMock).not.toHaveBeenCalled();
     });
 
     it.each<WorkspaceAccountSection>(['permissions', 'proposals'])(
-        'redirects a Safe on %s to its overview',
+        'renders the 404 page for a Safe on %s',
         async (section) => {
             mockAccount(WorkspaceAccountType.SAFE);
 
             await expect(createTestComponent({ section })).rejects.toThrow(
-                'NEXT_REDIRECT',
+                'NEXT_HTTP_ERROR_FALLBACK;404',
             );
-            expect(redirectMock).toHaveBeenCalledWith(overviewUrl);
         },
     );
 
@@ -75,7 +72,7 @@ describe('<WorkspaceSectionGuard /> component', () => {
         render(await createTestComponent({ section: 'members' }));
 
         expect(screen.getByTestId('page-mock')).toBeInTheDocument();
-        expect(redirectMock).not.toHaveBeenCalled();
+        expect(notFoundMock).not.toHaveBeenCalled();
     });
 
     it('renders a subsection page for the account type it is restricted to', async () => {
@@ -89,19 +86,26 @@ describe('<WorkspaceSectionGuard /> component', () => {
         );
 
         expect(screen.getByTestId('page-mock')).toBeInTheDocument();
-        expect(redirectMock).not.toHaveBeenCalled();
+        expect(notFoundMock).not.toHaveBeenCalled();
     });
 
-    it('redirects an account type the subsection is not restricted to, although it has the section', async () => {
+    it('renders the 404 page for an account type the subsection is not restricted to, although it has the section', async () => {
         mockAccount(WorkspaceAccountType.SAFE);
 
         await expect(
             createTestComponent({ section: 'create', subsection: 'execute' }),
-        ).rejects.toThrow('NEXT_REDIRECT');
-        expect(redirectMock).toHaveBeenCalledWith(overviewUrl);
+        ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
     });
 
-    it('looks up the account of the route', async () => {
+    it('renders the 404 page for an account the lookup does not find', async () => {
+        resolveAccountTypeSpy.mockImplementation(() => notFound());
+
+        await expect(createTestComponent()).rejects.toThrow(
+            'NEXT_HTTP_ERROR_FALLBACK;404',
+        );
+    });
+
+    it('looks up the account on the path', async () => {
         mockAccount(WorkspaceAccountType.DAO);
 
         await createTestComponent();

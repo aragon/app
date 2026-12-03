@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation-server';
+import { notFound, redirect } from 'next/navigation-server';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
 import {
@@ -14,6 +14,9 @@ import { workspaceAccountInfoUtils } from './workspaceAccountInfoUtils';
 jest.mock('next/navigation-server', () => ({
     notFound: jest.fn(() => {
         throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
+    }),
+    redirect: jest.fn(() => {
+        throw new Error('NEXT_REDIRECT');
     }),
 }));
 
@@ -245,5 +248,137 @@ describe('workspaceAccountInfo utils', () => {
                 expect(notFoundMock).not.toHaveBeenCalled();
             },
         );
+    });
+
+    describe('getAccountId', () => {
+        it('joins the network and the address of the path, keeping the address casing', () => {
+            const address = account.address.toLowerCase();
+
+            expect(
+                workspaceAccountInfoUtils.getAccountId({
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address,
+                }),
+            ).toEqual(`${Network.ETHEREUM_SEPOLIA}-${address}`);
+        });
+    });
+
+    describe('resolveSectionScope', () => {
+        const redirectMock = redirect as jest.MockedFunction<typeof redirect>;
+        // The lookup itself is covered by `resolveAccount` above.
+        const resolveAccountSpy = jest.spyOn(
+            workspaceAccountInfoUtils,
+            'resolveAccount',
+        );
+
+        const mockLookup = (
+            accountState: WorkspaceAccountState,
+            accountInfo?: IWorkspaceAccountInfo,
+        ) => resolveAccountSpy.mockResolvedValue({ accountInfo, accountState });
+
+        afterEach(() => {
+            redirectMock.mockClear();
+            resolveAccountSpy.mockReset();
+        });
+
+        it('resolves "All accounts" without a lookup when the URL has no scope', async () => {
+            await expect(
+                workspaceAccountInfoUtils.resolveSectionScope('proposals', {
+                    ws: 'abc',
+                }),
+            ).resolves.toBeUndefined();
+            expect(resolveAccountSpy).not.toHaveBeenCalled();
+            expect(redirectMock).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            {
+                infoType: WorkspaceAccountInfoType.DAO,
+                state: WorkspaceAccountState.DAO,
+                type: WorkspaceAccountType.DAO,
+            },
+            {
+                infoType: WorkspaceAccountInfoType.SAFE,
+                state: WorkspaceAccountState.SAFE,
+                type: WorkspaceAccountType.SAFE,
+            },
+        ])(
+            'resolves the $type account the scope names, as the URL spells it',
+            async ({ infoType, state, type }) => {
+                const lowercaseId = accountId.toLowerCase();
+                mockLookup(state, buildInfo({ type: infoType }));
+
+                await expect(
+                    workspaceAccountInfoUtils.resolveSectionScope('members', {
+                        scope: lowercaseId,
+                    }),
+                ).resolves.toEqual({
+                    accountId: lowercaseId,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: account.address.toLowerCase(),
+                    type,
+                });
+                expect(resolveAccountSpy).toHaveBeenCalledWith(lowercaseId);
+                expect(redirectMock).not.toHaveBeenCalled();
+            },
+        );
+
+        it('drops a scope naming no account, keeping ws and the other parameters', async () => {
+            mockLookup(WorkspaceAccountState.NOT_FOUND);
+
+            await expect(
+                workspaceAccountInfoUtils.resolveSectionScope('proposals', {
+                    ws: 'abc',
+                    scope: 'not-an-account',
+                    proposals: 'active',
+                }),
+            ).rejects.toThrow('NEXT_REDIRECT');
+            expect(redirectMock).toHaveBeenCalledWith(
+                '/proposals?proposals=active&ws=abc',
+            );
+        });
+
+        it('keeps the repeated parameters when dropping the scope', async () => {
+            mockLookup(WorkspaceAccountState.NOT_FOUND);
+
+            await expect(
+                workspaceAccountInfoUtils.resolveSectionScope('members', {
+                    scope: accountId,
+                    filter: ['a', 'b'],
+                }),
+            ).rejects.toThrow('NEXT_REDIRECT');
+            expect(redirectMock).toHaveBeenCalledWith(
+                '/members?filter=a&filter=b',
+            );
+        });
+
+        it('throws, for the error boundary, when the lookup cannot place the account', async () => {
+            mockLookup(WorkspaceAccountState.UNAVAILABLE);
+
+            await expect(
+                workspaceAccountInfoUtils.resolveSectionScope('assets', {
+                    scope: accountId,
+                }),
+            ).rejects.toThrow('the account in scope could not be verified');
+            expect(redirectMock).not.toHaveBeenCalled();
+        });
+
+        it('sends an account whose type lacks the section to its overview, keeping ws and scope only', async () => {
+            mockLookup(
+                WorkspaceAccountState.SAFE,
+                buildInfo({ type: WorkspaceAccountInfoType.SAFE }),
+            );
+
+            await expect(
+                workspaceAccountInfoUtils.resolveSectionScope('proposals', {
+                    ws: 'abc',
+                    scope: accountId,
+                    proposals: 'active',
+                }),
+            ).rejects.toThrow('NEXT_REDIRECT');
+            expect(redirectMock).toHaveBeenCalledWith(
+                `/overview?ws=abc&scope=${accountId}`,
+            );
+        });
     });
 });
