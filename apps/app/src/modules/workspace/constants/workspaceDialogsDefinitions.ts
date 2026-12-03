@@ -1,5 +1,5 @@
 import type { IDialogComponentDefinitions } from '@/shared/components/dialogProvider';
-import { PublishWorkspaceDialog } from '../dialogs/publishWorkspaceDialog';
+import { AddWorkspaceDialog } from '../dialogs/addWorkspaceDialog';
 import { WorkspaceAddAccountsDialog } from '../dialogs/workspaceAddAccountsDialog';
 import { WorkspaceCreateAccountDialog } from '../dialogs/workspaceCreateAccountDialog';
 import { WorkspaceEditDetailsDialog } from '../dialogs/workspaceEditDetailsDialog';
@@ -16,6 +16,10 @@ export const workspaceDialogsDefinitions: Record<
         Component: WorkspaceAddAccountsDialog,
         requiresWallet: true,
     },
+    // Not `requiresWallet`: workspaces are stored locally (see `createWorkspace.md` → Ownership).
+    [WorkspaceDialogId.ADD_WORKSPACE]: {
+        Component: AddWorkspaceDialog,
+    },
     // Opened through `useWorkspaceCreateAccountDialog`, which asks for a wallet first: the signers start with it, and the
     // stacked deploy dialog goes with it on disconnect.
     [WorkspaceDialogId.CREATE_ACCOUNT]: {
@@ -26,10 +30,6 @@ export const workspaceDialogsDefinitions: Record<
     // Not `requiresWallet`: workspaces are stored locally.
     [WorkspaceDialogId.EDIT_DETAILS]: {
         Component: WorkspaceEditDetailsDialog,
-    },
-    // Not `requiresWallet`: workspaces are stored locally (see `createWorkspace.md` → Ownership).
-    [WorkspaceDialogId.PUBLISH_WORKSPACE]: {
-        Component: PublishWorkspaceDialog,
     },
     // Deliberately not `requiresWallet`: picking an account and a process comes before connecting, exactly as on
     // the DAO pages, where neither SELECT_PLUGIN nor PERMISSION_CHECK is flagged and `usePermissionCheckGuard`

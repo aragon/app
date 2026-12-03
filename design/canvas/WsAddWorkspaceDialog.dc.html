@@ -36,9 +36,9 @@
 // WsAddWorkspaceDialog: "Add workspace" in the workspace menu (WsNav) and "Create a workspace" on Explore. Replaces the Create workspace
 // wizard (/create/workspace), which is gone. Two kit RadioCards, "Create empty workspace" picked by default:
 // - Create empty workspace: the app's createWorkspace (useCreateWorkspace) with name "New workspace", no accounts, then opens it.
-// - Import existing workspace: the primary button opens the browser's file picker (accept application/json,.json), as the workspace
-//   menu's "Import workspace" does today (workspaceSelector.tsx); a valid export (version 1, workspace.name) is imported and opened.
-//   A file that is not a valid export keeps the dialog open with the app's importError copy (en.json app.workspace.workspaceSelector.importError).
+// - Import existing workspace: the primary button opens the browser's file picker (accept application/json,.json), as the app's
+//   addWorkspaceDialog.tsx does; a valid export (version 1, workspace.name) is imported and opened.
+//   A file that is not a valid export keeps the dialog open with the app's importError copy (en.json app.workspace.addWorkspaceDialog.importError).
 // Footer: primary "Create workspace" / "Upload workspace JSON" (by choice), secondary "Cancel".
 // Content has pt-4, as the app's title-only dialogs do (e.g. delegateStatementDialog), so the header's close button clears the first card.
 // Props: open, onClose(), onCreated(workspace) with workspace = { kind: 'empty' | 'import', name, accounts (how many it holds), and for an

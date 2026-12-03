@@ -14,8 +14,7 @@ Background on the wider workspaces effort (Safe accounts, aggregated pages, regi
 In scope:
 
 - A `workspace` module under `src/modules/workspace/`.
-- A `/create/workspace` wizard page modelled on `/create/dao`: workspace metadata, a list of targets, a list of
-  accounts (each account with optional metadata).
+- An Add workspace dialog: an empty workspace, or one imported from an export file.
 - A mocked, `localStorage`-backed workspace registry.
 - A `/workspace/{workspaceId}` overview page with the workspace layout and navigation.
 - A CTA on the explore page.
@@ -79,141 +78,31 @@ so stored objects satisfy `IWorkspaceAccount` and 1096's pages can consume them 
 
 A target is an **opaque `{ network, address }` pair in v1** — no derived behaviour, no validation beyond address
 format. The next phase is expected to scan targets for permissions/access control and offer the discovered
-accounts for the user to add, which is why Targets is entered *before* Accounts in the wizard.
+accounts for the user to add. No form sets them: they only arrive with an imported workspace.
 
-## Wizard
+## Add workspace
 
-Route `/create/workspace`, three steps:
+`AddWorkspaceDialog` (`WorkspaceDialogId.ADD_WORKSPACE`, no params) is the one way to add a workspace besides Getting
+started. It opens from "Add workspace" in the workspace selector and on both gate states (see
+[Workspace not found](#workspace-not-found)) and the Explore CTA. Two `RadioCard`s, the first selected on open:
 
-| Order | Step id    | Content                                                        |
-| ----- | ---------- | -------------------------------------------------------------- |
-| 0     | `METADATA` | name, avatar, description, resources                           |
-| 1     | `TARGETS`  | repeatable `{ network, address }` rows, may be empty            |
-| 2     | `ACCOUNTS` | repeatable `{ network, address, metadata? }` rows, optional |
+- **Create empty workspace** — `useCreateWorkspace` with the name "New workspace" (stored data people rename, so not
+  translated) and nothing else.
+- **Import existing workspace** — "Upload workspace JSON" opens the file picker (`application/json,.json`); the file
+  goes to `useImportWorkspace` (see `importWorkspace` under Registry). A file that is not a valid export keeps the
+  dialog open with a critical `AlertInline`; so does a failed create.
 
-`CreateWorkspacePageClient` renders `WorkspaceWizard` (`components/workspaceWizard/`); `WorkspaceWizardStep` fixes the
-steps, and the page passes its translation namespace, default values and submit action.
-
-Metadata is step 0 because naming the thing first reads as a creation flow and leaves the first screen as a text
-field rather than an address row. Targets precede Accounts for the discovery reason above.
-
-### Form data
-
-`src/modules/workspace/components/createWorkspaceForm/createWorkspaceFormDefinitions.ts`:
-
-```ts
-interface ICreateWorkspaceFormMetadataData {
-    name: string;
-    avatar?: IInputFileAvatarValue;
-    description: string;
-    resources: IResourcesInputResource[];
-}
-
-interface ICreateWorkspaceFormNetworkAddress {
-    network: Network;
-    address: string;
-}
-
-interface ICreateWorkspaceFormAccountMetadata {
-    name: string;
-    description: string;
-    avatar?: IInputFileAvatarValue;
-}
-
-interface ICreateWorkspaceFormAccount extends ICreateWorkspaceFormNetworkAddress {
-    metadata?: ICreateWorkspaceFormAccountMetadata;
-}
-
-interface ICreateWorkspaceFormData extends ICreateWorkspaceFormMetadataData {
-    targets: ICreateWorkspaceFormNetworkAddress[];
-    accounts: ICreateWorkspaceFormAccount[];
-}
-```
-
-The metadata step is `createDaoFormMetadata` **minus the `ens` field** — a DAO has an ENS subdomain because it
-registers one on-chain; a workspace has no contract and nothing to register. Everything else (`name` max 128,
-`description` max 480 with `sanitizeMode: 'multiline'`, `AvatarInput`, `ResourcesInput`) is the same.
-
-### Rows
-
-Rows are a `useFieldArray` + `Card`-per-row structure modelled on `resourcesInput` / `resourcesInputItem`:
-an "Add" button under the list, an overflow `Dropdown` per row with a remove action.
-
-`AddressesInput` is intentionally **not** reused. It is typed to `ICompositeAddress[]` and its dedupe
-(`addressesListUtils.checkIsAlreadyInList`) compares addresses only, which would wrongly reject the same address
-on two different networks — a legitimate case, e.g. a Safe deployed at one address on several chains.
-
-Each row has:
-
-- `NetworkInput` — the new shared network dropdown (below).
-- gov-ui-kit `AddressInput`, with `chainId={networkDefinitions[row.network].id}` so ENS resolution and the
-  explorer link follow the row's own network.
-
-Account rows additionally have a **collapsible metadata block** toggled by a button inside the card, revealing
-`AvatarInput`, name and description. Local `useState` per row drives the toggle; collapsing clears the block via
-`setValue(metadataFieldName, undefined)` so an untouched or cleared block stores no `metadata` key at all.
-When any metadata field is filled, `metadata.name` is required (1096 types `name` as non-optional inside the
-block).
-
-### Validation
-
-- Addresses: format (`addressUtils.isAddress` plus `AddressInput`'s ENS resolution), then — **for accounts only** —
-  resolved against `POST /v2/workspaces/query/accounts` (see [Account resolution](#account-resolution)). Targets are
-  arbitrary addresses and are never resolved.
-- Duplicates: rejected on the `(network, address)` pair **within** a list. The same pair may appear as both a
-  target and an account. Same address on different networks is legal.
-- Changing a row's network re-triggers validation of that row's address field (`useFormContext().trigger`),
-  otherwise a duplicate created by switching networks would slip through `mode: 'onTouched'`.
-- Accounts and Targets are both optional. Accounts start with one removable row, Targets start empty.
-- New rows default to `Network.ETHEREUM_SEPOLIA`, matching `createDaoFormNetwork`'s default.
-
-## Shared `NetworkInput`
-
-`src/shared/components/forms/networkInput/` — new peer of `avatarInput` / `resourcesInput` / `addressesInput`.
-
-gov-ui-kit has **no** `Select`/`Combobox` component (form primitives are inputText/inputNumber/radio/checkbox/
-textArea/inputFileAvatar + a `Dropdown` menu), so the dropdown is composed:
-
-- `InputContainer` with `useCustomWrapper` for the label/helpText/alert, fed from `useFormField`.
-- `Dropdown.Container` with a `customTrigger` button showing the selected network's logo, name and testnet/beta
-  tag plus a chevron.
-- One `Dropdown.Item` per network, `selected` on the active one.
-
-Options are `networkUtils.getSupportedNetworks()` filtered by `!networkDefinitions[network].disabled` and sorted
-by `networkDefinitions[network].order`. Testnets are included and tagged, because testnet DAOs such as
-`ETHEREUM_SEPOLIA` ones must be addable through the form. No network sets
-`disabled: true` today, so the filter is currently a no-op guard.
-
-`onValueChange` is exposed so a consumer can re-trigger sibling validation.
-
-## Submit
-
-Submitting opens `WorkspaceDialogId.PUBLISH_WORKSPACE` with the form values (`WorkspaceWizard` tracks
-`wizard_submit`).
+Both then invalidate the workspace list, close the dialog and open the new workspace's aggregated overview, so the
+selector lists and checks it. Neither owes the welcome dialog: only Getting started marks it pending.
 
 ### Ownership
 
 Workspaces have no owner and need no wallet: a client-written owner would protect nothing while the registry is
-local. Ownership belongs to the future registry, on publish.
+local. Ownership belongs to the future registry, on publish. The dialog is therefore not `requiresWallet`.
 
-`publishWorkspaceDialog` is **not** a `TransactionDialog` — there is no transaction. It is a plain gov-ui-kit
-`Dialog.Header` / `Dialog.Content` / `Dialog.Footer` with local `status` state (`idle | pending | error |
-success`), a summary of what is about to be created, an `AlertCard` + retry on error, and a link to the created
-workspace on success.
-
-Submit sequence:
-
-1. Pin the workspace avatar file, if any, via `usePinFile` → CID.
-2. Pin each account metadata avatar file, if any, via `usePinFile` → CIDs. This is why the flow lives in a
-   dialog: it is N+1 pin calls, each of which can fail.
-3. `publishWorkspaceDialogUtils.buildWorkspace()` maps form values to `Omit<IWorkspace, 'id'>` —
-   `resources` → `links` (same rename `publishDaoDialogUtils.prepareMetadata` does), avatar files → `ipfs://`
-   URIs via `ipfsUtils.cidToUri`, account ids via `workspaceUtils.buildAccountId`, `type: DAO`.
-4. `useCreateWorkspace` → `workspaceService.createWorkspace`, which assigns the id and persists.
-5. Success state links to `/workspace/{id}`.
-
-Pinning works from the client because `usePinFile` wraps `pinFileAction`, a `'use server'` server action —
-`NEXT_SECRET_IPFS_JWT` never reaches the browser.
+Details are edited after the fact with `WorkspaceEditDetailsDialog` (see [Workspace admin](#workspace-admin)), the
+only reader of `CreateWorkspaceForm.Metadata`: `createDaoFormMetadata` **minus the `ens` field**, as a workspace has
+no contract and nothing to register.
 
 ## Registry
 
@@ -222,7 +111,7 @@ local storage for real requests is a single-method change:
 
 - `getWorkspace({ urlParams: { id } })` → the stored workspace; rejects with `notFoundCode` / 404 when absent.
 - `getWorkspaceList()` → every stored workspace, read by the workspace switcher through `useWorkspaceList`. The
-  publish dialog invalidates it after creating a workspace so the new one is listed straight away.
+  Add workspace dialog invalidates it after adding a workspace so the new one is listed straight away.
 - `createDefaultWorkspace(accounts)` → persists "My workspace" holding the given accounts next to the stored ones and
   resolves with it. Called through the `useCreateDefaultWorkspace` mutation by Getting started, and with no account by
   `WorkspaceGateAccountPrompt` when the registry is empty.
@@ -297,21 +186,8 @@ registry: an account ID is a DAO ID, so `LayoutWorkspaceAccount` resolves the DA
 
 ## Routes and layouts
 
-`src/app/create/layout.tsx` currently applies `LayoutWizardCreateDao` to everything under `/create`, and that
-component hardcodes `name="app.governance.layoutWizardCreateDao.name"` → **"Create DAO"**. Reusing it as-is
-would put "Create DAO" in the workspace wizard header, and a nested layout would double-wrap `LayoutWizard`.
-
-So the layout moves down one level, one thin wrapper per flow:
-
-- **delete** `src/app/create/layout.tsx`
-- **add** `src/modules/application/components/layouts/layoutWorkspace/{layoutWorkspace.tsx,index.ts}
-src/modules/application/components/navigations/navigationWorkspace/{navigationWorkspace.tsx,navigationWorkspaceUtils.ts,index.ts}
-src/app/create/dao/layout.tsx` → existing `LayoutWizardCreateDao`
-- **add** `src/app/create/workspace/layout.tsx` → new `LayoutWizardCreateWorkspace`
-  (`src/modules/workspace/components/layoutWizardCreateWorkspace/`, same body as `LayoutWizardCreateDao` with
-  `name="app.workspace.layoutWizardCreateWorkspace.name"`)
-- **add** `src/app/create/workspace/page.tsx` → `CreateWorkspacePage`
-- **add** the workspace route tree, every section scoped to an account:
+A workspace has no creation route: it is added from a dialog (see [Add workspace](#add-workspace)). The workspace
+route tree scopes every section to an account:
 
 ```
 src/app/workspace/
@@ -341,9 +217,6 @@ A real section page wins over the catch-all, being more specific, which is all i
 The `all/` directory is static and sits beside the dynamic `[accountId]/`. Next resolves static segments first, so
 each gets its own route file, its own RSC and its own prefetch behaviour — which is what lets the account tree
 prefetch a DAO while the aggregate tree does not try to.
-
-`LayoutWizard` is an async server component that resolves a DAO from `params` when present; with no params it
-just renders `NavigationWizard` with no DAO, which is what both create flows want.
 
 ## Workspace layout
 
@@ -523,7 +396,7 @@ state (`isPending`) rather than showing its empty state.
 dropdown of the other workspaces that do not hold it yet (hidden when there is none). Both append the external
 option's own `account` — checksummed ID, resolved type — through `addWorkspaceAccount`, then invalidate the workspace
 list and the target workspace. They stay disabled until that account exists, i.e. until the accounts API places the
-address as a DAO or a Safe, the same accounts `validateAccountInfo` lets the create form add.
+address as a DAO or a Safe (`workspaceUtils.getAccountType`).
 
 - Added to this workspace: the page stays. After the invalidation the account is held, the option stops being
   external and the banner goes.
@@ -534,7 +407,7 @@ address as a DAO or a Safe, the same accounts `validateAccountInfo` lets the cre
   found.
 
 `WorkspaceSelector`, the workspace avatar pill, switches workspace: a dropdown of every stored workspace plus a
-"Create workspace" item. Picking one opens its aggregated overview, since account IDs belong to the previous
+"Add workspace" item. Picking one opens its aggregated overview, since account IDs belong to the previous
 workspace. The pill used to open the navigation dialog, so the dialog now opens from the menu button, placed first
 in the bar and visible at every width.
 
@@ -1013,8 +886,8 @@ generic `Page.Error`, and branches on the account segment read with `useParams()
 
 | Link | `resolveAccountScope(accountId)` | State |
 | --- | --- | --- |
-| Pure workspace link (`all/…`, an invalid account segment) | `all` | `WorkspaceGateNotFound`: "Go to my workspaces" (the `/workspace` entry route) and "Create workspace" |
-| Account link (`{accountId}/…`, deeper segments included) | the account ID | `WorkspaceGateAccountPrompt`: open the same page in one of the reader's workspaces |
+| Pure workspace link (`all/…`, an invalid account segment) | `all` | `WorkspaceGateNotFound`: "Go to my workspaces" (the `/workspace` entry route) and "Add workspace" (the Add workspace dialog) |
+| Account link (`{accountId}/…`, deeper segments included) | the account ID | `WorkspaceGateAccountPrompt`: open the same page in one of the reader's workspaces, or "Add workspace" (the Add workspace dialog) |
 
 - Both render in the gate rather than through `notFound()`: `NotFoundBase` is generic ("Explore DAOs"), and the
   check runs on the client, so the status stays 200 either way.
@@ -1057,12 +930,12 @@ The content column is 800px wide at most, with 32px between the header, the body
   a failed read keeps the last list, which may be incomplete too.
 - **Selector** — `WorkspaceAccountSelect` in a `Card`. Its own empty state, e.g. after a search with no match, reads
   "No accounts found" with "Add by address".
-- **Create a new account** — a button under the card that opens the [Create account](#create-account) dialog; the
+- **Create account** — a button under the card that opens the [Create account](#create-account) dialog; the
   account it deploys is added to the selection (once). It is primary once the scan has finished with nothing to list
   (no suggestion, no account added by address or created, no selection), as the design does, secondary otherwise.
 - **No accounts** — once a complete scan has settled with no suggestions and nothing is selected, a standalone
   `CardEmptyState` ("No Safes or Aragon DAOs found", wallet illustration) replaces the card, the create button and
-  the actions. Its primary button is "Create a new account"; its secondary, "Add account by address", brings the
+  the actions. Its primary button is "Create account"; its secondary, "Add account by address", brings the
   card and the actions back with the selector opened on its address view (`initialMode="address"`). Going back with
   no account added brings the empty card back; an account added by address or created keeps the selector, as it
   stays listed even unchecked.
@@ -1081,25 +954,24 @@ The content column is 800px wide at most, with 32px between the header, the body
 ## Workspace admin
 
 `/workspace/{workspaceId}/admin` (`WorkspaceAdminPage`, inside `(workspacePage)`) is where a workspace is seen and
-changed without the wizard. The `admin` segment is static, so it wins over `[accountId]`; the navigation reads it as
+changed. The `admin` segment is static, so it wins over `[accountId]`; the navigation reads it as
 the aggregated scope (`resolveAccountScope`). The "Workspace settings" item of the workspace selector opens it.
 
 - **Details** (in `WorkspaceAdminPageClient`) — name with avatar, description, links. "Edit details" opens
   `WorkspaceEditDetailsDialog` (`WorkspaceDialogId.EDIT_DETAILS`, params `{ workspaceId }`), which reuses
   `CreateWorkspaceForm.Metadata` and saves through `updateWorkspaceDetails`. A new avatar is pinned by
-  `useResolveWorkspaceAvatar`, shared with the publish dialog. Opened by ID so other entry points can reuse it.
+  `useResolveWorkspaceAvatar`. Opened by ID so other entry points can reuse it.
 - **Accounts** (`WorkspaceAdminAccounts`) — one `WorkspaceAccountItem` per account with `onRemove`, which turns the
   overview's link row into a row with a "Remove from workspace" menu (removes at once, no confirmation). Names and
   avatars come from `useWorkspaceDaos`. "Add account" opens the Add accounts dialog.
 - **Storage** (aside of `WorkspaceAdminPageClient`) — Published "None" and Sync "Local only". "Export workspace"
   downloads `{workspaceId}.json` from `exportWorkspace`.
-- **Import** — the workspace selector's "Import workspace" item opens the file picker at once; a valid export becomes
-  a new workspace and opens on its overview, the lists invalidated so the selector holds it.
+- **Import** — lives in the Add workspace dialog (see [Add workspace](#add-workspace)).
 
 ## Add accounts
 
 `WorkspaceAddAccountsDialog` (`WorkspaceDialogId.ADD_ACCOUNTS`, params `{ workspaceId }`) adds existing accounts to a
-workspace without the wizard. It opens from the account selector, the admin page and the overview's empty state,
+workspace. It opens from the account selector, the admin page and the overview's empty state,
 through `useWorkspaceAddAccountsDialog`: the dialog requires a wallet, so the hook asks to connect one first.
 
 - **Selector** (`WorkspaceAccountSelect`) — a multi-select on `DataListSelect`, the shell of the withdraw asset
@@ -1130,7 +1002,7 @@ through `useWorkspaceAddAccountsDialog`: the dialog requires a wallet, so the ho
   address", with a single "Add by address" button opening the address view.
 - **Status alert** — the same alert as on Getting started, with Retry, sits above the selector. The dialog shows
   no scan status line: the list's placeholder rows stand for it.
-- **Create a new account** (footer) opens the [Create account](#create-account) dialog stacked on this one. The
+- **Create account** (footer) opens the [Create account](#create-account) dialog stacked on this one. The
   deployed account is added to the selection (earlier ticks stay) and this dialog stays open.
 - A selected account no suggestion holds (e.g. one just deployed) is named through the accounts lookup
   (`useWorkspaceAccounts`), DAO or Safe; a DAO shows its avatar through `useWorkspaceDaos`, a Safe the Safe logo.
@@ -1212,7 +1084,6 @@ Every route gate is the same server-side check — `await featureFlags.isEnabled
 
 | Entry point | Gate |
 | --- | --- |
-| `/create/workspace` | `LayoutWizardCreateWorkspace` and `createWorkspacePage` |
 | `/workspace` | `workspaceEntryPage` |
 | `/workspace/{workspaceId}/…` | `LayoutWorkspace` and every workspace page |
 | `/workspace/{workspaceId}/{accountId}/…` | `LayoutWorkspaceAccount`, on top of the above |
@@ -1223,7 +1094,7 @@ Every route gate is the same server-side check — `await featureFlags.isEnabled
 Notes:
 
 - The layouts are gated, not only the pages: a layout still renders around its page's 404, so with only the pages
-  gated a disabled feature would show the workspace navigation, the gate's error state and the wizard, and the
+  gated a disabled feature would show the workspace navigation and the gate's error state, and the
   layouts would still prefetch from the backend. A 404 raised in `LayoutWorkspace` sits above
   `workspace/[workspaceId]/not-found.tsx`, so it falls through to the root not-found page, without the workspace
   navigation.
@@ -1235,8 +1106,8 @@ Notes:
 - `notFound()` must not be imported from `next/navigation`: that is aliased to the client-hooks wrapper
   (`src/shared/lib/nextNavigation`), which cannot re-export server functions. See the comment in
   `src/shared/utils/notFoundUtils/notFoundUtils.ts`.
-- `workspaceDialogsDefinitions` stays registered in `providersDialogs` unconditionally. The publish dialog can
-  only be opened from the create wizard, which is itself gated, so registration alone exposes nothing.
+- `workspaceDialogsDefinitions` stays registered in `providersDialogs` unconditionally. The Add workspace dialog
+  only opens from gated workspace pages and the gated Explore CTA, so registration alone exposes nothing.
 
 ## Account resolution
 
@@ -1261,55 +1132,38 @@ Notes that shape the client:
 - The response `safe` field (full Safe configuration) is intentionally not modelled: nothing in the create flow
   needs it.
 
-### Validation and type detection
+### Type detection
 
-`status` drives both:
+`status` decides what can be stored:
 
-| `status` | Meaning | Row validation | Stored `type` |
-| --- | --- | --- | --- |
-| `available` | Indexed DAO or readable Safe | passes | `DAO` / `SAFE` from `type` |
-| `unsupported` | Neither a DAO nor a Safe on a covered network | `error.unsupportedAccount` | — |
-| `unavailable` | Source exists but could not be read now (rate limit, timeout, gateway down) | `error.unverifiedAccount` | — |
+| `status` | Meaning | Stored `type` |
+| --- | --- | --- |
+| `available` | Indexed DAO or readable Safe | `DAO` / `SAFE` from `type` |
+| `unsupported` | Neither a DAO nor a Safe on a covered network | — |
+| `unavailable` | Source exists but could not be read now (rate limit, timeout, gateway down) | — |
 
-`unavailable` is transient, so its message asks the user to retry rather than calling the address invalid. It still
-blocks: storing an account whose type is unknown would corrupt the registry, and `WorkspaceAccountType` deliberately
-has no `UNKNOWN` member. Locally this means Safe accounts need `aragon-gateway` running — without it every non-DAO
-address comes back `unavailable`.
+`unavailable` is transient, but it still blocks: storing an account whose type is unknown would corrupt the
+registry, and `WorkspaceAccountType` deliberately has no `UNKNOWN` member. Locally this means Safe accounts need
+`aragon-gateway` running — without it every non-DAO address comes back `unavailable`.
 
-Each account row also shows what resolved, under its network and address fields
-(`createWorkspaceFormAccountIdentity`): a `DaoAvatar` plus the DAO's name and a `DAO` tag, or a wallet
-`AvatarIcon` plus the truncated address and a `Safe` tag, with a spinner while the lookup is in flight. Nothing is
-rendered for an `unsupported`/`unavailable` address — the field error already states the reason. The endpoint names
-DAOs only (`name: dao.name ?? null`) and returns no logo, so a Safe shows its address and the avatar falls back to
-its initial; naming a Safe is what the optional account metadata is for.
-
-The row lookup follows the `manageMembershipAddressList` precedent: a React Query hook (`useWorkspaceAccounts`)
-gated with `enabled` on a well-formed address, a synchronous validator reading its data, and an effect that
-re-`trigger`s the field once the lookup resolves. `staleTime` is 5 minutes because resolving a non-DAO address costs
-a gateway round trip and on-chain reads (`getCode`, then the Safe's state) — not a Safe Transaction Service call,
-so it spends none of the hourly Safe API budget — and the backend caches only a resolved Safe, never a miss.
-
-At submit, `publishWorkspaceDialog` re-resolves **all** accounts in one batched `fetchQuery` and
-`buildWorkspace` reads each account's type from it. An account that no longer resolves throws an `invariant` rather
-than storing a guessed type, which surfaces as the dialog's error state with a retry.
+`useWorkspaceAccounts` keeps a lookup for 5 minutes because resolving a non-DAO address costs a gateway round trip
+and on-chain reads (`getCode`, then the Safe's state) — not a Safe Transaction Service call, so it spends none of the
+hourly Safe API budget — and the backend caches only a resolved Safe, never a miss.
 
 ## Wiring
 
 - `src/modules/application/components/providers/providersDialogs.ts` — spread `workspaceDialogsDefinitions`.
-- `src/modules/explore/pages/exploreDaosPageClient.tsx` — a fourth `CtaCard` in the CTA row. It must use
-  `onClick: () => router.push('/create/workspace')`, **not** `href`: `CtaCard` forces `target="_blank"` plus an
-  external-link icon whenever `href` is set.
+- `src/modules/explore/pages/exploreDaosPageClient.tsx` — a fourth `CtaCard` in the CTA row, whose `onClick` opens
+  the Add workspace dialog.
 - `src/shared/types/workspacePageParams.ts` — `IWorkspacePageParams { workspaceId: string }`, exported from
   `src/shared/types/index.ts` (ported verbatim from 1096).
-- `src/assets/locales/en.json` — `app.workspace.*` (new top-level module namespace),
-  `app.shared.networkInput.*`, and one new explore CTA block.
+- `src/assets/locales/en.json` — `app.workspace.*` (new top-level module namespace) and one new explore CTA block.
 
 ## File inventory
 
 New:
 
 ```
-src/shared/components/forms/networkInput/{networkInput.tsx,networkInput.api.ts,networkInput.test.tsx,index.ts}
 src/shared/types/workspacePageParams.ts
 
 src/modules/workspace/
@@ -1328,28 +1182,23 @@ src/modules/workspace/
 │   ├── mutations/useAddWorkspaceAccount/{useAddWorkspaceAccount.ts,index.ts}
 │   ├── mutations/useCreateDefaultWorkspace/{useCreateDefaultWorkspace.ts,index.ts}
 │   ├── mutations/useCreateWorkspace/{useCreateWorkspace.ts,index.ts}
+│   ├── mutations/useImportWorkspace/{useImportWorkspace.ts,index.ts}
 │   ├── mutations/index.ts
 │   ├── {workspaceService.ts,workspaceService.api.ts,workspaceServiceKeys.ts,workspaceService.test.ts,index.ts}
 ├── components/createWorkspaceForm/
 │   ├── createWorkspaceFormDefinitions.ts
-│   ├── createWorkspaceFormAccountIdentity/{createWorkspaceFormAccountIdentity.tsx,index.ts}
 │   ├── createWorkspaceFormMetadata/{createWorkspaceFormMetadata.tsx,index.ts}
-│   ├── createWorkspaceFormTargets/{createWorkspaceFormTargets.tsx,createWorkspaceFormTargetsItem.tsx,index.ts}
-│   ├── createWorkspaceFormAccounts/{createWorkspaceFormAccounts.tsx,createWorkspaceFormAccountsItem.tsx,index.ts}
 │   └── index.ts
 ├── components/workspaceAccountItem/{workspaceAccountItem.tsx,index.ts}
 ├── components/workspaceGate/{workspaceGate.tsx,workspaceGateNotFound.tsx,workspaceGateAccountPrompt.tsx,index.ts}
 ├── components/workspaceExternalAccountBanner/{workspaceExternalAccountBanner.tsx,index.ts}
 ├── components/workspaceAccountStateCard/{workspaceAccountStateCard.tsx,index.ts}
 ├── components/workspaceSectionGuard/{workspaceSectionGuard.tsx,index.ts}
-├── components/layoutWizardCreateWorkspace/{layoutWizardCreateWorkspace.tsx,index.ts}
-├── components/workspaceWizard/{workspaceWizard.tsx,workspaceWizardDefinitions.ts,index.ts}
 ├── constants/{workspaceDialogId.ts,workspaceDialogsDefinitions.ts}
-├── dialogs/publishWorkspaceDialog/{publishWorkspaceDialog.tsx,publishWorkspaceDialogUtils.ts,index.ts}
+├── dialogs/addWorkspaceDialog/{addWorkspaceDialog.tsx,index.ts}
 ├── dialogs/workspaceWelcomeDialog/{workspaceWelcomeDialog.tsx,index.ts}
 ├── dialogs/workspaceCreateAccountDialog/{workspaceCreateAccountDialog.tsx,workspaceCreateAccountDialogDefinitions.ts,workspaceCreateAccountDialogNetwork.tsx,workspaceCreateAccountDialogSigners.tsx,index.ts}
 ├── hooks/useWorkspaceCreateAccountDialog/{useWorkspaceCreateAccountDialog.ts,index.ts}
-├── pages/createWorkspacePage/{createWorkspacePage.tsx,createWorkspacePageClient.tsx,index.ts}
 ├── pages/workspaceEntryPage/{workspaceEntryPage.tsx,workspaceEntryPageClient.tsx,workspaceGettingStarted.tsx,index.ts}
 ├── components/workspaceAccountSelector/{workspaceAccountSelector.tsx,index.ts}
 ├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
@@ -1372,7 +1221,6 @@ src/modules/workspace/
 src/modules/application/components/layouts/layoutWorkspace/{layoutWorkspace.tsx,index.ts}
 src/modules/application/components/navigations/navigationWorkspace/{navigationWorkspace.tsx,navigationWorkspaceUtils.ts,index.ts}
 src/app/create/dao/layout.tsx
-src/app/create/workspace/{page.tsx,layout.tsx}
 src/app/workspace/page.tsx
 src/app/workspace/[workspaceId]/{layout.tsx,page.tsx,assets/page.tsx}
 ```

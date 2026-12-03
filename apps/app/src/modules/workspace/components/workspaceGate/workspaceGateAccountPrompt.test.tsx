@@ -5,7 +5,8 @@ import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { Network } from '@/shared/api/daoService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import {
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
@@ -17,6 +18,7 @@ import {
     workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import {
     type IWorkspaceGateAccountPromptProps,
     WorkspaceGateAccountPrompt,
@@ -36,6 +38,8 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const replaceMock = jest.fn();
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const openMock = jest.fn();
 
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
@@ -73,9 +77,14 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
                 typeof NextNavigation.useSearchParams
             >,
         );
+        useDialogContextSpy.mockReturnValue(
+            generateDialogContext({ open: openMock }),
+        );
     });
 
     afterEach(() => {
+        useDialogContextSpy.mockReset();
+        openMock.mockReset();
         getWorkspaceListSpy.mockReset();
         createDefaultWorkspaceSpy.mockReset();
         getAccountsSpy.mockReset();
@@ -228,11 +237,13 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
         expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    it('links to the create workspace wizard', async () => {
+    it('opens the add workspace dialog', async () => {
         render(createTestComponent());
 
-        expect(
-            await screen.findByRole('link', { name: /action\.create$/ }),
-        ).toHaveAttribute('href', '/create/workspace');
+        await userEvent.click(
+            await screen.findByRole('button', { name: /action\.add$/ }),
+        );
+
+        expect(openMock).toHaveBeenCalledWith(WorkspaceDialogId.ADD_WORKSPACE);
     });
 });

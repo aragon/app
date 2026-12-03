@@ -11,6 +11,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -22,6 +23,7 @@ import {
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceGateAccountPromptProps {
@@ -52,6 +54,7 @@ export const WorkspaceGateAccountPrompt: React.FC<
     const { accountId } = props;
 
     const { t } = useTranslations();
+    const { open } = useDialogContext();
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -170,12 +173,12 @@ export const WorkspaceGateAccountPrompt: React.FC<
                         )}
                     </Button>
                     <Button
-                        href="/create/workspace"
+                        onClick={() => open(WorkspaceDialogId.ADD_WORKSPACE)}
                         size="md"
                         variant="tertiary"
                     >
                         {t(
-                            'app.workspace.workspaceGateAccountPrompt.action.create',
+                            'app.workspace.workspaceGateAccountPrompt.action.add',
                         )}
                     </Button>
                 </div>

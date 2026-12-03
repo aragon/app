@@ -15,7 +15,6 @@ import {
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import {
-    type IWorkspaceNetworkAddress,
     type IWorkspaceSectionScope,
     type WorkspaceAccountSection,
     workspaceAccountSections,
@@ -523,48 +522,6 @@ describe('workspace utils', () => {
         ...accountInfo,
     });
 
-    describe('validateAccountInfo', () => {
-        it('returns true while the lookup has not resolved yet', () => {
-            expect(workspaceUtils.validateAccountInfo(undefined)).toBeTruthy();
-        });
-
-        it.each([WorkspaceAccountInfoType.DAO, WorkspaceAccountInfoType.SAFE])(
-            'returns true for an available %s account',
-            (type) => {
-                const accountInfo = buildAccountInfo({
-                    type,
-                    status: WorkspaceAccountInfoStatus.AVAILABLE,
-                });
-
-                expect(
-                    workspaceUtils.validateAccountInfo(accountInfo),
-                ).toBeTruthy();
-            },
-        );
-
-        it('returns an error for an address that is neither a DAO nor a Safe', () => {
-            const accountInfo = buildAccountInfo({
-                type: WorkspaceAccountInfoType.UNKNOWN,
-                status: WorkspaceAccountInfoStatus.UNSUPPORTED,
-            });
-
-            expect(workspaceUtils.validateAccountInfo(accountInfo)).toEqual(
-                'app.workspace.createWorkspaceForm.error.unsupportedAccount',
-            );
-        });
-
-        it('returns a retryable error when the source could not be read', () => {
-            const accountInfo = buildAccountInfo({
-                type: WorkspaceAccountInfoType.UNKNOWN,
-                status: WorkspaceAccountInfoStatus.UNAVAILABLE,
-            });
-
-            expect(workspaceUtils.validateAccountInfo(accountInfo)).toEqual(
-                'app.workspace.createWorkspaceForm.error.unverifiedAccount',
-            );
-        });
-    });
-
     describe('getAccountType', () => {
         it.each([
             [WorkspaceAccountInfoType.DAO, WorkspaceAccountType.DAO],
@@ -804,81 +761,6 @@ describe('workspace utils', () => {
             );
 
             expect(result).toBeFalsy();
-        });
-    });
-
-    describe('validateNetworkAddress', () => {
-        it('returns an error when the address is not valid', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: '0x123' },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 0),
-            ).toEqual('app.workspace.createWorkspaceForm.error.invalidAddress');
-        });
-
-        it('returns an error when the network and address pair is already used by a previous entry', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                {
-                    network: Network.ETHEREUM_MAINNET,
-                    address: addressOne.toLowerCase(),
-                },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toEqual(
-                'app.workspace.createWorkspaceForm.error.duplicateAddress',
-            );
-        });
-
-        it('returns true for the same address used on a different network', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                { network: Network.POLYGON_MAINNET, address: addressOne },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
-        });
-
-        it('returns an error instead of throwing when the list is not set yet', () => {
-            // The field validator reads the list off the live form state, which is undefined until the
-            // field-array is seeded.
-            expect(workspaceUtils.validateNetworkAddress(undefined, 0)).toEqual(
-                'app.workspace.createWorkspaceForm.error.invalidAddress',
-            );
-        });
-
-        it('returns an error instead of throwing when the index is out of range', () => {
-            expect(workspaceUtils.validateNetworkAddress([], 0)).toEqual(
-                'app.workspace.createWorkspaceForm.error.invalidAddress',
-            );
-        });
-
-        it('ignores empty slots of a partially filled list', () => {
-            const networkAddresses = [
-                undefined,
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-            ] as unknown as IWorkspaceNetworkAddress[];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
-        });
-
-        it('returns true for distinct valid addresses', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                { network: Network.ETHEREUM_MAINNET, address: addressTwo },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
         });
     });
 });
