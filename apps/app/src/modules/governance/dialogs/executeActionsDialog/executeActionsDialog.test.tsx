@@ -15,7 +15,7 @@ import {
 } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { testLogger } from '@/test/utils';
@@ -138,7 +138,7 @@ describe('<ExecuteActionsDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows an address in its content with its name and full address', () => {
+    it('shows an address in its content with its name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [shownAddress]: 'Treasury' }}>
                 <DialogAddressBoundary
@@ -153,7 +153,7 @@ describe('<ExecuteActionsDialog /> component', () => {
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Treasury', shownAddress);
+        await expectSigningAddress('Treasury', shownAddress);
     });
 
     it('auto-prepares the transaction once the DAO is loaded', async () => {

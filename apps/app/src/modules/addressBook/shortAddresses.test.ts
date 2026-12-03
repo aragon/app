@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * Files that may build a short address as a string, where no component fits. Everywhere else an address shows with
- * the kit's `AddressOutput`: with `addressOnly` beside an entity's own name, so it keeps its popover and copy. Paths are
+ * the kit's `AddressOutput`: with `mode="address"` beside an entity's own name, so it keeps its popover and copy. Paths are
  * relative to `apps/app/src`.
  */
 const shortAddressExceptions = [
@@ -57,7 +57,7 @@ describe('short addresses', () => {
 
         if (offending.length > 0) {
             throw new Error(
-                `These files show a plain short address. Use the kit's AddressOutput instead, with addressOnly beside an entity's own name, so the address keeps its popover and copy; where only a string fits, add the file to shortAddressExceptions with the reason: ${offending.join(', ')}`,
+                `These files show a plain short address. Use the kit's AddressOutput instead, with mode="address" beside an entity's own name, so the address keeps its popover and copy; where only a string fits, add the file to shortAddressExceptions with the reason: ${offending.join(', ')}`,
             );
         }
     });

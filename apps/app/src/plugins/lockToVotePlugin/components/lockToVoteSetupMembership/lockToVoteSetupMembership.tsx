@@ -129,8 +129,8 @@ export const LockToVoteSetupMembership: React.FC<
                     {...importTokenAddressField}
                 />
                 {isTokenCheckCardVisible && (
-                    // The token the body will use is what the user decides on: its name and full address show
-                    // together.
+                    // The token the body will use is what the user decides on: a decision surface, so it mounts
+                    // AddressDisplayBoundary.
                     <AddressDisplayBoundary>
                         <AddressOutput address={importTokenAddress} />
                         <TransactionStatus.Container steps={steps}>

@@ -48,8 +48,8 @@ export const ProposalActionsEditList: React.FC<
         .map((action) => action.fieldId)
         .filter((id): id is string => id != null);
 
-    // The actions being built are what the user will sign or put to a vote: addresses show their name and full address
-    // together, including the address fields of each action.
+    // The actions being built are what the user will sign or put to a vote: a decision surface, so it mounts
+    // AddressDisplayBoundary, which covers the address fields of each action too.
     return (
         <AddressDisplayBoundary>
             <ProposalActions.Root

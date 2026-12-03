@@ -76,7 +76,7 @@ Renders a proposal-action simulation summary (status, total actions, last-simula
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:14`
+- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:21`
 
 ### AddressInput
 
@@ -142,7 +142,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider. A popover, titled with the first name and its source or with the short address, lists the other names of the address with their source, then holds the full address and the only copy button. A name a DAO chose for itself is marked (self-reported). An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name; with addressOnly it only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
+Displays an address, named through the AddressResolutionProvider. A popover, titled with your saved name, else the given name, else the first resolved name and its source, else the short address, lists the other names of the address with their source, then holds the full address and the only copy button. A name a DAO chose for itself is marked (self-reported). An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source and mark; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -156,15 +156,16 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 
 **Constraints**
 
-- showCompleteAddress is ignored when a name shows
+- showCompleteAddress is ignored when a name shows; the full address wraps, never cut
 - A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
-- There is no inline copy button: copy is in the popover, or beside the full address under AddressDisplayBoundary
-- Under AddressDisplayBoundary a label shows muted and marked as an entity name, after the resolved name (`name · label`) or alone; once when they match ignoring case
+- There is no inline copy button: copy is in the popover
+- The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else
+- A given name gets the checks and warnings of a resolved name, same-name-as-yours included
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:612`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:637`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -903,7 +904,7 @@ Displays a value that is not an address, such as a transaction hash, a permissio
 
 - Never resolves a name: for an address use AddressOutput
 - A truthy href links the short form; the popover then opens on hover
-- Under AddressDisplayBoundary it shows the full value with its copy button, with no popover
+- The layout of AddressDisplayBoundary is turned off for now: under it the value shows as anywhere else
 
 **References**
 
@@ -1525,7 +1526,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:53`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:52`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner

@@ -32,7 +32,7 @@ import {
 } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import {
@@ -305,7 +305,7 @@ describe('<TransactionDialog /> component', () => {
         expect(screen.getByTestId('footer-mock')).toBeInTheDocument();
     });
 
-    it('shows an address in its content with its name and full address', () => {
+    it('shows an address in its content with its name, and the full address in the popover', async () => {
         const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
             <AddressBookWrapper names={{ [address]: 'Treasury' }}>
@@ -315,7 +315,7 @@ describe('<TransactionDialog /> component', () => {
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Treasury', address);
+        await expectSigningAddress('Treasury', address);
     });
 
     it('forwards its dialog id and proceed-anyway callback to the footer', () => {

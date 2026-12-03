@@ -3,7 +3,8 @@ import path from 'node:path';
 
 /**
  * Decision surfaces are the places where the user signs, votes, approves or executes. Each root below mounts
- * `AddressDisplayBoundary`, so every address under it shows its name and full address together. A dialog is a root
+ * `AddressDisplayBoundary`, so every address under it shows its name and full address together once the boundary's
+ * layout is on again (it is off for now; this test is then the only proof that a root is wrapped). A dialog is a root
  * through its definition instead (`addressDisplayBoundary: true`, see `flaggedDialogComponents`). Paths are relative to
  * `apps/app/src`.
  */

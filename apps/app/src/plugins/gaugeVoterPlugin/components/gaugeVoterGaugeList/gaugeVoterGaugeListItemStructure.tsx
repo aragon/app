@@ -173,8 +173,8 @@ export const GaugeVoterGaugeListItemStructure: React.FC<
                         <p className="truncate type-supporting--compact-detail text-surface-secondary">
                             <AddressOutput
                                 address={gauge.address}
-                                addressOnly={true}
-                                label={gauge.name}
+                                mode="address"
+                                name={gauge.name}
                             />
                         </p>
                     )}

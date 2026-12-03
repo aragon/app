@@ -92,7 +92,8 @@ export const SetupBodyDialogExternalAddress: React.FC<
         },
     ];
 
-    // The address the body will have is what the user decides on: its name and full address show together.
+    // The address the body will have is what the user decides on: a decision surface, so it mounts
+    // AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <div className="flex w-full flex-col gap-related">

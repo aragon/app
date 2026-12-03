@@ -194,7 +194,15 @@ describe('<WorkspaceAliasDialog /> component', () => {
         await userEvent.type(await getAddressInput(), lookAlike);
 
         expect(
-            await screen.findByText(/workspaceAliasDialog.warning.lookAlike/),
+            await screen.findByText(
+                /workspaceAliasDialog\.warning\.lookAlike\b/,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/workspaceAliasDialog\.warning\.lookAlikeSaved/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/workspaceAliasDialog\.warning\.lookAlikeEntered/),
         ).toBeInTheDocument();
         expect(screen.getByText(treasury)).toBeInTheDocument();
         expect(
@@ -227,7 +235,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                /workspaceAliasDialog.warning.lookAlike.*Main Safe/,
+                /workspaceAliasDialog\.warning\.lookAlike\b.*Main Safe/,
             ),
         ).toBeInTheDocument();
     });

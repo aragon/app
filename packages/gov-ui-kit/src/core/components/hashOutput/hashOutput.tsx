@@ -24,8 +24,8 @@ export interface IHashOutputProps {
 
 /**
  * Shows a value that is not an address in its short form, with the popover of `AddressOutput`: titled with the short
- * form, it holds the full value and its copy button. Under `AddressDisplayBoundary` it shows the full value with its
- * copy button instead.
+ * form, it holds the full value and its copy button. Under `AddressDisplayBoundary`, when its layout is on (it is off
+ * for now), it shows the full value with its copy button instead.
  */
 export const HashOutput: React.FC<IHashOutputProps> = (props) => {
     const { value, href, className } = props;

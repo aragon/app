@@ -1,9 +1,11 @@
 import {
-    AddressDisplayBoundary,
+    AddressResolutionProvider,
+    addressEntryKey,
     addressUtils,
     DefinitionList,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import * as smartContractService from '@/modules/governance/api/smartContractService';
 import { generateSmartContractAbi } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
@@ -60,19 +62,49 @@ describe('<PermissionEntityItem /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the saved name, then the entity name, on one line where the user signs', () => {
+    it('shows a plugin name the address book knows from its DAO tier with its self-reported mark', () => {
         render(
-            <AddressBookWrapper names={{ [address]: 'vitalik.eth' }}>
-                <AddressDisplayBoundary>
-                    {createTestComponent({ label: 'Token Voting' })}
-                </AddressDisplayBoundary>
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, 0),
+                            [
+                                {
+                                    label: 'Council',
+                                    source: 'dao' as const,
+                                    isSelfReported: true,
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({
+                    label: 'Council',
+                    network: Network.ETHEREUM_MAINNET,
+                })}
+            </AddressResolutionProvider>,
+        );
+
+        expect(screen.getByText('Council')).toBeInTheDocument();
+        expect(screen.getByText('(self-reported)')).toBeInTheDocument();
+        expect(useSmartContractAbiSpy).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ enabled: false }),
+        );
+    });
+
+    it('shows your saved name inline and the entity name under it in the popover', async () => {
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent({ label: 'Token Voting' })}
             </AddressBookWrapper>,
         );
 
-        const saved = screen.getByText('vitalik.eth');
-        expect(saved.parentElement).toHaveTextContent(
-            /vitalik\.eth.*Token Voting/,
-        );
+        await userEvent.hover(screen.getByText('Treasury'));
+        const popover = await screen.findByRole('tooltip');
+        expect(popover).toHaveTextContent(/Treasury.*Token Voting/);
     });
 
     it('shows the entity name in place of the short address outside the signing view', () => {
@@ -82,44 +114,6 @@ describe('<PermissionEntityItem /> component', () => {
         expect(
             screen.queryByText(addressUtils.truncateAddress(address)),
         ).not.toBeInTheDocument();
-    });
-
-    it('shows the entity name once beside an unnamed address where the user signs, with no other name text', () => {
-        const { container } = render(
-            <AddressBookWrapper names={{}}>
-                <AddressDisplayBoundary>
-                    {createTestComponent({ term: 'Where', label: 'Test andr' })}
-                </AddressDisplayBoundary>
-            </AddressBookWrapper>,
-        );
-
-        expect(screen.getAllByText('Test andr')).toHaveLength(1);
-        expect(container).toHaveTextContent(
-            new RegExp(
-                `^Where${addressUtils.getChecksum(address)}Also known as: Test andr$`,
-            ),
-        );
-    });
-
-    it('shows a contract name chosen by its deployer as a muted entity name, never as a saved name, where the user signs', () => {
-        useSmartContractAbiSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: generateSmartContractAbi({ name: 'Treasury' }),
-            }),
-        );
-        render(
-            <AddressBookWrapper names={{}}>
-                <AddressDisplayBoundary>
-                    {createTestComponent({ network: Network.ETHEREUM_MAINNET })}
-                </AddressDisplayBoundary>
-            </AddressBookWrapper>,
-        );
-
-        const name = screen.getByText('Treasury');
-        expect(name.closest('.text-surface-tertiary')).not.toBeNull();
-        expect(name.parentElement).toHaveTextContent(
-            /^Also known as: Treasury$/,
-        );
     });
 
     it('omits the help text when the label is only the address again', () => {

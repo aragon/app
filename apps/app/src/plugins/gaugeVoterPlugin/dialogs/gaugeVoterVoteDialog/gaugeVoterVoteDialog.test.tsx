@@ -7,7 +7,7 @@ import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { GaugeVoterPluginDialogId } from '../../constants/gaugeVoterPluginDialogId';
 import { gaugeVoterPluginDialogsDefinitions } from '../../constants/gaugeVoterPluginDialogsDefinitions';
@@ -113,7 +113,7 @@ describe('<GaugeVoterVoteDialog /> component', () => {
         );
     };
 
-    it('shows each gauge with its name and full address', () => {
+    it('shows each gauge with its name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [gaugeA.address]: 'Main gauge' }}>
                 <DialogAddressBoundary
@@ -129,7 +129,7 @@ describe('<GaugeVoterVoteDialog /> component', () => {
         );
 
         expect(screen.getByText('Gauge A')).toBeInTheDocument();
-        expectNameAndFullAddress('Main gauge', gaugeA.address);
+        await expectSigningAddress('Main gauge', gaugeA.address);
     });
 
     it('initializes each gauge with the equal-default weight of "1" when there are no existing votes', () => {

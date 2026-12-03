@@ -194,7 +194,7 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 <AddressOutput
                     address={payoutTokenAddress}
                     href={payoutTokenLink}
-                    label={tokenSymbol || undefined}
+                    name={tokenSymbol || undefined}
                 />
             </DefinitionList.Item>
             <DefinitionList.Item

@@ -14,6 +14,11 @@ export interface IUseResolveAddressOptions {
      * @default false
      */
     full?: boolean;
+    /**
+     * Never asks the resolver; reads the app's names and any answer already held. Nothing is loading.
+     * @default false
+     */
+    localOnly?: boolean;
 }
 
 /**
@@ -32,6 +37,7 @@ export const useResolveAddress = (
     const contextChainId = useContext(AddressNetworkContext);
     const network = chainId ?? contextChainId;
     const full = options?.full ?? false;
+    const localOnly = options?.localOnly ?? false;
 
     const key = address != null && addressUtils.isAddress(address) ? address.toLowerCase() : undefined;
 
@@ -47,15 +53,18 @@ export const useResolveAddress = (
 
     // The version is the signal that the store changed for this address.
     // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
-    const result = useMemo(() => store?.get(key, network, full) ?? NOT_RESOLVED, [store, key, network, full, version]);
+    const result = useMemo(
+        () => store?.get(key, network, full, localOnly) ?? NOT_RESOLVED,
+        [store, key, network, full, localOnly, version],
+    );
 
     // The version makes an address ask again after the resolver or the entries changed.
     // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
     useEffect(() => {
-        if (store != null && key != null && store.needsResolve(key, network, full)) {
+        if (!localOnly && store != null && key != null && store.needsResolve(key, network, full)) {
             store.request(key);
         }
-    }, [store, key, network, full, version]);
+    }, [store, key, network, full, localOnly, version]);
 
     return result;
 };

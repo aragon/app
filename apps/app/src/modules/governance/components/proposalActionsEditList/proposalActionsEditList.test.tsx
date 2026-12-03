@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { FormWrapper } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { generateProposalAction } from '../../testUtils';
 import type { IProposalActionData } from '../createProposalForm';
@@ -49,13 +49,13 @@ describe('<ProposalActionsEditList /> component', () => {
         );
     };
 
-    it('shows the addresses of the actions being built with their name and full address', () => {
+    it('shows the addresses of the actions being built with their name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [recipient]: 'Treasury' }}>
                 {createTestComponent()}
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Treasury', recipient);
+        await expectSigningAddress('Treasury', recipient);
     });
 });

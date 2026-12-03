@@ -151,13 +151,12 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                         <p className="type-title-group--profile-card text-surface-primary">
                             {displayName}
                         </p>
-                        {/* The address only: resolving it would repeat the profile name above, which titles its popover. */}
+                        {/* The address only: the name above is its ENS name; the popover lists its names. */}
                         <AddressOutput
                             address={address}
-                            addressOnly={true}
                             className="type-supporting--body-size"
                             href={addressLink}
-                            label={displayName ?? undefined}
+                            mode="address"
                         />
                     </div>
                 ) : (

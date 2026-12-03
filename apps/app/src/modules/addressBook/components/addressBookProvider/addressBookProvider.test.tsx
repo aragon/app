@@ -380,6 +380,29 @@ describe('<AddressBookProvider /> component', () => {
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
         });
 
+        it('names the route DAO, marked, when the workspaces fail to load', async () => {
+            useParamsSpy.mockReturnValue({
+                network: Network.BASE_MAINNET,
+                addressOrEns: daoAddress,
+            });
+            getWorkspaceListSpy.mockRejectedValue(new Error('storage'));
+            const queryClient = new QueryClient({
+                defaultOptions: { queries: { retry: false } },
+            });
+            queryClient.setQueryData(
+                daoOptions({
+                    urlParams: {
+                        id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                    },
+                }).queryKey,
+                dao,
+            );
+            renderAddresses(queryClient);
+
+            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+            expect(screen.getAllByText('(self-reported)')).toHaveLength(2);
+        });
+
         it('does not name another DAO in the cache', async () => {
             useParamsSpy.mockReturnValue({
                 network: Network.ETHEREUM_MAINNET,

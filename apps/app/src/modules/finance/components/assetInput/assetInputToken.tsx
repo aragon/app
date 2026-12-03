@@ -28,7 +28,7 @@ export const AssetInputToken: React.FC<IAssetInputTokenProps> = (props) => {
             {token ? (
                 <AddressOutput
                     address={token.address}
-                    label={token.symbol || undefined}
+                    name={token.symbol || undefined}
                 />
             ) : (
                 t('app.finance.assetInput.token.trigger')

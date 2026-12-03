@@ -134,7 +134,7 @@ export const AragonProfileClaimSubdomainDialog: React.FC<
     const isSubmitDisabled =
         isNameTaken || isCheckingAvailability || isCheckingRegistration;
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
+    // It leads to a transaction: a decision surface, so it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <Dialog.Header

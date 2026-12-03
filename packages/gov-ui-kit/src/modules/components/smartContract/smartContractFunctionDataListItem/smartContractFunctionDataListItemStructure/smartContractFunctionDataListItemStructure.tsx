@@ -8,7 +8,6 @@ import {
     Icon,
     IconType,
     type IDataListItemProps,
-    LinkBase,
 } from '../../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
 import { useGukModulesContext } from '../../../gukModulesProvider';
@@ -72,7 +71,6 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     const blockExplorerHref = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contractAddress });
 
     const functionLabel = functionName ?? copy.smartContractFunctionDataListItemStructure.notVerified.function;
-    const contractLabel = contractName ?? copy.smartContractFunctionDataListItemStructure.notVerified.contract;
 
     const hasVerifiedNames = !!functionName && !!contractName;
     const displayWarningFeedback = displayWarning || !hasVerifiedNames;
@@ -100,18 +98,20 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                         </p>
                     )}
                 </div>
-                {/* Below md the label sits above the address, so the full address keeps the width of the card. */}
-                <LinkBase
-                    className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12"
-                    href={blockExplorerHref}
-                    target="_blank"
-                >
-                    <p className="text-surface-secondary">{contractLabel}</p>
-                    {/* Using solution from https://kizu.dev/nested-links/ to nest anchor tags */}
-                    <object type="unknown">
-                        <AddressOutput address={contractAddress} href={blockExplorerHref} />
-                    </object>
-                </LinkBase>
+                {/* A verified contract's name is chosen by its deployer: it is the address's name, so it gets the checks
+                 * of any name, with the address in its popover. Below md the label sits above the address. */}
+                <div className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12">
+                    {!contractName && (
+                        <p className="text-surface-secondary">
+                            {copy.smartContractFunctionDataListItemStructure.notVerified.contract}
+                        </p>
+                    )}
+                    <AddressOutput
+                        address={contractAddress}
+                        href={blockExplorerHref}
+                        name={contractName || undefined}
+                    />
+                </div>
             </div>
             {onRemove && (
                 <Dropdown.Container

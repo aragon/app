@@ -91,7 +91,7 @@ describe('<Wallet /> component', () => {
         expect(screen.getByTestId('stateSkeletonBar')).toBeInTheDocument();
     });
 
-    it('renders the user name when one is provided, over the resolved name', () => {
+    it('renders your saved name over the user name', () => {
         const user = { address: '0x0987654321098765432109876543210987654321', name: 'vitalik.eth' };
         const entries = new Map([
             [addressEntryKey(user.address, 0), [{ label: 'Ops wallet', source: 'workspace' as const }]],
@@ -100,8 +100,8 @@ describe('<Wallet /> component', () => {
         render(
             <AddressResolutionProvider entries={entries}>{createTestComponent({ user })}</AddressResolutionProvider>,
         );
-        expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
-        expect(screen.queryByText('Ops wallet')).not.toBeInTheDocument();
+        expect(screen.getByText('Ops wallet')).toBeInTheDocument();
+        expect(screen.queryByText('vitalik.eth')).not.toBeInTheDocument();
         expect(screen.queryByText('0x0987…4321')).not.toBeInTheDocument();
     });
 

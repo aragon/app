@@ -315,7 +315,7 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
         </div>
     );
 
-    // Voting is a decision surface: addresses show their name and full address together.
+    // Voting is a decision surface: it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <Card className="flex flex-col gap-group p-inset-surface shadow-surface-sm">

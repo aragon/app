@@ -6,7 +6,7 @@ import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAcco
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { testLogger } from '@/test/utils';
 import * as useDialogContext from '../dialogProvider';
@@ -87,9 +87,9 @@ describe('<DialogRoot /> component', () => {
             );
         };
 
-        it('shows the name and the full address of each address in a flagged dialog', () => {
+        it('shows each address of a flagged dialog with its name, and the full address in the popover', async () => {
             renderDialog(true);
-            expectNameAndFullAddress('Treasury', address);
+            await expectSigningAddress('Treasury', address);
         });
 
         it('shows only the name in a dialog without the flag', () => {

@@ -11,7 +11,7 @@ import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
 import { Tag } from '../tag';
 import { AddressDisplayBoundary } from './addressDisplayBoundary';
-import { AddressOutput } from './addressOutput';
+import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 const meta: Meta<typeof AddressOutput> = {
     title: 'Core/AddressOutput',
@@ -21,10 +21,10 @@ const meta: Meta<typeof AddressOutput> = {
             control: 'text',
             description: 'Address to display, always the source of truth of the component.',
         },
-        label: {
+        name: {
             control: 'text',
             description:
-                "Optional override of the name, for an entity's own fixed name. Leave it unset normally: the name comes from the AddressResolutionProvider. An override wins only if it passes the name checks; otherwise the resolved name shows.",
+                'The name the caller knows, such as a token symbol. Leave it unset normally: names come from the AddressResolutionProvider. When set, it shows first, inline and as the popover title, if it passes the name checks.',
         },
         chainId: {
             control: 'number',
@@ -37,7 +37,7 @@ const meta: Meta<typeof AddressOutput> = {
         showCompleteAddress: {
             control: 'boolean',
             description:
-                'Renders the full checksummed address instead of the truncated one. Ignored when label is set.',
+                'Renders the full checksummed address instead of the truncated one. Ignored when a name shows.',
         },
         href: {
             control: 'text',
@@ -53,10 +53,11 @@ const meta: Meta<typeof AddressOutput> = {
             description:
                 'Shows the popover on hover, keyboard focus and tap: name, source, warnings, the full address with copy and, for an unnamed address, the button that names it. False turns it all off.',
         },
-        addressOnly: {
-            control: 'boolean',
+        mode: {
+            control: 'radio',
+            options: ['auto', 'address'],
             description:
-                'The address only, never a name, beside an entity that shows its own name. The popover keeps the full address and copy.',
+                'auto: the first name inline, else the truncated address. address: the truncated address inline, beside an entity that shows its own name; name then only titles the popover, unless you have a saved name for the address.',
         },
     },
 };
@@ -82,7 +83,7 @@ export const Default: Story = {
  * The label stays the display only; the popover shows the same checksummed address whatever the label is.
  */
 export const WithLabel: Story = {
-    args: { address, label: 'vitalik.eth' },
+    args: { address, name: 'vitalik.eth' },
     render: (props) => (
         <div className="flex h-20 items-end">
             <AddressOutput {...props} />
@@ -103,14 +104,14 @@ export const Full: Story = {
 };
 
 /**
- * With `addressOnly`, the short address sits beside an entity's own name: no name is looked up. The entity name passed
- * as `label` titles the popover, which holds the full address and its copy button.
+ * With `mode="address"`, the short address sits beside an entity's own name. That name, passed as `name`, titles the
+ * popover, with the resolved names under it.
  */
-export const AddressOnly: Story = {
+export const AddressMode: Story = {
     render: () => (
         <div className="flex h-20 items-end gap-2 text-sm">
             <span className="text-neutral-800">Test andr · Avalanche</span>
-            <Resolved addressOnly={true} entry={{ label: 'Treasury', source: 'workspace' }} label="Test andr" />
+            <Resolved entry={{ label: 'treasury.eth', source: 'ens' }} mode="address" name="Test andr" />
         </div>
     ),
 };
@@ -208,11 +209,11 @@ const Resolved: React.FC<{
     onEdit?: boolean;
     boundary?: boolean;
     text?: boolean;
-    addressOnly?: boolean;
-    label?: string;
+    mode?: IAddressOutputProps['mode'];
+    name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
-}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, addressOnly, label, resolve }) => {
-    const output = <AddressOutput address={address} addressOnly={addressOnly} label={label} text={text} />;
+}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, mode, name, resolve }) => {
+    const output = <AddressOutput address={address} mode={mode} name={name} text={text} />;
 
     return (
         <AddressResolutionProvider
@@ -270,6 +271,13 @@ export const SeveralNames: Story = {
  */
 export const SelfReported: Story = {
     render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao', isSelfReported: true }} />,
+};
+
+/**
+ * Your saved name wins over a name the caller gives: it shows inline, and the given name is listed in the popover.
+ */
+export const YourNameFirst: Story = {
+    render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} name="USDC" />,
 };
 
 /**
@@ -385,9 +393,7 @@ export const TextMode: Story = {
 };
 
 /**
- * On a decision surface, the full address always shows with its copy button, with the name when there is one and each
- * warning as a line of text. A saved name and an entity's own name (`label`) share the line, the label muted. An
- * unnamed address shows the address alone. No popover, no edit button. A link stays on the full address.
+ * A decision surface. Its layout is off for now, so the addresses show as anywhere else.
  */
 export const DecisionSurface: Story = {
     render: () => (
@@ -397,7 +403,7 @@ export const DecisionSurface: Story = {
                 entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
             />
             <Resolved boundary={true} />
-            <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} label="PluginSetupProcessor" />
+            <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} name="PluginSetupProcessor" />
             <Resolved boundary={true} entry={{ label: 'Vault 0x123456', source: 'workspace' }} />
             <Resolved boundary={true} resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />
         </div>

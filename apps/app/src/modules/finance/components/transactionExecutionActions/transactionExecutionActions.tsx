@@ -97,8 +97,8 @@ export const TransactionExecutionActions: React.FC<
               ]
             : [];
 
-    // The actions a transaction executes are what the user decides on: addresses show their name and full address
-    // together.
+    // The actions a transaction executes are what the user decides on: a decision surface, so it mounts
+    // AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <ProposalActions.Root

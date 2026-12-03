@@ -8,7 +8,7 @@ import { userEvent } from '@testing-library/user-event';
 import * as proposalActionsItem from '@/modules/governance/components/proposalActionsItem';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import {
@@ -85,7 +85,7 @@ describe('<TransactionExecutionActions /> component', () => {
         expect(proposalActionsItemSpy).not.toHaveBeenCalled();
     });
 
-    it('shows the addresses of an action with their name and full address', async () => {
+    it('shows the addresses of an action with their name, and the full address in the popover', async () => {
         getDaoIndependentViewSpy.mockReturnValue({
             actionType: action.type,
             componentDetails: () => <AddressOutput address={action.to} />,
@@ -99,7 +99,7 @@ describe('<TransactionExecutionActions /> component', () => {
         );
         await userEvent.click(screen.getAllByRole('button')[0]);
 
-        expectNameAndFullAddress('Treasury', action.to);
+        await expectSigningAddress('Treasury', action.to);
     });
 
     it('renders the normalized actions in the context of the DAO when set', () => {

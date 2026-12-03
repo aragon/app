@@ -4,7 +4,8 @@ import {
     addressEntryKey,
     addressUtils,
 } from '@aragon/gov-ui-kit';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 
 export interface IAddressBookWrapperProps {
@@ -38,42 +39,30 @@ export const AddressBookWrapper: React.FC<IAddressBookWrapperProps> = (
     );
 };
 
-// The name and the full address sit in one address widget: a few levels up from the name at most.
-const maxLevelsToAddress = 3;
-
-const findAddressContainer = (nameElement: HTMLElement, checksum: string) => {
-    let node: HTMLElement | null = nameElement;
-
-    for (let level = 0; node != null && level <= maxLevelsToAddress; level++) {
-        if (node.textContent?.includes(checksum)) {
-            return node;
-        }
-        node = node.parentElement;
-    }
-
-    return undefined;
-};
-
 /**
- * Asserts the layout of a decision surface: one address widget shows the name and the full address together, with no
- * edit button.
+ * Asserts how an address shows on a decision surface. Its layout is turned off for now (one switch in the kit's
+ * `addressDisplayBoundary.tsx`), so the address shows as anywhere else: its name inline, and its full address in the
+ * popover of that name. While the layout is off this does not prove the address sits under `AddressDisplayBoundary`:
+ * `signingRoots.test.ts` checks that. Turning the layout back on means changing this back to assert the name and the
+ * full address together in one widget.
  */
-export const expectNameAndFullAddress = (name: string, address: string) => {
+export const expectSigningAddress = async (name: string, address: string) => {
     const checksum = addressUtils.getChecksum(address);
-    const containers = screen
-        .getAllByText(name)
-        .map((element) => findAddressContainer(element, checksum))
-        .filter((container) => container != null);
+    const trigger = (await screen.findAllByText(name))
+        .map((element) =>
+            element.closest<HTMLElement>('[data-address-trigger]'),
+        )
+        .find((element) => element != null);
 
-    expect(containers.length).toBeGreaterThan(0);
-
-    for (const container of containers) {
+    expect(trigger).toBeDefined();
+    await userEvent.hover(trigger!);
+    await waitFor(() =>
         expect(
-            within(container).queryByRole('button', {
-                name: /Name this address/,
-            }),
-        ).not.toBeInTheDocument();
-    }
+            screen
+                .getAllByRole('tooltip')
+                .some((popover) => popover.textContent?.includes(checksum)),
+        ).toBe(true),
+    );
 };
 
 /**

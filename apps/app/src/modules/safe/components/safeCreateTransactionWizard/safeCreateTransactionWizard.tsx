@@ -160,7 +160,7 @@ export const SafeCreateTransactionWizard: React.FC<
         [t],
     );
 
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
+    // It leads to a transaction: a decision surface, so it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <Page.Main fullWidth={true}>

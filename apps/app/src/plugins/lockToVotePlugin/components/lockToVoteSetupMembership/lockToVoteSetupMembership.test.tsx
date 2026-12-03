@@ -4,7 +4,7 @@ import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
 import { FormWrapper } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import * as useLockToVoteErc20TokenHook from './hooks/useLockToVoteErc20Token';
 import { LockToVoteSetupMembership } from './lockToVoteSetupMembership';
@@ -59,13 +59,13 @@ describe('<LockToVoteSetupMembership /> component', () => {
         );
     };
 
-    it('shows the imported token with its name and full address', () => {
+    it('shows the imported token with its name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [tokenAddress]: 'Governance token' }}>
                 {createTestComponent()}
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Governance token', tokenAddress);
+        await expectSigningAddress('Governance token', tokenAddress);
     });
 });

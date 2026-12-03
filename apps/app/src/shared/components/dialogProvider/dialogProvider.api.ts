@@ -112,7 +112,7 @@ export interface IDialogComponentDefinitions<
     requiresWallet?: boolean;
     /**
      * Marks a dialog where the user decides what to sign, vote, approve or execute: DialogRoot renders it inside the
-     * kit's `AddressDisplayBoundary`, so every address in it shows its name and its full address together.
+     * kit's `AddressDisplayBoundary`.
      */
     addressDisplayBoundary?: boolean;
 }

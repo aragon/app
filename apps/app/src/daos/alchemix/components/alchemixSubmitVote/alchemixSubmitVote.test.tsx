@@ -18,7 +18,7 @@ import {
 } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import * as useAlchemixOverrideStatusHook from '../../hooks/useAlchemixOverrideStatus/useAlchemixOverrideStatus';
 import type { IAlchemixVoteOption } from '../../utils/alchemixTransactionUtils';
@@ -192,7 +192,7 @@ describe('<AlchemixSubmitVote /> component', () => {
         ).toBeEnabled();
     });
 
-    it('shows the delegate and the user with their name and full address', () => {
+    it('shows the delegate and the user with their name, and the full address in the popover', async () => {
         useAlchemixOverrideStatusSpy.mockReturnValue(
             buildOverrideStatus({
                 userVoteRecord: {
@@ -216,8 +216,8 @@ describe('<AlchemixSubmitVote /> component', () => {
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Delegate', delegatee);
-        expectNameAndFullAddress('Main wallet', userAddress);
+        await expectSigningAddress('Delegate', delegatee);
+        await expectSigningAddress('Main wallet', userAddress);
         expect(
             screen.getByText(/position.overrode.*delegate=Delegate/),
         ).toBeInTheDocument();

@@ -166,9 +166,9 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                                     {/* A button, which the row lifts above its click overlay. */}
                                     <AddressOutput
                                         address={address}
-                                        addressOnly={true}
                                         chainId={networkDefinitions[network].id}
-                                        label={name}
+                                        mode="address"
+                                        name={name}
                                     />
                                 </span>
                             )}

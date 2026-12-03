@@ -40,8 +40,8 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
         actionViewRegistry.getViewBySelector(fnSelector) ??
         actionViewRegistry.getViewByActionType(action.type);
 
-    // An action is what the user votes on, approves or executes: a decision surface, where addresses show their name
-    // and full address together.
+    // An action is what the user votes on, approves or executes: a decision surface, so it mounts
+    // AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             {customActionView ? (

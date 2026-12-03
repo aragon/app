@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { polygon } from 'viem/chains';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { modulesCopy } from '../../../../assets';
 import { GukModulesProvider } from '../../../gukModulesProvider';
 import {
@@ -44,10 +45,34 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('treats an empty contract name as not verified, with no developer warning', () => {
+        const warn = jest.spyOn(console, 'warn');
+        render(createTestComponent({ contractName: '' }));
+        expect(
+            screen.getByText(modulesCopy.smartContractFunctionDataListItemStructure.notVerified.contract),
+        ).toBeInTheDocument();
+        expect(warn).not.toHaveBeenCalled();
+        warn.mockRestore();
+    });
+
     it('renders the contract name when smart contract is verified', () => {
         const contractName = 'Uniswap';
         render(createTestComponent({ contractName }));
         expect(screen.getByText(contractName)).toBeInTheDocument();
+    });
+
+    it('shows the contract name as the name of its address, with the same-name check of any name', () => {
+        const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
+        const yours = '0x1111111111111111111111111111111111111111';
+        render(
+            <AddressResolutionProvider
+                entries={new Map([[addressEntryKey(yours, 0), [{ label: 'Treasury', source: 'workspace' as const }]]])}
+            >
+                {createTestComponent({ contractAddress, contractName: 'Treasury' })}
+            </AddressResolutionProvider>,
+        );
+        expect(screen.getAllByText('Treasury')).toHaveLength(1);
+        expect(screen.getByRole('img', { name: /You saved this name for a different address/ })).toBeInTheDocument();
     });
 
     it('renders the truncated address of the contract address as link', () => {

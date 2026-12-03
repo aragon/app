@@ -67,8 +67,8 @@ export const NavigationSidebarAccount: React.FC<
                     <span className="truncate type-supporting--compact-detail text-surface-secondary">
                         <AddressOutput
                             address={user.address}
-                            addressOnly={true}
                             hasInteractiveAncestor={true}
+                            mode="address"
                             popover={false}
                         />
                     </span>

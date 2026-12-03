@@ -25,7 +25,7 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
 import { SafeDialogId } from '../../constants/safeDialogId';
@@ -292,7 +292,7 @@ describe('<SafeTransactionDialog /> component', () => {
         ).toBeDisabled();
     });
 
-    it('shows the Safe address with its name and full address', async () => {
+    it('shows the Safe address with its name, and the full address in the popover', async () => {
         mockSafe({});
         render(
             <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
@@ -307,7 +307,7 @@ describe('<SafeTransactionDialog /> component', () => {
         );
 
         await screen.findByRole('button', { name: 'confirm-review' });
-        expectNameAndFullAddress('Treasury Safe', safeAddress);
+        await expectSigningAddress('Treasury Safe', safeAddress);
     });
 
     it('signs the reviewed transaction and submits the confirmation to the Safe transaction service', async () => {

@@ -155,7 +155,7 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                                     <AddressOutput
                                         address={dao.address}
                                         href={daoAddressLink}
-                                        label={daoEns}
+                                        name={daoEns}
                                     />
                                 </DefinitionList.Item>
                             )}

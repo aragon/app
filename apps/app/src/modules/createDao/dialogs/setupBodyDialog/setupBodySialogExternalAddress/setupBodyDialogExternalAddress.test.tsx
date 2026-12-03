@@ -4,7 +4,7 @@ import * as useIsSafeContractHook from '@/shared/hooks/useIsSafeContract';
 import { FormWrapper } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type ISetupBodyDialogExternalAddressProps,
@@ -49,13 +49,13 @@ describe('<SetupBodyDialogExternalAddress /> component', () => {
         );
     };
 
-    it('shows the external address with its name and full address', () => {
+    it('shows the external address with its name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [address]: 'Council Safe' }}>
                 {createTestComponent()}
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Council Safe', address);
+        await expectSigningAddress('Council Safe', address);
     });
 });

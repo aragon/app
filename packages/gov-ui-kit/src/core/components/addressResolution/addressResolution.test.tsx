@@ -389,6 +389,17 @@ describe('address resolution', () => {
             expect(full.result.current.names.map(({ label }) => label)).toEqual(['Treasury', 'a.eth']);
         });
 
+        it('reads only the entries of the app with localOnly: no resolver call, nothing loading, nothing held back', async () => {
+            const resolve = jest.fn().mockResolvedValue([{ label: 'a.eth', source: 'ens' }]);
+            const entries = entriesOf([a, 137, own('Polygon thing')]);
+            const { result } = renderHook(() => useResolveAddress(a, 1, { localOnly: true }), {
+                wrapper: wrapper({ entries, resolve }),
+            });
+            await act(async () => undefined);
+            expect(resolve).not.toHaveBeenCalled();
+            expect(result.current).toMatchObject({ names: [{ label: 'Polygon thing' }], isLoading: false });
+        });
+
         it('keeps several names under one key in the order of the app', () => {
             const entries = entriesOf([a, 0, other('First', { sourceLabel: 'W1' })], [a, 0, other('Second')]);
             const { result } = list(a, { entries });
@@ -425,15 +436,25 @@ describe('address resolution', () => {
             const tree = (entries: Entries) => (
                 <AddressResolutionProvider entries={entries}>{rows}</AddressResolutionProvider>
             );
-            const { rerender } = render(tree(entriesOf([addresses[0], 0, own('One')])));
+            const { rerender } = render(tree(entriesOf([addresses[0], 0, other('One')])));
             for (const key of Object.keys(counts)) {
                 counts[key] = 0;
             }
-            rerender(tree(entriesOf([addresses[0], 0, own('One')], [addresses[1], 0, own('Two')])));
+            rerender(tree(entriesOf([addresses[0], 0, other('One')], [addresses[1], 0, other('Two')])));
             const woken = Object.entries(counts)
                 .filter(([, n]) => n > 0)
                 .map(([x]) => x);
             expect(woken).toEqual([addresses[1]]);
+        });
+
+        it('wakes every shown address when your own names change, for the names given by callers', () => {
+            const store = new AddressResolutionStore();
+            const listener = jest.fn();
+            store.subscribe(b, listener);
+            store.setEntries(entriesOf([a, 0, own('Treasury')]));
+            expect(listener).toHaveBeenCalledTimes(1);
+            expect(store.isYourNameForAnotherAddress('treasury', b)).toBe(true);
+            expect(store.isYourNameForAnotherAddress('treasury', a)).toBe(false);
         });
 
         it('keeps a version only for listened addresses, so the store does not grow with every address it notifies', () => {

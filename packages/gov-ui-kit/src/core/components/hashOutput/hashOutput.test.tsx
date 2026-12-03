@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SigningLayout } from '../../test/utils';
 import { clipboardUtils } from '../../utils';
-import { AddressDisplayBoundary } from '../addressOutput';
 import { HashOutput, type IHashOutputProps } from './hashOutput';
 
 describe('<HashOutput /> component', () => {
@@ -40,7 +40,7 @@ describe('<HashOutput /> component', () => {
     it('shows the full value with its copy button where the user signs', async () => {
         const user = userEvent.setup();
         const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
-        render(<AddressDisplayBoundary>{createTestComponent()}</AddressDisplayBoundary>);
+        render(<SigningLayout>{createTestComponent()}</SigningLayout>);
 
         expect(screen.getByText(hash)).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Copy' }));

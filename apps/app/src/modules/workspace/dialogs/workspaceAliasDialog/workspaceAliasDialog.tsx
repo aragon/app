@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    AddressDisplayBoundary,
     AddressOutput,
     AlertCard,
     AlertInline,
@@ -482,15 +481,36 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             })}
                             variant="warning"
                         >
-                            {/* Both addresses with their name and in full: the middle is where they differ. */}
-                            <AddressDisplayBoundary>
-                                <div className="flex flex-col gap-related--fixed-8">
+                            {/* Both addresses in full, each with what it is: the middle is where they differ. */}
+                            <div className="flex flex-col gap-related--fixed-8">
+                                <div className="flex flex-col gap-tight">
+                                    <p className="type-supporting text-surface-secondary">
+                                        {t(
+                                            `${namespace}.warning.lookAlikeSaved`,
+                                            {
+                                                name: lookAlike.name,
+                                            },
+                                        )}
+                                    </p>
                                     <AddressOutput
                                         address={lookAlike.address}
+                                        mode="address"
+                                        showCompleteAddress={true}
                                     />
-                                    <AddressOutput address={address} />
                                 </div>
-                            </AddressDisplayBoundary>
+                                <div className="flex flex-col gap-tight">
+                                    <p className="type-supporting text-surface-secondary">
+                                        {t(
+                                            `${namespace}.warning.lookAlikeEntered`,
+                                        )}
+                                    </p>
+                                    <AddressOutput
+                                        address={address}
+                                        mode="address"
+                                        showCompleteAddress={true}
+                                    />
+                                </div>
+                            </div>
                         </AlertCard>
                     )}
                     {hasError && (

@@ -73,7 +73,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                             type: ChainEntityType.ADDRESS,
                             id: dao.address,
                         })}
-                        label={dao.ens ?? undefined}
+                        name={dao.ens ?? undefined}
                     />
                 </DefinitionList.Item>
             ) : (

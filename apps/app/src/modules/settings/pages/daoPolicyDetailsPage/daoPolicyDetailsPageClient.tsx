@@ -135,7 +135,7 @@ export const DaoPolicyDetailsPageClient: React.FC<
                                                 href={getAddressLink(
                                                     setting.address,
                                                 )}
-                                                label={
+                                                name={
                                                     setting.value ===
                                                     setting.address
                                                         ? undefined

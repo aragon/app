@@ -342,8 +342,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
 
     const actions = renderActions();
 
-    // Approving or rejecting a Safe transaction is a decision surface: addresses show their name and full address
-    // together.
+    // Approving or rejecting a Safe transaction is a decision surface: it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">

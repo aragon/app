@@ -12,7 +12,7 @@ import {
 } from '@/modules/governance/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import {
@@ -126,7 +126,7 @@ describe('<CrossChainControllerNestedActionsList /> component', () => {
         expect(screen.getByText('action-view')).toBeInTheDocument();
     });
 
-    it('shows the addresses of an action with their name and full address', async () => {
+    it('shows the addresses of an action with their name, and the full address in the popover', async () => {
         const action = generateAction({ type: 'Transfer', data: '0x' });
         getDaoIndependentViewSpy.mockReturnValue({
             actionType: 'Transfer',
@@ -144,7 +144,7 @@ describe('<CrossChainControllerNestedActionsList /> component', () => {
         );
         await userEvent.click(screen.getAllByRole('button')[0]);
 
-        expectNameAndFullAddress('Treasury', action.to);
+        await expectSigningAddress('Treasury', action.to);
     });
 
     describe('DAO-dependent view integration', () => {

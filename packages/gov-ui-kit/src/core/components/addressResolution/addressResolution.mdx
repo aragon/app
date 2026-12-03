@@ -49,16 +49,20 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   short address. `getResolvedAddressText(resolved, selfReportedText)` is the same rule for a result of
   `useResolveAddress`, given the kit's `copy.addressOutput.selfReported`: read the name through it, never a `label`
   alone.
-- **`<AddressDisplayBoundary />`**: for screens where the user approves or signs. Below it every `AddressOutput` shows
-  the full address with its copy button, then the name on the line below when there is one, with no popover and no
-  edit button, and each warning as a line of text (icon and text on the warning colour) under them. An unnamed address
-  shows its full address alone. A name that looks like an address is not shown there: its line says so. A link stays on
-  the full address. An `addressOnly` address shows its full address alone.
-- **`addressOnly` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows the
-  short address, never a name, with the popover holding the full address and its copy button. Pass the entity's name as
-  `label`: it titles the popover (after the usual checks), and no name is looked up. Use it instead of a plain
-  `truncateAddress` text.
-- **The popover**: titled with the first name and its source, or with the short address when there is none. Below
+- **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
+  (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
+  `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,
+  with no popover and no edit button, and each warning as a line of text under them.
+- **`name` on `AddressOutput`**: the name the caller knows for the address, such as a token symbol or a contract name.
+  It comes first unless you have a saved name for the address here (this network or all networks): that name shows,
+  and `name` is listed in the popover. Otherwise it shows inline and titles the popover. A name that reads
+  like a resolved name, ignoring case, is that name, with its source and mark. It is used only if it passes the checks
+  of a saved name; otherwise the resolved names show. Leave it unset for anything the resolver
+  knows, such as an ENS name.
+- **`mode="address"` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows
+  the short address inline; `name` then only titles the popover, which is the normal one, unless you have a saved
+  name for the address. Use it instead of a plain `truncateAddress` text.
+- **The popover**: titled with your saved name, else `name`, else the first name and its source, else the short address. Below
   come the other names, each with its source on the right; one that reads like the title is left out. Opening it asks
   for the full list. It ends with the full address and the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash, a
   permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover, titled with the short
@@ -73,8 +77,5 @@ instead, since they have no room for the warning. Names that start with `0x`, or
 another address, are shown with a warning. An address text that opens a popover has a dotted underline. It sets no cursor of its own (the browser default shows),
 except the pointer when the address is a link or sits in a `DataList.Item` that is a link or a button.
 
-`label` on `AddressOutput` (and `ensName` on `MemberAvatar`) is an optional override for an entity's own fixed name,
-such as a token symbol. Leave it unset normally. An override wins only if it passes the same checks; otherwise the
-resolved name shows. Under `<AddressDisplayBoundary />` it never takes the place of a name, since a contract's name is
-chosen by its deployer: it shows muted and marked as an entity name, after the resolved name (`name · label`) or alone
-when there is none, and once when they match ignoring case.
+`ensName` on `MemberAvatar` is an optional override of the same kind as `name`: it wins only if it passes the same
+checks.

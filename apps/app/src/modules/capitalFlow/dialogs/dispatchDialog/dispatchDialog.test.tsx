@@ -11,7 +11,7 @@ import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { CapitalFlowDialogId } from '../../constants/capitalFlowDialogId';
 import { capitalFlowDialogsDefinitions } from '../../constants/capitalFlowDialogsDefinitions';
@@ -42,7 +42,7 @@ describe('<DispatchDialog /> component', () => {
         } as unknown as ReturnType<typeof useDaoChain>);
     });
 
-    it('shows the router with its name and full address', () => {
+    it('shows the router with its name, and the full address in the popover', async () => {
         render(
             <GukModulesProvider>
                 <AddressBookWrapper names={{ [router]: 'Main router' }}>
@@ -66,6 +66,6 @@ describe('<DispatchDialog /> component', () => {
             </GukModulesProvider>,
         );
 
-        expectNameAndFullAddress('Main router', router);
+        await expectSigningAddress('Main router', router);
     });
 });

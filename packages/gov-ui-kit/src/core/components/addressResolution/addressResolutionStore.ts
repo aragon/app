@@ -63,6 +63,13 @@ const NOT_RESOLVED: IResolvedAddress = { names: [], isLoading: false };
 // A blank name is no name.
 const hasName = (entry?: IAddressEntry): entry is IAddressEntry => (entry?.label?.trim().length ?? 0) > 0;
 
+// The own names as one comparable text, whatever the order they were indexed in.
+const ownNamesKey = (ownNames: Map<string, Set<string>>) =>
+    [...ownNames]
+        .map(([name, keys]) => `${name}:${[...keys].sort().join()}`)
+        .sort()
+        .join('|');
+
 const isOwn = (entry: IAddressEntry) => entry.source === 'workspace' || entry.source === 'known-account';
 const tierOf = (entry: IAddressEntry) => ADDRESS_SOURCE_TIERS.indexOf(entry.source);
 
@@ -124,6 +131,17 @@ export class AddressResolutionStore {
         this.index(entries ?? new Map());
     }
 
+    /**
+     * Whether a name is one of your own names (your workspace and its accounts) for another address, compared as
+     * `normalizeName` does. Your name for this address, on any network, does not count.
+     */
+    isYourNameForAnotherAddress = (name: string, value: string) => {
+        const address = value.toLowerCase();
+        const keys = this.ownNames.get(normalizeName(name));
+
+        return keys != null && ![...keys].some((key) => key.startsWith(`${address}:`));
+    };
+
     subscribe = (address: string, listener: () => void) => {
         const listeners = this.listeners.get(address) ?? new Set();
         if (listeners.size === 0) {
@@ -150,14 +168,16 @@ export class AddressResolutionStore {
      * Names of a valid address on a network, best first: every tier for the network, then for all networks, then
      * your own names saved for another network. Anything else has no name.
      * @param full Whether the full list is wanted (a popover, the alias form), not only the first name.
+     * @param localOnly Whether the resolver is never asked: the app's names and any answer already held, nothing
+     * loading.
      */
-    get = (value: string | undefined, chainId?: number, full = false): IResolvedAddress => {
+    get = (value: string | undefined, chainId?: number, full = false, localOnly = false): IResolvedAddress => {
         if (value == null || !addressUtils.isAddress(value)) {
             return NOT_RESOLVED;
         }
 
         const address = value.toLowerCase();
-        const isLoading = this.needsResolve(address, chainId, full) && !this.hasAnswer(address);
+        const isLoading = !localOnly && this.needsResolve(address, chainId, full) && !this.hasAnswer(address);
         const hits = [...this.localHits(address, chainId), ...this.resolvedHits(address)].sort(
             (a, b) => tierOf(a.entry) - tierOf(b.entry),
         );
@@ -253,21 +273,11 @@ export class AddressResolutionStore {
             }
         }
 
-        // A change of your own names can add or remove `same-name-as-yours` on shown names of others.
-        const changedNames = new Set<string>();
-        for (const name of new Set([...previousOwnNames.keys(), ...this.ownNames.keys()])) {
-            const before = previousOwnNames.get(name);
-            const after = this.ownNames.get(name);
-            if (before?.size !== after?.size || [...(before ?? [])].some((key) => !after?.has(key))) {
-                changedNames.add(name);
-            }
-        }
-
-        if (changedNames.size > 0) {
+        // A change of your own names can add or remove `same-name-as-yours` on any shown name, given ones included:
+        // every shown address is told. It is rare: the user saved, renamed or removed a name.
+        if (ownNamesKey(previousOwnNames) !== ownNamesKey(this.ownNames)) {
             for (const address of this.listeners.keys()) {
-                if (this.hasCandidateNamed(address, changedNames)) {
-                    addresses.add(address);
-                }
+                addresses.add(address);
             }
         }
 
@@ -337,7 +347,7 @@ export class AddressResolutionStore {
         const failure: AddressWarning = !checked.ok && checked.isAddressLike ? 'address-like-name' : 'invalid-label';
         const warnings: AddressWarning[] = checked.ok ? [...checked.warnings] : [failure];
 
-        if (checked.ok && this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address)) {
+        if (checked.ok && !isOwn(hit.entry) && this.isYourNameForAnotherAddress(label, address)) {
             warnings.push('same-name-as-yours');
         }
 
@@ -378,26 +388,6 @@ export class AddressResolutionStore {
         }
 
         this.notify(new Set([address]));
-    };
-
-    // Your name for this address on any network is yours for this address: it is found by address.
-    private isNameOfSomeoneElseThatMatchesYours = (entry: IAddressEntry, address: string) => {
-        if (isOwn(entry)) {
-            return false;
-        }
-
-        const keys = this.ownNames.get(normalizeName(entry.label));
-
-        return keys != null && ![...keys].some((key) => key.startsWith(`${address}:`));
-    };
-
-    private hasCandidateNamed = (address: string, names: Set<string>) => {
-        const candidates = [
-            ...[...(this.byAddress.get(address)?.values() ?? [])].flat(),
-            ...this.resolvedHits(address).map((hit) => hit.entry),
-        ];
-
-        return candidates.some((entry) => !isOwn(entry) && names.has(normalizeName(entry.label)));
     };
 
     private notify = (addresses: Set<string>) => {

@@ -5372,7 +5372,9 @@
         "warning": {
           "startsWithHex": "This name starts with 0x. People may take it for an address.",
           "sameName": "You already use this name for {{address}}. Use another name?",
-          "lookAlike": "This address starts and ends like {{address}} ({{name}}). Check the full address."
+          "lookAlike": "This address starts and ends like {{address}} ({{name}}). Check the full address.",
+          "lookAlikeSaved": "Saved as {{name}}",
+          "lookAlikeEntered": "Address you entered"
         },
         "note": {
           "replaces": "This address is already named “{{name}}” for {{network}}. Saving replaces that name.",

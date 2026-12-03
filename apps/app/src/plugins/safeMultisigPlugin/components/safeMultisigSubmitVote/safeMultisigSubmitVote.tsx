@@ -434,7 +434,7 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     const readDescription = t(
         `${translationKey}.${safeInfo == null ? 'noDataDescription' : 'unreachableDescription'}`,
     );
-    // It leads to a transaction: a decision surface, where addresses show their name and full address together.
+    // It leads to a transaction: a decision surface, so it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <div className="flex w-full flex-col gap-section">

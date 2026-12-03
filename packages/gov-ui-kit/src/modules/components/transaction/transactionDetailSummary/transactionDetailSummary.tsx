@@ -60,7 +60,7 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
                             address={executorAddress}
                             href={executorAddressHref}
                             isExternal={executorHref == null}
-                            label={executorLabel}
+                            name={executorLabel}
                         />
                     )}
                 </DefinitionList.Item>

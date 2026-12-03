@@ -367,7 +367,7 @@ export const SafeTransactionReviewContent: React.FC<
         onGateChange?.(isPayloadMisdescribed);
     }, [isPayloadMisdescribed, onGateChange]);
 
-    // The review of what the owner signs is a decision surface: addresses show their name and full address together.
+    // The review of what the owner signs is a decision surface: it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             {intent != null && (

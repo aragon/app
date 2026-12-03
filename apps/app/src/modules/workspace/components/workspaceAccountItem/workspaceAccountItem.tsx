@@ -96,9 +96,9 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                         <span className="min-w-0 text-surface-secondary">
                             <AddressOutput
                                 address={address}
-                                addressOnly={true}
                                 chainId={networkDefinitions[network].id}
-                                label={name}
+                                mode="address"
+                                name={name}
                             />
                         </span>
                     )}

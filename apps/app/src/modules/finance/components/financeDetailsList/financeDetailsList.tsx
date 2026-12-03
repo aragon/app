@@ -60,7 +60,7 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                         <AddressOutput
                             address={address}
                             href={daoAddressLink}
-                            label={daoEns}
+                            name={daoEns}
                         />
                     </DefinitionList.Item>
                 )}

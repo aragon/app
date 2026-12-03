@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import {
@@ -18,7 +18,7 @@ import { Network } from '@/shared/api/daoService';
 import { generateSafeTransaction } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import {
     safeMultiSendAbi,
@@ -186,9 +186,11 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.fields.safe',
             ),
         ).toBeInTheDocument();
-        // The full address, still linking to the Safe app.
+        // The address, still linking to the Safe app.
         expect(
-            screen.getByRole('link', { name: new RegExp(safeAddress) }),
+            screen.getByRole('link', {
+                name: new RegExp(addressUtils.truncateAddress(safeAddress)),
+            }),
         ).toHaveAttribute(
             'href',
             `https://app.safe.global/home?safe=eth:${safeAddress}`,
@@ -207,7 +209,7 @@ describe('<SafeTransactionReviewContent /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the Safe and each call target with their name and full address', () => {
+    it('shows the Safe and each call target with their name, and the full address in the popover', async () => {
         render(
             <AddressBookWrapper
                 names={{ [safeAddress]: 'Treasury Safe', [target]: 'Payroll' }}
@@ -216,8 +218,8 @@ describe('<SafeTransactionReviewContent /> component', () => {
             </AddressBookWrapper>,
         );
 
-        expectNameAndFullAddress('Treasury Safe', safeAddress);
-        expectNameAndFullAddress('Payroll', target);
+        await expectSigningAddress('Treasury Safe', safeAddress);
+        await expectSigningAddress('Payroll', target);
     });
 
     it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {

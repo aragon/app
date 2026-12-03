@@ -21,7 +21,7 @@ import {
 } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfo } from '@/shared/testUtils/generators/safeInfo';
 import {
@@ -182,7 +182,7 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the Safe in its settings with its name and full address', async () => {
+    it('shows the Safe in its settings with its name, and the full address in the popover', async () => {
         mockSafe({ transaction: generateTransaction([ownerTwo]) });
         render(
             <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
@@ -192,7 +192,7 @@ describe('<SafeTransactionVoting /> component', () => {
 
         await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
 
-        expectNameAndFullAddress('Treasury Safe', safeAddress);
+        await expectSigningAddress('Treasury Safe', safeAddress);
     });
 
     it('opens the Safe transaction dialog once the wallet is connected when an owner approves', async () => {

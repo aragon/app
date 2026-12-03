@@ -10,7 +10,7 @@ import {
     warnNotAnAddress,
 } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
-import { AddressEditContext } from '../addressResolution/addressResolutionProvider';
+import { AddressEditContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
 import type { IResolvedName } from '../addressResolution/addressResolutionStore';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
 import { Button } from '../button';
@@ -31,14 +31,12 @@ export interface IAddressOutputProps {
      */
     address: string;
     /**
-     * Optional override of the name, for an entity's own fixed name (a token symbol, a DAO's ENS name, a contract
-     * name). Leave it unset normally: the name then comes from the `AddressResolutionProvider`, or the truncated address
-     * shows. An override wins only if it passes the checks of a saved name (safe to show, not looking like an address);
-     * otherwise the resolved name shows. Under `AddressDisplayBoundary` it never takes the place of a name: it shows muted
-     * and marked as an entity name, after the resolved name (`name · label`), or alone when there is none, and once when
-     * the two match ignoring case. With `addressOnly` it only titles the popover.
+     * The name the caller knows for the address, such as a token symbol or a contract name. Leave it unset normally:
+     * names come from the `AddressResolutionProvider`. When set, it shows inline and titles the popover, unless you have
+     * a saved name for the address here, which then shows with `name` listed in the popover. It is used only if it
+     * passes the checks of a saved name (safe to show, not looking like an address).
      */
-    label?: string;
+    name?: string;
     /**
      * Network of the address, to look up names saved for one network. Defaults to the one of the nearest
      * `AddressNetworkProvider`.
@@ -85,14 +83,12 @@ export interface IAddressOutputProps {
      */
     hasInteractiveAncestor?: boolean;
     /**
-     * Shows the address only, never a name, for an entity whose own name the caller shows next to it (a DAO card, a
-     * gauge). No name is looked up. Pass that entity name as `label`: it titles the popover (after the same checks as
-     * any override), while the inline text stays the short address. The popover keeps the full address and its copy
-     * button, with no button to name it. Under `AddressDisplayBoundary` it shows the full address alone. `popover` and
-     * `href` work as usual.
-     * @default false
+     * What shows inline: `auto`, the first name, else the truncated address; `address`, the truncated address, next
+     * to its entity's own name (a DAO card, a gauge). The popover is the same in both, titled by `name` if given,
+     * unless you have a saved name for the address.
+     * @default auto
      */
-    addressOnly?: boolean;
+    mode?: 'auto' | 'address';
     /**
      * Additional class names for the component root.
      */
@@ -114,22 +110,63 @@ const warningTextKey = {
     'other-network': 'otherNetwork',
 } as const;
 
+// The name an address shows first: one of its resolved names, or one given by the caller, which has no source.
+type ITitle = Pick<IResolvedName, 'label' | 'warnings'> & Partial<IResolvedName>;
+
+const isResolvedName = (name?: ITitle): name is IResolvedName => name?.source != null;
+
 /**
- * An override passes the checks of a saved name: safe to show, and not looking like an address. One that fails is
- * ignored, so the resolved name shows instead.
+ * A given name passes the checks of a saved name: safe to show, and not looking like an address. One that fails is
+ * ignored, so the resolved names show instead.
  */
-const checkOverride = (label?: string): { label: string; warnings: WarningCode[] } | undefined => {
-    if (label == null) {
+const checkGivenName = (name?: string): ITitle | undefined => {
+    if (name == null) {
         return undefined;
     }
 
-    const result = checkLabel({ label });
+    const result = checkLabel({ label: name });
 
     if (!result.ok) {
-        warnDroppedOverride('AddressOutput', 'label', label);
+        warnDroppedOverride('AddressOutput', 'name', name);
     }
 
-    return result.ok ? { label, warnings: result.warnings } : undefined;
+    return result.ok ? { label: name, warnings: result.warnings } : undefined;
+};
+
+/**
+ * The names of an address and the one it shows first: your own name on this network or all networks, else the given
+ * name, else the first resolved name. A given name that reads like a resolved one, ignoring case, is that name, with
+ * its source, scope and mark; any other given name stands on its own (`givenName`), checked as a resolved name is
+ * (`same-name-as-yours` included).
+ */
+const useNames = (
+    address: string | undefined,
+    chainId: number | undefined,
+    givenText: string | undefined,
+    // `full`: every name (the popover). `unlessGiven`: no resolver call once a given name shows (the inline text).
+    lookup: 'full' | 'first' | 'unlessGiven',
+) => {
+    const store = useContext(AddressResolutionContext);
+    const contextChainId = useContext(AddressNetworkContext);
+    const given = checkGivenName(givenText);
+    const resolved = useResolveAddress(address, chainId, {
+        full: lookup === 'full',
+        localOnly: lookup === 'unlessGiven' && given != null,
+    });
+    const network = chainId ?? contextChainId;
+    const match = resolved.names.find((name) => name.label.toLowerCase() === given?.label.toLowerCase());
+    let givenName: ITitle | undefined;
+
+    if (given != null && match == null) {
+        const isYourNameElsewhere = address != null && store?.isYourNameForAnotherAddress(given.label, address);
+        givenName = isYourNameElsewhere ? { ...given, warnings: [...given.warnings, 'same-name-as-yours'] } : given;
+    }
+
+    // Your own name here wins; the given name then is one more row of the popover.
+    const ownName = resolved.names.find((name) => isYoursOn(name, network));
+    const title = ownName ?? match ?? givenName ?? resolved.names[0];
+
+    return { ...resolved, title, givenName, ownName, network };
 };
 
 // `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.
@@ -201,8 +238,10 @@ const NameScope: React.FC<{ name: IResolvedName; texts: CoreCopy['addressOutput'
     );
 };
 
-// Your own names: those of your workspace and its accounts.
-const isOwnSource = (name: IResolvedName) => name.source === 'workspace' || name.source === 'known-account';
+// A name of yours (your workspace and its accounts) on this network or on all networks.
+const isYoursOn = (name: IResolvedName, network?: number) =>
+    (name.source === 'workspace' || name.source === 'known-account') &&
+    (name.chainId === 0 || name.chainId === network);
 
 // The muted mark after a name the entity chose for itself.
 const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ texts }) => (
@@ -210,62 +249,51 @@ const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ text
 );
 
 // A name saved for one network says which; one for all networks says nothing.
-const networkTextOf = (name: IResolvedName | undefined, texts: CoreCopy['addressOutput']) =>
-    name != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
+const networkTextOf = (name: ITitle | undefined, texts: CoreCopy['addressOutput']) =>
+    name?.chainId != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
 
-interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'addressOnly'> {
-    override?: { label: string; warnings: WarningCode[] };
+interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'name'> {
     close: () => void;
 }
 
 // The popover of an address: its title with its scope and warnings, every other name with its scope, then the full
 // address. Opening it asks for the full list, so names hidden behind the first one load.
 const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
-    const { address, chainId, addressOnly = false, override, close } = props;
-    const contextChainId = useContext(AddressNetworkContext);
+    const { address, chainId, name: givenText, close } = props;
     const onEdit = useContext(AddressEditContext);
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
-    // An entity's own name (`label`) titles the popover alone: nothing is looked up.
-    const resolved = useResolveAddress(addressOnly || override != null ? undefined : address, chainId, {
-        full: true,
-    });
-    const { names } = resolved;
-    const [title, ...others] = names;
-    const warnings = override?.warnings ?? title?.warnings ?? [];
+    const resolved = useNames(address, chainId, givenText, 'full');
+    const { names, title, givenName, ownName, network } = resolved;
+    const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
-    const titleText = override?.label ?? title?.label ?? formatShortAddress(address);
     const networkText = networkTextOf(title, texts);
     // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
-    const titleKey = title?.label.toLowerCase();
-    const rowKeyOf = (name: IResolvedName) =>
+    const rowKeyOf = (name: ITitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
     const otherRows = [
         ...new Map(
-            others
-                .filter((name) => name.label.toLowerCase() !== titleKey)
+            [...(givenName == null ? [] : [givenName]), ...names]
+                .filter((name) => name.label.toLowerCase() !== title?.label.toLowerCase())
                 .map((name) => [rowKeyOf(name), name] as const),
         ),
     ].map(([key, name]) => ({ key, name }));
 
     // An address can be named whenever it has no good name of yours on this network or on all networks: a name of
     // yours saved only for another network still lets you name it here. Your own name that fails the checks is
-    // renamed. An entity's own name (`label`) is not edited here.
-    const network = chainId ?? contextChainId;
+    // renamed.
     const isFailing = (name: IResolvedName) =>
         name.warnings.includes('invalid-label') || name.warnings.includes('address-like-name');
-    const isYoursHere = (name: IResolvedName) => isOwnSource(name) && (name.chainId === 0 || name.chainId === network);
-    const hasGoodOwnName = names.some((name) => isYoursHere(name) && !isFailing(name));
-    const isEditable =
-        onEdit != null && !addressOnly && override == null && !hasGoodOwnName && !(title == null && resolved.isLoading);
-    const editText = title != null && isOwnSource(title) && isFailing(title) ? texts.rename : texts.nameThisAddress;
+    const hasGoodOwnName = names.some((name) => isYoursOn(name, network) && !isFailing(name));
+    const isEditable = onEdit != null && !hasGoodOwnName && !(names.length === 0 && resolved.isLoading);
+    const editText = ownName != null && isFailing(ownName) ? texts.rename : texts.nameThisAddress;
 
     return (
         <>
             <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
                 <span className="flex items-center justify-between gap-related">
-                    <PopoverTitle>{titleText}</PopoverTitle>
+                    <PopoverTitle>{title?.label ?? formatShortAddress(address)}</PopoverTitle>
                     {(networkText != null || isEditable) && (
                         <span className="flex shrink-0 items-center gap-related">
                             {networkText != null && (
@@ -292,7 +320,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                         </span>
                     )}
                 </span>
-                {title != null && (
+                {isResolvedName(title) && (
                     <span
                         // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
                         className="flex items-center gap-tight--fixed-6 text-xs text-surface-secondary"
@@ -331,7 +359,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                                     // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
                                     className="flex shrink-0 items-center gap-tight--fixed-6 text-xs text-surface-secondary"
                                 >
-                                    <NameScope name={name} texts={texts} />
+                                    {isResolvedName(name) && <NameScope name={name} texts={texts} />}
                                     {otherNetworkText != null && <span>{otherNetworkText}</span>}
                                 </span>
                             </span>
@@ -351,7 +379,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 
     const {
         address,
-        label,
+        name,
         chainId,
         text = false,
         showCompleteAddress = false,
@@ -359,20 +387,19 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         isExternal = true,
         hasInteractiveAncestor = inheritedInteractiveAncestor,
         popover = true,
-        addressOnly = false,
+        mode = 'auto',
         className,
     } = props;
 
-    // With `addressOnly` there is no name to look up.
-    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
+    // Inline, no name shows in `address` mode.
+    const { title } = useNames(
+        mode === 'address' ? undefined : address,
+        chainId,
+        mode === 'address' ? undefined : name,
+        'unlessGiven',
+    );
     const isLink = href != null && href.length > 0;
-
-    // With `addressOnly` the label only titles the popover: the inline text stays the short address.
-    const override = checkOverride(label);
-    const hasLabelProp = override != null;
-    const title = hasLabelProp ? undefined : resolved.names[0];
-    const resolvedLabel = title?.label;
-    const warnings = override?.warnings ?? title?.warnings ?? [];
+    const warnings = title?.warnings ?? [];
 
     const rootRef = useRef<HTMLSpanElement>(null);
     const labelRef = useRef<HTMLElement>(null);
@@ -380,13 +407,8 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     const checksumAddress = addressUtils.getChecksum(address);
     const shortAddress = formatShortAddress(address);
 
-    // What the label says: the override, the name as is, or the text form for places with no chip.
-    let shownLabel: string | undefined;
-    if (override != null && !addressOnly) {
-        shownLabel = override.label;
-    } else if (title != null) {
-        shownLabel = text ? formatAddressText(title) : title.label;
-    }
+    // What the label says: the name as is, or its text form for places with no chip.
+    const shownLabel = isResolvedName(title) && text ? formatAddressText(title) : title?.label;
 
     const chipName = !text && title?.source === 'other-workspace' ? title.sourceLabel : undefined;
 
@@ -412,7 +434,12 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             </>
         );
     } else {
-        content = <span className="truncate">{showCompleteAddress ? checksumAddress : shortAddress}</span>;
+        // The full address wraps rather than being cut: every character of it counts.
+        content = showCompleteAddress ? (
+            <span className="break-all">{checksumAddress}</span>
+        ) : (
+            <span className="truncate">{shortAddress}</span>
+        );
     }
 
     const nameElement = <span className="flex max-w-full min-w-0 items-center gap-x-tight">{content}</span>;
@@ -427,21 +454,15 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
         );
 
     const popoverContent = (close: () => void) => (
-        <AddressPopoverBody
-            address={address}
-            addressOnly={addressOnly}
-            chainId={chainId}
-            close={close}
-            override={override}
-        />
+        <AddressPopoverBody address={address} chainId={chainId} close={close} name={name} />
     );
 
     // The name says where the label comes from and what to check, since it replaces the content of the trigger.
     const triggerName =
-        resolvedLabel != null
+        shownLabel != null
             ? texts.showAddress([
                   ...(title?.source === 'other-workspace' ? [texts.sourceOtherWorkspace(title.sourceLabel ?? '')] : []),
-                  resolvedLabel,
+                  title?.label ?? shownLabel,
                   ...(title?.isSelfReported ? [texts.selfReported] : []),
                   ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
               ])
@@ -498,18 +519,19 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
  * Decision surface: the full address with its copy button, then the name on the line below when there is one.
  */
 const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
-    const { address, label, chainId, href, isExternal = true, addressOnly = false, className } = props;
+    const { address, chainId, href, isExternal = true, mode = 'auto', className } = props;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
-    const resolved = useResolveAddress(addressOnly ? undefined : address, chainId);
+    const resolved = useNames(mode === 'address' ? undefined : address, chainId, props.name, 'first');
+    // A given name that is none of the resolved names: the entity's own name.
+    const { givenName } = resolved;
     const addressLine = <FullValue href={href} isExternal={isExternal} value={addressUtils.getChecksum(address)} />;
 
     // The caller shows the entity's own name: the full address is all there is to add.
-    if (addressOnly) {
+    if (mode === 'address') {
         return <span className={classNames('inline-flex max-w-full min-w-0', className)}>{addressLine}</span>;
     }
 
-    const override = checkOverride(label);
     // Where the user signs, the entity's own name never takes the place of a name: it is chosen by whoever deployed the
     // contract, so it always shows muted and marked, after the resolved name when there is one. A resolved name that
     // looks like an address is not shown, and a line says so.
@@ -517,12 +539,14 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     const isResolvedNameHidden = name?.warnings.includes('address-like-name') ?? false;
     const resolvedName = isResolvedNameHidden ? undefined : name?.label;
     const entityName =
-        override != null && override.label.toLowerCase() !== resolvedName?.toLowerCase() ? override.label : undefined;
+        givenName != null && givenName.label.toLowerCase() !== resolvedName?.toLowerCase()
+            ? givenName.label
+            : undefined;
     // A hidden name has its own line, below, so its warning is not repeated.
     const warnings = [
         ...new Set([
             ...(isResolvedNameHidden ? [] : (name?.warnings ?? [])),
-            ...(entityName == null ? [] : (override?.warnings ?? [])),
+            ...(entityName == null ? [] : (givenName?.warnings ?? [])),
         ]),
     ];
     const chipName = resolvedName != null && name?.source === 'other-workspace' ? name.sourceLabel : undefined;
@@ -535,7 +559,7 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     };
 
     // With no label to show instead, the line saying the name is hidden takes the place of the name.
-    const isNameHidden = isResolvedNameHidden && override == null;
+    const isNameHidden = isResolvedNameHidden && givenName == null;
 
     // No name, no line: nothing says the address has none. While the name loads, a label waits too, so nothing moves.
     let nameLine: React.ReactNode;
@@ -603,11 +627,12 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
 };
 
 /**
- * Shows an address, named from the `AddressResolutionProvider`. Under `AddressDisplayBoundary`, where the user signs, it
- * always shows the full address and its copy button, with the name below it when there is one: there it uses only `label`, `chainId`, `href`,
- * `isExternal` and `addressOnly`, and ignores `popover`, `text`, `showCompleteAddress` and
- * `hasInteractiveAncestor`. A value that is not an address shows through `HashOutput`, with a warning for developers:
- * it keeps `href`, `popover` and `hasInteractiveAncestor`, and its link always opens in a new tab.
+ * Shows an address, named from the `AddressResolutionProvider`. With the layout of `AddressDisplayBoundary` on (it is
+ * off for now), it shows the full address and its copy button, with the name below it when there is one: there it uses
+ * only `name`, `chainId`, `href`, `isExternal` and `mode`, and ignores `popover`, `text`,
+ * `showCompleteAddress` and `hasInteractiveAncestor`. A value that is not an address shows through `HashOutput`, with a
+ * warning for developers: it keeps `href`, `popover` and `hasInteractiveAncestor`, and its link always opens in a new
+ * tab.
  */
 export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
     const isDecisionSurface = useContext(AddressDisplayBoundaryContext);

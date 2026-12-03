@@ -1,12 +1,12 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { SigningLayout } from '../../test/utils';
 import {
     AddressResolutionProvider,
     addressEntryKey,
     type IAddressEntry,
     useResolveAddress,
 } from '../addressResolution';
-import { AddressDisplayBoundary } from './addressDisplayBoundary';
 import { AddressOutput } from './addressOutput';
 
 // Safety behaviours of AddressOutput: warnings in the trigger and on decision surfaces, same-name matching, copying a label with its address.
@@ -77,9 +77,9 @@ describe('<AddressOutput /> safety', () => {
         );
         renderWith(
             entries,
-            <AddressDisplayBoundary>
+            <SigningLayout>
                 <AddressOutput address={attacker} />
-            </AddressDisplayBoundary>,
+            </SigningLayout>,
         );
 
         const icons = screen.getAllByRole('img');
@@ -115,9 +115,9 @@ describe('<AddressOutput /> safety', () => {
     it('an override label on a decision surface still shows the full address', () => {
         renderWith(
             new Map(),
-            <AddressDisplayBoundary>
-                <AddressOutput address={attacker} label="vitalik.eth" />
-            </AddressDisplayBoundary>,
+            <SigningLayout>
+                <AddressOutput address={attacker} name="vitalik.eth" />
+            </SigningLayout>,
         );
 
         expect(screen.getByText('vitalik.eth')).toBeInTheDocument();

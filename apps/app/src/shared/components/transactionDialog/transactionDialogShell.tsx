@@ -48,7 +48,7 @@ export const TransactionDialogShell = <TStepId extends string>(
             </TransactionStatus.Container>
         );
 
-    // Every transaction dialog is a decision surface: addresses show their name and full address together.
+    // Every transaction dialog is a decision surface: it mounts AddressDisplayBoundary.
     return (
         <AddressDisplayBoundary>
             <Dialog.Header description={description} title={title} />

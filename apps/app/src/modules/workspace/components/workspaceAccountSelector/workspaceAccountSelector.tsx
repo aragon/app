@@ -214,14 +214,14 @@ export const WorkspaceAccountSelector: React.FC<
                                 <span className="truncate type-supporting--compact-detail">
                                     <AddressOutput
                                         address={activeOption.account.address}
-                                        addressOnly={true}
                                         chainId={
                                             networkDefinitions[
                                                 activeOption.account.network
                                             ].id
                                         }
                                         hasInteractiveAncestor={true}
-                                        label={getName(activeOption)}
+                                        mode="address"
+                                        name={getName(activeOption)}
                                     />
                                 </span>
                             )}
@@ -271,14 +271,14 @@ export const WorkspaceAccountSelector: React.FC<
                                 <span className="truncate type-supporting--compact-detail text-surface-secondary">
                                     <AddressOutput
                                         address={option.account.address}
-                                        addressOnly={true}
                                         chainId={
                                             networkDefinitions[
                                                 option.account.network
                                             ].id
                                         }
                                         hasInteractiveAncestor={true}
-                                        label={getName(option)}
+                                        mode="address"
+                                        name={getName(option)}
                                     />
                                 </span>
                             )}

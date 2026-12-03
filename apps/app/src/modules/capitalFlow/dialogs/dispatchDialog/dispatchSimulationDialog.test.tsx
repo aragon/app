@@ -20,7 +20,7 @@ import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
-    expectNameAndFullAddress,
+    expectSigningAddress,
 } from '@/shared/testUtils/addressBookTestUtils';
 import { SimulationFlowVisualization } from '../../components/simulationFlowVisualization';
 import { CapitalFlowDialogId } from '../../constants/capitalFlowDialogId';
@@ -259,7 +259,7 @@ describe('<DispatchSimulationDialog /> component', () => {
         );
     });
 
-    it('shows the addresses of the simulation with their name and full address', async () => {
+    it('shows the addresses of the simulation with their name, and the full address in the popover', async () => {
         const recipient = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         simulateDispatchSpy.mockResolvedValue({
             status: 'success',
@@ -290,6 +290,6 @@ describe('<DispatchSimulationDialog /> component', () => {
             </GukModulesProvider>,
         );
 
-        await waitFor(() => expectNameAndFullAddress('Payroll', recipient));
+        await expectSigningAddress('Payroll', recipient);
     });
 });

@@ -34,8 +34,8 @@ export interface IPermissionEntityItemProps {
 
 /**
  * Renders one address of a permission action through the address widget. The entity's own name (the
- * resolved name or the contract name) is its `label`: where the user signs it follows the saved name on
- * one line. The address stays the copied value so it can be checked as it will execute.
+ * resolved name or the contract name) is its `name`; a DAO or plugin name the address book knows shows
+ * as that name, with its mark. The address stays the copied value so it can be checked as it will execute.
  */
 export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
     props,
@@ -58,7 +58,7 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
             <AddressOutput
                 address={address}
                 href={href}
-                label={resolvedLabel ?? contractAbi?.name}
+                name={resolvedLabel ?? contractAbi?.name}
             />
         </DefinitionList.Item>
     );
