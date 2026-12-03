@@ -224,7 +224,7 @@ describe('<NavigationWizard /> component', () => {
                     address,
                     networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
                 ),
-                { label: 'Treasury', source: 'workspace' as const },
+                [{ label: 'Treasury', source: 'workspace' as const }],
             ],
         ]);
         render(

@@ -35,7 +35,7 @@ describe('<VoteDataListItemStructure /> component', () => {
 
     // Names come from the address resolution service.
     const withName = (address: string, name: string, node: React.ReactNode) => (
-        <AddressResolutionProvider entries={new Map([[addressEntryKey(address, 0), { label: name, source: 'ens' }]])}>
+        <AddressResolutionProvider entries={new Map([[addressEntryKey(address, 0), [{ label: name, source: 'ens' }]]])}>
             {node}
         </AddressResolutionProvider>
     );

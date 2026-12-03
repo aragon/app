@@ -63,7 +63,7 @@ describe('<TokenMemberListItem /> component', () => {
                     new Map([
                         [
                             addressEntryKey(memberAddress, 0),
-                            { label, source: 'ens' as const },
+                            [{ label, source: 'ens' as const }],
                         ],
                     ])
                 }

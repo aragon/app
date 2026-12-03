@@ -12,6 +12,19 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 
+/**
+ * The name of a DAO or plugin the app has loaded, for the DAO tier of the address book.
+ */
+export interface IEntityName {
+    address: string;
+    network: Network;
+    name: string;
+    /**
+     * Whether the entity chose the name for itself, rather than being an account of the current workspace.
+     */
+    isSelfReported: boolean;
+}
+
 class AddressBookUtils {
     /**
      * Chain id of a stored network, as used in the keys of the address book: `0` for all networks (`null`), undefined
@@ -49,18 +62,19 @@ class AddressBookUtils {
     };
 
     /**
-     * Builds the entries the kit reads, in one pass over the workspaces: the own names of the current workspace (the route's,
-     * else the first by name), its
-     * accounts (bound to their network, only the names stored with the workspace), then the names of the other
-     * workspaces (the most recently updated wins, ties go to the lowest workspace ID). When names share a key, the
-     * first of that order stays. Every stored name is checked with `validateName` each time, so a name that fails the
-     * rules is left out whatever way it was stored.
+     * Builds the entries the kit reads, in one pass over the workspaces: the own names of the current workspace (the
+     * route's, else the first by name), its accounts (bound to their network, only the names stored with the
+     * workspace), then the names of the other workspaces, the most recently updated first (ties go to the lowest
+     * workspace ID), then the names of DAOs and plugins, each on its own network. A key keeps every name, in that
+     * order. Every stored name is checked with `validateName` each time, so a name that fails the rules is left out
+     * whatever way it was stored. The kit checks every name it shows, those of DAOs included.
      */
     buildEntries = (
         workspaces: IWorkspace[],
         currentWorkspaceId?: string,
-    ): ReadonlyMap<string, IAddressEntry> => {
-        const entries = new Map<string, IAddressEntry>();
+        entityNames: readonly IEntityName[] = [],
+    ): ReadonlyMap<string, readonly IAddressEntry[]> => {
+        const entries = new Map<string, IAddressEntry[]>();
         const current = this.getCurrentWorkspace(
             workspaces,
             currentWorkspaceId,
@@ -68,7 +82,7 @@ class AddressBookUtils {
 
         // The popover names the open workspace on the source line of its own names.
         for (const alias of this.readAliases(current)) {
-            this.addOnce(entries, alias, {
+            this.addAlias(entries, alias, {
                 label: alias.name,
                 source: 'workspace',
                 sourceLabel: current?.name,
@@ -115,11 +129,24 @@ class AddressBookUtils {
             );
 
         for (const { workspace, alias } of others) {
-            this.addOnce(entries, alias, {
+            this.addAlias(entries, alias, {
                 label: alias.name,
                 source: 'other-workspace',
                 sourceLabel: workspace.name,
             });
+        }
+
+        for (const { address, network, name, isSelfReported } of entityNames) {
+            const chainId = this.getChainId(network);
+
+            if (chainId != null && name.trim().length > 0) {
+                this.addKey(entries, addressEntryKey(address, chainId), {
+                    label: name,
+                    source: 'dao',
+                    networkLabel: networkDefinitions[network].name,
+                    ...(isSelfReported && { isSelfReported }),
+                });
+            }
         }
 
         return entries;
@@ -160,8 +187,8 @@ class AddressBookUtils {
         );
     };
 
-    private addOnce = (
-        entries: Map<string, IAddressEntry>,
+    private addAlias = (
+        entries: Map<string, IAddressEntry[]>,
         alias: IWorkspaceAlias,
         entry: IAddressEntry,
     ) => {
@@ -182,13 +209,11 @@ class AddressBookUtils {
     };
 
     private addKey = (
-        entries: Map<string, IAddressEntry>,
+        entries: Map<string, IAddressEntry[]>,
         key: string,
         entry: IAddressEntry,
     ) => {
-        if (!entries.has(key)) {
-            entries.set(key, entry);
-        }
+        entries.set(key, [...(entries.get(key) ?? []), entry]);
     };
 }
 

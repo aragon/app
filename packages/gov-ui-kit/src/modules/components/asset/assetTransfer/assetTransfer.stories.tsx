@@ -38,11 +38,11 @@ export const Default: Story = {
                     new Map([
                         [
                             addressEntryKey('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 0),
-                            { label: 'vitalik.eth', source: 'ens' },
+                            [{ label: 'vitalik.eth', source: 'ens' }],
                         ],
                         [
                             addressEntryKey('0x168dAa4529bf88369ac8c1ABA5A2ad8CF2A61Fb9', 0),
-                            { label: 'decentralizedtransactions.eth', source: 'ens' },
+                            [{ label: 'decentralizedtransactions.eth', source: 'ens' }],
                         ],
                     ])
                 }

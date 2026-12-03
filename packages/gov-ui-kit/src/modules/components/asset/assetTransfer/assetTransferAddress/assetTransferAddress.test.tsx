@@ -48,7 +48,7 @@ describe('<AssetTransferAddress /> component', () => {
     it('renders the name the address resolution service gives the participant over the address', () => {
         const participant = { address: '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7' };
         const entries = new Map([
-            [addressEntryKey(participant.address, 0), { label: 'vitalik.eth', source: 'ens' as const }],
+            [addressEntryKey(participant.address, 0), [{ label: 'vitalik.eth', source: 'ens' as const }]],
         ]);
         render(
             <AddressResolutionProvider entries={entries}>

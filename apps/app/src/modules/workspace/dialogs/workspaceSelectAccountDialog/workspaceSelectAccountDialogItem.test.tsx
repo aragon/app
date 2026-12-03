@@ -117,10 +117,12 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
                                             Network.ETHEREUM_SEPOLIA
                                         ].id,
                                     ),
-                                    {
-                                        label: 'Ops Safe',
-                                        source: 'known-account' as const,
-                                    },
+                                    [
+                                        {
+                                            label: 'Ops Safe',
+                                            source: 'known-account' as const,
+                                        },
+                                    ],
                                 ],
                             ])
                         }

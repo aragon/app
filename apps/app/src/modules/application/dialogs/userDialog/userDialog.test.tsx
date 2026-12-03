@@ -145,7 +145,7 @@ describe('<UserDialog /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(address, 0),
-                { label: 'Ops wallet', source: 'workspace' as const },
+                [{ label: 'Ops wallet', source: 'workspace' as const }],
             ],
         ]);
 
@@ -170,7 +170,7 @@ describe('<UserDialog /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(address, 0),
-                { label: 'Ops wallet', source: 'workspace' as const },
+                [{ label: 'Ops wallet', source: 'workspace' as const }],
             ],
         ]);
 

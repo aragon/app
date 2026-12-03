@@ -15,9 +15,9 @@ describe('<AddressOutput /> safety', () => {
     const yours = '0x1111111111111111111111111111111111111111';
 
     const entriesOf = (...rows: [string, IAddressEntry][]) =>
-        new Map(rows.map(([address, entry]) => [addressEntryKey(address, 0), entry]));
+        new Map(rows.map(([address, entry]) => [addressEntryKey(address, 0), [entry]]));
 
-    const renderWith = (entries: ReadonlyMap<string, IAddressEntry>, node: ReactNode) =>
+    const renderWith = (entries: ReadonlyMap<string, readonly IAddressEntry[]>, node: ReactNode) =>
         render(<AddressResolutionProvider entries={entries}>{node}</AddressResolutionProvider>);
 
     it('the trigger name tells the workspace and the warning of an other-workspace name', () => {
@@ -49,8 +49,7 @@ describe('<AddressOutput /> safety', () => {
             ),
         });
 
-        expect(result.current.label).toBe(name);
-        expect(result.current.warnings).toEqual(['same-name-as-yours']);
+        expect(result.current.names[0]).toMatchObject({ label: name, warnings: ['same-name-as-yours'] });
     });
 
     it('copying part of a label puts that part and the address on the clipboard', () => {

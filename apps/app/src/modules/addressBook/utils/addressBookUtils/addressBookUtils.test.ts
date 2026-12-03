@@ -5,7 +5,7 @@ import {
     WorkspaceAccountType,
 } from '@/modules/workspace/api/workspaceService';
 import { Network } from '@/shared/api/daoService';
-import { addressBookUtils } from './addressBookUtils';
+import { addressBookUtils, type IEntityName } from './addressBookUtils';
 
 describe('addressBookUtils.buildEntries', () => {
     const a = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
@@ -34,8 +34,11 @@ describe('addressBookUtils.buildEntries', () => {
         aliases: [],
         ...override,
     });
-    const build = (workspaces: IWorkspace[], currentId = 'current') =>
-        addressBookUtils.buildEntries(workspaces, currentId);
+    const build = (
+        workspaces: IWorkspace[],
+        currentId = 'current',
+        entityNames: IEntityName[] = [],
+    ) => addressBookUtils.buildEntries(workspaces, currentId, entityNames);
 
     it('maps an own name to a workspace entry for all networks, and a bound one to its network', () => {
         const entries = build([
@@ -52,17 +55,21 @@ describe('addressBookUtils.buildEntries', () => {
         ]);
 
         // The open workspace's name is the source line of its own names.
-        expect(entries.get(addressEntryKey(a, 0))).toEqual({
-            label: 'Treasury',
-            source: 'workspace',
-            sourceLabel: 'Workspace current',
-        });
-        expect(entries.get(addressEntryKey(b, baseId))).toEqual({
-            label: 'Base Safe',
-            source: 'workspace',
-            sourceLabel: 'Workspace current',
-            networkLabel: 'Base',
-        });
+        expect(entries.get(addressEntryKey(a, 0))).toEqual([
+            {
+                label: 'Treasury',
+                source: 'workspace',
+                sourceLabel: 'Workspace current',
+            },
+        ]);
+        expect(entries.get(addressEntryKey(b, baseId))).toEqual([
+            {
+                label: 'Base Safe',
+                source: 'workspace',
+                sourceLabel: 'Workspace current',
+                networkLabel: 'Base',
+            },
+        ]);
     });
 
     it('names the accounts of the current workspace, bound to their network', () => {
@@ -87,11 +94,13 @@ describe('addressBookUtils.buildEntries', () => {
             }),
         ]);
 
-        expect(entries.get(addressEntryKey(b, baseId))).toEqual({
-            label: 'Ops Safe',
-            source: 'known-account',
-            networkLabel: 'Base',
-        });
+        expect(entries.get(addressEntryKey(b, baseId))).toEqual([
+            {
+                label: 'Ops Safe',
+                source: 'known-account',
+                networkLabel: 'Base',
+            },
+        ]);
         expect(entries.has(addressEntryKey(c, baseId))).toBe(false);
     });
 
@@ -123,14 +132,16 @@ describe('addressBookUtils.buildEntries', () => {
             }),
         ]);
 
-        expect(entries.get(addressEntryKey(a, 0))).toEqual({
-            label: 'Theirs',
-            source: 'other-workspace',
-            sourceLabel: 'Workspace C',
-        });
+        expect(entries.get(addressEntryKey(a, 0))).toEqual([
+            {
+                label: 'Theirs',
+                source: 'other-workspace',
+                sourceLabel: 'Workspace C',
+            },
+        ]);
     });
 
-    it('ranks the same key: own, then the current accounts, then other workspaces', () => {
+    it('keeps every name of a key: own, then the current accounts, then other workspaces', () => {
         const account = {
             id: `${Network.BASE_MAINNET}-${a}`,
             type: WorkspaceAccountType.SAFE,
@@ -142,33 +153,40 @@ describe('addressBookUtils.buildEntries', () => {
             aliases: [alias({ name: 'Theirs', network: Network.BASE_MAINNET })],
         });
 
-        expect(
-            build([
-                workspace('current', {
-                    accounts: [account],
-                    aliases: [
-                        alias({ name: 'Mine', network: Network.BASE_MAINNET }),
-                    ],
-                }),
-                other,
-            ]).get(addressEntryKey(a, baseId))?.label,
-        ).toBe('Mine');
-        expect(
-            build([workspace('current', { accounts: [account] }), other]).get(
-                addressEntryKey(a, baseId),
-            )?.label,
-        ).toBe('Account');
+        const names = build([
+            workspace('current', {
+                accounts: [account],
+                aliases: [
+                    alias({ name: 'Mine', network: Network.BASE_MAINNET }),
+                ],
+            }),
+            other,
+        ]).get(addressEntryKey(a, baseId));
+
+        expect(names?.map(({ label, source }) => `${label}:${source}`)).toEqual(
+            [
+                'Mine:workspace',
+                'Account:known-account',
+                'Theirs:other-workspace',
+            ],
+        );
     });
 
-    it('among other workspaces the most recently updated wins, ties by workspace id', () => {
+    it('orders other workspaces the most recently updated first, ties by workspace id', () => {
         const mk = (id: string, updatedAt: number) =>
             workspace(id, { aliases: [alias({ name: id, updatedAt })] });
-        const label = (workspaces: IWorkspace[]) =>
-            build(workspaces).get(addressEntryKey(a, 0))?.label;
+        const labels = (workspaces: IWorkspace[]) =>
+            build(workspaces)
+                .get(addressEntryKey(a, 0))
+                ?.map(({ label }) => label);
 
-        expect(label([mk('b', 5), mk('a', 9), mk('c', 1)])).toBe('a');
-        expect(label([mk('c', 5), mk('b', 5)])).toBe('b');
-        expect(label([mk('b', 5), mk('c', 5)])).toBe('b');
+        expect(labels([mk('b', 5), mk('a', 9), mk('c', 1)])).toEqual([
+            'a',
+            'b',
+            'c',
+        ]);
+        expect(labels([mk('c', 5), mk('b', 5)])).toEqual(['b', 'c']);
+        expect(labels([mk('b', 5), mk('c', 5)])).toEqual(['b', 'c']);
     });
 
     it('checks every stored name each time, own, account and imported', () => {
@@ -209,7 +227,7 @@ describe('addressBookUtils.buildEntries', () => {
             workspace('current', { aliases: [alias({ name: '0xDAO' })] }),
         ]);
 
-        expect(entries.get(addressKey())?.label).toBe('0xDAO');
+        expect(entries.get(addressKey())?.[0]?.label).toBe('0xDAO');
     });
 
     it('leaves out an alias whose network is no longer known, and keeps loading', () => {
@@ -223,7 +241,7 @@ describe('addressBookUtils.buildEntries', () => {
         ]);
 
         expect(entries.size).toBe(1);
-        expect(entries.get(addressEntryKey(b, 0))?.label).toBe('Kept');
+        expect(entries.get(addressEntryKey(b, 0))?.[0]?.label).toBe('Kept');
     });
 
     it('does not turn an alias with no network field into an all-networks name', () => {
@@ -263,8 +281,8 @@ describe('addressBookUtils.buildEntries', () => {
         ];
 
         for (const id of [undefined, 'missing']) {
-            const entry = build(workspaces, id).get(addressEntryKey(a, 0));
-            expect(entry).toEqual({
+            const names = build(workspaces, id).get(addressEntryKey(a, 0));
+            expect(names?.[0]).toEqual({
                 label: 'Alpha name',
                 source: 'workspace',
                 sourceLabel: 'Alpha',
@@ -284,9 +302,52 @@ describe('addressBookUtils.buildEntries', () => {
             }),
         ];
 
-        expect(build(workspaces, 'z').get(addressEntryKey(a, 0))?.label).toBe(
-            'Zeta name',
+        expect(
+            build(workspaces, 'z').get(addressEntryKey(a, 0))?.[0]?.label,
+        ).toBe('Zeta name');
+    });
+
+    it('adds the names of DAOs and plugins after the workspace names, each on its own network', () => {
+        const entries = build(
+            [
+                workspace('current', {
+                    aliases: [
+                        alias({ name: 'Mine', network: Network.BASE_MAINNET }),
+                    ],
+                }),
+            ],
+            'current',
+            [
+                {
+                    address: a,
+                    network: Network.BASE_MAINNET,
+                    name: 'Lido DAO',
+                    isSelfReported: true,
+                },
+                {
+                    address: b,
+                    network: Network.BASE_MAINNET,
+                    name: '  ',
+                    isSelfReported: true,
+                },
+            ],
         );
+
+        expect(entries.get(addressEntryKey(a, baseId))).toEqual([
+            {
+                label: 'Mine',
+                source: 'workspace',
+                sourceLabel: 'Workspace current',
+                networkLabel: 'Base',
+            },
+            {
+                label: 'Lido DAO',
+                source: 'dao',
+                networkLabel: 'Base',
+                isSelfReported: true,
+            },
+        ]);
+        expect(entries.has(addressEntryKey(b, baseId))).toBe(false);
     });
 
     function addressKey() {

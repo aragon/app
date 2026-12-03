@@ -4,18 +4,34 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import {
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+    workspaceQueryService,
+} from '@/modules/workspace/api/workspaceQueryService';
+import {
     type IWorkspace,
+    WorkspaceAccountType,
     workspaceService,
 } from '@/modules/workspace/api/workspaceService';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
-import { Network } from '@/shared/api/daoService';
+import {
+    daoOptions,
+    daoService,
+    Network,
+    PluginInterfaceType,
+} from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
-import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import {
+    generateDao,
+    generateDaoPlugin,
+    generateDialogContext,
+    ReactQueryWrapper,
+} from '@/shared/testUtils';
 import { AddressBookProvider } from './addressBookProvider';
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
 jest.mock('../../utils/resolveAddress', () => ({
-    createAddressResolver: () => () => Promise.resolve(null),
+    createAddressResolver: () => () => Promise.resolve([]),
 }));
 
 describe('<AddressBookProvider /> component', () => {
@@ -261,5 +277,197 @@ describe('<AddressBookProvider /> component', () => {
                 expect(screen.getByText('0xd8dA…6045')).toBeInTheDocument();
             },
         );
+    });
+
+    describe('names of DAOs', () => {
+        const daoAddress = '0x1111111111111111111111111111111111111111';
+        const pluginAddress = '0x2222222222222222222222222222222222222222';
+        const safeAddress = '0x3333333333333333333333333333333333333333';
+        const getDaoSpy = jest.spyOn(daoService, 'getDao');
+        const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+        const dao = generateDao({
+            address: daoAddress,
+            network: Network.BASE_MAINNET,
+            name: 'Lido DAO',
+            ens: 'lido.dao.eth',
+            plugins: [
+                generateDaoPlugin({ address: pluginAddress, name: 'Council' }),
+                generateDaoPlugin({
+                    address: safeAddress,
+                    interfaceType: PluginInterfaceType.SAFE,
+                }),
+            ],
+        });
+
+        const renderAddresses = (queryClient: QueryClient) =>
+            render(
+                <ReactQueryWrapper client={queryClient}>
+                    <AddressBookProvider>
+                        <AddressOutput address={daoAddress} />
+                        <AddressOutput address={pluginAddress} />
+                        <AddressOutput address={safeAddress} />
+                    </AddressBookProvider>
+                </ReactQueryWrapper>,
+            );
+
+        afterEach(() => {
+            getDaoSpy.mockReset();
+            getAccountsSpy.mockReset();
+        });
+
+        it.each([
+            ['address', daoAddress],
+            ['ENS name', 'lido.dao.eth'],
+        ])(
+            'names the DAO of a route by %s and its plugins once its layout loaded it, with no request of its own',
+            async (_, addressOrEns) => {
+                useParamsSpy.mockReturnValue({
+                    network: Network.BASE_MAINNET,
+                    addressOrEns,
+                });
+                getWorkspaceListSpy.mockResolvedValue([]);
+                const queryClient = new QueryClient();
+                renderAddresses(queryClient);
+
+                // The layout fills the cache below the provider.
+                act(() => {
+                    queryClient.setQueryData(
+                        daoOptions({
+                            urlParams: {
+                                id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                            },
+                        }).queryKey,
+                        dao,
+                    );
+                });
+
+                expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+                expect(screen.getByText('Council')).toBeInTheDocument();
+                // Both chose their names: the DAO is no account of the workspace, a plugin never is.
+                expect(screen.getAllByText('(self-reported)')).toHaveLength(2);
+                // A Safe plugin has no name of its own.
+                expect(screen.getByText('0x3333…3333')).toBeInTheDocument();
+                expect(getDaoSpy).not.toHaveBeenCalled();
+            },
+        );
+
+        it('leaves the route DAO out until the workspaces are loaded, so it never shows marked first', async () => {
+            useParamsSpy.mockReturnValue({
+                network: Network.BASE_MAINNET,
+                addressOrEns: daoAddress,
+            });
+            let finish: (workspaces: IWorkspace[]) => void = () => undefined;
+            getWorkspaceListSpy.mockReturnValue(
+                new Promise((resolve) => {
+                    finish = resolve;
+                }),
+            );
+            const queryClient = new QueryClient();
+            queryClient.setQueryData(
+                daoOptions({
+                    urlParams: {
+                        id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                    },
+                }).queryKey,
+                dao,
+            );
+            renderAddresses(queryClient);
+
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            expect(screen.queryByText('Lido DAO')).not.toBeInTheDocument();
+
+            await act(async () => finish([]));
+            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+        });
+
+        it('does not name another DAO in the cache', async () => {
+            useParamsSpy.mockReturnValue({
+                network: Network.ETHEREUM_MAINNET,
+                addressOrEns: daoAddress,
+            });
+            getWorkspaceListSpy.mockResolvedValue([]);
+            const queryClient = new QueryClient();
+            queryClient.setQueryData(
+                daoOptions({ urlParams: { id: 'other' } }).queryKey,
+                dao,
+            );
+            renderAddresses(queryClient);
+
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            expect(screen.queryByText('Lido DAO')).not.toBeInTheDocument();
+        });
+
+        const daoAccount = {
+            id: `${Network.BASE_MAINNET}-${daoAddress}`,
+            type: WorkspaceAccountType.DAO,
+            address: daoAddress,
+            network: Network.BASE_MAINNET,
+        };
+
+        it('names the DAO accounts of the workspace of the route, on their network', async () => {
+            useParamsSpy.mockReturnValue({
+                workspaceId: 'current',
+                accountId: daoAccount.id,
+            });
+            getWorkspaceListSpy.mockResolvedValue([
+                { ...workspace('Treasury'), accounts: [daoAccount] },
+            ]);
+            getAccountsSpy.mockResolvedValue([
+                {
+                    address: daoAddress,
+                    network: Network.BASE_MAINNET,
+                    type: WorkspaceAccountInfoType.DAO,
+                    status: WorkspaceAccountInfoStatus.AVAILABLE,
+                    indexed: true,
+                    name: 'Lido DAO',
+                },
+            ]);
+            renderAddresses(new QueryClient());
+
+            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+            expect(
+                screen.queryByText('(self-reported)'),
+            ).not.toBeInTheDocument();
+            expect(getAccountsSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not mark the route DAO when it is an account of the workspace of the route', async () => {
+            useParamsSpy.mockReturnValue({
+                workspaceId: 'current',
+                network: Network.BASE_MAINNET,
+                addressOrEns: daoAddress,
+            });
+            getWorkspaceListSpy.mockResolvedValue([
+                { ...workspace('Treasury'), accounts: [daoAccount] },
+            ]);
+            getAccountsSpy.mockResolvedValue([]);
+            const queryClient = new QueryClient();
+            queryClient.setQueryData(
+                daoOptions({
+                    urlParams: {
+                        id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                    },
+                }).queryKey,
+                dao,
+            );
+            renderAddresses(queryClient);
+
+            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+            // Once the workspace is loaded, only the plugin is marked.
+            await waitFor(() =>
+                expect(screen.getAllByText('(self-reported)')).toHaveLength(1),
+            );
+        });
+
+        it('looks no accounts up for a workspace the route does not name', async () => {
+            useParamsSpy.mockReturnValue({});
+            getWorkspaceListSpy.mockResolvedValue([
+                { ...workspace('Treasury'), accounts: [daoAccount] },
+            ]);
+            renderAddresses(new QueryClient());
+
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            expect(getAccountsSpy).not.toHaveBeenCalled();
+        });
     });
 });

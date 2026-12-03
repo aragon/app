@@ -16,8 +16,8 @@ export {
     type AddressResolver,
     type IAddressResolutionProviderProps,
 } from './addressResolutionProvider';
-export type { IResolvedAddress } from './addressResolutionStore';
-export { useResolveAddress } from './useResolveAddress';
+export type { IResolvedAddress, IResolvedName } from './addressResolutionStore';
+export { type IUseResolveAddressOptions, useResolveAddress } from './useResolveAddress';
 export {
     getResolvedAddressText,
     type IUseResolveAddressTextOptions,

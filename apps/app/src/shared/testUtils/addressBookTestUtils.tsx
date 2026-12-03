@@ -27,7 +27,7 @@ export const AddressBookWrapper: React.FC<IAddressBookWrapperProps> = (
     const entries = new Map(
         Object.entries(names).map(([address, label]) => [
             addressEntryKey(address, 0),
-            { label, source: 'workspace' as const },
+            [{ label, source: 'workspace' as const }],
         ]),
     );
 

@@ -50,7 +50,7 @@ describe('<GovernanceBodyInfo /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(address, 0),
-                { label: 'Ops wallet', source: 'workspace' as const },
+                [{ label: 'Ops wallet', source: 'workspace' as const }],
             ],
         ]);
 

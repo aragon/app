@@ -119,7 +119,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
                 : [
                       [
                           addressEntryKey(completeProps.address, 0),
-                          { label: name, source: 'ens' as const },
+                          [{ label: name, source: 'ens' as const }],
                       ],
                   ],
         );

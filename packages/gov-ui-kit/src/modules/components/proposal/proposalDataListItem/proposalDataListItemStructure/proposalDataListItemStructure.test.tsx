@@ -62,8 +62,8 @@ describe('<ProposalDataListItemStructure/> component', () => {
         const first = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         const second = '0x1111111111111111111111111111111111111111';
         const entries = new Map([
-            [addressEntryKey(first, 0), { label: 'Ops wallet', source: 'workspace' as const }],
-            [addressEntryKey(second, 0), { label: 'Founder', source: 'workspace' as const }],
+            [addressEntryKey(first, 0), [{ label: 'Ops wallet', source: 'workspace' as const }]],
+            [addressEntryKey(second, 0), [{ label: 'Founder', source: 'workspace' as const }]],
         ]);
         const publisher = [
             { address: first, link: '#' },

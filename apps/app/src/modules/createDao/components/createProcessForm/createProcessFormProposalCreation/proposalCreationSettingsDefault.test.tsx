@@ -25,7 +25,7 @@ describe('<ProposalCreationSettingsDefault /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(address, 8453),
-                { label: 'Base council', source: 'workspace' as const },
+                [{ label: 'Base council', source: 'workspace' as const }],
             ],
         ]);
 

@@ -142,7 +142,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider. A popover, titled with the name or the short address, holds the full address and the only copy button. An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name; with addressOnly it only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
+Displays an address, named through the AddressResolutionProvider. A popover, titled with the first name and its source or with the short address, lists the other names of the address with their source, then holds the full address and the only copy button. A name a DAO chose for itself is marked (self-reported). An optional label overrides the name for an entity's own fixed name; under AddressDisplayBoundary it never takes the place of a name and shows muted, marked as an entity name; with addressOnly it only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -164,7 +164,7 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:537`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:612`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -2510,7 +2510,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressSource
 
-`'workspace'`, `'other-workspace'`, `'known-account'`, `'ens'`
+`'workspace'`, `'other-workspace'`, `'known-account'`, `'dao'`, `'ens'`
 
 ### AddressWarning
 

@@ -144,15 +144,17 @@ describe('<WorkspaceAccountItem /> component', () => {
                                 address,
                                 networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
                             ),
-                            {
-                                label: 'Main treasury',
-                                source: 'known-account' as const,
-                            },
+                            [
+                                {
+                                    label: 'Main treasury',
+                                    source: 'known-account' as const,
+                                },
+                            ],
                         ],
                     ])
                 }
                 resolve={() =>
-                    Promise.resolve({ label: 'treasury.eth', source: 'ens' })
+                    Promise.resolve([{ label: 'treasury.eth', source: 'ens' }])
                 }
             >
                 {createTestComponent({

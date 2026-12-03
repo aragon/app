@@ -1,4 +1,8 @@
-import { AddressResolutionProvider, addressEntryKey } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    type IAddressEntry,
+} from '@aragon/gov-ui-kit';
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import * as daoService from '@/shared/api/daoService';
@@ -28,7 +32,9 @@ describe('useSppGovernanceSettingsDefault hook', () => {
         useDaoChainSpy.mockReset();
     });
 
-    const renderSettings = (entries = new Map()) => {
+    const renderSettings = (
+        entries: ReadonlyMap<string, readonly IAddressEntry[]> = new Map(),
+    ) => {
         const wrapper = ({ children }: { children: ReactNode }) => (
             <AddressResolutionProvider entries={entries}>
                 {children}
@@ -51,7 +57,7 @@ describe('useSppGovernanceSettingsDefault hook', () => {
             new Map([
                 [
                     addressEntryKey(pluginAddress, 0),
-                    { label: 'Core voting', source: 'workspace' as const },
+                    [{ label: 'Core voting', source: 'workspace' as const }],
                 ],
             ]),
         );
@@ -65,12 +71,31 @@ describe('useSppGovernanceSettingsDefault hook', () => {
         expect(settings[1]?.term).toEqual(addressTerm);
     });
 
+    it('marks the name of a body that the DAO chose itself', () => {
+        const settings = renderSettings(
+            new Map([
+                [
+                    addressEntryKey(pluginAddress, 0),
+                    [
+                        {
+                            label: 'Core voting',
+                            source: 'dao' as const,
+                            isSelfReported: true,
+                        },
+                    ],
+                ],
+            ]),
+        );
+
+        expect(settings[0]?.definition).toBe('Core voting (self-reported)');
+    });
+
     it('shows only the address row for a name that needs a warning plain text cannot show', () => {
         const settings = renderSettings(
             new Map([
                 [
                     addressEntryKey(pluginAddress, 0),
-                    { label: 'Vault 0x123456', source: 'workspace' as const },
+                    [{ label: 'Vault 0x123456', source: 'workspace' as const }],
                 ],
             ]),
         );

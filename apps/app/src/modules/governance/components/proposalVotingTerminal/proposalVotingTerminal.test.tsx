@@ -126,7 +126,7 @@ describe('<ProposalVotingTerminal /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(proposal.pluginAddress, 0),
-                { label: 'Core voting', source: 'workspace' as const },
+                [{ label: 'Core voting', source: 'workspace' as const }],
             ],
         ]);
         useSlotSingleFunctionSpy.mockReturnValue([]);

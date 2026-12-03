@@ -9,12 +9,19 @@ export const ADDRESS_TEXT_SEPARATOR = '›';
 /**
  * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown.
  */
-export type AddressSource = 'workspace' | 'other-workspace' | 'known-account' | 'ens';
+export type AddressSource = 'workspace' | 'other-workspace' | 'known-account' | 'dao' | 'ens';
 
 /**
- * Tiers in order of preference: your own names, then the current workspace's accounts, then other workspaces, then ENS.
+ * Tiers in order of preference: your own names, then the current workspace's accounts, then other workspaces, then the
+ * names of DAOs and their plugins, then ENS.
  */
-export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = ['workspace', 'known-account', 'other-workspace', 'ens'];
+export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = [
+    'workspace',
+    'known-account',
+    'other-workspace',
+    'dao',
+    'ens',
+];
 
 export interface IAddressEntry {
     /**
@@ -30,6 +37,11 @@ export interface IAddressEntry {
      * Display name of the network, only for a name saved for one network. Text of the app.
      */
     networkLabel?: string;
+    /**
+     * Whether the name is one the entity chose for itself, such as the name a DAO or a plugin was given by its
+     * creator. It shows marked as such. Only for the `dao` source.
+     */
+    isSelfReported?: boolean;
 }
 
 /**

@@ -199,7 +199,7 @@ export const InsideDialog: Story = {
 export default meta;
 
 const withEntry = (entry?: IAddressEntry, chainId = 0) =>
-    new Map(entry == null ? [] : [[addressEntryKey(address, chainId), entry]]);
+    new Map(entry == null ? [] : [[addressEntryKey(address, chainId), [entry]]]);
 
 const Resolved: React.FC<{
     entry?: IAddressEntry;
@@ -210,7 +210,7 @@ const Resolved: React.FC<{
     text?: boolean;
     addressOnly?: boolean;
     label?: string;
-    resolve?: () => Promise<null>;
+    resolve?: () => Promise<IAddressEntry[]>;
 }> = ({ entry, chainId, entryChainId, onEdit, boundary, text, addressOnly, label, resolve }) => {
     const output = <AddressOutput address={address} addressOnly={addressOnly} label={label} text={text} />;
 
@@ -233,6 +233,44 @@ const Resolved: React.FC<{
  * A name from the provider replaces the short address. Hover the name to see the address, the source and the network.
  */
 export const OwnName: Story = { render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} /> };
+
+// Stable, so the story keeps what it resolved.
+const resolveEns = () => Promise.resolve([{ label: 'treasury.eth', source: 'ens' as const }]);
+
+/**
+ * An address with several names: the first one titles the popover, the others follow with their scope. Hovering loads
+ * the ENS name too. A name a DAO chose for itself is marked.
+ */
+export const SeveralNames: Story = {
+    render: () => (
+        <AddressResolutionProvider
+            entries={
+                new Map<string, IAddressEntry[]>([
+                    [
+                        addressEntryKey(address, 0),
+                        [
+                            { label: 'Treasury', source: 'workspace', sourceLabel: 'Mine' },
+                            { label: 'Ops vault', source: 'other-workspace', sourceLabel: 'Ops' },
+                            { label: 'Lido DAO', source: 'dao', isSelfReported: true },
+                        ],
+                    ],
+                ])
+            }
+            resolve={resolveEns}
+        >
+            <div className="flex min-h-32 w-80 items-start pt-2">
+                <AddressOutput address={address} />
+            </div>
+        </AddressResolutionProvider>
+    ),
+};
+
+/**
+ * A name a DAO chose for itself is marked inline, and its popover says the DAO set it.
+ */
+export const SelfReported: Story = {
+    render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao', isSelfReported: true }} />,
+};
 
 /**
  * A name saved for one network shows only on that network, and the popover says so.
@@ -288,14 +326,14 @@ export const WarningSameNameAsYours: Story = {
     render: () => (
         <AddressResolutionProvider
             entries={
-                new Map<string, IAddressEntry>([
+                new Map<string, IAddressEntry[]>([
                     [
                         addressEntryKey('0x1111111111111111111111111111111111111111', 0),
-                        { label: 'Treasury', source: 'workspace' },
+                        [{ label: 'Treasury', source: 'workspace' }],
                     ],
                     [
                         addressEntryKey(address, 0),
-                        { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' },
+                        [{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }],
                     ],
                 ])
             }
@@ -325,7 +363,9 @@ export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 /**
  * While the resolver works, the short address shows. Nothing moves when the name arrives.
  */
-export const Loading: Story = { render: () => <Resolved resolve={() => new Promise<null>(() => undefined)} /> };
+export const Loading: Story = {
+    render: () => <Resolved resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />,
+};
 
 /**
  * `text` shows the name as plain text, with the dotted underline of every address that opens a popover. A name from another workspace
@@ -359,7 +399,7 @@ export const DecisionSurface: Story = {
             <Resolved boundary={true} />
             <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} label="PluginSetupProcessor" />
             <Resolved boundary={true} entry={{ label: 'Vault 0x123456', source: 'workspace' }} />
-            <Resolved boundary={true} resolve={() => new Promise<null>(() => undefined)} />
+            <Resolved boundary={true} resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />
         </div>
     ),
 };

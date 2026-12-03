@@ -395,7 +395,7 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(creatorAddress, 0),
-                { label: 'Ops wallet', source: 'workspace' as const },
+                [{ label: 'Ops wallet', source: 'workspace' as const }],
             ],
         ]);
 

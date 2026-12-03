@@ -89,7 +89,7 @@ describe('<DaoMemberListDefault /> component', () => {
                     : [
                           [
                               addressEntryKey(address, 0),
-                              { label, source: 'ens' as const },
+                              [{ label, source: 'ens' as const }],
                           ],
                       ],
             ),

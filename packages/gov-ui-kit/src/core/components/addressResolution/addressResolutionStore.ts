@@ -9,47 +9,62 @@ import {
 } from './addressLabelUtils';
 
 /**
- * Looks up the name of an address. Resolves `null` when the address has no name, and rejects when the lookup failed:
- * a failure is asked again later, a `null` is not.
+ * Looks up the names of an address. Resolves an empty list when the address has none, and rejects when the lookup
+ * failed: a failure is asked again sooner than an answer.
  */
-export type AddressResolver = (address: string) => Promise<IAddressEntry | null>;
+export type AddressResolver = (address: string) => Promise<readonly IAddressEntry[]>;
+
+export interface IResolvedName {
+    /**
+     * The name. It may fail the checks or come from another network: show it only with its `warnings`, as
+     * `AddressOutput` does, or use `getResolvedAddressText` for plain text.
+     */
+    label: string;
+    source: IAddressEntry['source'];
+    sourceLabel?: string;
+    /**
+     * Network the name was saved for: `0` for all networks.
+     */
+    chainId: number;
+    networkLabel?: string;
+    /**
+     * Set when the entity chose the name for itself: show it marked.
+     */
+    isSelfReported?: boolean;
+    warnings: AddressWarning[];
+}
 
 export interface IResolvedAddress {
     /**
-     * The name found. It may fail the checks or come from another network: show it only with its `warnings`, as
-     * `AddressOutput` does, or use `getResolvedAddressText` for plain text.
+     * Every name of the address, best first: the first one is its title.
      */
-    label?: string;
-    source?: IAddressEntry['source'];
-    sourceLabel?: string;
+    names: IResolvedName[];
     /**
-     * Network of the entry found: `0` for all networks. Set together with the label.
+     * Whether the resolver is asked about an address it never answered for. More names may follow.
      */
-    chainId?: number;
-    networkLabel?: string;
-    warnings: AddressWarning[];
     isLoading: boolean;
-    isResolved: boolean;
 }
 
 export const RESOLVE_TIMEOUT_MS = 10_000;
 export const MAX_RESOLVED_ADDRESSES = 5000;
 // A failed or timed-out lookup is asked again when the address is next shown after this delay, not before.
 export const RETRY_AFTER_FAILURE_MS = 60_000;
+// An answer of the resolver is used as it is for this long. After that it still shows, and is asked again when needed.
+export const RESOLVED_FRESH_MS = 10 * 60_000;
 
-// A lookup that failed: the address may be asked again from `retryAt`.
-interface IFailedLookup {
-    retryAt: number;
+// What the resolver last answered (none yet after a failure), and until when the address is not asked again.
+interface ICachedResult {
+    entries?: readonly IAddressEntry[];
+    freshUntil: number;
 }
 
-type CachedResult = IAddressEntry | null | IFailedLookup;
+const NOT_RESOLVED: IResolvedAddress = { names: [], isLoading: false };
 
-const isFailure = (result?: CachedResult): result is IFailedLookup => result != null && 'retryAt' in result;
-const entryOf = (result?: CachedResult) => (result == null || isFailure(result) ? undefined : result);
-
-const NOT_RESOLVED: IResolvedAddress = { warnings: [], isLoading: false, isResolved: true };
+// A blank name is no name.
+const hasName = (entry?: IAddressEntry): entry is IAddressEntry => (entry?.label?.trim().length ?? 0) > 0;
 
 const isOwn = (entry: IAddressEntry) => entry.source === 'workspace' || entry.source === 'known-account';
+const tierOf = (entry: IAddressEntry) => ADDRESS_SOURCE_TIERS.indexOf(entry.source);
 
 const parseKey = (key: string) => {
     const index = key.lastIndexOf(':');
@@ -61,28 +76,38 @@ const parseKey = (key: string) => {
         : undefined;
 };
 
-const isSameEntry = (a?: IAddressEntry, b?: IAddressEntry) =>
+const isSameEntry = (a: IAddressEntry, b: IAddressEntry) =>
     a === b ||
-    (a != null &&
-        b != null &&
-        a.label === b.label &&
+    (a.label === b.label &&
         a.source === b.source &&
         a.sourceLabel === b.sourceLabel &&
-        a.networkLabel === b.networkLabel);
+        a.networkLabel === b.networkLabel &&
+        a.isSelfReported === b.isSelfReported);
+
+const isSameList = (a: readonly IAddressEntry[] = [], b: readonly IAddressEntry[] = []) =>
+    a === b || (a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index] as IAddressEntry)));
+
+// The networks whose names count as names here: the given one, then all networks.
+const networksHere = (chainId?: number) => (chainId != null && chainId !== 0 ? [chainId, 0] : [0]);
+
+interface IHit {
+    entry: IAddressEntry;
+    chainId: number;
+}
 
 /**
- * Holds the entries of the app and what the resolver returned, and tells each address when its own result changes.
+ * Holds the entries of the app and what the resolver returned, and tells each address when its own names change.
  * One store per provider. It has no React in it, so it can be tested alone.
  */
 export class AddressResolutionStore {
-    // address (lowercase) => chain id => entry, built from the entries of the app.
-    private byAddress = new Map<string, Map<number, IAddressEntry>>();
+    // address (lowercase) => chain id => entries, built from the entries of the app.
+    private byAddress = new Map<string, Map<number, readonly IAddressEntry[]>>();
     // normalised name of your own entries => keys that carry it.
     private ownNames = new Map<string, Set<string>>();
-    private entries: ReadonlyMap<string, IAddressEntry> = new Map();
+    private entries: ReadonlyMap<string, readonly IAddressEntry[]> = new Map();
 
-    // What the resolver returned, `null` and failures included, oldest first. Keyed by address only.
-    private cache = new Map<string, CachedResult>();
+    // What the resolver returned, failures included, oldest first. Keyed by address only.
+    private cache = new Map<string, ICachedResult>();
     private pending = new Set<string>();
     private resolver?: AddressResolver;
     // Changes with the resolver, so the results of an older one are ignored.
@@ -94,7 +119,7 @@ export class AddressResolutionStore {
     private unlistenedVersion = 0;
     private listeners = new Map<string, Set<() => void>>();
 
-    constructor(entries?: ReadonlyMap<string, IAddressEntry>, resolver?: AddressResolver) {
+    constructor(entries?: ReadonlyMap<string, readonly IAddressEntry[]>, resolver?: AddressResolver) {
         this.resolver = resolver;
         this.index(entries ?? new Map());
     }
@@ -117,82 +142,48 @@ export class AddressResolutionStore {
     };
 
     /**
-     * A number that changes when the result for the address may have changed.
+     * A number that changes when the names of the address may have changed.
      */
     getVersion = (address: string) => this.versions.get(address) ?? this.unlistenedVersion;
 
     /**
-     * Result for a valid address on a network. Anything else is not resolved and has no label.
+     * Names of a valid address on a network, best first: every tier for the network, then for all networks, then
+     * your own names saved for another network. Anything else has no name.
+     * @param full Whether the full list is wanted (a popover, the alias form), not only the first name.
      */
-    get = (value: string | undefined, chainId?: number): IResolvedAddress => {
+    get = (value: string | undefined, chainId?: number, full = false): IResolvedAddress => {
         if (value == null || !addressUtils.isAddress(value)) {
             return NOT_RESOLVED;
         }
 
         const address = value.toLowerCase();
-        const isLoading = this.needsResolve(address, chainId);
-        // A name saved for another network comes last, after every tier here, ENS included: while ENS is asked, the
-        // address waits for it.
-        const hit =
-            this.pick(address, chainId) ??
-            this.fromCache(address) ??
-            (isLoading ? undefined : this.pickOtherNetwork(address, chainId));
+        const isLoading = this.needsResolve(address, chainId, full) && !this.hasAnswer(address);
+        const hits = [...this.localHits(address, chainId), ...this.resolvedHits(address)].sort(
+            (a, b) => tierOf(a.entry) - tierOf(b.entry),
+        );
+        // A name saved for another network comes last, after ENS: while ENS is asked for the first time, it waits.
+        const otherNetworkHits = isLoading ? [] : this.otherNetworkHits(address, chainId);
 
-        if (hit == null) {
-            return { warnings: [], isLoading, isResolved: !isLoading };
-        }
+        const names = [...hits, ...otherNetworkHits].map((hit) => this.toName(hit, address, chainId));
 
-        const { label, source, sourceLabel, networkLabel } = hit.entry;
-
-        // A blank name is no name.
-        if (label.trim().length === 0) {
-            return { warnings: [], isLoading: false, isResolved: true };
-        }
-
-        const checked = checkLabel(hit.entry);
-        // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
-        const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
-        const failure: AddressWarning = !checked.ok && checked.isAddressLike ? 'address-like-name' : 'invalid-label';
-        const warnings: AddressWarning[] = checked.ok ? [...checked.warnings] : [failure];
-
-        if (checked.ok && this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address)) {
-            warnings.push('same-name-as-yours');
-        }
-
-        // The same address can be another contract on another network. With no network known there is nothing to
-        // compare with: the name shows as found.
-        if (chainId != null && chainId !== 0 && hit.chainId !== 0 && hit.chainId !== chainId) {
-            warnings.push('other-network');
-        }
-
-        return {
-            label: show(label),
-            source,
-            chainId: hit.chainId,
-            warnings,
-            isLoading: false,
-            isResolved: true,
-            // The workspace name is shown whatever happens to the name: nothing in it stays hidden.
-            ...(sourceLabel != null && { sourceLabel: revealUnsafeCharacters(sourceLabel) }),
-            ...(networkLabel != null && { networkLabel: show(networkLabel) }),
-        };
+        return { names, isLoading };
     };
 
     /**
-     * Whether the resolver has to be asked about this address: nothing is known for the network and the resolver has
-     * no answer for it, or only a failure older than `RETRY_AFTER_FAILURE_MS`.
+     * Whether the resolver has to be asked about this address: it has no fresh answer, and the full list is wanted or
+     * no name is known here (for the network or all networks).
      */
-    needsResolve = (address: string, chainId?: number) =>
-        this.resolver != null && !this.hasAnswer(address) && this.pick(address, chainId) == null;
+    needsResolve = (address: string, chainId?: number, full = false) =>
+        this.resolver != null && !this.isFresh(address) && (full || this.localHits(address, chainId).length === 0);
 
     /**
-     * Asks the resolver about the address, with a time limit: once, or again after a failure. The result is ignored
-     * when the resolver was replaced in the meantime or when it came after the limit.
+     * Asks the resolver about the address, with a time limit, unless it has a fresh answer or is already asked. The
+     * result is ignored when the resolver was replaced in the meantime or when it came after the limit.
      */
     request = (address: string) => {
         const resolver = this.resolver;
 
-        if (resolver == null || this.hasAnswer(address) || this.pending.has(address)) {
+        if (resolver == null || this.isFresh(address) || this.pending.has(address)) {
             return;
         }
 
@@ -200,7 +191,7 @@ export class AddressResolutionStore {
         this.pending.add(address);
 
         let isSettled = false;
-        const settle = (entry: CachedResult) => {
+        const settle = (entries: readonly IAddressEntry[] | undefined, freshFor: number) => {
             if (isSettled || generation !== this.generation) {
                 return;
             }
@@ -208,14 +199,18 @@ export class AddressResolutionStore {
             isSettled = true;
             clearTimeout(timer);
             this.pending.delete(address);
-            this.store(address, entry);
+            // A failure keeps the last answer, if any.
+            this.store(address, {
+                entries: entries ?? this.cache.get(address)?.entries,
+                freshUntil: Date.now() + freshFor,
+            });
         };
 
-        const fail = () => settle({ retryAt: Date.now() + RETRY_AFTER_FAILURE_MS });
+        const fail = () => settle(undefined, RETRY_AFTER_FAILURE_MS);
         const timer = setTimeout(fail, RESOLVE_TIMEOUT_MS);
 
         try {
-            resolver(address).then((entry) => settle(entry ?? null), fail);
+            resolver(address).then((entries) => settle(entries ?? [], RESOLVED_FRESH_MS), fail);
         } catch {
             fail();
         }
@@ -233,7 +228,7 @@ export class AddressResolutionStore {
         this.notify(new Set(this.listeners.keys()));
     };
 
-    setEntries = (next: ReadonlyMap<string, IAddressEntry> = new Map()) => {
+    setEntries = (next: ReadonlyMap<string, readonly IAddressEntry[]> = new Map()) => {
         if (next === this.entries) {
             return;
         }
@@ -242,14 +237,8 @@ export class AddressResolutionStore {
         const previousOwnNames = this.ownNames;
         const changed = new Set<string>();
 
-        for (const [key, entry] of previous) {
-            if (!isSameEntry(entry, next.get(key))) {
-                changed.add(key);
-            }
-        }
-
-        for (const [key, entry] of next) {
-            if (!isSameEntry(entry, previous.get(key))) {
+        for (const key of new Set([...previous.keys(), ...next.keys()])) {
+            if (!isSameList(previous.get(key), next.get(key))) {
                 changed.add(key);
             }
         }
@@ -285,23 +274,24 @@ export class AddressResolutionStore {
         this.notify(addresses);
     };
 
-    private index = (entries: ReadonlyMap<string, IAddressEntry>) => {
+    private index = (entries: ReadonlyMap<string, readonly IAddressEntry[]>) => {
         this.entries = entries;
         this.byAddress = new Map();
         this.ownNames = new Map();
 
-        for (const [key, entry] of entries) {
+        for (const [key, list] of entries) {
             const parsed = parseKey(key);
+            const named = (list ?? []).filter(hasName);
 
-            if (parsed == null || !entry?.label) {
+            if (parsed == null || named.length === 0) {
                 continue;
             }
 
-            const chains = this.byAddress.get(parsed.address) ?? new Map<number, IAddressEntry>();
-            chains.set(parsed.chainId, entry);
+            const chains = this.byAddress.get(parsed.address) ?? new Map<number, readonly IAddressEntry[]>();
+            chains.set(parsed.chainId, named);
             this.byAddress.set(parsed.address, chains);
 
-            if (isOwn(entry)) {
+            for (const entry of named.filter(isOwn)) {
                 const name = normalizeName(entry.label);
                 const keys = this.ownNames.get(name) ?? new Set<string>();
                 keys.add(`${parsed.address}:${parsed.chainId}`);
@@ -310,53 +300,72 @@ export class AddressResolutionStore {
         }
     };
 
-    // The entry of the first tier that has one: the one for the network, then the one for all networks.
-    private pick = (address: string, chainId?: number) => {
+    // The entries of the app for the network, then for all networks, each tier in that order, then in the app's order.
+    private localHits = (address: string, chainId?: number): IHit[] => {
         const chains = this.byAddress.get(address);
 
-        if (chains == null) {
-            return undefined;
+        return ADDRESS_SOURCE_TIERS.flatMap((tier) =>
+            networksHere(chainId).flatMap((network) =>
+                (chains?.get(network) ?? [])
+                    .filter((entry) => entry.source === tier)
+                    .map((entry) => ({ entry, chainId: network })),
+            ),
+        );
+    };
+
+    // Your own names saved for another network, the lowest chain id first.
+    private otherNetworkHits = (address: string, chainId?: number): IHit[] => {
+        const here = networksHere(chainId);
+
+        return [...(this.byAddress.get(address) ?? [])]
+            .filter(([network]) => !here.includes(network))
+            .sort(([a], [b]) => a - b)
+            .flatMap(([network, entries]) =>
+                entries.filter((entry) => entry.source === 'workspace').map((entry) => ({ entry, chainId: network })),
+            );
+    };
+
+    // The resolver's names are for all networks. A stale answer still shows until a new one comes.
+    private resolvedHits = (address: string): IHit[] =>
+        (this.cache.get(address)?.entries ?? []).filter(hasName).map((entry) => ({ entry, chainId: 0 }));
+
+    private toName = (hit: IHit, address: string, chainId?: number): IResolvedName => {
+        const { label, source, sourceLabel, networkLabel, isSelfReported } = hit.entry;
+        const checked = checkLabel(hit.entry);
+        // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
+        const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
+        const failure: AddressWarning = !checked.ok && checked.isAddressLike ? 'address-like-name' : 'invalid-label';
+        const warnings: AddressWarning[] = checked.ok ? [...checked.warnings] : [failure];
+
+        if (checked.ok && this.isNameOfSomeoneElseThatMatchesYours(hit.entry, address)) {
+            warnings.push('same-name-as-yours');
         }
 
-        const candidates = chainId != null && chainId !== 0 ? [chainId, 0] : [0];
-
-        for (const tier of ADDRESS_SOURCE_TIERS) {
-            for (const candidate of candidates) {
-                const entry = chains.get(candidate);
-
-                if (entry?.source === tier) {
-                    return { entry, chainId: candidate };
-                }
-            }
+        // The same address can be another contract on another network. With no network known there is nothing to
+        // compare with: the name shows as found.
+        if (chainId != null && chainId !== 0 && hit.chainId !== 0 && hit.chainId !== chainId) {
+            warnings.push('other-network');
         }
 
-        return undefined;
+        return {
+            label: show(label),
+            source,
+            chainId: hit.chainId,
+            warnings,
+            // The workspace name is shown whatever happens to the name: nothing in it stays hidden.
+            ...(sourceLabel != null && { sourceLabel: revealUnsafeCharacters(sourceLabel) }),
+            ...(networkLabel != null && { networkLabel: show(networkLabel) }),
+            ...(isSelfReported === true && { isSelfReported }),
+        };
     };
 
-    // Your own names are found by address: one saved for another network, the lowest chain id first.
-    private pickOtherNetwork = (address: string, chainId?: number) => {
-        const here = chainId != null && chainId !== 0 ? [chainId, 0] : [0];
-        const [otherNetwork] = [...(this.byAddress.get(address) ?? [])]
-            .filter(([chain, entry]) => !here.includes(chain) && entry.source === 'workspace')
-            .sort(([a], [b]) => a - b);
+    // Whether the resolver answered, now or before, even if the answer is stale.
+    private hasAnswer = (address: string) => this.cache.get(address)?.entries != null;
 
-        return otherNetwork == null ? undefined : { entry: otherNetwork[1], chainId: otherNetwork[0] };
-    };
+    // An answer is fresh for `RESOLVED_FRESH_MS`, a failure for `RETRY_AFTER_FAILURE_MS`.
+    private isFresh = (address: string) => Date.now() < (this.cache.get(address)?.freshUntil ?? 0);
 
-    // A name or a `null` is kept for the session; a failure until its retry time.
-    private hasAnswer = (address: string) => {
-        const result = this.cache.get(address);
-
-        return isFailure(result) ? Date.now() < result.retryAt : result !== undefined;
-    };
-
-    private fromCache = (address: string) => {
-        const entry = entryOf(this.cache.get(address));
-
-        return entry?.label ? { entry, chainId: 0 } : undefined;
-    };
-
-    private store = (address: string, result: CachedResult) => {
+    private store = (address: string, result: ICachedResult) => {
         // Set again, so a retried address counts as the newest.
         this.cache.delete(address);
         this.cache.set(address, result);
@@ -383,9 +392,12 @@ export class AddressResolutionStore {
     };
 
     private hasCandidateNamed = (address: string, names: Set<string>) => {
-        const candidates = [...(this.byAddress.get(address)?.values() ?? []), entryOf(this.cache.get(address))];
+        const candidates = [
+            ...[...(this.byAddress.get(address)?.values() ?? [])].flat(),
+            ...this.resolvedHits(address).map((hit) => hit.entry),
+        ];
 
-        return candidates.some((entry) => entry != null && !isOwn(entry) && names.has(normalizeName(entry.label)));
+        return candidates.some((entry) => !isOwn(entry) && names.has(normalizeName(entry.label)));
     };
 
     private notify = (addresses: Set<string>) => {

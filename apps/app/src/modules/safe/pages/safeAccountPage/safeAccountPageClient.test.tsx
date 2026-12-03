@@ -86,7 +86,7 @@ describe('<SafeAccountPageClient /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(address, 0),
-                { label: 'Treasury Safe', source: 'workspace' as const },
+                [{ label: 'Treasury Safe', source: 'workspace' as const }],
             ],
         ]);
 
@@ -149,7 +149,7 @@ describe('<SafeAccountPageClient /> component', () => {
         const entries = new Map([
             [
                 addressEntryKey(guard, 0),
-                { label: 'Spending guard', source: 'workspace' as const },
+                [{ label: 'Spending guard', source: 'workspace' as const }],
             ],
         ]);
 

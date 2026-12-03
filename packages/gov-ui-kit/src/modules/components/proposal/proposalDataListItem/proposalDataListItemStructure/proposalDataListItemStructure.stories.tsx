@@ -56,15 +56,15 @@ export const MultiBody: Story = {
                     new Map([
                         [
                             addressEntryKey('0x17366cae2b9c6C3055e9e3C78936a69006BE5409', 0),
-                            { label: 'cgero.eth', source: 'ens' },
+                            [{ label: 'cgero.eth', source: 'ens' }],
                         ],
                         [
                             addressEntryKey('0x9d0920D3D7c9F28baF0abed7f2E26A5126cc0786', 0),
-                            { label: 'Bob the Builder', source: 'workspace' },
+                            [{ label: 'Bob the Builder', source: 'workspace' }],
                         ],
                         [
                             addressEntryKey('0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5', 0),
-                            { label: 'sio.eth', source: 'ens' },
+                            [{ label: 'sio.eth', source: 'ens' }],
                         ],
                     ])
                 }

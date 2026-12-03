@@ -27,10 +27,9 @@ describe('createAddressResolver', () => {
         getEnsNameMock.mockResolvedValue('vitalik.eth');
         getEnsAddressMock.mockResolvedValue(address);
 
-        await expect(resolve(address.toLowerCase())).resolves.toEqual({
-            label: 'vitalik.eth',
-            source: 'ens',
-        });
+        await expect(resolve(address.toLowerCase())).resolves.toEqual([
+            { label: 'vitalik.eth', source: 'ens' },
+        ]);
         expect(getEnsNameMock).toHaveBeenCalledWith(config, {
             address,
             chainId: mainnet.id,
@@ -45,37 +44,35 @@ describe('createAddressResolver', () => {
         getEnsNameMock.mockResolvedValue('alice.aragon.eth');
         getEnsAddressMock.mockResolvedValue(address);
 
-        await expect(resolve(address)).resolves.toEqual({
-            label: 'alice',
-            source: 'ens',
-        });
+        await expect(resolve(address)).resolves.toEqual([
+            { label: 'alice', source: 'ens' },
+        ]);
         expect(getEnsAddressMock).toHaveBeenCalledWith(config, {
             name: 'alice.aragon.eth',
             chainId: mainnet.id,
         });
 
         getEnsAddressMock.mockResolvedValue(other);
-        await expect(resolve(address)).resolves.toBeNull();
+        await expect(resolve(address)).resolves.toEqual([]);
     });
 
     it('keeps every other ENS domain in full', async () => {
         getEnsNameMock.mockResolvedValue('alice.xyz.eth');
         getEnsAddressMock.mockResolvedValue(address);
 
-        await expect(resolve(address)).resolves.toEqual({
-            label: 'alice.xyz.eth',
-            source: 'ens',
-        });
+        await expect(resolve(address)).resolves.toEqual([
+            { label: 'alice.xyz.eth', source: 'ens' },
+        ]);
     });
 
     it('does not use a reverse name without a matching forward record', async () => {
         getEnsNameMock.mockResolvedValue('vitalik.eth');
 
         getEnsAddressMock.mockResolvedValue(other);
-        await expect(resolve(address)).resolves.toBeNull();
+        await expect(resolve(address)).resolves.toEqual([]);
 
         getEnsAddressMock.mockResolvedValue(null);
-        await expect(resolve(address)).resolves.toBeNull();
+        await expect(resolve(address)).resolves.toEqual([]);
     });
 
     it('does not use a name that is not in normalized form', async () => {
@@ -83,15 +80,15 @@ describe('createAddressResolver', () => {
 
         for (const name of ['Vitalik.eth', 'vitalik​.eth', 'a..eth']) {
             getEnsNameMock.mockResolvedValue(name);
-            await expect(resolve(address)).resolves.toBeNull();
+            await expect(resolve(address)).resolves.toEqual([]);
         }
         expect(getEnsAddressMock).not.toHaveBeenCalled();
     });
 
-    it('returns null without a forward lookup when there is no name', async () => {
+    it('returns no name without a forward lookup when there is no name', async () => {
         getEnsNameMock.mockResolvedValue(null);
 
-        await expect(resolve(address)).resolves.toBeNull();
+        await expect(resolve(address)).resolves.toEqual([]);
         expect(getEnsAddressMock).not.toHaveBeenCalled();
     });
 

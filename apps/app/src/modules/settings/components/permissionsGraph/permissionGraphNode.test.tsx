@@ -39,7 +39,7 @@ const nodeAddress = '0x8888888888888888888888888888888888888888';
 const entries = new Map([
     [
         addressEntryKey(nodeAddress, 0),
-        { label: 'Ops wallet', source: 'workspace' as const },
+        [{ label: 'Ops wallet', source: 'workspace' as const }],
     ],
 ]);
 

@@ -238,7 +238,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
                                 daoAddress,
                                 networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
                             ),
-                            { label: 'Ops wallet', source: 'workspace' },
+                            [{ label: 'Ops wallet', source: 'workspace' }],
                         ],
                     ])
                 }
@@ -263,15 +263,17 @@ describe('<WorkspaceAccountSelector /> component', () => {
                     new Map([
                         [
                             addressEntryKey(daoAddress, chainId),
-                            {
-                                label: 'Demo DAO',
-                                source: 'known-account' as const,
-                            },
+                            [
+                                {
+                                    label: 'Demo DAO',
+                                    source: 'known-account' as const,
+                                },
+                            ],
                         ],
                     ])
                 }
                 resolve={() =>
-                    Promise.resolve({ label: 'demo.eth', source: 'ens' })
+                    Promise.resolve([{ label: 'demo.eth', source: 'ens' }])
                 }
             >
                 {createTestComponent()}

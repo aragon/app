@@ -207,10 +207,12 @@ describe('<SafeMultisigProposalVotingSummary /> component', () => {
                         body,
                         networkDefinitions[Network.ETHEREUM_MAINNET].id,
                     ),
-                    {
-                        label: 'Treasury Safe',
-                        source: 'known-account' as const,
-                    },
+                    [
+                        {
+                            label: 'Treasury Safe',
+                            source: 'known-account' as const,
+                        },
+                    ],
                 ],
             ]);
 

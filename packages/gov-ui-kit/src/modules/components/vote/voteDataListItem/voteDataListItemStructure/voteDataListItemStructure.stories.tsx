@@ -9,7 +9,7 @@ const withName =
     (name: string): Decorator =>
     (Story) => (
         <AddressResolutionProvider
-            entries={new Map([[addressEntryKey(voterAddress, 0), { label: name, source: 'ens' }]])}
+            entries={new Map([[addressEntryKey(voterAddress, 0), [{ label: name, source: 'ens' }]]])}
         >
             <Story />
         </AddressResolutionProvider>

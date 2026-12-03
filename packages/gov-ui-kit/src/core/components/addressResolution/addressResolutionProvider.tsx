@@ -15,16 +15,16 @@ export const AddressEditContext = createContext<AddressEditHandler | undefined>(
 
 export interface IAddressResolutionProviderProps {
     /**
-     * Known addresses, keyed by `addressEntryKey(address, chainId)`, with chain id `0` for all networks. They win over
-     * what `resolve` returned.
-     * One entry per key: when your own name and one of another workspace share a key, the app picks the winner (your
-     * own) before it builds the map.
+     * Names of known addresses, keyed by `addressEntryKey(address, chainId)`, with chain id `0` for all networks. A key
+     * holds every name the app has for it: the kit orders them by source (`ADDRESS_SOURCE_TIERS`), then keeps the order
+     * of the list, so the app sorts the names of one source (other workspaces newest first).
      */
-    entries?: ReadonlyMap<string, IAddressEntry>;
+    entries?: ReadonlyMap<string, readonly IAddressEntry[]>;
     /**
-     * Called once for each address that is not known. Keep the function stable: a new one clears what was resolved.
-     * Resolve `null` for no name, reject for a failed lookup: a failure, or 10 seconds without an answer, is asked again
-     * when the address is next shown after a minute.
+     * Called for an address with no known name, or whose full list is shown (a popover, the form that names it). Keep
+     * the function stable: a new one clears what was resolved. Resolve an empty list for no name, reject for a failed
+     * lookup. An answer is kept for 10 minutes; a failure, or 10 seconds without an answer, is asked again when the
+     * address is next shown after a minute.
      */
     resolve?: AddressResolver;
     /**

@@ -25,7 +25,7 @@ describe('useWorkspaceAccountText hook', () => {
                 new Map([
                     [
                         addressEntryKey(address, chainId),
-                        { label: 'Ops wallet', source: 'workspace' as const },
+                        [{ label: 'Ops wallet', source: 'workspace' as const }],
                     ],
                 ])
             }

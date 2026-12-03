@@ -1,1 +1,1 @@
-export { addressBookUtils } from './addressBookUtils';
+export { addressBookUtils, type IEntityName } from './addressBookUtils';

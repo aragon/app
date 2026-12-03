@@ -19,13 +19,13 @@ const isNormalized = (name: string) => {
 const errorLogWindowMs = 30_000;
 
 /**
- * Builds the resolver the kit calls once for each address that has no saved name: the primary ENS name, on mainnet
- * only. A reverse name is only the claim of the address owner, so it is used only when it is in normalized form and
- * its forward record points back to the same address. The calls of a page start together; when the wagmi client has
- * `batch.multicall` (see `modules/application/constants/wagmi.ts`), viem groups them into a few multicalls. An address
- * with no name costs a single lookup. The checks run on the full name; only an Aragon registry name is shown without
- * its suffix, as `useEnsName` does. A failing RPC rejects, so the kit asks again later instead of keeping "no name";
- * it is logged at most once every 30 seconds.
+ * Builds the resolver the kit calls for an address with no saved name, or whose full list of names is shown: the
+ * primary ENS name, on mainnet only, as a list of at most one. A reverse name is only the claim of the address owner,
+ * so it is used only when it is in normalized form and its forward record points back to the same address. The calls of
+ * a page start together; when the wagmi client has `batch.multicall` (see `modules/application/constants/wagmi.ts`),
+ * viem groups them into a few multicalls. An address with no name costs a single lookup. The checks run on the full
+ * name; only an Aragon registry name is shown without its suffix, as `useEnsName` does. A failing RPC rejects, so the
+ * kit asks again sooner instead of keeping "no name"; it is logged at most once every 30 seconds.
  */
 export const createAddressResolver = (config: Config): AddressResolver => {
     let lastErrorLoggedAt = Number.NEGATIVE_INFINITY;
@@ -40,7 +40,7 @@ export const createAddressResolver = (config: Config): AddressResolver => {
             });
 
             if (name == null || !isNormalized(name)) {
-                return null;
+                return [];
             }
 
             const forward = await getEnsAddress(config, {
@@ -49,8 +49,8 @@ export const createAddressResolver = (config: Config): AddressResolver => {
             });
 
             return forward != null && isAddressEqual(forward, checksum)
-                ? { label: stripAragonRegistrySuffix(name), source: 'ens' }
-                : null;
+                ? [{ label: stripAragonRegistrySuffix(name), source: 'ens' }]
+                : [];
         } catch (error) {
             const now = Date.now();
 

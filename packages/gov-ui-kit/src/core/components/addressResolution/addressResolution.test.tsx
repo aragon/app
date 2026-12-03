@@ -3,7 +3,13 @@ import { memo, type ReactNode } from 'react';
 import { addressEntryKey } from './addressLabelUtils';
 import { AddressNetworkProvider } from './addressNetworkProvider';
 import { AddressResolutionProvider, type AddressResolver, type IAddressEntry } from './addressResolutionProvider';
-import { AddressResolutionStore, RESOLVE_TIMEOUT_MS, RETRY_AFTER_FAILURE_MS } from './addressResolutionStore';
+import {
+    AddressResolutionStore,
+    type IResolvedAddress,
+    RESOLVE_TIMEOUT_MS,
+    RESOLVED_FRESH_MS,
+    RETRY_AFTER_FAILURE_MS,
+} from './addressResolutionStore';
 import { useResolveAddress } from './useResolveAddress';
 import { useResolveAddressText } from './useResolveAddressText';
 
@@ -23,11 +29,22 @@ describe('address resolution', () => {
         sourceLabel: 'Workspace C',
         ...extra,
     });
-    const entriesOf = (...rows: [string, number, IAddressEntry][]) =>
-        new Map(rows.map(([address, chainId, entry]) => [addressEntryKey(address, chainId), entry]));
+    type Entries = ReadonlyMap<string, readonly IAddressEntry[]>;
+    // Rows that share a key are names of the same key, in the order given.
+    const entriesOf = (...rows: [string, number, IAddressEntry][]): Entries => {
+        const entries = new Map<string, IAddressEntry[]>();
+        for (const [address, chainId, entry] of rows) {
+            const key = addressEntryKey(address, chainId);
+            entries.set(key, [...(entries.get(key) ?? []), entry]);
+        }
+        return entries;
+    };
+
+    // The first name of an address, what most places show, with the loading state.
+    const titleOf = ({ names, isLoading }: IResolvedAddress) => ({ ...names[0], isLoading });
 
     const wrapper =
-        (props: { entries?: ReadonlyMap<string, IAddressEntry>; resolve?: AddressResolver; chainId?: number }) =>
+        (props: { entries?: Entries; resolve?: AddressResolver; chainId?: number }) =>
         ({ children }: { children: ReactNode }) => (
             <AddressResolutionProvider entries={props.entries} resolve={props.resolve}>
                 <AddressNetworkProvider chainId={props.chainId}>{children}</AddressNetworkProvider>
@@ -35,7 +52,9 @@ describe('address resolution', () => {
         );
 
     const hook = (address: string | undefined, props: Parameters<typeof wrapper>[0] = {}, chainId?: number) =>
-        renderHook(() => useResolveAddress(address, chainId), { wrapper: wrapper(props) });
+        renderHook(() => titleOf(useResolveAddress(address, chainId)), { wrapper: wrapper(props) });
+    const list = (address: string, props: Parameters<typeof wrapper>[0] = {}, chainId?: number, full = false) =>
+        renderHook(() => useResolveAddress(address, chainId, { full }), { wrapper: wrapper(props) });
 
     afterEach(() => {
         jest.useRealTimers();
@@ -51,13 +70,12 @@ describe('address resolution', () => {
                 chainId: 0,
                 warnings: [],
                 isLoading: false,
-                isResolved: true,
             });
             expect(resolve).not.toHaveBeenCalled();
         });
 
         it('is blind to the case of the address, in entries and in the lookup', () => {
-            const entries = new Map([[`${a.toUpperCase().replace('0X', '0x')}:0`, own('Treasury')]]);
+            const entries = new Map([[`${a.toUpperCase().replace('0X', '0x')}:0`, [own('Treasury')]]]);
             const { result } = hook(a.toUpperCase().replace('0X', '0x'), { entries });
             expect(result.current.label).toBe('Treasury');
         });
@@ -65,39 +83,38 @@ describe('address resolution', () => {
         it.each([undefined, 'You', 'vitalik.eth', '0x1234'])('never resolves %p', (value) => {
             const resolve = jest.fn();
             const { result } = hook(value, { resolve });
-            expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+            expect(result.current).toEqual({ isLoading: false });
             expect(resolve).not.toHaveBeenCalled();
         });
 
         it('resolves nothing without a provider or with an empty one', () => {
             const bare = renderHook(() => useResolveAddress(a));
-            expect(bare.result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+            expect(bare.result.current).toEqual({ names: [], isLoading: false });
             const empty = renderHook(() => useResolveAddress(a), {
                 wrapper: ({ children }) => <AddressResolutionProvider>{children}</AddressResolutionProvider>,
             });
-            expect(empty.result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+            expect(empty.result.current).toEqual({ names: [], isLoading: false });
         });
 
         it('ignores an entry without a label', () => {
             const { result } = hook(a, { entries: entriesOf([a, 0, { label: '', source: 'workspace' }]) });
-            expect(result.current.label).toBeUndefined();
-            expect(result.current.warnings).toEqual([]);
+            expect(result.current).toEqual({ isLoading: false });
         });
     });
 
     describe('lazy resolution', () => {
         it('calls resolve once for 100 components and updates all of them', async () => {
-            let finish: (entry: IAddressEntry | null) => void = () => undefined;
+            let finish: (entry: readonly IAddressEntry[]) => void = () => undefined;
             const resolve = jest.fn(
                 () =>
-                    new Promise<IAddressEntry | null>((res) => {
+                    new Promise<readonly IAddressEntry[]>((res) => {
                         finish = res;
                     }),
             );
             const seen: string[] = [];
             const Row = () => {
-                const { label, isLoading, isResolved } = useResolveAddress(a);
-                seen.push(`${label ?? '-'}:${isLoading}:${isResolved}`);
+                const { names, isLoading } = useResolveAddress(a);
+                seen.push(`${names[0]?.label ?? '-'}:${isLoading}`);
                 return null;
             };
             render(
@@ -109,25 +126,25 @@ describe('address resolution', () => {
                 </AddressResolutionProvider>,
             );
             expect(resolve).toHaveBeenCalledTimes(1);
-            expect(seen.every((s) => s === '-:true:false')).toBe(true);
+            expect(seen.every((s) => s === '-:true')).toBe(true);
 
             seen.length = 0;
-            await act(() => finish({ label: 'vitalik.eth', source: 'ens' }));
+            await act(() => finish([{ label: 'vitalik.eth', source: 'ens' }]));
             expect(seen.length).toBeGreaterThanOrEqual(100);
-            expect(seen.every((s) => s === 'vitalik.eth:false:true')).toBe(true);
+            expect(seen.every((s) => s === 'vitalik.eth:false')).toBe(true);
             expect(resolve).toHaveBeenCalledTimes(1);
         });
 
         it('entries beat the resolved cache, and removing an entry falls back to it', async () => {
-            const resolve = jest.fn().mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
-            const Probe = ({ entries }: { entries?: ReadonlyMap<string, IAddressEntry> }) => (
+            const resolve = jest.fn().mockResolvedValue([{ label: 'vitalik.eth', source: 'ens' }]);
+            const Probe = ({ entries }: { entries?: Entries }) => (
                 <AddressResolutionProvider entries={entries} resolve={resolve}>
                     <Show address={a} />
                 </AddressResolutionProvider>
             );
             const out: { current?: string } = {};
             const Show = ({ address }: { address: string }) => {
-                out.current = useResolveAddress(address).label;
+                out.current = useResolveAddress(address).names[0]?.label;
                 return null;
             };
             const { rerender } = render(<Probe />);
@@ -143,13 +160,13 @@ describe('address resolution', () => {
         });
 
         it('falls back to a first resolve call when an entry that was never resolved is removed', async () => {
-            const resolve = jest.fn().mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
+            const resolve = jest.fn().mockResolvedValue([{ label: 'vitalik.eth', source: 'ens' }]);
             const out: { current?: string } = {};
             const Show = () => {
-                out.current = useResolveAddress(a).label;
+                out.current = useResolveAddress(a).names[0]?.label;
                 return null;
             };
-            const tree = (entries?: ReadonlyMap<string, IAddressEntry>) => (
+            const tree = (entries?: Entries) => (
                 <AddressResolutionProvider entries={entries} resolve={resolve}>
                     <Show />
                 </AddressResolutionProvider>
@@ -163,7 +180,7 @@ describe('address resolution', () => {
         });
 
         it.each([
-            ['null', () => Promise.resolve(null)],
+            ['an empty list', () => Promise.resolve([])],
             ['a rejection', () => Promise.reject(new Error('boom'))],
             [
                 'a throw',
@@ -175,7 +192,7 @@ describe('address resolution', () => {
             const resolve = jest.fn(resolver as AddressResolver);
             const { result, rerender } = hook(a, { resolve });
             await act(async () => undefined);
-            expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+            expect(result.current).toEqual({ isLoading: false });
             for (let i = 0; i < 20; i++) {
                 rerender();
             }
@@ -185,7 +202,7 @@ describe('address resolution', () => {
 
         // Remounts the same rows under one provider, as a page shown again does.
         const remountable = (resolve: AddressResolver) => {
-            const Show = () => <>{useResolveAddress(a).label ?? '-'}</>;
+            const Show = () => <>{useResolveAddress(a).names[0]?.label ?? '-'}</>;
             const tree = (isShown: boolean) => (
                 <AddressResolutionProvider resolve={resolve}>{isShown && <Show />}</AddressResolutionProvider>
             );
@@ -199,15 +216,43 @@ describe('address resolution', () => {
             return { view, showAgain };
         };
 
-        it('keeps a real "no name" for the session', async () => {
+        it('keeps an answer for 10 minutes, then asks again and shows the old one meanwhile', async () => {
             jest.useFakeTimers();
-            const resolve = jest.fn().mockResolvedValue(null);
-            const { showAgain } = remountable(resolve);
+            const resolve = jest
+                .fn()
+                .mockResolvedValueOnce([{ label: 'old.eth', source: 'ens' }])
+                .mockReturnValueOnce(new Promise(() => undefined));
+            const { view, showAgain } = remountable(resolve);
             await act(async () => undefined);
 
-            jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS * 10);
+            jest.advanceTimersByTime(RESOLVED_FRESH_MS - 1);
             await showAgain();
             expect(resolve).toHaveBeenCalledTimes(1);
+
+            jest.advanceTimersByTime(1);
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(2);
+            expect(view.container.textContent).toBe('old.eth');
+        });
+
+        it('keeps the last answer when asking again fails', async () => {
+            jest.useFakeTimers();
+            const resolve = jest
+                .fn()
+                .mockResolvedValueOnce([{ label: 'old.eth', source: 'ens' }])
+                .mockRejectedValue(new Error('rpc down'));
+            const { view, showAgain } = remountable(resolve);
+            await act(async () => undefined);
+
+            jest.advanceTimersByTime(RESOLVED_FRESH_MS);
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(2);
+            expect(view.container.textContent).toBe('old.eth');
+
+            // A failure waits the retry delay, not 10 minutes.
+            jest.advanceTimersByTime(RETRY_AFTER_FAILURE_MS);
+            await showAgain();
+            expect(resolve).toHaveBeenCalledTimes(3);
         });
 
         it('asks again after a failure, once the retry delay passed, and shows the name found', async () => {
@@ -215,7 +260,7 @@ describe('address resolution', () => {
             const resolve = jest
                 .fn()
                 .mockRejectedValueOnce(new Error('rpc down'))
-                .mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
+                .mockResolvedValue([{ label: 'vitalik.eth', source: 'ens' }]);
             const { view, showAgain } = remountable(resolve);
             await act(async () => undefined);
             expect(view.container.textContent).toBe('-');
@@ -250,7 +295,7 @@ describe('address resolution', () => {
             const resolve = jest
                 .fn()
                 .mockReturnValueOnce(new Promise(() => undefined))
-                .mockResolvedValue({ label: 'vitalik.eth', source: 'ens' });
+                .mockResolvedValue([{ label: 'vitalik.eth', source: 'ens' }]);
             const { view, showAgain } = remountable(resolve);
             await act(() => {
                 jest.advanceTimersByTime(RESOLVE_TIMEOUT_MS);
@@ -264,10 +309,10 @@ describe('address resolution', () => {
 
         it('gives up after 10 s and ignores a late result', async () => {
             jest.useFakeTimers();
-            let finish: (entry: IAddressEntry | null) => void = () => undefined;
+            let finish: (entry: readonly IAddressEntry[]) => void = () => undefined;
             const resolve = jest.fn(
                 () =>
-                    new Promise<IAddressEntry | null>((res) => {
+                    new Promise<readonly IAddressEntry[]>((res) => {
                         finish = res;
                     }),
             );
@@ -276,8 +321,8 @@ describe('address resolution', () => {
             await act(() => {
                 jest.advanceTimersByTime(10_000);
             });
-            expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
-            await act(() => finish({ label: 'late.eth', source: 'ens' }));
+            expect(result.current).toEqual({ isLoading: false });
+            await act(() => finish([{ label: 'late.eth', source: 'ens' }]));
             expect(result.current.label).toBeUndefined();
             expect(resolve).toHaveBeenCalledTimes(1);
         });
@@ -288,7 +333,82 @@ describe('address resolution', () => {
             await act(() => {
                 jest.advanceTimersByTime(10_001);
             });
-            expect(result.current.isResolved).toBe(true);
+            expect(result.current.isLoading).toBe(false);
+        });
+    });
+
+    describe('ordered list', () => {
+        it('lists every name, by tier: yours (network, then all), accounts, other workspaces, DAO, ENS, other networks', async () => {
+            const entries = entriesOf(
+                [a, 137, own('Polygon thing')],
+                [a, 0, own('Everywhere')],
+                [a, 0, other('Newest', { sourceLabel: 'W1' })],
+                [a, 0, other('Older', { sourceLabel: 'W2' })],
+                [a, 8453, { label: 'Some DAO', source: 'dao' }],
+                [a, 8453, { label: 'Account', source: 'known-account' }],
+                [a, 8453, own('Base Safe')],
+            );
+            const resolve = jest.fn().mockResolvedValue([{ label: 'a.eth', source: 'ens' }]);
+            const { result } = list(a, { entries, resolve }, 8453, true);
+            await act(async () => undefined);
+            expect(result.current.names.map(({ label, chainId }) => `${label}:${chainId}`)).toEqual([
+                'Base Safe:8453',
+                'Everywhere:0',
+                'Account:8453',
+                'Newest:0',
+                'Older:0',
+                'Some DAO:8453',
+                'a.eth:0',
+                'Polygon thing:137',
+            ]);
+            expect(result.current.isLoading).toBe(false);
+        });
+
+        it('gives each name its own warnings', () => {
+            const entries = entriesOf([b, 0, own('Treasury')], [a, 0, other('Treasury')], [a, 137, own('Mine')]);
+            const { result } = list(a, { entries }, 1);
+            expect(result.current.names.map(({ label, warnings }) => [label, warnings])).toEqual([
+                ['Treasury', ['same-name-as-yours']],
+                ['Mine', ['other-network']],
+            ]);
+        });
+
+        it('asks the resolver only when no name is known here, unless the full list is wanted', async () => {
+            const entries = entriesOf([a, 0, own('Treasury')]);
+            const resolve = jest.fn().mockResolvedValue([{ label: 'a.eth', source: 'ens' }]);
+            const inline = list(a, { entries, resolve });
+            await act(async () => undefined);
+            expect(resolve).not.toHaveBeenCalled();
+            expect(inline.result.current.names.map(({ label }) => label)).toEqual(['Treasury']);
+
+            const full = list(a, { entries, resolve }, undefined, true);
+            // The title is known: nothing waits for the resolver.
+            expect(full.result.current).toMatchObject({ names: [{ label: 'Treasury' }], isLoading: true });
+            await act(async () => undefined);
+            expect(resolve).toHaveBeenCalledTimes(1);
+            expect(full.result.current.names.map(({ label }) => label)).toEqual(['Treasury', 'a.eth']);
+        });
+
+        it('keeps several names under one key in the order of the app', () => {
+            const entries = entriesOf([a, 0, other('First', { sourceLabel: 'W1' })], [a, 0, other('Second')]);
+            const { result } = list(a, { entries });
+            expect(result.current.names.map(({ label }) => label)).toEqual(['First', 'Second']);
+        });
+
+        it('wakes the address when a name is added under a key that has one', () => {
+            const out: { current?: string[] } = {};
+            const Show = () => {
+                out.current = useResolveAddress(a).names.map(({ label }) => label);
+                return null;
+            };
+            const tree = (entries: Entries) => (
+                <AddressResolutionProvider entries={entries}>
+                    <Show />
+                </AddressResolutionProvider>
+            );
+            const { rerender } = render(tree(entriesOf([a, 0, other('First')])));
+            rerender(tree(entriesOf([a, 0, other('First')], [a, 0, other('Second')])));
+            expect(out.current).toEqual(['First', 'Second']);
         });
     });
 
@@ -302,7 +422,7 @@ describe('address resolution', () => {
             });
             const addresses = Array.from({ length: 300 }, (_, i) => `0x${(i + 1).toString(16).padStart(40, '0')}`);
             const rows = addresses.map((x) => <Row address={x} key={x} />);
-            const tree = (entries: ReadonlyMap<string, IAddressEntry>) => (
+            const tree = (entries: Entries) => (
                 <AddressResolutionProvider entries={entries}>{rows}</AddressResolutionProvider>
             );
             const { rerender } = render(tree(entriesOf([addresses[0], 0, own('One')])));
@@ -339,17 +459,17 @@ describe('address resolution', () => {
         });
 
         it('clears the cache and ignores old pending results when resolve changes', async () => {
-            let finishOld: (entry: IAddressEntry | null) => void = () => undefined;
+            let finishOld: (entry: readonly IAddressEntry[]) => void = () => undefined;
             const oldResolve = jest.fn(
                 () =>
-                    new Promise<IAddressEntry | null>((res) => {
+                    new Promise<readonly IAddressEntry[]>((res) => {
                         finishOld = res;
                     }),
             );
-            const newResolve = jest.fn().mockResolvedValue({ label: 'new.eth', source: 'ens' });
+            const newResolve = jest.fn().mockResolvedValue([{ label: 'new.eth', source: 'ens' }]);
             const out: { current?: string } = {};
             const Show = () => {
-                out.current = useResolveAddress(a).label;
+                out.current = useResolveAddress(a).names[0]?.label;
                 return null;
             };
             const tree = (resolve: AddressResolver) => (
@@ -361,14 +481,14 @@ describe('address resolution', () => {
             rerender(tree(newResolve));
             await act(async () => undefined);
             expect(out.current).toBe('new.eth');
-            await act(() => finishOld({ label: 'old.eth', source: 'ens' }));
+            await act(() => finishOld([{ label: 'old.eth', source: 'ens' }]));
             expect(out.current).toBe('new.eth');
             expect(newResolve).toHaveBeenCalledTimes(1);
         });
 
         it('keeps at most 5000 resolved addresses, oldest dropped first', async () => {
             const resolve = jest.fn((x: string) =>
-                Promise.resolve({ label: `n${x.slice(-6)}`, source: 'ens' as const }),
+                Promise.resolve([{ label: `n${x.slice(-6)}`, source: 'ens' as const }]),
             );
             const hex = (i: number) => `0x${(i + 1).toString(16).padStart(40, '0')}`;
             const Row = ({ i }: { i: number }) => {
@@ -418,25 +538,35 @@ describe('address resolution', () => {
                         source,
                         warnings: [warning],
                         isLoading: false,
-                        isResolved: true,
                     };
                     const fromEntries = hook(a, { entries: entriesOf([a, 0, entry]) });
                     expect(fromEntries.result.current).toMatchObject(expected);
-                    const fromResolver = hook(b, { resolve: () => Promise.resolve(entry) });
+                    const fromResolver = hook(b, { resolve: () => Promise.resolve([entry]) });
                     await act(async () => undefined);
                     expect(fromResolver.result.current).toMatchObject(expected);
                 }
             },
         );
 
+        it('treats a blank name from the resolver as no name', async () => {
+            const { result } = hook(a, { resolve: () => Promise.resolve([{ label: '  ', source: 'ens' }]) });
+            await act(async () => undefined);
+            expect(result.current).toEqual({ isLoading: false });
+        });
+
+        it('carries the self-reported mark of a name', () => {
+            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
+            expect(hook(a, { entries }).result.current).toMatchObject({ label: 'Lido DAO', isSelfReported: true });
+        });
+
         it('treats a blank name as no name', () => {
             const { result } = hook(a, { entries: entriesOf([a, 0, own('   ')]) });
-            expect(result.current).toEqual({ warnings: [], isLoading: false, isResolved: true });
+            expect(result.current).toEqual({ isLoading: false });
         });
 
         it('flags a look-alike name from a resolver or the accounts like an address-like ENS name', async () => {
             const fromResolver = hook(b, {
-                resolve: () => Promise.resolve({ label: 'OxAbC1…dEf2', source: 'ens' as const }),
+                resolve: () => Promise.resolve([{ label: 'OxAbC1…dEf2', source: 'ens' as const }]),
             });
             await act(async () => undefined);
             expect(fromResolver.result.current).toMatchObject({
@@ -475,7 +605,7 @@ describe('address resolution', () => {
             expect(hook(b, { entries }).result.current.warnings).toEqual(['same-name-as-yours']);
             const ens = hook(c, {
                 entries,
-                resolve: () => Promise.resolve({ label: 'treasury', source: 'ens' as const }),
+                resolve: () => Promise.resolve([{ label: 'treasury', source: 'ens' as const }]),
             });
             await act(async () => undefined);
             expect(ens.result.current.warnings).toEqual(['same-name-as-yours']);
@@ -508,6 +638,11 @@ describe('address resolution', () => {
             expect(hook(b, { entries }).result.current.warnings).toEqual(['same-name-as-yours']);
         });
 
+        it('warns on a DAO name equal to one of yours for another address', () => {
+            const entries = entriesOf([a, 0, own('Treasury')], [b, 0, { label: 'Treasury', source: 'dao' }]);
+            expect(hook(b, { entries }).result.current.warnings).toEqual(['same-name-as-yours']);
+        });
+
         it('never counts other workspaces or ENS as yours', () => {
             const entries = entriesOf([a, 0, other('Treasury')], [b, 0, other('Treasury')]);
             expect(hook(b, { entries }).result.current.warnings).toEqual([]);
@@ -516,10 +651,10 @@ describe('address resolution', () => {
         it('wakes the shown address when an own name is added', () => {
             const out: { current?: string[] } = {};
             const Show = () => {
-                out.current = useResolveAddress(b).warnings;
+                out.current = useResolveAddress(b).names[0]?.warnings;
                 return null;
             };
-            const tree = (entries: ReadonlyMap<string, IAddressEntry>) => (
+            const tree = (entries: Entries) => (
                 <AddressResolutionProvider entries={entries}>
                     <Show />
                 </AddressResolutionProvider>
@@ -536,7 +671,7 @@ describe('address resolution', () => {
 
         it('finds your bound name by address on every network: elsewhere with its network and a warning', async () => {
             const entries = entriesOf([a, 8453, bound]);
-            const resolve = jest.fn().mockResolvedValue(null);
+            const resolve = jest.fn().mockResolvedValue([]);
             expect(hook(a, { entries, resolve, chainId: 8453 }).result.current).toMatchObject({
                 label: 'Base Safe',
                 chainId: 8453,
@@ -582,7 +717,7 @@ describe('address resolution', () => {
 
         it('asks ENS of this network before a name saved for another network, and shows ENS when it answers', async () => {
             const entries = entriesOf([a, 137, own('Polygon thing')]);
-            const resolve = jest.fn().mockResolvedValue({ label: 'here.eth', source: 'ens' });
+            const resolve = jest.fn().mockResolvedValue([{ label: 'here.eth', source: 'ens' }]);
             const { result } = hook(a, { entries, resolve, chainId: 1 });
             // While ENS is asked, the name from another network does not show.
             expect(result.current).toMatchObject({ isLoading: true });
@@ -594,7 +729,7 @@ describe('address resolution', () => {
 
         it('shows the name saved for another network when ENS has none', async () => {
             const entries = entriesOf([a, 137, own('Polygon thing')]);
-            const { result } = hook(a, { entries, resolve: () => Promise.resolve(null), chainId: 1 });
+            const { result } = hook(a, { entries, resolve: () => Promise.resolve([]), chainId: 1 });
             await act(async () => undefined);
             expect(result.current).toMatchObject({ label: 'Polygon thing', warnings: ['other-network'] });
         });
@@ -636,7 +771,7 @@ describe('address resolution', () => {
     });
 
     describe('useResolveAddressText', () => {
-        const text = (address: string, entries: ReadonlyMap<string, IAddressEntry>) =>
+        const text = (address: string, entries: Entries) =>
             renderHook(() => useResolveAddressText(address), { wrapper: wrapper({ entries }) }).result.current;
 
         it('returns the label, the text form for another workspace, or the short address', () => {
@@ -658,8 +793,14 @@ describe('address resolution', () => {
             expect(renderHook(() => useResolveAddressText('You')).result.current).toBe('You');
         });
 
+        it('marks a name the entity chose for itself', () => {
+            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
+            expect(text(a, entries)).toBe('Lido DAO (self-reported)');
+            expect(text(a, entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]))).toBe('Lido DAO');
+        });
+
         it('returns the full checksummed address instead of the short one with showCompleteAddress', () => {
-            const full = (entries: ReadonlyMap<string, IAddressEntry>) =>
+            const full = (entries: Entries) =>
                 renderHook(() => useResolveAddressText(a, undefined, { showCompleteAddress: true }), {
                     wrapper: wrapper({ entries }),
                 }).result.current;

@@ -11,6 +11,7 @@ import {
 } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext } from '../addressResolution/addressResolutionProvider';
+import type { IResolvedName } from '../addressResolution/addressResolutionStore';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
 import { Button } from '../button';
 import { useGukCoreContext } from '../gukCoreProvider';
@@ -179,10 +180,172 @@ const EndKeptName: React.FC<{ name: string; ref: React.Ref<HTMLElement> }> = ({ 
     );
 };
 
-const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
-    const inheritedInteractiveAncestor = useContext(InteractiveAncestorContext);
+// Where a name comes from, muted: the workspace it was saved in (another workspace shows as its chip), the DAO or
+// ENS, and the network when it was saved for one.
+const NameScope: React.FC<{ name: IResolvedName; texts: CoreCopy['addressOutput'] }> = ({ name, texts }) => {
+    const sourceText = {
+        // The name of the workspace, or the generic text when it has none.
+        workspace: name.sourceLabel || texts.sourceWorkspace,
+        'known-account': name.sourceLabel || texts.sourceKnownAccount,
+        dao: name.isSelfReported ? texts.sourceDaoSelfReported : texts.sourceDao,
+        ens: texts.sourceEns,
+    };
+
+    return name.source === 'other-workspace' ? (
+        <>
+            <span className="sr-only">{texts.sourceOtherWorkspace(name.sourceLabel ?? '')}</span>
+            <AddressChip name={name.sourceLabel ?? ''} />
+        </>
+    ) : (
+        <bdi>{sourceText[name.source]}</bdi>
+    );
+};
+
+// Your own names: those of your workspace and its accounts.
+const isOwnSource = (name: IResolvedName) => name.source === 'workspace' || name.source === 'known-account';
+
+// The muted mark after a name the entity chose for itself.
+const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ texts }) => (
+    <span className="shrink-0 text-surface-secondary">{texts.selfReported}</span>
+);
+
+// A name saved for one network says which; one for all networks says nothing.
+const networkTextOf = (name: IResolvedName | undefined, texts: CoreCopy['addressOutput']) =>
+    name != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
+
+interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'addressOnly'> {
+    override?: { label: string; warnings: WarningCode[] };
+    close: () => void;
+}
+
+// The popover of an address: its title with its scope and warnings, every other name with its scope, then the full
+// address. Opening it asks for the full list, so names hidden behind the first one load.
+const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
+    const { address, chainId, addressOnly = false, override, close } = props;
     const contextChainId = useContext(AddressNetworkContext);
     const onEdit = useContext(AddressEditContext);
+    const { copy: copyTexts } = useGukCoreContext();
+    const texts = copyTexts.addressOutput;
+
+    // An entity's own name (`label`) titles the popover alone: nothing is looked up.
+    const resolved = useResolveAddress(addressOnly || override != null ? undefined : address, chainId, {
+        full: true,
+    });
+    const { names } = resolved;
+    const [title, ...others] = names;
+    const warnings = override?.warnings ?? title?.warnings ?? [];
+    const checksumAddress = addressUtils.getChecksum(address);
+    const titleText = override?.label ?? title?.label ?? formatShortAddress(address);
+    const networkText = networkTextOf(title, texts);
+    // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
+    const titleKey = title?.label.toLowerCase();
+    const rowKeyOf = (name: IResolvedName) =>
+        `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
+    const otherRows = [
+        ...new Map(
+            others
+                .filter((name) => name.label.toLowerCase() !== titleKey)
+                .map((name) => [rowKeyOf(name), name] as const),
+        ),
+    ].map(([key, name]) => ({ key, name }));
+
+    // An address can be named whenever it has no good name of yours on this network or on all networks: a name of
+    // yours saved only for another network still lets you name it here. Your own name that fails the checks is
+    // renamed. An entity's own name (`label`) is not edited here.
+    const network = chainId ?? contextChainId;
+    const isFailing = (name: IResolvedName) =>
+        name.warnings.includes('invalid-label') || name.warnings.includes('address-like-name');
+    const isYoursHere = (name: IResolvedName) => isOwnSource(name) && (name.chainId === 0 || name.chainId === network);
+    const hasGoodOwnName = names.some((name) => isYoursHere(name) && !isFailing(name));
+    const isEditable =
+        onEdit != null && !addressOnly && override == null && !hasGoodOwnName && !(title == null && resolved.isLoading);
+    const editText = title != null && isOwnSource(title) && isFailing(title) ? texts.rename : texts.nameThisAddress;
+
+    return (
+        <>
+            <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
+                <span className="flex items-center justify-between gap-related">
+                    <PopoverTitle>{titleText}</PopoverTitle>
+                    {(networkText != null || isEditable) && (
+                        <span className="flex shrink-0 items-center gap-related">
+                            {networkText != null && (
+                                <span
+                                    // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                                    className="text-xs text-surface-secondary"
+                                >
+                                    {networkText}
+                                </span>
+                            )}
+                            {isEditable && (
+                                <Button
+                                    aria-label={editText}
+                                    iconLeft={IconType.PEN}
+                                    onClick={() => {
+                                        close();
+                                        onEdit(checksumAddress, network);
+                                    }}
+                                    size="sm"
+                                    title={editText}
+                                    variant="tertiary"
+                                />
+                            )}
+                        </span>
+                    )}
+                </span>
+                {title != null && (
+                    <span
+                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                        className="flex items-center gap-tight--fixed-6 text-xs text-surface-secondary"
+                    >
+                        <NameScope name={title} texts={texts} />
+                    </span>
+                )}
+            </span>
+            {/* The warnings stand apart from the title: 20px below it, where the other blocks are 12px apart. */}
+            {sortWarnings(warnings).map((warning, index) => (
+                <span
+                    className={classNames(
+                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                        'flex items-center gap-tight--fixed-6 px-inset-tight text-xs text-warning-primary',
+                        { 'mt-related--fixed-8': index === 0 },
+                    )}
+                    key={warning}
+                >
+                    <WarningLineIcon />
+                    <span className="min-w-0 grow">{texts[warningTextKey[warning]]}</span>
+                </span>
+            ))}
+            {/* The other names of the address, best first, each with its scope on the right: one block. */}
+            {otherRows.length > 0 && (
+                <span className="flex flex-col gap-tight px-inset-tight">
+                    {otherRows.map(({ key, name }) => {
+                        const otherNetworkText = networkTextOf(name, texts);
+
+                        return (
+                            <span className="flex items-center justify-between gap-related" key={key}>
+                                <span className="flex min-w-0 items-center gap-x-tight">
+                                    <WarningIcons texts={texts} warnings={name.warnings} />
+                                    <bdi className="truncate">{name.label}</bdi>
+                                </span>
+                                <span
+                                    // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                                    className="flex shrink-0 items-center gap-tight--fixed-6 text-xs text-surface-secondary"
+                                >
+                                    <NameScope name={name} texts={texts} />
+                                    {otherNetworkText != null && <span>{otherNetworkText}</span>}
+                                </span>
+                            </span>
+                        );
+                    })}
+                </span>
+            )}
+            <PopoverValue copyLabel={texts.copyAddress} value={checksumAddress} />
+        </>
+    );
+};
+
+const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
+    const inheritedInteractiveAncestor = useContext(InteractiveAncestorContext);
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
@@ -207,8 +370,9 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     // With `addressOnly` the label only titles the popover: the inline text stays the short address.
     const override = checkOverride(label);
     const hasLabelProp = override != null;
-    const resolvedLabel = hasLabelProp ? undefined : resolved.label;
-    const warnings = override?.warnings ?? resolved.warnings;
+    const title = hasLabelProp ? undefined : resolved.names[0];
+    const resolvedLabel = title?.label;
+    const warnings = override?.warnings ?? title?.warnings ?? [];
 
     const rootRef = useRef<HTMLSpanElement>(null);
     const labelRef = useRef<HTMLElement>(null);
@@ -220,15 +384,11 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
     let shownLabel: string | undefined;
     if (override != null && !addressOnly) {
         shownLabel = override.label;
-    } else if (resolvedLabel != null) {
-        shownLabel =
-            text && resolved.source != null
-                ? formatAddressText({ ...resolved, label: resolvedLabel, source: resolved.source })
-                : resolvedLabel;
+    } else if (title != null) {
+        shownLabel = text ? formatAddressText(title) : title.label;
     }
 
-    const chipName =
-        !(hasLabelProp || text) && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
+    const chipName = !text && title?.source === 'other-workspace' ? title.sourceLabel : undefined;
 
     let content: React.ReactNode;
     if (shownLabel != null) {
@@ -248,6 +408,7 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
                         {shownLabel}
                     </bdi>
                 )}
+                {title?.isSelfReported && <SelfReportedMark texts={texts} />}
             </>
         );
     } else {
@@ -265,107 +426,23 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
             </Link>
         );
 
-    const network = chainId ?? contextChainId;
-
-    // An unnamed address can be named, and a name that fails the checks renamed. A good name is edited where it was
-    // saved, and an entity's own name (`label`) is not edited here.
-    const hasFailingName = warnings.includes('invalid-label') || warnings.includes('address-like-name');
-    const isEditable =
-        onEdit != null &&
-        !addressOnly &&
-        !hasLabelProp &&
-        (resolvedLabel == null ? resolved.isResolved : hasFailingName);
-
-    const nameSource = resolvedLabel == null ? undefined : resolved.source;
-    // The source of the name, muted: the workspace it comes from, or ENS. Another workspace shows as its chip.
-    const sourceText = {
-        // The name of the workspace, or the generic text when it has none.
-        workspace: resolved.sourceLabel || texts.sourceWorkspace,
-        'known-account': resolved.sourceLabel || texts.sourceKnownAccount,
-        ens: texts.sourceEns,
-    };
-    // A name saved for one network says which; one for all networks says nothing.
-    const networkText =
-        nameSource != null && resolved.chainId != null && resolved.chainId !== 0
-            ? (resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId))
-            : undefined;
-
-    // The title is the name, or the short form when there is none: the address's current name.
     const popoverContent = (close: () => void) => (
-        <>
-            <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
-                <span className="flex items-center justify-between gap-related">
-                    <PopoverTitle>{override?.label ?? resolvedLabel ?? shortAddress}</PopoverTitle>
-                    {(networkText != null || isEditable) && (
-                        <span className="flex shrink-0 items-center gap-related">
-                            {networkText != null && (
-                                <span
-                                    // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                                    className="text-xs text-surface-secondary"
-                                >
-                                    {networkText}
-                                </span>
-                            )}
-                            {isEditable && (
-                                <Button
-                                    aria-label={texts.nameThisAddress}
-                                    iconLeft={IconType.PEN}
-                                    onClick={() => {
-                                        close();
-                                        onEdit(checksumAddress, network);
-                                    }}
-                                    size="sm"
-                                    title={texts.nameThisAddress}
-                                    variant="tertiary"
-                                />
-                            )}
-                        </span>
-                    )}
-                </span>
-                {nameSource != null && (
-                    <span
-                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                        className="flex items-center gap-tight--fixed-6 text-xs text-surface-secondary"
-                    >
-                        {nameSource === 'other-workspace' ? (
-                            <>
-                                <span className="sr-only">
-                                    {texts.sourceOtherWorkspace(resolved.sourceLabel ?? '')}
-                                </span>
-                                <AddressChip name={resolved.sourceLabel ?? ''} />
-                            </>
-                        ) : (
-                            <bdi>{sourceText[nameSource]}</bdi>
-                        )}
-                    </span>
-                )}
-            </span>
-            {/* The warnings stand apart from the title: 20px below it, where the other blocks are 12px apart. */}
-            {sortWarnings(warnings).map((warning, index) => (
-                <span
-                    className={classNames(
-                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                        'flex items-center gap-tight--fixed-6 px-inset-tight text-xs text-warning-primary',
-                        { 'mt-related--fixed-8': index === 0 },
-                    )}
-                    key={warning}
-                >
-                    <WarningLineIcon />
-                    <span className="min-w-0 grow">{texts[warningTextKey[warning]]}</span>
-                </span>
-            ))}
-            <PopoverValue copyLabel={texts.copyAddress} value={checksumAddress} />
-        </>
+        <AddressPopoverBody
+            address={address}
+            addressOnly={addressOnly}
+            chainId={chainId}
+            close={close}
+            override={override}
+        />
     );
 
     // The name says where the label comes from and what to check, since it replaces the content of the trigger.
     const triggerName =
         resolvedLabel != null
             ? texts.showAddress([
-                  ...(resolved.source === 'other-workspace'
-                      ? [texts.sourceOtherWorkspace(resolved.sourceLabel ?? '')]
-                      : []),
+                  ...(title?.source === 'other-workspace' ? [texts.sourceOtherWorkspace(title.sourceLabel ?? '')] : []),
                   resolvedLabel,
+                  ...(title?.isSelfReported ? [texts.selfReported] : []),
                   ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
               ])
             : undefined;
@@ -436,22 +513,24 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
     // Where the user signs, the entity's own name never takes the place of a name: it is chosen by whoever deployed the
     // contract, so it always shows muted and marked, after the resolved name when there is one. A resolved name that
     // looks like an address is not shown, and a line says so.
-    const isResolvedNameHidden = resolved.warnings.includes('address-like-name');
-    const resolvedName = isResolvedNameHidden ? undefined : resolved.label;
+    const [name] = resolved.names;
+    const isResolvedNameHidden = name?.warnings.includes('address-like-name') ?? false;
+    const resolvedName = isResolvedNameHidden ? undefined : name?.label;
     const entityName =
         override != null && override.label.toLowerCase() !== resolvedName?.toLowerCase() ? override.label : undefined;
     // A hidden name has its own line, below, so its warning is not repeated.
     const warnings = [
         ...new Set([
-            ...(isResolvedNameHidden ? [] : resolved.warnings),
+            ...(isResolvedNameHidden ? [] : (name?.warnings ?? [])),
             ...(entityName == null ? [] : (override?.warnings ?? [])),
         ]),
     ];
-    const chipName = resolvedName != null && resolved.source === 'other-workspace' ? resolved.sourceLabel : undefined;
+    const chipName = resolvedName != null && name?.source === 'other-workspace' ? name.sourceLabel : undefined;
     // Where the name comes from, said to a screen reader before it when an entity name follows.
     const sourceText = {
-        workspace: resolved.sourceLabel || texts.sourceWorkspace,
-        'known-account': resolved.sourceLabel || texts.sourceKnownAccount,
+        workspace: name?.sourceLabel || texts.sourceWorkspace,
+        'known-account': name?.sourceLabel || texts.sourceKnownAccount,
+        dao: texts.sourceDao,
         ens: texts.sourceEns,
     };
 
@@ -475,13 +554,11 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
                         <AddressChip name={chipName} />
                     </>
                 )}
-                {resolvedName != null &&
-                    entityName != null &&
-                    resolved.source != null &&
-                    resolved.source !== 'other-workspace' && (
-                        <span className="sr-only">{sourceText[resolved.source]}: </span>
-                    )}
+                {resolvedName != null && entityName != null && name != null && name.source !== 'other-workspace' && (
+                    <span className="sr-only">{sourceText[name.source]}: </span>
+                )}
                 {resolvedName != null && <bdi className="truncate">{resolvedName}</bdi>}
+                {resolvedName != null && name?.isSelfReported && <SelfReportedMark texts={texts} />}
                 {entityName != null && (
                     <span className="flex min-w-0 shrink items-center gap-x-tight text-surface-tertiary">
                         {resolvedName != null && <span aria-hidden={true}>·</span>}
@@ -506,9 +583,7 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
               ...sortWarnings(warnings).map((warning) => (
                   <SigningWarning key={warning}>
                       {warning === 'other-network'
-                          ? texts.otherNetworkOnSigning(
-                                resolved.networkLabel ?? texts.unknownNetwork(resolved.chainId ?? ''),
-                            )
+                          ? texts.otherNetworkOnSigning(name?.networkLabel ?? texts.unknownNetwork(name?.chainId ?? ''))
                           : texts[warningTextKey[warning]]}
                   </SigningWarning>
               )),

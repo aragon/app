@@ -10,7 +10,7 @@ nearest `<AddressResolutionProvider />`, so any widget that shows an address get
 ```tsx
 import { AddressNetworkProvider, AddressResolutionProvider, addressEntryKey } from '@aragon/gov-ui-kit';
 
-const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', source: 'workspace' }]]);
+const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', source: 'workspace' }]]]);
 
 <AddressResolutionProvider entries={entries} resolve={resolve} onEdit={openNameDialog}>
     <AddressNetworkProvider chainId={8453}>
@@ -19,27 +19,36 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
 </AddressResolutionProvider>;
 ```
 
-- **`entries`**: the known addresses, keyed by `addressEntryKey(address, chainId)`, which is the lowercase address, a
-  colon and the chain id (`0xabc…:8453`). Chain id `0` means all networks; any other id scopes the name to that network.
-  One entry per key: the app picks the winner when two names share a key. A name with no label is ignored. Names are
-  found by address: every tier for the network, then for all networks, ENS included (the resolver is asked first);
-  only when none has a name, your own workspace names for another network, the lowest chain id first. A name taken from another network shows its network and, when
+- **`entries`**: the names of known addresses, keyed by `addressEntryKey(address, chainId)`, which is the lowercase
+  address, a colon and the chain id (`0xabc…:8453`). Chain id `0` means all networks; any other id scopes the names to
+  that network. A key holds a list: every name the app has for it. A blank name is ignored. `isSelfReported` marks a
+  `dao` name the entity chose for itself: it shows `(self-reported)` after it, muted, and its popover scope reads "Name
+  set by the DAO".
+- **The list of names.** Every name of an address, best first, by source: your workspace, the accounts of your
+  workspace, other workspaces (in the app's order: newest first), DAOs and their plugins (`dao`), ENS, then your own
+  names saved for another network, the lowest chain id first. Inside a source, the name for the network comes before
+  the one for all networks. The first name is the title. A name taken from another network shows its network and, when
   the network is known, the `other-network` warning, since the same address can be another contract there.
-- **`resolve`**: called once for each unknown address, and again after a failed lookup, with a 10 second limit. Keep the function stable: a new one clears
-  what was resolved. Return `null` for an address with no name: it is not asked again. Throw or reject when the lookup
-  fails: the address shows no name, and is asked again when it is next shown after a minute. A timeout counts as a
-  failure.
-  While that retry runs, the address is loading again, as on a first lookup: up to the 10 second limit if the RPC hangs.
-- **`onEdit`**: turns on the "Name this address" pencil beside the popover title of an address that shows no name, or
-  whose name fails the checks. It goes away with the popover (`popover={false}`).
+- **`resolve`**: asked for an address with no name here, or when its full list is shown (a popover, the form that
+  names it), with a 10 second limit. Keep the function stable: a new one clears what was resolved. Return a list of
+  names, empty for none. An answer is kept for 10 minutes; after that it still shows while it is asked again. Throw or
+  reject when the lookup fails: the last answer stays, and the address is asked again when it is next shown after a
+  minute. A timeout counts as a failure. While the first lookup of an address runs, it is loading, up to the 10 second
+  limit if the RPC hangs; names saved for another network wait for it.
+- **`onEdit`**: turns on the pencil beside the popover title of an address with no good name of your own workspace:
+  "Name this address" when it has no good name of yours (your workspace or its accounts) on this network or on all
+  networks, "Rename" when the title is a name of yours that fails the checks. A name of yours saved only for another
+  network leaves the pencil, so the address can be named here. It goes away with the popover (`popover={false}`).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
-- **`useResolveAddress(address, chainId?)`**: `{ label, source, sourceLabel, chainId, networkLabel, warnings, isLoading,
-  isResolved }`.
+- **`useResolveAddress(address, chainId?, { full? })`**: `{ names, isLoading }`, each name with its `label`, `source`,
+  `sourceLabel`, `chainId`, `networkLabel` and `warnings`. With `full`, the resolver is asked even when a name is known.
 - **`useResolveAddressText(address, chainId?)`**: the same name as a string, for places that cannot draw a component
-  (native select options, chart text, the page title). A name from another workspace reads `workspace › name`. A name
-  that needs a warning (`invalid-label`, `other-network`) gives the short address. `getResolvedAddressText(resolved)` is
-  the same rule for a result of `useResolveAddress`: read the name through it, never `label` alone.
+  (native select options, chart text, the page title). A name from another workspace reads `workspace › name`, and a
+  self-reported one `name (self-reported)`. A name that needs a warning (`invalid-label`, `other-network`) gives the
+  short address. `getResolvedAddressText(resolved, selfReportedText)` is the same rule for a result of
+  `useResolveAddress`, given the kit's `copy.addressOutput.selfReported`: read the name through it, never a `label`
+  alone.
 - **`<AddressDisplayBoundary />`**: for screens where the user approves or signs. Below it every `AddressOutput` shows
   the full address with its copy button, then the name on the line below when there is one, with no popover and no
   edit button, and each warning as a line of text (icon and text on the warning colour) under them. An unnamed address
@@ -49,8 +58,9 @@ const entries = new Map([[addressEntryKey(address, 0), { label: 'Treasury', sour
   short address, never a name, with the popover holding the full address and its copy button. Pass the entity's name as
   `label`: it titles the popover (after the usual checks), and no name is looked up. Use it instead of a plain
   `truncateAddress` text.
-- **The popover**: titled with the name, or with the short address when there is none. It holds the full address and
-  the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash, a
+- **The popover**: titled with the first name and its source, or with the short address when there is none. Below
+  come the other names, each with its source on the right; one that reads like the title is left out. Opening it asks
+  for the full list. It ends with the full address and the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a transaction hash, a
   permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover, titled with the short
   form and holding the full value and its copy button. It is never looked up.
 

@@ -709,7 +709,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
                     new Map([
                         [
                             addressEntryKey(memberAddress, 0),
-                            { label: 'member.eth', source: 'ens' as const },
+                            [{ label: 'member.eth', source: 'ens' as const }],
                         ],
                     ])
                 }
@@ -742,10 +742,12 @@ describe('<WorkspaceMemberListDefault /> component', () => {
                                 memberAddress,
                                 networkDefinitions[Network.POLYGON_MAINNET].id,
                             ),
-                            {
-                                label: 'Polygon signer',
-                                source: 'workspace' as const,
-                            },
+                            [
+                                {
+                                    label: 'Polygon signer',
+                                    source: 'workspace' as const,
+                                },
+                            ],
                         ],
                     ])
                 }

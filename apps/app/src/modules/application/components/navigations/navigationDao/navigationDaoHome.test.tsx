@@ -18,7 +18,7 @@ describe('<NavigationDaoHome /> component', () => {
     const entries = new Map([
         [
             addressEntryKey(address, chainId),
-            { label: 'Treasury', source: 'workspace' as const },
+            [{ label: 'Treasury', source: 'workspace' as const }],
         ],
     ]);
 

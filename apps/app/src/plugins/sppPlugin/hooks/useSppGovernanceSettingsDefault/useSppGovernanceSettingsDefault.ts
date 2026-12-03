@@ -1,6 +1,7 @@
 import {
     ChainEntityType,
     getResolvedAddressText,
+    useGukCoreContext,
     useResolveAddress,
 } from '@aragon/gov-ui-kit';
 import type { IUseGovernanceSettingsParams } from '@/modules/settings/types';
@@ -24,7 +25,11 @@ export const useSppGovernanceSettingsDefault = (
 
     // The name row shows only when the address book or ENS names the body with a name plain text can show; the address
     // row always shows.
-    const name = getResolvedAddressText(useResolveAddress(pluginAddress));
+    const { copy } = useGukCoreContext();
+    const name = getResolvedAddressText(
+        useResolveAddress(pluginAddress),
+        copy.addressOutput.selfReported,
+    );
     const url = buildEntityUrl({
         type: ChainEntityType.ADDRESS,
         id: pluginAddress,

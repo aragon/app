@@ -63,7 +63,7 @@ describe('<Wallet /> component', () => {
 
     it('names the user address through the address resolution service, with no lookup of its own', () => {
         const user = { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' };
-        const entries = new Map([[addressEntryKey(user.address, 0), { label: 'vitalik', source: 'ens' as const }]]);
+        const entries = new Map([[addressEntryKey(user.address, 0), [{ label: 'vitalik', source: 'ens' as const }]]]);
 
         render(
             <AddressResolutionProvider entries={entries}>{createTestComponent({ user })}</AddressResolutionProvider>,
@@ -94,7 +94,7 @@ describe('<Wallet /> component', () => {
     it('renders the user name when one is provided, over the resolved name', () => {
         const user = { address: '0x0987654321098765432109876543210987654321', name: 'vitalik.eth' };
         const entries = new Map([
-            [addressEntryKey(user.address, 0), { label: 'Ops wallet', source: 'workspace' as const }],
+            [addressEntryKey(user.address, 0), [{ label: 'Ops wallet', source: 'workspace' as const }]],
         ]);
 
         render(

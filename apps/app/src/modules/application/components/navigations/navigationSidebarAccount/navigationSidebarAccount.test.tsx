@@ -68,15 +68,19 @@ describe('<NavigationSidebarAccount /> component', () => {
                         new Map([
                             [
                                 addressEntryKey(address, 0),
-                                {
-                                    label: 'Ops Safe',
-                                    source: 'known-account' as const,
-                                },
+                                [
+                                    {
+                                        label: 'Ops Safe',
+                                        source: 'known-account' as const,
+                                    },
+                                ],
                             ],
                         ])
                     }
                     resolve={() =>
-                        Promise.resolve({ label: 'whomst.eth', source: 'ens' })
+                        Promise.resolve([
+                            { label: 'whomst.eth', source: 'ens' },
+                        ])
                     }
                 >
                     {createTestComponent({ user })}
