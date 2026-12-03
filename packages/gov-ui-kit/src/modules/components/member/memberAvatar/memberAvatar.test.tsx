@@ -61,6 +61,16 @@ describe('<MemberAvatar /> component', () => {
         expect(useEnsAvatarMock).toHaveBeenCalledWith(expect.objectContaining({ query: { enabled: false } }));
     });
 
+    it('looks nothing up for an empty avatarSrc, and falls back to the blockies identicon of the address', () => {
+        const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        render(createTestComponent({ address, avatarSrc: '' }));
+
+        for (const hook of [useEnsAddressMock, useEnsNameMock, useEnsAvatarMock]) {
+            expect(hook).toHaveBeenCalledWith(expect.objectContaining({ query: { enabled: false } }));
+        }
+        expect(blockiesCreateMock).toHaveBeenCalledWith(expect.objectContaining({ seed: address.toLowerCase() }));
+    });
+
     it('displays avatar for a valid ENS name and call related hooks with correct parameters', async () => {
         const ensName = 'vitalik.eth';
         const expectedAvatarUrl = 'ensAvatarUrl';

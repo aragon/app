@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "bee04e4a1291445cb5a09ae735d6b5fab2045d2f",
+            "commit": "90246117fbe7b483eef299dafeec7805fb4a0f77",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -17422,7 +17422,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                 "line": 12,
-                "sha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
             },
             "props": [],
             "stories": [
@@ -17438,7 +17438,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "23f6fc3bfde7ac2ff726ef6da97a605a652ca11113215c5a9adcb72402d129c3"
+                    "sha256": "dcfd497d14f75389c655e34fdefffcc07054e4338826f65ad64f70b4abee2c3d"
                 }
             ],
             "docs": [],
@@ -23375,14 +23375,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                 "line": 38,
-                "sha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                     "line": 12,
-                    "sha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                    "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
                 }
             ],
             "stories": [
@@ -23398,12 +23398,12 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "23f6fc3bfde7ac2ff726ef6da97a605a652ca11113215c5a9adcb72402d129c3"
+                    "sha256": "dcfd497d14f75389c655e34fdefffcc07054e4338826f65ad64f70b4abee2c3d"
                 }
             ],
             "docs": [],
             "usageNotes": [
-                "Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement.",
+                "Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement. An empty string counts too: no lookup, and the blockies identicon shows.",
                 "If the image is unavailable after lookup, its fallback is a deterministic blockies identicon seeded from the resolved address, generated only client-side (not during SSR)."
             ],
             "intent": {
@@ -23472,21 +23472,21 @@
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
                     },
                     {
                         "repository": "kit",
@@ -23500,7 +23500,7 @@
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "56a02be7afc6a6ad551b36aa226f80ece40fffe7b7428297c01f58a2e762b858"
+                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
                     }
                 ],
                 "review": {

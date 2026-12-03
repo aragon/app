@@ -32,9 +32,14 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
         );
     });
 
+    const imageSpies: jest.SpyInstance[] = [];
+
     afterEach(() => {
         useDialogContextSpy.mockReset();
         openSpy.mockClear();
+        for (const spy of imageSpies.splice(0)) {
+            spy.mockRestore();
+        }
     });
 
     const createTestComponent = (aliases: IWorkspaceAlias[]) => {
@@ -67,6 +72,38 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
             screen.getByText(networkDefinitions[Network.BASE_MAINNET].name),
         ).toBeInTheDocument();
         expect(screen.getByText(/addressBook.localNote/)).toBeInTheDocument();
+    });
+
+    it("shows each entry's avatar, else its address pattern, and the icon of its network when bound to one", () => {
+        // The avatar only mounts its image once the browser reports it as loaded, which jsdom never does.
+        imageSpies.push(
+            jest
+                .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+                .mockReturnValue(true),
+            jest
+                .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
+                .mockReturnValue(1),
+        );
+        const cid = 'QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        render(
+            createTestComponent([
+                { ...treasury, avatar: `ipfs://${cid}` },
+                payroll,
+            ]),
+        );
+
+        const images = screen.getAllByRole('img');
+        expect(
+            images.some((image) => image.getAttribute('src')?.includes(cid)),
+        ).toBe(true);
+        // Payroll has no avatar: the pattern drawn from its address.
+        expect(screen.getByAltText('Blockies avatar')).toBeInTheDocument();
+        // Only Payroll is bound to a network.
+        expect(
+            screen.getAllByAltText(
+                networkDefinitions[Network.BASE_MAINNET].name,
+            ),
+        ).toHaveLength(1);
     });
 
     it('filters by name or address, and says when nothing matches', async () => {

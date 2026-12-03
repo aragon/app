@@ -8,13 +8,16 @@ import {
     Dropdown,
     IconType,
     InputSearch,
+    MemberAvatar,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { NetworkBadge } from '@/shared/components/networkBadge';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import type { IWorkspace, IWorkspaceAlias } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceAliasDialogParams } from '../../dialogs/workspaceAliasDialog';
@@ -141,7 +144,7 @@ const WorkspaceAdminAddressBookItem: React.FC<
     IWorkspaceAdminAddressBookItemProps
 > = (props) => {
     const { alias, onEdit, onRemove } = props;
-    const { address, name, network } = alias;
+    const { address, name, network, avatar } = alias;
 
     const { t } = useTranslations();
 
@@ -156,6 +159,20 @@ const WorkspaceAdminAddressBookItem: React.FC<
 
     return (
         <Card className="flex items-center gap-related p-inset-surface">
+            {/* The entry's avatar, else the pattern drawn from its address: an empty source looks nothing up. A name
+             * bound to a network carries its icon, as the account rows do. */}
+            <MemberAvatar
+                address={address}
+                avatarSrc={ipfsUtils.cidToSrc(avatar) ?? ''}
+                badge={
+                    network != null &&
+                    networkDefinitions[network] != null && (
+                        <NetworkBadge network={network} />
+                    )
+                }
+                className="shrink-0"
+                size="md"
+            />
             <div className="flex min-w-0 grow flex-col gap-tight">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-related gap-y-tight">
                     <bdi className="truncate type-body--unstepped text-surface-primary">

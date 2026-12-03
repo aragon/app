@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "1b52082e5baecde379e1c3e35375546e86975ded53a8ca4816bbba50adc2bf23",
+            "sha256": "226a1e5f85ea50c790d54d242c9d41a1e97a95202e2f766944805b02e7eb35f1",
             "totalRecords": 429,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -2269,7 +2269,7 @@
                 }
             ],
             "usageNotes": [
-                "Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement.",
+                "Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement. An empty string counts too: no lookup, and the blockies identicon shows.",
                 "If the image is unavailable after lookup, its fallback is a deterministic blockies identicon seeded from the resolved address, generated only client-side (not during SSR)."
             ],
             "constraints": [

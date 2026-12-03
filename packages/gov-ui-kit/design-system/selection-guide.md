@@ -1159,7 +1159,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **Usage notes**
 
-- Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement.
+- Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement. An empty string counts too: no lookup, and the blockies identicon shows.
 - If the image is unavailable after lookup, its fallback is a deterministic blockies identicon seeded from the resolved address, generated only client-side (not during SSR).
 
 **Use when**

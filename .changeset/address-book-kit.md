@@ -20,7 +20,7 @@ Address names come from the app, not from props.
 - The `copy` prop is removed. There is no inline copy button: copy is in the popover only. Selecting a name and copying it adds its address.
 - `DataList.Item` lets the popover open inside list rows. The popover trigger no longer sets the help cursor.
 
-**Widgets name their addresses through the provider.** `ICompositeAddress` no longer has `name`, so `VoteDataListItem` voters, `AssetTransfer` participants and `ProposalDataListItem` publishers take an address (and avatar or link) only. `MemberDataListItem` no longer takes `ensName`. `ProposalDataListItem` marks the connected publisher with a "You" tag. `Wallet` names the connected address through the provider (or looks up ENS when there is none); its `user.name` still wins. `IWalletUser` is exported. `MemberAvatar` keeps `ensName` as an override.
+**Widgets name their addresses through the provider.** `ICompositeAddress` no longer has `name`, so `VoteDataListItem` voters, `AssetTransfer` participants and `ProposalDataListItem` publishers take an address (and avatar or link) only. `MemberDataListItem` no longer takes `ensName`. `ProposalDataListItem` marks the connected publisher with a "You" tag. `Wallet` names the connected address through the provider (or looks up ENS when there is none); its `user.name` still wins. `IWalletUser` is exported. `MemberAvatar` keeps `ensName` as an override; any `avatarSrc`, an empty string included, turns off its ENS lookups (an empty one shows the address identicon).
 
 **Copy texts.** Added under `addressOutput`: the warnings, the sources, `nameThisAddress`, `copyAddress` and the signing-surface lines.
 
