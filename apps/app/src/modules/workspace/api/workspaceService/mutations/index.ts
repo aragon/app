@@ -1,5 +1,5 @@
 export { useAddWorkspaceAccount } from './useAddWorkspaceAccount';
-export { useCreateDefaultWorkspace } from './useCreateDefaultWorkspace';
+export { useAddWorkspaceAccounts } from './useAddWorkspaceAccounts';
 export { useCreateWorkspace } from './useCreateWorkspace';
 export { useImportWorkspace } from './useImportWorkspace';
 export { useRemoveWorkspaceAccount } from './useRemoveWorkspaceAccount';

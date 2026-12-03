@@ -37,6 +37,9 @@ describe('workspace service', () => {
             unknown
         >;
 
+    const uuidPattern =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
     afterEach(() => {
         localStorage.clear();
         sessionStorage.clear();
@@ -101,29 +104,51 @@ describe('workspace service', () => {
         });
     });
 
-    describe('createDefaultWorkspace', () => {
-        it('persists the default workspace with the given accounts next to the stored ones', async () => {
-            const existing = await workspaceService.createWorkspace({
-                body: buildBody({ name: 'Existing' }),
-            });
-            const accounts = buildBody().accounts;
+    describe('ensureDefaultWorkspace', () => {
+        it('creates an empty default workspace when the registry is empty', async () => {
+            const { workspace, isCreated } =
+                await workspaceService.ensureDefaultWorkspace();
 
-            const workspace =
-                await workspaceService.createDefaultWorkspace(accounts);
-
+            expect(isCreated).toBe(true);
             expect(workspace).toEqual({
-                id: expect.stringMatching(/^my-workspace-[a-f0-9]{8}$/),
+                id: expect.stringMatching(uuidPattern),
                 name: defaultWorkspaceName,
                 description: '',
                 avatar: null,
                 links: [],
-                accounts,
+                accounts: [],
                 targets: [],
             });
             expect(getStoredWorkspaces()).toEqual({
-                [existing.id]: existing,
                 [workspace.id]: workspace,
             });
+        });
+
+        it('returns the first stored workspace without writing when the registry holds one', async () => {
+            const first = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'First' }),
+            });
+            const second = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Second' }),
+            });
+
+            await expect(
+                workspaceService.ensureDefaultWorkspace(),
+            ).resolves.toEqual({ workspace: first, isCreated: false });
+            expect(getStoredWorkspaces()).toEqual({
+                [first.id]: first,
+                [second.id]: second,
+            });
+        });
+
+        it('creates the default workspace only once across calls', async () => {
+            const [firstCall, secondCall] = await Promise.all([
+                workspaceService.ensureDefaultWorkspace(),
+                workspaceService.ensureDefaultWorkspace(),
+            ]);
+
+            expect(secondCall.workspace).toEqual(firstCall.workspace);
+            expect(Object.keys(getStoredWorkspaces())).toHaveLength(1);
         });
 
         it('rejects with a storage error when local storage rejects the write', async () => {
@@ -134,7 +159,7 @@ describe('workspace service', () => {
                 });
 
             await expect(
-                workspaceService.createDefaultWorkspace([]),
+                workspaceService.ensureDefaultWorkspace(),
             ).rejects.toMatchObject({ code: 'workspaceStorageError' });
 
             setItemSpy.mockRestore();
@@ -142,26 +167,29 @@ describe('workspace service', () => {
     });
 
     describe('createWorkspace', () => {
-        it('assigns the ID from the workspace name and persists the workspace', async () => {
+        it('assigns a UUID and persists the workspace', async () => {
             const body = buildBody();
 
             const workspace = await workspaceService.createWorkspace({ body });
 
-            expect(workspace).toEqual({ ...body, id: 'new-workspace' });
-            expect(
-                JSON.parse(localStorage.getItem(workspaceStorageKey)!),
-            ).toEqual({ 'new-workspace': workspace });
+            expect(workspace).toEqual({
+                ...body,
+                id: expect.stringMatching(uuidPattern),
+            });
+            expect(getStoredWorkspaces()).toEqual({
+                [workspace.id]: workspace,
+            });
         });
 
-        it('suffixes the ID when the slug collides with a persisted workspace', async () => {
-            await workspaceService.createWorkspace({
+        it('assigns a distinct ID to workspaces of the same name', async () => {
+            const first = await workspaceService.createWorkspace({
                 body: buildBody({ name: 'Demo' }),
             });
-            const workspace = await workspaceService.createWorkspace({
+            const second = await workspaceService.createWorkspace({
                 body: buildBody({ name: 'Demo' }),
             });
 
-            expect(workspace.id).toEqual('demo-2');
+            expect(second.id).not.toEqual(first.id);
         });
 
         it('keeps the previously created workspaces', async () => {
@@ -172,7 +200,10 @@ describe('workspace service', () => {
                 body: buildBody({ name: 'Second' }),
             });
 
-            expect(getStoredWorkspaces()).toEqual({ first, second });
+            expect(getStoredWorkspaces()).toEqual({
+                [first.id]: first,
+                [second.id]: second,
+            });
         });
 
         it('rejects with a storage error when local storage rejects the write', async () => {
@@ -298,6 +329,72 @@ describe('workspace service', () => {
             ).rejects.toMatchObject({ status: 404 });
         });
     });
+    describe('addWorkspaceAccounts', () => {
+        const [daoAccount] = buildBody().accounts;
+        const safeAccount: IWorkspaceAccount = {
+            id: 'ethereum-sepolia-0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
+            type: WorkspaceAccountType.SAFE,
+            address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
+            network: Network.ETHEREUM_SEPOLIA,
+        };
+
+        it('appends the accounts in one write, skipping held and repeated ones', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+
+            const workspace = await workspaceService.addWorkspaceAccounts({
+                urlParams: { id: created.id },
+                body: {
+                    accounts: [
+                        {
+                            ...daoAccount,
+                            address: daoAccount.address.toLowerCase(),
+                        },
+                        safeAccount,
+                        safeAccount,
+                    ],
+                },
+            });
+
+            expect(workspace).toEqual({
+                ...created,
+                accounts: [daoAccount, safeAccount],
+            });
+            expect(getStoredWorkspaces()).toEqual({ [created.id]: workspace });
+            expect(setItemSpy).toHaveBeenCalledTimes(1);
+
+            setItemSpy.mockRestore();
+        });
+
+        it('returns the stored workspace without writing when no account is new', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+
+            await expect(
+                workspaceService.addWorkspaceAccounts({
+                    urlParams: { id: created.id },
+                    body: { accounts: [] },
+                }),
+            ).resolves.toEqual(created);
+            expect(setItemSpy).not.toHaveBeenCalled();
+
+            setItemSpy.mockRestore();
+        });
+
+        it('rejects with a not-found error for an unknown workspace', async () => {
+            await expect(
+                workspaceService.addWorkspaceAccounts({
+                    urlParams: { id: 'unknown' },
+                    body: { accounts: [safeAccount] },
+                }),
+            ).rejects.toMatchObject({ status: 404 });
+        });
+    });
+
     describe('demo workspace registry', () => {
         const demo = {
             'aragon-demo': {
@@ -385,7 +482,10 @@ describe('workspace service', () => {
             localStorage.clear();
             await workspaceService.importWorkspaceRegistry(exported);
 
-            expect(getStoredWorkspaces()).toEqual({ first, second });
+            expect(getStoredWorkspaces()).toEqual({
+                [first.id]: first,
+                [second.id]: second,
+            });
         });
 
         it('can merge an imported fixture without replacing stored workspaces', async () => {
@@ -401,7 +501,10 @@ describe('workspace service', () => {
                 true,
             );
 
-            expect(getStoredWorkspaces()).toEqual({ existing, ...fixture });
+            expect(getStoredWorkspaces()).toEqual({
+                [existing.id]: existing,
+                ...fixture,
+            });
         });
 
         it('writes the persistent registry and leaves the demo one in place', async () => {
@@ -492,7 +595,9 @@ describe('workspace service', () => {
                     }),
                 ),
             ).rejects.toThrow('not a valid workspace registry');
-            expect(getStoredWorkspaces()).toEqual({ existing });
+            expect(getStoredWorkspaces()).toEqual({
+                [existing.id]: existing,
+            });
         });
 
         it('deletes the stored registry entirely', async () => {
@@ -644,7 +749,11 @@ describe('workspace service', () => {
 
             const imported = await workspaceService.importWorkspace(exported);
 
-            expect(imported).toEqual({ ...existing, id: 'new-workspace-2' });
+            expect(imported).toEqual({
+                ...existing,
+                id: expect.stringMatching(uuidPattern),
+            });
+            expect(imported.id).not.toEqual(existing.id);
             expect(getStoredWorkspaces()).toEqual({
                 [existing.id]: existing,
                 [imported.id]: imported,
@@ -692,17 +801,6 @@ describe('workspace service', () => {
                     }),
                 ),
             ).rejects.toThrow();
-        });
-
-        it('never takes the ID of a demo workspace', async () => {
-            const imported = await workspaceService.importWorkspace(
-                JSON.stringify({
-                    version: 1,
-                    workspace: buildBody({ name: 'Aragon Demo' }),
-                }),
-            );
-
-            expect(imported.id).toEqual('aragon-demo-2');
         });
 
         it('stores the workspace on local storage, leaving the demo registry in place', async () => {

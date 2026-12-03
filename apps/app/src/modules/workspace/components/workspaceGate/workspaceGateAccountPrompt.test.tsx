@@ -1,6 +1,6 @@
 import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
@@ -11,12 +11,7 @@ import {
     WorkspaceAccountInfoType,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
-import {
-    defaultWorkspaceName,
-    type IWorkspace,
-    workspaceService,
-    workspaceServiceKeys,
-} from '../../api/workspaceService';
+import { type IWorkspace, workspaceService } from '../../api/workspaceService';
 import {
     type IWorkspaceGateAccountPromptProps,
     WorkspaceGateAccountPrompt,
@@ -26,10 +21,6 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
     const getWorkspaceListSpy = jest.spyOn(
         workspaceService,
         'getWorkspaceList',
-    );
-    const createDefaultWorkspaceSpy = jest.spyOn(
-        workspaceService,
-        'createDefaultWorkspace',
     );
     const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
@@ -77,7 +68,6 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
 
     afterEach(() => {
         getWorkspaceListSpy.mockReset();
-        createDefaultWorkspaceSpy.mockReset();
         getAccountsSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
@@ -87,7 +77,6 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IWorkspaceGateAccountPromptProps>,
-        queryClient = new QueryClient(),
     ) => {
         const completeProps: IWorkspaceGateAccountPromptProps = {
             accountId,
@@ -96,7 +85,7 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
 
         return (
             <GukModulesProvider>
-                <ReactQueryWrapper client={queryClient}>
+                <ReactQueryWrapper client={new QueryClient()}>
                     <WorkspaceGateAccountPrompt {...completeProps} />
                 </ReactQueryWrapper>
             </GukModulesProvider>
@@ -164,7 +153,6 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
         expect(replaceMock).toHaveBeenCalledWith(
             `/workspace/${firstWorkspace.id}/${accountId}/proposals?status=active`,
         );
-        expect(createDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('opens the same page in the selected workspace', async () => {
@@ -178,54 +166,6 @@ describe('<WorkspaceGateAccountPrompt /> component', () => {
         expect(replaceMock).toHaveBeenCalledWith(
             `/workspace/${secondWorkspace.id}/${accountId}/proposals`,
         );
-    });
-
-    it('offers the default workspace when the reader has none, seeding it only on confirm', async () => {
-        const defaultWorkspace = buildWorkspace({
-            id: 'my-workspace-1a2b3c4d',
-            name: defaultWorkspaceName,
-        });
-        const queryClient = new QueryClient();
-        const invalidateQueriesSpy = jest.spyOn(
-            queryClient,
-            'invalidateQueries',
-        );
-        getWorkspaceListSpy.mockResolvedValue([]);
-        createDefaultWorkspaceSpy.mockResolvedValue(defaultWorkspace);
-        render(createTestComponent(undefined, queryClient));
-
-        expect(
-            await screen.findByRole('radio', {
-                name: `app.workspace.workspaceGateAccountPrompt.newWorkspace (name=${defaultWorkspaceName})`,
-            }),
-        ).toBeChecked();
-        expect(createDefaultWorkspaceSpy).not.toHaveBeenCalled();
-
-        await userEvent.click(getConfirmButton());
-
-        await waitFor(() =>
-            expect(replaceMock).toHaveBeenCalledWith(
-                `/workspace/${defaultWorkspace.id}/${accountId}/proposals`,
-            ),
-        );
-        expect(createDefaultWorkspaceSpy).toHaveBeenCalledWith([]);
-        expect(invalidateQueriesSpy).toHaveBeenCalledWith({
-            queryKey: workspaceServiceKeys.workspaceList(),
-        });
-    });
-
-    it('renders an error when the default workspace cannot be seeded', async () => {
-        getWorkspaceListSpy.mockResolvedValue([]);
-        createDefaultWorkspaceSpy.mockRejectedValue(new Error('failed'));
-        render(createTestComponent());
-
-        await screen.findByRole('radio');
-        await userEvent.click(getConfirmButton());
-
-        expect(
-            await screen.findByText(/workspaceGate\.error\.title$/),
-        ).toBeInTheDocument();
-        expect(replaceMock).not.toHaveBeenCalled();
     });
 
     it('links to the create workspace wizard', async () => {

@@ -8,7 +8,8 @@ import { useWalletConnected } from '@/modules/application/hooks/useWalletConnect
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
-import { useWorkspaceList } from '../../api/workspaceService';
+import { useDefaultWorkspace } from '../../api/workspaceService';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import {
     workspaceAllAccountsSegment,
     workspaceUtils,
@@ -24,20 +25,28 @@ export const WorkspaceEntryPageClient: React.FC<
 > = () => {
     const { t } = useTranslations();
     const router = useRouter();
-    const { data: workspaces, error } = useWorkspaceList();
+    // Retrying is pointless as the registry is read from local storage and fails the same way every time.
+    // Only this route marks Getting started owed when it creates the default workspace, as it is the way in from the
+    // landing page.
+    const { data: defaultWorkspace, error } = useDefaultWorkspace(
+        { marksOnboarding: true },
+        { retry: false },
+    );
     const { address, isConnecting, isReconnecting } = useWalletAccount();
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
 
-    const firstWorkspaceId = workspaces?.[0]?.id;
-    // Only an empty list waits on the wallet. AppKit lags wagmi on load (see DesyncWatcher), so both must agree.
+    const defaultWorkspaceId = defaultWorkspace?.id;
+    // Read once the default workspace is known, as creating it is what marks the onboarding pending.
+    const isOnboardingPending =
+        defaultWorkspaceId != null &&
+        workspaceOnboardingUtils.isOnboardingPending();
+    // Only a pending onboarding waits on the wallet. AppKit lags wagmi on load (see DesyncWatcher), so both must agree.
     const isWalletSettled =
         isMounted &&
         !isConnecting &&
         !isReconnecting &&
         (isConnected || address == null);
-    const isEmptyAndSettled =
-        workspaces != null && firstWorkspaceId == null && isWalletSettled;
 
     // Latched: once shown, Getting started owns the page until it navigates away.
     const [hasGettingStarted, setHasGettingStarted] = useState(false);
@@ -47,11 +56,15 @@ export const WorkspaceEntryPageClient: React.FC<
             return 'gettingStarted';
         }
 
-        if (firstWorkspaceId != null) {
+        if (defaultWorkspaceId == null) {
+            return 'wait';
+        }
+
+        if (!isOnboardingPending) {
             return 'open';
         }
 
-        if (!isEmptyAndSettled) {
+        if (!isWalletSettled) {
             return 'wait';
         }
 
@@ -64,10 +77,10 @@ export const WorkspaceEntryPageClient: React.FC<
     }
 
     useEffect(() => {
-        if (outcome === 'open' && firstWorkspaceId != null) {
+        if (outcome === 'open' && defaultWorkspaceId != null) {
             router.replace(
                 workspaceUtils.getAccountScopeUrl(
-                    firstWorkspaceId,
+                    defaultWorkspaceId,
                     workspaceAllAccountsSegment,
                     'overview',
                 ),
@@ -75,10 +88,10 @@ export const WorkspaceEntryPageClient: React.FC<
         } else if (outcome === 'landing') {
             router.replace('/');
         }
-    }, [outcome, firstWorkspaceId, router]);
+    }, [outcome, defaultWorkspaceId, router]);
 
-    if (outcome === 'gettingStarted') {
-        return <WorkspaceGettingStarted />;
+    if (outcome === 'gettingStarted' && defaultWorkspaceId != null) {
+        return <WorkspaceGettingStarted workspaceId={defaultWorkspaceId} />;
     }
 
     if (error != null) {

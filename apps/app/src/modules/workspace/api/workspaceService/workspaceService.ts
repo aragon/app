@@ -3,7 +3,6 @@ import { addressUtils } from '@aragon/gov-ui-kit';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { IResource } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
-import workspaceDemoFixture from '../../fixtures/workspaceDemo.fixture.json';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     type IWorkspace,
@@ -15,7 +14,9 @@ import {
 } from './domain';
 import type {
     IAddWorkspaceAccountParams,
+    IAddWorkspaceAccountsParams,
     ICreateWorkspaceParams,
+    IEnsureDefaultWorkspaceResult,
     IGetWorkspaceParams,
     IRemoveWorkspaceAccountParams,
     IUpdateWorkspaceDetailsParams,
@@ -269,25 +270,28 @@ class WorkspaceService {
         Object.values(this.getStoredWorkspaces(this.getStorage(scope)));
 
     /**
-     * Persists the default workspace with the given accounts next to the stored ones.
+     * Returns the default workspace, the first one of the persistent registry, and creates an empty "My workspace"
+     * first when the registry holds none, so the app always has a workspace to open.
+     *
+     * Reading and writing happen in one step, so calls racing in the same tab never create two default workspaces.
      *
      * @throws {AragonBackendServiceError} `workspaceStorageError` when browser storage rejects the write.
      */
-    createDefaultWorkspace = async (
-        accounts: IWorkspaceAccount[],
-    ): Promise<IWorkspace> => {
-        const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
-        const defaultWorkspace = this.buildDefaultWorkspace(accounts);
-        this.persistWorkspaces(
-            {
-                ...this.getStoredWorkspaces(target),
-                [defaultWorkspace.id]: defaultWorkspace,
-            },
-            target,
-        );
+    ensureDefaultWorkspace =
+        async (): Promise<IEnsureDefaultWorkspaceResult> => {
+            const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
+            const workspaces = this.getStoredWorkspaces(target);
+            const [storedDefault] = Object.values(workspaces);
 
-        return defaultWorkspace;
-    };
+            if (storedDefault != null) {
+                return { workspace: storedDefault, isCreated: false };
+            }
+
+            const workspace = this.buildDefaultWorkspace();
+            this.persistWorkspaces({ [workspace.id]: workspace }, target);
+
+            return { workspace, isCreated: true };
+        };
 
     createWorkspace = async (
         params: ICreateWorkspaceParams,
@@ -296,10 +300,7 @@ class WorkspaceService {
 
         const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
         const workspaces = this.getStoredWorkspaces(target);
-        const id = workspaceUtils.buildWorkspaceId(
-            body.name,
-            Object.keys(workspaces),
-        );
+        const id = crypto.randomUUID();
         const workspace: IWorkspace = { ...body, id };
 
         this.persistWorkspaces({ ...workspaces, [id]: workspace }, target);
@@ -308,9 +309,7 @@ class WorkspaceService {
     };
 
     /**
-     * Appends an account to a stored workspace, reading and writing the registry in one step rather than taking the
-     * whole workspace from the caller, so a change stored since the caller read it (e.g. from another tab) is kept.
-     * An account the workspace already holds is not added twice.
+     * Appends an account to a stored workspace. See `addWorkspaceAccounts`.
      *
      * @throws {AragonBackendServiceError} `notFoundCode` when the workspace is not stored, `workspaceStorageError`
      * when local storage rejects to write.
@@ -319,8 +318,27 @@ class WorkspaceService {
         params: IAddWorkspaceAccountParams,
     ): Promise<IWorkspace> => {
         const { urlParams, body } = params;
+
+        return this.addWorkspaceAccounts({
+            urlParams,
+            body: { accounts: [body.account] },
+        });
+    };
+
+    /**
+     * Appends accounts to a stored workspace, reading and writing the registry in one step rather than taking the
+     * whole workspace from the caller, so a change stored since the caller read it (e.g. from another tab) is kept.
+     * An account the workspace already holds, or one listed twice, is not added twice. Nothing is written when no
+     * account is new.
+     *
+     * @throws {AragonBackendServiceError} `notFoundCode` when the workspace is not stored, `workspaceStorageError`
+     * when local storage rejects to write.
+     */
+    addWorkspaceAccounts = async (
+        params: IAddWorkspaceAccountsParams,
+    ): Promise<IWorkspace> => {
+        const { urlParams, body } = params;
         const { id } = urlParams;
-        const { account } = body;
 
         const target = this.getWorkspaceStorage(id);
         const workspaces = this.getStoredWorkspaces(target);
@@ -330,19 +348,21 @@ class WorkspaceService {
             throw this.buildNotFoundError(id);
         }
 
-        const isHeld = storedWorkspace.accounts.some((storedAccount) =>
-            workspaceUtils.isSameNetworkAddress(storedAccount, account),
+        const accounts = body.accounts.reduce<IWorkspaceAccount[]>(
+            (current, account) =>
+                current.some((heldAccount) =>
+                    workspaceUtils.isSameNetworkAddress(heldAccount, account),
+                )
+                    ? current
+                    : [...current, account],
+            storedWorkspace.accounts,
         );
 
-        if (isHeld) {
+        if (accounts.length === storedWorkspace.accounts.length) {
             return storedWorkspace;
         }
 
-        const workspace: IWorkspace = {
-            ...storedWorkspace,
-            accounts: [...storedWorkspace.accounts, account],
-        };
-
+        const workspace: IWorkspace = { ...storedWorkspace, accounts };
         this.persistWorkspaces({ ...workspaces, [id]: workspace }, target);
 
         return workspace;
@@ -440,11 +460,7 @@ class WorkspaceService {
 
         const localStorageTarget = this.getPersistentStorage();
         const workspaces = this.getStoredWorkspaces(localStorageTarget);
-        // A demo ID would open the demo in place of the import.
-        const id = workspaceUtils.buildWorkspaceId(body.name, [
-            ...Object.keys(workspaces),
-            ...Object.keys(workspaceDemoFixture),
-        ]);
+        const id = crypto.randomUUID();
         const workspace: IWorkspace = { ...body, id };
 
         this.persistWorkspaces(
@@ -550,18 +566,16 @@ class WorkspaceService {
     };
 
     /**
-     * Builds the default workspace with the given accounts. Its ID gets a random suffix so default workspaces of
-     * different users never share one.
+     * Builds an empty default workspace. Like every workspace, its ID is a UUID: workspace IDs end up in shared URLs,
+     * so they have to be unique across devices.
      */
-    private buildDefaultWorkspace = (
-        accounts: IWorkspaceAccount[],
-    ): IWorkspace => ({
-        id: `${workspaceUtils.slugify(defaultWorkspaceName)}-${crypto.randomUUID().slice(0, 8)}`,
+    private buildDefaultWorkspace = (): IWorkspace => ({
+        id: crypto.randomUUID(),
         name: defaultWorkspaceName,
         description: '',
         avatar: null,
         links: [],
-        accounts,
+        accounts: [],
         targets: [],
     });
 

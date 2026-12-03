@@ -3,6 +3,7 @@ import workspaceDemoFixture from '../../../../src/modules/workspace/fixtures/wor
 
 const featureFlagCookieName = 'aragon.featureFlags.overrides';
 const workspaceStorageKey = 'aragon-workspaces';
+const onboardingStorageKey = 'aragon-ftue-getting-started';
 const aragonDemoName = workspaceDemoFixture['aragon-demo'].name;
 const xmaquinaDemoName = workspaceDemoFixture['xmaquina-demo'].name;
 
@@ -20,10 +21,11 @@ const setWorkspacesFlag = async (
     ]);
 };
 
+// A returning user: a stored workspace and no onboarding pending, which an earlier visit of the test may have left.
 const seedEmptyWorkspace = async (page: Page) => {
     await page.goto('/');
     await page.evaluate(
-        ([key, id]) =>
+        ([key, onboardingKey, id]) => {
             localStorage.setItem(
                 key,
                 JSON.stringify({
@@ -37,10 +39,26 @@ const seedEmptyWorkspace = async (page: Page) => {
                         targets: [],
                     },
                 }),
-            ),
-        [workspaceStorageKey, 'my-workspace-12345678'],
+            );
+            localStorage.removeItem(onboardingKey);
+        },
+        [workspaceStorageKey, onboardingStorageKey, 'my-workspace-12345678'],
     );
 };
+
+const readStoredState = (page: Page) =>
+    page.evaluate(
+        ([key, onboardingKey]) => ({
+            workspaces: Object.values(
+                JSON.parse(localStorage.getItem(key) ?? '{}') as Record<
+                    string,
+                    { name: string }
+                >,
+            ).map(({ name }) => name),
+            onboarding: localStorage.getItem(onboardingKey),
+        }),
+        [workspaceStorageKey, onboardingStorageKey],
+    );
 
 test.describe('First-time workspace experience', () => {
     test('preserves the existing root and hides new routes when disabled', async ({
@@ -347,12 +365,40 @@ test.describe('First-time workspace experience', () => {
             ).toHaveCount(0);
         });
 
-        test('redirects /workspace to the landing page without a workspace or a wallet', async ({
+        test('creates the default workspace and sends a new visitor without a wallet to the landing page', async ({
             page,
         }) => {
             await page.goto('/workspace');
 
             await expect(page).toHaveURL(/\/$/);
+            expect(await readStoredState(page)).toEqual({
+                workspaces: ['My workspace'],
+                onboarding: 'pending',
+            });
+        });
+
+        test('creates the default workspace for a new visitor opening a link to an unknown workspace, and opens it without a wallet', async ({
+            page,
+        }) => {
+            await page.goto('/workspace/unknown-workspace/all/overview');
+
+            // The empty state renders its title as a paragraph, not a heading.
+            await expect(page.getByText('Workspace not found')).toBeVisible();
+            expect(await readStoredState(page)).toEqual({
+                workspaces: ['My workspace'],
+                onboarding: null,
+            });
+
+            await page
+                .getByRole('link', { name: 'Go to my workspaces' })
+                .click();
+
+            await expect(page).toHaveURL(
+                /\/workspace\/[0-9a-f-]{36}\/all\/overview$/,
+            );
+            await expect(
+                page.getByRole('heading', { level: 1, name: 'My workspace' }),
+            ).toBeVisible();
         });
 
         test('opens the stored workspace from /workspace without a wallet', async ({

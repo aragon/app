@@ -8,20 +8,12 @@ import {
     Radio,
     RadioGroup,
 } from '@aragon/gov-ui-kit';
-import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
-import {
-    defaultWorkspaceName,
-    type IWorkspace,
-    useCreateDefaultWorkspace,
-    useWorkspaceList,
-    workspaceServiceKeys,
-} from '../../api/workspaceService';
+import { useWorkspaceList } from '../../api/workspaceService';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceGateAccountPromptProps {
@@ -32,19 +24,13 @@ export interface IWorkspaceGateAccountPromptProps {
 }
 
 /**
- * Value of the option standing in for the default workspace while the registry is empty. It cannot collide with a
- * workspace ID, as it is only offered when there is no workspace.
- */
-const pendingDefaultWorkspaceId = 'pending-default-workspace';
-
-/**
  * Rendered by `WorkspaceGate` in place of the page when the link names a workspace the registry does not hold and
  * an account, e.g. a link shared from another device: it offers to open the same page in one of the reader's
  * workspaces instead.
  *
  * The page is carried over as is (`workspaceUtils.getWorkspaceSwapUrl`), with `router.replace` so that Back does not
- * land on the dead link again. When the registry is empty the default workspace is offered as a pending option and
- * only seeded on confirm, so nothing is written unless the reader acts (see `createWorkspace.md` → Registry).
+ * land on the dead link again. The list is never empty: `WorkspaceGate` creates the default workspace before any of
+ * its states shows.
  */
 export const WorkspaceGateAccountPrompt: React.FC<
     IWorkspaceGateAccountPromptProps
@@ -55,7 +41,6 @@ export const WorkspaceGateAccountPrompt: React.FC<
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const queryClient = useQueryClient();
     const [isNavigating, startTransition] = useTransition();
 
     const { network, address } = daoUtils.parseDaoId(accountId);
@@ -68,20 +53,10 @@ export const WorkspaceGateAccountPrompt: React.FC<
 
     const { data: workspaces } = useWorkspaceList();
 
-    const options =
-        workspaces == null
-            ? []
-            : workspaces.length > 0
-              ? workspaces.map(({ id, name }) => ({ id, label: name }))
-              : [
-                    {
-                        id: pendingDefaultWorkspaceId,
-                        label: t(
-                            'app.workspace.workspaceGateAccountPrompt.newWorkspace',
-                            { name: defaultWorkspaceName },
-                        ),
-                    },
-                ];
+    const options = (workspaces ?? []).map(({ id, name }) => ({
+        id,
+        label: name,
+    }));
 
     const [selectedId, setSelectedId] = useState<string>();
     const activeId = selectedId ?? options[0]?.id;
@@ -97,39 +72,11 @@ export const WorkspaceGateAccountPrompt: React.FC<
             ),
         );
 
-    const handleDefaultWorkspaceCreated = async (workspace: IWorkspace) => {
-        // The list was read while the registry was empty, so it is cached as empty.
-        await queryClient.invalidateQueries({
-            queryKey: workspaceServiceKeys.workspaceList(),
-        });
-        openInWorkspace(workspace.id);
-    };
-
-    const {
-        mutate: createDefaultWorkspace,
-        isPending: isCreating,
-        error: createError,
-    } = useCreateDefaultWorkspace({
-        onSuccess: handleDefaultWorkspaceCreated,
-    });
-
     const handleConfirm = () => {
-        if (activeId === pendingDefaultWorkspaceId) {
-            createDefaultWorkspace([]);
-        } else if (activeId != null) {
+        if (activeId != null) {
             openInWorkspace(activeId);
         }
     };
-
-    if (createError != null) {
-        return (
-            <Page.Error
-                descriptionKey="app.workspace.workspaceGate.error.description"
-                error={createError}
-                titleKey="app.workspace.workspaceGate.error.title"
-            />
-        );
-    }
 
     return (
         <div className="flex grow items-center justify-center px-group py-section-wide">
@@ -151,7 +98,8 @@ export const WorkspaceGateAccountPrompt: React.FC<
                 <RadioGroup
                     label={t('app.workspace.workspaceGateAccountPrompt.label')}
                     onValueChange={setSelectedId}
-                    value={activeId}
+                    // Controlled from the first render: no workspace is selected while the list loads.
+                    value={activeId ?? ''}
                 >
                     {options.map(({ id, label }) => (
                         <Radio key={id} label={label} value={id} />
@@ -160,7 +108,7 @@ export const WorkspaceGateAccountPrompt: React.FC<
                 <div className="flex flex-col gap-group--fixed-12 md:flex-row">
                     <Button
                         disabled={activeId == null}
-                        isLoading={isCreating || isNavigating}
+                        isLoading={isNavigating}
                         onClick={handleConfirm}
                         size="md"
                         variant="primary"

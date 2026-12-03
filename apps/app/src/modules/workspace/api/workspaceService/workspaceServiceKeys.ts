@@ -1,9 +1,13 @@
 import type { WorkspaceRegistryScope } from './domain';
-import type { IGetWorkspaceParams } from './workspaceService.api';
+import type {
+    IDefaultWorkspaceParams,
+    IGetWorkspaceParams,
+} from './workspaceService.api';
 
 export enum WorkspaceServiceKey {
     WORKSPACE = 'WORKSPACE',
     WORKSPACE_LIST = 'WORKSPACE_LIST',
+    DEFAULT_WORKSPACE = 'DEFAULT_WORKSPACE',
 }
 
 export const workspaceServiceKeys = {
@@ -19,4 +23,11 @@ export const workspaceServiceKeys = {
         scope == null
             ? [WorkspaceServiceKey.WORKSPACE_LIST]
             : [WorkspaceServiceKey.WORKSPACE_LIST, scope],
+    /**
+     * Without parameters, the key matches the default workspace queries of every reader, e.g. to invalidate them.
+     */
+    defaultWorkspace: (params?: IDefaultWorkspaceParams) =>
+        params == null
+            ? [WorkspaceServiceKey.DEFAULT_WORKSPACE]
+            : [WorkspaceServiceKey.DEFAULT_WORKSPACE, params],
 };

@@ -7,10 +7,15 @@ import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
 
 describe('<WorkspaceGate /> component', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
+    const ensureDefaultWorkspaceSpy = jest.spyOn(
+        workspaceService,
+        'ensureDefaultWorkspace',
+    );
     const getWorkspaceListSpy = jest.spyOn(
         workspaceService,
         'getWorkspaceList',
@@ -39,6 +44,10 @@ describe('<WorkspaceGate /> component', () => {
     });
 
     beforeEach(() => {
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace(),
+            isCreated: false,
+        });
         useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
         getWorkspaceListSpy.mockResolvedValue([]);
         getAccountsSpy.mockResolvedValue([]);
@@ -55,12 +64,14 @@ describe('<WorkspaceGate /> component', () => {
 
     afterEach(() => {
         getWorkspaceSpy.mockReset();
+        ensureDefaultWorkspaceSpy.mockReset();
         getWorkspaceListSpy.mockReset();
         getAccountsSpy.mockReset();
         useParamsSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
         useSearchParamsSpy.mockReset();
+        localStorage.clear();
     });
 
     const createTestComponent = (props?: Partial<IWorkspaceGateProps>) => {
@@ -92,6 +103,55 @@ describe('<WorkspaceGate /> component', () => {
 
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
         expect(screen.queryByText('page')).not.toBeInTheDocument();
+    });
+
+    it('ensures the default workspace before rendering the page', async () => {
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not owe Getting started when it creates the default workspace', async () => {
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace(),
+            isCreated: true,
+        });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
+    });
+
+    it('holds the page back while the default workspace is being ensured', () => {
+        ensureDefaultWorkspaceSpy.mockReturnValue(new Promise(() => undefined));
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.queryByText('page')).not.toBeInTheDocument();
+    });
+
+    it('renders an error instead of the page when the default workspace cannot be ensured', async () => {
+        ensureDefaultWorkspaceSpy.mockRejectedValue(new Error('failed'));
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(
+            await screen.findByText(/workspaceGate\.error\.title$/),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('page')).not.toBeInTheDocument();
+    });
+
+    it('leaves the persistent registry alone on a demo workspace', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'aragon-demo' });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent({ workspaceId: 'aragon-demo' }));
+
+        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('renders an error instead of the page when the workspace fails to load', async () => {

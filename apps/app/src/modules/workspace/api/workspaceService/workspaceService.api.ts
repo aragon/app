@@ -40,6 +40,47 @@ export interface IAddWorkspaceAccountParams
     > {}
 
 /**
+ * Body of the add-workspace-accounts request.
+ */
+export interface IAddWorkspaceAccountsBody {
+    /**
+     * Accounts to append to the workspace, in order. An empty list leaves the workspace unchanged.
+     */
+    accounts: IWorkspaceAccount[];
+}
+
+export interface IAddWorkspaceAccountsParams
+    extends IRequestUrlBodyParams<
+        IGetWorkspaceUrlParams,
+        IAddWorkspaceAccountsBody
+    > {}
+
+/**
+ * Outcome of `workspaceService.ensureDefaultWorkspace`.
+ */
+export interface IEnsureDefaultWorkspaceResult {
+    /**
+     * The default workspace: the first one of the persistent registry.
+     */
+    workspace: IWorkspace;
+    /**
+     * Whether the registry was empty, so the workspace was created by this call.
+     */
+    isCreated: boolean;
+}
+
+/**
+ * Parameters of the default workspace query.
+ */
+export interface IDefaultWorkspaceParams {
+    /**
+     * Whether creating the default workspace marks Getting started owed. Only the `/workspace` entry route sets it: a
+     * default workspace created on the way to a shared link is opened as it is.
+     */
+    marksOnboarding?: boolean;
+}
+
+/**
  * Body of the update-workspace-details request: the fields the workspace admin page edits.
  */
 export interface IUpdateWorkspaceDetailsBody
