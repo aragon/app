@@ -89,7 +89,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     });
     const userTodos = {
         count: todos.length,
-        href: navigationWorkspaceUtils.getTodosUrl({ ws, scope }),
+        href: workspaceUrlUtils.getSectionUrl('todos', { ws, scope }),
         isActive: workspaceUrlUtils.getPathSection(pathname) === 'todos',
     };
 

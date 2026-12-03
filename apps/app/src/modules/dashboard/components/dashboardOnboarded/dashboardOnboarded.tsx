@@ -1,10 +1,6 @@
 'use client';
 
-import {
-    Button,
-    IconType,
-    type IDataListContainerState,
-} from '@aragon/gov-ui-kit';
+import { IconType, type IDataListContainerState } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import { AssetList } from '@/modules/finance/components/assetList';
 import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
@@ -16,6 +12,7 @@ import { DaoProposalList } from '@/modules/governance/components/daoProposalList
 import { useCreateProposalAction } from '@/modules/governance/hooks/useCreateProposalAction';
 import { daoMembersPageFilterParam } from '@/modules/governance/pages/daoMembersPage';
 import { daoProposalsPageFilterParam } from '@/modules/governance/pages/daoProposalsPage';
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { FeaturedDelegatesList } from '@/plugins/tokenPlugin/components/featuredDelegatesList';
 import { useFeaturedDelegatesPlugin } from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
@@ -44,6 +41,10 @@ export interface IDashboardOnboardedProps {
      * Featured delegates config from CMS.
      */
     featuredDelegates: IFeaturedDelegates[];
+    /**
+     * Workspace selection of the page, set when the dashboard is the overview of a workspace account.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 /**
@@ -54,7 +55,7 @@ export interface IDashboardOnboardedProps {
 export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
     props,
 ) => {
-    const { dao, featuredDelegates } = props;
+    const { dao, featuredDelegates, workspaceParams } = props;
 
     const { t } = useTranslations();
 
@@ -95,6 +96,7 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
         daoId: dao.id,
         activePlugin: proposalsPlugin,
         plugins: proposalsPlugins,
+        workspaceParams,
     });
 
     const daoUrl = daoUtils.getDaoUrl(dao)!;
@@ -129,7 +131,6 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
     const hasAssets = assetsCount != null && assetsCount > 0;
 
     const proposalAction = {
-        label: t('app.dashboard.daoDashboardPage.main.proposals.action'),
         iconLeft: IconType.PLUS,
         ...createProposalAction,
     };
@@ -154,18 +155,6 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
         secondaryButton: proposalAction,
     };
 
-    const renderViewAllButton = (href: string) => (
-        <Button
-            className="self-start"
-            href={href}
-            iconRight={IconType.CHEVRON_RIGHT}
-            size="md"
-            variant="tertiary"
-        >
-            {t('app.dashboard.daoDashboardPage.main.viewAll')}
-        </Button>
-    );
-
     return (
         <>
             {hasSupportedPlugins && (
@@ -187,7 +176,9 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                         onValueChange={setProposalsPlugin}
                         value={proposalsPlugin}
                     >
-                        {hasProposals && renderViewAllButton(proposalsPageUrl)}
+                        {hasProposals && (
+                            <Page.ViewAllLink href={proposalsPageUrl} />
+                        )}
                     </DaoProposalList>
                 </Page.MainSection>
             )}
@@ -205,7 +196,9 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                     initialParams={assetListParams}
                     onItemsCountChange={setAssetsCount}
                 >
-                    {hasAssets && renderViewAllButton(`${daoUrl}/assets`)}
+                    {hasAssets && (
+                        <Page.ViewAllLink href={`${daoUrl}/assets`} />
+                    )}
                 </AssetList.Default>
             </Page.MainSection>
             {hasSupportedPlugins && (
@@ -222,7 +215,7 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                                     featuredDelegatesInfo.featuredDelegatesPlugin
                                 }
                             />
-                            {renderViewAllButton(membersPageUrl)}
+                            <Page.ViewAllLink href={membersPageUrl} />
                         </>
                     ) : (
                         <DaoMemberList.Container
@@ -231,7 +224,7 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                             onValueChange={setMembersPlugin}
                             value={membersPlugin}
                         >
-                            {renderViewAllButton(membersPageUrl)}
+                            <Page.ViewAllLink href={membersPageUrl} />
                         </DaoMemberList.Container>
                     )}
                 </Page.MainSection>

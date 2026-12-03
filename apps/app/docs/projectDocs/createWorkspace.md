@@ -1,13 +1,7 @@
 # Create workspace (v1)
 
-Implementation plan for the workspace creation flow. Written to be picked up cold — every decision, file and
-deviation is recorded here.
-
-Background on the wider workspaces effort (Safe accounts, aggregated pages, registry options) lives in
-`workspaces.md` on the `app-1096-outstanding-aragon-workspaces-questions` branch. That branch already ships a
-`workspace` module with assets/transactions/members pages against a mocked registry. **This work branches off
-`main` instead and builds the module from scratch**, so the two will need reconciling — see
-[Relationship to branch 1096](#relationship-to-branch-1096).
+Implementation of the workspace module: the registry, the account pages and the creation flows. Written to be picked
+up cold — every decision, file and deviation is recorded here.
 
 ## Scope
 
@@ -33,8 +27,7 @@ Out of scope (deliberate, deferred to follow-ups):
 
 ## Data model
 
-Domain types live in `src/modules/workspace/api/workspaceService/domain/`. They are deliberately kept
-byte-compatible with branch 1096 apart from the addition called out below.
+Domain types live in `src/modules/workspace/api/workspaceService/domain/`.
 
 ```ts
 // workspace.ts
@@ -45,7 +38,7 @@ interface IWorkspace {
     avatar: string | null;          // ipfs:// URI or null
     links: IResource[];             // `IResource` from @/shared/api/daoService
     accounts: IWorkspaceAccount[];
-    targets: IWorkspaceTarget[];    //                                       (NEW vs 1096)
+    targets: IWorkspaceTarget[];
 }
 
 // workspaceAccount.ts
@@ -75,7 +68,7 @@ enum WorkspaceAccountType {
 ```
 
 `type` has no form field: it is detected from the accounts API (see [Account resolution](#account-resolution)),
-so stored objects satisfy `IWorkspaceAccount` and 1096's pages can consume them unchanged.
+so stored objects satisfy `IWorkspaceAccount`.
 
 A target is an **opaque `{ network, address }` pair in v1** — no derived behaviour, no validation beyond address
 format. The next phase is expected to scan targets for permissions/access control and offer the discovered
@@ -246,20 +239,15 @@ params, would be prerendered and fail the build.
 ## Workspace layout
 
 Every page of `(workspace)` is wrapped by `LayoutWorkspace`
-(`src/modules/application/components/layouts/layoutWorkspace/`), adapted from the same file on branch 1096. Three
-differences, all forced by this branch:
-
-| 1096 | Here |
-| --- | --- |
-| Server component: `fetchQuery` for the workspace, `prefetchQuery` per account DAO, `HydrationBoundary` | Fetches nothing. The registry is local storage, unreadable during a server render, so there is no query to hydrate |
-| `Page.Error` when the workspace lookup fails | No lookup to fail here; the page renders the not-found empty state itself |
-| `NavigationWorkspace` receives the resolved `workspace` | Receives the `workspaceId` and resolves the workspace itself with `useWorkspace` on the client |
+(`src/modules/application/components/layouts/layoutWorkspace/`). It fetches nothing: the registry is local storage,
+unreadable during a server render, so there is no query to hydrate. There is no lookup to fail, so the page renders the
+not-found empty state itself, and `NavigationWorkspace` resolves the workspace from the `workspaceId` with `useWorkspace`
+on the client.
 
 The workspace is on the query, which a layout cannot read, so `LayoutWorkspaceContent` resolves it on the client like
 the gate does (`useWorkspaceUrlParams`) and shows a spinner alone until the default workspace is read. It renders
 the navigation beside `WorkspaceGate`, and under the gate `WorkspaceExternalAccountBanner` and the pages' error
-boundary, which resets on a `ws` or `scope` change too (`resetKey`), as those keep the pathname. When a real registry lands, the fetch/hydrate shape of 1096 becomes correct
-again and this layout should adopt it.
+boundary, which resets on a `ws` or `scope` change too (`resetKey`), as those keep the pathname. When a real registry lands, the layout should fetch and hydrate the workspace on the server.
 
 `navigationWorkspaceUtils.buildLinks` builds the section links through `workspaceUrlUtils.getSectionUrl`, carrying `ws`
 and `scope` as the URL has them, at orders 100-500: Dashboard, Proposals, Transactions, Assets, Members. Permissions
@@ -918,7 +906,7 @@ alike (the link of a proposal, the signatures a transaction needs) comes from `w
 The page has no filter of its own; it is a section like the others, served for every scope, so a `scope` narrows it
 to that account. The sidebar has no link to it: the To do item of the user menu (`NavigationUserMenu`, opened from
 the sidebar account card and from the wallet button of the bar below `lg`) opens it, at the URL
-`navigationWorkspaceUtils.getTodosUrl` builds with `ws` and `scope` as the URL has them. `NavigationWorkspace` reads
+`workspaceUrlUtils.getSectionUrl('todos', …)` builds with `ws` and `scope` as the URL has them. `NavigationWorkspace` reads
 the number waiting there from the same query as the to-dos page and the overview, so it costs no extra request, and
 shows it on the item and as a pill on the account avatar and the wallet button (`NavigationTodoCount`, hidden at
 zero).
@@ -1248,70 +1236,56 @@ hourly Safe API budget — and the backend caches only a resolved Safe, never a 
 
 ## File inventory
 
-New:
+New (tests and `index.ts` barrels left out):
 
 ```
-src/shared/types/workspacePageParams.ts
+src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateProposalPageParams.ts}
 
 src/modules/workspace/
 ├── api/workspaceQueryService/          # the whole POST /v2/workspaces/query/* surface
-│   ├── domain/{workspaceAccountInfo.ts,workspaceAsset.ts,workspaceAssetListResponse.ts,workspaceCoverage.ts,index.ts}
-│   ├── domain/enum/{workspaceAccountInfoStatus.ts,workspaceAccountInfoType.ts,workspaceCoverageStatus.ts,workspaceCoverageSource.ts,index.ts}
-│   ├── queries/useWorkspaceAccounts/{useWorkspaceAccounts.ts,index.ts}
-│   ├── queries/useWorkspaceAssetList/{useWorkspaceAssetList.ts,index.ts}
-│   ├── queries/index.ts
-│   └── {workspaceQueryService.ts,workspaceQueryService.api.ts,workspaceQueryServiceKeys.ts,workspaceQueryService.test.ts,index.ts}
-├── api/workspaceService/
-│   ├── domain/{workspace.ts,workspaceAccount.ts,workspaceTarget.ts,index.ts}
-│   ├── domain/enum/{workspaceAccountType.ts,index.ts}
-│   ├── queries/useWorkspace/{useWorkspace.ts,index.ts}
-│   ├── queries/index.ts
-│   ├── mutations/useAddWorkspaceAccount/{useAddWorkspaceAccount.ts,index.ts}
-│   ├── queries/useDefaultWorkspaceId/{useDefaultWorkspaceId.ts,index.ts}
-│   ├── mutations/useAddWorkspaceAccounts/{useAddWorkspaceAccounts.ts,index.ts}
-│   ├── mutations/useCreateWorkspace/{useCreateWorkspace.ts,index.ts}
-│   ├── mutations/useImportWorkspace/{useImportWorkspace.ts,index.ts}
-│   ├── mutations/index.ts
-│   ├── {workspaceService.ts,workspaceService.api.ts,workspaceServiceKeys.ts,workspaceService.test.ts,index.ts}
-├── components/createWorkspaceForm/
-│   ├── createWorkspaceFormDefinitions.ts
-│   ├── createWorkspaceFormMetadata/{createWorkspaceFormMetadata.tsx,index.ts}
-│   └── index.ts
-├── components/workspaceAccountItem/{workspaceAccountItem.tsx,index.ts}
-├── components/workspaceGate/{workspaceGate.tsx,workspaceGateNotFound.tsx,index.ts}
-├── components/workspaceDaoBoundary/{workspaceDaoBoundary.tsx,index.ts}
-├── components/workspaceExternalAccountBanner/{workspaceExternalAccountBanner.tsx,index.ts}
-├── components/workspaceAccountStateCard/{workspaceAccountStateCard.tsx,index.ts}
-├── components/workspaceSectionGuard/{workspaceSectionGuard.tsx,index.ts}
-├── constants/{workspaceDialogId.ts,workspaceDialogsDefinitions.ts}
-├── dialogs/addWorkspaceDialog/{addWorkspaceDialog.tsx,index.ts}
-├── dialogs/workspaceWelcomeDialog/{workspaceWelcomeDialog.tsx,index.ts}
-├── dialogs/workspaceCreateAccountDialog/{workspaceCreateAccountDialog.tsx,workspaceCreateAccountDialogDefinitions.ts,workspaceCreateAccountDialogNetwork.tsx,workspaceCreateAccountDialogSigners.tsx,index.ts}
-├── hooks/useWorkspaceCreateAccountDialog/{useWorkspaceCreateAccountDialog.ts,index.ts}
-├── pages/workspaceEntryPage/{workspaceEntryPage.tsx,workspaceEntryPageClient.tsx,workspaceGettingStarted.tsx,index.ts}
-├── components/workspaceAccountSelector/{workspaceAccountSelector.tsx,index.ts}
-├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
-├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
-├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
-├── components/workspaceSelector/{workspaceSelector.tsx,index.ts}
-├── components/workspaceAssetList/{workspaceAssetList.tsx,index.ts}
-├── components/workspaceAssetsAsideCard/{workspaceAssetsAsideCard.tsx,workspaceAllAssetsAsideCard.tsx,workspaceDaoAssetsAsideCard.tsx,index.ts}
-├── components/workspaceProposalList/{workspaceProposalList.tsx,index.ts}
-├── components/workspaceProposalsAsideCard/{workspaceProposalsAsideCard.tsx,workspaceAllProposalsAsideCard.tsx,workspaceDaoProposalsAsideCard.tsx,index.ts}
-├── hooks/useWorkspaceAssetListData/{useWorkspaceAssetListData.ts,index.ts}
-├── hooks/useWorkspaceDaos/{useWorkspaceDaos.ts,index.ts}
-├── hooks/useWorkspaceProposalListData/{useWorkspaceProposalListData.ts,index.ts}
-├── pages/workspaceAssetsPage/{workspaceAssetsPage.tsx,workspaceAssetsPageClient.tsx,index.ts}
-├── pages/workspaceDetailsPage/{workspaceDetailsPage.tsx,workspaceDetailsPageClient.tsx,index.ts}
-├── pages/workspaceProposalsPage/{workspaceProposalsPage.tsx,workspaceProposalsPageClient.tsx,index.ts}
-├── utils/workspaceFormUtils/{workspaceFormUtils.ts,index.ts}
-├── utils/workspaceUtils/{workspaceUtils.ts,workspaceUtils.test.ts,index.ts}
-├── utils/workspaceAccountInfoUtils/{workspaceAccountInfoUtils.ts,index.ts}
-├── utils/workspaceUrlUtils/{workspaceUrlUtils.ts,index.ts}
-├── pages/workspaceAccountSectionRedirectPage/{workspaceAccountSectionRedirectPage.tsx,index.ts}
+│   ├── {workspaceQueryService.ts,workspaceQueryService.api.ts,workspaceQueryServiceKeys.ts,workspaceAccountSuggestionsStandIn.ts}
+│   ├── domain/{workspaceAccountInfo,workspaceAccountSuggestion,workspaceAsset,workspaceAssetListResponse,workspaceCoverage,workspaceMember,workspaceProposal,workspaceProposalListResponse,workspaceTodo,workspaceTransaction}.ts
+│   ├── domain/enum/{workspaceAccountInfoStatus,workspaceAccountInfoType,workspaceAccountSuggestionRole,workspaceCoverageSource,workspaceCoverageStatus,workspaceMembershipRole,workspaceTransactionStatus,workspaceTransactionType}.ts
+│   └── queries/{useWorkspaceAccounts,useWorkspaceAccountSuggestionList,useWorkspaceAssetList,useWorkspaceMemberList,useWorkspaceProposalList,useWorkspaceTodo,useWorkspaceTransactions}/
+├── api/workspaceService/               # the localStorage registry
+│   ├── {workspaceService.ts,workspaceService.api.ts,workspaceServiceKeys.ts}
+│   ├── domain/{workspace,workspaceAccount,workspaceTarget}.ts
+│   ├── domain/enum/{workspaceAccountType,workspaceRegistryScope}.ts
+│   ├── queries/{useDefaultWorkspaceId,useWorkspace,useWorkspaceList}/
+│   └── mutations/{useAddWorkspaceAccount,useAddWorkspaceAccounts,useCreateWorkspace,useImportWorkspace,useRemoveWorkspaceAccount,useUpdateWorkspaceDetails}/
+├── components/
+│   ├── createWorkspaceForm/{createWorkspaceFormDefinitions.ts,createWorkspaceFormMetadata/}
+│   ├── layoutWizardCreateWorkspace{Execute,Proposal,Transaction}/
+│   ├── workspaceAccountAvatar/, workspaceAccountItem/, workspaceAccountSelect/ (+ workspaceAccountSelectStatusAlert.tsx),
+│   │   workspaceAccountSelector/, workspaceAccountStateCard/, workspaceDaoBoundary/, workspaceExternalAccountBanner/,
+│   │   workspaceGate/ (+ workspaceGateNotFound.tsx), workspaceSectionGuard/, workspaceSelector/, workspaceMenuItem/,
+│   │   workspaceListItemSummary/, workspaceSafeAsideCard/
+│   ├── workspaceAssetList/, workspaceMemberList/ (+ workspaceMemberListDefault.tsx), workspaceProposalList/ (+ workspaceProposalListDefault.tsx),
+│   │   workspaceQueuedTransactionList/, workspaceTodoList/, workspaceTodoPreview/, workspaceTransactionList/
+│   └── workspace{Assets,Members,Proposals,Todos,Transactions}AsideCard/   # the router plus the All, Dao, Safe (or Body, Process) variants, and useWorkspaceTransactionStats.ts
+├── constants/{workspaceAccountState,workspaceDialogId,workspaceDialogsDefinitions}.ts
+├── dialogs/{addWorkspaceDialog,workspaceAddAccountsDialog,workspaceCreateAccountDialog,workspaceEditDetailsDialog,workspaceSelectAccountDialog,workspaceWelcomeDialog}/
+├── fixtures/workspaceDemo.fixture.json
+├── hooks/{useCurrentWorkspaceId,useResolveWorkspaceAvatar,useWorkspaceAccountBreadcrumb,useWorkspaceAccountLookup,
+│          useWorkspaceAccountOptions,useWorkspaceAccountSuggestions,useWorkspaceAccountsExecutePermission,
+│          useWorkspaceAddAccountsDialog,useWorkspaceAssetListData,useWorkspaceAssetStats,useWorkspaceCreateAccountDialog,
+│          useWorkspaceCreateTransactionAction,useWorkspaceDaos,useWorkspaceMemberTabs,useWorkspacePlugins,
+│          useWorkspaceProposalListData,useWorkspaceProposalTabs,useWorkspaceTodoData,useWorkspaceTodoListData,
+│          useWorkspaceUrlParams}/
+├── pages/
+│   ├── workspaceEntryPage/{workspaceEntryPage,workspaceEntryPageClient,workspaceGettingStarted}.tsx
+│   ├── workspaceAdminPage/{workspaceAdminPage,workspaceAdminPageClient,workspaceAdminAccounts}.tsx   # the workspace settings page
+│   ├── workspaceAccount{MemberDetails,Members,Overview,Permissions,SectionRedirect,Settings}Page/
+│   ├── workspace{Assets,Members,Proposals,Todos,Transactions}Page/     # the aggregated sections
+│   ├── workspaceCreate{Execute,Proposal,Transaction}Page/
+│   └── workspaceDetailsPage/, workspaceProposalDetailsPage/, workspaceSectionNotFoundPage/
+├── testUtils/generators/
+├── utils/{workspaceAccountInfoUtils,workspaceCoverageUtils,workspaceFormUtils,workspaceMetadataUtils,workspaceOnboardingUtils,
+│          workspaceTodoUtils,workspaceTransactionUtils,workspaceUrlUtils,workspaceUtils,workspaceWelcomeUtils}/
 └── index.ts
 
-src/modules/application/components/layouts/layoutWorkspace/{layoutWorkspace.tsx,index.ts}
+src/modules/application/components/layouts/layoutWorkspace/{layoutWorkspace.tsx,layoutWorkspaceContent.tsx,index.ts}
+src/modules/application/components/layouts/layoutWorkspaceAccount/{layoutWorkspaceAccount.tsx,index.ts}
 src/modules/application/components/navigations/navigationWorkspace/{navigationWorkspace.tsx,navigationWorkspaceUtils.ts,index.ts}
 src/app/create/dao/layout.tsx
 src/app/workspace/page.tsx
@@ -1325,32 +1299,6 @@ Modified: `providersDialogs.ts`, `exploreDaosPageClient.tsx`, `src/shared/types/
 `src/shared/featureFlags/{featureFlags.constants.ts,featureFlags.api.ts}`, `src/shared/testUtils/formWrapper.tsx`
 (gained an optional `defaultValues` prop).
 Deleted: `src/app/create/layout.tsx`.
-
-## Relationship to branch 1096
-
-`app-1096-outstanding-aragon-workspaces-questions` already contains `src/modules/workspace/` with
-`IWorkspace`, `IWorkspaceAccount`, `WorkspaceAccountType`, a mocked `workspaceService`, `workspaceMocks`,
-assets/transactions/members pages, `layoutWorkspace` and `navigationWorkspace`. This work reimplements the
-overlapping pieces on `main`.
-
-Whichever branch lands second must reconcile:
-
-| File | Conflict |
-| --- | --- |
-| `api/workspaceService/domain/workspace.ts` | this branch adds `targets` |
-| `api/workspaceService/domain/workspaceAccount.ts` | identical — should merge clean |
-| `api/workspaceService/domain/enum/workspaceAccountType.ts` | identical |
-| `api/workspaceService/workspaceService.ts` | 1096 is read-only from mocks; this adds localStorage + create |
-| `api/workspaceQueryService/` vs 1096's `api/workspaceFinanceService/` | 1096 splits the query API per resource; this keeps one service for the whole `query/*` surface |
-| `constants/workspaceMocks.ts` | removed on this branch: the registry has no mock workspaces; the only seed is the default workspace of `ensureDefaultWorkspace` |
-| `index.ts` | both export from the module root — additive |
-| `src/app/workspace/[workspaceId]/layout.tsx` | gone here: routing v2 moved the workspace to the query, and the layout to `src/app/(workspace)/layout.tsx` |
-| `application/components/layouts/layoutWorkspace/` | 1096 fetches and hydrates, this one cannot (local-storage registry) |
-| `application/components/navigations/navigationWorkspace/` | 1096 takes the resolved workspace, this one resolves it client-side; `buildLinks` lists different pages |
-| `src/app/workspace/[workspaceId]/` | 1096 adds assets, members and transactions pages there; here they are sections under `src/app/(workspace)/` |
-
-Paths, type names and file layout were chosen to match 1096 exactly so the merge is additive wherever possible.
-Keep it that way when extending this.
 
 ## Known gaps
 
@@ -1367,7 +1315,7 @@ Keep it that way when extending this.
   - The "N found so far" count jumps from 0 to the total, as the stand-in returns one page.
 - **Search in `DataListSelect` shows the first page of matches only:** pagination is hidden while searching, as it
   was in the withdraw asset selector, so matches past it need a narrower search.
-- **Admin page Storage values are fixed** ("None", "Local only") until workspaces can be published.
+- **The Storage values of the workspace settings page are fixed** ("None", "Local only") until workspaces can be published.
 - The 100-account request limit is not enforced in the UI; a longer list fails at submit with a 400.
 - **The to-do list is a v1 built on memberships, not voting power.** A token holder is listed for a proposal even
   when their balance at its snapshot was zero, since the backend judges eligibility on its current membership rows.

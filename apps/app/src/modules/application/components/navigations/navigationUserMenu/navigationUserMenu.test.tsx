@@ -167,6 +167,75 @@ describe('<NavigationUserMenu /> component', () => {
         ).not.toBeInTheDocument();
     });
 
+    describe('from the keyboard', () => {
+        const openMenuWithKeyboard = async (
+            user: ReturnType<typeof userEvent.setup>,
+        ) => {
+            screen.getByRole('button', { name: 'trigger' }).focus();
+            await user.keyboard('{Enter}');
+        };
+
+        it('moves through the explorer link, the copy button and the menu items with Tab and Shift+Tab', async () => {
+            const user = userEvent.setup();
+            mockConnectedUser({ profileMode: 'edit' });
+            render(createTestComponent());
+            await openMenuWithKeyboard(user);
+
+            const profileItem = screen.getByRole('menuitem', {
+                name: /navigationUserMenu.profile.edit/,
+            });
+            const explorerLink = screen.getByRole('link', {
+                name: addressUtils.truncateAddress(address),
+            });
+            const copyButton = screen.getByRole('button', { name: 'Copy' });
+            expect(profileItem).toHaveFocus();
+
+            await user.tab();
+            expect(explorerLink).toHaveFocus();
+            await user.tab();
+            expect(copyButton).toHaveFocus();
+            await user.tab();
+            expect(profileItem).toHaveFocus();
+            await user.tab({ shift: true });
+            expect(copyButton).toHaveFocus();
+        });
+
+        it('copies the address with Enter on the copy button', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+            await openMenuWithKeyboard(user);
+
+            await user.tab();
+            await user.tab();
+            await user.keyboard('{Enter}');
+
+            await expect(navigator.clipboard.readText()).resolves.toEqual(
+                address,
+            );
+        });
+
+        it('keeps the arrow keys, Enter and Escape of the menu', async () => {
+            const user = userEvent.setup();
+            const disconnect = jest.fn();
+            mockConnectedUser({ profileMode: 'edit', disconnect });
+            render(createTestComponent());
+            await openMenuWithKeyboard(user);
+
+            await user.keyboard('{ArrowDown}');
+            expect(
+                screen.getByRole('menuitem', {
+                    name: /navigationUserMenu.disconnect/,
+                }),
+            ).toHaveFocus();
+            await user.keyboard('{Enter}');
+            expect(disconnect).toHaveBeenCalled();
+
+            await openMenuWithKeyboard(user);
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        });
+    });
+
     it('disconnects the wallet', async () => {
         const disconnect = jest.fn();
         mockConnectedUser({ disconnect });

@@ -99,7 +99,6 @@ export const useWorkspaceAssetListData = (
             params.body.pagination?.pageSize ?? firstPage?.metadata.pageSize,
         itemsCount: firstPage?.metadata.totalRecords,
         metadata: firstPage?.metadata,
-        coverage: firstPage?.coverage,
         unavailableAccounts,
         emptyState,
         errorState,

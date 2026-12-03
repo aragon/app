@@ -46,7 +46,8 @@ Today every page sits under `/workspace/{workspaceId}/{accountId | all}/{section
 Internal links to these pages carry the current `ws` and `scope` query params (the workspace page only `scope`, as
 its workspace is in the path).
 
-- **Note:** legacy routes (`/`, `/dao/…`, `/safe/…`) must stay unchanged for now. Account routes are prefixed with
+- **Note:** legacy routes (`/`, `/dao/…`) must stay unchanged for now. There is no `/safe/…` route: a Safe's page is
+  its overview inside the workspace. Account routes are prefixed with
   `/account/` (see open question 6); section routes are static names no legacy route uses, so they stay at the root.
 - Adding people to a workspace is a separate flow with its own URL, outside this record.
 - The current `/workspace/{workspaceId}/…` routes are removed without redirects. Workspaces have been on in OCC
@@ -130,9 +131,10 @@ workspace and "All accounts". All internal links are built through one helper so
 
 ## Open questions
 
-1. **Account type in account URLs.** Keep `/dao/…` and `/safe/…`, or use one `/{network}/{address}/…`?
+1. **Account type in account URLs.** Keep one route per type (`/dao/…`, `/safe/…`), or use one `/{network}/{address}/…`?
    - Keep: the route picks the layout without a lookup, and mirrors the legacy `/dao/…` shape.
-     A `/safe/…` URL with a DAO address must be redirected or rejected.
+     A `/safe/…` URL with a DAO address must be redirected or rejected. (The standalone `/safe/…` route no longer
+     exists.)
    - Drop: one route tree. The type comes from `POST /v2/workspaces/query/accounts` (one request per server render,
      already paid today by `LayoutWorkspaceAccount`).
    - DECISION: Drop the account type, long term we want to abstract away account-type specifics. Each page would need to resolve account type and to validate it, and to decide if given page is supported for the given type.

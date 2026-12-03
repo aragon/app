@@ -9,14 +9,6 @@ import type { INavigationLink } from '@/shared/components/navigation';
 
 class NavigationWorkspaceUtils {
     /**
-     * URL of the wallet's to-dos in a workspace, scoped like the section links.
-     * @param params - Workspace selection of the current URL, carried by the link.
-     * @returns The URL of the To do page.
-     */
-    getTodosUrl = (params: IWorkspaceUrlParams): string =>
-        workspaceUrlUtils.getSectionUrl('todos', params);
-
-    /**
      * Navigation links of the scope: the sections, aggregated over it, and the pages of the account in scope.
      *
      * The section links carry the workspace selection as the URL has it, so a tab change keeps the reader on the

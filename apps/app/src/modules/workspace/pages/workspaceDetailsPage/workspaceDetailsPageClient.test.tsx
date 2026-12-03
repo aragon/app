@@ -16,6 +16,8 @@ import {
 import {
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
+    WorkspaceCoverageSource,
+    WorkspaceCoverageStatus,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import {
@@ -215,6 +217,34 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         expect(
             await screen.findByText(/workspaceDetailsPage\.stat\.balances$/),
         ).toBeInTheDocument();
+        expect(screen.getByText('-')).toBeInTheDocument();
+    });
+
+    it('displays a dash as total balance when an account holds no row the index can vouch for', async () => {
+        getAssetListSpy.mockResolvedValue({
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 1,
+                totalPages: 1,
+                totalRecords: 0,
+                totalAmountUsd: '0',
+            },
+            coverage: [
+                {
+                    account: { network: Network.ETHEREUM_SEPOLIA, address },
+                    resource: 'assets',
+                    source: WorkspaceCoverageSource.INDEX,
+                    status: WorkspaceCoverageStatus.UNVERIFIED,
+                },
+            ],
+            partial: false,
+        });
+        renderWorkspace(buildWorkspace());
+
+        // Both reads resolve together, so the account name tells that the asset list has been read.
+        expect(await screen.findByText('Demo DAO')).toBeInTheDocument();
+        expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
         expect(screen.getByText('-')).toBeInTheDocument();
     });
 

@@ -33,6 +33,7 @@ jest.mock('@/modules/dashboard/components/telegramSubscriptionCard', () => ({
 
 jest.mock('next/navigation', () => ({
     useRouter: jest.fn(),
+    usePathname: jest.fn(),
     useSearchParams: jest.fn(() => new URLSearchParams()),
 }));
 
@@ -121,7 +122,7 @@ describe('<DaoProposalsPageClient /> component', () => {
         const createProposalButton = screen.getByRole<HTMLAnchorElement>(
             'link',
             {
-                name: /daoProposalsPage.main.action/,
+                name: /useCreateProposalAction.label/,
             },
         );
         expect(createProposalButton).toBeInTheDocument();

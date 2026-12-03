@@ -1733,14 +1733,12 @@
             "title": "Members"
           },
           "proposals": {
-            "action": "Proposal",
             "emptyState": {
               "description": "Create a proposal to put a decision to a vote.",
               "heading": "No proposals found"
             },
             "title": "Latest proposals"
-          },
-          "viewAll": "View all"
+          }
         }
       },
       "dashboardDefaultHeader": {
@@ -2270,7 +2268,6 @@
           }
         },
         "main": {
-          "action": "Proposal",
           "title": "Proposals"
         }
       },
@@ -2488,6 +2485,9 @@
         "skipSimulation": "Skip simulation",
         "title": "Simulate actions",
         "unavailable": "Simulation is not available right now. Try again later or continue without it."
+      },
+      "useCreateProposalAction": {
+        "label": "Proposal"
       },
       "verifySmartContractDialog": {
         "action": {
@@ -3866,7 +3866,7 @@
     },
     "safe": {
       "safeDeployTransactionDialog": {
-        "addressError": "Unable to read the deployed Safe address. Try again.",
+        "addressError": "Unable to read the new Safe address. Try again.",
         "title": "Create Safe Account",
         "description": "To create the account, confirm the onchain transaction in your wallet.",
         "submit": "Create Safe Account",
@@ -4497,7 +4497,8 @@
         "header": {
           "readLess": "Read less",
           "readMore": "Read more"
-        }
+        },
+        "viewAll": "View all"
       },
       "policyDataListItem": {
         "defaultDescription": "No description",
@@ -4918,8 +4919,7 @@
             "title": "Queued transactions",
             "unavailable": "Safe does not serve {{network}}, so the queued transactions of this Safe cannot be read.",
             "unavailableHeading": "Queued transactions unavailable"
-          },
-          "viewAllAssets": "View all"
+          }
         },
         "stats": {
           "balance": "Balance",
@@ -4977,7 +4977,6 @@
         }
       },
       "workspaceTodoPreview": {
-        "viewAll": "View all",
         "proposal": {
           "title": "{{slug}} · {{title}}",
           "meta": "Vote · ends {{date}}",
@@ -4991,7 +4990,6 @@
         }
       },
       "workspaceTodosAsideCard": {
-        "allAccounts": "All accounts",
         "proposals": "To vote",
         "transactions": "To sign"
       },

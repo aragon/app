@@ -1,9 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import { useTranslations } from '@/shared/components/translationsProvider';
 import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
@@ -25,11 +31,17 @@ export interface IUseCreateProposalActionParams {
      * first.
      */
     plugins?: IFilterComponentPlugin<IDaoPlugin>[];
+    /**
+     * Workspace selection of the page, set when the page runs inside a workspace. The create-proposal page then opens
+     * on the account page of the DAO, keeping the selection, and its exits return to the current page.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
-export type IUseCreateProposalActionResult =
+export type IUseCreateProposalActionResult = { label: string } & (
     | { href: string; onClick?: undefined }
-    | { onClick: () => void; href?: undefined };
+    | { onClick: () => void; href?: undefined }
+);
 
 /**
  * Button props of the "create proposal" action: the process selection when the DAO has several processes, otherwise
@@ -38,15 +50,29 @@ export type IUseCreateProposalActionResult =
 export const useCreateProposalAction = (
     params: IUseCreateProposalActionParams,
 ): IUseCreateProposalActionResult => {
-    const { daoId, activePlugin, plugins } = params;
+    const { daoId, activePlugin, plugins, workspaceParams } = params;
 
+    const { t } = useTranslations();
     const { open } = useDialogContext();
     const router = useRouter();
+    const returnToQuery = useWizardReturnToQuery();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
 
-    const buildProposalUrl = (plugin: IDaoPlugin) =>
-        daoUtils.getDaoUrl(dao, `create/${plugin.address}/proposal`)!;
+    const label = t('app.governance.useCreateProposalAction.label');
+
+    const buildProposalUrl = (plugin: IDaoPlugin) => {
+        const path = `create/${plugin.address}/proposal`;
+
+        return workspaceParams != null && dao != null
+            ? workspaceUrlUtils.getAccountUrl(
+                  dao,
+                  path,
+                  workspaceParams,
+                  returnToQuery,
+              )
+            : daoUtils.getDaoUrl(dao, path)!;
+    };
 
     const handlePermissionGuardSuccess = (plugin?: IDaoPlugin) => {
         const targetPlugin = plugin ?? activePlugin?.meta;
@@ -85,12 +111,12 @@ export const useCreateProposalAction = (
     };
 
     if (plugins != null && plugins.length > 1) {
-        return { onClick: openSelectPluginDialog };
+        return { label, onClick: openSelectPluginDialog };
     }
 
     if (canCreateProposal && activePlugin != null) {
-        return { href: buildProposalUrl(activePlugin.meta) };
+        return { label, href: buildProposalUrl(activePlugin.meta) };
     }
 
-    return { onClick: () => createProposalGuard() };
+    return { label, onClick: () => createProposalGuard() };
 };

@@ -28,6 +28,8 @@ describe('useCreateProposalAction hook', () => {
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
 
     const dao = generateDao({
@@ -53,12 +55,20 @@ describe('useCreateProposalAction hook', () => {
         useRouterSpy.mockReturnValue({ push } as unknown as AppRouterInstance);
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         usePermissionCheckGuardSpy.mockReturnValue({ check, result: false });
+        usePathnameSpy.mockReturnValue('/overview');
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams('ws=abc&scope=s') as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
     });
 
     afterEach(() => {
         usePermissionCheckGuardSpy.mockReset();
         useDialogContextSpy.mockReset();
         useRouterSpy.mockReset();
+        usePathnameSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         useDaoSpy.mockReset();
         push.mockReset();
         check.mockReset();
@@ -94,7 +104,33 @@ describe('useCreateProposalAction hook', () => {
         usePermissionCheckGuardSpy.mockReturnValue({ check, result: true });
         const { result } = renderCreateProposalAction();
 
-        expect(result.current).toEqual({ href: createProposalUrl });
+        expect(result.current).toEqual({
+            label: 'app.governance.useCreateProposalAction.label',
+            href: createProposalUrl,
+        });
+    });
+
+    it('opens the create-proposal page inside the workspace, returning to the current page, when given a workspace selection', () => {
+        usePermissionCheckGuardSpy.mockReturnValue({ check, result: true });
+        const daoAddress = '0x1234567890123456789012345678901234567890';
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    address: daoAddress,
+                    network: Network.ETHEREUM_MAINNET,
+                }),
+            }),
+        );
+        const { result } = renderCreateProposalAction({
+            workspaceParams: { ws: 'abc', scope: 's' },
+        });
+
+        const returnTo = encodeURIComponent('/overview?ws=abc&scope=s');
+        const workspaceUrl = `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/create/0xPlugin/proposal?ws=abc&scope=s&returnTo=${returnTo}`;
+        expect(result.current.href).toEqual(workspaceUrl);
+
+        usePermissionCheckGuardSpy.mock.calls[0][0].onSuccess?.();
+        expect(push).toHaveBeenCalledWith(workspaceUrl);
     });
 
     it('runs the permission check when the user cannot create proposals yet', () => {

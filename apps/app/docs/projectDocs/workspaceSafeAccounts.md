@@ -41,8 +41,7 @@ Companion notes: [`createWorkspace.md`](./createWorkspace.md) (the implementatio
 > `pending` block its second half rests on has never been observed either — it is qualified in place below.
 
 1. **Nothing is missing at the registry, create-flow or data-model layer.** A Safe is already resolvable, storable,
-   taggable and avatar-able. `WorkspaceAccountType.SAFE` already exists and is already written by
-   `publishWorkspaceDialog` *(since removed with the Create workspace wizard, APP-1536)*. Creation is done.
+   taggable and avatar-able. `WorkspaceAccountType.SAFE` already exists. Creation is done.
 2. *(Superseded: the gate is type-aware and the proposals page renders a placeholder.)* **The account-scoped route tree is where it breaks.** Four of the six account pages resolve a DAO and fail
    closed (`WorkspaceAccountGate`); the proposals page fails *open*, silently widening to every DAO account under a
    URL naming a Safe. The assets and transactions *pages* work (they render, and describe a selected Safe); whether the endpoints behind them return any Safe *data* is a separate question, and on sandbox they do not (section D).
@@ -83,9 +82,7 @@ Worth stating so it is not rebuilt.
 
 | Surface | What it already does |
 | --- | --- |
-| `createWorkspaceFormAccountIdentity` *(removed, APP-1536)* | Shows a wallet `Avatar` + `safeWallet.png` + a neutral `Safe` tag while resolving; names a Safe by its truncated address, since the accounts endpoint names DAOs only |
-| `workspaceUtils.getAccountType` / `validateAccountInfo` *(the latter removed, APP-1536)* | Maps `WorkspaceAccountInfoType.SAFE` → `WorkspaceAccountType.SAFE`; `unsupported` blocks permanently, `unavailable` blocks with a retry message |
-| `publishWorkspaceDialogUtils.buildAccount` *(removed, APP-1536)* | Re-resolves every account at submit and `invariant`s rather than guessing a type |
+| `workspaceUtils.getAccountType` | Maps `WorkspaceAccountInfoType.SAFE` → `WorkspaceAccountType.SAFE` |
 | `WorkspaceAccountItem` (overview rows) | DAO/Safe branch on avatar and tag, links into the workspace-scoped account route |
 | `WorkspaceSelectAccountDialogItem` | Same DAO/Safe branch; the transactions flow already *lists* Safe rows (dimmed, "not eligible") |
 | `WorkspaceAssetList` / `useWorkspaceAssetListData` | Reads the aggregation endpoint for every scope, so a Safe needs no second data path and no list of its own; `unverified` deliberately not warned about. That is the *client* being Safe-complete — what the endpoint returns for a Safe is zero rows (**verified**, section D), so the list is correct and empty |

@@ -155,8 +155,8 @@ describe('<WorkspaceAssetList /> component', () => {
         expect(await screen.findByText('No assets found')).toBeInTheDocument();
     });
 
-    // An unread account's assets are unknown, not missing, so the list keeps saying so over the given empty state.
-    it('keeps its own empty state while an account could not be read', async () => {
+    // An unread account's assets are unknown, not missing: the warning says so above the given empty state.
+    it('renders the given empty state under the warning while an account could not be read', async () => {
         getAssetListSpy.mockResolvedValue(
             buildResponse({
                 coverage: [buildCoverage(WorkspaceCoverageStatus.UNAVAILABLE)],
@@ -172,16 +172,19 @@ describe('<WorkspaceAssetList /> component', () => {
             }),
         );
 
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
         expect(
-            await screen.findByText(
+            screen.getByText(/workspaceAssetList\.unavailable\.title$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(
                 /workspaceAssetList\.emptyState\.unknownHeading$/,
             ),
-        ).toBeInTheDocument();
-        expect(screen.queryByText('No assets found')).not.toBeInTheDocument();
+        ).not.toBeInTheDocument();
     });
 
-    // The index returns no row for an address it does not hold (a Safe it does not index), which may still hold assets.
-    it('keeps its own empty state when an unverified account returned no row', async () => {
+    // The index returns no row for an address it does not hold (a Safe it does not index), every Safe today.
+    it('renders the given empty state when an unverified account returned no row', async () => {
         getAssetListSpy.mockResolvedValue(
             buildResponse({
                 coverage: [buildCoverage(WorkspaceCoverageStatus.UNVERIFIED)],
@@ -197,10 +200,10 @@ describe('<WorkspaceAssetList /> component', () => {
             }),
         );
 
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
         expect(
-            await screen.findByText(/workspaceAssetList\.emptyState\.heading$/),
-        ).toBeInTheDocument();
-        expect(screen.queryByText('No assets found')).not.toBeInTheDocument();
+            screen.queryByText(/workspaceAssetList\.emptyState\.heading$/),
+        ).not.toBeInTheDocument();
     });
 
     it('reports the total number of assets', async () => {

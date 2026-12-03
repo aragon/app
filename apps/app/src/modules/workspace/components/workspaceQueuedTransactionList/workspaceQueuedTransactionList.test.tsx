@@ -191,6 +191,19 @@ describe('<WorkspaceQueuedTransactionList /> component', () => {
         expect(screen.queryByText('GS-3')).not.toBeInTheDocument();
     });
 
+    it('previews the first queued transactions, without pagination', () => {
+        mockTransactions([queued('5'), queued('6'), queued('7'), executed]);
+        render(createTestComponent({ pageSize: 2 }));
+
+        expect(screen.getByText('GS-5')).toBeInTheDocument();
+        expect(screen.getByText('GS-6')).toBeInTheDocument();
+        expect(screen.queryByText('GS-7')).not.toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /More/ }),
+        ).not.toBeInTheDocument();
+    });
+
     it('reports the number of queued transactions', () => {
         const onItemsCountChange = jest.fn();
         render(createTestComponent({ onItemsCountChange }));

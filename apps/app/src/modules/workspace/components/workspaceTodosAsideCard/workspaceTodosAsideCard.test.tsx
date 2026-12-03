@@ -148,7 +148,7 @@ describe('<WorkspaceTodosAsideCard /> component', () => {
         const { rerender } = render(createTestComponent());
 
         expect(
-            screen.getByText(/workspaceTodosAsideCard\.allAccounts$/),
+            screen.getByText(/useWorkspaceAccountOptions\.allAccounts$/),
         ).toBeInTheDocument();
 
         rerender(createTestComponent({ title: 'Treasury Safe' }));

@@ -1,10 +1,6 @@
 'use client';
 
-import {
-    DataListPagination,
-    DataListRoot,
-    type IDataListContainerState,
-} from '@aragon/gov-ui-kit';
+import { DataListRoot, type IDataListContainerState } from '@aragon/gov-ui-kit';
 import { useEffect } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { dataListUtils } from '@/shared/utils/dataListUtils';
@@ -29,7 +25,8 @@ export interface IWorkspaceQueuedTransactionListProps {
      */
     accounts: IWorkspaceAccount[];
     /**
-     * Number of queued transactions displayed per page.
+     * Number of queued transactions displayed. The list has no pagination: it previews the queue, which the
+     * transactions page lists in full.
      */
     pageSize: number;
     /**
@@ -159,7 +156,6 @@ export const WorkspaceQueuedTransactionList: React.FC<
                 isIncomplete={isIncomplete}
                 transactions={queuedTransactions}
             />
-            <DataListPagination />
         </DataListRoot>
     );
 };

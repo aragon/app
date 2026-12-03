@@ -98,19 +98,4 @@ describe('navigationWorkspace utils', () => {
             ]);
         });
     });
-
-    describe('getTodosUrl', () => {
-        it('carries the selection on the to-dos URL', () => {
-            expect(
-                navigationWorkspaceUtils.getTodosUrl({
-                    ws: workspaceId,
-                    scope,
-                }),
-            ).toEqual(`/todos?${query}`);
-        });
-
-        it('links the bare to-dos page without a selection', () => {
-            expect(navigationWorkspaceUtils.getTodosUrl({})).toEqual('/todos');
-        });
-    });
 });

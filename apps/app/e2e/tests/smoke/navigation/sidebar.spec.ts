@@ -140,8 +140,9 @@ test.describe('Sidebar navigation', () => {
             await page
                 .getByRole('menuitem', { name: `${workspace.name} settings` })
                 .click();
+            // The link may carry the current scope in its query.
             await expect(page).toHaveURL(
-                new RegExp(`/workspace/${workspace.id}/admin$`),
+                new RegExp(`/workspace/${workspace.id}/settings(?:\\?.*)?$`),
             );
         });
     });

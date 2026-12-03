@@ -65,7 +65,8 @@ export const WorkspaceTodosAsideCard: React.FC<
     return (
         <Page.AsideCard
             title={
-                title ?? t('app.workspace.workspaceTodosAsideCard.allAccounts')
+                title ??
+                t('app.workspace.useWorkspaceAccountOptions.allAccounts')
             }
         >
             <div className="grid w-full grid-cols-2 gap-group--fixed-12">

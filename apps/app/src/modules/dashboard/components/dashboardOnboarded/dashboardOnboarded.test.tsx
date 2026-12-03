@@ -117,6 +117,7 @@ describe('<DashboardOnboarded /> component', () => {
         mockItemsCounts.assets = 3;
         useDialogContextSpy.mockReturnValue(generateDialogContext());
         useCreateProposalActionSpy.mockReturnValue({
+            label: 'Proposal',
             onClick: createProposalOnClick,
         });
         useFeaturedDelegatesPluginSpy.mockReturnValue({
@@ -187,7 +188,17 @@ describe('<DashboardOnboarded /> component', () => {
             daoId: dao.id,
             activePlugin: processTab,
             plugins: [processTab],
+            workspaceParams: undefined,
         });
+    });
+
+    it('creates the proposal inside the workspace when the dashboard is a workspace account overview', () => {
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        render(createTestComponent({ workspaceParams }));
+
+        expect(useCreateProposalActionSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
+        );
     });
 
     it('renders the proposal and deposit buttons next to the headings and the view all links when the lists have content', async () => {
@@ -197,7 +208,7 @@ describe('<DashboardOnboarded /> component', () => {
 
         await userEvent.click(
             await screen.findByRole('button', {
-                name: /main\.proposals\.action$/,
+                name: 'Proposal',
             }),
         );
         expect(createProposalOnClick).toHaveBeenCalled();
@@ -215,7 +226,7 @@ describe('<DashboardOnboarded /> component', () => {
         });
 
         const viewAllLinks = screen.getAllByRole('link', {
-            name: /main\.viewAll$/,
+            name: /page\.viewAll$/,
         });
         expect(viewAllLinks.map((link) => link.getAttribute('href'))).toEqual([
             `${daoUrl}/proposals?proposals=${processTab.uniqueId}`,
@@ -251,9 +262,7 @@ describe('<DashboardOnboarded /> component', () => {
         ).toBeInTheDocument();
 
         // One button per action, the one of the empty state.
-        await userEvent.click(
-            screen.getByRole('button', { name: /main\.proposals\.action$/ }),
-        );
+        await userEvent.click(screen.getByRole('button', { name: 'Proposal' }));
         expect(createProposalOnClick).toHaveBeenCalled();
         await userEvent.click(
             screen.getByRole('button', { name: /useDepositAction\.label$/ }),
@@ -265,7 +274,7 @@ describe('<DashboardOnboarded /> component', () => {
 
         // The members keep their link.
         const viewAllLinks = screen.getAllByRole('link', {
-            name: /main\.viewAll$/,
+            name: /page\.viewAll$/,
         });
         expect(viewAllLinks.map((link) => link.getAttribute('href'))).toEqual([
             `${daoUrl}/members?members=${processTab.uniqueId}`,
@@ -278,13 +287,13 @@ describe('<DashboardOnboarded /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.queryByRole('button', { name: /main\.proposals\.action$/ }),
+            screen.queryByRole('button', { name: 'Proposal' }),
         ).not.toBeInTheDocument();
         expect(
             screen.queryByRole('button', { name: /useDepositAction\.label$/ }),
         ).not.toBeInTheDocument();
         expect(
-            screen.getAllByRole('link', { name: /main\.viewAll$/ }),
+            screen.getAllByRole('link', { name: /page\.viewAll$/ }),
         ).toHaveLength(1);
     });
 });

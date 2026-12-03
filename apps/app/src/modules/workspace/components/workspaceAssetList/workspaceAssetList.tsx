@@ -16,7 +16,6 @@ import type {
     IWorkspaceAccountRef,
 } from '../../api/workspaceQueryService';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
-import { workspaceCoverageUtils } from '../../utils/workspaceCoverageUtils';
 
 /**
  * Parameters of the list's query. Exposed so other components can read the list's first page, and the totals it
@@ -47,9 +46,8 @@ export interface IWorkspaceAssetListProps {
      */
     hidePagination?: boolean;
     /**
-     * Empty state replacing the default one of the list once the list is known to be empty. While an account could
-     * not be read, or an `unverified` account returned no row (a Safe the index does not hold), the default one is
-     * kept, as the accounts may still hold assets.
+     * Empty state replacing the default one of the list, also while the totals are unknown (an account could not be
+     * read, or an `unverified` account returned no row); the warning about unread accounts still shows above it.
      */
     emptyState?: IDataListContainerState;
     /**
@@ -83,18 +81,12 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
         assetList,
         state,
         itemsCount,
-        coverage,
         unavailableAccounts,
         emptyState,
         errorState,
     } = useWorkspaceAssetListData(
         buildWorkspaceAssetListParams(accounts, pageSize),
         { enabled: accounts.length > 0, isSingleAccount },
-    );
-
-    const hasKnownTotals = workspaceCoverageUtils.hasKnownTotals(
-        coverage,
-        itemsCount,
     );
 
     useEffect(() => {
@@ -140,11 +132,7 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
                 state={listState()}
             >
                 <DataListContainer
-                    emptyState={
-                        hasKnownTotals
-                            ? (emptyStateProp ?? emptyState)
-                            : emptyState
-                    }
+                    emptyState={emptyStateProp ?? emptyState}
                     errorState={errorState}
                     SkeletonElement={AssetDataListItem.Skeleton}
                 >

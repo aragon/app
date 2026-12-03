@@ -194,6 +194,16 @@ describe('<NavigationDao /> component', () => {
         expect(screen.getByTestId('icon-APP_PERMISSIONS')).toBeInTheDocument();
     });
 
+    it('renders no link to explore all DAOs in the dao dialog menu', async () => {
+        render(createTestComponent());
+        await userEvent.click(screen.getByTestId('nav-trigger-mock'));
+
+        const dialog = within(screen.getByRole('dialog'));
+        expect(
+            dialog.queryByRole('link', { name: /explore/i }),
+        ).not.toBeInTheDocument();
+    });
+
     it.each([
         { bar: 'collapsed', width: 0, dialogCount: 1 },
         { bar: 'expanded', width: 600, dialogCount: 0 },

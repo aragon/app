@@ -41,7 +41,7 @@ export interface IBuildTransactionParams {
     pluginSettings?: ICreateDaoPluginSettings[];
 }
 
-export type PublishDaoDialogMetadataDetails = Pick<
+type PublishDaoDialogMetadataDetails = Pick<
     ICreateDaoFormMetadataData,
     'name' | 'description' | 'resources'
 >;

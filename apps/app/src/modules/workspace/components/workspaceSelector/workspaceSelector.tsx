@@ -8,6 +8,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWorkspace, useWorkspaceList } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceMenuItem } from '../workspaceMenuItem';
@@ -30,6 +31,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
     const { open } = useDialogContext();
 
     const router = useRouter();
+    const { scope } = useWorkspaceUrlParams();
 
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
@@ -103,6 +105,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 href={workspaceUrlUtils.getWorkspacePageUrl(
                     workspaceId,
                     'settings',
+                    { scope },
                 )}
                 icon={IconType.SETTINGS}
                 label={t('app.workspace.workspaceSelector.settings')}

@@ -1,7 +1,7 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
+import { useRouter } from 'next/navigation';
+import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
@@ -49,13 +49,10 @@ export const useWorkspaceCreateTransactionAction = (
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
     const { ws, scope } = useWorkspaceUrlParams();
 
     // The wizard exits back to the page the action is on, scope and filters included.
-    const query = searchParams.toString();
-    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
+    const returnToQuery = useWizardReturnToQuery();
 
     const { permissions, isPending } =
         useWorkspaceAccountsExecutePermission(accounts);
@@ -72,7 +69,7 @@ export const useWorkspaceCreateTransactionAction = (
                 ? 'create/execute'
                 : 'create/transaction',
             { ws, scope },
-            { [wizardReturnToParam]: returnTo },
+            returnToQuery,
         );
 
     const handleAccountSelected = (account: IWorkspaceAccount) => {

@@ -14,6 +14,7 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
+import * as useWorkspaceUrlParamsModule from '../../hooks/useWorkspaceUrlParams';
 import {
     type IWorkspaceSelectorProps,
     WorkspaceSelector,
@@ -27,6 +28,10 @@ describe('<WorkspaceSelector /> component', () => {
     );
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
     const pushMock = jest.fn();
     const openMock = jest.fn();
 
@@ -59,6 +64,11 @@ describe('<WorkspaceSelector /> component', () => {
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ open: openMock }),
         );
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: firstWorkspace.id,
+            workspaceId: firstWorkspace.id,
+            isPathWorkspace: false,
+        });
     });
 
     afterEach(() => {
@@ -66,6 +76,7 @@ describe('<WorkspaceSelector /> component', () => {
         getWorkspaceListSpy.mockReset();
         useRouterSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
         pushMock.mockReset();
         openMock.mockReset();
     });
@@ -157,6 +168,28 @@ describe('<WorkspaceSelector /> component', () => {
                 name: 'app.workspace.workspaceSelector.settingsLabel (workspace=First Workspace)',
             }),
         ).toHaveAttribute('href', '/workspace/first/settings');
+    });
+
+    it('keeps the current scope on the settings link', async () => {
+        const scope = `${Network.ETHEREUM_MAINNET}-0x1`;
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: firstWorkspace.id,
+            scope,
+            workspaceId: firstWorkspace.id,
+            isPathWorkspace: false,
+        });
+        render(createTestComponent());
+
+        await openDropdown();
+
+        expect(
+            await screen.findByRole('menuitem', {
+                name: 'app.workspace.workspaceSelector.settingsLabel (workspace=First Workspace)',
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/workspace/first/settings?scope=${encodeURIComponent(scope)}`,
+        );
     });
 
     it('opens the overview of the selected workspace', async () => {

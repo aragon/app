@@ -2,7 +2,6 @@
 
 import {
     addressUtils,
-    Button,
     CardEmptyState,
     IconType,
     type IDataListContainerState,
@@ -119,15 +118,20 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     const hasQueued = queuedCount != null && queuedCount > 0;
     const hasAssets = assetsCount != null && assetsCount > 0;
 
+    // The description invites to create a transaction, so it shows only with the button that does it.
     const queueEmptyState: IDataListContainerState = {
         heading: t(`${translationKey}.main.queued.emptyState.heading`),
-        description: t(`${translationKey}.main.queued.emptyState.description`),
         objectIllustration: { object: 'ACTION' },
         isStacked: false,
-        secondaryButton:
-            createTransactionAction == null
-                ? undefined
-                : { ...createTransactionAction, iconLeft: IconType.PLUS },
+        ...(createTransactionAction != null && {
+            description: t(
+                `${translationKey}.main.queued.emptyState.description`,
+            ),
+            secondaryButton: {
+                ...createTransactionAction,
+                iconLeft: IconType.PLUS,
+            },
+        }),
     };
 
     const stats = [
@@ -185,13 +189,23 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
                                 objectIllustration={{ object: 'CHAIN' }}
                             />
                         ) : (
-                            <WorkspaceQueuedTransactionList
-                                accounts={scopedAccounts}
-                                emptyState={queueEmptyState}
-                                isPending={isPending}
-                                onItemsCountChange={setQueuedCount}
-                                pageSize={dashboardQueuedCount}
-                            />
+                            <>
+                                <WorkspaceQueuedTransactionList
+                                    accounts={scopedAccounts}
+                                    emptyState={queueEmptyState}
+                                    isPending={isPending}
+                                    onItemsCountChange={setQueuedCount}
+                                    pageSize={dashboardQueuedCount}
+                                />
+                                {hasQueued && (
+                                    <Page.ViewAllLink
+                                        href={workspaceUrlUtils.getSectionUrl(
+                                            'transactions',
+                                            { ws, scope },
+                                        )}
+                                    />
+                                )}
+                            </>
                         )}
                     </Page.MainSection>
                     <Page.MainSection
@@ -211,21 +225,12 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
                             pageSize={dashboardAssetsCount}
                         />
                         {hasAssets && (
-                            <Button
-                                className="self-start"
+                            <Page.ViewAllLink
                                 href={workspaceUrlUtils.getSectionUrl(
                                     'assets',
-                                    {
-                                        ws,
-                                        scope,
-                                    },
+                                    { ws, scope },
                                 )}
-                                iconRight={IconType.CHEVRON_RIGHT}
-                                size="md"
-                                variant="tertiary"
-                            >
-                                {t(`${translationKey}.main.viewAllAssets`)}
-                            </Button>
+                            />
                         )}
                     </Page.MainSection>
                 </Page.Main>

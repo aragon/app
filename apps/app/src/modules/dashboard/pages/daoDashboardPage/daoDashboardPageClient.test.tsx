@@ -21,13 +21,14 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { DashboardOnboarded } from '../../components/dashboardOnboarded';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
 } from './daoDashboardPageClient';
 
 jest.mock('../../components/dashboardOnboarded', () => ({
-    DashboardOnboarded: () => <p>dashboard-onboarded</p>,
+    DashboardOnboarded: jest.fn(() => <p>dashboard-onboarded</p>),
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
@@ -181,6 +182,16 @@ describe('<DaoDashboardPageClient /> component', () => {
     it('renders the sections of an onboarded DAO', () => {
         render(createTestComponent());
         expect(screen.getByText('dashboard-onboarded')).toBeInTheDocument();
+    });
+
+    it('hands the sections the workspace selection of the page', () => {
+        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
+        render(createTestComponent({ workspaceParams }));
+
+        expect(DashboardOnboarded).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
+            undefined,
+        );
     });
 
     it('renders the dao information', () => {

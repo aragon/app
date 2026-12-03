@@ -88,12 +88,11 @@ export const DepositDialog: React.FC<IDepositDialogProps> = (props) => {
                         <p className="type-supporting--compact-detail text-surface-secondary">
                             {t('app.finance.depositDialog.address')}
                         </p>
-                        <div className="flex items-center gap-related">
+                        <Clipboard copyValue={address}>
                             <p className="min-w-0 type-supporting--compact-detail break-all text-surface-primary">
                                 {address}
                             </p>
-                            <Clipboard copyValue={address} />
-                        </div>
+                        </Clipboard>
                     </div>
                 </div>
             </Dialog.Content>

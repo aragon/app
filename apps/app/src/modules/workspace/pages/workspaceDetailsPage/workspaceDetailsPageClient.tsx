@@ -70,8 +70,10 @@ export const WorkspaceDetailsPageClient: React.FC<
         { body: { accounts: accountRefs, pagination: { pageSize: 1 } } },
         { enabled: accounts.length > 0 },
     );
+    const assetsFirstPage = assetListData?.pages[0];
     const { totalValue } = useWorkspaceAssetStats(
-        assetListData?.pages[0].metadata,
+        assetsFirstPage?.metadata,
+        assetsFirstPage?.coverage ?? [],
     );
 
     // Narrows the type only; the gate above has already resolved the workspace.

@@ -83,10 +83,7 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
     return (
         <>
             <Page.Main
-                action={{
-                    label: t('app.governance.daoProposalsPage.main.action'),
-                    ...createProposalAction,
-                }}
+                action={createProposalAction}
                 title={t('app.governance.daoProposalsPage.main.title')}
             >
                 <DaoProposalList

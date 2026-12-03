@@ -351,6 +351,25 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
     });
 
+    it('links the queued transactions to the transactions page of the scope, the rest of the queue being listed there', () => {
+        mockItemsCounts.assets = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByRole('link', { name: /page\.viewAll$/ }),
+        ).toHaveAttribute('href', `/transactions?ws=demo&scope=${accountId}`);
+    });
+
+    it('hides the link of the queued transactions when nothing is queued', () => {
+        mockItemsCounts.queued = 0;
+        mockItemsCounts.assets = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.queryByRole('link', { name: /page\.viewAll$/ }),
+        ).not.toBeInTheDocument();
+    });
+
     it('creates a transaction from the account in scope with the shared action', () => {
         render(createTestComponent());
 
@@ -396,6 +415,19 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('leaves only the heading in the empty state of the queue for a wallet that cannot create a transaction', () => {
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue(undefined);
+        mockItemsCounts.queued = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(/main\.queued\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/main\.queued\.emptyState\.description$/),
+        ).not.toBeInTheDocument();
+    });
+
     it('says the queued transactions are unavailable on a network the Safe service does not cover', () => {
         render(createTestComponent({ network: Network.CITREA_MAINNET }));
 
@@ -425,8 +457,10 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
             undefined,
         );
         expect(
-            screen.getByRole('link', { name: /viewAllAssets/ }),
-        ).toHaveAttribute('href', `/assets?ws=demo&scope=${accountId}`);
+            screen
+                .getAllByRole('link', { name: /page\.viewAll$/ })
+                .map((link) => link.getAttribute('href')),
+        ).toContain(`/assets?ws=demo&scope=${accountId}`);
 
         await userEvent.click(
             screen.getByRole('button', { name: /useDepositAction\.label$/ }),
@@ -452,8 +486,10 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
             screen.getAllByRole('button', { name: /useDepositAction\.label$/ }),
         ).toHaveLength(1);
         expect(
-            screen.queryByRole('link', { name: /viewAllAssets/ }),
-        ).not.toBeInTheDocument();
+            screen
+                .getAllByRole('link', { name: /page\.viewAll$/ })
+                .map((link) => link.getAttribute('href')),
+        ).not.toContain(`/assets?ws=demo&scope=${accountId}`);
     });
 
     it('renders the Safe aside card of the account without stats, which the header states', () => {
