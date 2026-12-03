@@ -2,7 +2,12 @@ import { act, render, renderHook } from '@testing-library/react';
 import { memo, type ReactNode } from 'react';
 import { addressEntryKey } from './addressLabelUtils';
 import { AddressNetworkProvider } from './addressNetworkProvider';
-import { AddressResolutionProvider, type AddressResolver, type IAddressEntry } from './addressResolutionProvider';
+import {
+    AddressResolutionContext,
+    AddressResolutionProvider,
+    type AddressResolver,
+    type IAddressEntry,
+} from './addressResolutionProvider';
 import {
     AddressResolutionStore,
     type IResolvedAddress,
@@ -11,7 +16,7 @@ import {
     RETRY_AFTER_FAILURE_MS,
 } from './addressResolutionStore';
 import { useResolveAddress } from './useResolveAddress';
-import { useResolveAddressText } from './useResolveAddressText';
+import { useResolveAddressText, useResolveAddressTexts } from './useResolveAddressText';
 
 describe('address resolution', () => {
     const a = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
@@ -791,6 +796,63 @@ describe('address resolution', () => {
         });
     });
 
+    describe('useResolveAddressTexts', () => {
+        it('names each address on its own network, undefined for none, and asks the resolver once per unnamed address', async () => {
+            const resolve = jest.fn().mockResolvedValue([{ label: 'c.eth', source: 'ens' }]);
+            const tree = (entries: Entries) =>
+                renderHook(
+                    () =>
+                        useResolveAddressTexts([
+                            { address: a, chainId: 8453 },
+                            { address: b, chainId: 1 },
+                            { address: c },
+                            { address: 'You' },
+                        ]),
+                    { wrapper: wrapper({ entries, resolve }) },
+                );
+            const entries = entriesOf([a, 8453, own('Base Safe')], [b, 8453, own('Not here')], [b, 1, own('Main')]);
+            const { result } = tree(entries);
+            await act(async () => undefined);
+            expect(result.current).toEqual(['Base Safe', 'Main', 'c.eth', undefined]);
+            expect(resolve).toHaveBeenCalledTimes(1);
+        });
+
+        it('follows a new list: the new address resolves, the old one no longer wakes the hook', () => {
+            const store = new AddressResolutionStore(entriesOf([a, 0, own('A')], [b, 0, own('B')]));
+            const listeners = (store as unknown as { listeners: Map<string, unknown> }).listeners;
+            const { result, rerender } = renderHook(({ address }) => useResolveAddressTexts([{ address }]), {
+                initialProps: { address: a },
+                wrapper: ({ children }) => (
+                    <AddressResolutionContext.Provider value={store}>{children}</AddressResolutionContext.Provider>
+                ),
+            });
+            expect(result.current).toEqual(['A']);
+            rerender({ address: b });
+            expect(result.current).toEqual(['B']);
+            expect([...listeners.keys()]).toEqual([b]);
+        });
+
+        it('returns an empty list for no address', () => {
+            expect(renderHook(() => useResolveAddressTexts([]), { wrapper: wrapper({}) }).result.current).toEqual([]);
+        });
+
+        it("applies AddressOutput's rule to a given name: yours first, else the given one, checked", () => {
+            const texts = (entries: Entries, name: string) =>
+                renderHook(() => useResolveAddressTexts([{ address: a, name }]), {
+                    wrapper: wrapper({ entries }),
+                }).result.current;
+            // Your name wins over the given one.
+            expect(texts(entriesOf([a, 0, own('Ops')]), 'Lido DAO')).toEqual(['Ops']);
+            // With no name of yours, the given one shows; read as the resolved name it equals, its mark included.
+            expect(
+                texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]), 'lido dao'),
+            ).toEqual(['Lido DAO (self-reported)']);
+            expect(texts(new Map(), 'Lido DAO')).toEqual(['Lido DAO']);
+            // A given name equal to yours for another address needs a warning plain text cannot show.
+            expect(texts(entriesOf([b, 0, own('Treasury')]), 'Treasury')).toEqual([undefined]);
+        });
+    });
+
     describe('useResolveAddressText', () => {
         const text = (address: string, entries: Entries) =>
             renderHook(() => useResolveAddressText(address), { wrapper: wrapper({ entries }) }).result.current;
@@ -818,6 +880,10 @@ describe('address resolution', () => {
             const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
             expect(text(a, entries)).toBe('Lido DAO (self-reported)');
             expect(text(a, entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]))).toBe('Lido DAO');
+        });
+
+        it('leaves out a name equal to yours for another address', () => {
+            expect(text(a, entriesOf([b, 0, own('Treasury')], [a, 0, other('Treasury')]))).toBe('0xd8da…6045');
         });
 
         it('returns the full checksummed address instead of the short one with showCompleteAddress', () => {

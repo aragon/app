@@ -1,4 +1,6 @@
 export {
+    useWorkspaceAccountName,
+    useWorkspaceAccountNames,
+    useWorkspaceAccountRowName,
     useWorkspaceAccountText,
-    useWorkspaceOptionText,
 } from './useWorkspaceAccountText';

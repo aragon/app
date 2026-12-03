@@ -7,7 +7,6 @@ import {
     StateSkeletonBar,
     StateSkeletonCircular,
     Tag,
-    useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import type { IDao } from '@/shared/api/daoService';
@@ -19,7 +18,7 @@ import {
     WorkspaceAccountType,
 } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceAccountRowName } from '../../hooks/useWorkspaceAccountText';
 
 export type IWorkspaceSelectAccountDialogItemProps = IDataListItemProps & {
     /**
@@ -95,30 +94,23 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
 
     const { type, address, network, metadata } = account;
     const isDao = type === WorkspaceAccountType.DAO;
+    const chainId = networkDefinitions[network].id;
 
     const networkName = networkDefinitions[network].name;
-    // What an unnamed account is called: its address book name, or its short address.
-    const addressText = useResolveAddressText(
-        address,
-        networkDefinitions[network].id,
-    );
     // The checkbox is named in plain text: the short address is a string here.
     const shortAddress = addressUtils.truncateAddress(address);
 
-    // The DAOs resolved by `useWorkspaceDaos` already have the workspace metadata applied, so the indexed name is
-    // only read when the workspace owner did not name the account themselves.
-    // An empty name, which the backend returns for unnamed DAOs, falls back to the address like a missing one.
-    const name =
-        dao?.name ||
-        workspaceUtils.getAccountName(account, accountInfo) ||
-        undefined;
+    const { entityName, isNamed, nameText } = useWorkspaceAccountRowName(
+        account,
+        accountInfo,
+        dao,
+    );
     const avatar = dao?.avatar ?? metadata?.avatar;
 
-    // A named account shows the plain short address under its name: resolving that address would repeat the name.
     const checkboxLabel =
-        name == null
-            ? `${addressText}, ${networkName}`
-            : `${name}, ${networkName}, ${shortAddress}`;
+        nameText == null
+            ? `${shortAddress}, ${networkName}`
+            : `${nameText}, ${networkName}, ${shortAddress}`;
 
     return (
         <DataList.Item
@@ -142,33 +134,33 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                 >
                     <WorkspaceAccountAvatar
                         avatar={avatar}
-                        name={name}
+                        name={nameText}
                         network={network}
                         type={type}
                     />
                     <div className="flex min-w-0 grow flex-col gap-tight">
                         <span className="truncate type-title-item--compact-card text-surface-primary">
-                            {name ?? (
-                                // Its reveal trigger is a button, which the row lifts above its click overlay.
-                                <AddressOutput
-                                    address={address}
-                                    chainId={networkDefinitions[network].id}
-                                />
-                            )}
+                            {/* An unnamed account's popover trigger is a button, which the row lifts above its overlay. */}
+                            <AddressOutput
+                                address={address}
+                                chainId={chainId}
+                                name={entityName}
+                                popover={!isNamed}
+                            />
                         </span>
                         {/* An unnamed account is titled by its address, so only the network shows here. */}
                         <span className="flex min-w-0 items-baseline gap-tight--fixed-6 type-supporting--compact-meta">
                             <span className="shrink-0 text-surface-primary">
                                 {networkName}
                             </span>
-                            {name != null && (
+                            {isNamed && (
                                 <span className="truncate text-surface-secondary">
                                     {/* A button, which the row lifts above its click overlay. */}
                                     <AddressOutput
                                         address={address}
-                                        chainId={networkDefinitions[network].id}
+                                        chainId={chainId}
                                         mode="address"
-                                        name={name}
+                                        name={entityName}
                                     />
                                 </span>
                             )}

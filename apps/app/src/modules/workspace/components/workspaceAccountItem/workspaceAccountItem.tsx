@@ -15,6 +15,7 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceAccountRowName } from '../../hooks/useWorkspaceAccountText';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
@@ -61,44 +62,44 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     const { type, address, network, metadata } = account;
     const isDao = type === WorkspaceAccountType.DAO;
+    const chainId = networkDefinitions[network].id;
 
     const networkName = networkDefinitions[network].name;
-    // An empty name, which the backend returns for unnamed DAOs, falls back to the address like a missing one.
-    const name =
-        dao?.name ||
-        workspaceUtils.getAccountName(account, accountInfo) ||
-        undefined;
+    const { entityName, isNamed, nameText } = useWorkspaceAccountRowName(
+        account,
+        accountInfo,
+        dao,
+    );
     const avatar = dao?.avatar ?? metadata?.avatar;
 
-    // A named account shows the plain short address under its name: resolving that address would repeat the name. An
-    // unnamed one is titled by its address, named by the address book; its reveal trigger is a button, which a link
-    // row lifts above its overlay so it can be hovered.
+    // A named account shows its name, with the short address and its popover below. An unnamed one is titled by its
+    // address with the popover; its trigger is a button, which a link row lifts above its overlay so it can be hovered.
     const content = (
         <>
             <WorkspaceAccountAvatar
                 avatar={avatar}
-                name={name}
+                name={nameText}
                 network={network}
                 type={type}
             />
             <div className="flex min-w-0 grow flex-col">
                 <span className="truncate type-title-item--compact-card text-surface-primary">
-                    {name ?? (
-                        <AddressOutput
-                            address={address}
-                            chainId={networkDefinitions[network].id}
-                        />
-                    )}
+                    <AddressOutput
+                        address={address}
+                        chainId={chainId}
+                        name={entityName}
+                        popover={!isNamed}
+                    />
                 </span>
                 <span className="flex gap-phrase truncate type-supporting--compact-meta">
                     <span className="text-surface-primary">{networkName}</span>
-                    {name != null && (
+                    {isNamed && (
                         <span className="min-w-0 text-surface-secondary">
                             <AddressOutput
                                 address={address}
-                                chainId={networkDefinitions[network].id}
+                                chainId={chainId}
                                 mode="address"
-                                name={name}
+                                name={entityName}
                             />
                         </span>
                     )}

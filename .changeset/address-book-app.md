@@ -9,3 +9,4 @@ Add the address book: names for addresses, saved per workspace and network.
 - The address popover lists every name of the address, each with where it comes from: your workspace, other workspaces, DAOs and their plugins, ENS. The name a DAO or plugin chose for itself is marked "(self-reported)", unless the DAO is an account of the workspace. ENS is looked up when nothing else names the address, or when the popover opens.
 - A "Name this address" button in the address popover, and an address book section in the workspace admin settings, to add, edit and remove names.
 - Transaction, voting and signing dialogs show addresses as everywhere else, with the full address in the popover.
+- Workspace accounts, their options, tabs, to-dos and transactions take their names from the address book; only your own workspace's avatars and descriptions show. The lock-to-vote token shows through the address widget, its symbol as its name.

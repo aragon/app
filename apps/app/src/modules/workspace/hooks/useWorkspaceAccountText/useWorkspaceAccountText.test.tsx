@@ -34,37 +34,34 @@ describe('useWorkspaceAccountText hook', () => {
         </AddressResolutionProvider>
     );
 
-    it('prefers the name of the account', () => {
-        const { result } = renderHook(
-            () => useWorkspaceAccountText({ name: 'Treasury', account }),
-            { wrapper },
+    it('shows the given name when you have none for the account', () => {
+        const { result } = renderHook(() =>
+            useWorkspaceAccountText(account, 'Treasury'),
         );
 
         expect(result.current).toBe('Treasury');
     });
 
-    it('reads the address book name of an unnamed account, on its network', () => {
+    it('prefers your name over the given one, as the address widget does', () => {
         const { result } = renderHook(
-            () => useWorkspaceAccountText({ account }),
+            () => useWorkspaceAccountText(account, 'Treasury'),
             { wrapper },
         );
 
         expect(result.current).toBe('Ops wallet');
     });
 
-    it('falls back to the short address with no name', () => {
-        const { result } = renderHook(() =>
-            useWorkspaceAccountText({ account }),
-        );
+    it('reads the address book name of an unnamed account, on its network', () => {
+        const { result } = renderHook(() => useWorkspaceAccountText(account), {
+            wrapper,
+        });
 
-        expect(result.current).toBe('0xE8fd…0De5');
+        expect(result.current).toBe('Ops wallet');
     });
 
-    it('uses the fallback when there is no account', () => {
-        const { result } = renderHook(() =>
-            useWorkspaceAccountText({ fallback: 'All accounts' }),
-        );
+    it('falls back to the short address with no name', () => {
+        const { result } = renderHook(() => useWorkspaceAccountText(account));
 
-        expect(result.current).toBe('All accounts');
+        expect(result.current).toBe('0xE8fd…0De5');
     });
 });

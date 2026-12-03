@@ -1,52 +1,70 @@
-import { useResolveAddressText } from '@aragon/gov-ui-kit';
+import {
+    addressUtils,
+    useResolveAddress,
+    useResolveAddressTexts,
+} from '@aragon/gov-ui-kit';
+import type { IDao } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import type { IWorkspaceAccountInfo } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
-import type { IWorkspaceAccountOption } from '../useWorkspaceAccountOptions';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 
-export interface IUseWorkspaceAccountTextParams {
-    /**
-     * Name of the account, when it has one.
-     */
-    name?: string;
-    /**
-     * Account to show, when there is one.
-     */
-    account?: Pick<IWorkspaceAccount, 'address' | 'network'>;
-    /**
-     * Text of an option with no account, e.g. the aggregated one.
-     */
-    fallback?: string;
-}
+type IAccountRef = Pick<IWorkspaceAccount, 'address' | 'network'>;
 
 /**
- * The text of an account for places that cannot draw a component (titles, translated sentences): its name, else the
- * name the address book or ENS gives its address, else the short address.
+ * The names of accounts as plain text, undefined for one with none: your name for it, else the given `name` (the DAO's
+ * own), else what the address book knows, as `AddressOutput` shows it. For text built from a name, such as initials or
+ * a search, where a short address would not do.
  */
-export const useWorkspaceAccountText = (
-    params: IUseWorkspaceAccountTextParams,
-): string => {
-    const { name, account, fallback = '' } = params;
-
-    const addressText = useResolveAddressText(
-        account?.address,
-        account == null ? undefined : networkDefinitions[account.network].id,
+export const useWorkspaceAccountNames = (
+    accounts: readonly (IAccountRef & { name?: string })[],
+): (string | undefined)[] =>
+    useResolveAddressTexts(
+        accounts.map(({ address, network, name }) => ({
+            address,
+            chainId: networkDefinitions[network].id,
+            name,
+        })),
     );
 
-    if (name != null) {
-        return name;
-    }
-
-    return account == null ? fallback : addressText;
-};
+/**
+ * `useWorkspaceAccountNames` for one account.
+ */
+export const useWorkspaceAccountName = (
+    account?: IAccountRef,
+    name?: string,
+): string | undefined =>
+    useWorkspaceAccountNames(account == null ? [] : [{ ...account, name }])[0];
 
 /**
- * `useWorkspaceAccountText` of an account option: the aggregated option has no account, so its own label stands.
+ * The text of an account for places that cannot draw a component (titles, translated sentences): its name, else its
+ * short address.
  */
-export const useWorkspaceOptionText = (
-    option?: IWorkspaceAccountOption,
+export const useWorkspaceAccountText = (
+    account: IAccountRef,
+    name?: string,
 ): string =>
-    useWorkspaceAccountText({
-        name: option?.hasName ? option.label : undefined,
-        account: option?.account,
-        fallback: option?.label,
-    });
+    useWorkspaceAccountName(account, name) ??
+    addressUtils.truncateAddress(account.address);
+
+/**
+ * The name of an account row: the DAO's own name given to the address widget (`entityName`), whether the account has
+ * any name (`isNamed`), and the name as the row shows it, in plain text (`nameText`).
+ */
+export const useWorkspaceAccountRowName = (
+    account: IAccountRef,
+    accountInfo?: IWorkspaceAccountInfo,
+    dao?: Pick<IDao, 'name'>,
+) => {
+    const entityName = workspaceUtils.getDaoName(accountInfo, dao);
+    const { names } = useResolveAddress(
+        account.address,
+        networkDefinitions[account.network].id,
+    );
+
+    return {
+        entityName,
+        isNamed: entityName != null || names.length > 0,
+        nameText: useWorkspaceAccountName(account, entityName),
+    };
+};

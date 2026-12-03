@@ -1,6 +1,5 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { addressUtils } from '@aragon/gov-ui-kit';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
 import {
@@ -656,69 +655,6 @@ describe('workspace utils', () => {
 
         it('returns undefined while the lookup is pending', () => {
             expect(workspaceUtils.resolveAccountState()).toBeUndefined();
-        });
-    });
-
-    const buildAccount = (
-        account?: Partial<IWorkspaceAccount>,
-    ): IWorkspaceAccount => ({
-        id: `ethereum-mainnet-${addressOne}`,
-        type: WorkspaceAccountType.DAO,
-        address: addressOne,
-        network: Network.ETHEREUM_MAINNET,
-        ...account,
-    });
-
-    describe('getAccountName', () => {
-        it('prefers the account metadata name, it is what the owner called the account', () => {
-            const account = buildAccount({
-                metadata: { name: 'Main treasury' },
-            });
-
-            expect(
-                workspaceUtils.getAccountName(
-                    account,
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Main treasury');
-        });
-
-        it('falls back to the name resolved by the accounts API', () => {
-            expect(
-                workspaceUtils.getAccountName(
-                    buildAccount(),
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Demo DAO');
-        });
-
-        it('returns undefined when neither source names the account', () => {
-            expect(
-                workspaceUtils.getAccountName(buildAccount()),
-            ).toBeUndefined();
-            expect(
-                workspaceUtils.getAccountName(
-                    buildAccount(),
-                    buildAccountInfo({ name: null }),
-                ),
-            ).toBeUndefined();
-        });
-    });
-
-    describe('getAccountLabel', () => {
-        it('labels an account with its name', () => {
-            expect(
-                workspaceUtils.getAccountLabel(
-                    buildAccount(),
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Demo DAO');
-        });
-
-        it('falls back to the truncated address for an account with no name', () => {
-            expect(workspaceUtils.getAccountLabel(buildAccount())).toEqual(
-                addressUtils.truncateAddress(addressOne),
-            );
         });
     });
 

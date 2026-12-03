@@ -45,8 +45,8 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceListItemSummary } from '../workspaceListItemSummary';
 
 export interface IWorkspaceTransactionListItemProps
@@ -344,8 +344,7 @@ export const WorkspaceTransactionListItem: React.FC<
     const queryClient = useQueryClient();
 
     const row = getRow(transaction, account?.type, dao);
-    const accountName =
-        account == null ? undefined : workspaceUtils.getAccountName(account);
+    const accountName = useWorkspaceAccountName(account);
 
     // Rows come from the backend store, which learns of a confirmation or a rejection once it syncs the Safe and of an
     // execution once it indexes the execution event: a single refresh right after the change usually reads the old
@@ -471,6 +470,11 @@ export const WorkspaceTransactionListItem: React.FC<
                                 // own.
                                 <AddressOutput
                                     address={title}
+                                    chainId={
+                                        networkDefinitions[
+                                            row.transaction.network
+                                        ].id
+                                    }
                                     hasInteractiveAncestor={true}
                                 />
                             ) : (

@@ -45,10 +45,13 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   `sourceLabel`, `chainId`, `networkLabel` and `warnings`. With `full`, the resolver is asked even when a name is known.
 - **`useResolveAddressText(address, chainId?)`**: the same name as a string, for places that cannot draw a component
   (native select options, chart text, the page title). A name from another workspace reads `workspace › name`, and a
-  self-reported one `name (self-reported)`. A name that needs a warning (`invalid-label`, `other-network`) gives the
-  short address. `getResolvedAddressText(resolved, selfReportedText)` is the same rule for a result of
-  `useResolveAddress`, given the kit's `copy.addressOutput.selfReported`: read the name through it, never a `label`
+  self-reported one `name (self-reported)`. A name that needs a warning (`invalid-label`, `address-like-name`,
+  `other-network`, `same-name-as-yours`) gives the short address. Read a name as text through it, never a `label`
   alone.
+- **`useResolveAddresses(items)` and `useResolveAddressTexts(items)`**: the same for a list of `{ address, chainId? }`
+  at once, with one subscription, for text built for many addresses (tab labels, select options). A text item can take
+  the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). The text form gives
+  `undefined` for an address with no name it can show.
 - **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
   (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
   `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,

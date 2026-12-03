@@ -152,6 +152,7 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                             >
                                 <AddressOutput
                                     address={address}
+                                    chainId={networkDefinitions[network].id}
                                     href={safeHref}
                                 />
                             </DefinitionList.Item>

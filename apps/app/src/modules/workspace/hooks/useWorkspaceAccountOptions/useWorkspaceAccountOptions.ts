@@ -1,8 +1,7 @@
-import { useResolveAddressText } from '@aragon/gov-ui-kit';
+import { addressUtils } from '@aragon/gov-ui-kit';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
@@ -15,6 +14,8 @@ import {
     workspaceAllAccountsSegment,
     workspaceUtils,
 } from '../../utils/workspaceUtils';
+import { useWorkspaceAccountNames } from '../useWorkspaceAccountText';
+import { useWorkspaceDaos } from '../useWorkspaceDaos';
 
 export interface IWorkspaceAccountOption {
     /**
@@ -23,13 +24,12 @@ export interface IWorkspaceAccountOption {
      */
     id: string;
     /**
-     * Label of the option, as plain text: the account name, or its short address when unnamed. To show an account,
-     * use `useWorkspaceOptionText`, which also gives an unnamed account its address book name.
+     * Label of the option, as plain text, as the account rows name the account: your name, else the DAO's own, else
+     * what the address book knows, else its short address.
      */
     label: string;
     /**
-     * Whether the label is the account's own name. An unnamed account is shown by its address, which the kit widget
-     * names from the address book.
+     * Whether the label is a name rather than the short address.
      */
     hasName?: boolean;
     /**
@@ -162,28 +162,37 @@ export const useWorkspaceAccountOptions =
             },
             { enabled: externalRef != null },
         );
-        // Text of an external account the accounts API has not named: its address book name, or its short address.
-        const externalAddressText = useResolveAddressText(
-            externalRef?.address,
-            externalRef == null
-                ? undefined
-                : networkDefinitions[externalRef.network].id,
-        );
+        // Shared with the selector's avatars, so usually cached already.
+        const { daos } = useWorkspaceDaos(accounts);
+        // Each account's text, by the rule of the account rows: your name, else the DAO's own, else what the address
+        // book knows. The external account last.
+        const accountNames = useWorkspaceAccountNames([
+            ...(accounts ?? []).map((account) => ({
+                ...account,
+                name: workspaceUtils.getDaoName(
+                    workspaceUtils.findAccountInfo(accountInfos, account),
+                    daos[account.id],
+                ),
+            })),
+            ...(externalRef == null
+                ? []
+                : [
+                      {
+                          ...externalRef,
+                          name: workspaceUtils.getDaoName(externalInfos?.[0]),
+                      },
+                  ]),
+        ]);
 
         const options = useMemo<IWorkspaceAccountOption[]>(() => {
-            const accountOptions = (accounts ?? []).map((account) => {
-                const accountInfo = workspaceUtils.findAccountInfo(
-                    accountInfos,
-                    account,
-                );
+            const accountOptions = (accounts ?? []).map((account, index) => {
+                const name = accountNames[index];
 
                 return {
                     id: account.id,
-                    // Same precedence as the workspace overview rows, so an option and its row never disagree.
-                    label: workspaceUtils.getAccountLabel(account, accountInfo),
-                    hasName:
-                        workspaceUtils.getAccountName(account, accountInfo) !=
-                        null,
+                    label:
+                        name ?? addressUtils.truncateAddress(account.address),
+                    hasName: name != null,
                     account,
                     isAllAccounts: false,
                     isExternal: false,
@@ -222,11 +231,14 @@ export const useWorkspaceAccountOptions =
                       }
                     : undefined;
 
+            const externalName = accountNames.at(-1);
             const externalOption = {
                 // The route segment as is, so the option links to the page being looked at.
                 id: accountId,
-                label: externalInfo?.name ?? externalAddressText,
-                hasName: externalInfo?.name != null,
+                label:
+                    externalName ??
+                    addressUtils.truncateAddress(externalRef.address),
+                hasName: externalName != null,
                 account: externalAccount,
                 isAllAccounts: false,
                 isExternal: true,
@@ -236,12 +248,11 @@ export const useWorkspaceAccountOptions =
             return [allAccountsOption, ...accountOptions, externalOption];
         }, [
             accounts,
-            accountInfos,
             accountId,
             externalRef,
             externalInfos,
             externalInfosError,
-            externalAddressText,
+            accountNames,
             t,
         ]);
 

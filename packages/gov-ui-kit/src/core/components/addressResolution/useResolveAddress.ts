@@ -5,7 +5,6 @@ import { AddressResolutionContext } from './addressResolutionProvider';
 import type { IResolvedAddress } from './addressResolutionStore';
 
 const NOT_RESOLVED: IResolvedAddress = { names: [], isLoading: false };
-const noop = () => () => undefined;
 
 export interface IUseResolveAddressOptions {
     /**
@@ -21,10 +20,92 @@ export interface IUseResolveAddressOptions {
     localOnly?: boolean;
 }
 
+export interface IAddressItem {
+    /**
+     * The address, or any other value, which resolves to nothing.
+     */
+    address: string | undefined;
+    /**
+     * The network of the address. Defaults to the one of the nearest `AddressNetworkProvider`.
+     */
+    chainId?: number;
+}
+
+const keyOf = (address?: string) =>
+    address != null && addressUtils.isAddress(address) ? address.toLowerCase() : undefined;
+
 /**
- * Names of an address, best first, from the nearest `AddressResolutionProvider`. A known address answers at once; the
- * resolver of the app is asked once for all components, when no name is known or the full list is wanted, and again
- * when its answer is stale or failed. Without a provider nothing resolves.
+ * Names of many addresses, best first for each, from the nearest `AddressResolutionProvider`, with one subscription
+ * for the whole list. A known address answers at once; the resolver of the app is asked once for all components, when
+ * no name is known or the full list is wanted, and again when its answer is stale or failed. Without a provider
+ * nothing resolves.
+ */
+export const useResolveAddresses = (
+    items: readonly IAddressItem[],
+    options?: IUseResolveAddressOptions,
+): IResolvedAddress[] => {
+    const store = useContext(AddressResolutionContext);
+    const contextChainId = useContext(AddressNetworkContext);
+    const full = options?.full ?? false;
+    const localOnly = options?.localOnly ?? false;
+
+    // The list as a string: a new array with the same items is the same list.
+    const signature = items.map(({ address, chainId }) => `${keyOf(address)}:${chainId ?? contextChainId}`).join('|');
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the signature stands for the items.
+    const keys = useMemo(
+        () => [...new Set(items.map(({ address }) => keyOf(address)))].filter((key) => key != null),
+        [signature],
+    );
+
+    const subscribe = useCallback(
+        (listener: () => void) => {
+            const unsubscribes = store == null ? [] : keys.map((key) => store.subscribe(key, listener));
+            return () => {
+                for (const unsubscribe of unsubscribes) {
+                    unsubscribe();
+                }
+            };
+        },
+        [store, keys],
+    );
+    // The versions are the signal that the store changed for these addresses.
+    const version = useSyncExternalStore(
+        subscribe,
+        () => (store == null ? '' : keys.map((key) => store.getVersion(key)).join()),
+        () => '',
+    );
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the signature and the version stand for the items.
+    const results = useMemo(
+        () =>
+            items.map(
+                ({ address, chainId }) =>
+                    store?.get(keyOf(address), chainId ?? contextChainId, full, localOnly) ?? NOT_RESOLVED,
+            ),
+        [store, signature, contextChainId, full, localOnly, version],
+    );
+
+    // The version makes an address ask again after the resolver or the entries changed.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the signature stands for the items.
+    useEffect(() => {
+        for (const { address, chainId } of items) {
+            const key = keyOf(address);
+            if (
+                !localOnly &&
+                store != null &&
+                key != null &&
+                store.needsResolve(key, chainId ?? contextChainId, full)
+            ) {
+                store.request(key);
+            }
+        }
+    }, [store, signature, contextChainId, full, localOnly, version]);
+
+    return results;
+};
+
+/**
+ * Names of an address, best first: `useResolveAddresses` for one address.
  * @param address The address, or any other value, which resolves to nothing.
  * @param chainId The network of the address. Defaults to the one of the nearest `AddressNetworkProvider`.
  */
@@ -32,39 +113,4 @@ export const useResolveAddress = (
     address: string | undefined,
     chainId?: number,
     options?: IUseResolveAddressOptions,
-): IResolvedAddress => {
-    const store = useContext(AddressResolutionContext);
-    const contextChainId = useContext(AddressNetworkContext);
-    const network = chainId ?? contextChainId;
-    const full = options?.full ?? false;
-    const localOnly = options?.localOnly ?? false;
-
-    const key = address != null && addressUtils.isAddress(address) ? address.toLowerCase() : undefined;
-
-    const subscribe = useCallback(
-        (listener: () => void) => (store != null && key != null ? store.subscribe(key, listener) : noop()),
-        [store, key],
-    );
-    const version = useSyncExternalStore(
-        subscribe,
-        () => (store != null && key != null ? store.getVersion(key) : 0),
-        () => 0,
-    );
-
-    // The version is the signal that the store changed for this address.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
-    const result = useMemo(
-        () => store?.get(key, network, full, localOnly) ?? NOT_RESOLVED,
-        [store, key, network, full, localOnly, version],
-    );
-
-    // The version makes an address ask again after the resolver or the entries changed.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: see above.
-    useEffect(() => {
-        if (!localOnly && store != null && key != null && store.needsResolve(key, network, full)) {
-            store.request(key);
-        }
-    }, [store, key, network, full, localOnly, version]);
-
-    return result;
-};
+): IResolvedAddress => useResolveAddresses([{ address, chainId }], options)[0] ?? NOT_RESOLVED;

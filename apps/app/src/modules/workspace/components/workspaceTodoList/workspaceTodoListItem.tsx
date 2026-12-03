@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    addressUtils,
     DataList,
     DateFormat,
     formatterUtils,
@@ -9,7 +10,7 @@ import {
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WorkspaceAccountType } from '../../api/workspaceService';
-import { useWorkspaceAccountText } from '../../hooks/useWorkspaceAccountText';
+import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import {
     type IWorkspaceTodoItem,
     type IWorkspaceTodoProposalItem,
@@ -18,7 +19,6 @@ import {
 } from '../../hooks/useWorkspaceTodoData';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 import {
     type IWorkspaceListItemSummaryProps,
@@ -89,11 +89,9 @@ const buildTransactionDisplay = (
     todo: IWorkspaceTodoTransactionItem,
     workspaceId: string,
     t: TranslationFunction,
-    accountText: string,
+    accountName?: string,
 ): IWorkspaceTodoDisplay => {
     const { account, transaction, hasNonceRival } = todo;
-
-    const accountName = workspaceUtils.getAccountName(account);
 
     return {
         avatar: (
@@ -104,7 +102,7 @@ const buildTransactionDisplay = (
             />
         ),
         // Titled as on the transactions page the row links to, so the transaction is recognised there.
-        title: accountText,
+        title: accountName ?? addressUtils.truncateAddress(account.address),
         identifier: workspaceTransactionUtils.getSafeTransactionTitle(
             transaction.nonce,
             accountName,
@@ -143,13 +141,7 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
 
     const transactionAccount =
         todo.type === WorkspaceTodoType.PROPOSAL ? undefined : todo.account;
-    const accountText = useWorkspaceAccountText({
-        account: transactionAccount,
-        name:
-            transactionAccount == null
-                ? undefined
-                : workspaceUtils.getAccountName(transactionAccount),
-    });
+    const accountName = useWorkspaceAccountName(transactionAccount);
     const { copy } = useGukModulesContext();
 
     const { href, ...summary } =
@@ -160,7 +152,7 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
                   t,
                   copy.proposalDataListItemStatus.left,
               )
-            : buildTransactionDisplay(todo, workspaceId, t, accountText);
+            : buildTransactionDisplay(todo, workspaceId, t, accountName);
 
     return (
         <DataList.Item className="flex items-center py-inset-item" href={href}>

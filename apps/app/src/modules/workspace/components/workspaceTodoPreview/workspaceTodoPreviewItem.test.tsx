@@ -8,6 +8,7 @@ import {
     generateSafeInfo,
     generateSafeTransaction,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -101,7 +102,9 @@ describe('<WorkspaceTodoPreviewItem /> component', () => {
 
         return (
             <GukModulesProvider>
-                <WorkspaceTodoPreviewItem {...completeProps} />
+                <AddressBookWrapper names={{ [safeAddress]: 'Treasury' }}>
+                    <WorkspaceTodoPreviewItem {...completeProps} />
+                </AddressBookWrapper>
             </GukModulesProvider>
         );
     };

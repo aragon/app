@@ -76,10 +76,9 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
         SafeServiceError.isUnsupportedChainError(safeInfoError);
 
     const account = activeOption?.account;
-    const name = useWorkspaceAccountText({
-        name: activeOption?.hasName ? activeOption.label : undefined,
-        account: { network, address },
-    });
+    // The option's label is the account's text already; the address alone serves until the options load.
+    const addressText = useWorkspaceAccountText({ network, address });
+    const name = activeOption?.label ?? addressText;
     const avatar =
         ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src;
 

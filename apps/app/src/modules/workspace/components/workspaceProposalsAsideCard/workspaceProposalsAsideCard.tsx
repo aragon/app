@@ -1,6 +1,5 @@
 'use client';
 
-import { useWorkspaceOptionText } from '@/modules/workspace/hooks/useWorkspaceAccountText';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import type { IWorkspaceAccountOption } from '../../hooks/useWorkspaceAccountOptions';
@@ -45,7 +44,7 @@ export const WorkspaceProposalsAsideCard: React.FC<
 > = (props) => {
     const { activeOption, activeTab, accounts, pageSize } = props;
 
-    const label = useWorkspaceOptionText(activeOption);
+    const label = activeOption?.label ?? '';
 
     const account = activeOption?.account;
 

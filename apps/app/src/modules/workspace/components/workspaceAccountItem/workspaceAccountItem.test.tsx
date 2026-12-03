@@ -121,12 +121,13 @@ describe('<WorkspaceAccountItem /> component', () => {
         expect(screen.getByText('Demo DAO')).toBeInTheDocument();
     });
 
-    it('prefers the account metadata name over the resolved one, it is what the owner called the account', () => {
+    it("shows your name for the account over the DAO's own name", () => {
         render(
-            createTestComponent({
-                account: buildAccount({ metadata: { name: 'Main treasury' } }),
-                accountInfo: buildAccountInfo({ name: 'Demo DAO' }),
-            }),
+            <AddressBookWrapper names={{ [address]: 'Main treasury' }}>
+                {createTestComponent({
+                    accountInfo: buildAccountInfo({ name: 'Demo DAO' }),
+                })}
+            </AddressBookWrapper>,
         );
 
         expect(screen.getByText('Main treasury')).toBeInTheDocument();

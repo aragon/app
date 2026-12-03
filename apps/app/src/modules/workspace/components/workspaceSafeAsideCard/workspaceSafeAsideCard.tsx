@@ -90,7 +90,11 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
                 <DefinitionList.Item
                     term={t('app.finance.transactionLinkedAccountInfo.address')}
                 >
-                    <AddressOutput address={address} href={addressLink} />
+                    <AddressOutput
+                        address={address}
+                        chainId={networkDefinitions[network].id}
+                        href={addressLink}
+                    />
                 </DefinitionList.Item>
             </DefinitionList.Container>
             <div className="flex flex-col items-center gap-y-related pt-group">

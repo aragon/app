@@ -211,7 +211,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(getSaveButton()).toBeEnabled();
     });
 
-    it("warns when the address or the name is like one of the workspace's accounts", async () => {
+    it("warns when the address is like one of the workspace's accounts, and compares the name with aliases only", async () => {
         const lookAlike = '0xd8dA000000000000000000000000000000006045';
         await workspaceService.addWorkspaceAccount({
             urlParams: { id: workspace.id },
@@ -231,13 +231,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
         await userEvent.type(getNameInput(), 'Main Safe');
 
         expect(
-            await screen.findByText(/workspaceAliasDialog.warning.sameName/),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText(
-                /workspaceAliasDialog\.warning\.lookAlike\b.*Main Safe/,
+            await screen.findByText(
+                /workspaceAliasDialog\.warning\.lookAlike\b/,
             ),
         ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceAliasDialog.warning.sameName/),
+        ).not.toBeInTheDocument();
     });
 
     it('edits a saved name with its address fixed, and shows why a stored name is not valid', async () => {

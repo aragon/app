@@ -8,7 +8,6 @@ import {
     useRouter,
     useSearchParams,
 } from 'next/navigation';
-import { useWorkspaceOptionText } from '@/modules/workspace/hooks/useWorkspaceAccountText';
 import { Banner } from '@/shared/components/banner';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAccountPageParams } from '@/shared/types';
@@ -40,7 +39,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
     const { workspaceId } =
         useParams<Pick<IWorkspaceAccountPageParams, 'workspaceId'>>();
     const { activeOption, accountId } = useWorkspaceAccountOptions();
-    const activeOptionText = useWorkspaceOptionText(activeOption);
+    const activeOptionText = activeOption?.label ?? '';
 
     const { data: currentWorkspace } = useWorkspace({
         urlParams: { id: workspaceId },

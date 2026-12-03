@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     ChainEntityType,
     DefinitionList,
     formatterUtils,
@@ -134,23 +135,6 @@ export const LockToVoteProcessBodyField = (
         ? memberList?.pages[0].metadata.totalRecords
         : membership.members.length;
 
-    const readOnlyTokenProps = {
-        link: {
-            href: buildEntityUrl({
-                type: ChainEntityType.TOKEN,
-                id: tokenAddress,
-            }),
-        },
-        copyValue: tokenAddress,
-        description: t(
-            'app.plugins.lockToVote.lockToVoteProcessBodyField.tokenNameAndSymbol',
-            {
-                tokenName,
-                tokenSymbol,
-            },
-        ),
-    };
-
     const contractInfo = useDaoPluginInfo({
         daoId,
         address: body.type === BodyType.EXISTING ? body.address : '',
@@ -177,12 +161,31 @@ export const LockToVoteProcessBodyField = (
                     ),
                 )}
             <DefinitionList.Item
+                description={
+                    readOnly && tokenName && tokenSymbol
+                        ? t(
+                              'app.plugins.lockToVote.lockToVoteProcessBodyField.tokenNameAndSymbol',
+                              { tokenName, tokenSymbol },
+                          )
+                        : undefined
+                }
                 term={t(
                     'app.plugins.lockToVote.lockToVoteProcessBodyField.tokenTerm',
                 )}
-                {...(readOnly ? readOnlyTokenProps : {})}
             >
-                {tokenName} ({tokenSymbol})
+                {readOnly ? (
+                    <AddressOutput
+                        address={tokenAddress}
+                        chainId={chainId}
+                        href={buildEntityUrl({
+                            type: ChainEntityType.TOKEN,
+                            id: tokenAddress,
+                        })}
+                        name={tokenSymbol || undefined}
+                    />
+                ) : (
+                    `${tokenName} (${tokenSymbol})`
+                )}
             </DefinitionList.Item>
             {numberOfMembers! > 0 && (
                 <DefinitionList.Item

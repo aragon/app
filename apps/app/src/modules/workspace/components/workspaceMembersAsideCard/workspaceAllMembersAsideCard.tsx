@@ -1,7 +1,6 @@
 'use client';
 
 import { formatterUtils, NumberFormat } from '@aragon/gov-ui-kit';
-import { useWorkspaceOptionText } from '@/modules/workspace/hooks/useWorkspaceAccountText';
 import { Page } from '@/shared/components/page';
 import { StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -41,7 +40,7 @@ export const WorkspaceAllMembersAsideCard: React.FC<
 > = (props) => {
     const { activeOption, accounts, pageSize } = props;
 
-    const optionText = useWorkspaceOptionText(activeOption);
+    const optionText = activeOption?.label ?? '';
 
     const { t } = useTranslations();
 

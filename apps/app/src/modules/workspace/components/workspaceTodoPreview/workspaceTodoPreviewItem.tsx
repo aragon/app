@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    addressUtils,
     Button,
     DateFormat,
     formatterUtils,
@@ -11,7 +12,7 @@ import type { ReactNode } from 'react';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WorkspaceAccountType } from '../../api/workspaceService';
-import { useWorkspaceAccountText } from '../../hooks/useWorkspaceAccountText';
+import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import {
     type IWorkspaceTodoItem,
     type IWorkspaceTodoProposalItem,
@@ -20,7 +21,6 @@ import {
 } from '../../hooks/useWorkspaceTodoData';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
 export interface IWorkspaceTodoPreviewItemProps {
@@ -128,12 +128,12 @@ const buildTransactionDisplay = (
     todo: IWorkspaceTodoTransactionItem,
     workspaceId: string,
     t: TranslationFunction,
-    accountText: string,
+    accountName?: string,
 ): IWorkspaceTodoPreviewDisplay => {
     const { account, transaction, hasNonceRival } = todo;
 
     const meta = t('app.workspace.workspaceTodoPreview.transaction.meta', {
-        account: accountText,
+        account: accountName ?? addressUtils.truncateAddress(account.address),
         count: transaction.confirmations.length,
         required: workspaceTodoUtils.getRequiredSignatures(todo),
     });
@@ -145,7 +145,7 @@ const buildTransactionDisplay = (
         avatar: (
             <WorkspaceAccountAvatar
                 avatar={account.metadata?.avatar}
-                name={workspaceUtils.getAccountName(account)}
+                name={accountName}
                 type={account.type}
             />
         ),
@@ -179,18 +179,12 @@ export const WorkspaceTodoPreviewItem: React.FC<
 
     const transactionAccount =
         todo.type === WorkspaceTodoType.PROPOSAL ? undefined : todo.account;
-    const accountText = useWorkspaceAccountText({
-        account: transactionAccount,
-        name:
-            transactionAccount == null
-                ? undefined
-                : workspaceUtils.getAccountName(transactionAccount),
-    });
+    const accountName = useWorkspaceAccountName(transactionAccount);
 
     const { avatar, title, meta, action } =
         todo.type === WorkspaceTodoType.PROPOSAL
             ? buildProposalDisplay(todo, workspaceId, t)
-            : buildTransactionDisplay(todo, workspaceId, t, accountText);
+            : buildTransactionDisplay(todo, workspaceId, t, accountName);
 
     return (
         <div className={rowClassName}>

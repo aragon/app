@@ -2,16 +2,17 @@ import classNames from 'classnames';
 import { type ClipboardEvent, useContext, useRef } from 'react';
 import type { CoreCopy } from '../../assets';
 import { addressUtils } from '../../utils';
-import {
-    checkLabel,
-    formatAddressText,
-    formatShortAddress,
-    warnDroppedOverride,
-    warnNotAnAddress,
-} from '../addressResolution/addressLabelUtils';
+import { formatAddressText, formatShortAddress, warnNotAnAddress } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
 import type { IResolvedName } from '../addressResolution/addressResolutionStore';
+import {
+    checkGivenName,
+    getAddressTitle,
+    type IAddressTitle,
+    isResolvedName,
+    isYoursOn,
+} from '../addressResolution/addressTitle';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
 import { Button } from '../button';
 import { useGukCoreContext } from '../gukCoreProvider';
@@ -110,63 +111,27 @@ const warningTextKey = {
     'other-network': 'otherNetwork',
 } as const;
 
-// The name an address shows first: one of its resolved names, or one given by the caller, which has no source.
-type ITitle = Pick<IResolvedName, 'label' | 'warnings'> & Partial<IResolvedName>;
-
-const isResolvedName = (name?: ITitle): name is IResolvedName => name?.source != null;
-
 /**
- * A given name passes the checks of a saved name: safe to show, and not looking like an address. One that fails is
- * ignored, so the resolved names show instead.
- */
-const checkGivenName = (name?: string): ITitle | undefined => {
-    if (name == null) {
-        return undefined;
-    }
-
-    const result = checkLabel({ label: name });
-
-    if (!result.ok) {
-        warnDroppedOverride('AddressOutput', 'name', name);
-    }
-
-    return result.ok ? { label: name, warnings: result.warnings } : undefined;
-};
-
-/**
- * The names of an address and the one it shows first: your own name on this network or all networks, else the given
- * name, else the first resolved name. A given name that reads like a resolved one, ignoring case, is that name, with
- * its source, scope and mark; any other given name stands on its own (`givenName`), checked as a resolved name is
- * (`same-name-as-yours` included).
+ * The names of an address and the one it shows first (see `getAddressTitle`).
  */
 const useNames = (
     address: string | undefined,
     chainId: number | undefined,
     givenText: string | undefined,
-    // `full`: every name (the popover). `unlessGiven`: no resolver call once a given name shows (the inline text).
+    // `full`: every name (the popover). `first`: the first name, asking the resolver only when there is none.
+    // `unlessGiven`: as `first`, with no resolver call once a given name shows (the inline text).
     lookup: 'full' | 'first' | 'unlessGiven',
 ) => {
     const store = useContext(AddressResolutionContext);
     const contextChainId = useContext(AddressNetworkContext);
-    const given = checkGivenName(givenText);
+    const given = checkGivenName(givenText, 'AddressOutput');
     const resolved = useResolveAddress(address, chainId, {
         full: lookup === 'full',
         localOnly: lookup === 'unlessGiven' && given != null,
     });
     const network = chainId ?? contextChainId;
-    const match = resolved.names.find((name) => name.label.toLowerCase() === given?.label.toLowerCase());
-    let givenName: ITitle | undefined;
 
-    if (given != null && match == null) {
-        const isYourNameElsewhere = address != null && store?.isYourNameForAnotherAddress(given.label, address);
-        givenName = isYourNameElsewhere ? { ...given, warnings: [...given.warnings, 'same-name-as-yours'] } : given;
-    }
-
-    // Your own name here wins; the given name then is one more row of the popover.
-    const ownName = resolved.names.find((name) => isYoursOn(name, network));
-    const title = ownName ?? match ?? givenName ?? resolved.names[0];
-
-    return { ...resolved, title, givenName, ownName, network };
+    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, network, store }), network };
 };
 
 // `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.
@@ -238,18 +203,13 @@ const NameScope: React.FC<{ name: IResolvedName; texts: CoreCopy['addressOutput'
     );
 };
 
-// A name of yours (your workspace and its accounts) on this network or on all networks.
-const isYoursOn = (name: IResolvedName, network?: number) =>
-    (name.source === 'workspace' || name.source === 'known-account') &&
-    (name.chainId === 0 || name.chainId === network);
-
 // The muted mark after a name the entity chose for itself.
 const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ texts }) => (
     <span className="shrink-0 text-surface-secondary">{texts.selfReported}</span>
 );
 
 // A name saved for one network says which; one for all networks says nothing.
-const networkTextOf = (name: ITitle | undefined, texts: CoreCopy['addressOutput']) =>
+const networkTextOf = (name: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) =>
     name?.chainId != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
 
 interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'name'> {
@@ -270,7 +230,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const checksumAddress = addressUtils.getChecksum(address);
     const networkText = networkTextOf(title, texts);
     // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
-    const rowKeyOf = (name: ITitle) =>
+    const rowKeyOf = (name: IAddressTitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
     const otherRows = [
         ...new Map(

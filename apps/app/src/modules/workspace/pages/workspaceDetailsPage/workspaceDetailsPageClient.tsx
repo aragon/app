@@ -206,6 +206,11 @@ export const WorkspaceDetailsPageClient: React.FC<
                                         </span>
                                         <AddressOutput
                                             address={target.address}
+                                            chainId={
+                                                networkDefinitions[
+                                                    target.network
+                                                ].id
+                                            }
                                         />
                                     </Card>
                                 ))}

@@ -131,7 +131,7 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
                     </AddressResolutionProvider>,
                 );
 
-            it('shows a named account once, with the plain short address, and names it once to screen readers', () => {
+            it("shows your name over the DAO's own, once, with the plain short address", () => {
                 renderWithBook({
                     accountInfo: {
                         network: Network.ETHEREUM_SEPOLIA,
@@ -143,10 +143,36 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
                     },
                 });
 
-                expect(screen.getAllByText('Treasury')).toHaveLength(1);
-                expect(screen.queryByText('Ops Safe')).not.toBeInTheDocument();
+                expect(screen.getAllByText('Ops Safe')).toHaveLength(1);
+                expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
                 expect(screen.getByRole('checkbox')).toHaveAccessibleName(
-                    `Treasury, ${chainName}, ${addressUtils.truncateAddress(address)}`,
+                    `Ops Safe, ${chainName}, ${addressUtils.truncateAddress(address)}`,
+                );
+            });
+
+            it('labels the checkbox by the address alone when the name needs a warning', () => {
+                render(
+                    <AddressResolutionProvider
+                        entries={
+                            new Map([
+                                [
+                                    addressEntryKey(address, 0),
+                                    [
+                                        {
+                                            label: 'Vault 0x123456',
+                                            source: 'known-account' as const,
+                                        },
+                                    ],
+                                ],
+                            ])
+                        }
+                    >
+                        {createTestComponent({ isMultiSelect: true })}
+                    </AddressResolutionProvider>,
+                );
+
+                expect(screen.getByRole('checkbox')).toHaveAccessibleName(
+                    `${addressUtils.truncateAddress(address)}, ${chainName}`,
                 );
             });
 
@@ -155,7 +181,7 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
 
                 expect(screen.getAllByText('Ops Safe')).toHaveLength(1);
                 expect(screen.getByRole('checkbox')).toHaveAccessibleName(
-                    `Ops Safe, ${chainName}`,
+                    `Ops Safe, ${chainName}, ${addressUtils.truncateAddress(address)}`,
                 );
             });
         });

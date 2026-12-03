@@ -7,9 +7,10 @@ import path from 'node:path';
  * relative to `apps/app/src`.
  */
 const shortAddressExceptions = [
-    // Names in plain text: a DAO, a workspace account, a permission graph node.
+    // Names in plain text: a DAO, a workspace account option or tab, a permission graph node.
     'shared/utils/daoUtils/daoUtils.ts',
-    'modules/workspace/utils/workspaceUtils/workspaceUtils.ts',
+    'modules/workspace/hooks/useWorkspaceAccountOptions/useWorkspaceAccountOptions.ts',
+    'modules/workspace/hooks/useWorkspaceMemberTabs/useWorkspaceMemberTabs.ts',
     'modules/settings/utils/buildPermissionGraph/buildPermissionGraph.ts',
     // Props that take a string: avatar initials, a checkbox name, translated messages, a radio card description.
     'plugins/gaugeVoterPlugin/components/gaugeVoterGaugeList/gaugeVoterGaugeListItemStructure.tsx',
@@ -73,5 +74,26 @@ describe('short addresses', () => {
         );
 
         expect(stale).toEqual([]);
+    });
+});
+
+// The pages of a workspace list accounts of several networks, where a name saved for one network (a DAO's name, a
+// network-bound alias) shows only when the address says its network.
+describe('addresses of a workspace', () => {
+    it('pass their network to every AddressOutput', () => {
+        // The opening tag, self-closing or not, with any `>` inside its `{}` props (up to two levels deep).
+        const element =
+            /<AddressOutput\b(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\/?>/g;
+        const offending = listSourceFiles(
+            path.join(sourceRoot, 'modules/workspace'),
+        ).filter((file) =>
+            (
+                stripComments(
+                    fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
+                ).match(element) ?? []
+            ).some((output) => !output.includes('chainId=')),
+        );
+
+        expect(offending).toEqual([]);
     });
 });

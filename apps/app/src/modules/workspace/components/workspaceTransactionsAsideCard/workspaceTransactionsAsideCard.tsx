@@ -1,7 +1,6 @@
 'use client';
 
 import { DispatchPanel } from '@/modules/capitalFlow/components/dispatchPanel/dispatchPanel';
-import { useWorkspaceOptionText } from '@/modules/workspace/hooks/useWorkspaceAccountText';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider/featureFlagsProvider';
 import {
     type IWorkspaceAccount,
@@ -44,7 +43,7 @@ export const WorkspaceTransactionsAsideCard: React.FC<
 > = (props) => {
     const { accounts, activeOption, pageSize } = props;
 
-    const label = useWorkspaceOptionText(activeOption);
+    const label = activeOption?.label ?? '';
 
     const { isEnabled } = useFeatureFlags();
     const isAutomationEnabled = isEnabled('capitalFlowAutomation');

@@ -17,7 +17,7 @@ export type AddressResolver = (address: string) => Promise<readonly IAddressEntr
 export interface IResolvedName {
     /**
      * The name. It may fail the checks or come from another network: show it only with its `warnings`, as
-     * `AddressOutput` does, or use `getResolvedAddressText` for plain text.
+     * `AddressOutput` does, or use `useResolveAddressText` for plain text.
      */
     label: string;
     source: IAddressEntry['source'];

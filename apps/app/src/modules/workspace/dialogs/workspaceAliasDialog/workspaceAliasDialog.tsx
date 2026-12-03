@@ -33,8 +33,8 @@ import {
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
@@ -352,23 +352,29 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         scope == null
             ? t('app.workspace.addressBook.allNetworks')
             : networkDefinitions[scope].name;
-    // The warnings compare with every address the workspace names: its other aliases and its accounts.
-    const namedAddresses = [
-        ...otherAliases,
-        ...workspace.accounts.map((account) => ({
-            address: account.address,
-            name: workspaceUtils.getAccountLabel(account),
-        })),
-    ];
+    // A name is compared with the other names of the workspace; an address also with its accounts, by their name.
+    const accountNames = useWorkspaceAccountNames(workspace.accounts);
+    // The network the name is saved for: none for all networks.
+    const aliasChainId =
+        network == null ? undefined : networkDefinitions[network].id;
     const sameName =
         isValidAddress && name !== ''
-            ? workspaceAliasUtils.findSameName(namedAddresses, {
-                  address,
-                  name,
-              })
+            ? workspaceAliasUtils.findSameName(otherAliases, { address, name })
             : undefined;
     const lookAlike = isValidAddress
-        ? workspaceAliasUtils.findLookAlike(namedAddresses, address)
+        ? workspaceAliasUtils.findLookAlike(
+              [
+                  ...otherAliases,
+                  ...workspace.accounts.map((account, index) => ({
+                      address: account.address,
+                      network: account.network,
+                      name:
+                          accountNames[index] ??
+                          addressUtils.truncateAddress(account.address),
+                  })),
+              ],
+              address,
+          )
         : undefined;
     const nameResult = validateName(name);
     const startsWithHex =
@@ -494,6 +500,13 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                                     </p>
                                     <AddressOutput
                                         address={lookAlike.address}
+                                        chainId={
+                                            lookAlike.network == null
+                                                ? undefined
+                                                : networkDefinitions[
+                                                      lookAlike.network
+                                                  ].id
+                                        }
                                         mode="address"
                                         showCompleteAddress={true}
                                     />
@@ -506,6 +519,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                                     </p>
                                     <AddressOutput
                                         address={address}
+                                        chainId={aliasChainId}
                                         mode="address"
                                         showCompleteAddress={true}
                                     />

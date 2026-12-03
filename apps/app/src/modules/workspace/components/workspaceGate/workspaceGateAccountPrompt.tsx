@@ -56,12 +56,12 @@ export const WorkspaceGateAccountPrompt: React.FC<
     const { data: accountInfos } = useWorkspaceAccounts({
         body: { accounts: [{ network, address }] },
     });
-    const accountLabel = useWorkspaceAccountText({
-        name:
-            workspaceUtils.findAccountInfo(accountInfos, { network, address })
-                ?.name ?? undefined,
-        account: { network, address },
-    });
+    const accountLabel = useWorkspaceAccountText(
+        { network, address },
+        workspaceUtils.getDaoName(
+            workspaceUtils.findAccountInfo(accountInfos, { network, address }),
+        ),
+    );
 
     const { data: workspaces } = useWorkspaceList();
 
