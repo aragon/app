@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from 'next/navigation';
-import { useDefaultWorkspace } from '../../api/workspaceService';
+import { useDefaultWorkspaceId } from '../../api/workspaceService';
 import {
     type IWorkspaceUrlParams,
     scopeParam,
@@ -40,7 +40,7 @@ export const useWorkspaceUrlParams = (): IUseWorkspaceUrlParamsReturn => {
 
     // Same query as `WorkspaceGate`. Retrying is pointless as the registry is read from local storage and fails the
     // same way every time.
-    const { data: defaultWorkspace } = useDefaultWorkspace({
+    const { data: defaultWorkspaceId } = useDefaultWorkspaceId({
         enabled: urlWorkspaceId == null,
         retry: false,
     });
@@ -48,7 +48,7 @@ export const useWorkspaceUrlParams = (): IUseWorkspaceUrlParamsReturn => {
     return {
         ws: urlWorkspaceId,
         scope,
-        workspaceId: urlWorkspaceId ?? defaultWorkspace?.id,
+        workspaceId: urlWorkspaceId ?? defaultWorkspaceId,
         isPathWorkspace: pathWorkspaceId != null,
     };
 };

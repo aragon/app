@@ -54,22 +54,20 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     const { workspaceId, ws, scope } = useWorkspaceUrlParams();
     const isDemoWorkspace =
         workspaceId != null && Object.hasOwn(workspaceDemoFixture, workspaceId);
-    const [readyWorkspaceId, setReadyWorkspaceId] = useState<
-        string | undefined
-    >(() => (isDemoWorkspace ? undefined : workspaceId));
+    // Only a demo workspace waits, for its session registry to be installed; the persistent registry is always there.
+    const [readyDemoWorkspaceId, setReadyDemoWorkspaceId] = useState<string>();
     const isRegistryReady =
-        workspaceId != null && readyWorkspaceId === workspaceId;
+        workspaceId != null &&
+        (!isDemoWorkspace || readyDemoWorkspaceId === workspaceId);
 
     useEffect(() => {
         if (workspaceId == null || isRegistryReady) {
             return;
         }
 
-        if (
-            !isDemoWorkspace ||
-            workspaceService.hasSessionWorkspace(workspaceId)
-        ) {
-            setReadyWorkspaceId(workspaceId);
+        // Read in an effect, as session storage is not there on the server.
+        if (workspaceService.hasSessionWorkspace(workspaceId)) {
+            setReadyDemoWorkspaceId(workspaceId);
             return;
         }
 
@@ -89,7 +87,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
                 });
             } finally {
                 if (isActive) {
-                    setReadyWorkspaceId(workspaceId);
+                    setReadyDemoWorkspaceId(workspaceId);
                 }
             }
         };
@@ -99,7 +97,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
         return () => {
             isActive = false;
         };
-    }, [isDemoWorkspace, isRegistryReady, queryClient, workspaceId]);
+    }, [isRegistryReady, queryClient, workspaceId]);
 
     // Same query and options as the gate, so this observes its read rather than adding one.
     const { status, error } = useWorkspace(

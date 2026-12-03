@@ -3,7 +3,7 @@
 Decision record for taking the workspace and the account selection out of the URL path, so that account pages have
 their own URLs, independent of any workspace.
 
-- **Status:** proposed 2026-11-17. Supersedes [workspaceRouting.md](./workspaceRouting.md) once accepted.
+- **Status:** proposed 2026-11-17, accepted 2026-12-02. Supersedes [workspaceRouting.md](./workspaceRouting.md).
 - **Implementation:** [APP-1455](https://linear.app/aragon/issue/APP-1455) — APP-1527 (always a workspace), APP-1529
   (routing switch), APP-1533 (detail-page breadcrumbs).
 
@@ -49,8 +49,9 @@ its workspace is in the path).
 - **Note:** legacy routes (`/`, `/dao/…`, `/safe/…`) must stay unchanged for now. Account routes are prefixed with
   `/account/` (see open question 6); section routes are static names no legacy route uses, so they stay at the root.
 - Adding people to a workspace is a separate flow with its own URL, outside this record.
-- The current `/workspace/{workspaceId}/…` routes are removed without redirects. They sit behind the workspace
-  feature flag, which has never been on in production.
+- The current `/workspace/{workspaceId}/…` routes are removed without redirects. Workspaces have been on in OCC
+  (new.app.aragon.org) since 2026-11-24, so soft-launch users' bookmarks of these URLs break (they get a 404). This is
+  accepted.
 - A page account that is not in the workspace renders normally; the banner offers to add it (as external accounts
   do today).
 
@@ -143,8 +144,14 @@ workspace and "All accounts". All internal links are built through one helper so
    - Invalid means either malformed or "not found"
    - For `scope`, "not found" means the account does not exist. An account outside `ws` is valid (external option).
    - DECISION: we should remove such a param so that it falls back to default case
-   - An invalid `scope` is removed on the server (`redirect()`); an invalid `ws` on the client (`router.replace`), as
-     only the client can read the registry. Other params are kept.
+   - An invalid `ws` is removed on the client (`router.replace`), as only the client can read the registry. Other
+     params are kept.
+   - An invalid `scope` is removed on every page, so the selector falls back to "All accounts" everywhere; only the
+     mechanism differs. Section pages remove it on the server (`redirect()`), as they look the scope's account up
+     anyway to pick their view. Other pages (account pages, wizards, workspace settings) do not need the scope's data,
+     so the client removes it (`router.replace`): a malformed one before the page renders; one that names no account
+     once the account lookup, shared with the account selector, says so, while the page renders meanwhile so a valid
+     external scope never waits. A lookup that fails keeps the scope.
    - Exception: on `/workspace/{workspaceId}/settings` the workspace is the subject of the page, so an unknown ID shows
      "Workspace not found" instead of a fallback.
    - The "pick a workspace" prompt for shared links goes away: there is always a default workspace (Q9).
@@ -204,3 +211,5 @@ workspace and "All accounts". All internal links are built through one helper so
     - DECISION: the entry points pass `returnTo` with the current path and query, so exit and cancel go back to where
       the wizard was opened. Without `returnTo` (a typed or shared URL), exit goes to `/proposals` or `/transactions`
       scoped to the page account: a wizard layout cannot read `ws` or `scope`.
+    - Only a same-origin path (`/…`) is honoured as `returnTo`; anything else (another origin, a protocol-relative
+      `//…` path) falls back to the default exit, so the param cannot be used as an open redirect.

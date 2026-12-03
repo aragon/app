@@ -162,15 +162,10 @@ describe('workspaceAccountInfo utils', () => {
             ).toBe(true);
         });
 
-        it.each([
-            { id: 'not-a-network-0x123', case: 'an unknown network' },
-            {
-                id: `${Network.ETHEREUM_SEPOLIA}-not-an-address`,
-                case: 'a malformed address',
-            },
-            { id: 'garbage', case: 'an ID without a separator' },
-        ])('rejects $case', ({ id }) => {
-            expect(workspaceAccountInfoUtils.isValidAccountId(id)).toBe(false);
+        it('rejects a malformed ID', () => {
+            expect(workspaceAccountInfoUtils.isValidAccountId('garbage')).toBe(
+                false,
+            );
         });
     });
 

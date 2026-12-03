@@ -8,7 +8,7 @@ import { useWalletConnected } from '@/modules/application/hooks/useWalletConnect
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
-import { useDefaultWorkspace } from '../../api/workspaceService';
+import { useDefaultWorkspaceId } from '../../api/workspaceService';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceGettingStarted } from './workspaceGettingStarted';
@@ -23,14 +23,13 @@ export const WorkspaceEntryPageClient: React.FC<
     const { t } = useTranslations();
     const router = useRouter();
     // Retrying is pointless as the registry is read from local storage and fails the same way every time.
-    const { data: defaultWorkspace, error } = useDefaultWorkspace({
+    const { data: defaultWorkspaceId, error } = useDefaultWorkspaceId({
         retry: false,
     });
     const { address, isConnecting, isReconnecting } = useWalletAccount();
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
 
-    const defaultWorkspaceId = defaultWorkspace?.id;
     // Read once the default workspace is known, as creating it is what marks the onboarding pending.
     const isOnboardingPending =
         defaultWorkspaceId != null &&

@@ -225,7 +225,7 @@ local storage for real requests is a single-method change:
 - `getWorkspaceList()` → every stored workspace, read by the workspace switcher through `useWorkspaceList`. The
   publish dialog invalidates it after creating a workspace so the new one is listed straight away.
 - `ensureDefaultWorkspace()` → `{ workspace, isCreated }`: the default workspace, the first one of the persistent
-  registry, after creating an empty "My workspace" when the registry holds none. Read through `useDefaultWorkspace`
+  registry, after creating an empty "My workspace" when the registry holds none. Read through `useDefaultWorkspaceId`
   (see below).
 - `createWorkspace({ body })` where `body` is `Omit<IWorkspace, 'id'>` → assigns a UUID (`crypto.randomUUID()`),
   writes to the persistent registry, resolves with the full `IWorkspace`.
@@ -279,7 +279,7 @@ creates an empty "My workspace" when the persistent registry is empty. `createWo
 - **Default workspace** — the first workspace of the persistent registry, in insertion order. A default the user
   picks can come later.
 - **Who ensures it** — `WorkspaceGate` (every workspace page and wizard) and the `/workspace` entry route, through
-  the `useDefaultWorkspace` query. Never on a demo workspace, whose pages must not reach the persistent registry: that
+  the `useDefaultWorkspaceId` query. Never on a demo workspace, whose pages must not reach the persistent registry: that
   would drop the demo registry.
 - **A query that may write** — the write is idempotent (read and write in one step, nothing written once a workspace
   exists), and as a query it is shared by every reader and deduplicated across concurrent renders and strict mode,
@@ -514,7 +514,7 @@ The shell around the pages:
   (`useWorkspaceUrlParams`), owns its loading lifecycle and provides its ID to the pages below
   (`useCurrentWorkspaceId`), so client pages take no `workspaceId` prop. It also drops, with `router.replace` and the
   rest of the URL kept, what the URL cannot serve: an unknown `ws`, falling back to the default workspace, and a
-  malformed `scope` on the pages the server does not redirect. See "Workspace not found".
+  `scope` that names no account on the pages the server does not redirect. See "Workspace not found".
 - **`useWorkspaceAccountOptions`** returns the options to switch to plus the raw `scope`, read through
   `useWorkspaceUrlParams`. It is a hook and not a context because both of its reads go through React Query, whose
   cache already shares them. An account the scope names but the workspace does not hold is an external option rather
@@ -544,8 +544,9 @@ carry its metadata.
 `WorkspaceSelector`, the workspace avatar pill, switches workspace: a dropdown of every stored workspace plus "Create
 workspace" and "Import workspace" items. Picking one opens `/overview?ws={id}`: the scope belongs to the previous
 workspace, so it is dropped. "Create workspace" passes the current path and query as `returnTo`, so leaving the
-wizard lands back there; an import opens the imported workspace's overview. The pill used to open the navigation
-dialog, so the dialog now opens from the menu button, placed first in the bar and visible at every width.
+wizard lands back there; an import opens the imported workspace's overview. Both selectors head the sidebar (from
+`lg`) and the navigation dialog (below it). Below `lg` the bar carries a compact button instead — workspace avatar and
+name over the label of the active scope — that opens the dialog, next to the wallet.
 
 #### External accounts
 
@@ -1076,12 +1077,15 @@ The registry lives on one device, so a shared link usually names a workspace the
 - The default workspace always exists: the gate ensures it before any of its states shows (see Registry).
 - A `scope` the default workspace does not hold renders as an external option (see "External accounts" under
   Account scope), with the banner offering to add it.
-- A malformed `scope` is dropped the same way on the pages the server does not redirect: account pages, the
-  workspace settings page and the wizards.
+- A `scope` that names no account is dropped the same way on the pages the server does not redirect: account pages,
+  the workspace settings page and the wizards. A malformed one holds the page back until it is gone. A well-formed
+  one the workspace does not hold is looked up with the external option's single-account query, which the account
+  selector already makes, and dropped once the lookup places nothing; the page renders meanwhile, and a lookup that
+  fails keeps the scope.
 
 ## Getting started
 
-`/workspace` (`WorkspaceEntryPageClient`) reads the default workspace (`useDefaultWorkspace`, which creates it on a
+`/workspace` (`WorkspaceEntryPageClient`) reads the default workspace (`useDefaultWorkspaceId`, which creates it on a
 first visit) and the onboarding state, and decides:
 
 | Onboarding | Wallet | Outcome |
@@ -1386,7 +1390,7 @@ src/modules/workspace/
 │   ├── queries/useWorkspace/{useWorkspace.ts,index.ts}
 │   ├── queries/index.ts
 │   ├── mutations/useAddWorkspaceAccount/{useAddWorkspaceAccount.ts,index.ts}
-│   ├── queries/useDefaultWorkspace/{useDefaultWorkspace.ts,index.ts}
+│   ├── queries/useDefaultWorkspaceId/{useDefaultWorkspaceId.ts,index.ts}
 │   ├── mutations/useAddWorkspaceAccounts/{useAddWorkspaceAccounts.ts,index.ts}
 │   ├── mutations/useCreateWorkspace/{useCreateWorkspace.ts,index.ts}
 │   ├── mutations/index.ts

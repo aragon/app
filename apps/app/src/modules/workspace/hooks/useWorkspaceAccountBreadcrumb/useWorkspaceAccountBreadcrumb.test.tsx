@@ -1,6 +1,6 @@
 import { addressUtils } from '@aragon/gov-ui-kit';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Network } from '@/shared/api/daoService';
 import { generateDao, ReactQueryWrapper } from '@/shared/testUtils';
 import {
@@ -11,6 +11,7 @@ import {
 import type { IWorkspaceAccountAvatarProps } from '../../components/workspaceAccountAvatar';
 import { generateWorkspaceAccount } from '../../testUtils';
 import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
+import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 import {
     type IUseWorkspaceAccountBreadcrumbParams,
     useWorkspaceAccountBreadcrumb,
@@ -18,10 +19,6 @@ import {
 
 describe('useWorkspaceAccountBreadcrumb hook', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
-    const ensureDefaultWorkspaceSpy = jest.spyOn(
-        workspaceService,
-        'ensureDefaultWorkspace',
-    );
 
     const network = Network.ETHEREUM_MAINNET;
     const address = '0x9fC3dc011b461664c835F2527fffb1169b3C213e';
@@ -48,9 +45,16 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
 
     const renderBreadcrumbHook = (
         params: IUseWorkspaceAccountBreadcrumbParams,
+        workspaceId: string | null = 'abc',
     ) =>
         renderHook(() => useWorkspaceAccountBreadcrumb(params), {
-            wrapper: ReactQueryWrapper,
+            wrapper: ({ children }: { children?: ReactNode }) => (
+                <ReactQueryWrapper>
+                    <CurrentWorkspaceIdContext.Provider value={workspaceId}>
+                        {children}
+                    </CurrentWorkspaceIdContext.Provider>
+                </ReactQueryWrapper>
+            ),
         });
 
     const getAvatarProps = (avatar: unknown) =>
@@ -58,23 +62,17 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
 
     beforeEach(() => {
         getWorkspaceSpy.mockResolvedValue(generateWorkspace());
-        ensureDefaultWorkspaceSpy.mockResolvedValue({
-            workspace: generateWorkspace({ id: 'default' }),
-            isCreated: false,
-        });
     });
 
     afterEach(() => {
         getWorkspaceSpy.mockReset();
-        ensureDefaultWorkspaceSpy.mockReset();
     });
 
     it('returns undefined outside a workspace without reading the registry', () => {
-        const { result } = renderBreadcrumbHook({ dao });
+        const { result } = renderBreadcrumbHook({ dao }, null);
 
         expect(result.current).toBeUndefined();
         expect(getWorkspaceSpy).not.toHaveBeenCalled();
-        expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('returns undefined on a selection scoped to an account', () => {
@@ -102,7 +100,6 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
         expect(result.current?.href).toEqual(
             `/overview?ws=abc&scope=${network}-${address}`,
         );
-        expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('labels the account with the name the workspace gave it', async () => {
@@ -168,11 +165,11 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
         );
     });
 
-    it('resolves the default workspace when the URL names none, leaving the workspace off the link', async () => {
-        const { result } = renderBreadcrumbHook({
-            dao,
-            workspaceParams: {},
-        });
+    it('reads the workspace provided by the gate when the URL names none, leaving the workspace off the link', async () => {
+        const { result } = renderBreadcrumbHook(
+            { dao, workspaceParams: {} },
+            'default',
+        );
 
         await waitFor(() =>
             expect(getWorkspaceSpy).toHaveBeenCalledWith({

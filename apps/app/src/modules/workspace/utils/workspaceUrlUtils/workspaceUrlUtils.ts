@@ -1,8 +1,5 @@
-// biome-ignore lint/style/noRestrictedImports: also runs on server pages, where the gov-ui-kit client shim breaks; called with { strict: false } below.
-import { getAddress, isAddress } from 'viem';
+import { getAddress } from 'viem';
 import type { IPageSearchParams } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
-import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspaceNetworkAddress,
     workspaceUtils,
@@ -192,23 +189,12 @@ class WorkspaceUrlUtils {
     };
 
     /**
-     * Parses a `scope` value. Checks the shape only, `{network}-{address}` with a known network and an address in
-     * any casing: whether the account exists is for the lookup to tell.
+     * Parses a `scope` value (`workspaceUtils.parseAccountId`).
      * @param scope - Value of the `scope` query parameter, if any.
      * @returns The network and address it names, or undefined when it names none.
      */
-    parseScope = (scope?: string): IWorkspaceNetworkAddress | undefined => {
-        if (scope == null) {
-            return undefined;
-        }
-
-        const { network, address } = daoUtils.parseDaoId(scope);
-        const isScope =
-            networkUtils.isValidNetwork(network) &&
-            isAddress(address, { strict: false });
-
-        return isScope ? { network, address } : undefined;
-    };
+    parseScope = (scope?: string): IWorkspaceNetworkAddress | undefined =>
+        scope == null ? undefined : workspaceUtils.parseAccountId(scope);
 
     /**
      * Builds the `scope` value of an account.
