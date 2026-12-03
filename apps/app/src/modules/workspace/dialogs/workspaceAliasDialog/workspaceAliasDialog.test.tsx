@@ -1,4 +1,10 @@
-import { addressUtils, Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    Dialog,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -122,6 +128,233 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 network: null,
             }),
         ]);
+    });
+
+    const storedAlias: IWorkspaceAlias = {
+        address: treasury,
+        name: 'Treasury',
+        network: null,
+        updatedAt: 1,
+    };
+
+    it.each<[string, Partial<IWorkspaceAliasDialogParams>]>([
+        ['the popover pencil', { address: treasury, chainId: 1 }],
+        ['the settings page, to add', {}],
+        ['the settings page, to edit', { alias: storedAlias }],
+        [
+            'the add-Safe flow',
+            { address: treasury, chainId: 1, onClose: jest.fn() },
+        ],
+    ])('focuses the name when opened from %s', async (_, params) => {
+        getBytecodeMock.mockResolvedValue(undefined);
+        render(createTestComponent(params));
+
+        await getAddressInput();
+        expect(getNameInput()).toHaveFocus();
+    });
+
+    it('hands Cancel to the caller when it goes on from the dialog', async () => {
+        getBytecodeMock.mockResolvedValue(undefined);
+        const onClose = jest.fn();
+        render(createTestComponent({ address: treasury, onClose }));
+
+        await getAddressInput();
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: /workspaceAliasDialog.action.cancel/,
+            }),
+        );
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('names a Safe being added on its network only, counted, and hands Save to the caller', async () => {
+        const onClose = jest.fn();
+        render(
+            createTestComponent({
+                address: treasury,
+                network: Network.BASE_MAINNET,
+                position: { index: 1, count: 3 },
+                onClose,
+            }),
+        );
+
+        await getAddressInput();
+        expect(
+            screen.getByText(/workspaceAliasDialog.position/),
+        ).toHaveTextContent(/index=1.*count=3/);
+        expect(
+            screen.getByText(/workspaceAliasDialog.onNetwork/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', {
+                name: /workspaceAliasDialog.network/,
+            }),
+        ).not.toBeInTheDocument();
+        await userEvent.type(getNameInput(), 'Ops Safe');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+        expect(closeSpy).not.toHaveBeenCalled();
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({
+                name: 'Ops Safe',
+                network: Network.BASE_MAINNET,
+            }),
+        ]);
+    });
+
+    it('adds a Safe its own name next to your name for all networks, never moving that one', async () => {
+        await saveAlias(treasury, 'Everywhere');
+        const onClose = jest.fn();
+        render(
+            createTestComponent({
+                address: treasury,
+                network: Network.BASE_MAINNET,
+                onClose,
+            }),
+        );
+
+        await getAddressInput();
+        expect(
+            screen.getByText(/workspaceAliasDialog.title.add/),
+        ).toBeInTheDocument();
+        expect(getNameInput()).toHaveValue('');
+        await userEvent.type(getNameInput(), 'Ops Safe');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(await readAliases()).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ name: 'Everywhere', network: null }),
+                expect.objectContaining({
+                    name: 'Ops Safe',
+                    network: Network.BASE_MAINNET,
+                }),
+            ]),
+        );
+    });
+
+    it('keeps the stored avatar of a name it edits', async () => {
+        const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        await workspaceService.upsertWorkspaceAlias({
+            urlParams: { id: workspace.id },
+            body: {
+                address: treasury,
+                name: 'Treasury',
+                network: null,
+                avatar,
+            },
+        });
+        const [stored] = (await readAliases()) ?? [];
+        render(createTestComponent({ alias: stored }));
+
+        await getAddressInput();
+        await userEvent.type(getNameInput(), ' fund');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({ name: 'Treasury fund', avatar }),
+        ]);
+    });
+
+    it('saves the links with the name, and says the limit when there are too many', async () => {
+        render(createTestComponent({ address: treasury }));
+        const addLink = async (index: number) => {
+            await userEvent.click(
+                screen.getByRole('button', { name: /resourcesInput.add/ }),
+            );
+            const labels = screen.getAllByRole('textbox', {
+                name: /resourcesInput.item.labelInput/,
+            });
+            const links = screen.getAllByRole('textbox', {
+                name: /resourcesInput.item.linkInput/,
+            });
+            await userEvent.type(labels[index], `Site ${index}`);
+            await userEvent.type(links[index], `site${index}.org`);
+        };
+
+        await getAddressInput();
+        await userEvent.type(getNameInput(), 'Treasury');
+        await addLink(0);
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1));
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({
+                links: [{ name: 'Site 0', url: 'https://site0.org' }],
+            }),
+        ]);
+
+        for (let index = 1; index <= 10; index++) {
+            await addLink(index);
+        }
+        await userEvent.click(getSaveButton());
+
+        expect(
+            await screen.findByText(/workspaceAliasDialog.error.links/),
+        ).toBeInTheDocument();
+        expect(closeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts a new name from the first name the address has that is not yours', async () => {
+        getBytecodeMock.mockResolvedValue(undefined);
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(treasury, 0),
+                            [
+                                {
+                                    label: 'Ops',
+                                    source: 'other-workspace' as const,
+                                    sourceLabel: 'Team',
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({ address: treasury })}
+            </AddressResolutionProvider>,
+        );
+
+        await waitFor(() => expect(getNameInput()).toHaveValue('Ops'));
+    });
+
+    it('saves the description with the name, and clears a description emptied on edit', async () => {
+        const { unmount } = render(createTestComponent());
+        const getDescriptionInput = () =>
+            screen.getByRole('textbox', {
+                name: /workspaceAliasDialog.description/,
+            });
+
+        await userEvent.type(await getAddressInput(), treasury);
+        await userEvent.type(getNameInput(), 'Treasury');
+        await userEvent.type(getDescriptionInput(), 'Main fund');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1));
+        const [saved] = (await readAliases()) ?? [];
+        expect(saved).toMatchObject({
+            name: 'Treasury',
+            description: 'Main fund',
+        });
+
+        unmount();
+        render(createTestComponent({ alias: saved }));
+        await getAddressInput();
+        expect(getDescriptionInput()).toHaveValue('Main fund');
+        await userEvent.clear(getDescriptionInput());
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(2));
+        const [edited] = (await readAliases()) ?? [];
+        expect(edited).toMatchObject({ name: 'Treasury' });
+        expect(edited.description).toBeUndefined();
     });
 
     it('shows the errors of the name and the address, and disables Save', async () => {

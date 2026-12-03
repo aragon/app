@@ -1,6 +1,11 @@
 import { Heading, InputText, TextArea } from '@aragon/gov-ui-kit';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
+import type { Network } from '@/shared/api/daoService';
 import { AvatarInput } from '@/shared/components/forms/avatarInput';
+import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
 
 export interface ICreateWorkspaceFormAccountsItemMetadataProps {
@@ -25,6 +30,20 @@ export const CreateWorkspaceFormAccountsItemMetadata: React.FC<
     const { name } = props;
 
     const { t } = useTranslations();
+    const form = useFormContext();
+    // The account the block describes: `accounts.0` of `accounts.0.metadata`.
+    const accountName = name.slice(0, name.lastIndexOf('.'));
+    const [address, network] = useWatch({
+        name: [`${accountName}.address`, `${accountName}.network`],
+    }) as [string | undefined, Network | undefined];
+
+    // The name starts from the first name the address has that is not yours.
+    useNameSuggestion({
+        form,
+        fieldName: `${name}.name`,
+        address,
+        chainId: network == null ? undefined : networkDefinitions[network].id,
+    });
 
     const nameField = useFormField<AccountMetadataBaseForm, string>(
         `${name}.name`,
@@ -65,6 +84,13 @@ export const CreateWorkspaceFormAccountsItemMetadata: React.FC<
                 value={
                     (descriptionField.value as string | null | undefined) ?? ''
                 }
+            />
+            <ResourcesInput
+                fieldPrefix={name}
+                helpText={t(
+                    'app.workspace.createWorkspaceForm.accounts.metadata.resources.helpText',
+                )}
+                name="resources"
             />
         </div>
     );

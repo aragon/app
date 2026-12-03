@@ -22,6 +22,7 @@ import {
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
+import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAddAccountsDialogParams {
@@ -74,6 +75,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const handleClose = () => close(location.id);
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
+    const nameSafes = useWorkspaceNameSafes();
     const handleCreateAccount = () =>
         openCreateAccount(
             {
@@ -102,6 +104,11 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const handleAdd = async () => {
         setIsAdding(true);
         setHasError(false);
+        // The Safes created here are named already; the others are named once all are added.
+        const unnamed = selected.filter(
+            (account) => createdDetails[account.id] == null,
+        );
+        let isAdded = false;
 
         try {
             // One at a time: each write reads the stored workspace, so the accounts add up.
@@ -122,6 +129,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
                 );
             }
 
+            isAdded = true;
             handleClose();
         } catch {
             setHasError(true);
@@ -138,6 +146,10 @@ export const WorkspaceAddAccountsDialog: React.FC<
                 }),
             ]);
             setIsAdding(false);
+        }
+
+        if (isAdded) {
+            nameSafes(workspaceId, unnamed);
         }
     };
 

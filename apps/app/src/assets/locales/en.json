@@ -4723,6 +4723,9 @@
             "name": {
               "label": "Account name"
             },
+            "resources": {
+              "helpText": "Links about this account, such as its website or explorer page."
+            },
             "show": "Add metadata",
             "title": "Metadata"
           },
@@ -5364,6 +5367,10 @@
         },
         "address": "Address",
         "name": "Name",
+        "description": "Description",
+        "linksHelp": "Links about this address, such as its website or explorer page.",
+        "onNetwork": "This name is for {{network}}, the network of this account.",
+        "position": "{{index}} of {{count}}",
         "network": "Network",
         "networkHelp": "Use All networks for wallets. A contract can differ on each network: choose its network.",
         "action": {
@@ -5383,6 +5390,7 @@
         },
         "error": {
           "address": "Enter a valid address.",
+          "links": "Use up to {{count}} links, each with a name of up to {{nameLength}} characters and a URL of up to {{urlLength}} characters.",
           "save": "Could not save. Try again."
         },
         "networkHint": {

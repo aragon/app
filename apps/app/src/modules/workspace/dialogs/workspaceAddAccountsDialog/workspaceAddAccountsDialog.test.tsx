@@ -15,6 +15,7 @@ import {
 import * as workspaceAccountSelectModule from '../../components/workspaceAccountSelect';
 import * as useWorkspaceAccountSuggestionsModule from '../../hooks/useWorkspaceAccountSuggestions';
 import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
+import * as useWorkspaceNameSafesModule from '../../hooks/useWorkspaceNameSafes';
 import {
     type IWorkspaceAddAccountsDialogProps,
     WorkspaceAddAccountsDialog,
@@ -61,6 +62,11 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         'useWorkspaceCreateAccountDialog',
     );
     const openCreateAccountMock = jest.fn();
+    const useWorkspaceNameSafesSpy = jest.spyOn(
+        useWorkspaceNameSafesModule,
+        'useWorkspaceNameSafes',
+    );
+    const nameSafesMock = jest.fn();
     const mockIncomplete = (isIncomplete: boolean) =>
         useSuggestionsSpy.mockReturnValue({
             suggestions: [],
@@ -76,6 +82,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         mockWallet('0x5dcD623bf6E792bfBDbf8d643f6478153df4A8D2');
         mockIncomplete(false);
         useCreateAccountDialogSpy.mockReturnValue(openCreateAccountMock);
+        useWorkspaceNameSafesSpy.mockReturnValue(nameSafesMock);
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ close: closeSpy }),
         );
@@ -110,6 +117,8 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         useSuggestionsSpy.mockReset();
         useCreateAccountDialogSpy.mockReset();
         openCreateAccountMock.mockReset();
+        useWorkspaceNameSafesSpy.mockReset();
+        nameSafesMock.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -319,5 +328,40 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
             ['Everywhere', null],
             ['Ops Safe', Network.ETHEREUM_MAINNET],
         ]);
+    });
+
+    it('hands the added accounts to the name flow, leaving out a Safe created and named here', async () => {
+        const created = {
+            ...buildAccount('0x2546BcD3c84621e976D8185a91A922aE77ECEc30'),
+            type: WorkspaceAccountType.SAFE,
+        };
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick one'));
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.workspace.workspaceAddAccountsDialog.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]),
+        );
+    });
+
+    it('names nothing when the accounts cannot be added', async () => {
+        addWorkspaceAccountSpy.mockRejectedValueOnce(new Error('storage'));
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick one'));
+        await userEvent.click(getAddButton());
+
+        await screen.findByText(
+            'app.workspace.workspaceAddAccountsDialog.error',
+        );
+        expect(nameSafesMock).not.toHaveBeenCalled();
     });
 });

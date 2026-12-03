@@ -1,4 +1,9 @@
-import { GukModulesProvider, IconType } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    GukModulesProvider,
+    IconType,
+} from '@aragon/gov-ui-kit';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
@@ -144,5 +149,37 @@ describe('<CreateWorkspaceFormAccounts /> component', () => {
         expect(
             screen.queryByText(/accounts.metadata.title/),
         ).not.toBeInTheDocument();
+    });
+
+    it('starts the account name from a name the address book has, and shows the links field', async () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const entries = new Map([
+            [
+                addressEntryKey(address, 0),
+                [{ label: 'Grants DAO', source: 'dao' as const }],
+            ],
+        ]);
+        render(
+            <AddressResolutionProvider entries={entries}>
+                {createTestComponent(undefined, {
+                    accounts: [{ address, network: Network.ETHEREUM_SEPOLIA }],
+                })}
+            </AddressResolutionProvider>,
+        );
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /accounts.metadata.show/ }),
+        );
+
+        await waitFor(() =>
+            expect(
+                screen.getByRole('textbox', {
+                    name: /accounts.metadata.name.label/,
+                }),
+            ).toHaveValue('Grants DAO'),
+        );
+        expect(
+            screen.getByText(/accounts.metadata.resources.helpText/),
+        ).toBeInTheDocument();
     });
 });

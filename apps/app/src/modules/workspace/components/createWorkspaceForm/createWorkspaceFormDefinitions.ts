@@ -45,6 +45,10 @@ export interface ICreateWorkspaceFormAccountMetadata {
      * Avatar of the account.
      */
     avatar?: IInputFileAvatarValue;
+    /**
+     * Links of the account.
+     */
+    resources?: IResourcesInputResource[];
 }
 
 export interface ICreateWorkspaceFormAccount

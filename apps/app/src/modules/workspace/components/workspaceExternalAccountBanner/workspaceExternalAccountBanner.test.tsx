@@ -19,6 +19,7 @@ import type {
     IWorkspaceAccountOption,
 } from '../../hooks/useWorkspaceAccountOptions';
 import * as useWorkspaceAccountOptionsModule from '../../hooks/useWorkspaceAccountOptions';
+import * as useWorkspaceNameSafesModule from '../../hooks/useWorkspaceNameSafes';
 import { WorkspaceExternalAccountBanner } from './workspaceExternalAccountBanner';
 
 describe('<WorkspaceExternalAccountBanner /> component', () => {
@@ -40,6 +41,11 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const pushMock = jest.fn();
+    const nameSafesMock = jest.fn();
+    const useWorkspaceNameSafesSpy = jest.spyOn(
+        useWorkspaceNameSafesModule,
+        'useWorkspaceNameSafes',
+    );
 
     const externalAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const heldAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
@@ -115,6 +121,7 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
             Promise.resolve(buildWorkspace({ id: urlParams.id })),
         );
         mockAccountOptions();
+        useWorkspaceNameSafesSpy.mockReturnValue(nameSafesMock);
         useParamsSpy.mockReturnValue({
             workspaceId: currentWorkspace.id,
             accountId: externalAccount.id,
@@ -137,6 +144,8 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
         getWorkspaceSpy.mockReset();
         addWorkspaceAccountSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
+        useWorkspaceNameSafesSpy.mockReset();
+        nameSafesMock.mockReset();
         useParamsSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
@@ -212,6 +221,18 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
             queryKey: workspaceServiceKeys.workspaceList(),
         });
         expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it('hands the added account to the name flow of the workspace it joined', async () => {
+        render(createTestComponent());
+
+        await userEvent.click(await getAddToCurrentButton());
+
+        await waitFor(() =>
+            expect(nameSafesMock).toHaveBeenCalledWith(currentWorkspace.id, [
+                externalAccount,
+            ]),
+        );
     });
 
     it('offers only the other workspaces that do not hold the account', async () => {

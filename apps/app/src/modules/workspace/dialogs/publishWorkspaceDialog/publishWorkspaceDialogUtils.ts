@@ -126,12 +126,17 @@ class PublishWorkspaceDialogUtils {
             return undefined;
         }
 
-        const { name, description } = account.metadata!;
+        const { name, description, resources = [] } = account.metadata!;
+        const links = resources.map((link) => ({
+            name: link.name,
+            url: workspaceUtils.ensureUrlProtocol(link.url),
+        }));
 
         return {
             name: name.trim(),
             ...(description.trim() !== '' && { description }),
             ...(avatarUri != null && { avatar: avatarUri }),
+            ...(links.length > 0 && { links }),
         };
     };
 }

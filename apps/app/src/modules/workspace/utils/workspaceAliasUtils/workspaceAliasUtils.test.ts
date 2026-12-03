@@ -174,19 +174,23 @@ describe('workspaceAliasUtils', () => {
             ).toThrow();
         });
 
-        it('keeps the details on a rename that does not change them', () => {
+        it('saves exactly the details given: the form sends them all, so an emptied one is removed', () => {
             const [stored] = workspaceAliasUtils.upsert(
                 [],
                 { address: lower, name: 'Treasury', network: null, ...details },
                 now,
             );
-            expect(
-                workspaceAliasUtils.upsert(
-                    [stored],
-                    { address: lower, name: 'Vault', network: null },
-                    now + 1,
-                ),
-            ).toEqual([expect.objectContaining({ name: 'Vault', ...details })]);
+            const [renamed] = workspaceAliasUtils.upsert(
+                [stored],
+                { address: lower, name: 'Vault', network: null },
+                now + 1,
+            );
+            expect(renamed).toEqual({
+                address: checksum,
+                name: 'Vault',
+                network: null,
+                updatedAt: now + 1,
+            });
         });
     });
 

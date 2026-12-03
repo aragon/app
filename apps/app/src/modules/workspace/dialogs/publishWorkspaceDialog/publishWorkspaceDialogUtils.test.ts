@@ -167,6 +167,37 @@ describe('publishWorkspaceDialog utils', () => {
 
             expect(workspace.aliases?.[0]).not.toHaveProperty('description');
         });
+
+        it('saves the links of a named account with the alias, each with a protocol', () => {
+            const values = buildValues({
+                accounts: [
+                    buildAccount({
+                        metadata: {
+                            name: 'Main multisig',
+                            description: '',
+                            resources: [
+                                { name: 'Site', url: 'example.org' },
+                                {
+                                    name: 'Docs',
+                                    url: 'https://docs.example.org',
+                                },
+                            ],
+                        },
+                    }),
+                ],
+            });
+
+            const workspace = publishWorkspaceDialogUtils.buildWorkspace({
+                values,
+                accountAvatarUris: [undefined],
+                accountInfos,
+            });
+
+            expect(workspace.aliases?.[0]?.links).toEqual([
+                { name: 'Site', url: 'https://example.org' },
+                { name: 'Docs', url: 'https://docs.example.org' },
+            ]);
+        });
     });
 
     describe('buildWorkspace account type', () => {

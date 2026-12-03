@@ -90,7 +90,7 @@ class WorkspaceAliasUtils {
     };
 
     /**
-     * Saves a name: one per address and network, so it replaces the one already saved for them. With
+     * Saves a name and its details: one per address and network, so it replaces the one already saved for them. With
      * `previousNetwork`, the edited name moves from that network. The address is stored in checksum format.
      *
      * @throws {Error} when the alias, or the number of aliases, is not valid.
@@ -115,12 +115,7 @@ class WorkspaceAliasUtils {
             previousNetwork === undefined
                 ? key
                 : this.buildKey({ address, network: previousNetwork });
-        const previous = aliases.find(
-            (stored) => this.buildKey(stored) === previousKey,
-        );
-        // A rename keeps the details it does not change.
         const alias: IWorkspaceAlias = {
-            ...this.pickDetails(previous),
             ...this.parseDetails(input),
             address,
             name,
@@ -341,16 +336,6 @@ class WorkspaceAliasUtils {
 
         return { name: name as string, url: url as string };
     };
-
-    private pickDetails = (
-        alias?: IWorkspaceAliasDetails,
-    ): IWorkspaceAliasDetails => ({
-        ...(alias?.description !== undefined && {
-            description: alias.description,
-        }),
-        ...(alias?.avatar !== undefined && { avatar: alias.avatar }),
-        ...(alias?.links !== undefined && { links: alias.links }),
-    });
 
     // A mixed-case address must match its checksum; an all-lowercase one is accepted and checksummed.
     private parseAddress = (value: unknown): string => {

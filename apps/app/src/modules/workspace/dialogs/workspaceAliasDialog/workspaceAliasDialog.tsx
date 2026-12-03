@@ -6,25 +6,31 @@ import {
     AlertInline,
     addressUtils,
     Dialog,
+    type IInputFileAvatarValue,
     InputText,
     invariant,
     Radio,
     RadioGroup,
+    TextArea,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
-import type { Network } from '@/shared/api/daoService';
+import type { IResource, Network } from '@/shared/api/daoService';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
+import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { NetworkInput } from '@/shared/components/forms/networkInput';
+import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspace,
@@ -34,8 +40,10 @@ import {
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { useResolveWorkspaceAvatar } from '../../hooks/useResolveWorkspaceAvatar';
 import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
@@ -56,6 +64,18 @@ export interface IWorkspaceAliasDialogParams {
      * Network of the screen the address is on. The Network field starts on it for a contract.
      */
     chainId?: number;
+    /**
+     * Called instead of closing the dialog, saved or not: the caller closes it and goes on (the next Safe to name).
+     */
+    onClose?: () => void;
+    /**
+     * Network the name is bound to, not to be changed: the network of an account just added. It sets `chainId`.
+     */
+    network?: Network;
+    /**
+     * Place of this address among several named one after another, shown as "1 of 3".
+     */
+    position?: { index: number; count: number };
 }
 
 export interface IWorkspaceAliasDialogProps
@@ -65,22 +85,36 @@ interface IWorkspaceAliasFormData {
     address: string;
     name: string;
     network: Network | null;
+    description: string;
+    avatar?: IInputFileAvatarValue;
+    resources: IResource[];
 }
 
 const formId = 'workspaceAliasForm';
 const namespace = 'app.workspace.workspaceAliasDialog';
 
-// Your name for the address in a workspace, as the popover shows it.
+// Your name for the address in a workspace, as the popover shows it. With a fixed network, only the name saved for
+// exactly that network: an all-networks name is never moved onto one network, a second name is added instead.
 const findOwnAlias = (
     workspace: IWorkspace | undefined,
     address?: string,
     chainId?: number,
+    fixedNetwork?: Network,
 ) =>
-    workspaceAliasUtils.find(
-        workspace?.aliases,
-        address,
-        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId),
-    );
+    fixedNetwork == null
+        ? workspaceAliasUtils.find(
+              workspace?.aliases,
+              address,
+              chainId == null
+                  ? undefined
+                  : networkUtils.getNetworkByChainId(chainId),
+          )
+        : workspace?.aliases?.find(
+              (stored) =>
+                  stored.network === fixedNetwork &&
+                  address != null &&
+                  addressUtils.isAddressEqual(stored.address, address),
+          );
 
 /**
  * Adds a name for an address to the address book of a workspace, or edits a saved one.
@@ -99,11 +133,19 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         workspaceId: givenWorkspaceId,
         alias,
         address,
-        chainId,
+        onClose,
+        network,
+        position,
     } = location.params;
+    // A fixed network is the network of the screen too.
+    const chainId =
+        network == null
+            ? location.params.chainId
+            : networkDefinitions[network].id;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
+    const handleClose = onClose ?? (() => close(location.id));
     // With several workspaces and none given, the user picks one: nothing is saved where they did not choose.
     const [pickedWorkspaceId, setPickedWorkspaceId] = useState<string>();
     const { data: workspaces } = useWorkspaceList({
@@ -116,7 +158,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         workspaces ?? [],
     );
     const renamedWorkspaceId =
-        findOwnAlias(fallbackWorkspace, address, chainId) == null
+        findOwnAlias(fallbackWorkspace, address, chainId, network) == null
             ? undefined
             : fallbackWorkspace?.id;
     const workspaceId =
@@ -147,7 +189,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         return (
             <>
                 <Dialog.Header
-                    onClose={() => close(location.id)}
+                    onClose={handleClose}
                     title={t(`${namespace}.title.add`)}
                 />
                 <Dialog.Content>
@@ -160,7 +202,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
                     }}
                     secondaryAction={{
                         label: t(`${namespace}.action.cancel`),
-                        onClick: () => close(location.id),
+                        onClick: handleClose,
                     }}
                 />
             </>
@@ -174,12 +216,14 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
 
     return (
         <WorkspaceAliasDialogForm
-            alias={alias ?? findOwnAlias(workspace, address, chainId)}
+            alias={alias ?? findOwnAlias(workspace, address, chainId, network)}
             chainId={chainId}
-            dialogId={location.id}
             fixedAddress={address}
+            fixedNetwork={network}
             // A new form for another workspace: its checks and its stored name are that workspace's.
             key={workspace.id}
+            onClose={handleClose}
+            position={position}
             workspace={workspace}
             workspacePicker={workspacePicker}
         />
@@ -187,31 +231,35 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
 };
 
 interface IWorkspaceAliasDialogFormProps {
-    dialogId: string;
+    onClose: () => void;
     workspace: IWorkspace;
     alias?: IWorkspaceAlias;
     fixedAddress?: string;
     chainId?: number;
     workspacePicker?: React.ReactNode;
+    fixedNetwork?: Network;
+    position?: IWorkspaceAliasDialogParams['position'];
 }
 
 const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     props,
 ) => {
     const {
-        dialogId,
+        onClose,
         workspace,
         alias,
         fixedAddress,
         chainId,
         workspacePicker,
+        fixedNetwork,
+        position,
     } = props;
 
     const { t } = useTranslations();
-    const { close } = useDialogContext();
     const queryClient = useQueryClient();
     const { mutateAsync: upsertWorkspaceAlias } = useUpsertWorkspaceAlias();
-    const [hasError, setHasError] = useState(false);
+    const resolveAvatarUri = useResolveWorkspaceAvatar();
+    const [error, setError] = useState<'save' | 'links'>();
 
     const isEdit = alias != null;
     const aliases = workspace.aliases ?? [];
@@ -230,9 +278,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     // Saved name: its network. An account of the workspace: its own network. Else the screen's network, or All
     // networks on none.
     const startNetwork =
-        alias != null
+        fixedNetwork ??
+        (alias != null
             ? alias.network
-            : (findAccount(startAddress)?.network ?? contextNetwork ?? null);
+            : (findAccount(startAddress)?.network ?? contextNetwork ?? null));
 
     const formMethods = useForm<IWorkspaceAliasFormData>({
         mode: 'onChange',
@@ -240,6 +289,13 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             address: startAddress,
             name: alias?.name ?? '',
             network: startNetwork,
+            description: alias?.description ?? '',
+            // A URL with no file: the stored avatar is kept, not pinned again.
+            avatar:
+                alias?.avatar == null
+                    ? undefined
+                    : { url: ipfsUtils.cidToSrc(alias.avatar) },
+            resources: alias?.links ?? [],
         },
     });
     const {
@@ -274,7 +330,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     });
 
     useEffect(() => {
-        if (isEdit || isNetworkTouched) {
+        if (isEdit || isNetworkTouched || fixedNetwork != null) {
             return;
         }
 
@@ -288,6 +344,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     }, [
         isEdit,
         isNetworkTouched,
+        fixedNetwork,
         account,
         kind,
         contextNetwork,
@@ -341,6 +398,24 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                 );
             },
         },
+    });
+
+    // A new name starts from the first name the address has that is not yours here.
+    useNameSuggestion({
+        form: formMethods,
+        fieldName: 'name',
+        address: isEdit ? undefined : address,
+        chainId,
+    });
+
+    const descriptionField = useFormField<
+        IWorkspaceAliasFormData,
+        'description'
+    >('description', {
+        label: t(`${namespace}.description`),
+        control,
+        rules: { maxLength: workspaceAliasUtils.maxDescriptionLength },
+        sanitizeMode: 'multiline',
     });
 
     // A saved name that breaks the rules opens with its reason shown.
@@ -397,16 +472,44 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     const startsWithHex =
         nameResult.ok && nameResult.warnings.includes('looks-like-address');
 
-    const handleClose = () => close(dialogId);
+    const { maxLinks, maxLinkNameLength, maxLinkUrlLength } =
+        workspaceAliasUtils;
 
     const onFormSubmit = async (values: IWorkspaceAliasFormData) => {
-        setHasError(false);
+        setError(undefined);
+        const { address, name, network, description, resources } = values;
+        const links = resources.map((link) => ({
+            name: link.name,
+            url: workspaceUtils.ensureUrlProtocol(link.url),
+        }));
+        // The store's limits, said before anything is pinned or saved.
+        if (
+            links.length > maxLinks ||
+            links.some(
+                (link) =>
+                    link.name.length > maxLinkNameLength ||
+                    link.url.length > maxLinkUrlLength,
+            )
+        ) {
+            setError('links');
+            return;
+        }
 
         try {
+            const avatar = await resolveAvatarUri(values.avatar);
+
             await upsertWorkspaceAlias({
                 urlParams: { id: workspace.id },
-                // An edited name moves to its new network: it is not copied.
-                body: { ...values, previousNetwork: alias?.network },
+                body: {
+                    address,
+                    name,
+                    network,
+                    // An edited name moves to its new network: it is not copied.
+                    previousNetwork: alias?.network,
+                    ...(description.trim() !== '' && { description }),
+                    ...(avatar != null && { avatar }),
+                    ...(links.length > 0 && { links }),
+                },
             });
             await Promise.all([
                 queryClient.invalidateQueries({
@@ -419,16 +522,21 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     queryKey: workspaceServiceKeys.workspaceList(),
                 }),
             ]);
-            handleClose();
+            onClose();
         } catch {
-            setHasError(true);
+            setError('save');
         }
     };
 
     return (
         <FormProvider {...formMethods}>
             <Dialog.Header
-                onClose={handleClose}
+                description={
+                    position != null && position.count > 1
+                        ? t(`${namespace}.position`, position)
+                        : undefined
+                }
+                onClose={onClose}
                 title={t(`${namespace}.title.${isEdit ? 'edit' : 'add'}`)}
             />
             <Dialog.Content>
@@ -440,32 +548,38 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     {workspacePicker}
                     <InputText
                         disabled={isEdit || fixedAddress != null}
+                        // A name bound to its account's network says which, with no network to choose.
+                        helpText={
+                            fixedNetwork == null
+                                ? undefined
+                                : t(`${namespace}.onNetwork`, {
+                                      network:
+                                          networkDefinitions[fixedNetwork].name,
+                                  })
+                        }
                         placeholder="0x…"
                         {...addressField}
                     />
-                    <InputText {...nameField} />
-                    {startsWithHex && (
-                        <AlertInline
-                            message={t(`${namespace}.warning.startsWithHex`)}
-                            variant="warning"
+                    {fixedNetwork == null && (
+                        <NetworkInput
+                            allNetworksLabel={t(
+                                'app.workspace.addressBook.allNetworks',
+                            )}
+                            defaultValue={startNetwork}
+                            label={t(`${namespace}.network`)}
+                            name="network"
+                            onValueChange={() => setIsNetworkTouched(true)}
                         />
                     )}
-                    <NetworkInput
-                        allNetworksLabel={t(
-                            'app.workspace.addressBook.allNetworks',
-                        )}
-                        defaultValue={startNetwork}
-                        label={t(`${namespace}.network`)}
-                        name="network"
-                        onValueChange={() => setIsNetworkTouched(true)}
-                    />
-                    {/* Announced, so a field the check changes is not changed silently. */}
-                    <p
-                        aria-live="polite"
-                        className="type-body-compact--component-note text-surface-secondary"
-                    >
-                        {networkHint}
-                    </p>
+                    {fixedNetwork == null && (
+                        // Announced, so a field the check changes is not changed silently.
+                        <p
+                            aria-live="polite"
+                            className="type-body-compact--component-note text-surface-secondary"
+                        >
+                            {networkHint}
+                        </p>
+                    )}
                     {replacedAlias != null && (
                         <AlertInline
                             message={t(`${namespace}.note.replaces`, {
@@ -482,6 +596,14 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                                 network: scopeName(otherScopeAlias.network),
                             })}
                             variant="info"
+                        />
+                    )}
+                    {/* Focused on open, wherever the dialog opens from. */}
+                    <InputText autoFocus={true} {...nameField} />
+                    {startsWithHex && (
+                        <AlertInline
+                            message={t(`${namespace}.warning.startsWithHex`)}
+                            variant="warning"
                         />
                     )}
                     {sameName != null && (
@@ -544,9 +666,25 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             </div>
                         </AlertCard>
                     )}
-                    {hasError && (
+                    <TextArea
+                        // One line, growing as the user writes more.
+                        inputClassName="min-h-0! field-sizing-content"
+                        isOptional={true}
+                        maxLength={workspaceAliasUtils.maxDescriptionLength}
+                        {...descriptionField}
+                    />
+                    <AvatarInput name="avatar" />
+                    <ResourcesInput
+                        helpText={t(`${namespace}.linksHelp`)}
+                        name="resources"
+                    />
+                    {error != null && (
                         <AlertCard
-                            message={t(`${namespace}.error.save`)}
+                            message={t(`${namespace}.error.${error}`, {
+                                count: maxLinks,
+                                nameLength: maxLinkNameLength,
+                                urlLength: maxLinkUrlLength,
+                            })}
                             variant="critical"
                         />
                     )}
@@ -563,7 +701,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                 }}
                 secondaryAction={{
                     label: t(`${namespace}.action.cancel`),
-                    onClick: handleClose,
+                    onClick: onClose,
                 }}
             />
         </FormProvider>

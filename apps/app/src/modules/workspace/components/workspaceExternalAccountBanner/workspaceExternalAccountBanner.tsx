@@ -19,6 +19,7 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceExternalAccountBannerProps {}
@@ -51,6 +52,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
         isPending: isUpdating,
         isError,
     } = useAddWorkspaceAccount();
+    const nameSafes = useWorkspaceNameSafes();
 
     const account = activeOption?.account;
 
@@ -78,6 +80,9 @@ export const WorkspaceExternalAccountBanner: React.FC<
                 }),
             }),
         ]);
+
+        // A Safe has no name of its own: the user names it now, in the workspace it joined.
+        nameSafes(target.id, [account]);
 
         if (target.id !== workspaceId) {
             router.push(
