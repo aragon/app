@@ -5395,7 +5395,7 @@
         },
         "networkHint": {
           "account": "This account is on {{network}}.",
-          "pending": "Checking address type…",
+          "pending": "Checking if this is a wallet or a contract…",
           "wallet": "This looks like a wallet. All networks is usually right.",
           "contract": "This looks like a contract. A contract can differ on each network, so it is saved for {{network}}.",
           "failed": "Could not check this address. Choose its network."

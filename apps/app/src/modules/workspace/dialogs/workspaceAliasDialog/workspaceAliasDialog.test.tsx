@@ -6,7 +6,7 @@ import {
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as wagmiActions from 'wagmi/actions';
 import { Network } from '@/shared/api/daoService';
@@ -137,21 +137,34 @@ describe('<WorkspaceAliasDialog /> component', () => {
         updatedAt: 1,
     };
 
-    it.each<[string, Partial<IWorkspaceAliasDialogParams>]>([
-        ['the popover pencil', { address: treasury, chainId: 1 }],
-        ['the settings page, to add', {}],
-        ['the settings page, to edit', { alias: storedAlias }],
+    it.each<[string, Partial<IWorkspaceAliasDialogParams>, 'address' | 'name']>(
         [
-            'the add-Safe flow',
-            { address: treasury, chainId: 1, onClose: jest.fn() },
+            ['the popover pencil', { address: treasury, chainId: 1 }, 'name'],
+            ['the settings page, to add', {}, 'address'],
+            // The name is prefilled with the saved one, and still focused.
+            ['the settings page, to edit', { alias: storedAlias }, 'name'],
+            [
+                'the add-Safe flow',
+                {
+                    address: treasury,
+                    network: Network.BASE_MAINNET,
+                    onClose: jest.fn(),
+                },
+                'name',
+            ],
         ],
-    ])('focuses the name when opened from %s', async (_, params) => {
-        getBytecodeMock.mockResolvedValue(undefined);
-        render(createTestComponent(params));
+    )(
+        'focuses the address when it starts empty, else the name, when opened from %s',
+        async (_, params, field) => {
+            getBytecodeMock.mockResolvedValue(undefined);
+            render(createTestComponent(params));
 
-        await getAddressInput();
-        expect(getNameInput()).toHaveFocus();
-    });
+            const addressInput = await getAddressInput();
+            expect(
+                field === 'address' ? addressInput : getNameInput(),
+            ).toHaveFocus();
+        },
+    );
 
     it('hands Cancel to the caller when it goes on from the dialog', async () => {
         getBytecodeMock.mockResolvedValue(undefined);
@@ -669,21 +682,58 @@ describe('<WorkspaceAliasDialog /> component', () => {
             expect(getNetworkButton()).toHaveTextContent(baseName);
         });
 
-        it('keeps the network of the page and asks to choose when the check fails', async () => {
-            getBytecodeMock.mockRejectedValue(new Error('rpc down'));
-            render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
-            );
+        describe('when the check fails', () => {
+            beforeEach(() => jest.useFakeTimers());
+            afterEach(() => jest.useRealTimers());
 
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.failed/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(baseName);
+            const renderAndWait = async (ms: number) => {
+                render(
+                    createTestComponent({
+                        address: treasury,
+                        chainId: baseChainId,
+                    }),
+                );
+                await act(() => jest.advanceTimersByTimeAsync(ms));
+            };
+
+            it('retries twice, then keeps the network of the page and asks to choose', async () => {
+                getBytecodeMock.mockRejectedValue(new Error('rpc down'));
+                await renderAndWait(3000);
+
+                expect(
+                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
+                ).toBeInTheDocument();
+                expect(getBytecodeMock).toHaveBeenCalledTimes(3);
+                expect(getNetworkButton()).toHaveTextContent(baseName);
+            });
+
+            it('recovers from a failed read on its own, with no message', async () => {
+                getBytecodeMock
+                    .mockRejectedValueOnce(new Error('rpc hiccup'))
+                    .mockResolvedValue('0x6080');
+                await renderAndWait(1500);
+
+                expect(
+                    screen.getByText(
+                        /workspaceAliasDialog.networkHint.contract/,
+                    ),
+                ).toBeInTheDocument();
+                expect(
+                    screen.queryByText(
+                        /workspaceAliasDialog.networkHint.failed/,
+                    ),
+                ).not.toBeInTheDocument();
+            });
+
+            it('does not retry a read that hung until the timeout', async () => {
+                getBytecodeMock.mockReturnValue(new Promise(() => undefined));
+                await renderAndWait(12_000);
+
+                expect(
+                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
+                ).toBeInTheDocument();
+                expect(getBytecodeMock).toHaveBeenCalledTimes(1);
+            });
         });
 
         it('never changes a network the user picked', async () => {

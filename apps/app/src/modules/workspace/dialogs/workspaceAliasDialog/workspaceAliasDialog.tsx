@@ -546,7 +546,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
                     {workspacePicker}
+                    {/* Focus goes to the address when it starts empty, else to the name. */}
                     <InputText
+                        autoFocus={startAddress === ''}
                         disabled={isEdit || fixedAddress != null}
                         // A name bound to its account's network says which, with no network to choose.
                         helpText={
@@ -598,8 +600,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             variant="info"
                         />
                     )}
-                    {/* Focused on open, wherever the dialog opens from. */}
-                    <InputText autoFocus={true} {...nameField} />
+                    <InputText autoFocus={startAddress !== ''} {...nameField} />
                     {startsWithHex && (
                         <AlertInline
                             message={t(`${namespace}.warning.startsWithHex`)}
