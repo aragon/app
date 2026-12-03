@@ -15,6 +15,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
 import type { Network } from '@/shared/api/daoService';
 import {
     type IDialogComponentProps,
@@ -39,8 +40,8 @@ import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
     /**
-     * ID of the workspace whose address book is edited. Without it, as from the edit button on a page with no
-     * workspace, the dialog asks which workspace to save the name to.
+     * ID of the workspace whose address book is edited. Without it, as from the pencil on a page with no workspace,
+     * the dialog saves to the only workspace, or asks which one when there are several.
      */
     workspaceId?: string;
     /**
@@ -69,6 +70,26 @@ interface IWorkspaceAliasFormData {
 const formId = 'workspaceAliasForm';
 const namespace = 'app.workspace.workspaceAliasDialog';
 
+// Your name for the address in a workspace, as the popover shows it: the one for the network, else for all networks.
+const findOwnAlias = (
+    workspace: IWorkspace | undefined,
+    address?: string,
+    chainId?: number,
+) => {
+    const network =
+        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId);
+    const aliases = (workspace?.aliases ?? []).filter(
+        (stored) =>
+            address != null &&
+            addressUtils.isAddressEqual(stored.address, address),
+    );
+
+    return (
+        aliases.find((stored) => stored.network === network) ??
+        aliases.find((stored) => stored.network == null)
+    );
+};
+
 /**
  * Adds a name for an address to the address book of a workspace, or edits a saved one.
  */
@@ -91,24 +112,37 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
-    // No workspace is picked for the user: nothing is saved to a workspace they did not choose.
+    // With several workspaces and none given, the user picks one: nothing is saved where they did not choose.
     const [pickedWorkspaceId, setPickedWorkspaceId] = useState<string>();
-    const workspaceId = givenWorkspaceId ?? pickedWorkspaceId;
-
     const { data: workspaces } = useWorkspaceList({
         enabled: givenWorkspaceId == null,
     });
+    const onlyWorkspaceId =
+        workspaces?.length === 1 ? workspaces[0].id : undefined;
+    // Off a workspace route, the names shown as yours are the fallback workspace's: renaming one starts there.
+    const fallbackWorkspace = addressBookUtils.getCurrentWorkspace(
+        workspaces ?? [],
+    );
+    const renamedWorkspaceId =
+        findOwnAlias(fallbackWorkspace, address, chainId) == null
+            ? undefined
+            : fallbackWorkspace?.id;
+    const workspaceId =
+        givenWorkspaceId ??
+        onlyWorkspaceId ??
+        pickedWorkspaceId ??
+        renamedWorkspaceId;
     const { data: workspace } = useWorkspace(
         { urlParams: { id: workspaceId ?? '' } },
         { enabled: workspaceId != null },
     );
 
     const workspacePicker =
-        givenWorkspaceId == null ? (
+        givenWorkspaceId == null && onlyWorkspaceId == null ? (
             <RadioGroup
                 label={t(`${namespace}.workspace`)}
                 onValueChange={setPickedWorkspaceId}
-                value={pickedWorkspaceId}
+                value={workspaceId}
             >
                 {(workspaces ?? []).map(({ id, name }) => (
                     <Radio key={id} label={name} value={id} />
@@ -146,19 +180,9 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         return null;
     }
 
-    // A stored name that breaks the rules leaves its address raw: naming the address opens that name, with its reason.
-    const brokenAlias =
-        address == null
-            ? undefined
-            : workspace.aliases?.find(
-                  (stored) =>
-                      addressUtils.isAddressEqual(stored.address, address) &&
-                      !validateName(stored.name).ok,
-              );
-
     return (
         <WorkspaceAliasDialogForm
-            alias={alias ?? brokenAlias}
+            alias={alias ?? findOwnAlias(workspace, address, chainId)}
             chainId={chainId}
             dialogId={location.id}
             fixedAddress={address}
@@ -221,7 +245,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         mode: 'onChange',
         defaultValues: {
             address: startAddress,
-            name: alias?.name ?? '',
+            // A workspace account's name, which the popover shows as yours, starts the alias that renames it.
+            name:
+                alias?.name ?? findAccount(startAddress)?.metadata?.name ?? '',
             network: startNetwork,
         },
     });

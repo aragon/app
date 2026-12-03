@@ -51,7 +51,7 @@ const meta: Meta<typeof AddressOutput> = {
         popover: {
             control: 'boolean',
             description:
-                'Shows the popover on hover, keyboard focus and tap: name, source, warnings, the full address with copy and, for an unnamed address, the button that names it. False turns it all off.',
+                'Shows the popover on hover, keyboard focus and tap: name, source, warnings, the full address with copy and, when the provider sets onEdit, the pencil that names or renames it. False turns it all off.',
         },
         mode: {
             control: 'radio',
@@ -363,10 +363,16 @@ export const InvalidName: Story = {
 
 /**
  * Every popover has a title: the name, or the short address when there is none. With `onEdit` set on the provider,
- * the title of an unnamed address has a pencil beside it that names it. A named address has none: it is edited where
- * it was saved.
+ * every popover has a pencil beside the title: "Name this address" when you have no name for it here.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
+
+/**
+ * With a name of yours for the address on this network or all networks, the pencil reads "Rename".
+ */
+export const RenameButton: Story = {
+    render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} onEdit={true} />,
+};
 
 /**
  * While the resolver works, the short address shows. Nothing moves when the name arrives.

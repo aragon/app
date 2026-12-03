@@ -96,6 +96,35 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByText('DAO')).toBeInTheDocument();
     });
 
+    it.each([
+        ['saved for the same network', 43_114],
+        ['saved for all networks, on the network of the address', 0],
+        ['given by the caller, on the network of the address', undefined],
+    ])('shows no network on a row of the network of its title %s', async (_, ownChainId) => {
+        const user = userEvent.setup();
+        const avalanche = { networkLabel: 'Avalanche' };
+        const ownEntry = { ...own, label: 'My DAO name', ...avalanche };
+        const daoEntry = { label: 'Test DAO', source: 'dao' as const, ...avalanche };
+        const entries = new Map<string, IAddressEntry[]>([[addressEntryKey(address, 43_114), [daoEntry]]]);
+        if (ownChainId != null) {
+            entries.set(addressEntryKey(address, ownChainId), [ownEntry, ...(ownChainId === 0 ? [] : [daoEntry])]);
+        }
+        render(
+            <AddressResolutionProvider entries={entries}>
+                <AddressOutput
+                    address={address}
+                    chainId={43_114}
+                    name={ownChainId == null ? 'My DAO name' : undefined}
+                />
+            </AddressResolutionProvider>,
+        );
+        await user.hover(screen.getByRole('button', { name: 'My DAO name, show address' }));
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Test DAO')).toBeInTheDocument();
+        // Only a title saved for one network shows it.
+        expect(within(popover).queryAllByText('Avalanche')).toHaveLength(ownChainId ? 1 : 0);
+    });
+
     it('hides rows that read like the title or like another row of the same scope, ignoring case', async () => {
         const user = userEvent.setup();
         const entries = new Map([
@@ -520,11 +549,14 @@ describe('<AddressOutput /> address resolution', () => {
             return screen.findByRole('tooltip');
         };
 
-        it('is your own name, with no pencil', async () => {
-            setup(undefined, { entry: own, onEdit: jest.fn() });
+        it.each([
+            ['your workspace', own],
+            ['your workspace accounts', { label: 'Treasury', source: 'known-account' }],
+        ] as const)('is your own name from %s, with the pencil to rename it', async (_, entry) => {
+            setup(undefined, { entry, onEdit: jest.fn() });
             const popover = await hover('Treasury, show address');
             expect(within(popover).getByText('Treasury')).toBeInTheDocument();
-            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
         });
 
         it.each([
@@ -541,12 +573,6 @@ describe('<AddressOutput /> address resolution', () => {
             setup(undefined, { entry: own, chainId: 1, entryChainId: 137, onEdit: jest.fn() });
             const popover = await hover(/Treasury.*show address/);
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
-        });
-
-        it('has no pencil beside a name of your workspace accounts on this network', async () => {
-            setup(undefined, { entry: { label: 'Ops Safe', source: 'known-account' }, onEdit: jest.fn() });
-            const popover = await hover('Ops Safe, show address');
-            expect(within(popover).queryByRole('button', { name: /Name this address|Rename/ })).not.toBeInTheDocument();
         });
 
         it('names, not renames, an address whose failing name is not yours', async () => {

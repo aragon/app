@@ -35,10 +35,9 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   reject when the lookup fails: the last answer stays, and the address is asked again when it is next shown after a
   minute. A timeout counts as a failure. While the first lookup of an address runs, it is loading, up to the 10 second
   limit if the RPC hangs; names saved for another network wait for it.
-- **`onEdit`**: turns on the pencil beside the popover title of an address with no good name of your own workspace:
-  "Name this address" when it has no good name of yours (your workspace or its accounts) on this network or on all
-  networks, "Rename" when the title is a name of yours that fails the checks. A name of yours saved only for another
-  network leaves the pencil, so the address can be named here. It goes away with the popover (`popover={false}`).
+- **`onEdit`**: turns on the pencil beside the title of every address popover: "Rename" when you have a name for the
+  address (your workspace or its accounts) on this network or on all networks, else "Name this address". It goes away
+  with the popover (`popover={false}`).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
 - **`useResolveAddress(address, chainId?, { full? })`**: `{ names, isLoading }`, each name with its `label`, `source`,
@@ -52,6 +51,8 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   at once, with one subscription, for text built for many addresses (tab labels, select options). A text item can take
   the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). The text form gives
   `undefined` for an address with no name it can show.
+- **`useFallbackName(address, chainId, fallback)`**: a name to pass to `AddressOutput` only when nothing else names
+  the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word).
 - **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
   (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
   `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,

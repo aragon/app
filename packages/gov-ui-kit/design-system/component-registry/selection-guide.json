@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "dc8a70015ac1481c002349dfc7a243a5d3af800dbc4cee9569ea91a9835704c7",
-            "totalRecords": 428,
+            "sha256": "e6c6f9e77b2968edb74f711b3294b16375ba2ff4936609007bd3f07b5731653a",
+            "totalRecords": 429,
             "entryCount": 151,
             "uiEntryCount": 144,
             "utilityEntryCount": 7,
@@ -298,11 +298,12 @@
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                 "There is no inline copy button: copy is in the popover",
                 "The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else",
-                "A given name gets the checks and warnings of a resolved name, same-name-as-yours included"
+                "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
+                "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\""
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:597",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:587",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3141,7 +3142,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:52",
+                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:53",
                 "stories": [
                     "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1"
                 ]

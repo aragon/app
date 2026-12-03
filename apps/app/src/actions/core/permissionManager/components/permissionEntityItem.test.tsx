@@ -139,6 +139,31 @@ describe('<PermissionEntityItem /> component', () => {
         expect(screen.getByText('ExecuteSelector')).toBeInTheDocument();
     });
 
+    it('leaves out the contract name when the address book names the address', () => {
+        useSmartContractAbiSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateSmartContractAbi({ name: 'DAO' }),
+            }),
+        );
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, 0),
+                            [{ label: 'Test DAO', source: 'dao' as const }],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({ network: Network.ETHEREUM_MAINNET })}
+            </AddressResolutionProvider>,
+        );
+
+        expect(screen.getByText('Test DAO')).toBeInTheDocument();
+        expect(screen.queryByText('DAO')).not.toBeInTheDocument();
+    });
+
     it('only looks up the contract name when no name resolves and the network is known', () => {
         render(
             createTestComponent({

@@ -75,6 +75,21 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(screen.getByRole('img', { name: /You saved this name for a different address/ })).toBeInTheDocument();
     });
 
+    it('shows the contract name only when nothing else names the address: a DAO contract is "DAO"', () => {
+        const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([[addressEntryKey(contractAddress, 0), [{ label: 'Test DAO', source: 'dao' as const }]]])
+                }
+            >
+                {createTestComponent({ contractAddress, contractName: 'DAO' })}
+            </AddressResolutionProvider>,
+        );
+        expect(screen.getByText('Test DAO')).toBeInTheDocument();
+        expect(screen.queryByText('DAO')).not.toBeInTheDocument();
+    });
+
     it('renders the truncated address of the contract address as link', () => {
         const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
         const chainId = polygon.id;

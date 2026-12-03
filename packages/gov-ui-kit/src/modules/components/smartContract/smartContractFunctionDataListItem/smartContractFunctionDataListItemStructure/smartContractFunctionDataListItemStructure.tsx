@@ -8,6 +8,7 @@ import {
     Icon,
     IconType,
     type IDataListItemProps,
+    useFallbackName,
 } from '../../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
 import { useGukModulesContext } from '../../../gukModulesProvider';
@@ -66,6 +67,8 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     } = props;
 
     const { copy } = useGukModulesContext();
+    // The chain ID as given, not the mainnet default: with none, names resolve on the network of the context.
+    const name = useFallbackName(contractAddress, props.chainId, contractName);
     const { buildEntityUrl } = useBlockExplorer({ chainId });
 
     const blockExplorerHref = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contractAddress });
@@ -98,8 +101,8 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                         </p>
                     )}
                 </div>
-                {/* A verified contract's name is chosen by its deployer: it is the address's name, so it gets the checks
-                 * of any name, with the address in its popover. Below md the label sits above the address. */}
+                {/* A verified contract's name is chosen by its deployer: it names the address only when nothing else
+                 * does, with the checks of any name. Below md the label sits above the address. */}
                 <div className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12">
                     {!contractName && (
                         <p className="text-surface-secondary">
@@ -108,8 +111,9 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                     )}
                     <AddressOutput
                         address={contractAddress}
+                        chainId={props.chainId}
                         href={blockExplorerHref}
-                        name={contractName || undefined}
+                        name={name}
                     />
                 </div>
             </div>

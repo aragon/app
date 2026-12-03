@@ -6,13 +6,7 @@ import { formatAddressText, formatShortAddress, warnNotAnAddress } from '../addr
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressEditContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
 import type { IResolvedName } from '../addressResolution/addressResolutionStore';
-import {
-    checkGivenName,
-    getAddressTitle,
-    type IAddressTitle,
-    isResolvedName,
-    isYoursOn,
-} from '../addressResolution/addressTitle';
+import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from '../addressResolution/addressTitle';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
 import { Button } from '../button';
 import { useGukCoreContext } from '../gukCoreProvider';
@@ -67,11 +61,11 @@ export interface IAddressOutputProps {
     isExternal?: boolean;
     /**
      * Shows the popover on hover, keyboard focus and tap: the name with its source and warnings, the full address with
-     * its copy button and, for an unnamed address, the button that names it. Set it to false where the name is given
-     * or fixed, such as a connected wallet: that turns off the popover and everything in it. Its trigger has a dotted
-     * underline and no cursor of its own: the browser default, the pointer on a link (`href`) and in a `DataList.Item`
-     * that is a link or a button. Keyboard focus and tap
-     * fall away when `hasInteractiveAncestor` is set, leaving the hover.
+     * its copy button and, when the provider sets `onEdit`, the pencil that names or renames it. Set it to false where
+     * the name is given or fixed, such as a connected wallet: that turns off the popover and everything in it. Its
+     * trigger has a dotted underline and no cursor of its own: the browser default, the pointer on a link (`href`) and
+     * in a `DataList.Item` that is a link or a button. Keyboard focus and tap fall away when `hasInteractiveAncestor` is
+     * set, leaving the hover.
      * @default true
      */
     popover?: boolean;
@@ -224,8 +218,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
-    const resolved = useNames(address, chainId, givenText, 'full');
-    const { names, title, givenName, ownName, network } = resolved;
+    const { names, title, givenName, ownName, network } = useNames(address, chainId, givenText, 'full');
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
     const networkText = networkTextOf(title, texts);
@@ -240,21 +233,15 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
         ),
     ].map(([key, name]) => ({ key, name }));
 
-    // An address can be named whenever it has no good name of yours on this network or on all networks: a name of
-    // yours saved only for another network still lets you name it here. Your own name that fails the checks is
-    // renamed.
-    const isFailing = (name: IResolvedName) =>
-        name.warnings.includes('invalid-label') || name.warnings.includes('address-like-name');
-    const hasGoodOwnName = names.some((name) => isYoursOn(name, network) && !isFailing(name));
-    const isEditable = onEdit != null && !hasGoodOwnName && !(names.length === 0 && resolved.isLoading);
-    const editText = ownName != null && isFailing(ownName) ? texts.rename : texts.nameThisAddress;
+    // Every popover lets you name the address, or rename your name for it here.
+    const editText = ownName == null ? texts.nameThisAddress : texts.rename;
 
     return (
         <>
             <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
                 <span className="flex items-center justify-between gap-related">
                     <PopoverTitle>{title?.label ?? formatShortAddress(address)}</PopoverTitle>
-                    {(networkText != null || isEditable) && (
+                    {(networkText != null || onEdit != null) && (
                         <span className="flex shrink-0 items-center gap-related">
                             {networkText != null && (
                                 <span
@@ -264,7 +251,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                                     {networkText}
                                 </span>
                             )}
-                            {isEditable && (
+                            {onEdit != null && (
                                 <Button
                                     aria-label={editText}
                                     iconLeft={IconType.PEN}
@@ -307,7 +294,10 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
             {otherRows.length > 0 && (
                 <span className="flex flex-col gap-tight px-inset-tight">
                     {otherRows.map(({ key, name }) => {
-                        const otherNetworkText = networkTextOf(name, texts);
+                        // The network of a row shows only when it differs from the title's, the address's own for a
+                        // title saved for all networks.
+                        const otherNetworkText =
+                            name.chainId === (title?.chainId || network) ? undefined : networkTextOf(name, texts);
 
                         return (
                             <span className="flex items-center justify-between gap-related" key={key}>

@@ -4,9 +4,11 @@ import {
     AddressOutput,
     addressUtils,
     DefinitionList,
+    useFallbackName,
 } from '@aragon/gov-ui-kit';
 import { useSmartContractAbi } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 
 export interface IPermissionEntityItemProps {
     /**
@@ -34,8 +36,9 @@ export interface IPermissionEntityItemProps {
 
 /**
  * Renders one address of a permission action through the address widget. The entity's own name (the
- * resolved name or the contract name) is its `name`; a DAO or plugin name the address book knows shows
- * as that name, with its mark. The address stays the copied value so it can be checked as it will execute.
+ * resolved name, or the contract name when nothing else names the address) is its `name`; a DAO or plugin
+ * name the address book knows shows as that name, with its mark. The address stays the copied value so it
+ * can be checked as it will execute.
  */
 export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
     props,
@@ -44,21 +47,22 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
 
     const truncatedAddress = addressUtils.truncateAddress(address);
     const resolvedLabel = label !== truncatedAddress ? label : undefined;
+    const chainId =
+        network == null ? undefined : networkDefinitions[network].id;
 
     const { data: contractAbi } = useSmartContractAbi(
         { urlParams: { network: network as Network, address } },
-        {
-            enabled: resolvedLabel == null && network != null,
-            retry: false,
-        },
+        { enabled: resolvedLabel == null && network != null, retry: false },
     );
+    const contractName = useFallbackName(address, chainId, contractAbi?.name);
 
     return (
         <DefinitionList.Item term={term}>
             <AddressOutput
                 address={address}
+                chainId={chainId}
                 href={href}
-                name={resolvedLabel ?? contractAbi?.name}
+                name={resolvedLabel ?? contractName}
             />
         </DefinitionList.Item>
     );

@@ -162,10 +162,11 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 - There is no inline copy button: copy is in the popover
 - The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
+- With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:597`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:587`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -1526,7 +1527,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:52`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:53`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner

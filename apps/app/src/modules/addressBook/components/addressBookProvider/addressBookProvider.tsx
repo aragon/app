@@ -28,8 +28,8 @@ export interface IAddressBookProviderProps {
 
 /**
  * Feeds the kit with the names of the workspaces, so every widget that shows an address
- * shows its name. ENS names resolve on mainnet for the addresses with no saved name. The edit button beside an
- * unnamed address opens the dialog that names it in the current workspace. The network of the page (a DAO, or one
+ * shows its name. ENS names resolve on mainnet for the addresses with no saved name. The pencil of every address
+ * popover opens the dialog that names or renames the address. The network of the page (a DAO, or one
  * workspace account) is the default network of every address below, so its widgets and hooks need no chain id; a
  * screen that lists accounts of several networks passes one per account.
  */
@@ -46,8 +46,8 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
         accountId?: string;
         workspaceId?: string;
     }>();
-    // A name is saved to the workspace of the page. With none in the route the dialog asks which one: the first
-    // workspace the entries fall back to is never picked for the user.
+    // A name is saved to the workspace of the page. With none in the route, the dialog saves to the only workspace,
+    // or asks which one when there are several.
     const routeWorkspaceId =
         workspace != null && workspace.id === params?.workspaceId
             ? workspace.id

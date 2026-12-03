@@ -20,6 +20,7 @@ export type { IResolvedAddress, IResolvedName } from './addressResolutionStore';
 export {
     type IAddressItem,
     type IUseResolveAddressOptions,
+    useFallbackName,
     useResolveAddress,
     useResolveAddresses,
 } from './useResolveAddress';

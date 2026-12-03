@@ -11,7 +11,7 @@ export const isResolvedName = (name?: IAddressTitle): name is IResolvedName => n
 /**
  * Whether a name is yours (your workspace and its accounts) on this network or on all networks.
  */
-export const isYoursOn = (name: IResolvedName, network?: number) =>
+const isYoursOn = (name: IResolvedName, network?: number) =>
     (name.source === 'workspace' || name.source === 'known-account') &&
     (name.chainId === 0 || name.chainId === network);
 

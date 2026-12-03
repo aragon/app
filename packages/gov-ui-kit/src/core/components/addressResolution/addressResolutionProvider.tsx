@@ -28,7 +28,7 @@ export interface IAddressResolutionProviderProps {
      */
     resolve?: AddressResolver;
     /**
-     * Turns the edit button on, in the widgets that show an address without a name.
+     * Turns the edit button on, in every address popover.
      */
     onEdit?: AddressEditHandler;
     children: ReactNode;

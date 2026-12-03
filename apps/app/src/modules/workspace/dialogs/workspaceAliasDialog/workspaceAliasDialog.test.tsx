@@ -334,6 +334,47 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect((await readAliases()) ?? []).toEqual([]);
     });
 
+    it('starts a rename off a workspace route in the workspace your name comes from, still letting you pick', async () => {
+        await workspaceService.createWorkspace({
+            body: {
+                name: 'Other',
+                description: '',
+                avatar: null,
+                links: [],
+                accounts: [],
+                targets: [],
+            },
+        });
+        await saveAlias(treasury, 'Treasury');
+        render(
+            createTestComponent({ workspaceId: undefined, address: treasury }),
+        );
+
+        await getAddressInput();
+        expect(getNameInput()).toHaveValue('Treasury');
+        expect(screen.getByRole('radio', { name: 'Demo' })).toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Other' })).not.toBeChecked();
+    });
+
+    it('saves into the only workspace without asking which one', async () => {
+        getBytecodeMock.mockResolvedValue(undefined);
+        render(
+            createTestComponent({ workspaceId: undefined, address: treasury }),
+        );
+
+        await getAddressInput();
+        expect(
+            screen.queryByText(/workspaceAliasDialog.workspace/),
+        ).not.toBeInTheDocument();
+        await userEvent.type(getNameInput(), 'Treasury');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({ address: treasury, name: 'Treasury' }),
+        ]);
+    });
+
     describe('opened from the edit button beside an address', () => {
         const baseChainId = networkDefinitions[Network.BASE_MAINNET].id;
         const baseName = networkDefinitions[Network.BASE_MAINNET].name;
@@ -471,6 +512,46 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 networkDefinitions[Network.POLYGON_MAINNET].name,
             );
             expect(getBytecodeMock).not.toHaveBeenCalled();
+        });
+
+        it("starts with a workspace account's name, which the popover renames, on the account's network", async () => {
+            await workspaceService.addWorkspaceAccount({
+                urlParams: { id: workspace.id },
+                body: {
+                    account: {
+                        id: `${Network.POLYGON_MAINNET}-${treasury}`,
+                        type: WorkspaceAccountType.SAFE,
+                        address: treasury,
+                        network: Network.POLYGON_MAINNET,
+                        metadata: { name: 'Ops Safe' },
+                    },
+                },
+            });
+            render(createTestComponent({ address: treasury }));
+
+            expect(await getAddressInput()).toBeDisabled();
+            expect(getNameInput()).toHaveValue('Ops Safe');
+            expect(getNetworkButton()).toHaveTextContent(
+                networkDefinitions[Network.POLYGON_MAINNET].name,
+            );
+        });
+
+        it("opens your name for the page's network, else the one for all networks, to rename it", async () => {
+            await saveAlias(treasury, 'Treasury');
+            await saveAlias(treasury, 'Base vault', Network.BASE_MAINNET);
+            const { unmount } = render(
+                createTestComponent({
+                    address: treasury,
+                    chainId: baseChainId,
+                }),
+            );
+            expect(await getAddressInput()).toBeDisabled();
+            expect(getNameInput()).toHaveValue('Base vault');
+            unmount();
+
+            render(createTestComponent({ address: treasury, chainId: 1 }));
+            await getAddressInput();
+            expect(getNameInput()).toHaveValue('Treasury');
         });
 
         it('opens a stored name that breaks the rules, with its reason', async () => {
