@@ -47,7 +47,8 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
     const isSingleAccount = accounts.length === 1;
 
     // A Safe being synced has no rows yet: say they are on the way, and read the list again until they arrive.
-    const { isSyncing, refetchInterval } = useWorkspaceSyncingSafes(accounts);
+    const { isSyncing, isDelayed, refetchInterval } =
+        useWorkspaceSyncingSafes(accounts);
 
     const {
         onLoadMore,
@@ -77,9 +78,7 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
             {isSyncing && (
                 <AlertInline
                     message={t(
-                        isSingleAccount
-                            ? 'app.workspace.workspaceAssetList.syncing.descriptionSingle'
-                            : 'app.workspace.workspaceAssetList.syncing.description',
+                        `app.workspace.workspaceAssetList.syncing.${isDelayed ? 'delayedDescription' : 'description'}${isSingleAccount ? 'Single' : ''}`,
                     )}
                     variant="info"
                 />

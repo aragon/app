@@ -4,4 +4,5 @@ export {
     useWorkspaceSyncingSafes,
     workspaceSyncPollWindowMs,
     workspaceSyncRefetchMs,
+    workspaceSyncSlowRefetchMs,
 } from './useWorkspaceSyncingSafes';

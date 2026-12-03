@@ -4836,6 +4836,8 @@
           "heading": "Unable to load assets"
         },
         "syncing": {
+          "delayedDescription": "Some Safes of this workspace are taking longer than usual to sync. Their assets will appear here once they are done.",
+          "delayedDescriptionSingle": "This Safe is taking longer than usual to sync. Its assets will appear here once it is done.",
           "description": "Some Safes of this workspace are being synced. Their assets will appear here shortly.",
           "descriptionSingle": "This Safe is being synced. Its assets will appear here shortly."
         },
@@ -4964,6 +4966,8 @@
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
         "partialSingle": "This account could not be read in full, so this list may be incomplete.",
         "syncing": {
+          "delayedDescription": "Some Safes of this workspace are taking longer than usual to sync. Their transactions will appear here once they are done.",
+          "delayedDescriptionSingle": "This Safe is taking longer than usual to sync. Its transactions will appear here once it is done.",
           "description": "Some Safes of this workspace are being synced. Their transactions will appear here shortly.",
           "descriptionSingle": "This Safe is being synced. Its transactions will appear here shortly."
         },

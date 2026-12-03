@@ -75,6 +75,7 @@ describe('<WorkspaceSafeAssetsAsideCard /> component', () => {
             .mockReturnValue({
                 syncingAccounts: [safeAccount],
                 isSyncing: true,
+                isDelayed: false,
                 refetchInterval: 30_000,
             });
         const metadata = {

@@ -16,10 +16,17 @@ import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 export const workspaceSyncRefetchMs = 30_000;
 
 /**
- * How long a page keeps reading again while a Safe is being synced. A first sync takes minutes; a Safe still syncing
- * past this window is left to the lists' normal refetch rather than polled for as long as the page stays open.
+ * How long a page reads again at `workspaceSyncRefetchMs` while a Safe is being synced. A first sync takes minutes; a
+ * Safe still syncing past this window is late - the backend is retrying or repairing it - so it is read again at the
+ * slower `workspaceSyncSlowRefetchMs` and its lists say it is taking longer than usual.
  */
 export const workspaceSyncPollWindowMs = 15 * 60_000;
+
+/**
+ * How often the lists of a Safe still syncing past `workspaceSyncPollWindowMs` are read again, so a backend retry or
+ * repair shows up without a reload, at a fraction of the cost of the first window.
+ */
+export const workspaceSyncSlowRefetchMs = 5 * 60_000;
 
 /**
  * A Safe the backend tracks but has not finished its first sync of: it stores the Safe, while its transfers or its
@@ -43,7 +50,12 @@ export interface IUseWorkspaceSyncingSafesResult {
      */
     isSyncing: boolean;
     /**
-     * Interval to read the selection's lists again at, `false` once nothing is syncing or the poll window is over.
+     * Whether the selection's Safes are still syncing past `workspaceSyncPollWindowMs`, i.e. taking longer than usual.
+     */
+    isDelayed: boolean;
+    /**
+     * Interval to read the selection's lists again at: `workspaceSyncRefetchMs` while syncing, the slower
+     * `workspaceSyncSlowRefetchMs` once late, `false` once nothing is syncing.
      */
     refetchInterval: number | false;
 }
@@ -83,15 +95,17 @@ export const useWorkspaceSyncingSafes = (
 
     const isPollWindowOpen = () =>
         Date.now() - mountedAt < workspaceSyncPollWindowMs;
+    const syncInterval = () =>
+        isPollWindowOpen()
+            ? workspaceSyncRefetchMs
+            : workspaceSyncSlowRefetchMs;
 
     const { data: accountInfos } = useWorkspaceAccounts(
         { body: { accounts: accountRefs } },
         {
             enabled: hasSafes,
             refetchInterval: (query) =>
-                query.state.data?.some(isSyncingSafe) && isPollWindowOpen()
-                    ? workspaceSyncRefetchMs
-                    : false,
+                query.state.data?.some(isSyncingSafe) ? syncInterval() : false,
         },
     );
 
@@ -106,7 +120,7 @@ export const useWorkspaceSyncingSafes = (
     return {
         syncingAccounts,
         isSyncing,
-        refetchInterval:
-            isSyncing && isPollWindowOpen() ? workspaceSyncRefetchMs : false,
+        isDelayed: isSyncing && !isPollWindowOpen(),
+        refetchInterval: isSyncing ? syncInterval() : false,
     };
 };

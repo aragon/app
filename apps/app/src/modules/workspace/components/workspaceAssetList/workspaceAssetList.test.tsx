@@ -164,6 +164,7 @@ describe('<WorkspaceAssetList /> component', () => {
             useWorkspaceSyncingSafesSpy.mockReturnValue({
                 syncingAccounts: [account],
                 isSyncing: true,
+                isDelayed: false,
                 refetchInterval: 30_000,
             });
             render(createTestComponent());
@@ -187,6 +188,7 @@ describe('<WorkspaceAssetList /> component', () => {
             useWorkspaceSyncingSafesSpy.mockReturnValue({
                 syncingAccounts: [account],
                 isSyncing: true,
+                isDelayed: false,
                 refetchInterval: 30_000,
             });
             render(createTestComponent({ accounts: [nextAccount(), account] }));
@@ -198,10 +200,27 @@ describe('<WorkspaceAssetList /> component', () => {
             ).toBeInTheDocument();
         });
 
+        it('says the Safe is taking longer than usual once it is late', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: true,
+                refetchInterval: 300_000,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.delayedDescriptionSingle$/,
+                ),
+            ).toBeInTheDocument();
+        });
+
         it('says nothing once every Safe is synced', async () => {
             useWorkspaceSyncingSafesSpy.mockReturnValue({
                 syncingAccounts: [],
                 isSyncing: false,
+                isDelayed: false,
                 refetchInterval: false,
             });
             render(createTestComponent());

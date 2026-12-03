@@ -323,6 +323,7 @@ describe('<WorkspaceTransactionList /> component', () => {
             useWorkspaceSyncingSafesSpy.mockReturnValue({
                 syncingAccounts: [account],
                 isSyncing: true,
+                isDelayed: false,
                 refetchInterval: 30_000,
             });
             render(createTestComponent({ accounts: [buildAccount()] }));
@@ -341,10 +342,37 @@ describe('<WorkspaceTransactionList /> component', () => {
             }
         });
 
+        it('says the Safes are taking longer than usual once they are late', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: true,
+                refetchInterval: 300_000,
+            });
+            render(
+                createTestComponent({
+                    accounts: [
+                        buildAccount(),
+                        buildAccount({
+                            id: `${Network.ETHEREUM_SEPOLIA}-${otherAddress}`,
+                            address: otherAddress,
+                        }),
+                    ],
+                }),
+            );
+
+            expect(
+                screen.getByText(
+                    'app.workspace.workspaceTransactionList.syncing.delayedDescription',
+                ),
+            ).toBeInTheDocument();
+        });
+
         it('says nothing and reads nothing again once every Safe is synced', () => {
             useWorkspaceSyncingSafesSpy.mockReturnValue({
                 syncingAccounts: [],
                 isSyncing: false,
+                isDelayed: false,
                 refetchInterval: false,
             });
             render(createTestComponent());

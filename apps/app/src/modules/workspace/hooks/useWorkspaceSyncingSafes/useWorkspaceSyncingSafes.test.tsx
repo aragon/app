@@ -22,6 +22,7 @@ import {
     useWorkspaceSyncingSafes,
     workspaceSyncPollWindowMs,
     workspaceSyncRefetchMs,
+    workspaceSyncSlowRefetchMs,
 } from './useWorkspaceSyncingSafes';
 
 describe('useWorkspaceSyncingSafes hook', () => {
@@ -160,6 +161,7 @@ describe('useWorkspaceSyncingSafes hook', () => {
         expect(result.current).toEqual({
             syncingAccounts: [],
             isSyncing: false,
+            isDelayed: false,
             refetchInterval: false,
         });
     });
@@ -198,7 +200,7 @@ describe('useWorkspaceSyncingSafes hook', () => {
         expect(getAccountsSpy).toHaveBeenCalledTimes(2);
     });
 
-    it('stops reading again once the poll window is over, still reporting the Safe as syncing', async () => {
+    it('reports a Safe still syncing past the poll window as late, and reads it again at the slower pace', async () => {
         jest.useFakeTimers();
         getAccountsSpy.mockResolvedValue([
             info(syncingSafe, { tracked: true, indexed: false }),
@@ -206,18 +208,32 @@ describe('useWorkspaceSyncingSafes hook', () => {
 
         const { result, rerender } = renderSyncing([ref(syncingSafe)]);
         await waitFor(() => expect(result.current.isSyncing).toBe(true));
+        expect(result.current.isDelayed).toBe(false);
 
         await act(() =>
             jest.advanceTimersByTimeAsync(workspaceSyncPollWindowMs),
         );
-        const calls = getAccountsSpy.mock.calls.length;
         rerender();
 
-        expect(result.current.isSyncing).toBe(true);
-        expect(result.current.refetchInterval).toBe(false);
-        await act(() =>
-            jest.advanceTimersByTimeAsync(5 * workspaceSyncRefetchMs),
+        expect(result.current).toEqual(
+            expect.objectContaining({
+                isSyncing: true,
+                isDelayed: true,
+                refetchInterval: workspaceSyncSlowRefetchMs,
+            }),
         );
-        expect(getAccountsSpy).toHaveBeenCalledTimes(calls);
+
+        // One read per slow interval, not per fast one. The interval is set after each read, so allow the read
+        // that was already due at the old pace.
+        const calls = getAccountsSpy.mock.calls.length;
+        await act(() =>
+            jest.advanceTimersByTimeAsync(workspaceSyncSlowRefetchMs),
+        );
+        expect(getAccountsSpy.mock.calls.length - calls).toBeLessThanOrEqual(2);
+        const slowCalls = getAccountsSpy.mock.calls.length;
+        await act(() =>
+            jest.advanceTimersByTimeAsync(workspaceSyncSlowRefetchMs),
+        );
+        expect(getAccountsSpy).toHaveBeenCalledTimes(slowCalls + 1);
     });
 });

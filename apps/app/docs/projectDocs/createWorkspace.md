@@ -902,8 +902,11 @@ syncing (`useWorkspaceSyncingSafes`, reading the same request as `useWorkspaceAc
 - the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
   `workspaceTransactionList.syncing`), single-account copy naming the Safe;
 - the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
-- those lists, and the lookup itself, are read again every 30 s until the Safe is indexed, for at most 15 minutes
-  per page, so the rows appear without a reload. Past the window the hint stays and the normal refetch takes over.
+- those lists, and the lookup itself, are read again every 30 s until the Safe is indexed, so the rows appear
+  without a reload. A Safe still syncing 15 minutes after the page opened is late - the backend retries a stalled
+  transfer crawl after 1, 5 and 15 minutes, and repairs on the next open at most daily - so the hint says it is
+  taking longer than usual (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still
+  picks up a retry or repair without a reload.
 
 A registration answered by `/track` invalidates the account lookup, which may have been read before it, so the
 syncing state shows at once.

@@ -114,7 +114,7 @@ export const WorkspaceTransactionList: React.FC<
     const hasAccounts = accounts.length > 0;
 
     // A Safe being synced has no transfers yet: say they are on the way, and read the lists again until they arrive.
-    const { isSyncing, refetchInterval } =
+    const { isSyncing, isDelayed, refetchInterval } =
         useWorkspaceSyncingSafes(accountRefs);
     const queryOptions = { enabled: hasAccounts, refetchInterval };
 
@@ -244,9 +244,9 @@ export const WorkspaceTransactionList: React.FC<
         ? t('app.workspace.workspaceTransactionList.partialSingle')
         : t('app.workspace.workspaceTransactionList.partial');
 
-    const syncingMessage = isSingleAccount
-        ? t('app.workspace.workspaceTransactionList.syncing.descriptionSingle')
-        : t('app.workspace.workspaceTransactionList.syncing.description');
+    const syncingMessage = t(
+        `app.workspace.workspaceTransactionList.syncing.${isDelayed ? 'delayedDescription' : 'description'}${isSingleAccount ? 'Single' : ''}`,
+    );
 
     const emptyStateDescription = isSingleAccount
         ? t(
