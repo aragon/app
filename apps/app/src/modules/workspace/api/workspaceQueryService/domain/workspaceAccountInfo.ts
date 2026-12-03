@@ -43,9 +43,15 @@ export interface IWorkspaceAccountInfo extends IWorkspaceAccountRef {
      */
     status: WorkspaceAccountInfoStatus;
     /**
-     * Whether the address is indexed by the backend, i.e. true for DAO accounts only.
+     * Whether the address is indexed by the backend: true for DAO accounts, and for Safes tracked by the backend once
+     * their first sync has finished.
      */
     indexed: boolean;
+    /**
+     * Safes only: whether the backend tracks the Safe, i.e. stores its transfers, assets and transactions. The Safes
+     * of a workspace are registered for tracking when the workspace is opened (`useTrackWorkspaceSafes`).
+     */
+    tracked?: boolean;
     /**
      * Name of the DAO, set for indexed DAO accounts.
      */

@@ -878,6 +878,26 @@ client's external option uses too; `resolveAccountType` turns the state into the
 | Members page, external account | no `WorkspaceAccountStateCard` when the client lookup fails | see Known gaps |
 | DAO pages rendered under workspace routes | some still redirect client-side with `RedirectToUrl` | server `redirect()`, follow-up PR |
 
+### Safe tracking
+
+The backend aggregates the assets and transactions of a Safe only once it *tracks* it, and the registry lives in the
+browser, so the backend never sees a Safe being added to a workspace. `WorkspaceGate` therefore asks it to track the
+Safes of the loaded workspace (`useTrackWorkspaceSafes` → `POST /v2/workspaces/track`), whichever way the workspace
+came to hold them: created, imported, added to, a demo, or a registry from before this existed.
+
+- **Once per session per set of Safes.** The call is a query keyed on the workspace's Safes, cached for good and never
+  refetched on focus, reconnect or remount. Every write to the accounts invalidates the workspace, so adding a Safe
+  changes the set and asks again at once; the Safes already tracked answer `tracked` at no cost.
+- **Idempotent on the backend.** It registers a Safe it does not track yet, which queues its first sync, and repairs
+  one whose first sync never finished. Its contract: `docs/safeWorkspaceRegistration.md` in `app-backend`.
+- **Re-asked only when the backend says so.** A Safe answered `deferred` (the backend's hourly registration cap) or
+  `unavailable` with a `retryAfter` is asked about again after that wait, never sooner than a minute.
+- **Never in the way.** Nothing renders from it, and a failed request is dropped until the next session, which also
+  covers a backend without the endpoint.
+
+The lists of a newly registered Safe stay empty, coverage `unverified`, until its first sync finishes - usually within
+minutes. They fill in on the lists' normal refetch; nothing is invalidated for it.
+
 ### Dashboard page
 
 `/overview?scope={account}` serves a DAO and a Safe. `WorkspaceDetailsPage` resolves the scope
@@ -1382,6 +1402,7 @@ src/modules/workspace/
 │   ├── domain/enum/{workspaceAccountInfoStatus.ts,workspaceAccountInfoType.ts,workspaceCoverageStatus.ts,workspaceCoverageSource.ts,index.ts}
 │   ├── queries/useWorkspaceAccounts/{useWorkspaceAccounts.ts,index.ts}
 │   ├── queries/useWorkspaceAssetList/{useWorkspaceAssetList.ts,index.ts}
+│   ├── queries/useTrackWorkspaceAccounts/{useTrackWorkspaceAccounts.ts,index.ts}
 │   ├── queries/index.ts
 │   └── {workspaceQueryService.ts,workspaceQueryService.api.ts,workspaceQueryServiceKeys.ts,workspaceQueryService.test.ts,index.ts}
 ├── api/workspaceService/
@@ -1421,6 +1442,7 @@ src/modules/workspace/
 ├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
 ├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
 ├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
+├── hooks/useTrackWorkspaceSafes/{useTrackWorkspaceSafes.ts,index.ts}
 ├── components/workspaceSelector/{workspaceSelector.tsx,index.ts}
 ├── components/workspaceAssetList/{workspaceAssetList.tsx,index.ts}
 ├── components/workspaceAssetsAsideCard/{workspaceAssetsAsideCard.tsx,workspaceAllAssetsAsideCard.tsx,workspaceDaoAssetsAsideCard.tsx,index.ts}

@@ -12,6 +12,7 @@ import type {
     IWorkspaceMember,
     IWorkspaceProposalListResponse,
     IWorkspaceTodoResponse,
+    IWorkspaceTrackResult,
     IWorkspaceTransaction,
 } from './domain';
 import { getWorkspaceAccountSuggestions } from './workspaceAccountSuggestionsStandIn';
@@ -23,6 +24,7 @@ import type {
     IGetWorkspaceProposalListParams,
     IGetWorkspaceTodoParams,
     IGetWorkspaceTransactionsParams,
+    ITrackWorkspaceAccountsParams,
     IWorkspaceQueryResponse,
 } from './workspaceQueryService.api';
 
@@ -30,7 +32,8 @@ import type {
  * Workspace query API.
  *
  * Every endpoint takes the account selection in the request body instead of the URL, therefore they are POST
- * requests that only read data. They are only available on v2, so the version is forced.
+ * requests. All of them only read data, except `trackAccounts`, an idempotent "make sure these are tracked". They
+ * are only available on v2, so the version is forced.
  */
 class WorkspaceQueryService extends AragonBackendService {
     private basePaths = {
@@ -40,12 +43,17 @@ class WorkspaceQueryService extends AragonBackendService {
         proposalList: '/workspaces/query/proposals',
         memberList: '/workspaces/query/members',
         todo: '/workspaces/query/todo',
+        trackAccounts: '/workspaces/track',
     };
 
     private get urls() {
         return {
             accounts: apiVersionUtils.buildVersionedUrl(
                 this.basePaths.accounts,
+                { forceVersion: 'v2' },
+            ),
+            trackAccounts: apiVersionUtils.buildVersionedUrl(
+                this.basePaths.trackAccounts,
                 { forceVersion: 'v2' },
             ),
             assetList: apiVersionUtils.buildVersionedUrl(
@@ -87,6 +95,23 @@ class WorkspaceQueryService extends AragonBackendService {
     ): Promise<IWorkspaceAccountInfo[]> => {
         const { data } = await this.request<{ data: IWorkspaceAccountInfo[] }>(
             this.urls.accounts,
+            params,
+            { method: 'POST' },
+        );
+
+        return data;
+    };
+
+    /**
+     * Asks the backend to track the given Safes: registers the ones it does not track yet, which queues their first
+     * sync, and repairs the ones whose first sync never finished. Idempotent and cheap once every Safe is tracked, so
+     * it is called on every workspace open (`useTrackWorkspaceSafes`).
+     */
+    trackAccounts = async (
+        params: ITrackWorkspaceAccountsParams,
+    ): Promise<IWorkspaceTrackResult[]> => {
+        const { data } = await this.request<{ data: IWorkspaceTrackResult[] }>(
+            this.urls.trackAccounts,
             params,
             { method: 'POST' },
         );

@@ -19,7 +19,10 @@ export interface IWorkspaceCoverage {
      */
     status: WorkspaceCoverageStatus;
     /**
-     * Set when the data came from the stale cache window. The data is still usable and must be displayed.
+     * Set when the data may be behind: a Safe's pending queue came from the stale cache window, or, for
+     * transactions, a DAO's Safe whose own transfers and history are not synced yet. The latter can stay
+     * set indefinitely (a Safe that is never registered), so do not re-poll on it. The data is still
+     * usable and must be displayed.
      */
     stale?: boolean;
     /**
