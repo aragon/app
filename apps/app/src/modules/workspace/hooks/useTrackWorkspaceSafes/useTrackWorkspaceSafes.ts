@@ -1,10 +1,12 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
 import {
     type IWorkspaceAccountRef,
     type IWorkspaceTrackResult,
     useTrackWorkspaceAccounts,
+    WorkspaceQueryServiceKey,
     WorkspaceTrackStatus,
     workspaceAccountsRequestLimit,
 } from '../../api/workspaceQueryService';
@@ -64,11 +66,15 @@ const toTrackedSafes = (
  * remount, while a Safe added to the workspace changes the set and asks again at once. A Safe the backend could not
  * register yet is asked about again after its `retryAfter`. A failed request is dropped: nothing renders from it, and
  * the next session asks again. That also covers a backend without the endpoint.
+ *
+ * A Safe registered by the call starts syncing, which the account lookup reports (`useWorkspaceSyncingSafes`); that
+ * lookup may have been read before the registration, so it is read again.
  */
 export const useTrackWorkspaceSafes = (accounts: IWorkspaceAccount[]) => {
+    const queryClient = useQueryClient();
     const safes = useMemo(() => toTrackedSafes(accounts), [accounts]);
 
-    useTrackWorkspaceAccounts(
+    const { data } = useTrackWorkspaceAccounts(
         { body: { accounts: safes } },
         {
             enabled: safes.length > 0,
@@ -81,4 +87,18 @@ export const useTrackWorkspaceSafes = (accounts: IWorkspaceAccount[]) => {
             refetchInterval: (query) => getTrackRetryInterval(query.state.data),
         },
     );
+
+    // Keyed on which Safes were registered, so a later answer registering another Safe reads the lookup again too.
+    const registeredKey = (data ?? [])
+        .filter((result) => result.status === WorkspaceTrackStatus.REGISTERED)
+        .map(({ network, address }) => `${network}:${address.toLowerCase()}`)
+        .join(',');
+
+    useEffect(() => {
+        if (registeredKey !== '') {
+            queryClient.invalidateQueries({
+                queryKey: [WorkspaceQueryServiceKey.ACCOUNTS],
+            });
+        }
+    }, [registeredKey, queryClient]);
 };

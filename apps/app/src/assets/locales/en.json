@@ -4835,6 +4835,10 @@
           "description": "The assets of this workspace could not be loaded.",
           "heading": "Unable to load assets"
         },
+        "syncing": {
+          "description": "Some Safes of this workspace are being synced. Their assets will appear here shortly.",
+          "descriptionSingle": "This Safe is being synced. Its assets will appear here shortly."
+        },
         "unavailable": {
           "description": "{{count}} of the accounts in this workspace could not be read, so their assets are missing from the totals below.",
           "descriptionSingle": "This account could not be read, so its assets are missing from the totals below.",
@@ -4959,6 +4963,10 @@
         },
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
         "partialSingle": "This account could not be read in full, so this list may be incomplete.",
+        "syncing": {
+          "description": "Some Safes of this workspace are being synced. Their transactions will appear here shortly.",
+          "descriptionSingle": "This Safe is being synced. Its transactions will appear here shortly."
+        },
         "typeFilter": {
           "all": "All transactions",
           "executions": "Executions",

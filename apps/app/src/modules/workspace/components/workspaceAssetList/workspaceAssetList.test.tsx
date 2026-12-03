@@ -1,6 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { generateAsset } from '@/modules/finance/testUtils';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
@@ -11,6 +11,7 @@ import {
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import * as useWorkspaceAssetListDataHook from '../../hooks/useWorkspaceAssetListData';
+import * as useWorkspaceSyncingSafesHook from '../../hooks/useWorkspaceSyncingSafes';
 import {
     type IWorkspaceAssetListProps,
     WorkspaceAssetList,
@@ -140,6 +141,80 @@ describe('<WorkspaceAssetList /> component', () => {
         expect(
             screen.queryByText(/workspaceAssetList\.unavailable\.title$/),
         ).not.toBeInTheDocument();
+    });
+
+    describe('while a Safe of the selection is being synced', () => {
+        // Spied per test and restored after it, so the other tests of the file keep the real hook.
+        let useWorkspaceSyncingSafesSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            useWorkspaceSyncingSafesSpy = jest.spyOn(
+                useWorkspaceSyncingSafesHook,
+                'useWorkspaceSyncingSafes',
+            );
+        });
+
+        afterEach(() => {
+            useWorkspaceSyncingSafesSpy.mockRestore();
+            jest.useRealTimers();
+        });
+
+        it('says the assets of the Safe are on the way and reads them again until they arrive', async () => {
+            jest.useFakeTimers();
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.descriptionSingle$/,
+                ),
+            ).toBeInTheDocument();
+            await waitFor(() =>
+                expect(getAssetListSpy).toHaveBeenCalledTimes(1),
+            );
+
+            await act(() => jest.advanceTimersByTimeAsync(30_000));
+            await waitFor(() =>
+                expect(getAssetListSpy).toHaveBeenCalledTimes(2),
+            );
+        });
+
+        it('names the workspace rather than one Safe when the selection holds several accounts', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent({ accounts: [nextAccount(), account] }));
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.description$/,
+                ),
+            ).toBeInTheDocument();
+        });
+
+        it('says nothing once every Safe is synced', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [],
+                isSyncing: false,
+                refetchInterval: false,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.emptyState\.heading$/,
+                ),
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByText(/workspaceAssetList\.syncing\./),
+            ).not.toBeInTheDocument();
+        });
     });
 
     describe('pagination', () => {

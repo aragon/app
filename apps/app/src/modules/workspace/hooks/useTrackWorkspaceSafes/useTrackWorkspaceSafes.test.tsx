@@ -5,6 +5,7 @@ import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import {
     type IWorkspaceTrackResult,
+    WorkspaceQueryServiceKey,
     WorkspaceTrackStatus,
     workspaceAccountsRequestLimit,
     workspaceQueryService,
@@ -109,6 +110,30 @@ describe('useTrackWorkspaceSafes hook', () => {
 
         await act(() => Promise.resolve());
         expect(trackAccountsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the account lookup again when it registered a Safe, which now syncs', async () => {
+        trackAccountsSpy.mockResolvedValue([
+            result(safeA, { status: WorkspaceTrackStatus.REGISTERED }),
+        ]);
+        const { client } = renderTrack([safeA]);
+        const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+
+        await waitFor(() =>
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: [WorkspaceQueryServiceKey.ACCOUNTS],
+            }),
+        );
+    });
+
+    it('leaves the account lookup alone when nothing was registered', async () => {
+        trackAccountsSpy.mockResolvedValue([result(safeA)]);
+        const { client } = renderTrack([safeA]);
+        const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+
+        await waitFor(() => expect(trackAccountsSpy).toHaveBeenCalledTimes(1));
+        await act(() => Promise.resolve());
+        expect(invalidateSpy).not.toHaveBeenCalled();
     });
 
     it('asks again as soon as a Safe is added', async () => {

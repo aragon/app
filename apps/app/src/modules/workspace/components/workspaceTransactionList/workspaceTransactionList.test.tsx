@@ -25,6 +25,7 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import * as useWorkspaceSyncingSafesHook from '../../hooks/useWorkspaceSyncingSafes';
 import {
     generateWorkspacePendingTransaction,
     generateWorkspaceQueryResponse,
@@ -301,6 +302,64 @@ describe('<WorkspaceTransactionList /> component', () => {
         expect(
             screen.getByText('app.workspace.workspaceTransactionList.partial'),
         ).toBeInTheDocument();
+    });
+
+    describe('while a Safe of the selection is being synced', () => {
+        // Spied per test and restored after it, so the other tests of the file keep the real hook.
+        let useWorkspaceSyncingSafesSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            useWorkspaceSyncingSafesSpy = jest.spyOn(
+                useWorkspaceSyncingSafesHook,
+                'useWorkspaceSyncingSafes',
+            );
+        });
+
+        afterEach(() => {
+            useWorkspaceSyncingSafesSpy.mockRestore();
+        });
+
+        it('says its transactions are on the way and reads every list again until they arrive', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent({ accounts: [buildAccount()] }));
+
+            expect(
+                screen.getByText(
+                    'app.workspace.workspaceTransactionList.syncing.descriptionSingle',
+                ),
+            ).toBeInTheDocument();
+            // The three type checks and the list itself.
+            expect(useWorkspaceTransactionsSpy).toHaveBeenCalledTimes(4);
+            for (const [, options] of useWorkspaceTransactionsSpy.mock.calls) {
+                expect(options).toEqual(
+                    expect.objectContaining({ refetchInterval: 30_000 }),
+                );
+            }
+        });
+
+        it('says nothing and reads nothing again once every Safe is synced', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [],
+                isSyncing: false,
+                refetchInterval: false,
+            });
+            render(createTestComponent());
+
+            expect(
+                screen.queryByText(
+                    /workspaceTransactionList\.syncing\.description/,
+                ),
+            ).not.toBeInTheDocument();
+            for (const [, options] of useWorkspaceTransactionsSpy.mock.calls) {
+                expect(options).toEqual(
+                    expect.objectContaining({ refetchInterval: false }),
+                );
+            }
+        });
     });
 
     // A single-account view is the account, so saying "some accounts" would only raise the question of which one.

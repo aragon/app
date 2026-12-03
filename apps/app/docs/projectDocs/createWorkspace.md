@@ -895,8 +895,18 @@ came to hold them: created, imported, added to, a demo, or a registry from befor
 - **Never in the way.** Nothing renders from it, and a failed request is dropped until the next session, which also
   covers a backend without the endpoint.
 
-The lists of a newly registered Safe stay empty, coverage `unverified`, until its first sync finishes - usually within
-minutes. They fill in on the lists' normal refetch; nothing is invalidated for it.
+While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
+warns about. The account lookup tells that state apart: a Safe the backend `tracked` but has not `indexed` yet is
+syncing (`useWorkspaceSyncingSafes`, reading the same request as `useWorkspaceAccountOptions`). For such a Safe:
+
+- the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
+  `workspaceTransactionList.syncing`), single-account copy naming the Safe;
+- the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
+- those lists, and the lookup itself, are read again every 30 s until the Safe is indexed, for at most 15 minutes
+  per page, so the rows appear without a reload. Past the window the hint stays and the normal refetch takes over.
+
+A registration answered by `/track` invalidates the account lookup, which may have been read before it, so the
+syncing state shows at once.
 
 ### Dashboard page
 
@@ -1443,6 +1453,7 @@ src/modules/workspace/
 ├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
 ├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
 ├── hooks/useTrackWorkspaceSafes/{useTrackWorkspaceSafes.ts,index.ts}
+├── hooks/useWorkspaceSyncingSafes/{useWorkspaceSyncingSafes.ts,index.ts}
 ├── components/workspaceSelector/{workspaceSelector.tsx,index.ts}
 ├── components/workspaceAssetList/{workspaceAssetList.tsx,index.ts}
 ├── components/workspaceAssetsAsideCard/{workspaceAssetsAsideCard.tsx,workspaceAllAssetsAsideCard.tsx,workspaceDaoAssetsAsideCard.tsx,index.ts}

@@ -2,6 +2,7 @@
 
 import {
     AlertCard,
+    AlertInline,
     AssetDataListItem,
     DataListContainer,
     DataListPagination,
@@ -11,6 +12,7 @@ import { AssetList } from '@/modules/finance/components/assetList';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAccountRef } from '../../api/workspaceQueryService';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
+import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 
 export interface IWorkspaceAssetListProps {
     /**
@@ -44,6 +46,9 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
 
     const isSingleAccount = accounts.length === 1;
 
+    // A Safe being synced has no rows yet: say they are on the way, and read the list again until they arrive.
+    const { isSyncing, refetchInterval } = useWorkspaceSyncingSafes(accounts);
+
     const {
         onLoadMore,
         assetList,
@@ -54,7 +59,7 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
         errorState,
     } = useWorkspaceAssetListData(
         { body: { accounts, pagination: { pageSize } } },
-        { enabled: accounts.length > 0, isSingleAccount },
+        { enabled: accounts.length > 0, isSingleAccount, refetchInterval },
     );
 
     // A selection with no account keeps the query disabled, and a disabled query reads as pending, which would
@@ -69,6 +74,16 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
 
     return (
         <div className="flex flex-col gap-group-stepped">
+            {isSyncing && (
+                <AlertInline
+                    message={t(
+                        isSingleAccount
+                            ? 'app.workspace.workspaceAssetList.syncing.descriptionSingle'
+                            : 'app.workspace.workspaceAssetList.syncing.description',
+                    )}
+                    variant="info"
+                />
+            )}
             {unavailableAccounts.length > 0 && (
                 <AlertCard
                     message={t(
