@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { act, StrictMode } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { IconType } from '../../icon';
 import { DataListContextProvider, type IDataListContext } from '../dataListContext';
 import { dataListTestUtils } from '../dataListTestUtils';
@@ -83,5 +86,67 @@ describe('<DataList.Filter /> component', () => {
         render(createTestComponent({ props }));
         await user.click(screen.getByTestId(IconType.CLOSE));
         expect(props.onSearchValueChange).toHaveBeenCalledWith(undefined);
+    });
+
+    describe('hydration', () => {
+        let container: HTMLDivElement;
+        let root: Root | undefined;
+
+        afterEach(() => {
+            act(() => root?.unmount());
+            root = undefined;
+            container.remove();
+        });
+
+        const hydrateTestComponent = (values: {
+            props: Partial<IDataListFilterProps>;
+            typedValue?: string;
+            strictMode?: boolean;
+        }) => {
+            const { props, typedValue, strictMode } = values;
+            const component = createTestComponent({ props });
+            const element = strictMode ? <StrictMode>{component}</StrictMode> : component;
+
+            container = document.createElement('div');
+            container.innerHTML = renderToString(element);
+            document.body.appendChild(container);
+
+            // Typing before hydration only changes the DOM: React has no listeners on the page yet.
+            const input = container.querySelector('input')!;
+            if (typedValue != null) {
+                input.value = typedValue;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            act(() => {
+                root = hydrateRoot(container, element);
+            });
+        };
+
+        it('calls the onSearchValueChange callback with the value typed before hydration', () => {
+            const props = { onSearchValueChange: jest.fn() };
+            hydrateTestComponent({ props, typedValue: 'aragon' });
+            expect(props.onSearchValueChange).toHaveBeenCalledTimes(1);
+            expect(props.onSearchValueChange).toHaveBeenCalledWith('aragon');
+        });
+
+        it('calls the onSearchValueChange callback once in StrictMode', () => {
+            const props = { onSearchValueChange: jest.fn() };
+            hydrateTestComponent({ props, typedValue: 'aragon', strictMode: true });
+            expect(props.onSearchValueChange).toHaveBeenCalledTimes(1);
+            expect(props.onSearchValueChange).toHaveBeenCalledWith('aragon');
+        });
+
+        it('does not call the onSearchValueChange callback when nothing was typed before hydration', () => {
+            const props = { onSearchValueChange: jest.fn() };
+            hydrateTestComponent({ props });
+            expect(props.onSearchValueChange).not.toHaveBeenCalled();
+        });
+
+        it('does not call the onSearchValueChange callback when the input already holds the search value', () => {
+            const props = { searchValue: 'aragon', onSearchValueChange: jest.fn() };
+            hydrateTestComponent({ props, typedValue: 'aragon' });
+            expect(props.onSearchValueChange).not.toHaveBeenCalled();
+        });
     });
 });

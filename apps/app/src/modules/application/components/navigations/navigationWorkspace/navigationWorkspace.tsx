@@ -12,7 +12,8 @@ import { WorkspaceAccountSelector } from '@/modules/workspace/components/workspa
 import { WorkspaceSelector } from '@/modules/workspace/components/workspaceSelector';
 import { useWorkspaceAccountOptions } from '@/modules/workspace/hooks/useWorkspaceAccountOptions';
 import { useWorkspaceTodoData } from '@/modules/workspace/hooks/useWorkspaceTodoData';
-import { workspaceUtils } from '@/modules/workspace/utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '@/modules/workspace/hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type INavigationContainerProps,
     Navigation,
@@ -37,21 +38,25 @@ export interface INavigationWorkspaceProps extends INavigationContainerProps {
  * it. The workspace and account selectors head the sidebar and dialog; the bar carries a compact selector that opens
  * that same dialog plus the wallet.
  *
- * Every section link is built from the workspace ID on the route, so the navigation is usable from the first paint on
- * a cold load, before the workspace registry (local storage, see `docs/projectDocs/createWorkspace.md`) is read.
+ * Every section link is built from the workspace selection of the URL, so the navigation is usable from the first
+ * paint on a cold load, before the workspace registry (local storage, see `docs/projectDocs/createWorkspace.md`) is
+ * read.
  */
 export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     props,
 ) => {
     const { workspaceId, className, containerClasses, ...otherProps } = props;
 
-    // The dialog stays open on the pathname it was opened on: picking a workspace or account from its selectors is a
-    // navigation, which closes it.
+    // The dialog stays open on the location it was opened on: picking a workspace or account from its selectors is a
+    // navigation, which closes it. Picking an account may keep the pathname and change the scope alone, so the
+    // location includes the workspace selection.
     const pathname = usePathname();
-    const [dialogPathname, setDialogPathname] = useState<string>();
-    const isDialogOpen = dialogPathname === pathname;
+    const { ws, scope } = useWorkspaceUrlParams();
+    const location = `${pathname}?ws=${ws ?? ''}&scope=${scope ?? ''}`;
+    const [dialogLocation, setDialogLocation] = useState<string>();
+    const isDialogOpen = dialogLocation === location;
     const handleDialogOpenChange = (isOpen: boolean) =>
-        setDialogPathname(isOpen ? pathname : undefined);
+        setDialogLocation(isOpen ? location : undefined);
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
@@ -66,10 +71,8 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     });
     const { connect } = useConnectWallet();
 
-    // The links stay scoped to the account being looked at, so a tab change keeps the reader on it. The hook reads
-    // the account from the route, which is where it lives, and falls back to the aggregated segment.
-    const { accountId, activeOption, scopedAccounts } =
-        useWorkspaceAccountOptions();
+    // The links keep the scope being looked at, so a tab change keeps the reader on it.
+    const { activeOption, scopedAccounts } = useWorkspaceAccountOptions();
 
     const handleConnect = () => connect();
 
@@ -86,16 +89,15 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     });
     const userTodos = {
         count: todos.length,
-        href: navigationWorkspaceUtils.getTodosUrl(workspaceId, accountId),
-        isActive: workspaceUtils.getAccountScopeSection(pathname) === 'todos',
+        href: navigationWorkspaceUtils.getTodosUrl({ ws, scope }),
+        isActive: workspaceUrlUtils.getPathSection(pathname) === 'todos',
     };
 
-    // The section links are built from the route, so they are complete on the first paint; under an account scope, the
+    // The section links are built from the URL, so they are complete on the first paint; under an account scope, the
     // ones served for some account types alone (proposals, permissions, settings) wait for the workspace read that
     // tells a DAO account from a Safe.
     const links = navigationWorkspaceUtils.buildLinks(
-        workspaceId,
-        accountId,
+        { ws, scope },
         activeOption?.account?.type,
     );
 

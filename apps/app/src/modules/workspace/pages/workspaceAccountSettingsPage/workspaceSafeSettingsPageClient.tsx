@@ -16,14 +16,13 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspace } from '../../api/workspaceService';
+import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceSafeSettingsPageClientProps {
-    /**
-     * ID of the workspace the account is looked at in.
-     */
-    workspaceId: string;
     /**
      * Network the Safe is deployed on.
      */
@@ -51,13 +50,24 @@ const translationKey = 'app.workspace.workspaceSafeSettingsPage';
 export const WorkspaceSafeSettingsPageClient: React.FC<
     IWorkspaceSafeSettingsPageClientProps
 > = (props) => {
-    const { workspaceId, network, address: rawAddress } = props;
+    const { network, address: rawAddress } = props;
 
     const { t } = useTranslations();
-    const { activeOption } = useWorkspaceAccountOptions();
+    const { ws } = useWorkspaceUrlParams();
+    const workspaceId = useCurrentWorkspaceId();
+    const { data: workspace } = useWorkspace({
+        urlParams: { id: workspaceId },
+    });
     const { buildEntityUrl } = useDaoChain({ network });
 
     const address = addressUtils.getChecksum(rawAddress);
+    // The page account, which the selector's scope may not be; undefined when the workspace does not hold it.
+    const account = workspace?.accounts.find((workspaceAccount) =>
+        workspaceUtils.isSameNetworkAddress(workspaceAccount, {
+            network,
+            address,
+        }),
+    );
     const truncatedAddress = addressUtils.truncateAddress(address);
 
     const isSafeServed = safeShortNameFromNetwork(network) != null;
@@ -66,18 +76,17 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
         { enabled: isSafeServed },
     );
 
-    const description = activeOption?.account?.metadata?.description?.trim();
+    const description = account?.metadata?.description?.trim();
 
     const buildAddressHref = (contract: string) =>
         buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contract });
     const safeHref = buildAddressHref(address);
 
-    const accountId = workspaceUtils.buildAccountId({ network, address });
-    const membersUrl = workspaceUtils.getAccountScopeUrl(
-        workspaceId,
-        accountId,
-        'members',
-    );
+    // The owners of this Safe, whichever scope the reader is on, so the link scopes the members to it.
+    const membersUrl = workspaceUrlUtils.getSectionUrl('members', {
+        ws,
+        scope: workspaceUrlUtils.buildScope({ network, address }),
+    });
 
     const safeRow = safeSettingsUtils.addressRow({
         address,

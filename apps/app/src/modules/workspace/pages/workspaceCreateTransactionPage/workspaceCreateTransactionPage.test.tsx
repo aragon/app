@@ -1,6 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { Network } from '@/shared/api/daoService';
 import * as workspaceGate from '../../components/workspaceGate';
 import {
     type IWorkspaceCreateTransactionPageProps,
@@ -9,6 +10,8 @@ import {
 import * as pageClient from './workspaceCreateTransactionPageClient';
 
 describe('<WorkspaceCreateTransactionPage /> component', () => {
+    const address = '0x0000000000000000000000000000000000000001';
+
     const workspaceGateSpy = jest.spyOn(workspaceGate, 'WorkspaceGate');
     const pageClientSpy = jest.spyOn(
         pageClient,
@@ -36,8 +39,8 @@ describe('<WorkspaceCreateTransactionPage /> component', () => {
     ) => {
         const completeProps: IWorkspaceCreateTransactionPageProps = {
             params: Promise.resolve({
-                workspaceId: 'demo',
-                accountId: 'ethereum-sepolia-0x1234',
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
             }),
             ...props,
         };
@@ -50,9 +53,17 @@ describe('<WorkspaceCreateTransactionPage /> component', () => {
     it('renders the client inside the workspace gate', async () => {
         render(await createTestComponent());
 
-        expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-        expect(workspaceGateSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceId: 'demo' }),
+        expect(screen.getByTestId('workspace-gate-mock')).toContainElement(
+            screen.getByTestId('page-client-mock'),
+        );
+        expect(workspaceGateSpy).toHaveBeenCalled();
+    });
+
+    it('hands the client the Safe account on the path', async () => {
+        render(await createTestComponent());
+
+        expect(pageClientSpy).toHaveBeenCalledWith(
+            { network: Network.ETHEREUM_SEPOLIA, address },
             undefined,
         );
     });

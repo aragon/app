@@ -58,7 +58,10 @@ describe('<WorkspaceAccountSettingsPage /> component', () => {
         props?: Partial<IWorkspaceAccountSettingsPageProps>,
     ) => {
         const completeProps: IWorkspaceAccountSettingsPageProps = {
-            params: Promise.resolve({ workspaceId: 'demo', accountId }),
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+            }),
             ...props,
         };
         const Component = await WorkspaceAccountSettingsPage(completeProps);
@@ -110,7 +113,6 @@ describe('<WorkspaceAccountSettingsPage /> component', () => {
             expect(daoSettingsPageMock).not.toHaveBeenCalled();
             expect(safeSettingsClientMock).toHaveBeenCalledWith(
                 {
-                    workspaceId: 'demo',
                     network: Network.ETHEREUM_SEPOLIA,
                     address,
                 },
@@ -118,7 +120,7 @@ describe('<WorkspaceAccountSettingsPage /> component', () => {
             );
         });
 
-        it('looks the account up by the account ID of the URL', async () => {
+        it('looks the account up by the account on the path', async () => {
             render(await createTestComponent());
 
             expect(resolveAccountTypeSpy).toHaveBeenCalledWith(accountId);

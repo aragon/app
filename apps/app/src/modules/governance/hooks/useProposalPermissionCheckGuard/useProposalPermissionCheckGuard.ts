@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
+import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDao } from '@/shared/api/daoService';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -20,14 +21,29 @@ export interface IUseProposalPermissionCheckGuardParams {
      * @default dashboard
      */
     redirectTab?: 'dashboard' | 'proposals' | 'settings';
+    /**
+     * Redirect target when the permission check fails, used instead of the `redirectTab` of the DAO.
+     */
+    exitPath?: string;
 }
 
+/**
+ * Guards the create-proposal wizards: runs the proposal-creation permission check of the plugin and, when it fails,
+ * redirects to the `redirectTab` of the DAO (or to `exitPath` when given). A wizard opened with a `returnTo` path exits
+ * there instead, as its close link does.
+ */
 export const useProposalPermissionCheckGuard = (
     params: IUseProposalPermissionCheckGuardParams,
 ) => {
-    const { daoId, pluginAddress, redirectTab = 'dashboard' } = params;
+    const {
+        daoId,
+        pluginAddress,
+        redirectTab = 'dashboard',
+        exitPath,
+    } = params;
 
     const router = useRouter();
+    const returnTo = useWizardReturnTo();
 
     // The plugin is undefined when the DAO is not loaded yet or the plugin address is
     // unknown (e.g. a stale link to an uninstalled process) — the guard is skipped then.
@@ -44,8 +60,13 @@ export const useProposalPermissionCheckGuard = (
     daoRef.current = dao;
 
     const handlePermissionCheckError = useCallback(
-        () => router.push(daoUtils.getDaoUrl(daoRef.current, redirectTab)!),
-        [router, redirectTab],
+        () =>
+            router.push(
+                returnTo ??
+                    exitPath ??
+                    daoUtils.getDaoUrl(daoRef.current, redirectTab)!,
+            ),
+        [router, redirectTab, returnTo, exitPath],
     );
 
     const { check: createProposalGuard, result: canCreateProposal } =

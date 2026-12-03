@@ -94,7 +94,7 @@ describe('<NavigationUserMenu /> component', () => {
     });
 
     it('links the To do item to the page of the current scope with the count waiting', async () => {
-        const href = '/workspace/demo/all/todos';
+        const href = '/todos?ws=demo';
         render(
             createTestComponent({
                 todos: { count: 3, href, isActive: false },

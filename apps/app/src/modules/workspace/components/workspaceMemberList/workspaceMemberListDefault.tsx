@@ -27,6 +27,8 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 /**
@@ -96,10 +98,6 @@ interface IWorkspaceMemberListItemProps {
      */
     member: IWorkspaceMember;
     /**
-     * ID of the workspace the row links into.
-     */
-    workspaceId: string;
-    /**
      * ID of the account whose member page the row links to, undefined when the member holds no membership on an
      * account of the workspace that has one.
      */
@@ -126,7 +124,10 @@ interface IWorkspaceMemberListItemProps {
 const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     props,
 ) => {
-    const { member, workspaceId, accountId, bodyId, processId } = props;
+    const { member, accountId, bodyId, processId } = props;
+
+    // The row links to the member page of its account, keeping the selection of the list.
+    const { ws, scope } = useWorkspaceUrlParams();
 
     // Resolved exactly as `DaoMemberListDefault` does — including the stripped Aragon registry suffix — so a member
     // reads the same here and on the account members page this row links to.
@@ -150,27 +151,16 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
      * acts through opens its proposals on the same governance. A row that could not name one leaves that parameter
      * off, and the page resolves it as it did before.
      */
-    const getMemberPageUrl = (accountId: string) => {
-        const url = workspaceUtils.getAccountScopeUrl(
-            workspaceId,
-            accountId,
+    const getMemberPageUrl = (accountId: string) =>
+        workspaceUrlUtils.getAccountUrl(
+            daoUtils.parseDaoId(accountId),
             `members/${addressUtils.getChecksum(member.address)}`,
+            { ws, scope },
+            {
+                [voteListFilterParam]: bodyId,
+                [daoProposalListFilterParam]: processId,
+            },
         );
-
-        const query = new URLSearchParams();
-
-        if (bodyId != null) {
-            query.set(voteListFilterParam, bodyId);
-        }
-
-        if (processId != null) {
-            query.set(daoProposalListFilterParam, processId);
-        }
-
-        const queryString = query.toString();
-
-        return queryString === '' ? url : `${url}?${queryString}`;
-    };
 
     const memberPageUrl =
         accountId == null ? undefined : getMemberPageUrl(accountId);
@@ -195,10 +185,6 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
 };
 
 export interface IWorkspaceMemberListDefaultProps {
-    /**
-     * ID of the workspace, used to link each member to the members page of its account.
-     */
-    workspaceId: string;
     /**
      * Accounts to aggregate the members of, DAOs and Safes alike.
      */
@@ -241,7 +227,6 @@ export const WorkspaceMemberListDefault: React.FC<
     IWorkspaceMemberListDefaultProps
 > = (props) => {
     const {
-        workspaceId,
         accounts,
         pageSize,
         filters,
@@ -432,7 +417,6 @@ export const WorkspaceMemberListDefault: React.FC<
                             key={`${member.network}-${member.address}`}
                             member={member}
                             processId={target?.processId}
-                            workspaceId={workspaceId}
                         />
                     );
                 })}

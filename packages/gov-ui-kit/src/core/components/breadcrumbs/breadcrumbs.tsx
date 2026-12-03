@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Icon, IconType } from '../icon';
 import { Link } from '../link';
 import { type ITagProps, Tag } from '../tag';
@@ -11,6 +12,10 @@ export interface IBreadcrumbsLink {
      * Optional href to be used in the Link component for clickable navigation.
      */
     href?: string;
+    /**
+     * Optional avatar rendered before the label, inside the link, e.g. the avatar of the entity the link leads to.
+     */
+    avatar?: ReactNode;
 }
 
 export interface IBreadcrumbsProps {
@@ -37,8 +42,18 @@ export const Breadcrumbs: React.FC<IBreadcrumbsProps> = (props) => {
         <nav aria-label="breadcrumbs" className="flex min-w-0 items-center gap-x-tight--fixed-8" {...otherProps}>
             <ol className="flex min-w-0 items-center gap-x-tight--fixed-2">
                 {pathLinks.map((link) => (
-                    <li className="flex items-center gap-x-tight whitespace-nowrap" key={link.href}>
-                        <Link href={link.href}>{link.label}</Link>
+                    // min-w-0 lets a link shrink and truncate: without it, a long trail collapses the current page.
+                    <li className="flex min-w-0 items-center gap-x-tight whitespace-nowrap" key={link.href}>
+                        <Link href={link.href}>
+                            {link.avatar == null ? (
+                                link.label
+                            ) : (
+                                <span className="flex min-w-0 items-center gap-x-tight--4-6">
+                                    <span className="flex shrink-0">{link.avatar}</span>
+                                    <span className="truncate">{link.label}</span>
+                                </span>
+                            )}
+                        </Link>
                         {/* biome-ignore lint/plugin/noPrimitiveColors: no icon role for a decorative separator at neutral-200 */}
                         <Icon className="text-neutral-200" icon={IconType.SLASH} responsiveSize={{ md: 'lg' }} />
                     </li>

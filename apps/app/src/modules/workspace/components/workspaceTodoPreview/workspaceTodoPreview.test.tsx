@@ -26,7 +26,7 @@ import type { IWorkspaceTodoPreviewItemProps } from './workspaceTodoPreviewItem'
 // The row is tested on its own; here it only needs to say which to-do it renders.
 jest.mock('./workspaceTodoPreviewItem', () => ({
     WorkspaceTodoPreviewItem: (props: IWorkspaceTodoPreviewItemProps) => (
-        <p>{`todo-row ${props.todo.type} ${props.workspaceId}`}</p>
+        <p>{`todo-row ${props.todo.type}`}</p>
     ),
     WorkspaceTodoPreviewItemSkeleton: () => <p>todo-skeleton</p>,
 }));
@@ -85,7 +85,6 @@ describe('<WorkspaceTodoPreview /> component', () => {
     ) => {
         const completeProps: IWorkspaceTodoPreviewProps = {
             accounts: [account],
-            workspaceId: 'test-workspace',
             previewSize: 3,
             viewAllHref: '/todos',
             ...props,
@@ -141,8 +140,8 @@ describe('<WorkspaceTodoPreview /> component', () => {
 
         const rows = screen.getAllByText(/todo-row/);
         expect(rows.map((row) => row.textContent)).toEqual([
-            `todo-row ${WorkspaceTodoType.PROPOSAL} test-workspace`,
-            `todo-row ${WorkspaceTodoType.TRANSACTION} test-workspace`,
+            `todo-row ${WorkspaceTodoType.PROPOSAL}`,
+            `todo-row ${WorkspaceTodoType.TRANSACTION}`,
         ]);
         expect(queryViewAll()).not.toBeInTheDocument();
     });

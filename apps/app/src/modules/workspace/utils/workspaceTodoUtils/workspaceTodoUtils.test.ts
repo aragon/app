@@ -91,25 +91,34 @@ describe('workspaceTodo utils', () => {
         });
 
         describe('getProposalUrl', () => {
-            const accountUrl = `/workspace/my-workspace/${network}-${daoAddress}`;
+            const params = { ws: 'my-workspace', scope: 'all-scope' };
 
-            it('leads to the page of the proposal under its account', () => {
+            it('leads to the page of the proposal under its account, keeping the workspace selection', () => {
                 expect(
                     workspaceTodoUtils.getProposalUrl(
-                        'my-workspace',
                         proposalTodo,
+                        params,
                         'GOV-3',
                     ),
-                ).toBe(`${accountUrl}/proposals/GOV-3`);
+                ).toBe(
+                    `/account/${network}/${daoAddress}/proposals/GOV-3?ws=my-workspace&scope=all-scope`,
+                );
             });
 
-            it('leads to the proposals of the account when the proposal has no slug', () => {
+            it('leads to the proposals of the scope when the proposal has no slug', () => {
+                expect(
+                    workspaceTodoUtils.getProposalUrl(proposalTodo, params),
+                ).toBe('/proposals?ws=my-workspace&scope=all-scope');
+            });
+
+            it('adds no workspace selection the URL does not carry', () => {
                 expect(
                     workspaceTodoUtils.getProposalUrl(
-                        'my-workspace',
                         proposalTodo,
+                        {},
+                        'GOV-3',
                     ),
-                ).toBe(`${accountUrl}/proposals`);
+                ).toBe(`/account/${network}/${daoAddress}/proposals/GOV-3`);
             });
         });
 

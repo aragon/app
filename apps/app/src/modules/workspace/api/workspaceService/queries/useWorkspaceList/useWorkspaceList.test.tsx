@@ -10,12 +10,20 @@ import { useWorkspaceList } from './useWorkspaceList';
 
 describe('useWorkspaceList query', () => {
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const getWorkspaceListSpy = jest.spyOn(
         workspaceService,
         'getWorkspaceList',
     );
 
     const buildWorkspace = (id: string) => ({ id }) as IWorkspace;
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
 
     const renderWithClient = (client: QueryClient) =>
         renderHook(() => useWorkspaceList(), {
@@ -26,12 +34,17 @@ describe('useWorkspaceList query', () => {
             ),
         });
 
+    beforeEach(() => {
+        mockSearchParams('');
+    });
+
     afterEach(() => {
         useParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         getWorkspaceListSpy.mockReset();
     });
 
-    it('lists the persistent registry outside a demo workspace route', async () => {
+    it('lists the persistent registry outside a demo workspace', async () => {
         const workspaces = [buildWorkspace('mine')];
         useParamsSpy.mockReturnValue({ workspaceId: 'mine' });
         getWorkspaceListSpy.mockResolvedValue(workspaces);
@@ -44,7 +57,7 @@ describe('useWorkspaceList query', () => {
         );
     });
 
-    it('lists the demo registry on a demo workspace route', async () => {
+    it('lists the demo registry on the path of a demo workspace page', async () => {
         useParamsSpy.mockReturnValue({ workspaceId: 'aragon-demo' });
         getWorkspaceListSpy.mockResolvedValue([buildWorkspace('aragon-demo')]);
 
@@ -53,6 +66,32 @@ describe('useWorkspaceList query', () => {
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
         expect(getWorkspaceListSpy).toHaveBeenCalledWith(
             WorkspaceRegistryScope.DEMO,
+        );
+    });
+
+    it('lists the demo registry when ws names a demo workspace', async () => {
+        useParamsSpy.mockReturnValue({});
+        mockSearchParams('ws=aragon-demo');
+        getWorkspaceListSpy.mockResolvedValue([buildWorkspace('aragon-demo')]);
+
+        const { result } = renderWithClient(new QueryClient());
+
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(getWorkspaceListSpy).toHaveBeenCalledWith(
+            WorkspaceRegistryScope.DEMO,
+        );
+    });
+
+    it('reads the workspace on the path of a workspace page over ws', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'mine' });
+        mockSearchParams('ws=aragon-demo');
+        getWorkspaceListSpy.mockResolvedValue([buildWorkspace('mine')]);
+
+        const { result } = renderWithClient(new QueryClient());
+
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(getWorkspaceListSpy).toHaveBeenCalledWith(
+            WorkspaceRegistryScope.PERSISTENT,
         );
     });
 

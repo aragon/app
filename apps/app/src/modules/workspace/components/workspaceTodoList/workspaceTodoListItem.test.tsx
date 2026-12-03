@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import {
@@ -90,12 +91,25 @@ describe('<WorkspaceTodoListItem /> component', () => {
         ...todo,
     });
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    beforeEach(() => {
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=my-workspace&scope=${daoAccountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
+    });
+
+    afterEach(() => {
+        useSearchParamsSpy.mockReset();
+    });
+
     const createTestComponent = (
         props?: Partial<IWorkspaceTodoListItemProps>,
     ) => {
         const completeProps: IWorkspaceTodoListItemProps = {
             todo: buildProposalTodo(),
-            workspaceId: 'my-workspace',
             ...props,
         };
 
@@ -150,15 +164,11 @@ describe('<WorkspaceTodoListItem /> component', () => {
             ).toBeInTheDocument();
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
-                workspaceUtils.getAccountScopeUrl(
-                    'my-workspace',
-                    daoAccountId,
-                    'proposals/GOV-3',
-                ),
+                `/account/${network}/${daoAddress}/proposals/GOV-3?ws=my-workspace&scope=${daoAccountId}`,
             );
         });
 
-        it('links to the proposals of its account when its plugin does not resolve', () => {
+        it('links to the proposals of the scope when its plugin does not resolve', () => {
             render(
                 createTestComponent({
                     todo: buildProposalTodo({ dao: generateDao() }),
@@ -167,11 +177,7 @@ describe('<WorkspaceTodoListItem /> component', () => {
 
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
-                workspaceUtils.getAccountScopeUrl(
-                    'my-workspace',
-                    daoAccountId,
-                    'proposals',
-                ),
+                `/proposals?ws=my-workspace&scope=${daoAccountId}`,
             );
         });
     });
@@ -220,7 +226,7 @@ describe('<WorkspaceTodoListItem /> component', () => {
             ).toBeInTheDocument();
         });
 
-        it('calls for a signature and links to the transaction among the ones of its Safe', () => {
+        it('calls for a signature and links to the transaction among the ones of the scope', () => {
             const todo = buildTransactionTodo();
             render(createTestComponent({ todo }));
 
@@ -230,9 +236,8 @@ describe('<WorkspaceTodoListItem /> component', () => {
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
                 workspaceTransactionUtils.getSafeTransactionUrl(
-                    'my-workspace',
-                    safeAccount.id,
                     todo.transaction.safeTxHash,
+                    { ws: 'my-workspace', scope: daoAccountId },
                 ),
             );
         });

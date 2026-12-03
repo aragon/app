@@ -6,7 +6,6 @@ import {
 import { notFound } from 'next/navigation-server';
 import type { ReactNode } from 'react';
 import { WorkspaceAccountType } from '@/modules/workspace/api/workspaceService';
-import { WorkspaceExternalAccountBanner } from '@/modules/workspace/components/workspaceExternalAccountBanner';
 import { workspaceAccountInfoUtils } from '@/modules/workspace/utils/workspaceAccountInfoUtils';
 import { daoOptions } from '@/shared/api/daoService';
 import { featureFlags } from '@/shared/featureFlags';
@@ -25,7 +24,8 @@ export interface ILayoutWorkspaceAccountProps {
 }
 
 /**
- * Layout of the pages of a workspace scoped to one account, `/workspace/{workspaceId}/{accountId}/…`.
+ * Layout of the account pages, `/account/{network}/{address}/…`. The account is a required path param, independent of
+ * the workspace and of the scope the selector shows.
  *
  * Owns whether the account exists: `workspaceAccountInfoUtils.resolveAccountType` 404s an address that is neither an
  * indexed DAO nor a Safe and throws when the lookup cannot tell, which the `LayoutWorkspace` error boundary catches.
@@ -34,11 +34,8 @@ export interface ILayoutWorkspaceAccountProps {
  * segment. See "Account existence and the account lookup" in `docs/projectDocs/createWorkspace.md`.
  *
  * The account ID is also a DAO ID, so the DAO is read here without the workspace registry (local storage, unreadable
- * on the server) and hydrated for the sections. A failed read fails the route for a DAO only, as a Safe has none.
+ * on the server) and hydrated for the pages. A failed read fails the route for a DAO only, as a Safe has none.
  * The account lookup is not hydrated: the navigation creates that query before this layout's `HydrationBoundary`.
- *
- * `WorkspaceExternalAccountBanner` sits above every section, the way `BannerDao` does in `LayoutDao`: it renders only
- * when the route names an account the workspace does not hold, and offers to add it.
  *
  * The `workspaces` flag is checked again here, although `LayoutWorkspace` above already checks it: nested layouts
  * render in parallel, so the parent's 404 does not stop this layout from requesting the DAO.
@@ -52,7 +49,7 @@ export const LayoutWorkspaceAccount: React.FC<
         notFound();
     }
 
-    const { accountId } = await params;
+    const accountId = workspaceAccountInfoUtils.getAccountId(await params);
 
     // Bots probe account-addressed URLs; the account ID is used verbatim as the DAO ID, so it is validated before
     // any request.
@@ -81,7 +78,6 @@ export const LayoutWorkspaceAccount: React.FC<
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <WorkspaceExternalAccountBanner />
             <ErrorBoundary>{children}</ErrorBoundary>
         </HydrationBoundary>
     );

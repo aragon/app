@@ -15,6 +15,8 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
@@ -32,10 +34,6 @@ export interface IWorkspaceAccountItemProps {
      * DAO of the account, for the name and avatar the registry does not store. Undefined for other accounts.
      */
     dao?: IDao;
-    /**
-     * ID of the workspace the account belongs to, which the row links into.
-     */
-    workspaceId: string;
     /**
      * Renders the row with a "Remove from workspace" menu instead of a link when set.
      */
@@ -55,7 +53,10 @@ export interface IWorkspaceAccountItemProps {
 export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
     props,
 ) => {
-    const { account, accountInfo, dao, workspaceId, onRemove } = props;
+    const { account, accountInfo, dao, onRemove } = props;
+
+    // The account opens as the scope of the workspace being looked at.
+    const { ws } = useWorkspaceUrlParams();
 
     const { t } = useTranslations();
 
@@ -127,11 +128,10 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
     return (
         <DataList.Item
             className="flex items-center gap-related px-inset-item py-inset-item--16-24"
-            href={workspaceUtils.getAccountScopeUrl(
-                workspaceId,
-                account.id,
-                'overview',
-            )}
+            href={workspaceUrlUtils.getSectionUrl('overview', {
+                ws,
+                scope: account.id,
+            })}
         >
             {content}
             <Tag

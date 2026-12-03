@@ -1,66 +1,51 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { SafeCreateTransactionWizard } from '@/modules/safe/components/safeCreateTransactionWizard';
-import { Page } from '@/shared/components/page';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
+import type { Network } from '@/shared/api/daoService';
 import { WorkspaceQueryServiceKey } from '../../api/workspaceQueryService';
-import { WorkspaceAccountType } from '../../api/workspaceService';
-import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
-const translationKey = 'app.workspace.workspaceCreateTransactionPage';
+export interface IWorkspaceCreateTransactionPageClientProps {
+    /**
+     * Network of the Safe account on the path.
+     */
+    network: Network;
+    /**
+     * Address of the Safe account on the path.
+     */
+    address: string;
+}
 
 /**
- * Resolves the account on the route and hands a Safe account to the Safe wizard. Once the transaction is created the
- * reader goes back to the transactions of the account, where it shows as queued.
+ * Hands the Safe account on the path to the Safe wizard; the layout has already 404'd any other account. Once the
+ * transaction is created the reader goes to the transactions of the scope they are on, where it shows as queued.
  */
-export const WorkspaceCreateTransactionPageClient: React.FC = () => {
-    const { workspaceId, accountId } =
-        useParams<
-            Pick<IWorkspaceAccountPageParams, 'workspaceId' | 'accountId'>
-        >();
+export const WorkspaceCreateTransactionPageClient: React.FC<
+    IWorkspaceCreateTransactionPageClientProps
+> = (props) => {
+    const { network, address } = props;
+
     const router = useRouter();
     const queryClient = useQueryClient();
-
-    const { activeOption, isPending } = useWorkspaceAccountOptions();
-
-    const transactionsUrl = workspaceUtils.getAccountScopeUrl(
-        workspaceId,
-        accountId,
-        'transactions',
-    );
+    const { ws, scope } = useWorkspaceUrlParams();
 
     const handleCreated = () => {
         void queryClient.invalidateQueries({
             queryKey: [WorkspaceQueryServiceKey.TRANSACTIONS],
         });
-        router.push(transactionsUrl);
-    };
-
-    if (isPending) {
-        return null;
-    }
-
-    const account = activeOption?.account;
-
-    if (account?.type !== WorkspaceAccountType.SAFE) {
-        return (
-            <Page.Error
-                actionLink={transactionsUrl}
-                descriptionKey={`${translationKey}.unsupported.description`}
-                errorNamespace={translationKey}
-                titleKey={`${translationKey}.unsupported.title`}
-            />
+        router.push(
+            workspaceUrlUtils.getSectionUrl('transactions', { ws, scope }),
         );
-    }
+    };
 
     return (
         <SafeCreateTransactionWizard
-            network={account.network}
+            network={network}
             onCreated={handleCreated}
-            safeAddress={account.address}
+            safeAddress={address}
         />
     );
 };

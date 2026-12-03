@@ -10,6 +10,7 @@ import {
     workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import {
     type IWorkspaceEntryPageClientProps,
     WorkspaceEntryPageClient,
@@ -20,9 +21,13 @@ jest.mock('./workspaceGettingStarted', () => ({
 }));
 
 describe('<WorkspaceEntryPageClient /> component', () => {
-    const getWorkspaceListSpy = jest.spyOn(
+    const ensureDefaultWorkspaceSpy = jest.spyOn(
         workspaceService,
-        'getWorkspaceList',
+        'ensureDefaultWorkspace',
+    );
+    const isOnboardingPendingSpy = jest.spyOn(
+        workspaceOnboardingUtils,
+        'isOnboardingPending',
     );
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const useWalletAccountSpy = jest.spyOn(
@@ -36,7 +41,7 @@ describe('<WorkspaceEntryPageClient /> component', () => {
     const replaceMock = jest.fn();
 
     const workspace: IWorkspace = {
-        id: 'my-workspace-1a2b3c4d',
+        id: '6f1c2b9e-0d3a-4c8e-9b7a-2f5d4e3c1a0b',
         name: 'My workspace',
         description: '',
         avatar: null,
@@ -67,10 +72,16 @@ describe('<WorkspaceEntryPageClient /> component', () => {
             replace: replaceMock,
         } as unknown as AppRouterInstance);
         mockWallet();
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace,
+            isCreated: false,
+        });
+        isOnboardingPendingSpy.mockReturnValue(false);
     });
 
     afterEach(() => {
-        getWorkspaceListSpy.mockReset();
+        ensureDefaultWorkspaceSpy.mockReset();
+        isOnboardingPendingSpy.mockReset();
         useRouterSpy.mockReset();
         useWalletAccountSpy.mockReset();
         useWalletConnectedSpy.mockReset();
@@ -90,32 +101,26 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         );
     };
 
-    it('renders nothing while the workspace list loads', () => {
-        getWorkspaceListSpy.mockReturnValue(new Promise(() => undefined));
+    it('renders nothing while the default workspace loads', () => {
+        ensureDefaultWorkspaceSpy.mockReturnValue(new Promise(() => undefined));
         render(createTestComponent());
 
         expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    it('replaces the route with the aggregated overview of the first workspace, wallet or not', async () => {
+    it('replaces the route with the aggregated overview of the default workspace, wallet or not', async () => {
         mockWallet({ isConnected: false });
-        getWorkspaceListSpy.mockResolvedValue([
-            workspace,
-            { ...workspace, id: 'other' },
-        ]);
         render(createTestComponent());
 
         await waitFor(() =>
-            expect(replaceMock).toHaveBeenCalledWith(
-                `/workspace/${workspace.id}/all/overview`,
-            ),
+            expect(replaceMock).toHaveBeenCalledWith('/overview'),
         );
         expect(replaceMock).toHaveBeenCalledTimes(1);
     });
 
     it('shows that the workspace is opening while the redirect to it loads', async () => {
         mockWallet({ isConnected: false });
-        getWorkspaceListSpy.mockResolvedValue([workspace]);
         render(createTestComponent());
 
         expect(await screen.findByRole('status')).toHaveTextContent(
@@ -124,20 +129,31 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
     });
 
-    it('replaces the route with the landing page when there is no workspace and no wallet', async () => {
+    it('replaces the route with the landing page when the onboarding is pending and there is no wallet', async () => {
         mockWallet({ isConnected: false });
-        getWorkspaceListSpy.mockResolvedValue([]);
+        isOnboardingPendingSpy.mockReturnValue(true);
         render(createTestComponent());
 
         await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
         expect(screen.queryByText('getting started')).not.toBeInTheDocument();
     });
 
+    it('renders Getting started when the onboarding is pending and there is a wallet', async () => {
+        isOnboardingPendingSpy.mockReturnValue(true);
+        render(createTestComponent());
+
+        expect(await screen.findByText('getting started')).toBeInTheDocument();
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
     it('waits for the wallet to settle before deciding', async () => {
         mockWallet({ isConnected: false, isReconnecting: true });
-        getWorkspaceListSpy.mockResolvedValue([]);
+        isOnboardingPendingSpy.mockReturnValue(true);
         const queryClient = new QueryClient();
-        queryClient.setQueryData(workspaceServiceKeys.workspaceList(), []);
+        queryClient.setQueryData(
+            workspaceServiceKeys.defaultWorkspaceId(),
+            workspace.id,
+        );
         const { rerender } = render(
             createTestComponent(undefined, queryClient),
         );
@@ -152,16 +168,23 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    it('renders Getting started when there is no workspace and a wallet', async () => {
-        getWorkspaceListSpy.mockResolvedValue([]);
-        render(createTestComponent());
+    it('waits for AppKit to catch up with a wallet wagmi already restored', async () => {
+        mockWallet({ isConnected: false, address: '0x123' });
+        isOnboardingPendingSpy.mockReturnValue(true);
+        const queryClient = new QueryClient();
+        queryClient.setQueryData(
+            workspaceServiceKeys.defaultWorkspaceId(),
+            workspace.id,
+        );
+        render(createTestComponent(undefined, queryClient));
 
-        expect(await screen.findByText('getting started')).toBeInTheDocument();
+        await waitFor(() => expect(isOnboardingPendingSpy).toHaveBeenCalled());
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
         expect(replaceMock).not.toHaveBeenCalled();
     });
 
     it('keeps Getting started on a disconnect, leaving the redirect to it', async () => {
-        getWorkspaceListSpy.mockResolvedValue([]);
+        isOnboardingPendingSpy.mockReturnValue(true);
         const { rerender } = render(createTestComponent());
         await screen.findByText('getting started');
 
@@ -172,41 +195,21 @@ describe('<WorkspaceEntryPageClient /> component', () => {
         expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    it('waits for AppKit to catch up with a wallet wagmi already restored', async () => {
-        mockWallet({ isConnected: false, address: '0x123' });
-        getWorkspaceListSpy.mockResolvedValue([]);
-        const queryClient = new QueryClient();
-        queryClient.setQueryData(workspaceServiceKeys.workspaceList(), []);
-        render(createTestComponent(undefined, queryClient));
-
-        await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
-        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-        expect(replaceMock).not.toHaveBeenCalled();
-    });
-
-    it('does not redirect when the workspace Getting started creates reaches the list', async () => {
-        getWorkspaceListSpy.mockResolvedValue([]);
-        const queryClient = new QueryClient();
-        const { rerender } = render(
-            createTestComponent(undefined, queryClient),
-        );
+    it('keeps Getting started once it marks the onboarding done', async () => {
+        isOnboardingPendingSpy.mockReturnValue(true);
+        const { rerender } = render(createTestComponent());
         await screen.findByText('getting started');
 
-        queryClient.setQueryData(workspaceServiceKeys.workspaceList(), [
-            workspace,
-        ]);
-        rerender(createTestComponent(undefined, queryClient));
+        isOnboardingPendingSpy.mockReturnValue(false);
+        rerender(createTestComponent());
 
         expect(screen.getByText('getting started')).toBeInTheDocument();
         expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    it('renders an error when the workspace list fails to load', async () => {
-        getWorkspaceListSpy.mockRejectedValue(new Error('failed'));
-        const queryClient = new QueryClient({
-            defaultOptions: { queries: { retry: false } },
-        });
-        render(createTestComponent(undefined, queryClient));
+    it('renders an error when the default workspace fails to load', async () => {
+        ensureDefaultWorkspaceSpy.mockRejectedValue(new Error('failed'));
+        render(createTestComponent());
 
         expect(
             await screen.findByText(/workspaceEntryPage\.error\.title$/),

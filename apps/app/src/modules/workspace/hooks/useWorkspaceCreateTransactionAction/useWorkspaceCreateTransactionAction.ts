@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
@@ -9,20 +10,17 @@ import {
 } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { useWorkspaceAccountsExecutePermission } from '../useWorkspaceAccountsExecutePermission';
+import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
 
 export interface IUseWorkspaceCreateTransactionActionParams {
-    /**
-     * ID of the workspace the transaction is created in.
-     */
-    workspaceId: string;
     /**
      * Accounts in view, the ones a transaction can be created on.
      */
     accounts: IWorkspaceAccount[];
     /**
-     * Account the route is scoped to, if any. The action then creates the transaction on it without asking.
+     * Account the selection (`scope`) names, if any. The action then creates the transaction on it without asking.
      */
     selectedAccount?: IWorkspaceAccount;
 }
@@ -33,8 +31,8 @@ export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
 );
 
 /**
- * Button props of the "new transaction" action of a workspace: a link to the create flow of the account the route is
- * scoped to, or the account selection when several accounts are in view, the ones the connected wallet cannot
+ * Button props of the "new transaction" action of a workspace: a link to the create flow of the account the selection
+ * names, or the account selection when several accounts are in view, the ones the connected wallet cannot
  * create a transaction on listed as disabled. A DAO account creates it through its execute flow, a Safe account
  * through the Safe transaction wizard.
  *
@@ -46,11 +44,18 @@ export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
 export const useWorkspaceCreateTransactionAction = (
     params: IUseWorkspaceCreateTransactionActionParams,
 ): IUseWorkspaceCreateTransactionActionResult | undefined => {
-    const { workspaceId, accounts, selectedAccount } = params;
+    const { accounts, selectedAccount } = params;
 
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const { ws, scope } = useWorkspaceUrlParams();
+
+    // The wizard exits back to the page the action is on, scope and filters included.
+    const query = searchParams.toString();
+    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
 
     const { permissions, isPending } =
         useWorkspaceAccountsExecutePermission(accounts);
@@ -61,12 +66,13 @@ export const useWorkspaceCreateTransactionAction = (
         permissions[account.id] === true;
 
     const getCreateTransactionUrl = (account: IWorkspaceAccount) =>
-        workspaceUtils.getAccountScopeUrl(
-            workspaceId,
-            account.id,
+        workspaceUrlUtils.getAccountUrl(
+            account,
             account.type === WorkspaceAccountType.DAO
                 ? 'create/execute'
                 : 'create/transaction',
+            { ws, scope },
+            { [wizardReturnToParam]: returnTo },
         );
 
     const handleAccountSelected = (account: IWorkspaceAccount) => {

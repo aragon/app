@@ -156,7 +156,7 @@ describe('<WorkspaceSelector /> component', () => {
             await screen.findByRole('menuitem', {
                 name: 'app.workspace.workspaceSelector.settingsLabel (workspace=First Workspace)',
             }),
-        ).toHaveAttribute('href', '/workspace/first/admin');
+        ).toHaveAttribute('href', '/workspace/first/settings');
     });
 
     it('opens the overview of the selected workspace', async () => {
@@ -165,7 +165,7 @@ describe('<WorkspaceSelector /> component', () => {
         await openDropdown();
         await userEvent.click(await screen.findByText('Second Workspace'));
 
-        expect(pushMock).toHaveBeenCalledWith('/workspace/second/all/overview');
+        expect(pushMock).toHaveBeenCalledWith('/overview?ws=second');
     });
 
     it('opens the add workspace dialog', async () => {

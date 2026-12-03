@@ -93,7 +93,7 @@ test.describe('Sidebar navigation', () => {
                 );
             }, workspace);
 
-            await page.goto(`/workspace/${workspace.id}/all/overview`);
+            await page.goto(`/overview?ws=${workspace.id}`);
 
             const sidebar = page.getByRole('navigation').filter({
                 has: page.getByRole('link', { name: 'Members', exact: true }),
@@ -101,22 +101,21 @@ test.describe('Sidebar navigation', () => {
             await expect(sidebar).toBeVisible();
             await expect(
                 sidebar.getByRole('link', { name: 'Proposals', exact: true }),
-            ).toHaveAttribute(
-                'href',
-                `/workspace/${workspace.id}/all/proposals`,
-            );
+            ).toHaveAttribute('href', `/proposals?ws=${workspace.id}`);
             await expect(
                 sidebar.getByRole('link', { name: 'Workspace admin' }),
             ).toHaveCount(0);
             await expect(page.getByRole('contentinfo')).toBeVisible();
-            // Permissions and settings belong to a DAO account: the aggregated scope has neither.
+            // Permissions and settings belong to a DAO account: "All accounts" has neither.
             await expect(
                 sidebar.getByRole('link', { name: 'Settings', exact: true }),
             ).toHaveCount(0);
 
+            // The account pages of the account in scope: the links carry the workspace and the scope.
             const [account] = workspace.accounts;
+            const query = `ws=${workspace.id}&scope=${account.id}`;
             await page.goto(
-                `/workspace/${workspace.id}/${account.id}/settings`,
+                `/account/${account.network}/${account.address}/settings?${query}`,
             );
             for (const section of ['permissions', 'settings']) {
                 await expect(
@@ -127,10 +126,10 @@ test.describe('Sidebar navigation', () => {
                     }),
                 ).toHaveAttribute(
                     'href',
-                    `/workspace/${workspace.id}/${account.id}/${section}`,
+                    `/account/${account.network}/${account.address}/${section}?${query}`,
                 );
             }
-            // The DAO settings page renders, not the gate's error state or the section-not-found page.
+            // The DAO settings page renders, not the gate's error state or the not-found page.
             await expect(
                 page.getByRole('heading', { name: 'Account', exact: true }),
             ).toBeVisible();

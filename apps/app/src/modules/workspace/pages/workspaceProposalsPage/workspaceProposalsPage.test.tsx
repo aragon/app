@@ -1,15 +1,20 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { notFound } from 'next/navigation-original';
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { Network } from '@/shared/api/daoService';
 import { featureFlags } from '@/shared/featureFlags';
-import { WorkspaceSectionGuard } from '../../components/workspaceSectionGuard';
-import { workspaceAllAccountsSegment } from '../../utils/workspaceUtils';
+import { WorkspaceAccountType } from '../../api/workspaceService';
+import {
+    type IWorkspaceScopeAccount,
+    workspaceAccountInfoUtils,
+} from '../../utils/workspaceAccountInfoUtils';
 import {
     type IWorkspaceProposalsPageProps,
     WorkspaceProposalsPage,
+    workspaceProposalsCount,
 } from './workspaceProposalsPage';
+import { WorkspaceProposalsPageClient } from './workspaceProposalsPageClient';
 
 jest.mock('next/navigation-original', () => ({
     notFound: jest.fn(() => {
@@ -18,108 +23,104 @@ jest.mock('next/navigation-original', () => ({
 }));
 
 jest.mock('./workspaceProposalsPageClient', () => ({
-    WorkspaceProposalsPageClient: () => <div data-testid="page-client-mock" />,
-}));
-
-jest.mock('../../components/workspaceSectionGuard', () => ({
-    WorkspaceSectionGuard: jest.fn(({ children }: { children: ReactNode }) => (
-        <div data-testid="section-guard-mock">{children}</div>
+    WorkspaceProposalsPageClient: jest.fn(() => (
+        <div data-testid="page-client-mock" />
     )),
 }));
 
 describe('<WorkspaceProposalsPage /> component', () => {
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5`;
+    const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
+    const scopeAccount: IWorkspaceScopeAccount = {
+        accountId,
+        network: Network.ETHEREUM_SEPOLIA,
+        address,
+        type: WorkspaceAccountType.DAO,
+    };
 
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
-    const sectionGuardMock = WorkspaceSectionGuard as jest.Mock;
+    const resolveSectionScopeSpy = jest.spyOn(
+        workspaceAccountInfoUtils,
+        'resolveSectionScope',
+    );
 
     beforeEach(() => {
         isEnabledSpy.mockResolvedValue(true);
+        resolveSectionScopeSpy.mockResolvedValue(undefined);
     });
 
     afterEach(() => {
         isEnabledSpy.mockReset();
+        resolveSectionScopeSpy.mockReset();
         notFoundMock.mockClear();
-        sectionGuardMock.mockClear();
+        jest.mocked(WorkspaceProposalsPageClient).mockClear();
     });
 
-    const createTestComponent = async (
+    const renderPage = async (
         props?: Partial<IWorkspaceProposalsPageProps>,
     ) => {
         const completeProps: IWorkspaceProposalsPageProps = {
-            params: Promise.resolve({ workspaceId: 'demo' }),
+            searchParams: Promise.resolve({}),
             ...props,
         };
-        const Component = await WorkspaceProposalsPage(completeProps);
 
-        return <GukModulesProvider>{Component}</GukModulesProvider>;
+        return await WorkspaceProposalsPage(completeProps);
     };
 
-    it('renders the proposals page when the workspaces feature is enabled', async () => {
-        isEnabledSpy.mockResolvedValue(true);
+    const createTestComponent = async (
+        props?: Partial<IWorkspaceProposalsPageProps>,
+    ) => <GukModulesProvider>{await renderPage(props)}</GukModulesProvider>;
 
+    it('renders the client on "All accounts" when the workspaces feature is enabled', async () => {
         render(await createTestComponent());
 
         expect(isEnabledSpy).toHaveBeenCalledWith('workspaces');
         expect(notFoundMock).not.toHaveBeenCalled();
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
+        expect(WorkspaceProposalsPageClient).toHaveBeenCalledWith(
+            { pageSize: workspaceProposalsCount },
+            undefined,
+        );
     });
 
-    it('renders the 404 page when the workspaces feature is disabled', async () => {
+    it('resolves the scope of the proposals section from the search parameters', async () => {
+        const searchParams = { ws: 'abc', scope: accountId };
+
+        await renderPage({ searchParams: Promise.resolve(searchParams) });
+
+        expect(resolveSectionScopeSpy).toHaveBeenCalledWith(
+            'proposals',
+            searchParams,
+        );
+    });
+
+    it('keys the client by the account in scope, so its state starts over on a scope change', async () => {
+        resolveSectionScopeSpy.mockResolvedValue(scopeAccount);
+
+        const page = (await renderPage()) as ReactElement<{
+            children: ReactElement;
+        }>;
+
+        expect(page.props.children.key).toEqual(accountId);
+    });
+
+    // A Safe has no proposals: `resolveSectionScope` sends it to its overview rather than rendering an empty list.
+
+    it('lets the redirect of a scope it cannot serve through, rendering nothing', async () => {
+        resolveSectionScopeSpy.mockRejectedValue(new Error('NEXT_REDIRECT'));
+
+        await expect(createTestComponent()).rejects.toThrow('NEXT_REDIRECT');
+        expect(WorkspaceProposalsPageClient).not.toHaveBeenCalled();
+    });
+
+    it('renders the 404 page without resolving the scope when the workspaces feature is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);
 
         await expect(createTestComponent()).rejects.toThrow(
             'NEXT_HTTP_ERROR_FALLBACK;404',
         );
         expect(notFoundMock).toHaveBeenCalled();
-    });
-
-    // The aggregated route names no account, so there is nothing to resolve and nothing to mislead about.
-    it('renders the aggregated route without the section guard', async () => {
-        render(await createTestComponent());
-
-        expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-        expect(sectionGuardMock).not.toHaveBeenCalled();
-        expect(
-            screen.queryByTestId('section-guard-mock'),
-        ).not.toBeInTheDocument();
-    });
-
-    // Defensive: should the static `all/proposals` route ever be removed, the aggregated URL would fall through to
-    // `[accountId]/proposals` carrying the sentinel, and gating on it would read a DAO named `all` and fail a page
-    // that works.
-    it('renders without the guard when the account segment is the aggregated sentinel', async () => {
-        render(
-            await createTestComponent({
-                params: Promise.resolve({
-                    workspaceId: 'demo',
-                    accountId: workspaceAllAccountsSegment,
-                }),
-            }),
-        );
-
-        expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-        expect(sectionGuardMock).not.toHaveBeenCalled();
-    });
-
-    // Without the guard a Safe route would render an empty list instead of redirecting.
-    it('guards the account-scoped route as the proposals section', async () => {
-        render(
-            await createTestComponent({
-                params: Promise.resolve({ workspaceId: 'demo', accountId }),
-            }),
-        );
-
-        expect(screen.getByTestId('section-guard-mock')).toBeInTheDocument();
-        expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-        expect(sectionGuardMock).toHaveBeenCalledWith(
-            expect.objectContaining({
-                workspaceId: 'demo',
-                accountId,
-                section: 'proposals',
-            }),
-            undefined,
-        );
+        expect(resolveSectionScopeSpy).not.toHaveBeenCalled();
     });
 });

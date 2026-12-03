@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
 import { TelegramSubscriptionCard } from '@/modules/dashboard/components/telegramSubscriptionCard';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
@@ -21,13 +22,10 @@ import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceProposalTabs } from '../../hooks/useWorkspaceProposalTabs';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceProposalsPageClientProps {
-    /**
-     * ID of the workspace.
-     */
-    workspaceId: string;
     /**
      * Number of proposals to read per page.
      */
@@ -35,7 +33,7 @@ export interface IWorkspaceProposalsPageClientProps {
 }
 
 /**
- * Proposals of a workspace, scoped to the account on the route, laid out like the DAO proposals page.
+ * Proposals of a workspace, scoped to the selection (`scope`), laid out like the DAO proposals page.
  *
  * One page serves both scopes, as the assets and transactions pages do: every scope reads the same workspace
  * proposals endpoint, so a single account sums into the aggregated view.
@@ -51,14 +49,21 @@ export interface IWorkspaceProposalsPageClientProps {
 export const WorkspaceProposalsPageClient: React.FC<
     IWorkspaceProposalsPageClientProps
 > = (props) => {
-    const { workspaceId, pageSize } = props;
+    const { pageSize } = props;
 
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const { ws, scope } = useWorkspaceUrlParams();
 
-    // `scopedAccounts` holds every account of the workspace, or just the one the route names, held by the workspace
-    // or not. `activeOption` resolves the route account by network and address, so any casing of the ID lands on it.
+    // The wizard exits back to this page, scope and filters included.
+    const query = searchParams.toString();
+    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
+
+    // `scopedAccounts` holds every account of the workspace, or just the one the scope names, held by the workspace
+    // or not. `activeOption` resolves the scope by network and address, so any casing of the ID lands on it.
     const {
         activeOption,
         scopedAccounts,
@@ -90,7 +95,7 @@ export const WorkspaceProposalsPageClient: React.FC<
     });
 
     // A Telegram subscription is bound to one DAO, so the card appears only when exactly one is in view: the DAO a
-    // selected process belongs to, or the only account on display — which is the account the route names, and also
+    // selected process belongs to, or the only account on display — which is the account the scope names, and also
     // a workspace holding a single DAO on its aggregated route.
     const notificationsAccountId =
         activeTab?.accountId ??
@@ -113,10 +118,11 @@ export const WorkspaceProposalsPageClient: React.FC<
             daoId: account.id,
             onSuccess: () =>
                 router.push(
-                    workspaceUtils.getAccountScopeUrl(
-                        workspaceId,
-                        account.id,
+                    workspaceUrlUtils.getAccountUrl(
+                        account,
                         `create/${plugin.address}/proposal`,
+                        { ws, scope },
+                        { [wizardReturnToParam]: returnTo },
                     ),
                 ),
         });
@@ -191,7 +197,6 @@ export const WorkspaceProposalsPageClient: React.FC<
                     isAccountScoped={scopedAccount != null}
                     isPending={isScopePending}
                     pageSize={pageSize}
-                    workspaceId={workspaceId}
                 />
             </Page.Main>
             <Page.Aside>

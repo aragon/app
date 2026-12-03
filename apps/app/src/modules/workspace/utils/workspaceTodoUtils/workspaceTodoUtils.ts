@@ -7,7 +7,10 @@ import type {
     IWorkspaceTodoProposalItem,
     IWorkspaceTodoTransactionItem,
 } from '../../hooks/useWorkspaceTodoData';
-import { workspaceUtils } from '../workspaceUtils';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '../workspaceUrlUtils';
 
 class WorkspaceTodoUtils {
     /**
@@ -35,29 +38,28 @@ class WorkspaceTodoUtils {
             : `${todo.account.id}-${todo.transaction.safeTxHash}`;
 
     /**
-     * URL a proposal is voted on inside a workspace: its page under its account, or the proposals of that account
-     * when it has no slug, i.e. when its plugin does not resolve and it has no page of its own.
-     * @param workspaceId - ID of the workspace.
+     * URL a proposal is voted on: its page under its account, or the proposals of the scope when it has no slug, i.e.
+     * when its plugin does not resolve and it has no page of its own. Both keep the workspace selection.
      * @param todo - Proposal to-do.
+     * @param params - Workspace selection of the current URL.
      * @param slug - Slug of the proposal, as `proposalUtils.getProposalSlug` builds it.
      * @returns The URL of the proposal.
      */
     getProposalUrl = (
-        workspaceId: string,
         todo: IWorkspaceTodoProposalItem,
+        params: IWorkspaceUrlParams,
         slug?: string,
-    ): string => {
-        const accountId = workspaceUtils.buildAccountId({
-            network: todo.proposal.network,
-            address: todo.proposal.daoAddress,
-        });
-
-        return workspaceUtils.getAccountScopeUrl(
-            workspaceId,
-            accountId,
-            slug == null ? 'proposals' : `proposals/${slug}`,
-        );
-    };
+    ): string =>
+        slug == null
+            ? workspaceUrlUtils.getSectionUrl('proposals', params)
+            : workspaceUrlUtils.getAccountUrl(
+                  {
+                      network: todo.proposal.network,
+                      address: todo.proposal.daoAddress,
+                  },
+                  `proposals/${slug}`,
+                  params,
+              );
 
     /**
      * Signatures a Safe transaction needs to execute. The threshold read from the Safe wins over the one the queue

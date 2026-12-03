@@ -1,27 +1,55 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
+import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
-import { workspaceQueryService } from '../../api/workspaceQueryService';
-import { type IWorkspace, workspaceService } from '../../api/workspaceService';
+import {
+    type IWorkspaceAccountInfo,
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+    workspaceQueryService,
+} from '../../api/workspaceQueryService';
+import {
+    type IWorkspace,
+    WorkspaceAccountType,
+    workspaceService,
+} from '../../api/workspaceService';
+import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { type IWorkspaceGateProps, WorkspaceGate } from './workspaceGate';
 
 describe('<WorkspaceGate /> component', () => {
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
-    const getWorkspaceListSpy = jest.spyOn(
+    const ensureDefaultWorkspaceSpy = jest.spyOn(
         workspaceService,
-        'getWorkspaceList',
+        'ensureDefaultWorkspace',
     );
-    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
-    const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
-    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const replaceMock = jest.fn();
+
+    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+
+    const scopeAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const scope = `ethereum-sepolia-${scopeAddress}`;
+
+    const buildAccountInfo = (
+        values?: Partial<IWorkspaceAccountInfo>,
+    ): IWorkspaceAccountInfo => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        address: scopeAddress,
+        type: WorkspaceAccountInfoType.UNKNOWN,
+        status: WorkspaceAccountInfoStatus.AVAILABLE,
+        indexed: false,
+        ...values,
+    });
 
     const notFoundError = new AragonBackendServiceError(
         AragonBackendServiceError.notFoundCode,
@@ -30,8 +58,8 @@ describe('<WorkspaceGate /> component', () => {
     );
 
     // The gate only cares whether the workspace resolves, not what it holds.
-    const buildWorkspace = (): IWorkspace => ({
-        id: 'demo',
+    const buildWorkspace = (id = 'demo'): IWorkspace => ({
+        id,
         name: 'Test Workspace',
         description: '',
         avatar: null,
@@ -40,54 +68,93 @@ describe('<WorkspaceGate /> component', () => {
         targets: [],
     });
 
-    beforeEach(() => {
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
-        getWorkspaceListSpy.mockResolvedValue([]);
-        getAccountsSpy.mockResolvedValue([]);
-        useRouterSpy.mockReturnValue({
-            replace: jest.fn(),
-        } as unknown as AppRouterInstance);
-        usePathnameSpy.mockReturnValue('/workspace/demo');
+    const mockSearchParams = (query: string) =>
         useSearchParamsSpy.mockReturnValue(
-            new URLSearchParams() as unknown as ReturnType<
+            new URLSearchParams(query) as unknown as ReturnType<
                 typeof NextNavigation.useSearchParams
             >,
         );
+
+    // Renders the workspace ID the gate provides, so the tests can tell which workspace it resolved.
+    const CurrentWorkspace: React.FC = () => (
+        <p>page of {useCurrentWorkspaceId()}</p>
+    );
+
+    beforeEach(() => {
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace('default'),
+            isCreated: false,
+        });
+        useParamsSpy.mockReturnValue({});
+        mockSearchParams('ws=demo');
+        useRouterSpy.mockReturnValue({
+            replace: replaceMock,
+        } as unknown as AppRouterInstance);
+        usePathnameSpy.mockReturnValue('/proposals');
     });
 
     afterEach(() => {
         useDialogContextSpy.mockReset();
         getWorkspaceSpy.mockReset();
-        getWorkspaceListSpy.mockReset();
-        getAccountsSpy.mockReset();
+        ensureDefaultWorkspaceSpy.mockReset();
         useParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
         useRouterSpy.mockReset();
         usePathnameSpy.mockReset();
-        useSearchParamsSpy.mockReset();
+        replaceMock.mockReset();
+        getAccountsSpy.mockReset();
+        localStorage.clear();
     });
 
     const createTestComponent = (props?: Partial<IWorkspaceGateProps>) => {
         const completeProps: IWorkspaceGateProps = {
-            workspaceId: 'demo',
-            children: <p>page</p>,
+            children: <CurrentWorkspace />,
             ...props,
         };
 
         return (
             <GukModulesProvider>
-                <ReactQueryWrapper client={new QueryClient()}>
+                <ReactQueryWrapper
+                    client={
+                        new QueryClient({
+                            defaultOptions: { queries: { retry: false } },
+                        })
+                    }
+                >
                     <WorkspaceGate {...completeProps} />
                 </ReactQueryWrapper>
             </GukModulesProvider>
         );
     };
 
-    it('renders the page once the workspace has loaded', async () => {
+    it('renders the page once the workspace ws names has loaded, providing its ID', async () => {
         getWorkspaceSpy.mockResolvedValue(buildWorkspace());
         render(createTestComponent());
 
-        expect(await screen.findByText('page')).toBeInTheDocument();
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(getWorkspaceSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ urlParams: { id: 'demo' } }),
+        );
+    });
+
+    it('resolves the workspace on the path of a workspace page over ws', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'path' });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('path'));
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of path')).toBeInTheDocument();
+    });
+
+    it('resolves the default workspace when the URL names none', async () => {
+        mockSearchParams('');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('default'));
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of default')).toBeInTheDocument();
+        expect(getWorkspaceSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ urlParams: { id: 'default' } }),
+        );
     });
 
     it('holds the page back behind a loading state while the workspace loads', () => {
@@ -95,7 +162,58 @@ describe('<WorkspaceGate /> component', () => {
         render(createTestComponent());
 
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+    });
+
+    it('ensures the default workspace before rendering the page', async () => {
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(ensureDefaultWorkspaceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('owes Getting started when it creates the default workspace, and still renders the page', async () => {
+        ensureDefaultWorkspaceSpy.mockResolvedValue({
+            workspace: buildWorkspace(),
+            isCreated: true,
+        });
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(true);
+    });
+
+    it('holds the page back while the default workspace is being ensured', () => {
+        ensureDefaultWorkspaceSpy.mockReturnValue(new Promise(() => undefined));
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+    });
+
+    it('renders an error instead of the page when the default workspace cannot be ensured', async () => {
+        ensureDefaultWorkspaceSpy.mockRejectedValue(new Error('failed'));
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(
+            await screen.findByText(/workspaceGate\.error\.title$/),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+    });
+
+    it('leaves the persistent registry alone on a demo workspace', async () => {
+        mockSearchParams('ws=aragon-demo');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('aragon-demo'));
+        render(createTestComponent());
+
+        expect(
+            await screen.findByText('page of aragon-demo'),
+        ).toBeInTheDocument();
+        expect(ensureDefaultWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('renders an error instead of the page when the workspace fails to load', async () => {
@@ -105,42 +223,135 @@ describe('<WorkspaceGate /> component', () => {
         expect(
             await screen.findByText(/workspaceGate\.error\.title$/),
         ).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
     });
 
-    it.each([
-        { scope: 'a route with no account', params: {} },
-        { scope: 'the aggregated scope', params: { accountId: 'all' } },
-        {
-            scope: 'an invalid account segment',
-            params: { accountId: 'unknown' },
-        },
-    ])(
-        'renders the not-found state for an unknown workspace on $scope',
-        async ({ params }) => {
-            useParamsSpy.mockReturnValue({ workspaceId: 'demo', ...params });
-            getWorkspaceSpy.mockRejectedValue(notFoundError);
-            render(createTestComponent());
-
-            expect(
-                await screen.findByText(/workspaceGateNotFound\.heading$/),
-            ).toBeInTheDocument();
-            expect(screen.queryByText('page')).not.toBeInTheDocument();
-        },
-    );
-
-    it('offers to open the page in another workspace for an unknown workspace on an account scope', async () => {
-        useParamsSpy.mockReturnValue({
-            workspaceId: 'demo',
-            accountId:
-                'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
-        });
+    it('renders the not-found state for an unknown workspace on the path of a workspace page', async () => {
+        useParamsSpy.mockReturnValue({ workspaceId: 'demo' });
+        usePathnameSpy.mockReturnValue('/workspace/demo/settings');
+        mockSearchParams(`scope=${scope}`);
         getWorkspaceSpy.mockRejectedValue(notFoundError);
         render(createTestComponent());
 
         expect(
-            await screen.findByText(/workspaceGateAccountPrompt\.heading$/),
+            await screen.findByText(/workspaceGateNotFound\.heading$/),
         ).toBeInTheDocument();
-        expect(screen.queryByText('page')).not.toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    // A shared link names a workspace this device may not have: the page opens in the default workspace instead.
+    it('drops an unknown ws from the URL, keeping the page and its other parameters', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}&proposals=active`);
+        getWorkspaceSpy.mockRejectedValue(notFoundError);
+        render(createTestComponent());
+
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                `/proposals?proposals=active&scope=${scope}`,
+            ),
+        );
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceGateNotFound\.heading$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('drops a scope that names no account from the URL, keeping ws', async () => {
+        mockSearchParams('ws=demo&scope=not-an-account&page=2');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                '/proposals?page=2&ws=demo',
+            ),
+        );
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.queryByText(/page of/)).not.toBeInTheDocument();
+    });
+
+    it('leaves a URL with a scope the workspace holds as it is, without a lookup', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue({
+            ...buildWorkspace(),
+            accounts: [
+                {
+                    id: scope,
+                    type: WorkspaceAccountType.DAO,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: scopeAddress,
+                },
+            ],
+        });
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(getAccountsSpy).not.toHaveBeenCalled();
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    it('leaves a URL with an external scope the accounts API places as it is', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        getAccountsSpy.mockResolvedValue([
+            buildAccountInfo({
+                type: WorkspaceAccountInfoType.SAFE,
+                status: WorkspaceAccountInfoStatus.AVAILABLE,
+            }),
+        ]);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    // Not the case of the malformed scope: the page renders while the lookup runs, so a valid one never waits.
+    it('drops an external scope the accounts API does not place, keeping the page rendered', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}&page=2`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        getAccountsSpy.mockResolvedValue([
+            buildAccountInfo({
+                status: WorkspaceAccountInfoStatus.UNSUPPORTED,
+            }),
+        ]);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() =>
+            expect(replaceMock).toHaveBeenCalledWith(
+                '/proposals?page=2&ws=demo',
+            ),
+        );
+        expect(getAccountsSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: {
+                    accounts: [
+                        {
+                            network: Network.ETHEREUM_SEPOLIA,
+                            address: scopeAddress,
+                        },
+                    ],
+                },
+            }),
+        );
+    });
+
+    it('keeps an external scope when the lookup fails', async () => {
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        // Settles once the lookup has failed, so the assertion below sees its outcome.
+        const lookup = Promise.reject(new Error('failed'));
+        lookup.catch(() => undefined);
+        getAccountsSpy.mockReturnValue(lookup);
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
+        await act(async () => {
+            await lookup.catch(() => undefined);
+        });
+        expect(replaceMock).not.toHaveBeenCalled();
     });
 });

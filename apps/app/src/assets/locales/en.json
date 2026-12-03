@@ -4741,16 +4741,6 @@
           "open": "Go to my workspaces"
         }
       },
-      "workspaceGateAccountPrompt": {
-        "description": "Open {{account}} in one of your workspaces instead?",
-        "heading": "This workspace isn't on this device",
-        "label": "Workspace",
-        "newWorkspace": "{{name}} (new)",
-        "action": {
-          "add": "Add workspace",
-          "confirm": "Open"
-        }
-      },
       "workspaceEntryPage": {
         "error": {
           "description": "Something went wrong while opening your workspace. Please try again later.",
@@ -4774,7 +4764,7 @@
           "description": "This wallet didn’t create and isn’t a signer or member of an account on the networks we checked.",
           "addByAddress": "Add account by address"
         },
-        "error": "Unable to create your workspace. Try again.",
+        "error": "Unable to set up your workspace. Try again.",
         "scanning": "Scanning {{count}} networks, {{found}} found so far"
       },
       "workspaceMemberList": {
@@ -5012,13 +5002,6 @@
       },
       "layoutWizardCreateWorkspaceTransaction": {
         "name": "Create transaction"
-      },
-      "workspaceCreateTransactionPage": {
-        "action": "View transactions",
-        "unsupported": {
-          "title": "Transaction creation unavailable",
-          "description": "Transactions can only be created here for a Safe account of the workspace."
-        }
       },
       "demo": {
         "error": "The demo workspace could not be installed. Reload the page to try again.",

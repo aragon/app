@@ -10,15 +10,22 @@ import {
 
 describe('<WorkspaceAccountStateCard /> component', () => {
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
 
     const accountId = `${Network.ETHEREUM_SEPOLIA}-0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419`;
 
     beforeEach(() => {
-        useParamsSpy.mockReturnValue({ workspaceId: 'demo', accountId });
+        useParamsSpy.mockReturnValue({});
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=demo&scope=${accountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
     });
 
     afterEach(() => {
         useParamsSpy.mockReset();
+        useSearchParamsSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -61,7 +68,7 @@ describe('<WorkspaceAccountStateCard /> component', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: /notFound\.action$/ }),
-        ).toHaveAttribute('href', '/workspace/demo/all/overview');
+        ).toHaveAttribute('href', '/overview?ws=demo');
     });
 
     it('asks to try again later when the account could not be verified', () => {

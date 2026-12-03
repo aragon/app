@@ -11,6 +11,7 @@ import {
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import * as useWorkspaceAccountsExecutePermissionModule from '../useWorkspaceAccountsExecutePermission';
+import * as useWorkspaceUrlParamsModule from '../useWorkspaceUrlParams';
 import {
     type IUseWorkspaceCreateTransactionActionParams,
     useWorkspaceCreateTransactionAction,
@@ -23,6 +24,12 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
 
     const open = jest.fn();
     const close = jest.fn();
@@ -43,6 +50,11 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
 
     const label = 'app.workspace.useWorkspaceCreateTransactionAction.label';
 
+    // The create flows exit back to the page the action is on, workspace selection and filters included.
+    const query = 'ws=demo&page=2';
+    const getCreateUrl = (account: IWorkspaceAccount, flow: string) =>
+        `/account/${account.network}/${account.address}/create/${flow}?ws=demo&returnTo=${encodeURIComponent(`/transactions?${query}`)}`;
+
     const mockPermissions = (
         permissions: Record<string, boolean>,
         isPending = false,
@@ -57,7 +69,6 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
     ) =>
         renderHook(() =>
             useWorkspaceCreateTransactionAction({
-                workspaceId: 'demo',
                 accounts: [daoAccount, safeAccount],
                 ...params,
             }),
@@ -76,12 +87,27 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
             generateDialogContext({ open, close }),
         );
         useRouterSpy.mockReturnValue({ push } as unknown as AppRouterInstance);
+        usePathnameSpy.mockReturnValue('/transactions');
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: 'demo',
+            scope: undefined,
+            workspaceId: 'demo',
+            isPathWorkspace: false,
+        });
     });
 
     afterEach(() => {
         useWorkspaceAccountsExecutePermissionSpy.mockReset();
         useDialogContextSpy.mockReset();
         useRouterSpy.mockReset();
+        usePathnameSpy.mockReset();
+        useSearchParamsSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
         open.mockReset();
         close.mockReset();
         push.mockReset();
@@ -116,7 +142,7 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
             }),
         ).toEqual({
             label,
-            href: `/workspace/demo/${daoAccount.id}/create/execute`,
+            href: getCreateUrl(daoAccount, 'execute'),
         });
     });
 
@@ -130,7 +156,7 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
             }),
         ).toEqual({
             label,
-            href: `/workspace/demo/${safeAccount.id}/create/transaction`,
+            href: getCreateUrl(safeAccount, 'transaction'),
         });
     });
 
@@ -170,7 +196,7 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
 
         expect(close).toHaveBeenCalledWith(WorkspaceDialogId.SELECT_ACCOUNT);
         expect(push).toHaveBeenCalledWith(
-            `/workspace/demo/${safeAccount.id}/create/transaction`,
+            getCreateUrl(safeAccount, 'transaction'),
         );
     });
 });

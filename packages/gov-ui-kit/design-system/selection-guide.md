@@ -293,7 +293,7 @@ Breadcrumb navigation trail built from a list of links.
 
 **References**
 
-- `kit:src/core/components/breadcrumbs/breadcrumbs.tsx:30`
+- `kit:src/core/components/breadcrumbs/breadcrumbs.tsx:35`
 - `kit:src/core/components/breadcrumbs/breadcrumbs.stories.tsx:1`
 
 ### Button

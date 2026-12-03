@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react';
 import { notFound } from 'next/navigation-server';
 import type { ReactNode } from 'react';
 import { WorkspaceAccountType } from '@/modules/workspace/api/workspaceService';
-import * as workspaceExternalAccountBannerModule from '@/modules/workspace/components/workspaceExternalAccountBanner';
 import { workspaceAccountInfoUtils } from '@/modules/workspace/utils/workspaceAccountInfoUtils';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoOptions, Network } from '@/shared/api/daoService';
@@ -38,24 +37,17 @@ describe('<LayoutWorkspaceAccount /> component', () => {
         workspaceAccountInfoUtils,
         'resolveAccountType',
     );
-    // Stubbed: the banner reads the workspace on the client, which belongs to its own tests.
-    const externalAccountBannerSpy = jest.spyOn(
-        workspaceExternalAccountBannerModule,
-        'WorkspaceExternalAccountBanner',
-    );
 
     beforeEach(() => {
         fetchQuerySpy.mockResolvedValue({});
         isEnabledSpy.mockResolvedValue(true);
         resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.DAO);
-        externalAccountBannerSpy.mockImplementation(() => null);
     });
 
     afterEach(() => {
         fetchQuerySpy.mockReset();
         isEnabledSpy.mockReset();
         resolveAccountTypeSpy.mockReset();
-        externalAccountBannerSpy.mockReset();
         notFoundMock.mockClear();
     });
 
@@ -63,7 +55,10 @@ describe('<LayoutWorkspaceAccount /> component', () => {
         props?: Partial<ILayoutWorkspaceAccountProps>,
     ) => {
         const completeProps: ILayoutWorkspaceAccountProps = {
-            params: Promise.resolve({ workspaceId: 'demo', accountId }),
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+            }),
             children: <div data-testid="page-mock" />,
             ...props,
         };
@@ -122,15 +117,20 @@ describe('<LayoutWorkspaceAccount /> component', () => {
     });
 
     it.each([
-        { accountId: 'not-a-network-0x123', case: 'an unknown network' },
         {
-            accountId: `${Network.ETHEREUM_SEPOLIA}-not-an-address`,
+            network: 'not-a-network' as Network,
+            address: '0x123',
+            case: 'an unknown network',
+        },
+        {
+            network: Network.ETHEREUM_SEPOLIA,
+            address: 'not-an-address',
             case: 'a malformed address',
         },
-    ])('renders the 404 page for $case', async ({ accountId }) => {
+    ])('renders the 404 page for $case', async ({ network, address }) => {
         await expect(
             createTestComponent({
-                params: Promise.resolve({ workspaceId: 'demo', accountId }),
+                params: Promise.resolve({ network, address }),
             }),
         ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
         expect(fetchQuerySpy).not.toHaveBeenCalled();
@@ -141,8 +141,8 @@ describe('<LayoutWorkspaceAccount /> component', () => {
         render(
             await createTestComponent({
                 params: Promise.resolve({
-                    workspaceId: 'demo',
-                    accountId: `${Network.ETHEREUM_SEPOLIA}-${address.toLowerCase()}`,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: address.toLowerCase(),
                 }),
             }),
         );
@@ -171,12 +171,6 @@ describe('<LayoutWorkspaceAccount /> component', () => {
         );
     });
 
-    it('renders the banner of an account the workspace does not hold above the page', async () => {
-        render(await createTestComponent());
-
-        expect(externalAccountBannerSpy).toHaveBeenCalled();
-    });
-
     // Bots probe account-addressed URLs; a URL failing before the lookup must not cost one.
     it('sends no account lookup when the workspaces flag is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);
@@ -188,21 +182,26 @@ describe('<LayoutWorkspaceAccount /> component', () => {
     });
 
     it.each([
-        { accountId: 'not-a-network-0x123', case: 'an unknown network' },
         {
-            accountId: `${Network.ETHEREUM_SEPOLIA}-not-an-address`,
+            network: 'not-a-network' as Network,
+            address: '0x123',
+            case: 'an unknown network',
+        },
+        {
+            network: Network.ETHEREUM_SEPOLIA,
+            address: 'not-an-address',
             case: 'a malformed address',
         },
-    ])('sends no account lookup for $case', async ({ accountId }) => {
+    ])('sends no account lookup for $case', async ({ network, address }) => {
         await expect(
             createTestComponent({
-                params: Promise.resolve({ workspaceId: 'demo', accountId }),
+                params: Promise.resolve({ network, address }),
             }),
         ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
         expect(resolveAccountTypeSpy).not.toHaveBeenCalled();
     });
 
-    it('looks up the type of the account of the route', async () => {
+    it('looks up the type of the account on the path', async () => {
         await createTestComponent();
 
         expect(resolveAccountTypeSpy).toHaveBeenCalledWith(accountId);

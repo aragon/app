@@ -28,6 +28,8 @@ import {
 } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 import { WorkspaceMenuItem } from '../workspaceMenuItem';
@@ -44,7 +46,7 @@ export interface IWorkspaceAccountSelectorProps {
 }
 
 /**
- * Section opened when the current URL names none, e.g. on the bare workspace URL before it redirects.
+ * Section opened when the current page belongs to none, or when the new scope lacks it.
  */
 const fallbackSection = 'overview';
 
@@ -52,8 +54,9 @@ const fallbackSection = 'overview';
  * Global account selector of the workspace pages, displaying the avatar and name of every account option. Its trigger
  * is a full-width row, rendered in the sidebar and in the navigation dialog.
  *
- * Every option is a link to the same section under another account, not a piece of state: the account lives on the
- * route, so switching account is a navigation.
+ * Every option is a link to the same section under another scope, not a piece of state: the scope lives on the URL,
+ * so switching account is a navigation. On an account page it opens the parent section (a proposal → proposals, a
+ * member → members, anything else → overview), as the page account stays what it is whatever the scope.
  *
  * Options render through the app's `next/link`, so they open in a new tab, show their target on hover, read as links
  * to a screen reader and navigate client-side. A full page load would discard the workspace registry, which cannot be
@@ -66,6 +69,7 @@ export const WorkspaceAccountSelector: React.FC<
 
     const { t } = useTranslations();
     const pathname = usePathname();
+    const { ws } = useWorkspaceUrlParams();
 
     const { options, activeOption } = useWorkspaceAccountOptions();
 
@@ -81,32 +85,43 @@ export const WorkspaceAccountSelector: React.FC<
     );
     const { daos } = useWorkspaceDaos(optionAccounts);
 
+    // The section of the page, or its parent section on an account page: the page account is not the scope, so a new
+    // scope leaves the account page for the section it belongs to. A section some scopes lack (proposals) opens on the
+    // overview for them. The workspace page itself is kept, with the new scope.
+    const pathWorkspaceId = workspaceUrlUtils.getPathWorkspaceId(pathname);
     const section =
-        workspaceUtils.getAccountScopeSection(pathname) ?? fallbackSection;
-    // Some sections exist for some scopes alone (proposals, permissions, settings): an option that does not have the
-    // current one opens on the overview. A segment the app has no route for is kept as is: it is not found under every
-    // scope alike.
+        workspaceUrlUtils.getPathSection(pathname) ?? fallbackSection;
     const optionLinks = useMemo(
         () =>
             options.map((option) => {
-                const isServed =
-                    !workspaceUtils.isAccountSection(section) ||
-                    workspaceUtils.isSectionServed(section, {
-                        isAllAccounts: option.isAllAccounts,
-                        accountType: option.account?.type,
-                    });
-                const optionSection = isServed ? section : fallbackSection;
+                const scope = option.isAllAccounts ? undefined : option.id;
 
+                if (pathWorkspaceId != null) {
+                    return {
+                        option,
+                        url: workspaceUrlUtils.getWorkspacePageUrl(
+                            pathWorkspaceId,
+                            'settings',
+                            { scope },
+                        ),
+                    };
+                }
+
+                const isServed = workspaceUtils.isSectionServed(section, {
+                    isAllAccounts: option.isAllAccounts,
+                    accountType: option.account?.type,
+                });
+
+                // Built afresh, so the filters of the previous scope are dropped.
                 return {
                     option,
-                    url: workspaceUtils.getAccountScopeUrl(
-                        workspaceId,
-                        option.id,
-                        optionSection,
+                    url: workspaceUrlUtils.getSectionUrl(
+                        isServed ? section : fallbackSection,
+                        { ws, scope },
                     ),
                 };
             }),
-        [options, workspaceId, section],
+        [options, pathWorkspaceId, section, ws],
     );
 
     const handleAddAccounts = useWorkspaceAddAccountsDialog(workspaceId);

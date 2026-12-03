@@ -1,7 +1,9 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import * as NextNavigation from 'next/navigation';
 import type { ReactNode } from 'react';
+import { getAddress } from 'viem';
 import { generateProposal } from '@/modules/governance/testUtils';
 import {
     daoService,
@@ -107,12 +109,23 @@ describe('<WorkspaceProposalList /> component', () => {
         ...response,
     });
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(query) as unknown as ReturnType<
+                typeof NextNavigation.useSearchParams
+            >,
+        );
+
     beforeEach(() => {
+        mockSearchParams('');
         getProposalListSpy.mockResolvedValue(buildResponse());
         getDaoSpy.mockResolvedValue(generateDao());
     });
 
     afterEach(() => {
+        useSearchParamsSpy.mockReset();
         getProposalListSpy.mockReset();
         getDaoSpy.mockReset();
         useDaoOverridesMock.mockReturnValue({
@@ -136,7 +149,6 @@ describe('<WorkspaceProposalList /> component', () => {
         const completeProps: IWorkspaceProposalListProps = {
             accounts: [buildAccount(nextAddress())],
             pageSize: 10,
-            workspaceId: 'demo',
             ...props,
         };
 
@@ -235,7 +247,8 @@ describe('<WorkspaceProposalList /> component', () => {
         expect(screen.queryByText('Embedded DAO name')).not.toBeInTheDocument();
     });
 
-    it('links each row into the scope of the account its proposal belongs to', async () => {
+    it('links each row to the proposal page of its account, keeping the workspace selection', async () => {
+        mockSearchParams('ws=demo');
         const firstAddress = nextAddress();
         const secondAddress = nextAddress();
         const firstAccount = buildAccount(firstAddress);
@@ -291,8 +304,8 @@ describe('<WorkspaceProposalList /> component', () => {
         await screen.findAllByRole('link');
 
         expect(rowLinks().map((link) => link.getAttribute('href'))).toEqual([
-            `/workspace/demo/${firstAccount.id}/proposals/MUL-4`,
-            `/workspace/demo/${secondAccount.id}/proposals/TOK-4`,
+            `/account/${network}/${getAddress(firstAddress)}/proposals/MUL-4?ws=demo`,
+            `/account/${network}/${getAddress(secondAddress)}/proposals/TOK-4?ws=demo`,
         ]);
     });
 

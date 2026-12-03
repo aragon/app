@@ -1,9 +1,7 @@
 'use client';
 
-import { useParams } from 'next/navigation';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspacePageParams } from '@/shared/types';
 import { WorkspaceAccountStateCard } from '../../components/workspaceAccountStateCard';
 import { WorkspaceTransactionList } from '../../components/workspaceTransactionList';
 import { WorkspaceTransactionsAsideCard } from '../../components/workspaceTransactionsAsideCard';
@@ -18,7 +16,7 @@ export interface IWorkspaceTransactionsPageClientProps {
 }
 
 /**
- * Transactions of a workspace, scoped to the account on the route.
+ * Transactions of a workspace, scoped to the selection (`scope`).
  *
  * One page serves both scopes, as the assets page does: every scope reads the same workspace query endpoint, so a
  * single account sums into the aggregated view, and a Safe account — which has no DAO page to delegate to — is
@@ -30,10 +28,8 @@ export const WorkspaceTransactionsPageClient: React.FC<
     const { pageSize } = props;
 
     const { t } = useTranslations();
-    const { workspaceId } =
-        useParams<Pick<IWorkspacePageParams, 'workspaceId'>>();
 
-    // Every account of the workspace, or just the one the route names, held by the workspace or not.
+    // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const {
         activeOption,
         scopedAccounts: accountsToDisplay,
@@ -48,7 +44,6 @@ export const WorkspaceTransactionsPageClient: React.FC<
         !isScopePending;
 
     const createTransactionAction = useWorkspaceCreateTransactionAction({
-        workspaceId,
         accounts: accountsToDisplay,
         selectedAccount: activeOption?.account,
     });

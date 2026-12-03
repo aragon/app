@@ -15,6 +15,7 @@ import {
 } from '@/modules/workspace/api/workspaceService';
 import * as useWorkspaceAccountOptionsModule from '@/modules/workspace/hooks/useWorkspaceAccountOptions';
 import * as useWorkspaceTodoDataModule from '@/modules/workspace/hooks/useWorkspaceTodoData';
+import * as useWorkspaceUrlParamsModule from '@/modules/workspace/hooks/useWorkspaceUrlParams';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
@@ -63,6 +64,10 @@ describe('<NavigationWorkspace /> component', () => {
         UseConnectWallet,
         'useConnectWallet',
     );
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
 
     const address = '0x251D7a1B2a0Fd2E6C2b6A6dC6fBf3c1E8a2E96B8';
     const account: IWorkspaceAccount = {
@@ -100,7 +105,13 @@ describe('<NavigationWorkspace /> component', () => {
     };
 
     beforeEach(() => {
-        usePathnameSpy.mockReturnValue(`/workspace/demo/${account.id}/assets`);
+        usePathnameSpy.mockReturnValue('/assets');
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ws: workspace.id,
+            scope: account.id,
+            workspaceId: workspace.id,
+            isPathWorkspace: false,
+        });
         mockWallet(true);
         useEnsNameSpy.mockReturnValue({
             data: 'me.eth',
@@ -110,7 +121,7 @@ describe('<NavigationWorkspace /> component', () => {
         } as ReturnType<typeof WorkspaceServiceModule.useWorkspace>);
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId: account.id,
+            scope: account.id,
             isAllAccounts: false,
             scopedAccounts: [account],
             isPending: false,
@@ -141,6 +152,7 @@ describe('<NavigationWorkspace /> component', () => {
         useConnectedUserSpy.mockReset();
         useDialogContextSpy.mockReset();
         useConnectWalletSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -188,14 +200,14 @@ describe('<NavigationWorkspace /> component', () => {
         });
         expect(item).toHaveAttribute(
             'href',
-            `/workspace/demo/${account.id}/todos`,
+            `/todos?ws=demo&scope=${account.id}`,
         );
         expect(item).not.toHaveAttribute('aria-current');
         expect(within(item).getByText('2')).toBeInTheDocument();
     });
 
     it('marks the To do item as current on the To do page', async () => {
-        usePathnameSpy.mockReturnValue(`/workspace/demo/${account.id}/todos`);
+        usePathnameSpy.mockReturnValue('/todos');
         render(createTestComponent());
 
         await openSidebarMenu();

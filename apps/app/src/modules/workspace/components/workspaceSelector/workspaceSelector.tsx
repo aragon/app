@@ -8,10 +8,8 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWorkspace, useWorkspaceList } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceMenuItem } from '../workspaceMenuItem';
 
 export interface IWorkspaceSelectorProps {
@@ -38,15 +36,9 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
     });
     const { data: workspaces = [] } = useWorkspaceList();
 
-    // The account scope belongs to the previous workspace, so the new one opens on its aggregated overview.
+    // The scope belongs to the previous workspace, so the new one opens on its overview on "All accounts".
     const handleSelectWorkspace = (id: string) =>
-        router.push(
-            workspaceUtils.getAccountScopeUrl(
-                id,
-                workspaceAllAccountsSegment,
-                'overview',
-            ),
-        );
+        router.push(workspaceUrlUtils.getSectionUrl('overview', { ws: id }));
 
     return (
         <Dropdown.Container
@@ -108,7 +100,10 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 aria-label={t('app.workspace.workspaceSelector.settingsLabel', {
                     workspace: workspace?.name,
                 })}
-                href={workspaceUtils.getWorkspaceAdminUrl(workspaceId)}
+                href={workspaceUrlUtils.getWorkspacePageUrl(
+                    workspaceId,
+                    'settings',
+                )}
                 icon={IconType.SETTINGS}
                 label={t('app.workspace.workspaceSelector.settings')}
             />

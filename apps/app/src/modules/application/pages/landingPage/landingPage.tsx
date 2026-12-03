@@ -15,21 +15,16 @@ import {
     workspaceServiceKeys,
 } from '@/modules/workspace/api/workspaceService';
 import workspaceDemoFixture from '@/modules/workspace/fixtures/workspaceDemo.fixture.json';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '@/modules/workspace/utils/workspaceUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonLogo } from '@/shared/components/aragonLogo';
 import { Link } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
 
 const privacyUrl = 'https://aragon.org/privacy-policy';
 const termsUrl = 'https://aragon.org/terms-and-conditions';
-const demoWorkspaceUrl = workspaceUtils.getAccountScopeUrl(
-    'aragon-demo',
-    workspaceAllAccountsSegment,
-    'overview',
-);
+const demoWorkspaceUrl = workspaceUrlUtils.getSectionUrl('overview', {
+    ws: 'aragon-demo',
+});
 
 export const LandingPage: React.FC = () => {
     const { t } = useTranslations();

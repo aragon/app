@@ -4,6 +4,7 @@ import type { IGetWorkspaceParams } from './workspaceService.api';
 export enum WorkspaceServiceKey {
     WORKSPACE = 'WORKSPACE',
     WORKSPACE_LIST = 'WORKSPACE_LIST',
+    DEFAULT_WORKSPACE_ID = 'DEFAULT_WORKSPACE_ID',
 }
 
 export const workspaceServiceKeys = {
@@ -19,4 +20,5 @@ export const workspaceServiceKeys = {
         scope == null
             ? [WorkspaceServiceKey.WORKSPACE_LIST]
             : [WorkspaceServiceKey.WORKSPACE_LIST, scope],
+    defaultWorkspaceId: () => [WorkspaceServiceKey.DEFAULT_WORKSPACE_ID],
 };

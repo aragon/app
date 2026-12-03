@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { type ChangeEvent, type ComponentProps, useState } from 'react';
+import { type ChangeEvent, type ComponentProps, useEffect, useRef, useState } from 'react';
 import { AvatarIcon } from '../../avatars';
 import { Button } from '../../button';
 import { useGukCoreContext } from '../../gukCoreProvider';
@@ -75,6 +75,24 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
 
     const [isFocused, setIsFocused] = useState(false);
 
+    const inputRef = useRef<HTMLInputElement>(null);
+    const hasSyncedTypedValueRef = useRef(false);
+
+    // Text typed into the server-rendered input before hydration fires no change event, so the first effect hands it
+    // to the consumer. The ref keeps StrictMode's second effect run from calling it again.
+    useEffect(() => {
+        if (hasSyncedTypedValueRef.current) {
+            return;
+        }
+
+        hasSyncedTypedValueRef.current = true;
+        const typedValue = inputRef.current?.value;
+
+        if (typedValue && typedValue !== searchValue) {
+            onSearchValueChange(typedValue);
+        }
+    }, [searchValue, onSearchValueChange]);
+
     const { state } = useDataListContext();
 
     const { copy } = useGukCoreContext();
@@ -121,6 +139,7 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                     onChange={handleSearchValueChange}
                     onFocus={handleInputFocus}
                     placeholder={placeholder}
+                    ref={inputRef}
                     type="search"
                     value={searchValue}
                 />

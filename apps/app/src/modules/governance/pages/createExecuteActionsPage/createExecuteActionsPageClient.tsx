@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -39,6 +40,7 @@ export const CreateExecuteActionsPageClient: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const returnTo = useWizardReturnTo();
 
     useExecutePermissionCheckGuard({ daoId, exitPath });
 
@@ -64,6 +66,9 @@ export const CreateExecuteActionsPageClient: React.FC<
             daoId,
             actions: values.actions,
             prepareActions,
+            // Exit of the wizard as its close link has it; undefined on a DAO route, where the dialog falls back to
+            // the transactions of the DAO.
+            successUrl: returnTo ?? exitPath,
         };
         plausibleAnalyticsUtils.track('wizard_submit', {
             flow: 'direct_execute_actions',

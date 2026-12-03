@@ -28,13 +28,10 @@ import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard'
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceCreateTransactionAction } from '../../hooks/useWorkspaceCreateTransactionAction';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceSafeDashboardPageClientProps {
-    /**
-     * ID of the workspace the account is looked at in.
-     */
-    workspaceId: string;
     /**
      * Network the Safe is deployed on.
      */
@@ -64,16 +61,17 @@ const dashboardAssetsCount = 3;
 export const WorkspaceSafeDashboardPageClient: React.FC<
     IWorkspaceSafeDashboardPageClientProps
 > = (props) => {
-    const { workspaceId, network, address: rawAddress } = props;
+    const { network, address: rawAddress } = props;
 
     const { t } = useTranslations();
+    const { ws, scope } = useWorkspaceUrlParams();
     const { activeOption, scopedAccounts, isPending } =
         useWorkspaceAccountOptions();
 
     const [queuedCount, setQueuedCount] = useState<number>();
     const [assetsCount, setAssetsCount] = useState<number>();
 
-    // The Safe service requires a checksummed address, which the route does not guarantee.
+    // The Safe service requires a checksummed address, which the URL does not guarantee.
     const address = addressUtils.getChecksum(rawAddress);
 
     const isSafeServed = safeShortNameFromNetwork(network) != null;
@@ -87,8 +85,6 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
 
     const account = activeOption?.account;
     const name = activeOption?.label ?? addressUtils.truncateAddress(address);
-
-    const accountId = workspaceUtils.buildAccountId({ network, address });
 
     const assetAccounts = scopedAccounts.map((scopedAccount) => ({
         network: scopedAccount.network,
@@ -107,7 +103,6 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
     );
 
     const createTransactionAction = useWorkspaceCreateTransactionAction({
-        workspaceId,
         accounts: scopedAccounts,
         selectedAccount: account,
     });
@@ -218,10 +213,12 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
                         {hasAssets && (
                             <Button
                                 className="self-start"
-                                href={workspaceUtils.getAccountScopeUrl(
-                                    workspaceId,
-                                    accountId,
+                                href={workspaceUrlUtils.getSectionUrl(
                                     'assets',
+                                    {
+                                        ws,
+                                        scope,
+                                    },
                                 )}
                                 iconRight={IconType.CHEVRON_RIGHT}
                                 size="md"

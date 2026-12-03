@@ -12,28 +12,23 @@ import {
 import { useWorkspace } from '../../api/workspaceService';
 import { WorkspaceAccountItem } from '../../components/workspaceAccountItem';
 import { WorkspaceTodoPreview } from '../../components/workspaceTodoPreview';
+import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 
-export interface IWorkspaceDetailsPageClientProps {
-    /**
-     * ID of the workspace to display.
-     */
-    workspaceId: string;
-}
+export interface IWorkspaceDetailsPageClientProps {}
 
 const dashboardTodosCount = 3;
 
 /**
  * Overview of a workspace: its metadata, what is waiting on the connected wallet and the accounts it aggregates.
  *
- * This is the aggregated overview, which is also the state a workspace holding no DAO account is always in; the
- * dashboard of a single account is an account-scoped page of its own.
+ * This is the overview on "All accounts", which is also the state a workspace holding no DAO account is always in;
+ * the dashboard of a single account is the overview scoped to it (`WorkspaceAccountOverviewPage`).
  *
  * Resolves the workspace client-side because the mocked registry lives on local storage and is therefore not
  * readable during a server prefetch (see `docs/projectDocs/createWorkspace.md`). It owns no loading or error state:
@@ -42,8 +37,9 @@ const dashboardTodosCount = 3;
  */
 export const WorkspaceDetailsPageClient: React.FC<
     IWorkspaceDetailsPageClientProps
-> = (props) => {
-    const { workspaceId } = props;
+> = () => {
+    const workspaceId = useCurrentWorkspaceId();
+    const { ws } = useWorkspaceUrlParams();
 
     const { t } = useTranslations();
     const handleAddAccounts = useWorkspaceAddAccountsDialog(workspaceId);
@@ -119,12 +115,10 @@ export const WorkspaceDetailsPageClient: React.FC<
                             <WorkspaceTodoPreview
                                 accounts={accounts}
                                 previewSize={dashboardTodosCount}
-                                viewAllHref={workspaceUtils.getAccountScopeUrl(
-                                    workspaceId,
-                                    workspaceAllAccountsSegment,
+                                viewAllHref={workspaceUrlUtils.getSectionUrl(
                                     'todos',
+                                    { ws },
                                 )}
-                                workspaceId={workspaceId}
                             />
                         </Page.MainSection>
                     )}
@@ -169,7 +163,6 @@ export const WorkspaceDetailsPageClient: React.FC<
                                     )}
                                     dao={daos[account.id]}
                                     key={account.id}
-                                    workspaceId={workspaceId}
                                 />
                             ))}
                         </div>

@@ -19,10 +19,6 @@ export interface IWorkspaceTodoListProps {
      */
     accounts: IWorkspaceAccount[];
     /**
-     * ID of the workspace, which the rows link into.
-     */
-    workspaceId: string;
-    /**
      * Number of to-dos displayed per page.
      */
     pageSize: number;
@@ -41,8 +37,7 @@ export interface IWorkspaceTodoListProps {
  * on, then the Safe transactions it can still sign. Its states are the ones of `useWorkspaceTodoListData`.
  */
 export const WorkspaceTodoList: React.FC<IWorkspaceTodoListProps> = (props) => {
-    const { accounts, workspaceId, pageSize, isPending, isSingleAccount } =
-        props;
+    const { accounts, pageSize, isPending, isSingleAccount } = props;
 
     const { t } = useTranslations();
 
@@ -68,7 +63,6 @@ export const WorkspaceTodoList: React.FC<IWorkspaceTodoListProps> = (props) => {
                     <WorkspaceTodoListItem
                         key={workspaceTodoUtils.getTodoKey(todo)}
                         todo={todo}
-                        workspaceId={workspaceId}
                     />
                 ))}
             </DataListContainer>

@@ -2,19 +2,21 @@
 import { notFound } from 'next/navigation-original';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspacePageParams } from '@/shared/types';
+import type { IPageSearchParams } from '@/shared/types';
+import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { WorkspaceTodosPageClient } from './workspaceTodosPageClient';
 
 export interface IWorkspaceTodosPageProps {
     /**
-     * URL parameters of the page.
+     * Search parameters of the page, carrying the workspace selection.
      */
-    params: Promise<IWorkspacePageParams>;
+    searchParams: Promise<IPageSearchParams>;
 }
 
 /**
- * To-dos of the connected wallet across a workspace, serving both the aggregated route and the account-scoped one,
- * which re-export this same page. The client resolves which accounts to read from the route.
+ * `/todos`: the to-dos of the connected wallet across the scope, every account of the workspace or one account.
+ *
+ * The client is keyed by the scope, so its state starts over when the scope changes.
  *
  * Nothing is prefetched: to-dos belong to the wallet, which only the client knows, and the account list lives in
  * the local-storage registry (see `docs/projectDocs/createWorkspace.md`).
@@ -22,17 +24,21 @@ export interface IWorkspaceTodosPageProps {
 export const WorkspaceTodosPage: React.FC<IWorkspaceTodosPageProps> = async (
     props,
 ) => {
-    const { params } = props;
+    const { searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
     }
 
-    const { workspaceId } = await params;
+    // Validates the scope, redirecting a URL that cannot be served; the client resolves the accounts it reads.
+    const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
+        'todos',
+        await searchParams,
+    );
 
     return (
         <Page.Container>
-            <WorkspaceTodosPageClient workspaceId={workspaceId} />
+            <WorkspaceTodosPageClient key={scopeAccount?.accountId} />
         </Page.Container>
     );
 };

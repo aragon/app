@@ -7,14 +7,13 @@ import type {
     IPageSearchParams,
     IWorkspaceAccountMemberPageParams,
 } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     type IWorkspaceAccountRef,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 interface IGetAccountMemberParams extends IWorkspaceAccountRef {
     /**
@@ -56,16 +55,19 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
      */
     params: Promise<IWorkspaceAccountMemberPageParams>;
     /**
-     * Search parameters of the page. Only `voteListFilterParam` is read: the body the reader was linked through.
+     * Search parameters of the page: the workspace selection, carried on a redirect, and `voteListFilterParam`, the
+     * body the reader was linked through.
      */
     searchParams?: Promise<IPageSearchParams>;
 }
 
 /**
- * Details of one member of one account of a workspace.
+ * `/account/{network}/{address}/members/{memberAddress}`: details of one member of one account.
  *
- * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it redirects to its
- * members page before the member lookup.
+ * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it is a 404 before the member
+ * lookup, as any account page an account type does not have is (ADR Q1). A member the DAO does not have is a stale
+ * link rather than a wrong page, so it redirects to `/members`, keeping `ws` and `scope`, i.e. the members of the
+ * scope the reader is on.
  *
  * The DAO branch is unchanged: the DAO member page is rendered as is and only the shape of the route parameters is
  * adapted. Its address-validation fallbacks (invalid address, non-checksummed redirect) build `/dao/…` URLs, so the
@@ -80,28 +82,32 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
         notFound();
     }
 
-    const { workspaceId, accountId, address: memberAddress } = await params;
-    const { network, address } = daoUtils.parseDaoId(accountId);
+    const { network, address, memberAddress } = await params;
+    const accountId = workspaceAccountInfoUtils.getAccountId({
+        network,
+        address,
+    });
+    const memberSearchParams = (await searchParams) ?? {};
+    const workspaceParams = workspaceUrlUtils.getUrlParams(memberSearchParams);
+    // The members of the scope the reader is on, which the account page leaves as it is.
+    const membersUrl = workspaceUrlUtils.getSectionUrl(
+        'members',
+        workspaceParams,
+    );
 
     const accountType =
         await workspaceAccountInfoUtils.resolveAccountType(accountId);
 
     switch (accountType) {
         case WorkspaceAccountType.SAFE:
-            return redirect(
-                workspaceUtils.getAccountScopeUrl(
-                    workspaceId,
-                    accountId,
-                    'members',
-                ),
-            );
+            // An account page the account type does not have, like a Safe's proposal (`WorkspaceSectionGuard`).
+            return notFound();
         case WorkspaceAccountType.DAO:
             break;
         default:
             return accountType satisfies never;
     }
 
-    const memberSearchParams = (await searchParams) ?? {};
     const bodyParam = memberSearchParams[voteListFilterParam];
     const linkedBodyId = typeof bodyParam === 'string' ? bodyParam : undefined;
 
@@ -117,13 +123,7 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
     // URL for a DAO account, and goes back to the members list; a partial one is no answer and degrades like a failure.
     const isCompleteLookup = memberList != null && !memberList.partial;
     if (isCompleteLookup && member == null) {
-        redirect(
-            workspaceUtils.getAccountScopeUrl(
-                workspaceId,
-                accountId,
-                'members',
-            ),
-        );
+        redirect(membersUrl);
     }
 
     const bodyPluginId =
@@ -137,6 +137,7 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
                 address: memberAddress,
             })}
             searchParams={Promise.resolve({ members: bodyPluginId })}
+            workspaceParams={workspaceParams}
         />
     );
 };

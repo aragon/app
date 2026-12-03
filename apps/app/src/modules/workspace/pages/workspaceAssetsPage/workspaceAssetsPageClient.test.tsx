@@ -1,7 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
-import * as NextNavigation from 'next/navigation';
 import { Network } from '@/shared/api/daoService';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import { ReactQueryWrapper } from '@/shared/testUtils';
@@ -350,9 +349,6 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
 
     // There is nothing to list for an account the lookup cannot place, so the page says what the account is instead.
     it('renders the state of an external account the lookup cannot place, without a retry', async () => {
-        const useParamsSpy = jest
-            .spyOn(NextNavigation, 'useParams')
-            .mockReturnValue({ workspaceId: 'demo' });
         const externalAccountId = `ethereum-sepolia-${nextAddresses().daoAddress}`;
         const { component } = createTestComponent(undefined, () => ({
             accountId: externalAccountId,
@@ -376,6 +372,5 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
         ).not.toBeInTheDocument();
         expect(assetsAsideCardSpy).not.toHaveBeenCalled();
         expect(getWorkspaceAssetsSpy).not.toHaveBeenCalled();
-        useParamsSpy.mockRestore();
     });
 });

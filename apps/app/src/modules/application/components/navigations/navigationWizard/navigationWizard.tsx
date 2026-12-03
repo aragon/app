@@ -10,10 +10,10 @@ import {
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import type { Route } from 'next';
-import { useSearchParams } from 'next/navigation';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
 import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
+import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { useEnsName } from '@/modules/ens';
 import type { IDao, ILinkedAccountSummary } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -56,21 +56,6 @@ export interface INavigationWizardProps extends INavigationContainerProps {
 }
 
 /**
- * Query parameter naming the page a wizard was opened from, so its exit returns there, e.g. the workspace a new one is
- * created from.
- */
-export const wizardReturnToParam = 'returnTo';
-
-// Only paths inside the app are honoured.
-// URL parsing rejects protocol-relative paths and backslashes.
-const isAppPath = (path: string | null): path is Route => {
-    if (path == null || !path.startsWith('/')) {
-        return false;
-    }
-
-    return new URL(path, 'https://app.local').origin === 'https://app.local';
-};
-/**
  * Resolves the display DAO info based on target address.
  * Returns the linked account if targeting a linked account, otherwise returns the parent DAO.
  */
@@ -103,8 +88,7 @@ const resolveDisplayDao = (
 export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const { name, dao, targetDaoAddress, exitPath, onExit } = props;
 
-    const returnTo = useSearchParams().get(wizardReturnToParam);
-    const exitHref = isAppPath(returnTo) ? returnTo : exitPath;
+    const exitHref = useWizardReturnTo() ?? exitPath;
 
     const { address } = useWalletAccount();
     const { data: displayName } = useEnsName(address, {

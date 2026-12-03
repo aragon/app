@@ -5,6 +5,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import * as NextNavigation from 'next/navigation';
 import { useEffect } from 'react';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { Network } from '@/shared/api/daoService';
@@ -106,7 +107,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     const asideCardMock = WorkspaceSafeAsideCard as jest.Mock;
 
     const open = jest.fn();
-    const createTransactionUrl = `/workspace/demo/${accountId}/create/transaction`;
+    const createTransactionUrl = `/account/${Network.ETHEREUM_SEPOLIA}/${address}/create/transaction?ws=demo&scope=${accountId}`;
 
     const safeAccount: IWorkspaceAccount = {
         id: accountId,
@@ -132,7 +133,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
 
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [activeOption],
-            accountId,
+            scope: accountId,
             activeOption,
             isAllAccounts: false,
             scopedAccounts: [safeAccount],
@@ -144,7 +145,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     const mockUnresolvedOption = () =>
         useWorkspaceAccountOptionsSpy.mockReturnValue({
             options: [],
-            accountId,
+            scope: accountId,
             activeOption: undefined,
             isAllAccounts: false,
             scopedAccounts: [],
@@ -179,7 +180,14 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
     };
 
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
     beforeEach(() => {
+        useSearchParamsSpy.mockReturnValue(
+            new URLSearchParams(
+                `ws=demo&scope=${accountId}`,
+            ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
+        );
         mockItemsCounts.queued = 2;
         mockItemsCounts.assets = 4;
         mockActiveOption();
@@ -203,6 +211,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     });
 
     afterEach(() => {
+        useSearchParamsSpy.mockReset();
         useSafeInfoSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         useWorkspaceAssetListSpy.mockReset();
@@ -218,7 +227,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         props?: Partial<IWorkspaceSafeDashboardPageClientProps>,
     ) => {
         const completeProps: IWorkspaceSafeDashboardPageClientProps = {
-            workspaceId: 'demo',
             network: Network.ETHEREUM_SEPOLIA,
             address,
             ...props,
@@ -347,7 +355,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         render(createTestComponent());
 
         expect(useWorkspaceCreateTransactionActionSpy).toHaveBeenCalledWith({
-            workspaceId: 'demo',
             accounts: [safeAccount],
             selectedAccount: safeAccount,
         });
@@ -419,7 +426,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
         expect(
             screen.getByRole('link', { name: /viewAllAssets/ }),
-        ).toHaveAttribute('href', `/workspace/demo/${accountId}/assets`);
+        ).toHaveAttribute('href', `/assets?ws=demo&scope=${accountId}`);
 
         await userEvent.click(
             screen.getByRole('button', { name: /useDepositAction\.label$/ }),

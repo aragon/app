@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation-server';
+import { notFound } from 'next/navigation-server';
 import type { ReactElement } from 'react';
 import * as layoutWizard from '@/modules/application/components/layouts/layoutWizard';
 import { Network } from '@/shared/api/daoService';
@@ -18,21 +18,18 @@ jest.mock('next/navigation-server', () => ({
     notFound: jest.fn(() => {
         throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
     }),
-    redirect: jest.fn(() => {
-        throw new Error('NEXT_REDIRECT');
-    }),
 }));
 
 describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
-    const redirectMock = redirect as jest.MockedFunction<typeof redirect>;
     const resolveAccountTypeSpy = jest.spyOn(
         workspaceAccountInfoUtils,
         'resolveAccountType',
     );
 
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-0x0000000000000000000000000000000000000001`;
+    const address = '0x0000000000000000000000000000000000000001';
+    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
 
     beforeEach(() => {
         isEnabledSpy.mockResolvedValue(true);
@@ -42,14 +39,16 @@ describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
         isEnabledSpy.mockReset();
         resolveAccountTypeSpy.mockReset();
         notFoundMock.mockClear();
-        redirectMock.mockClear();
     });
 
     const createTestComponent = async (
         props?: Partial<ILayoutWizardCreateWorkspaceTransactionProps>,
     ) => {
         const completeProps: ILayoutWizardCreateWorkspaceTransactionProps = {
-            params: Promise.resolve({ workspaceId: 'demo', accountId }),
+            params: Promise.resolve({
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+            }),
             children: <div>page</div>,
             ...props,
         };
@@ -75,7 +74,6 @@ describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
         expect(guard.type).toBe(WorkspaceSectionGuard);
         expect(guard.props).toEqual(
             expect.objectContaining({
-                workspaceId: 'demo',
                 accountId,
                 section: 'create',
                 subsection: 'transaction',
@@ -84,13 +82,12 @@ describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
         expect(layout.type).toBe(layoutWizard.LayoutWizard);
     });
 
-    it('redirects a DAO to its overview', async () => {
+    it('renders the 404 page for a DAO', async () => {
         resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.DAO);
         const { guard } = await createTestComponent();
 
-        await expect(runGuard(guard)).rejects.toThrow('NEXT_REDIRECT');
-        expect(redirectMock).toHaveBeenCalledWith(
-            `/workspace/demo/${accountId}/overview`,
+        await expect(runGuard(guard)).rejects.toThrow(
+            'NEXT_HTTP_ERROR_FALLBACK;404',
         );
     });
 
@@ -110,12 +107,12 @@ describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
         await expect(runGuard(guard)).resolves.toBe(layout);
     });
 
-    it('exits the wizard to the transactions of the account', async () => {
+    it('exits the wizard to the transactions scoped to the account', async () => {
         const { layout } = await createTestComponent();
 
         expect(layout.props).toEqual(
             expect.objectContaining({
-                exitPath: `/workspace/demo/${accountId}/transactions`,
+                exitPath: `/transactions?scope=${accountId}`,
                 name: 'app.workspace.layoutWizardCreateWorkspaceTransaction.name',
             }),
         );
@@ -128,14 +125,18 @@ describe('<LayoutWizardCreateWorkspaceTransaction /> component', () => {
         expect(layout.props.children).toBe(children);
     });
 
-    it.each(['all', 'not-an-account'])(
-        'renders the 404 page for the account segment %s',
-        async (segment) => {
+    it.each([
+        { network: 'unknown-network' as Network, address },
+        { network: Network.ETHEREUM_SEPOLIA, address: '0x123' },
+        { network: Network.ETHEREUM_SEPOLIA, address: 'not-an-address' },
+    ])(
+        'renders the 404 page for the account $network/$address',
+        async ({ network, address: accountAddress }) => {
             await expect(
                 createTestComponent({
                     params: Promise.resolve({
-                        workspaceId: 'demo',
-                        accountId: segment,
+                        network,
+                        address: accountAddress,
                     }),
                 }),
             ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');

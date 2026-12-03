@@ -1,15 +1,18 @@
-import { notFound } from 'next/navigation-server';
+import { notFound, redirect } from 'next/navigation-server';
 import { cache } from 'react';
-// biome-ignore lint/style/noRestrictedImports: server-only code cannot use the gov-ui-kit client shim; called with { strict: false } below.
-import { isAddress } from 'viem';
+import type { Network } from '@/shared/api/daoService';
+import type {
+    IPageSearchParams,
+    IWorkspaceAccountPageParams,
+} from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspaceAccountInfo,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import type { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
+import { type WorkspaceSection, workspaceUrlUtils } from '../workspaceUrlUtils';
 import { workspaceUtils } from '../workspaceUtils';
 
 export interface IWorkspaceAccountLookup {
@@ -23,21 +26,42 @@ export interface IWorkspaceAccountLookup {
     accountState?: WorkspaceAccountState;
 }
 
+export interface IWorkspaceScopeAccount {
+    /**
+     * ID of the account, the `scope` value as the URL spells it.
+     */
+    accountId: string;
+    /**
+     * Network of the account.
+     */
+    network: Network;
+    /**
+     * Address of the account, as the URL spells it.
+     */
+    address: string;
+    /**
+     * Type of the account.
+     */
+    type: WorkspaceAccountType;
+}
+
 class WorkspaceAccountInfoUtils {
+    /**
+     * ID of the account on the path of an account page, `{network}-{address}` with the address as the URL spells it.
+     * @param params - Route parameters of the account page.
+     * @returns The account ID.
+     */
+    getAccountId = (params: IWorkspaceAccountPageParams): string =>
+        `${params.network}-${params.address}`;
+
     /**
      * Whether an account ID is a supported network and an address, the check bot-probed URLs fail. Not strict about
      * the checksum: the backend accepts any casing.
      * @param accountId - ID of the account on the route, `{network}-{address}`.
      * @returns True when the ID can name an account.
      */
-    isValidAccountId = (accountId: string): boolean => {
-        const { network, address } = daoUtils.parseDaoId(accountId);
-
-        return (
-            networkUtils.isValidNetwork(network) &&
-            isAddress(address, { strict: false })
-        );
-    };
+    isValidAccountId = (accountId: string): boolean =>
+        workspaceUtils.parseAccountId(accountId) != null;
 
     /**
      * Looks the account of an account-scoped route up in the workspace accounts API. Never throws: a malformed ID
@@ -50,18 +74,18 @@ class WorkspaceAccountInfoUtils {
      */
     resolveAccount = cache(
         async (accountId: string): Promise<IWorkspaceAccountLookup> => {
-            if (!this.isValidAccountId(accountId)) {
+            const networkAddress = workspaceUtils.parseAccountId(accountId);
+
+            if (networkAddress == null) {
                 return {
                     accountInfo: undefined,
                     accountState: WorkspaceAccountState.NOT_FOUND,
                 };
             }
 
-            const { network, address } = daoUtils.parseDaoId(accountId);
-
             try {
                 const accountInfos = await workspaceQueryService.getAccounts({
-                    body: { accounts: [{ network, address }] },
+                    body: { accounts: [networkAddress] },
                 });
                 // The lookup names a single account, so its only entry is that account.
                 const accountInfo = accountInfos[0];
@@ -109,6 +133,82 @@ class WorkspaceAccountInfoUtils {
         }
 
         return accountType;
+    };
+
+    /**
+     * Resolves the `scope` of a section page, which the page branches on: undefined for "All accounts", otherwise the
+     * account it names. Redirects when the URL cannot be served as it is:
+     * - a malformed scope, or one naming an address that is neither a DAO nor a Safe, goes to the same section without
+     *   it, keeping `ws` and the other parameters (ADR Q3);
+     * - an account whose type lacks the section (a Safe on `/proposals`) goes to its overview, keeping `ws` and `scope`.
+     *
+     * Throws when the lookup cannot place the account, for the error boundary to catch.
+     * @param section - Section of the page.
+     * @param searchParams - Search parameters of the page.
+     * @returns The account in scope, or undefined for "All accounts".
+     */
+    resolveSectionScope = async (
+        section: WorkspaceSection,
+        searchParams: IPageSearchParams,
+    ): Promise<IWorkspaceScopeAccount | undefined> => {
+        const { ws, scope } = workspaceUrlUtils.getUrlParams(searchParams);
+
+        if (scope == null) {
+            return undefined;
+        }
+
+        const { accountInfo, accountState } = await this.resolveAccount(scope);
+
+        if (accountState === WorkspaceAccountState.NOT_FOUND) {
+            redirect(
+                workspaceUrlUtils.withWorkspaceParams(
+                    `/${section}?${this.toQueryString(searchParams)}`,
+                    { ws },
+                ),
+            );
+        }
+
+        const type = workspaceUtils.getAccountType(accountInfo);
+
+        if (type == null) {
+            throw new Error(
+                `workspaceAccountInfoUtils: the account in scope could not be verified (${accountState ?? 'no answer'}).`,
+            );
+        }
+
+        if (
+            !workspaceUtils.isSectionServed(section, {
+                isAllAccounts: false,
+                accountType: type,
+            })
+        ) {
+            redirect(
+                workspaceUrlUtils.getSectionUrl('overview', { ws, scope }),
+            );
+        }
+
+        const { network, address } = daoUtils.parseDaoId(scope);
+
+        return { accountId: scope, network, address, type };
+    };
+
+    /**
+     * Query string of the search parameters of a page, a repeated parameter kept with all its values.
+     */
+    private toQueryString = (searchParams: IPageSearchParams): string => {
+        const query = new URLSearchParams();
+
+        for (const [key, value] of Object.entries(searchParams)) {
+            const values = Array.isArray(value) ? value : [value];
+
+            for (const item of values) {
+                if (item != null) {
+                    query.append(key, item);
+                }
+            }
+        }
+
+        return query.toString();
     };
 }
 

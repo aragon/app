@@ -161,16 +161,21 @@ describe('workspaceTransaction utils', () => {
     });
 
     describe('getSafeTransactionUrl', () => {
-        it('names the transaction on the transactions of its account', () => {
+        it('names the transaction on the transactions of the scope, keeping the workspace selection', () => {
             expect(
-                workspaceTransactionUtils.getSafeTransactionUrl(
-                    'my-workspace',
-                    'ethereum-sepolia-0xSafe',
-                    '0xff54',
-                ),
+                workspaceTransactionUtils.getSafeTransactionUrl('0xff54', {
+                    ws: 'my-workspace',
+                    scope: 'ethereum-sepolia-0xSafe',
+                }),
             ).toBe(
-                `/workspace/my-workspace/ethereum-sepolia-0xSafe/transactions?${workspaceSafeTransactionParam}=0xff54`,
+                `/transactions?ws=my-workspace&scope=ethereum-sepolia-0xSafe&${workspaceSafeTransactionParam}=0xff54`,
             );
+        });
+
+        it('adds no workspace selection the URL does not carry', () => {
+            expect(
+                workspaceTransactionUtils.getSafeTransactionUrl('0xff54', {}),
+            ).toBe(`/transactions?${workspaceSafeTransactionParam}=0xff54`);
         });
     });
 });

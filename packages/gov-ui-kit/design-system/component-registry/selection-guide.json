@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "7e6ce158299bcc20737fff09c1886a01651980ae173d1b89535282312618bb5e",
+            "sha256": "8efc87a802268cecc931a257df5bfaf4e0cfd187413d9d40feef48716493e972",
             "totalRecords": 398,
             "entryCount": 147,
             "uiEntryCount": 140,
@@ -571,7 +571,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/breadcrumbs/breadcrumbs.tsx:30",
+                "source": "kit:src/core/components/breadcrumbs/breadcrumbs.tsx:35",
                 "stories": [
                     "kit:src/core/components/breadcrumbs/breadcrumbs.stories.tsx:1"
                 ]

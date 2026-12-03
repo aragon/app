@@ -116,9 +116,7 @@ describe('<AddWorkspaceDialog /> component', () => {
             },
         });
         await waitFor(() =>
-            expect(pushMock).toHaveBeenCalledWith(
-                '/workspace/new-workspace/all/overview',
-            ),
+            expect(pushMock).toHaveBeenCalledWith('/overview?ws=new-workspace'),
         );
         expect(closeMock).toHaveBeenCalledWith('WORKSPACE_ADD_WORKSPACE');
     });
@@ -165,9 +163,7 @@ describe('<AddWorkspaceDialog /> component', () => {
         await userEvent.upload(getFileInput(), buildFile('{"version":1}'));
 
         await waitFor(() =>
-            expect(pushMock).toHaveBeenCalledWith(
-                '/workspace/imported/all/overview',
-            ),
+            expect(pushMock).toHaveBeenCalledWith('/overview?ws=imported'),
         );
         expect(importWorkspaceSpy).toHaveBeenCalledWith('{"version":1}');
         expect(closeMock).toHaveBeenCalledWith('WORKSPACE_ADD_WORKSPACE');

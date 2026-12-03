@@ -1,8 +1,6 @@
 import { addressUtils } from '@aragon/gov-ui-kit';
-import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
@@ -10,14 +8,19 @@ import {
     useWorkspace,
 } from '../../api/workspaceService';
 import type { WorkspaceAccountState } from '../../constants/workspaceAccountState';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
+
+/**
+ * ID of the option aggregating every account of the workspace. It cannot collide with an account ID, which is always
+ * `{network}-{address}`.
+ */
+export const allAccountsOptionId = 'all';
 
 export interface IWorkspaceAccountOption {
     /**
-     * ID of the option, which is the account ID, or `workspaceAllAccountsSegment` for the aggregated one. It is
+     * ID of the option, which is the account ID, or `allAccountsOptionId` for the aggregated one. It is
      * also the account segment of the URL the option leads to.
      */
     id: string;
@@ -51,9 +54,9 @@ export interface IUseWorkspaceAccountOptionsResult {
      */
     options: IWorkspaceAccountOption[];
     /**
-     * Account segment of the current URL — an account ID, or `workspaceAllAccountsSegment`.
+     * Scope of the current URL as it spells it, undefined on "All accounts".
      */
-    accountId: string;
+    scope?: string;
     /**
      * Option the URL names: the aggregated one, an account of the workspace, or an external option for an account
      * the workspace does not hold. Undefined while the workspace loads and for a segment that is not an account ID.
@@ -78,33 +81,33 @@ export interface IUseWorkspaceAccountOptionsResult {
 /**
  * Accounts of the workspace the reader can switch to, plus the account the URL is scoped to.
  *
- * The account is read from the route rather than from a query parameter or from state, so there is nothing to keep
- * in sync: the URL is the selection. That is a hook and not a context because both reads below go through React
- * Query, whose cache already shares them across every component on the page.
+ * The account is read from the `scope` query parameter rather than from state, so there is nothing to keep in sync:
+ * the URL is the selection. On an account page it is the selector's scope, not the page account. That is a hook and
+ * not a context because both reads below go through React Query, whose cache already shares them across every
+ * component on the page.
  *
  * Every account of the workspace becomes an option, DAO and Safe alike, so a Safe can be scoped to like a DAO.
  *
  * The URL can name an account the workspace does not hold, e.g. after opening a shared link in another workspace.
  * That account becomes an **external** option rather than an undefined `activeOption`, which every page would read as
  * the aggregated scope: its type and name come from the accounts API (the same single-account query
- * `WorkspaceGateAccountPrompt` reads, so it is usually cached), and its `account` is only set once the type is known,
+ * `WorkspaceExternalAccountBanner` reads, so it is usually cached), and its `account` is only set once the type is known,
  * as every consumer branches on it. Pages read `scopedAccounts` instead of re-deriving the selection, so an external
  * account that is pending or unresolvable narrows the page to nothing rather than widening it to every account.
  *
- * `accountId` and `activeOption` are not interchangeable. `accountId` is the raw route segment, read only to build
+ * `scope` and `activeOption` are not interchangeable. `scope` is the raw query parameter, read only to build
  * links (`NavigationWorkspace`). `activeOption` is the resolved account, handed to the selector and the aside cards,
- * while pages narrow their requests by `scopedAccounts`. No page resolves the segment again: two resolvers drift.
+ * while pages narrow their requests by `scopedAccounts`. No page resolves the scope again: two resolvers drift.
  *
- * The account segment is resolved through `workspaceUtils.findAccountById` rather than by comparing ID strings:
- * stored IDs are checksummed by `buildAccountId` while `LayoutWorkspaceAccount` accepts any casing.
+ * The scope is resolved through `workspaceUtils.findAccountById` rather than by comparing ID strings: stored IDs are
+ * checksummed by `buildAccountId` while a URL may carry any casing.
  */
 export const useWorkspaceAccountOptions =
     (): IUseWorkspaceAccountOptionsResult => {
         const { t } = useTranslations();
 
-        // `accountId` is absent on the routes that are not account-scoped, which read as the aggregated segment.
-        const { workspaceId, accountId = workspaceAllAccountsSegment } =
-            useParams<Partial<IWorkspaceAccountPageParams>>();
+        // A URL without a scope is on "All accounts".
+        const { workspaceId, scope } = useWorkspaceUrlParams();
 
         const { data: workspace, isPending: isWorkspacePending } = useWorkspace(
             { urlParams: { id: workspaceId ?? '' } },
@@ -125,23 +128,28 @@ export const useWorkspaceAccountOptions =
             { enabled: accountRefs.length > 0 },
         );
 
-        const isAllAccounts = accountId === workspaceAllAccountsSegment;
+        const isAllAccounts = scope == null;
 
-        const activeAccount = workspaceUtils.findAccountById(
-            accounts ?? [],
-            accountId,
-        );
+        const activeAccount =
+            scope == null
+                ? undefined
+                : workspaceUtils.findAccountById(accounts ?? [], scope);
 
         // A valid account ID the loaded workspace does not hold.
-        const isExternal =
+        const externalScope =
             accounts != null &&
             activeAccount == null &&
-            workspaceUtils.resolveAccountScope(accountId) === accountId &&
-            !isAllAccounts;
+            workspaceUrlUtils.parseScope(scope) != null
+                ? scope
+                : undefined;
+        const isExternal = externalScope != null;
 
         const externalRef = useMemo(
-            () => (isExternal ? daoUtils.parseDaoId(accountId) : undefined),
-            [isExternal, accountId],
+            () =>
+                externalScope != null
+                    ? daoUtils.parseDaoId(externalScope)
+                    : undefined,
+            [externalScope],
         );
         const {
             data: externalInfos,
@@ -170,7 +178,7 @@ export const useWorkspaceAccountOptions =
             }));
 
             const allAccountsOption = {
-                id: workspaceAllAccountsSegment,
+                id: allAccountsOptionId,
                 label: t(
                     'app.workspace.useWorkspaceAccountOptions.allAccounts',
                 ),
@@ -178,7 +186,7 @@ export const useWorkspaceAccountOptions =
                 isExternal: false,
             };
 
-            if (externalRef == null) {
+            if (externalRef == null || externalScope == null) {
                 return [allAccountsOption, ...accountOptions];
             }
 
@@ -202,8 +210,8 @@ export const useWorkspaceAccountOptions =
                     : undefined;
 
             const externalOption = {
-                // The route segment as is, so the option links to the page being looked at.
-                id: accountId,
+                // The scope as is, so the option names the account being looked at.
+                id: externalScope,
                 label:
                     externalInfo?.name ??
                     addressUtils.truncateAddress(externalRef.address),
@@ -217,14 +225,15 @@ export const useWorkspaceAccountOptions =
         }, [
             accounts,
             accountInfos,
-            accountId,
+            externalScope,
             externalRef,
             externalInfos,
             externalInfosError,
             t,
         ]);
 
-        const activeOptionId = activeAccount?.id ?? accountId;
+        const activeOptionId =
+            activeAccount?.id ?? scope ?? allAccountsOptionId;
         const activeOption = options.find(
             (option) => option.id === activeOptionId,
         );
@@ -240,7 +249,7 @@ export const useWorkspaceAccountOptions =
 
         return {
             options,
-            accountId,
+            scope,
             activeOption,
             isAllAccounts,
             scopedAccounts,

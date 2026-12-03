@@ -27,7 +27,7 @@ import type { IWorkspaceTodoListItemProps } from './workspaceTodoListItem';
 // The row is tested on its own; here it only needs to say which to-do it renders.
 jest.mock('./workspaceTodoListItem', () => ({
     WorkspaceTodoListItem: (props: IWorkspaceTodoListItemProps) => (
-        <p>{`todo-row ${props.todo.type} ${props.workspaceId}`}</p>
+        <p>{`todo-row ${props.todo.type}`}</p>
     ),
 }));
 
@@ -83,7 +83,6 @@ describe('<WorkspaceTodoList /> component', () => {
     const createTestComponent = (props?: Partial<IWorkspaceTodoListProps>) => {
         const completeProps: IWorkspaceTodoListProps = {
             accounts: [account],
-            workspaceId: 'test-workspace',
             pageSize: 3,
             ...props,
         };
@@ -135,8 +134,8 @@ describe('<WorkspaceTodoList /> component', () => {
 
         const rows = screen.getAllByText(/todo-row/);
         expect(rows.map((row) => row.textContent)).toEqual([
-            `todo-row ${WorkspaceTodoType.PROPOSAL} test-workspace`,
-            `todo-row ${WorkspaceTodoType.TRANSACTION} test-workspace`,
+            `todo-row ${WorkspaceTodoType.PROPOSAL}`,
+            `todo-row ${WorkspaceTodoType.TRANSACTION}`,
         ]);
     });
 

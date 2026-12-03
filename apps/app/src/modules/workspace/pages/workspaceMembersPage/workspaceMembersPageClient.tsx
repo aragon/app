@@ -9,10 +9,6 @@ import { useWorkspaceMemberTabs } from '../../hooks/useWorkspaceMemberTabs';
 
 export interface IWorkspaceMembersPageClientProps {
     /**
-     * ID of the workspace.
-     */
-    workspaceId: string;
-    /**
      * Number of members to read per page.
      */
     pageSize: number;
@@ -30,7 +26,7 @@ export interface IWorkspaceMembersPageClientProps {
 export const WorkspaceMembersPageClient: React.FC<
     IWorkspaceMembersPageClientProps
 > = (props) => {
-    const { workspaceId, pageSize } = props;
+    const { pageSize } = props;
 
     const { t } = useTranslations();
 
@@ -55,7 +51,6 @@ export const WorkspaceMembersPageClient: React.FC<
                     accounts={accountsToDisplay}
                     isPending={isPending}
                     pageSize={pageSize}
-                    workspaceId={workspaceId}
                 />
             </Page.Main>
             <Page.Aside>

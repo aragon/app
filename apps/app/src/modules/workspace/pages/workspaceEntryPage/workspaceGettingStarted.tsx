@@ -21,7 +21,7 @@ import { networkUtils } from '@/shared/utils/networkUtils';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
-    useCreateDefaultWorkspace,
+    useAddWorkspaceAccounts,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import {
@@ -30,16 +30,26 @@ import {
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { workspaceWelcomeUtils } from '../../utils/workspaceWelcomeUtils';
 
+export interface IWorkspaceGettingStartedProps {
+    /**
+     * ID of the default workspace, which the accounts the wallet picks are added to.
+     */
+    workspaceId: string;
+}
+
 /**
- * Creates the first workspace from the accounts the wallet picks.
+ * Fills the default workspace, created by the app on the first visit, with the accounts the wallet picks.
  */
-export const WorkspaceGettingStarted: React.FC = () => {
+export const WorkspaceGettingStarted: React.FC<
+    IWorkspaceGettingStartedProps
+> = (props) => {
+    const { workspaceId } = props;
+
     const { t } = useTranslations();
     const router = useRouter();
     const queryClient = useQueryClient();
@@ -112,48 +122,55 @@ export const WorkspaceGettingStarted: React.FC = () => {
         });
 
     const handleSuccess = async (workspace: IWorkspace) => {
-        await queryClient.invalidateQueries({
-            queryKey: workspaceServiceKeys.workspaceList(),
-        });
+        await Promise.all([
+            queryClient.invalidateQueries({
+                queryKey: workspaceServiceKeys.workspace({
+                    urlParams: { id: workspace.id },
+                }),
+            }),
+            queryClient.invalidateQueries({
+                queryKey: workspaceServiceKeys.workspaceList(),
+            }),
+        ]);
+        workspaceOnboardingUtils.markOnboardingDone();
         // The workspace layout greets the user on arrival.
         workspaceWelcomeUtils.markPendingWelcome();
-        router.replace(
-            workspaceUtils.getAccountScopeUrl(
-                workspace.id,
-                workspaceAllAccountsSegment,
-                'overview',
-            ),
-        );
+        // The default workspace, which a URL without `ws` opens.
+        router.replace(workspaceUrlUtils.getSectionUrl('overview'));
     };
 
     // A ref, as a second click can land before the pending state renders.
-    const isCreatingRef = useRef(false);
+    const isAddingRef = useRef(false);
 
     const {
-        mutate: createWorkspace,
+        mutate: addWorkspaceAccounts,
         variables,
         isPending,
         isSuccess,
         isError,
-    } = useCreateDefaultWorkspace({
+    } = useAddWorkspaceAccounts({
         onSuccess: handleSuccess,
         onError: () => {
-            isCreatingRef.current = false;
+            isAddingRef.current = false;
         },
     });
 
-    const handleCreate = (accounts: IWorkspaceAccount[]) => {
-        if (isCreatingRef.current) {
+    // "Add accounts later" adds none, which leaves the workspace as it is.
+    const handleAdd = (accounts: IWorkspaceAccount[]) => {
+        if (isAddingRef.current) {
             return;
         }
 
-        isCreatingRef.current = true;
-        createWorkspace(accounts);
+        isAddingRef.current = true;
+        addWorkspaceAccounts({
+            urlParams: { id: workspaceId },
+            body: { accounts },
+        });
     };
 
     // Busy until the navigation leaves the page.
     const isBusy = isPending || isSuccess;
-    const isAddingLater = isBusy && variables?.length === 0;
+    const isAddingLater = isBusy && variables?.body.accounts.length === 0;
 
     const hasNoAccounts =
         address != null &&
@@ -302,7 +319,7 @@ export const WorkspaceGettingStarted: React.FC = () => {
                                     <Button
                                         disabled={isBusy}
                                         isLoading={isAddingLater}
-                                        onClick={() => handleCreate([])}
+                                        onClick={() => handleAdd([])}
                                         size="lg"
                                         variant="ghost"
                                     >
@@ -315,7 +332,7 @@ export const WorkspaceGettingStarted: React.FC = () => {
                                             selected.length === 0 || isBusy
                                         }
                                         isLoading={isBusy && !isAddingLater}
-                                        onClick={() => handleCreate(selected)}
+                                        onClick={() => handleAdd(selected)}
                                         size="lg"
                                         variant="primary"
                                     >

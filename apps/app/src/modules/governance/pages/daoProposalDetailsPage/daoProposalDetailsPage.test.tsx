@@ -13,6 +13,8 @@ import {
     type IDaoProposalDetailsPageProps,
 } from './daoProposalDetailsPage';
 
+import { DaoProposalDetailsPageClient } from './daoProposalDetailsPageClient';
+
 jest.mock('@tanstack/react-query', () => ({
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
     HydrationBoundary: (props: { children: ReactNode; state?: unknown }) => (
@@ -26,7 +28,9 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 
 jest.mock('./daoProposalDetailsPageClient', () => ({
-    DaoProposalDetailsPageClient: () => <div data-testid="page-client-mock" />,
+    DaoProposalDetailsPageClient: jest.fn(() => (
+        <div data-testid="page-client-mock" />
+    )),
 }));
 
 describe('<DaoProposalDetailsPage /> component', () => {
@@ -41,6 +45,7 @@ describe('<DaoProposalDetailsPage /> component', () => {
     afterEach(() => {
         fetchQuerySpy.mockReset();
         resolveDaoIdSpy.mockReset();
+        (DaoProposalDetailsPageClient as jest.Mock).mockClear();
     });
 
     const createTestComponent = async (
@@ -102,6 +107,17 @@ describe('<DaoProposalDetailsPage /> component', () => {
         expect(fetchQuerySpy.mock.calls[1][0].queryKey).toEqual(
             proposalActionsOptions({ urlParams: { id: params.proposalSlug } })
                 .queryKey,
+        );
+    });
+
+    it('hands the page client the workspace selection of a workspace page', async () => {
+        fetchQuerySpy.mockResolvedValueOnce({ id: 'proposal-id' });
+        const workspaceParams = { ws: 'workspace-id' };
+        render(await createTestComponent({ workspaceParams }));
+
+        expect(DaoProposalDetailsPageClient).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
+            undefined,
         );
     });
 

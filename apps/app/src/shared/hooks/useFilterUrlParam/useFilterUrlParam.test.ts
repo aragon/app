@@ -71,4 +71,26 @@ describe('useFilterUrlParam', () => {
         expect(searchParams.has('members')).toBe(false);
         expect(searchParams.get('keep')).toBe('1');
     });
+
+    it('keeps the workspace selection already on the URL when it writes its filter', () => {
+        window.history.replaceState(
+            null,
+            '',
+            '/proposals?ws=demo&scope=ethereum-mainnet-0xdao',
+        );
+
+        renderHook(() =>
+            useFilterUrlParam({
+                name: 'proposals',
+                fallbackValue: 'all',
+                validValues: ['all'],
+            }),
+        );
+
+        const searchParams = new URLSearchParams(window.location.search);
+        expect(window.location.pathname).toBe('/proposals');
+        expect(searchParams.get('ws')).toBe('demo');
+        expect(searchParams.get('scope')).toBe('ethereum-mainnet-0xdao');
+        expect(searchParams.get('proposals')).toBe('all');
+    });
 });

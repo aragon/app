@@ -3,104 +3,114 @@ import { navigationWorkspaceUtils } from './navigationWorkspaceUtils';
 
 describe('navigationWorkspace utils', () => {
     const workspaceId = 'demo';
-    const accountId =
-        'ethereum-sepolia-0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const scope = `ethereum-sepolia-${address}`;
+    const query = `ws=demo&scope=${scope}`;
+    const accountPath = `/account/ethereum-sepolia/${address}`;
 
     const visibleLinks = (
         links: ReturnType<typeof navigationWorkspaceUtils.buildLinks>,
     ) => links.filter((link) => !link.hidden).map((link) => link.link);
 
     describe('buildLinks', () => {
-        it('scopes the section links to an account whose type is not known yet, holding back the ones restricted by type', () => {
-            const links = navigationWorkspaceUtils.buildLinks(
-                workspaceId,
-                accountId,
-            );
+        it('carries the selection on the section links of an account whose type is not known yet, holding back the ones restricted by type', () => {
+            const links = navigationWorkspaceUtils.buildLinks({
+                ws: workspaceId,
+                scope,
+            });
 
             expect(visibleLinks(links)).toEqual([
-                `/workspace/demo/${accountId}/overview`,
-                `/workspace/demo/${accountId}/transactions`,
-                `/workspace/demo/${accountId}/assets`,
-                `/workspace/demo/${accountId}/members`,
+                `/overview?${query}`,
+                `/transactions?${query}`,
+                `/assets?${query}`,
+                `/members?${query}`,
             ]);
         });
 
-        it('lists every section of a DAO account', () => {
+        it('lists every section of a DAO account, its permissions and settings being its account pages', () => {
             const links = navigationWorkspaceUtils.buildLinks(
-                workspaceId,
-                accountId,
+                { ws: workspaceId, scope },
                 WorkspaceAccountType.DAO,
             );
 
             expect(visibleLinks(links)).toEqual([
-                `/workspace/demo/${accountId}/overview`,
-                `/workspace/demo/${accountId}/proposals`,
-                `/workspace/demo/${accountId}/transactions`,
-                `/workspace/demo/${accountId}/assets`,
-                `/workspace/demo/${accountId}/members`,
-                `/workspace/demo/${accountId}/permissions`,
-                `/workspace/demo/${accountId}/settings`,
+                `/overview?${query}`,
+                `/proposals?${query}`,
+                `/transactions?${query}`,
+                `/assets?${query}`,
+                `/members?${query}`,
+                `${accountPath}/permissions?${query}`,
+                `${accountPath}/settings?${query}`,
             ]);
+        });
+
+        it('checksums the account of the account page links', () => {
+            const lowercaseScope = `ethereum-sepolia-${address.toLowerCase()}`;
+            const links = navigationWorkspaceUtils.buildLinks(
+                { scope: lowercaseScope },
+                WorkspaceAccountType.DAO,
+            );
+
+            expect(visibleLinks(links)).toContain(
+                `${accountPath}/settings?scope=${lowercaseScope}`,
+            );
         });
 
         it('lists the settings of a Safe account, but not its proposals or permissions', () => {
             const links = navigationWorkspaceUtils.buildLinks(
-                workspaceId,
-                accountId,
+                { ws: workspaceId, scope },
                 WorkspaceAccountType.SAFE,
             );
 
             expect(visibleLinks(links)).toEqual([
-                `/workspace/demo/${accountId}/overview`,
-                `/workspace/demo/${accountId}/transactions`,
-                `/workspace/demo/${accountId}/assets`,
-                `/workspace/demo/${accountId}/members`,
-                `/workspace/demo/${accountId}/settings`,
+                `/overview?${query}`,
+                `/transactions?${query}`,
+                `/assets?${query}`,
+                `/members?${query}`,
+                `${accountPath}/settings?${query}`,
             ]);
         });
 
-        it('lists the proposals of the aggregated scope, but not permissions or settings', () => {
-            const links = navigationWorkspaceUtils.buildLinks(
-                workspaceId,
-                'all',
-            );
+        it('lists the proposals of "All accounts", but not permissions or settings', () => {
+            const links = navigationWorkspaceUtils.buildLinks({});
 
             expect(visibleLinks(links)).toEqual([
-                '/workspace/demo/all/overview',
-                '/workspace/demo/all/proposals',
-                '/workspace/demo/all/transactions',
-                '/workspace/demo/all/assets',
-                '/workspace/demo/all/members',
+                '/overview',
+                '/proposals',
+                '/transactions',
+                '/assets',
+                '/members',
             ]);
         });
 
-        it('falls back to the aggregated scope for a segment naming no account', () => {
+        it('hides the account pages for a scope naming no account', () => {
             const links = navigationWorkspaceUtils.buildLinks(
-                workspaceId,
-                'overview',
+                { scope: 'overview' },
+                WorkspaceAccountType.DAO,
             );
 
             expect(visibleLinks(links)).toEqual([
-                '/workspace/demo/all/overview',
-                '/workspace/demo/all/proposals',
-                '/workspace/demo/all/transactions',
-                '/workspace/demo/all/assets',
-                '/workspace/demo/all/members',
+                '/overview?scope=overview',
+                '/proposals?scope=overview',
+                '/transactions?scope=overview',
+                '/assets?scope=overview',
+                '/members?scope=overview',
             ]);
         });
     });
 
     describe('getTodosUrl', () => {
-        it('scopes the to-dos to the account', () => {
+        it('carries the selection on the to-dos URL', () => {
             expect(
-                navigationWorkspaceUtils.getTodosUrl(workspaceId, accountId),
-            ).toEqual(`/workspace/demo/${accountId}/todos`);
+                navigationWorkspaceUtils.getTodosUrl({
+                    ws: workspaceId,
+                    scope,
+                }),
+            ).toEqual(`/todos?${query}`);
         });
 
-        it('falls back to the aggregated scope without an account', () => {
-            expect(navigationWorkspaceUtils.getTodosUrl(workspaceId)).toEqual(
-                '/workspace/demo/all/todos',
-            );
+        it('links the bare to-dos page without a selection', () => {
+            expect(navigationWorkspaceUtils.getTodosUrl({})).toEqual('/todos');
         });
     });
 });

@@ -6,6 +6,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useIndexedProposalStatus } from '@/modules/governance/hooks/useIndexedProposalStatus';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { PluginInterfaceType, useDao } from '@/shared/api/daoService';
 import { usePinJson } from '@/shared/api/ipfsService/mutations';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -50,6 +51,8 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
         prepareActions,
         translationNamespace,
         transactionInfo,
+        indexingFallbackUrl,
+        workspaceParams,
     } = location.params;
 
     const { title, summary } = proposal;
@@ -57,6 +60,9 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
     const { t } = useTranslations();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    // Where the dialog leads when the new proposal has no page to open: not indexed in time, or no slug yet.
+    const proposalsFallbackUrl =
+        indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals');
     const [indexedProposalSlug, setIndexedProposalSlug] = useState<string>();
     const proposalDaoId = daoUtils.resolvePluginDaoId(daoId, plugin, dao);
     const rendersProposalStatusCard =
@@ -130,6 +136,25 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             ? `proposals/${slug.toUpperCase()}`
             : 'proposals';
 
+        // Inside a workspace the proposal opens on the page of the account it lives on, its linked account for a
+        // linked-account plugin, keeping the workspace selection. Without a slug there is no proposal page to open.
+        if (workspaceParams != null && dao != null) {
+            if (!slug) {
+                return proposalsFallbackUrl!;
+            }
+
+            const account = {
+                network: dao.network,
+                address: plugin.daoAddress ?? dao.address,
+            };
+
+            return workspaceUrlUtils.getAccountUrl(
+                account,
+                proposalPath,
+                workspaceParams,
+            );
+        }
+
         if (daoUtils.isLinkedAccountPlugin(plugin, dao)) {
             return `/dao/${dao!.network}/${plugin.daoAddress}/${proposalPath}`;
         }
@@ -190,7 +215,7 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             }}
             customSteps={customSteps}
             description={t(`${namespace}.description`)}
-            indexingFallbackUrl={daoUtils.getDaoUrl(dao, 'proposals')}
+            indexingFallbackUrl={proposalsFallbackUrl}
             intent={{ id: intentId, scope: intentScope }}
             network={dao?.network}
             onIndexed={rendersProposalStatusCard ? handleIndexed : undefined}

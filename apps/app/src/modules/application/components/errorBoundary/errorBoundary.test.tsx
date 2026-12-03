@@ -53,6 +53,23 @@ describe('<ErrorBoundary /> component', () => {
         expect(child.dataset.pathname).toEqual(pathname);
     });
 
+    it('resets the error state when the reset key changes on the same pathname', () => {
+        const children = 'test-child';
+        usePathnameSpy.mockReturnValue('/proposals');
+        const { rerender } = render(
+            createTestComponent({ children, resetKey: 'ws|scope-a' }),
+        );
+        const initialPathname = screen.getByText(children).dataset.pathname;
+
+        rerender(createTestComponent({ children, resetKey: 'ws|scope-b' }));
+
+        // The class resets its error state on a change of the value it receives as pathname.
+        expect(screen.getByText(children).dataset.pathname).not.toEqual(
+            initialPathname,
+        );
+        expect(initialPathname).toContain('/proposals');
+    });
+
     it('routes the default error action to Explore when workspaces are enabled', () => {
         usePathnameSpy.mockReturnValue('/test');
         render(createTestComponent(undefined, true));

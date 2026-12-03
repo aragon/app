@@ -1,4 +1,5 @@
 export {
+    allAccountsOptionId,
     type IUseWorkspaceAccountOptionsResult,
     type IWorkspaceAccountOption,
     useWorkspaceAccountOptions,

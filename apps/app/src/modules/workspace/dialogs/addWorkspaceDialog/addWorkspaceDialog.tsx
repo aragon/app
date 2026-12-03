@@ -15,10 +15,7 @@ import {
     useImportWorkspace,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
-import {
-    workspaceAllAccountsSegment,
-    workspaceUtils,
-} from '../../utils/workspaceUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IAddWorkspaceDialogProps extends IDialogComponentProps {}
 
@@ -47,18 +44,14 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
 
     const handleClose = () => close(location.id);
 
-    // The new workspace opens on its aggregated overview.
+    // The new workspace opens on its overview on "All accounts".
     const openWorkspace = async (workspace: IWorkspace) => {
         await queryClient.invalidateQueries({
             queryKey: workspaceServiceKeys.workspaceList(),
         });
         handleClose();
         router.push(
-            workspaceUtils.getAccountScopeUrl(
-                workspace.id,
-                workspaceAllAccountsSegment,
-                'overview',
-            ),
+            workspaceUrlUtils.getSectionUrl('overview', { ws: workspace.id }),
         );
     };
 

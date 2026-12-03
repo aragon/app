@@ -1,5 +1,6 @@
 import { addressUtils, ensUtils } from '@aragon/gov-ui-kit';
-import { getAddress } from 'viem';
+// biome-ignore lint/style/noRestrictedImports: parseAccountId also runs on server pages, where the gov-ui-kit client shim breaks; called with { strict: false } below.
+import { getAddress, isAddress } from 'viem';
 import { normalize } from 'viem/ens';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { Network } from '@/shared/api/daoService';
@@ -33,22 +34,9 @@ export interface IWorkspaceNetworkAddress {
 }
 
 /**
- * Fallback used when the workspace name contains no slug-safe character.
- */
-const fallbackWorkspaceSlug = 'workspace';
-
-/**
- * Value standing in for an account in the account segment of a workspace URL when the page aggregates every
- * account of the workspace, `/workspace/{workspaceId}/all/{section}`.
- *
- * The account segment is always filled: either by an account ID or by this. It cannot collide with one, as an
- * account ID is always `{network}-{address}`.
- */
-export const workspaceAllAccountsSegment = 'all';
-
-/**
- * Sections of `/workspace/{workspaceId}/{accountId}/{section}`, one per route folder under either `[accountId]` (pages
- * in `(workspacePage)`, wizards outside it). Any other segment 404s; so does `create` alone, a parent of wizards.
+ * Sections and account pages, one per route folder under `/account/{network}/{address}` (pages in `(workspace)`,
+ * wizards under `create` in `(wizard)`): the sections redirect to the root, `/{section}?scope`, the rest are the pages
+ * of the account. Any other segment 404s; so does `create` alone, a parent of wizards.
  */
 export const workspaceAccountSections = [
     'overview',
@@ -81,11 +69,12 @@ interface IWorkspaceSectionScopes {
 }
 
 /**
- * Sections of `/workspace/{workspaceId}/{accountId}/{section}` served for some scopes alone, with the scopes that have
- * them. A section left out is served for every scope. Read through `workspaceUtils.isSectionServed`.
+ * Sections and account pages served for some scopes alone, with the scopes that have them. A section left out is
+ * served for every scope. Read through `workspaceUtils.isSectionServed`.
  *
  * This is the single declaration of which account types have which section: the navigation hides links from it, the
- * account selector sends an option to its overview from it, and `WorkspaceSectionGuard` redirects a route from it.
+ * account selector sends an option to its overview from it, a section page redirects to the overview from it
+ * (`workspaceAccountInfoUtils.resolveSectionScope`), and `WorkspaceSectionGuard` 404s an account page from it.
  *
  * - proposals — the aggregated scope and a DAO account: a Safe has no proposals, and will not.
  * - permissions — a DAO account alone.
@@ -168,29 +157,44 @@ class WorkspaceUtils {
     };
 
     /**
-     * Finds the account of the given list that the account segment of a workspace URL names.
+     * Parses an account ID, e.g. the `scope` of a URL or the account of an account route. Checks the shape only,
+     * `{network}-{address}` with a known network and an address in any casing: whether the account exists is for the
+     * lookup to tell.
+     * @param accountId - ID of the account, `{network}-{address}`.
+     * @returns The network and address it names, or undefined when it names none.
+     */
+    parseAccountId = (
+        accountId: string,
+    ): IWorkspaceNetworkAddress | undefined => {
+        const { network, address } = daoUtils.parseDaoId(accountId);
+        const isValid =
+            networkUtils.isValidNetwork(network) &&
+            isAddress(address, { strict: false });
+
+        return isValid ? { network, address } : undefined;
+    };
+
+    /**
+     * Finds the account of the given list that an account ID names, e.g. the `scope` of a URL.
      *
      * Matches on network and address rather than on the ID string, because a stored ID is checksummed
-     * (`buildAccountId`) while a URL may carry any casing — `LayoutWorkspaceAccount` is deliberately not strict
-     * about the checksum, so a lowercase account on a shared link must resolve to the same account here.
+     * (`buildAccountId`) while a URL may carry any casing, so a lowercase account on a shared link must resolve to the
+     * same account here.
      *
-     * Returns undefined for the aggregated segment, for a segment that is not an account ID, and for an account the
-     * workspace does not hold. Callers that need to tell those apart have the segment itself.
+     * Returns undefined for an ID that names no account and for an account the list does not hold.
      * @param accounts - Accounts of the workspace.
-     * @param accountId - Account segment of the URL, i.e. an account ID or the aggregated sentinel.
+     * @param accountId - ID of the account, `{network}-{address}`.
      * @returns The matching account, or undefined when the list holds none.
      */
     findAccountById = (
         accounts: IWorkspaceAccount[],
         accountId: string,
     ): IWorkspaceAccount | undefined => {
-        if (
-            this.resolveAccountScope(accountId) === workspaceAllAccountsSegment
-        ) {
+        const networkAddress = this.parseAccountId(accountId);
+
+        if (networkAddress == null) {
             return undefined;
         }
-
-        const networkAddress = daoUtils.parseDaoId(accountId);
 
         return accounts.find((account) =>
             this.isSameNetworkAddress(account, networkAddress),
@@ -220,29 +224,6 @@ class WorkspaceUtils {
         /^https?:\/\//i.test(url) ? url : `https://${url}`;
 
     /**
-     * URL of a workspace.
-     *
-     * Takes the ID rather than the workspace itself so that callers holding only a route parameter — which is most
-     * of them, the ID being the `workspaceId` segment — can build workspace URLs.
-     * @param workspaceId - ID of the workspace.
-     * @param path - Optional path appended to the workspace URL.
-     * @returns The workspace URL.
-     */
-    getWorkspaceUrl = (workspaceId: string, path?: string): string => {
-        const baseUrl = `/workspace/${workspaceId}`;
-
-        return path != null ? `${baseUrl}/${path}` : baseUrl;
-    };
-
-    /**
-     * URL of the admin page of a workspace.
-     * @param workspaceId - ID of the workspace.
-     * @returns The admin page URL.
-     */
-    getWorkspaceAdminUrl = (workspaceId: string): string =>
-        this.getWorkspaceUrl(workspaceId, 'admin');
-
-    /**
      * Translation key of an account count ("1 account", "3 accounts"); the count is passed as its `count` value.
      * @param count - Number of accounts.
      * @returns The translation key.
@@ -251,86 +232,6 @@ class WorkspaceUtils {
         count === 1
             ? 'app.workspace.workspaceAccountSelector.account'
             : 'app.workspace.workspaceAccountSelector.accounts';
-
-    /**
-     * URL of a section of a workspace, scoped to one account.
-     *
-     * The account sits on the path rather than on a query parameter because it decides *what* the page resolves,
-     * not how it is narrowed: only the path reaches the server, and an account ID is also a DAO ID, so on the path
-     * the account is resolvable without reading the workspace registry — which lives on local storage and cannot be
-     * read during a server render.
-     *
-     * It scopes the path *before* the section, mirroring `/dao/{network}/{addressOrEns}/{section}`, so that
-     * everything below one account shares a scope.
-     * @param workspaceId - ID of the workspace.
-     * @param accountId - ID of the account, or `workspaceAllAccountsSegment` to aggregate every account.
-     * @param section - Optional section of the workspace, e.g. `proposals`.
-     * @returns The account-scoped URL.
-     */
-    getAccountScopeUrl = (
-        workspaceId: string,
-        accountId: string,
-        section?: string,
-    ): string => {
-        const accountPath =
-            section != null ? `${accountId}/${section}` : accountId;
-
-        return this.getWorkspaceUrl(workspaceId, accountPath);
-    };
-
-    /**
-     * Account segment to build a URL with: the given one when it names an account scope — the aggregated sentinel or
-     * a `{network}-{address}` account ID — and the aggregated sentinel otherwise.
-     *
-     * A workspace URL can carry a segment that names no account: a stale link, a typo, or a browser following a
-     * redirect the app no longer serves. The workspace not-found page renders inside the workspace layout, so the
-     * navigation is built while that segment is still on the URL — without this, it is carried into every link and
-     * one wrong URL turns the whole navigation into wrong URLs.
-     *
-     * Validates the shape only, not the workspace: an account the workspace does not hold is still a scope the app
-     * serves, and `LayoutWorkspaceAccount` owns that failure. It is the same shape check that layout applies, so a
-     * segment this accepts is one the route resolves.
-     * @param accountId - Account segment of the URL, if any.
-     * @returns The account segment, or the aggregated sentinel when it names no account scope.
-     */
-    resolveAccountScope = (accountId?: string): string => {
-        if (accountId == null || accountId === workspaceAllAccountsSegment) {
-            return workspaceAllAccountsSegment;
-        }
-
-        const { network, address } = daoUtils.parseDaoId(accountId);
-        const isAccountId =
-            networkUtils.isValidNetwork(network) &&
-            addressUtils.isAddress(address);
-
-        return isAccountId ? accountId : workspaceAllAccountsSegment;
-    };
-
-    /**
-     * Section of an account-scoped workspace URL, i.e. the segment following the account.
-     *
-     * Read from the pathname rather than from a route parameter because a section is a static segment and therefore
-     * never a parameter. It is what lets an account change keep the reader on the section being looked at, the
-     * mirror of `navigationWorkspaceUtils.buildLinks` keeping the account on a section change.
-     * @param pathname - Pathname of a workspace page, `/workspace/{workspaceId}/{accountId}/{section}`.
-     * @returns The section, or undefined when the pathname names none.
-     */
-    getAccountScopeSection = (pathname: string): string | undefined => {
-        const [base, , , section] = pathname
-            .split('/')
-            .filter((segment) => segment !== '');
-
-        return base === 'workspace' ? section : undefined;
-    };
-
-    /**
-     * Whether a URL segment names a section the app has a route for (`workspaceAccountSections`), narrowing it for
-     * `isSectionServed`.
-     * @param section - Section segment of an account-scoped workspace URL, e.g. from `getAccountScopeSection`.
-     * @returns True when the segment is a known section.
-     */
-    isAccountSection = (section: string): section is WorkspaceAccountSection =>
-        (workspaceAccountSections as readonly string[]).includes(section);
 
     /**
      * Whether a section is served for a scope (`workspaceSectionScopes`). The navigation hides the link to a section
@@ -375,76 +276,6 @@ class WorkspaceUtils {
         Object.keys(
             sectionScopes[section]?.subsections ?? {},
         ) as WorkspaceAccountSubsection[];
-
-    /**
-     * URL of the current page in another workspace: only the workspace segment changes, so the account, the section,
-     * every deeper segment and the query string are kept.
-     *
-     * Opens a link to a workspace the reader does not have (e.g. shared from another device) in one they do have,
-     * on the same page.
-     *
-     * @param pathname - Pathname of a workspace page, `/workspace/{workspaceId}/…`.
-     * @param workspaceId - ID of the workspace to open the page in.
-     * @param query - Optional query string of the current URL, without the leading `?`.
-     * @returns The URL of the same page in the given workspace, or the workspace URL when the pathname is not a
-     * workspace page.
-     */
-    getWorkspaceSwapUrl = (
-        pathname: string,
-        workspaceId: string,
-        query?: string,
-    ): string => {
-        const [base, , ...pathSegments] = pathname
-            .split('/')
-            .filter((segment) => segment !== '');
-
-        if (base !== 'workspace') {
-            return this.getWorkspaceUrl(workspaceId);
-        }
-
-        const path =
-            pathSegments.length > 0 ? pathSegments.join('/') : undefined;
-        const url = this.getWorkspaceUrl(workspaceId, path);
-
-        return query != null && query !== '' ? `${url}?${query}` : url;
-    };
-
-    /**
-     * Slugifies the given value into a URL-safe workspace ID candidate.
-     * @param value - Value to slugify, e.g. the workspace name.
-     * @returns The slugified value, or a generic fallback when the value has no slug-safe character.
-     */
-    slugify = (value: string): string => {
-        const slug = value
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-
-        return slug === '' ? fallbackWorkspaceSlug : slug;
-    };
-
-    /**
-     * Builds the ID of a workspace from its name, suffixing it to avoid collisions with the existing workspaces.
-     * @param name - Name of the workspace.
-     * @param existingIds - IDs of the workspaces already stored on the registry.
-     * @returns An ID not present on the given existing IDs.
-     */
-    buildWorkspaceId = (name: string, existingIds: string[] = []): string => {
-        const slug = this.slugify(name);
-        // A workspace that took a demo ID would open the fixture in its place, so those are never handed out.
-        const takenIds = [...existingIds, ...Object.keys(workspaceDemoFixture)];
-
-        if (!takenIds.includes(slug)) {
-            return slug;
-        }
-
-        let suffix = 2;
-        while (takenIds.includes(`${slug}-${suffix.toString()}`)) {
-            suffix += 1;
-        }
-
-        return `${slug}-${suffix.toString()}`;
-    };
 
     /**
      * Returns the registry a workspace lives in. Demo IDs are never handed out to other workspaces, so the ID alone
