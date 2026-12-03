@@ -1,21 +1,18 @@
 import type { IInputFileAvatarValue } from '@aragon/gov-ui-kit';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import type { IWorkspace, IWorkspaceAccount } from '../../api/workspaceService';
-import type {
-    ICreateWorkspaceFormAccount,
-    ICreateWorkspaceFormData,
-} from '../../components/createWorkspaceForm';
+import type { IWorkspace } from '../../api/workspaceService';
+import type { ICreateWorkspaceFormMetadataData } from '../../components/createWorkspaceForm';
 
 class WorkspaceFormUtils {
     /**
-     * Builds the values of the workspace form from a stored workspace, the inverse of
-     * `publishWorkspaceDialogUtils.buildWorkspace`.
+     * Builds the values of the workspace details form from a stored workspace.
      * @param workspace - Workspace as stored on the registry.
-     * @returns The form values the workspace is edited from.
+     * @returns The form values the workspace details are edited from.
      */
-    buildFormValues = (workspace: IWorkspace): ICreateWorkspaceFormData => {
-        const { name, description, avatar, links, targets, accounts } =
-            workspace;
+    buildFormValues = (
+        workspace: IWorkspace,
+    ): ICreateWorkspaceFormMetadataData => {
+        const { name, description, avatar, links } = workspace;
 
         return {
             name,
@@ -25,35 +22,11 @@ class WorkspaceFormUtils {
                 name: link.name,
                 url: link.url,
             })),
-            targets: targets.map(({ network, address }) => ({
-                network,
-                address,
-            })),
-            accounts: accounts.map(this.buildAccountValues),
-        };
-    };
-
-    private buildAccountValues = (
-        account: IWorkspaceAccount,
-    ): ICreateWorkspaceFormAccount => {
-        const { network, address, metadata } = account;
-
-        return {
-            network,
-            address,
-            metadata:
-                metadata != null
-                    ? {
-                          name: metadata.name,
-                          description: metadata.description ?? '',
-                          avatar: this.buildAvatarValue(metadata.avatar),
-                      }
-                    : undefined,
         };
     };
 
     /**
-     * Builds the input value of a stored avatar: a URL with no file, so the publish dialog keeps it instead of pinning.
+     * Builds the input value of a stored avatar: a URL with no file, so saving keeps it instead of pinning.
      */
     private buildAvatarValue = (
         avatar?: string | null,

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "df8a5cff791f692f934c8604caec57f47fe8f31d5edf79bfce60fb43df7cf4d7",
+            "sha256": "1e4f80ba10a1064fc7430ed3d7304df4ba421fd414c10980880a8843a68f3800",
             "totalRecords": 398,
             "entryCount": 147,
             "uiEntryCount": 140,
@@ -1614,7 +1614,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/dropdown/dropdownItem/dropdownItem.tsx:48",
+                "source": "kit:src/core/components/dropdown/dropdownItem/dropdownItem.tsx:49",
                 "stories": [
                     "kit:src/core/components/dropdown/dropdownItem/dropdownItem.stories.tsx:1"
                 ]

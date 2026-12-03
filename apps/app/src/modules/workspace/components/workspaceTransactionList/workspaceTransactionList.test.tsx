@@ -351,7 +351,7 @@ describe('<WorkspaceTransactionList /> component', () => {
 
         render(createTestComponent());
 
-        const header = await screen.findByRole('button', { name: /router/ });
+        const header = await screen.findByRole('button', { name: /Test DAO/ });
         await userEvent.click(header);
 
         expect(screen.getByText('execution-detail')).toBeInTheDocument();
@@ -531,13 +531,13 @@ describe('<WorkspaceTransactionList /> component', () => {
 
         render(createTestComponent());
 
-        expect(screen.queryByText('router')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Test DAO/)).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
 
-        resolveDao(generateDao({ ...account }));
+        resolveDao(generateDao({ ...account, name: 'Test DAO' }));
 
         expect(
-            await screen.findByRole('button', { name: /router/ }),
+            await screen.findByRole('button', { name: /Test DAO/ }),
         ).toBeInTheDocument();
     });
 });

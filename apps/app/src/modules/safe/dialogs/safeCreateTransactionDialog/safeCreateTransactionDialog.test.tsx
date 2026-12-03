@@ -692,6 +692,39 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         expect(initForOwnerSpy).not.toHaveBeenCalled();
     });
 
+    it.each(['onSuccess', 'onError'] as const)(
+        'opens again with its params once the wallet modal is done (%s)',
+        async (outcome) => {
+            const checkWalletConnection = jest.fn();
+            useConnectedWalletGuardSpy.mockReturnValue({
+                result: false,
+                check: checkWalletConnection,
+            });
+            const open = jest.fn();
+            const useDialogContextSpy = jest
+                .spyOn(dialogProvider, 'useDialogContext')
+                .mockReturnValue({
+                    open,
+                    close: jest.fn(),
+                    updateOptions: jest.fn(),
+                } as unknown as ReturnType<
+                    typeof dialogProvider.useDialogContext
+                >);
+            const onCreated = jest.fn();
+            render(createTestComponent({ onCreated }));
+
+            await userEvent.click(await confirmReview());
+            expect(open).not.toHaveBeenCalled();
+
+            checkWalletConnection.mock.calls[0][0][outcome]();
+
+            expect(open).toHaveBeenCalledWith(SafeDialogId.CREATE_TRANSACTION, {
+                params: { network, safeAddress, actions, onCreated },
+            });
+            useDialogContextSpy.mockRestore();
+        },
+    );
+
     it('reports a rejected network switch and keeps the action available', async () => {
         useNetworkSwitchSpy.mockReturnValue({
             requiredChainId: chainId,

@@ -1,11 +1,10 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
-import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import {
@@ -16,6 +15,8 @@ import {
 import {
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
+    WorkspaceCoverageSource,
+    WorkspaceCoverageStatus,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import {
@@ -23,8 +24,10 @@ import {
     WorkspaceAccountType,
     workspaceService,
 } from '../../api/workspaceService';
+import type { IWorkspaceCreateAccountDialogParams } from '../../dialogs/workspaceCreateAccountDialog';
 import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import * as useWorkspaceAddAccountsDialogModule from '../../hooks/useWorkspaceAddAccountsDialog';
+import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
 import * as useWorkspaceDaosModule from '../../hooks/useWorkspaceDaos';
 import * as useWorkspaceTodoDataModule from '../../hooks/useWorkspaceTodoData';
 import {
@@ -39,6 +42,7 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
 
     const getWorkspaceSpy = jest.spyOn(workspaceService, 'getWorkspace');
     const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+    const getAssetListSpy = jest.spyOn(workspaceQueryService, 'getAssetList');
     // The real hook subscribes to the wagmi connection, which the page is not rendered under here; the to-do reader
     // is tested on its own.
     const useWalletAccountSpy = jest.spyOn(
@@ -94,6 +98,18 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
                 name: 'Demo DAO',
             },
         ]);
+        getAssetListSpy.mockResolvedValue({
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 1,
+                totalPages: 1,
+                totalRecords: 0,
+                totalAmountUsd: '14350000',
+            },
+            coverage: [],
+            partial: false,
+        });
         mockWallet(undefined);
         useWorkspaceTodoDataSpy.mockReturnValue({
             todos: [],
@@ -112,6 +128,7 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
     afterEach(() => {
         getWorkspaceSpy.mockReset();
         getAccountsSpy.mockReset();
+        getAssetListSpy.mockReset();
         useWalletAccountSpy.mockReset();
         useWorkspaceTodoDataSpy.mockReset();
         useDialogContextSpy.mockReset();
@@ -159,6 +176,77 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
 
         expect(await screen.findByText('Test Workspace')).toBeInTheDocument();
         expect(screen.getByText('A test workspace')).toBeInTheDocument();
+    });
+
+    it('displays the total balance of the accounts, then the account count, on the page header', async () => {
+        renderWorkspace(
+            buildWorkspace({
+                targets: [
+                    { address: targetAddress, network: Network.CITREA_MAINNET },
+                ],
+            }),
+        );
+
+        const balancesLabel = await screen.findByText(
+            /workspaceDetailsPage\.stat\.balances$/,
+        );
+        const accountsLabel = screen.getByText(
+            /workspaceDetailsPage\.stat\.accounts$/,
+        );
+        expect(
+            balancesLabel.compareDocumentPosition(accountsLabel) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(await screen.findByText('$14.35M')).toBeInTheDocument();
+        expect(screen.queryByText('USD')).not.toBeInTheDocument();
+        expect(getAssetListSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: expect.objectContaining({
+                    accounts: [{ network: Network.ETHEREUM_SEPOLIA, address }],
+                }),
+            }),
+        );
+        expect(
+            screen.queryByText(/workspaceDetailsPage\.stat\.targets$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('displays a dash as total balance while it is not known', async () => {
+        getAssetListSpy.mockReturnValue(new Promise(() => undefined));
+        renderWorkspace(buildWorkspace());
+
+        expect(
+            await screen.findByText(/workspaceDetailsPage\.stat\.balances$/),
+        ).toBeInTheDocument();
+        expect(screen.getByText('-')).toBeInTheDocument();
+    });
+
+    it('displays a dash as total balance when an account holds no row the index can vouch for', async () => {
+        getAssetListSpy.mockResolvedValue({
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 1,
+                totalPages: 1,
+                totalRecords: 0,
+                totalAmountUsd: '0',
+            },
+            coverage: [
+                {
+                    account: { network: Network.ETHEREUM_SEPOLIA, address },
+                    resource: 'assets',
+                    source: WorkspaceCoverageSource.INDEX,
+                    status: WorkspaceCoverageStatus.UNVERIFIED,
+                },
+            ],
+            partial: false,
+        });
+        renderWorkspace(buildWorkspace());
+
+        // Both reads resolve together, so the account name tells that the asset list has been read.
+        expect(await screen.findByText('Demo DAO')).toBeInTheDocument();
+        expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+        expect(screen.getByText('-')).toBeInTheDocument();
     });
 
     it('displays the accounts with the name resolved by the accounts API', async () => {
@@ -213,6 +301,11 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
             todoTitle.compareDocumentPosition(accountsTitle) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
+        expect(
+            screen.queryByText(
+                /workspaceDetailsPage\.section\.todosDescription/,
+            ),
+        ).not.toBeInTheDocument();
     });
 
     it('asks to connect a wallet in the to-do section when none is connected', async () => {
@@ -231,29 +324,6 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         expect(
             screen.queryByText(/workspaceDetailsPage\.section\.todos$/),
         ).not.toBeInTheDocument();
-    });
-
-    it('hides the targets section when the workspace has no target', async () => {
-        renderWorkspace(buildWorkspace());
-
-        expect(await screen.findByText('Test Workspace')).toBeInTheDocument();
-        expect(
-            screen.queryByText(/workspaceDetailsPage\.section\.targets$/),
-        ).not.toBeInTheDocument();
-    });
-
-    it('displays the targets section when the workspace has targets', async () => {
-        renderWorkspace(
-            buildWorkspace({
-                targets: [
-                    { address: targetAddress, network: Network.CITREA_MAINNET },
-                ],
-            }),
-        );
-
-        expect(
-            await screen.findByText(/workspaceDetailsPage\.section\.targets$/),
-        ).toBeInTheDocument();
     });
 
     it('opens the add accounts dialog from a workspace with no account', async () => {
@@ -278,18 +348,43 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         expect(openAddAccounts).toHaveBeenCalled();
     });
 
-    it('opens DAO creation from a workspace with no account', async () => {
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
-        renderWorkspace(buildWorkspace({ accounts: [] }));
+    it('opens the create account flow from a workspace with no account and adds the created account', async () => {
+        const openCreateAccount = jest.fn();
+        jest.spyOn(
+            useWorkspaceCreateAccountDialogModule,
+            'useWorkspaceCreateAccountDialog',
+        ).mockReturnValue(openCreateAccount);
+        const addWorkspaceAccountSpy = jest
+            .spyOn(workspaceService, 'addWorkspaceAccount')
+            .mockResolvedValue(buildWorkspace());
+        const workspace = buildWorkspace({ accounts: [] });
+        renderWorkspace(workspace);
 
         await userEvent.click(
             await screen.findByRole('button', {
                 name: /workspaceDetailsPage\.emptyAccounts\.createAction$/,
             }),
         );
+        expect(openCreateAccount).toHaveBeenCalledTimes(1);
 
-        expect(open).toHaveBeenCalledWith(CreateDaoDialogId.CREATE_DAO_DETAILS);
+        const account = {
+            id: `${Network.ETHEREUM_SEPOLIA}-${targetAddress}`,
+            type: WorkspaceAccountType.SAFE,
+            address: targetAddress,
+            network: Network.ETHEREUM_SEPOLIA,
+        };
+        const [{ onCreated }] = openCreateAccount.mock.calls[0] as [
+            IWorkspaceCreateAccountDialogParams,
+        ];
+        act(() => onCreated(account));
+
+        await waitFor(() =>
+            expect(addWorkspaceAccountSpy).toHaveBeenCalledWith({
+                urlParams: { id: workspace.id },
+                body: { account },
+            }),
+        );
+        addWorkspaceAccountSpy.mockRestore();
     });
 
     it('hides the empty accounts state when the workspace has accounts', async () => {

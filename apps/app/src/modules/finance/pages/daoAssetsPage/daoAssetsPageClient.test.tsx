@@ -1,15 +1,20 @@
+import type { IDataListContainerState } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as financeService from '@/modules/finance/api/financeService';
+import { AssetList } from '@/modules/finance/components/assetList';
 import * as daoService from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import type { FeatureFlagSnapshot } from '@/shared/featureFlags';
 import * as useDaoFilterUrlParam from '@/shared/hooks/useDaoFilterUrlParam';
 import {
     generateDao,
+    generateDialogContext,
     generateLinkedAccount,
     generateReactQueryResultSuccess,
     ReactQueryWrapper,
 } from '@/shared/testUtils';
+import { FinanceDialogId } from '../../constants/financeDialogId';
 import {
     DaoAssetsPageClient,
     type IDaoAssetsPageClientProps,
@@ -17,7 +22,7 @@ import {
 
 jest.mock('@/modules/finance/components/assetList', () => ({
     AssetList: {
-        Container: () => <div data-testid="asset-list" />,
+        Container: jest.fn(() => <div data-testid="asset-list" />),
     },
 }));
 
@@ -36,6 +41,14 @@ describe('<DaoAssetsPageClient /> component', () => {
         'useDaoFilterUrlParam',
     );
     const useAssetListSpy = jest.spyOn(financeService, 'useAssetList');
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const open = jest.fn();
+
+    // Empty state the page hands to the asset list on its last render.
+    const getListEmptyState = () =>
+        jest.mocked(AssetList.Container).mock.lastCall?.[0].emptyState as
+            | IDataListContainerState
+            | undefined;
 
     const featureFlagSnapshot: FeatureFlagSnapshot[] = [
         {
@@ -53,6 +66,7 @@ describe('<DaoAssetsPageClient /> component', () => {
     ];
 
     beforeEach(() => {
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateDao({ linkedAccounts: [] }),
@@ -98,6 +112,9 @@ describe('<DaoAssetsPageClient /> component', () => {
         useDaoSpy.mockReset();
         useDaoFilterUrlParamSpy.mockReset();
         useAssetListSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        open.mockReset();
+        jest.mocked(AssetList.Container).mockClear();
     });
 
     const createTestComponent = (
@@ -244,5 +261,101 @@ describe('<DaoAssetsPageClient /> component', () => {
         expect(
             screen.queryByTestId('all-assets-stats'),
         ).not.toBeInTheDocument();
+    });
+
+    it('gives the list of the DAO the large deposit empty state, opening the Deposit dialog of the DAO', () => {
+        const dao = generateDao({
+            id: 'test-id',
+            name: 'My DAO',
+            linkedAccounts: [],
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        const parentOption = {
+            id: 'test-id',
+            label: 'My DAO',
+            daoId: 'test-id',
+            isAll: false,
+            isParent: true,
+        };
+        useDaoFilterUrlParamSpy.mockReturnValue({
+            activeOption: parentOption,
+            setActiveOption: jest.fn(),
+            options: [parentOption],
+        });
+        render(createTestComponent(), { wrapper: ReactQueryWrapper });
+
+        const emptyState = getListEmptyState();
+        expect(emptyState).toEqual(
+            expect.objectContaining({
+                heading: 'app.finance.useDepositAction.emptyState.heading',
+                isStacked: true,
+            }),
+        );
+        // The action ignores its event.
+        emptyState?.secondaryButton?.onClick?.({} as never);
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: {
+                network: dao.network,
+                address: dao.address,
+                name: 'My DAO',
+                avatar: undefined,
+            },
+        });
+    });
+
+    it('deposits to the linked account when its tab is selected', () => {
+        const linkedAccount = generateLinkedAccount({
+            id: 'polygon-mainnet-0x456',
+            address: '0x456',
+            name: 'Treasury',
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    id: 'test-id',
+                    linkedAccounts: [linkedAccount],
+                }),
+            }),
+        );
+        const selectedOption = {
+            id: linkedAccount.id,
+            label: linkedAccount.name,
+            daoId: linkedAccount.id,
+            isAll: false,
+            isParent: false,
+        };
+        useDaoFilterUrlParamSpy.mockReturnValue({
+            activeOption: selectedOption,
+            setActiveOption: jest.fn(),
+            options: [selectedOption],
+        });
+        render(createTestComponent(), { wrapper: ReactQueryWrapper });
+
+        getListEmptyState()?.secondaryButton?.onClick?.({} as never);
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: {
+                network: linkedAccount.network,
+                address: '0x456',
+                name: 'Treasury',
+                avatar: undefined,
+            },
+        });
+    });
+
+    it('keeps the default empty state on "All", which sums the DAO and its linked accounts', () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    id: 'test-id',
+                    linkedAccounts: [generateLinkedAccount()],
+                }),
+            }),
+        );
+        render(createTestComponent(), { wrapper: ReactQueryWrapper });
+
+        expect(AssetList.Container).toHaveBeenCalled();
+        expect(getListEmptyState()).toBeUndefined();
     });
 });

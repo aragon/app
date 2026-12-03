@@ -7,9 +7,8 @@ import { BasePage } from '../page';
 
 export class WalletConnectionPage extends BasePage {
     async connectWallet(metamask: MetaMask) {
-        await this.openConnectDialog();
-        await this.openWeb3ConnectDialog();
-        // ConnectWalletDialog switches network before opening AppKit.
+        await this.openWalletModal();
+        // On a DAO page the app switches AppKit to the DAO's network before opening the modal.
         await approveOptionalMetaMaskNotifications(metamask);
         await this.approveTermsOfCondition();
         await this.selectWallet('MetaMask');
@@ -17,15 +16,10 @@ export class WalletConnectionPage extends BasePage {
         await connectToDapp(metamask);
     }
 
-    private async openConnectDialog() {
+    // Connect opens the AppKit modal directly.
+    private async openWalletModal() {
         await this.page.getByRole('button', { name: 'Connect' }).click();
-    }
-
-    private async openWeb3ConnectDialog() {
-        await this.page
-            .getByRole('dialog')
-            .getByRole('button', { name: 'Connect' })
-            .click();
+        await this.page.locator('w3m-modal.open').waitFor({ state: 'visible' });
     }
 
     // Reown (Web3Modal) custom elements — no better public API available.

@@ -1,13 +1,13 @@
 'use client';
 
 import { Button, Icon, IconType } from '@aragon/gov-ui-kit';
-import { useAppKit } from '@reown/appkit/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import GoogleIcon from '@/assets/images/google.svg';
 import NetBackground from '@/assets/images/net_bg.svg';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import {
@@ -30,9 +30,7 @@ export const LandingPage: React.FC = () => {
     const { t } = useTranslations();
     const router = useRouter();
     const queryClient = useQueryClient();
-    // FTUE signs in straight from the AppKit modal, without the intermediate
-    // Aragon connect dialog; the effect below routes on connection.
-    const { open: openWeb3Modal } = useAppKit();
+    const { connect } = useConnectWallet();
     const isWalletConnected = useWalletConnected();
     const year = new Date().getFullYear();
     const { address } = useWalletAccount();
@@ -128,9 +126,7 @@ export const LandingPage: React.FC = () => {
                         <Button
                             className="w-full"
                             iconLeft={IconType.BLOCKCHAIN_WALLET}
-                            onClick={() =>
-                                void openWeb3Modal({ view: 'Connect' })
-                            }
+                            onClick={() => connect()}
                             size="lg"
                             type="button"
                         >

@@ -1,5 +1,6 @@
 import type { IDialogComponentDefinitions } from '@/shared/components/dialogProvider';
 import { AssetSelectionDialog } from '../dialogs/assetSelectionDialog';
+import { DepositDialog } from '../dialogs/depositDialog';
 import { TransactionDetailDialog } from '../dialogs/transactionDetailDialog';
 import { FinanceDialogId } from './financeDialogId';
 
@@ -15,4 +16,5 @@ export const financeDialogsDefinitions: Record<
         Component: TransactionDetailDialog,
         size: 'lg',
     },
+    [FinanceDialogId.DEPOSIT]: { Component: DepositDialog },
 };

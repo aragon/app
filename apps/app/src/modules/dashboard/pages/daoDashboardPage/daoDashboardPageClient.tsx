@@ -8,6 +8,7 @@ import {
     formatterUtils,
     IconType,
 } from '@aragon/gov-ui-kit';
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
 import {
     type Network,
@@ -39,6 +40,10 @@ export interface IDaoDashboardPageClientProps {
      * Featured delegates config from CMS.
      */
     featuredDelegates: IFeaturedDelegates[];
+    /**
+     * Workspace selection of the page, set when the dashboard is the overview of a workspace account.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const daoDashboardPageMembersFilterParam = 'members';
@@ -47,7 +52,7 @@ export const daoDashboardPageProposalsFilterParam = 'proposals';
 export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
     props,
 ) => {
-    const { daoId, featuredDelegates } = props;
+    const { daoId, featuredDelegates, workspaceParams } = props;
 
     const { t } = useTranslations();
 
@@ -116,6 +121,7 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                         <DashboardOnboarded
                             dao={dao}
                             featuredDelegates={featuredDelegates}
+                            workspaceParams={workspaceParams}
                         />
                     )}
                 </Page.Main>
