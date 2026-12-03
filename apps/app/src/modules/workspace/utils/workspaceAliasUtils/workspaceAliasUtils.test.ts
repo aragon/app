@@ -220,6 +220,26 @@ describe('workspaceAliasUtils', () => {
             ).toBe(all);
             expect(workspaceAliasUtils.find([base], lower)).toBeUndefined();
         });
+
+        it('takes only the name for the network when exact', () => {
+            const options = { exact: true };
+            expect(
+                workspaceAliasUtils.find(
+                    [all, base],
+                    lower,
+                    Network.BASE_MAINNET,
+                    options,
+                ),
+            ).toBe(base);
+            expect(
+                workspaceAliasUtils.find(
+                    [all, base],
+                    lower,
+                    Network.ETHEREUM_MAINNET,
+                    options,
+                ),
+            ).toBeUndefined();
+        });
     });
 
     describe('addAccount', () => {
@@ -238,6 +258,31 @@ describe('workspaceAliasUtils', () => {
                 }),
             ]);
             expect(workspaceAliasUtils.addAccount([], account)).toEqual([]);
+        });
+
+        it('keeps the name you already saved for the address on that network', () => {
+            const [saved] = workspaceAliasUtils.addAccount([], account, {
+                name: 'Treasury',
+            });
+            expect(
+                workspaceAliasUtils.addAccount([saved], account, {
+                    name: 'Ops Safe',
+                }),
+            ).toEqual([saved]);
+        });
+
+        it('saves over a stored name that breaks the rules: it is not in the address book', () => {
+            const broken = {
+                address: checksum,
+                name: 'Trea\u200Bsury',
+                network: Network.BASE_MAINNET,
+                updatedAt: now,
+            };
+            expect(
+                workspaceAliasUtils.addAccount([broken], account, {
+                    name: 'Ops Safe',
+                }),
+            ).toEqual([expect.objectContaining({ name: 'Ops Safe' })]);
         });
 
         it('refuses a named account when the workspace holds 500 names', () => {

@@ -1,5 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
+import {
+    listSourceFiles,
+    readSource,
+    sourceRoot,
+    stripComments,
+} from '@/shared/testUtils/sourceScanTestUtils';
 
 /**
  * Files that may build a short address as a string, where no component fits. Everywhere else an address shows with
@@ -14,6 +19,7 @@ const shortAddressExceptions = [
     'modules/settings/utils/buildPermissionGraph/buildPermissionGraph.ts',
     // An account in a title or a translated sentence: its name, else its short address.
     'modules/workspace/hooks/useWorkspaceAccountText/useWorkspaceAccountText.ts',
+    'modules/workspace/dialogs/publishWorkspaceDialog/publishWorkspaceDialog.tsx',
     'modules/workspace/components/workspaceTodoPreview/workspaceTodoPreviewItem.tsx',
     // Props that take a string: avatar initials, a checkbox name, translated messages, a radio card description.
     'plugins/gaugeVoterPlugin/components/gaugeVoterGaugeList/gaugeVoterGaugeListItemStructure.tsx',
@@ -24,39 +30,15 @@ const shortAddressExceptions = [
     'actions/core/permissionManager/components/permissionEntityItem.tsx',
 ];
 
-// biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
-const sourceRoot = path.resolve(__dirname, '../..');
-
-const listSourceFiles = (directory: string): string[] =>
-    fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const entryPath = path.join(directory, entry.name);
-
-        if (entry.isDirectory()) {
-            return listSourceFiles(entryPath);
-        }
-
-        const isSource =
-            /\.tsx?$/.test(entry.name) &&
-            !/\.(test|spec|stories)\.tsx?$/.test(entry.name);
-
-        return isSource ? [path.relative(sourceRoot, entryPath)] : [];
-    });
-
 // The call anywhere in the code, however `addressUtils` is reached; comments are left out.
 const usesTruncateAddress = /\btruncateAddress\s*\(/;
-const stripComments = (source: string) =>
-    source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 describe('short addresses', () => {
     it('builds short address strings only in the listed exceptions', () => {
         const offending = listSourceFiles(sourceRoot).filter(
             (file) =>
                 !shortAddressExceptions.includes(file) &&
-                usesTruncateAddress.test(
-                    stripComments(
-                        fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
-                    ),
-                ),
+                usesTruncateAddress.test(stripComments(readSource(file))),
         );
 
         if (offending.length > 0) {
@@ -69,11 +51,7 @@ describe('short addresses', () => {
     it('lists only files that still build a short address', () => {
         const stale = shortAddressExceptions.filter(
             (file) =>
-                !usesTruncateAddress.test(
-                    stripComments(
-                        fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
-                    ),
-                ),
+                !usesTruncateAddress.test(stripComments(readSource(file))),
         );
 
         expect(stale).toEqual([]);
@@ -90,11 +68,9 @@ describe('addresses of a workspace', () => {
         const offending = listSourceFiles(
             path.join(sourceRoot, 'modules/workspace'),
         ).filter((file) =>
-            (
-                stripComments(
-                    fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
-                ).match(element) ?? []
-            ).some((output) => !output.includes('chainId=')),
+            (stripComments(readSource(file)).match(element) ?? []).some(
+                (output) => !output.includes('chainId='),
+            ),
         );
 
         expect(offending).toEqual([]);

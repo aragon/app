@@ -49,6 +49,10 @@ class WorkspaceAliasUtils {
      * Bounds of the details of a name, checked on import and on every write.
      */
     readonly maxDescriptionLength = 480;
+    /**
+     * Longest name of a workspace or of an account in its forms. A saved name is held to `validateName` instead.
+     */
+    readonly maxDisplayNameLength = 128;
     readonly maxLinks = 10;
     readonly maxLinkNameLength = 128;
     readonly maxLinkUrlLength = 2048;
@@ -137,7 +141,8 @@ class WorkspaceAliasUtils {
     };
 
     /**
-     * Saves the name and details of an account as the alias of its address on its network.
+     * Saves the name and details of an account as the alias of its address on its network. A name you already saved for
+     * that address and network is kept, never replaced.
      *
      * @throws {Error} when the details are not valid, or the workspace holds too many names.
      */
@@ -145,27 +150,45 @@ class WorkspaceAliasUtils {
         aliases: IWorkspaceAlias[],
         account: Pick<IWorkspaceAccount, 'address' | 'network'>,
         details?: IWorkspaceAccountDetails,
-    ): IWorkspaceAlias[] =>
-        details == null
+    ): IWorkspaceAlias[] => {
+        const { address, network } = account;
+        // A saved name that breaks the rules is not in the address book: it does not count as saved.
+        const saved = this.find(
+            aliases.filter((alias) => validateName(alias.name).ok),
+            address,
+            network,
+            { exact: true },
+        );
+
+        return details == null || saved != null
             ? aliases
             : this.upsert(
                   aliases,
-                  {
-                      ...details,
-                      address: account.address,
-                      network: account.network,
-                  },
+                  { ...details, address, network },
                   Date.now(),
               );
+    };
+
+    /**
+     * Whether links go over the store's limits: their number, or the length of a name or URL.
+     */
+    exceedsLinkLimits = (links: IResource[] = []) =>
+        links.length > this.maxLinks ||
+        links.some(
+            (link) =>
+                link.name.length > this.maxLinkNameLength ||
+                link.url.length > this.maxLinkUrlLength,
+        );
 
     /**
      * The name of an address on a network as the address book shows it: the one saved for the network, else the one
-     * for all networks.
+     * for all networks. With `exact`, only the one saved for the network.
      */
     find = (
         aliases: IWorkspaceAlias[] = [],
         address?: string,
         network?: Network,
+        options?: { exact?: boolean },
     ): IWorkspaceAlias | undefined => {
         const named = aliases.filter(
             (alias) =>
@@ -175,7 +198,9 @@ class WorkspaceAliasUtils {
 
         return (
             named.find((alias) => alias.network === network) ??
-            named.find((alias) => alias.network == null)
+            (options?.exact
+                ? undefined
+                : named.find((alias) => alias.network == null))
         );
     };
 
@@ -278,8 +303,13 @@ class WorkspaceAliasUtils {
         };
     };
 
-    // The details of a record, each checked against its bounds: text, an IPFS avatar, http or https links.
-    private parseDetails = (record: object): IWorkspaceAliasDetails => {
+    /**
+     * The details of a record, each checked against its bounds: text, an IPFS avatar, http or https links. The
+     * workspace's own details are held to the same bounds.
+     *
+     * @throws {Error} when a detail is not valid.
+     */
+    parseDetails = (record: object): IWorkspaceAliasDetails => {
         const { description, avatar, links } = record as Record<
             string,
             unknown

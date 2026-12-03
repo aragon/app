@@ -843,7 +843,8 @@ describe('<WorkspaceAliasDialog /> component', () => {
             expect(getNameInput()).toHaveValue('Treasury');
         });
 
-        it('opens a stored name that breaks the rules, with its reason', async () => {
+        it('adds a name over a saved one that breaks the rules, as the pencil says, showing its hidden characters', async () => {
+            getBytecodeMock.mockResolvedValue(undefined);
             localStorage.setItem(
                 'aragon-workspaces',
                 JSON.stringify({
@@ -852,7 +853,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
                         aliases: [
                             {
                                 address: treasury,
-                                name: 'Official Treasury',
+                                name: 'Trea\u200Bsury',
                                 network: null,
                                 updatedAt: 1,
                             },
@@ -863,10 +864,21 @@ describe('<WorkspaceAliasDialog /> component', () => {
             render(createTestComponent({ address: treasury }));
 
             expect(
-                await screen.findByText(/addressBook.nameError.confusing-word/),
+                await screen.findByText(/workspaceAliasDialog.title.add/),
             ).toBeInTheDocument();
-            expect(getNameInput()).toHaveValue('Official Treasury');
-            expect(getNetworkButton()).toBeEnabled();
+            expect(getNameInput()).toHaveValue('');
+            expect(
+                await screen.findByText(
+                    /workspaceAliasDialog.note.replaces.*Trea‹U\+200B›sury/,
+                ),
+            ).toBeInTheDocument();
+            await userEvent.type(getNameInput(), 'Treasury');
+            await userEvent.click(getSaveButton());
+
+            await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+            expect(await readAliases()).toEqual([
+                expect.objectContaining({ name: 'Treasury', network: null }),
+            ]);
         });
     });
 });

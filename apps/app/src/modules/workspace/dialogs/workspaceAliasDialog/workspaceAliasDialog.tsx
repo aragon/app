@@ -11,6 +11,7 @@ import {
     invariant,
     Radio,
     RadioGroup,
+    revealUnsafeCharacters,
     TextArea,
     validateName,
 } from '@aragon/gov-ui-kit';
@@ -93,28 +94,24 @@ interface IWorkspaceAliasFormData {
 const formId = 'workspaceAliasForm';
 const namespace = 'app.workspace.workspaceAliasDialog';
 
-// Your name for the address in a workspace, as the popover shows it. With a fixed network, only the name saved for
-// exactly that network: an all-networks name is never moved onto one network, a second name is added instead.
+// Your name for the address in a workspace, as the popover shows it: a name that breaks the rules is not in the address
+// book, so the pencil names the address and the dialog adds a name, replacing it. With a fixed network, only the name
+// saved for exactly that network: an all-networks name is never moved onto one network, a second name is added instead.
 const findOwnAlias = (
     workspace: IWorkspace | undefined,
     address?: string,
     chainId?: number,
     fixedNetwork?: Network,
 ) =>
-    fixedNetwork == null
-        ? workspaceAliasUtils.find(
-              workspace?.aliases,
-              address,
-              chainId == null
-                  ? undefined
-                  : networkUtils.getNetworkByChainId(chainId),
-          )
-        : workspace?.aliases?.find(
-              (stored) =>
-                  stored.network === fixedNetwork &&
-                  address != null &&
-                  addressUtils.isAddressEqual(stored.address, address),
-          );
+    workspaceAliasUtils.find(
+        workspace?.aliases?.filter((stored) => validateName(stored.name).ok),
+        address,
+        fixedNetwork ??
+            (chainId == null
+                ? undefined
+                : networkUtils.getNetworkByChainId(chainId)),
+        { exact: fixedNetwork != null },
+    );
 
 /**
  * Adds a name for an address to the address book of a workspace, or edits a saved one.
@@ -483,14 +480,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             url: workspaceUtils.ensureUrlProtocol(link.url),
         }));
         // The store's limits, said before anything is pinned or saved.
-        if (
-            links.length > maxLinks ||
-            links.some(
-                (link) =>
-                    link.name.length > maxLinkNameLength ||
-                    link.url.length > maxLinkUrlLength,
-            )
-        ) {
+        if (workspaceAliasUtils.exceedsLinkLimits(links)) {
             setError('links');
             return;
         }
@@ -585,7 +575,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     {replacedAlias != null && (
                         <AlertInline
                             message={t(`${namespace}.note.replaces`, {
-                                name: replacedAlias.name,
+                                name: revealUnsafeCharacters(
+                                    replacedAlias.name,
+                                ),
                                 network: scopeName(replacedAlias.network),
                             })}
                             variant="info"
@@ -594,7 +586,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     {otherScopeAlias != null && (
                         <AlertInline
                             message={t(`${namespace}.note.otherScope`, {
-                                name: otherScopeAlias.name,
+                                name: revealUnsafeCharacters(
+                                    otherScopeAlias.name,
+                                ),
                                 network: scopeName(otherScopeAlias.network),
                             })}
                             variant="info"
@@ -623,7 +617,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                                 address: addressUtils.truncateAddress(
                                     lookAlike.address,
                                 ),
-                                name: lookAlike.name,
+                                name: revealUnsafeCharacters(lookAlike.name),
                             })}
                             variant="warning"
                         >
@@ -634,7 +628,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                                         {t(
                                             `${namespace}.warning.lookAlikeSaved`,
                                             {
-                                                name: lookAlike.name,
+                                                name: revealUnsafeCharacters(
+                                                    lookAlike.name,
+                                                ),
                                             },
                                         )}
                                     </p>

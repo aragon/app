@@ -67,6 +67,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         'useWorkspaceNameSafes',
     );
     const nameSafesMock = jest.fn();
+    const updateOptionsSpy = jest.fn();
     const mockIncomplete = (isIncomplete: boolean) =>
         useSuggestionsSpy.mockReturnValue({
             suggestions: [],
@@ -84,7 +85,10 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         useCreateAccountDialogSpy.mockReturnValue(openCreateAccountMock);
         useWorkspaceNameSafesSpy.mockReturnValue(nameSafesMock);
         useDialogContextSpy.mockReturnValue(
-            generateDialogContext({ close: closeSpy }),
+            generateDialogContext({
+                close: closeSpy,
+                updateOptions: updateOptionsSpy,
+            }),
         );
         // Stands in for the selector: one button per selection it can report.
         selectSpy.mockImplementation(({ onChange }) => (
@@ -119,6 +123,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         openCreateAccountMock.mockReset();
         useWorkspaceNameSafesSpy.mockReset();
         nameSafesMock.mockReset();
+        updateOptionsSpy.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -350,6 +355,66 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         await waitFor(() =>
             expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]),
         );
+    });
+
+    it('names the accounts added before a later one failed when the dialog is closed', async () => {
+        addWorkspaceAccountSpy
+            .mockResolvedValueOnce(workspace)
+            .mockRejectedValueOnce(new Error('storage'));
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick two'));
+        await userEvent.click(getAddButton());
+        await screen.findByText(
+            'app.workspace.workspaceAddAccountsDialog.error',
+        );
+        expect(nameSafesMock).not.toHaveBeenCalled();
+        // The header's close button, which has no accessible name of its own.
+        await userEvent.click(
+            screen.getByTestId('CLOSE').closest('button') as HTMLElement,
+        );
+
+        expect(nameSafesMock).toHaveBeenCalledTimes(1);
+        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]);
+    });
+
+    it('names the accounts added before a failure also when Escape or a click outside closes the dialog', async () => {
+        addWorkspaceAccountSpy
+            .mockResolvedValueOnce(workspace)
+            .mockRejectedValueOnce(new Error('storage'));
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick two'));
+        await userEvent.click(getAddButton());
+        await screen.findByText(
+            'app.workspace.workspaceAddAccountsDialog.error',
+        );
+        // Escape and an outside click call the location's close, which the dialog sets to its own.
+        const [{ onClose }] = updateOptionsSpy.mock.lastCall;
+        act(() => onClose());
+
+        expect(closeSpy).toHaveBeenCalled();
+        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]);
+    });
+
+    it('names every account added over a retry, once', async () => {
+        addWorkspaceAccountSpy
+            .mockResolvedValueOnce(workspace)
+            .mockRejectedValueOnce(new Error('storage'));
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick two'));
+        await userEvent.click(getAddButton());
+        await screen.findByText(
+            'app.workspace.workspaceAddAccountsDialog.error',
+        );
+        await userEvent.click(getAddButton());
+
+        await waitFor(() => expect(nameSafesMock).toHaveBeenCalledTimes(1));
+        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [
+            first,
+            second,
+        ]);
     });
 
     it('names nothing when the accounts cannot be added', async () => {

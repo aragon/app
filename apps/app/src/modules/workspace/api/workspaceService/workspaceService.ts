@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/useAwait: async keeps the service contract of a real backend over the sync storage.
-import { addressUtils } from '@aragon/gov-ui-kit';
+import { addressUtils, checkLabel } from '@aragon/gov-ui-kit';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { IResource } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
@@ -196,6 +196,53 @@ const isWorkspaceTarget = (value: unknown): value is IWorkspaceTarget => {
     );
 };
 
+type WorkspaceDetails = Pick<
+    IWorkspace,
+    'name' | 'description' | 'avatar' | 'links'
+>;
+
+// The workspace's own name and details: its name passes the checks of every name (`checkLabel`), not empty and short;
+// its description, avatar and links are held to the bounds of an alias's details.
+const isValidWorkspaceDetails = (workspace: WorkspaceDetails) => {
+    const { name, description, avatar, links } = workspace;
+
+    if (
+        name.trim() === '' ||
+        name.length > workspaceAliasUtils.maxDisplayNameLength ||
+        !checkLabel({ label: name }).ok
+    ) {
+        return false;
+    }
+
+    try {
+        workspaceAliasUtils.parseDetails({
+            description,
+            avatar: avatar ?? undefined,
+            links,
+        });
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+// The details as they are saved and checked: each link with its protocol.
+const withLinkProtocols = <TDetails extends WorkspaceDetails>(
+    details: TDetails,
+): TDetails => ({
+    ...details,
+    links: details.links.map((link) => ({
+        ...link,
+        url: workspaceUtils.ensureUrlProtocol(link.url),
+    })),
+});
+
+const requireValidWorkspaceDetails = (workspace: WorkspaceDetails) => {
+    if (!isValidWorkspaceDetails(workspace)) {
+        throw new Error('The name or details of the workspace are not valid.');
+    }
+};
+
 const isWorkspaceBody = (value: unknown): value is Omit<IWorkspace, 'id'> => {
     if (value == null || typeof value !== 'object' || Array.isArray(value)) {
         return false;
@@ -213,7 +260,8 @@ const isWorkspaceBody = (value: unknown): value is Omit<IWorkspace, 'id'> => {
         Array.isArray(workspace.accounts) &&
         workspace.accounts.every(isWorkspaceAccount) &&
         Array.isArray(workspace.targets) &&
-        workspace.targets.every(isWorkspaceTarget)
+        workspace.targets.every(isWorkspaceTarget) &&
+        isValidWorkspaceDetails(workspace as IWorkspace)
     );
 };
 
@@ -414,7 +462,8 @@ class WorkspaceService {
     createWorkspace = async (
         params: ICreateWorkspaceParams,
     ): Promise<IWorkspace> => {
-        const { body } = params;
+        const body = withLinkProtocols(params.body);
+        requireValidWorkspaceDetails(body);
 
         const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
         const workspaces = this.getStoredWorkspaces(target);
@@ -480,14 +529,16 @@ class WorkspaceService {
     /**
      * Replaces the details of a stored workspace, keeping its accounts and targets as stored.
      *
+     * @throws {Error} when the name or details are not valid.
      * @throws {AragonBackendServiceError} `notFoundCode` when the workspace is not stored, `workspaceStorageError`
      * when browser storage rejects the write.
      */
     updateWorkspaceDetails = async (
         params: IUpdateWorkspaceDetailsParams,
     ): Promise<IWorkspace> => {
-        const { urlParams, body } = params;
-        const { id } = urlParams;
+        const { id } = params.urlParams;
+        const body = withLinkProtocols(params.body);
+        requireValidWorkspaceDetails(body);
 
         const target = this.getWorkspaceStorage(id);
         const workspaces = this.getStoredWorkspaces(target);

@@ -1,3 +1,4 @@
+import * as packageIndex from '../../../index';
 import {
     ADDRESS_TEXT_SEPARATOR,
     addressEntryKey,
@@ -123,6 +124,10 @@ describe('addressLabelUtils', () => {
     });
 
     describe('revealUnsafeCharacters', () => {
+        it('is exported from the package, for apps that show a stored name in text', () => {
+            expect(packageIndex.revealUnsafeCharacters).toBe(revealUnsafeCharacters);
+        });
+
         it.each([
             ['Tre\u200Basury', 'Tre‹U+200B›asury'], // zero width space
             ['bad\u200Fname', 'bad‹U+200F›name'], // right-to-left mark

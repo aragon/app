@@ -3,6 +3,7 @@ import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { workspaceAliasUtils } from '../../../utils/workspaceAliasUtils';
 import type { ICreateWorkspaceFormData } from '../createWorkspaceFormDefinitions';
 
 export interface ICreateWorkspaceFormMetadataProps {
@@ -16,8 +17,11 @@ export interface ICreateWorkspaceFormMetadataProps {
     isStacked?: boolean;
 }
 
-const nameMaxLength = 128;
-const descriptionMaxLength = 480;
+// The store's limits, from one place.
+const {
+    maxDisplayNameLength: nameMaxLength,
+    maxDescriptionLength: descriptionMaxLength,
+} = workspaceAliasUtils;
 
 export const CreateWorkspaceFormMetadata: React.FC<
     ICreateWorkspaceFormMetadataProps

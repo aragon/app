@@ -7,6 +7,7 @@ export {
     checkLabel,
     type IAddressEntry,
     normalizeName,
+    revealUnsafeCharacters,
     validateName,
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';

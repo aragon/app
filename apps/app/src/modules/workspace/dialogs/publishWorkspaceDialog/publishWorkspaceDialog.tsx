@@ -3,6 +3,7 @@
 import {
     AlertCard,
     Avatar,
+    addressUtils,
     Dialog,
     Heading,
     invariant,
@@ -25,6 +26,7 @@ import type {
     ICreateWorkspaceFormData,
 } from '../../components/createWorkspaceForm';
 import { useResolveWorkspaceAvatar } from '../../hooks/useResolveWorkspaceAvatar';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import {
     workspaceAllAccountsSegment,
     workspaceUtils,
@@ -62,6 +64,10 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
     const { setIsBlocked } = useBlockNavigationContext();
 
     const [status, setStatus] = useState<PublishWorkspaceStatus>('idle');
+    const [linkError, setLinkError] = useState<{
+        key: 'tooManyLinks' | 'linkTooLong';
+        name: string;
+    }>();
 
     const resolveAvatarUri = useResolveWorkspaceAvatar();
     const { mutateAsync: createWorkspace, data: createdWorkspace } =
@@ -88,6 +94,36 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
     };
 
     const handlePublishWorkspace = async () => {
+        // The store's limits on links, said before anything is pinned or saved, naming what goes over them.
+        const overLimit = [
+            { name, links: values.resources },
+            ...accounts.map((account) => ({
+                name:
+                    account.metadata?.name ??
+                    addressUtils.truncateAddress(account.address),
+                links: account.metadata?.resources,
+            })),
+        ].find(({ links = [] }) =>
+            // Checked as they are saved: with their protocol.
+            workspaceAliasUtils.exceedsLinkLimits(
+                links.map((link) => ({
+                    ...link,
+                    url: workspaceUtils.ensureUrlProtocol(link.url),
+                })),
+            ),
+        );
+
+        if (overLimit != null) {
+            const isTooMany =
+                (overLimit.links?.length ?? 0) > workspaceAliasUtils.maxLinks;
+            setLinkError({
+                key: isTooMany ? 'tooManyLinks' : 'linkTooLong',
+                name: overLimit.name,
+            });
+            return;
+        }
+
+        setLinkError(undefined);
         setStatus('pending');
 
         try {
@@ -197,6 +233,21 @@ export const PublishWorkspaceDialog: React.FC<IPublishWorkspaceDialogProps> = (
                             'app.workspace.publishWorkspaceDialog.create.error.description',
                         )}
                     </AlertCard>
+                )}
+                {linkError != null && (
+                    <AlertCard
+                        message={t(
+                            `app.workspace.publishWorkspaceDialog.create.${linkError.key}`,
+                            {
+                                name: linkError.name,
+                                count: workspaceAliasUtils.maxLinks,
+                                nameLength:
+                                    workspaceAliasUtils.maxLinkNameLength,
+                                urlLength: workspaceAliasUtils.maxLinkUrlLength,
+                            },
+                        )}
+                        variant="critical"
+                    />
                 )}
                 {isSuccess && (
                     <AlertCard

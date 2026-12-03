@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "226a1e5f85ea50c790d54d242c9d41a1e97a95202e2f766944805b02e7eb35f1",
-            "totalRecords": 429,
+            "sha256": "2f5baaf408210626b7c097afa87c4e745c7d38957bc02769e58335a8f004ae6f",
+            "totalRecords": 430,
             "entryCount": 151,
             "uiEntryCount": 144,
             "utilityEntryCount": 7,
@@ -3142,7 +3142,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:53",
+                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:55",
                 "stories": [
                     "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1"
                 ]

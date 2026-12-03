@@ -9,6 +9,7 @@ import {
     IconType,
     InputSearch,
     MemberAvatar,
+    revealUnsafeCharacters,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
@@ -150,6 +151,8 @@ const WorkspaceAdminAddressBookItem: React.FC<
 
     // A saved name that breaks the rules shows nowhere else: the row says why, so it can be fixed.
     const nameResult = validateName(name);
+    // Its hidden and look-alike characters written as codes, as the address popover shows a failing name.
+    const shownName = revealUnsafeCharacters(name);
     const networkName =
         network == null
             ? t('app.workspace.addressBook.allNetworks')
@@ -176,7 +179,7 @@ const WorkspaceAdminAddressBookItem: React.FC<
             <div className="flex min-w-0 grow flex-col gap-tight">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-related gap-y-tight">
                     <bdi className="truncate type-body--unstepped text-surface-primary">
-                        {name}
+                        {shownName}
                     </bdi>
                     {/* This is where names are checked, so the address shows in full: it wraps on a narrow screen. */}
                     <Clipboard copyValue={address} size="sm">
@@ -200,7 +203,9 @@ const WorkspaceAdminAddressBookItem: React.FC<
                 constrainContentWidth={false}
                 customTrigger={
                     <Button
-                        aria-label={t(`${namespace}.actions`, { name })}
+                        aria-label={t(`${namespace}.actions`, {
+                            name: shownName,
+                        })}
                         iconLeft={IconType.DOTS_VERTICAL}
                         size="sm"
                         variant="tertiary"

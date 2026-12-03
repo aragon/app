@@ -15,6 +15,7 @@ import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWorkspace, workspaceService } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceEditDetailsDialogParams } from '../../dialogs/workspaceEditDetailsDialog';
+import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAdminAccounts } from './workspaceAdminAccounts';
 import { WorkspaceAdminAddressBook } from './workspaceAdminAddressBook';
 
@@ -124,7 +125,10 @@ export const WorkspaceAdminPageClient: React.FC<
                                                 // Two links can share a URL, so the index keeps the key unique.
                                                 key={`${link.url}-${index.toString()}`}
                                                 name={link.name}
-                                                url={link.url}
+                                                // Links stored before get their protocol here.
+                                                url={workspaceUtils.ensureUrlProtocol(
+                                                    link.url,
+                                                )}
                                             />
                                         ))}
                                     </div>

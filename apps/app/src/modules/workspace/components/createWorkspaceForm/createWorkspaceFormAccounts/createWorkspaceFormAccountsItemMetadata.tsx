@@ -7,6 +7,7 @@ import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { workspaceAliasUtils } from '../../../utils/workspaceAliasUtils';
 
 export interface ICreateWorkspaceFormAccountsItemMetadataProps {
     /**
@@ -17,8 +18,11 @@ export interface ICreateWorkspaceFormAccountsItemMetadataProps {
 
 type AccountMetadataBaseForm = Record<string, string>;
 
-const nameMaxLength = 128;
-const descriptionMaxLength = 480;
+// The store's limits, from one place.
+const {
+    maxDisplayNameLength: nameMaxLength,
+    maxDescriptionLength: descriptionMaxLength,
+} = workspaceAliasUtils;
 
 /**
  * Optional metadata fields of a workspace account. Only rendered when the user opens the metadata section, so that

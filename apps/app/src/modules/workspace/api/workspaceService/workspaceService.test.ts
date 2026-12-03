@@ -1,4 +1,5 @@
 import { Network } from '@/shared/api/daoService';
+import workspaceDemoFixture from '../../fixtures/workspaceDemo.fixture.json';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
@@ -599,7 +600,7 @@ describe('workspace service', () => {
         const details = {
             name: 'Renamed',
             description: 'New description',
-            avatar: 'ipfs://avatar',
+            avatar: 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv',
             links: [{ name: 'Site', url: 'https://example.org' }],
         };
 
@@ -1023,6 +1024,71 @@ describe('workspace service', () => {
             expect(imported.aliases).toEqual([
                 expect.objectContaining({ name: 'Other' }),
             ]);
+        });
+
+        it.each([
+            ['a name over 128 characters', { name: 'a'.repeat(129) }],
+            ['a control character in its name', { name: 'Team\u0007' }],
+            ['a direction character in its name', { name: 'Team\u202E' }],
+            ['an empty name', { name: '' }],
+            ['a name of spaces only', { name: '   ' }],
+            ['a name that looks like an address', { name: '0xd8dA…6045' }],
+            [
+                'an avatar that is not an IPFS URI',
+                { avatar: 'https://x.org/a.png' },
+            ],
+            [
+                'more than 10 links',
+                {
+                    links: Array.from({ length: 11 }, (_, i) => ({
+                        name: `Site ${i.toString()}`,
+                        url: `https://site${i.toString()}.org`,
+                    })),
+                },
+            ],
+        ])(
+            'refuses a workspace with %s, on import and on every write',
+            async (_name, fields) => {
+                await expect(
+                    workspaceService.importWorkspace(
+                        JSON.stringify({
+                            version: 3,
+                            workspace: buildBody(fields),
+                        }),
+                    ),
+                ).rejects.toThrow();
+                await expect(
+                    workspaceService.createWorkspace({
+                        body: buildBody(fields),
+                    }),
+                ).rejects.toThrow();
+                const { id } = await workspaceService.createWorkspace({
+                    body: buildBody(),
+                });
+                await expect(
+                    workspaceService.updateWorkspaceDetails({
+                        urlParams: { id },
+                        body: { ...buildBody(), ...fields },
+                    }),
+                ).rejects.toThrow();
+            },
+        );
+
+        it('saves the links of a workspace with their protocol, as they are checked', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody({ links: [{ name: 'Site', url: 'site.org' }] }),
+            });
+            expect(created.links).toEqual([
+                { name: 'Site', url: 'https://site.org' },
+            ]);
+        });
+
+        it('loads the demo workspaces within the same bounds', async () => {
+            await expect(
+                workspaceService.activateSessionWorkspaceRegistry(
+                    JSON.stringify(workspaceDemoFixture),
+                ),
+            ).resolves.toBeUndefined();
         });
 
         it('loads a stored workspace with no aliases as an empty book', async () => {

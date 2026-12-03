@@ -1,8 +1,14 @@
 'use client';
 
-import { AlertCard, addressUtils, Dialog, invariant } from '@aragon/gov-ui-kit';
+import {
+    AlertCard,
+    addressUtils,
+    Dialog,
+    invariant,
+    revealUnsafeCharacters,
+} from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import {
     type IDialogComponentProps,
@@ -48,7 +54,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const { workspaceId } = location.params;
 
     const { t } = useTranslations();
-    const { close } = useDialogContext();
+    const { close, updateOptions } = useDialogContext();
     const queryClient = useQueryClient();
 
     const { data: workspace } = useWorkspace({
@@ -72,10 +78,28 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const [isAdding, setIsAdding] = useState(false);
     const [hasError, setHasError] = useState(false);
 
-    const handleClose = () => close(location.id);
+    const nameSafes = useWorkspaceNameSafes();
+    // Every account added here, over all attempts: once the dialog closes, saved or not, the Safes among them that
+    // were not created here are named, even those added before a later one failed.
+    const addedRef = useRef<IWorkspaceAccount[]>([]);
+    const handleClose = () => {
+        close(location.id);
+        nameSafes(
+            workspaceId,
+            addedRef.current.filter(
+                (account) => createdDetails[account.id] == null,
+            ),
+        );
+    };
+    // Escape and a click outside close through the dialog's location: they name the added Safes too. Set once, while
+    // this dialog is on top; the ref keeps the latest close.
+    const handleCloseRef = useRef(handleClose);
+    handleCloseRef.current = handleClose;
+    useEffect(() => {
+        updateOptions({ onClose: () => handleCloseRef.current() });
+    }, [updateOptions]);
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
-    const nameSafes = useWorkspaceNameSafes();
     const handleCreateAccount = () =>
         openCreateAccount(
             {
@@ -104,10 +128,6 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const handleAdd = async () => {
         setIsAdding(true);
         setHasError(false);
-        // The Safes created here are named already; the others are named once all are added.
-        const unnamed = selected.filter(
-            (account) => createdDetails[account.id] == null,
-        );
         let isAdded = false;
 
         try {
@@ -117,6 +137,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
                     urlParams: { id: workspaceId },
                     body: { account, details: createdDetails[account.id] },
                 });
+                addedRef.current.push(account);
                 // Leaves the selection once held, so a retry after a failure counts and adds only the rest.
                 setSelected((current) =>
                     current.filter(
@@ -130,7 +151,6 @@ export const WorkspaceAddAccountsDialog: React.FC<
             }
 
             isAdded = true;
-            handleClose();
         } catch {
             setHasError(true);
         } finally {
@@ -149,7 +169,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
         }
 
         if (isAdded) {
-            nameSafes(workspaceId, unnamed);
+            handleClose();
         }
     };
 
@@ -169,7 +189,8 @@ export const WorkspaceAddAccountsDialog: React.FC<
                       id: account.id,
                       network: networkDefinitions[account.network].name,
                       newName,
-                      oldName: allNetworksName,
+                      // A stored name can fail the rules: its hidden characters show as codes.
+                      oldName: revealUnsafeCharacters(allNetworksName),
                   },
               ];
     });

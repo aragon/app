@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "90246117fbe7b483eef299dafeec7805fb4a0f77",
+            "commit": "49b97d5101e058872722daf21a48aad7d99fef45",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -898,7 +898,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -1264,7 +1264,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -1327,7 +1327,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -1746,7 +1746,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -1964,7 +1964,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -5040,7 +5040,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -11183,7 +11183,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -20890,8 +20890,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
-                "line": 16,
-                "sha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                "line": 18,
+                "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
             },
             "props": [],
             "stories": [
@@ -20907,7 +20907,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.test.tsx",
                     "line": 1,
-                    "sha256": "f69353595e71be367d07f7e67c757f09e59ab4c0b7371e23512f2c87d6f94363"
+                    "sha256": "075d3fa31f879653c54bf2df820907803667cd7272da2263fb31d81b406f199b"
                 }
             ],
             "docs": [],
@@ -24055,7 +24055,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],
@@ -28385,6 +28385,58 @@
             }
         },
         {
+            "id": "govkit:revealUnsafeCharacters",
+            "name": "revealUnsafeCharacters",
+            "kind": "non-component",
+            "exportNames": [
+                "revealUnsafeCharacters"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "revealUnsafeCharacters",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressLabelUtils.ts",
+                "line": 116,
+                "sha256": "220d7c341009335cd577cbe202827abbaba5ce649888689158cf9fac79f87f75"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
+                    "line": 1,
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:SmartContractFunctionDataListItem",
             "name": "SmartContractFunctionDataListItem",
             "kind": "compound",
@@ -28448,15 +28500,15 @@
                     "source": {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
-                        "line": 53,
-                        "sha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                        "line": 55,
+                        "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
-                            "line": 16,
-                            "sha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                            "line": 18,
+                            "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                         }
                     ],
                     "stories": [
@@ -28472,7 +28524,7 @@
                             "repository": "kit",
                             "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.test.tsx",
                             "line": 1,
-                            "sha256": "f69353595e71be367d07f7e67c757f09e59ab4c0b7371e23512f2c87d6f94363"
+                            "sha256": "075d3fa31f879653c54bf2df820907803667cd7272da2263fb31d81b406f199b"
                         }
                     ],
                     "docs": []
@@ -28537,21 +28589,21 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                     },
                     {
                         "repository": "kit",
@@ -28676,15 +28728,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
-                "line": 53,
-                "sha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                "line": 55,
+                "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
-                    "line": 16,
-                    "sha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                    "line": 18,
+                    "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                 }
             ],
             "stories": [
@@ -28700,7 +28752,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.test.tsx",
                     "line": 1,
-                    "sha256": "f69353595e71be367d07f7e67c757f09e59ab4c0b7371e23512f2c87d6f94363"
+                    "sha256": "075d3fa31f879653c54bf2df820907803667cd7272da2263fb31d81b406f199b"
                 }
             ],
             "docs": [],
@@ -28733,7 +28785,7 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "4c7c687f5a9caa267c3c80cdd0515d309d48ebc21879d454a2b4a29b20176eb1"
+                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
                     }
                 ],
                 "review": {
@@ -33190,7 +33242,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressResolution/addressLabelUtils.test.ts",
                     "line": 1,
-                    "sha256": "4c384fb7779b177fbe6dfc64bb14489f088442655f7ac67d3d9b98a0ff6009a5"
+                    "sha256": "7beb300f4ffb1dbe81720395f8372327dfd33cb25617f75a558faaddc718459a"
                 }
             ],
             "docs": [],

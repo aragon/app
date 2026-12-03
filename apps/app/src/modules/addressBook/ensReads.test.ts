@@ -1,5 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import {
+    listSourceFiles,
+    readSource,
+    sourceRoot,
+    stripComments,
+} from '@/shared/testUtils/sourceScanTestUtils';
 
 /**
  * Files that may read ENS themselves. Everywhere else the kit names an address (address book and ENS) and fetches
@@ -20,28 +24,8 @@ const ensReadExceptions = [
     'modules/governance/pages/daoMemberDetailsPage/',
 ];
 
-// biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
-const sourceRoot = path.resolve(__dirname, '../..');
-
-const listSourceFiles = (directory: string): string[] =>
-    fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const entryPath = path.join(directory, entry.name);
-
-        if (entry.isDirectory()) {
-            return listSourceFiles(entryPath);
-        }
-
-        const isSource =
-            /\.tsx?$/.test(entry.name) &&
-            !/\.(test|spec|stories)\.tsx?$/.test(entry.name);
-
-        return isSource ? [path.relative(sourceRoot, entryPath)] : [];
-    });
-
 // The hook names anywhere in the code, however they are imported (barrel, deep path, namespace); comments are left out.
 const usesEnsRead = /\buse(EnsName|EnsAvatar)\b/;
-const stripComments = (source: string) =>
-    source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 describe('ENS reads', () => {
     it('reads ENS names and avatars only in the listed exceptions', () => {
@@ -49,12 +33,7 @@ describe('ENS reads', () => {
             (file) =>
                 !ensReadExceptions.some((exception) =>
                     file.startsWith(exception),
-                ) &&
-                usesEnsRead.test(
-                    stripComments(
-                        fs.readFileSync(path.join(sourceRoot, file), 'utf8'),
-                    ),
-                ),
+                ) && usesEnsRead.test(stripComments(readSource(file))),
         );
 
         if (offending.length > 0) {

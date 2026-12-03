@@ -37,6 +37,7 @@ import {
     type IWorkspaceAccountDetails,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import {
     type IWorkspaceNetworkAddress,
     workspaceUtils,
@@ -57,8 +58,11 @@ export interface IWorkspaceCreateAccountDialogProps
 
 const i18nBase = 'app.workspace.workspaceCreateAccountDialog';
 
-const nameMaxLength = 128;
-const descriptionMaxLength = 480;
+// The store's limits, from one place.
+const {
+    maxDisplayNameLength: nameMaxLength,
+    maxDescriptionLength: descriptionMaxLength,
+} = workspaceAliasUtils;
 
 const resolveAccountType = (
     network: Network,

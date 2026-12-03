@@ -117,6 +117,98 @@ describe('<PublishWorkspaceDialog /> component', () => {
             name: /publishWorkspaceDialog.create.submit/,
         });
 
+    it.each([
+        ['an account', 'account'],
+        ['the workspace', 'workspace'],
+    ])(
+        'says the limit and creates nothing when %s has more than 10 links',
+        async (_, holder) => {
+            const links = Array.from({ length: 11 }, (_, i) => ({
+                name: `Site ${i.toString()}`,
+                url: `site${i.toString()}.org`,
+            }));
+            const values = buildValues(
+                holder === 'workspace'
+                    ? { resources: links }
+                    : {
+                          accounts: [
+                              {
+                                  address:
+                                      '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
+                                  network: Network.ETHEREUM_SEPOLIA,
+                                  metadata: {
+                                      name: 'Ops',
+                                      description: '',
+                                      resources: links,
+                                  },
+                              },
+                          ],
+                      },
+            );
+            render(
+                createTestComponent({
+                    location: { id: 'PUBLISH_WORKSPACE', params: { values } },
+                }),
+            );
+
+            await userEvent.click(getSubmitButton());
+
+            // The message names what goes over the limit.
+            const name = holder === 'workspace' ? values.name : 'Ops';
+            expect(
+                await screen.findByText(
+                    new RegExp(
+                        `publishWorkspaceDialog.create.tooManyLinks.*name=${name}`,
+                    ),
+                ),
+            ).toBeInTheDocument();
+            expect(pinFileSpy).not.toHaveBeenCalled();
+            expect(createWorkspaceSpy).not.toHaveBeenCalled();
+        },
+    );
+
+    it('checks a link typed without a protocol as it is saved, with https:// added', async () => {
+        // 2044 characters as typed, 2052 once saved: over the 2048 limit.
+        const url = `site.org/${'a'.repeat(2035)}`;
+        const values = buildValues({ resources: [{ name: 'Site', url }] });
+        render(
+            createTestComponent({
+                location: { id: 'PUBLISH_WORKSPACE', params: { values } },
+            }),
+        );
+
+        await userEvent.click(getSubmitButton());
+
+        expect(
+            await screen.findByText(
+                /publishWorkspaceDialog.create.linkTooLong/,
+            ),
+        ).toBeInTheDocument();
+        expect(createWorkspaceSpy).not.toHaveBeenCalled();
+    });
+
+    it('says which link is too long and creates nothing', async () => {
+        const values = buildValues({
+            resources: [{ name: 'Site', url: `site.org/${'a'.repeat(2048)}` }],
+        });
+        render(
+            createTestComponent({
+                location: { id: 'PUBLISH_WORKSPACE', params: { values } },
+            }),
+        );
+
+        await userEvent.click(getSubmitButton());
+
+        expect(
+            await screen.findByText(
+                new RegExp(
+                    `publishWorkspaceDialog.create.linkTooLong.*name=${values.name}`,
+                ),
+            ),
+        ).toBeInTheDocument();
+        expect(createWorkspaceSpy).not.toHaveBeenCalled();
+    });
+
     it('does not unblock the navigation before the workspace is created', () => {
         render(createTestComponent());
 

@@ -7,7 +7,7 @@ import { getAddress } from 'viem';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import { generateDao, ReactQueryWrapper } from '@/shared/testUtils';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspaceAccountInfo,
@@ -22,6 +22,7 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
+import * as useWorkspaceDaosModule from '../useWorkspaceDaos';
 import { useWorkspaceAccountOptions } from './useWorkspaceAccountOptions';
 
 describe('useWorkspaceAccountOptions hook', () => {
@@ -146,6 +147,21 @@ describe('useWorkspaceAccountOptions hook', () => {
         await waitFor(() =>
             expect(result.current.options[1]?.label).toEqual('Ops'),
         );
+    });
+
+    it('labels a DAO account with its indexed name over the accounts API name, as its row does', async () => {
+        const useWorkspaceDaosSpy = jest
+            .spyOn(useWorkspaceDaosModule, 'useWorkspaceDaos')
+            .mockReturnValue({
+                daos: { [daoAccount.id]: generateDao({ name: 'Indexed DAO' }) },
+                isPending: false,
+            });
+        const { result } = renderTestHook();
+
+        await waitFor(() =>
+            expect(result.current.options[1]?.label).toEqual('Indexed DAO'),
+        );
+        useWorkspaceDaosSpy.mockRestore();
     });
 
     it('reads the aggregated segment of the route as every account', async () => {

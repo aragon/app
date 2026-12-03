@@ -1,5 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+    listSourceFiles,
+    readSource,
+    sourceRoot,
+    stripComments,
+} from '@/shared/testUtils/sourceScanTestUtils';
 
 /**
  * Decision surfaces are the places where the user signs, votes, approves or executes. Each root below mounts
@@ -32,33 +38,6 @@ const decisionSurfaceRoots = [
     // A dialog that wraps itself: its "already registered" view, with no transaction, stays outside the boundary.
     'modules/application/dialogs/aragonProfileClaimSubdomainDialog/aragonProfileClaimSubdomainDialog.tsx',
 ];
-
-// biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.
-const sourceRoot = path.resolve(__dirname, '../..');
-
-const readSource = (file: string) =>
-    fs.readFileSync(path.join(sourceRoot, file), 'utf8');
-
-const listSourceFiles = (directory: string): string[] =>
-    fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const entryPath = path.join(directory, entry.name);
-
-        if (entry.isDirectory()) {
-            return listSourceFiles(entryPath);
-        }
-
-        const isSource =
-            /\.tsx?$/.test(entry.name) &&
-            !/\.(test|spec|stories)\.tsx?$/.test(entry.name) &&
-            !entry.name.endsWith('.d.ts');
-
-        return isSource ? [path.relative(sourceRoot, entryPath)] : [];
-    });
-
-// The source without its comments, so a commented-out wrapper or flag does not count. A `//` right after `:` or a quote
-// is kept: it is part of a URL in a string.
-const stripComments = (source: string) =>
-    source.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"])\/\/.*$/gm, '$1');
 
 const mountsBoundary = (source: string) =>
     stripComments(source).includes('<AddressDisplayBoundary>');

@@ -150,6 +150,17 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('shows the hidden characters of a saved name as codes, in the row and its actions button', () => {
+        render(createTestComponent([{ ...treasury, name: 'Trea\u200Bsury' }]));
+
+        expect(screen.getByText('Trea‹U+200B›sury')).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', {
+                name: /addressBook.actions.*Trea‹U\+200B›sury/,
+            }),
+        ).toBeInTheDocument();
+    });
+
     it('shows a row for a name whose network the app no longer knows', () => {
         render(
             createTestComponent([

@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import { useContext } from 'react';
 import { mainnet } from 'viem/chains';
 import {
     AddressOutput,
@@ -10,6 +11,7 @@ import {
     type IDataListItemProps,
     useFallbackName,
 } from '../../../../../core';
+import { AddressNetworkContext } from '../../../../../core/components/addressResolution/addressNetworkProvider';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
 import { useGukModulesContext } from '../../../gukModulesProvider';
 
@@ -35,8 +37,8 @@ export type ISmartContractFunctionDataListItemProps = IDataListItemProps & {
      */
     onRemove?: () => void;
     /**
-     * The chain ID of the smart contract.
-     * @default mainnet.id (1)
+     * The chain ID of the smart contract, for its explorer link and its names.
+     * @default the network of the nearest `AddressNetworkProvider`, else mainnet.id (1)
      */
     chainId?: number;
     /**
@@ -58,7 +60,6 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
         functionSelector,
         contractName,
         contractAddress,
-        chainId = mainnet.id,
         className,
         onRemove,
         asChild,
@@ -67,8 +68,10 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     } = props;
 
     const { copy } = useGukModulesContext();
-    // The chain ID as given, not the mainnet default: with none, names resolve on the network of the context.
-    const name = useFallbackName(contractAddress, props.chainId, contractName);
+    // One network for the explorer link and the names: the given one, else the page's.
+    const contextChainId = useContext(AddressNetworkContext);
+    const chainId = props.chainId ?? contextChainId ?? mainnet.id;
+    const name = useFallbackName(contractAddress, chainId, contractName);
     const { buildEntityUrl } = useBlockExplorer({ chainId });
 
     const blockExplorerHref = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contractAddress });
@@ -109,12 +112,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                             {copy.smartContractFunctionDataListItemStructure.notVerified.contract}
                         </p>
                     )}
-                    <AddressOutput
-                        address={contractAddress}
-                        chainId={props.chainId}
-                        href={blockExplorerHref}
-                        name={name}
-                    />
+                    <AddressOutput address={contractAddress} chainId={chainId} href={blockExplorerHref} name={name} />
                 </div>
             </div>
             {onRemove && (

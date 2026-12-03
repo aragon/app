@@ -5,6 +5,7 @@ import {
     DialogAlert,
     DialogAlertFooter,
     invariant,
+    revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -86,7 +87,9 @@ export const WorkspaceRemoveAliasDialog: React.FC<
     return (
         <>
             <DialogAlert.Header
-                title={t(`${namespace}.title`, { name: alias.name })}
+                title={t(`${namespace}.title`, {
+                    name: revealUnsafeCharacters(alias.name),
+                })}
             />
             <DialogAlert.Content>
                 <div className="flex flex-col gap-group pb-group">

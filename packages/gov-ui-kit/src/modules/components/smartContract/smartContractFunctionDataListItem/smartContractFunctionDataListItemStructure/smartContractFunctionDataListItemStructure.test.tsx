@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { polygon } from 'viem/chains';
-import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
+import { AddressNetworkProvider, AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { modulesCopy } from '../../../../assets';
 import { GukModulesProvider } from '../../../gukModulesProvider';
 import {
@@ -99,7 +99,18 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(link.href).toEqual(`https://polygonscan.com/address/${contractAddress}`);
     });
 
-    it('defaults chain-id to ethereum mainnet when not provided', () => {
+    it('links on the network of the page when no chain-id is given, as its names resolve there', () => {
+        const contractAddress = '0x87D18Ee84e8f4f5709CBf3500179a4C601DA12cE';
+        render(
+            <AddressNetworkProvider chainId={polygon.id}>
+                {createTestComponent({ contractAddress })}
+            </AddressNetworkProvider>,
+        );
+        const link = screen.getByRole<HTMLAnchorElement>('link', { name: '0x87D1…12cE' });
+        expect(link.href).toEqual(`https://polygonscan.com/address/${contractAddress}`);
+    });
+
+    it('defaults chain-id to ethereum mainnet when neither the prop nor the page gives one', () => {
         const contractAddress = '0x87D18Ee84e8f4f5709CBf3500179a4C601DA12cE';
         render(createTestComponent({ contractAddress }));
         const link = screen.getByRole<HTMLAnchorElement>('link', { name: '0x87D1…12cE' });

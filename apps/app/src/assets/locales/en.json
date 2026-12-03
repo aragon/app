@@ -4793,6 +4793,8 @@
             "description": "The workspace could not be created. Check your connection and try again.",
             "title": "Unable to create the workspace"
           },
+          "tooManyLinks": "“{{name}}” has more than {{count}} links. Go back and remove some.",
+          "linkTooLong": "“{{name}}” has a link that is too long: up to {{nameLength}} characters for its name and {{urlLength}} for its URL. Go back and shorten it.",
           "submit": "Create workspace",
           "success": "Workspace created",
           "title": "Create workspace"
