@@ -51,7 +51,7 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
 
     const { address } = useWalletAccount();
 
-    const { daoId, actions, prepareActions } = location.params;
+    const { daoId, actions, prepareActions, successUrl } = location.params;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
@@ -241,7 +241,7 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         }))
         .with({ isSubmitted: true }, () => ({
             label: t('app.governance.executeActionsDialog.button.success'),
-            href: daoUtils.getDaoUrl(dao, 'transactions'),
+            href: successUrl ?? daoUtils.getDaoUrl(dao, 'transactions'),
             onClick: () => close(),
         }))
         .with({ prepareFailed: true }, () => ({

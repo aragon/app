@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as executePermissionGuard from '@/modules/governance/hooks/useExecutePermissionCheckGuard';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
@@ -75,8 +76,13 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         'useExecutePermissionCheckGuard',
     );
     const trackAnalyticsSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+    const useWizardReturnToSpy = jest.spyOn(
+        UseWizardReturnTo,
+        'useWizardReturnTo',
+    );
 
     beforeEach(() => {
+        useWizardReturnToSpy.mockReturnValue(undefined);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
         useExecutePermissionCheckGuardSpy.mockImplementation(() => undefined);
         trackAnalyticsSpy.mockImplementation(() => undefined);
@@ -86,6 +92,7 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         useDialogContextSpy.mockReset();
         useExecutePermissionCheckGuardSpy.mockReset();
         trackAnalyticsSpy.mockReset();
+        useWizardReturnToSpy.mockReset();
     });
 
     it('tracks direct-execute wizard start on render', async () => {
@@ -126,6 +133,36 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
                 actions: executeFormValues.actions,
                 prepareActions: {},
             },
+        });
+    });
+
+    it('passes the exit path as success URL of the execute actions dialog', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+
+        render(
+            <CreateExecuteActionsPageClient daoId="dao-id" exitPath="/exit" />,
+        );
+        await userEvent.click(screen.getByTestId('submit'));
+
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.EXECUTE_ACTIONS, {
+            params: expect.objectContaining({ successUrl: '/exit' }),
+        });
+    });
+
+    it('prefers the returnTo path over the exit path as success URL of the execute actions dialog', async () => {
+        const returnTo = '/transactions?scope=ethereum-mainnet-0x123';
+        useWizardReturnToSpy.mockReturnValue(returnTo);
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+
+        render(
+            <CreateExecuteActionsPageClient daoId="dao-id" exitPath="/exit" />,
+        );
+        await userEvent.click(screen.getByTestId('submit'));
+
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.EXECUTE_ACTIONS, {
+            params: expect.objectContaining({ successUrl: returnTo }),
         });
     });
 });

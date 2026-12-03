@@ -176,6 +176,43 @@ describe('<ExecuteActionsDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('links the success button to the transactions of the DAO by default, or to the given success URL', () => {
+        const dao = generateDao({ network, address: '0xabc' });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        useMutationSpy.mockReturnValue({
+            mutate: jest.fn(),
+            status: 'success',
+            data: { to: '0x1', value: BigInt(0), data: '0x' },
+        } as unknown as ReactQuery.UseMutationResult);
+        const submitAndGetSuccessHref = () => {
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: /executeActionsDialog.button.submit/,
+                }),
+            );
+
+            return screen
+                .getByRole('link', {
+                    name: /executeActionsDialog.button.success/,
+                })
+                .getAttribute('href');
+        };
+
+        const { unmount } = render(createTestComponent());
+        expect(submitAndGetSuccessHref()).toEqual(
+            `/dao/${network}/${dao.address}/transactions`,
+        );
+        unmount();
+
+        const successUrl = '/transactions?scope=ethereum-mainnet-0xabc';
+        render(
+            createTestComponent({ location: generateLocation({ successUrl }) }),
+        );
+        expect(submitAndGetSuccessHref()).toEqual(successUrl);
+    });
+
     it('surfaces an error and offers a retry when the wallet rejects the transaction straight away', () => {
         useSendTransactionSpy.mockReturnValue({
             mutate: jest.fn(),
