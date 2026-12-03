@@ -4,3 +4,10 @@
  * screen minus 32px.
  */
 export const navigationMenuClassNames = 'w-80 max-w-[calc(100vw-32px)]';
+
+/**
+ * Frame of the buttons opening those menus (the workspace and account selectors, the account button): border, radius,
+ * 8px inset, focus ring, and the hover and active treatment. A `group`, so the chevron can rotate on `data-state=open`.
+ */
+export const navigationMenuTriggerClassNames =
+    'group flex w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-inset-tight--fixed-8 text-surface-default ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active';

@@ -8,6 +8,8 @@ import {
     IconType,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
+import classNames from 'classnames';
+import { navigationMenuTriggerClassNames } from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { NavigationTodoCount } from '../navigationTodoCount';
 import {
@@ -59,8 +61,10 @@ export const NavigationSidebarAccount: React.FC<
     return (
         <NavigationUserMenu todos={todos}>
             <button
-                // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar button
-                className="flex w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 text-left text-surface-default ring-accent-focus focus-ring transition-all hover:border-surface-hover active:bg-surface-active-control active:text-surface-active"
+                className={classNames(
+                    navigationMenuTriggerClassNames,
+                    'text-left',
+                )}
                 type="button"
             >
                 <span className="relative flex shrink-0">

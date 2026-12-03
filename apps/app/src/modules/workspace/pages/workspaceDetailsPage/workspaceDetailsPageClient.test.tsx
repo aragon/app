@@ -1,11 +1,10 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
-import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import {
@@ -25,8 +24,10 @@ import {
     WorkspaceAccountType,
     workspaceService,
 } from '../../api/workspaceService';
+import type { IWorkspaceCreateAccountDialogParams } from '../../dialogs/workspaceCreateAccountDialog';
 import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
 import * as useWorkspaceAddAccountsDialogModule from '../../hooks/useWorkspaceAddAccountsDialog';
+import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
 import * as useWorkspaceDaosModule from '../../hooks/useWorkspaceDaos';
 import * as useWorkspaceTodoDataModule from '../../hooks/useWorkspaceTodoData';
 import {
@@ -347,18 +348,43 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
         expect(openAddAccounts).toHaveBeenCalled();
     });
 
-    it('opens DAO creation from a workspace with no account', async () => {
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
-        renderWorkspace(buildWorkspace({ accounts: [] }));
+    it('opens the create account flow from a workspace with no account and adds the created account', async () => {
+        const openCreateAccount = jest.fn();
+        jest.spyOn(
+            useWorkspaceCreateAccountDialogModule,
+            'useWorkspaceCreateAccountDialog',
+        ).mockReturnValue(openCreateAccount);
+        const addWorkspaceAccountSpy = jest
+            .spyOn(workspaceService, 'addWorkspaceAccount')
+            .mockResolvedValue(buildWorkspace());
+        const workspace = buildWorkspace({ accounts: [] });
+        renderWorkspace(workspace);
 
         await userEvent.click(
             await screen.findByRole('button', {
                 name: /workspaceDetailsPage\.emptyAccounts\.createAction$/,
             }),
         );
+        expect(openCreateAccount).toHaveBeenCalledTimes(1);
 
-        expect(open).toHaveBeenCalledWith(CreateDaoDialogId.CREATE_DAO_DETAILS);
+        const account = {
+            id: `${Network.ETHEREUM_SEPOLIA}-${targetAddress}`,
+            type: WorkspaceAccountType.SAFE,
+            address: targetAddress,
+            network: Network.ETHEREUM_SEPOLIA,
+        };
+        const [{ onCreated }] = openCreateAccount.mock.calls[0] as [
+            IWorkspaceCreateAccountDialogParams,
+        ];
+        act(() => onCreated(account));
+
+        await waitFor(() =>
+            expect(addWorkspaceAccountSpy).toHaveBeenCalledWith({
+                urlParams: { id: workspace.id },
+                body: { account },
+            }),
+        );
+        addWorkspaceAccountSpy.mockRestore();
     });
 
     it('hides the empty accounts state when the workspace has accounts', async () => {

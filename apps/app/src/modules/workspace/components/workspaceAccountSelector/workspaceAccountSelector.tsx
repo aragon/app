@@ -13,7 +13,10 @@ import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
 import safeWallet from '@/assets/images/safeWallet.png';
-import { navigationMenuClassNames } from '@/shared/components/navigation';
+import {
+    navigationMenuClassNames,
+    navigationMenuTriggerClassNames,
+} from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -214,8 +217,8 @@ export const WorkspaceAccountSelector: React.FC<
             customTrigger={
                 <button
                     className={classNames(
-                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar trigger
-                        'group flex min-h-row w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 pr-control-md text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active',
+                        navigationMenuTriggerClassNames,
+                        'min-h-row pr-control-md shadow-surface-sm',
                         className,
                     )}
                     type="button"

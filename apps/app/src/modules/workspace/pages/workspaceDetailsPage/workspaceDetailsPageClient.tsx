@@ -1,20 +1,24 @@
 'use client';
 
 import { Card, EmptyState, Link } from '@aragon/gov-ui-kit';
-import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
-import { useDialogContext } from '@/shared/components/dialogProvider';
+import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     useWorkspaceAccounts,
     useWorkspaceAssetList,
 } from '../../api/workspaceQueryService';
-import { useWorkspace } from '../../api/workspaceService';
+import {
+    useAddWorkspaceAccount,
+    useWorkspace,
+    workspaceServiceKeys,
+} from '../../api/workspaceService';
 import { WorkspaceAccountItem } from '../../components/workspaceAccountItem';
 import { WorkspaceTodoPreview } from '../../components/workspaceTodoPreview';
 import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
+import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
@@ -43,7 +47,32 @@ export const WorkspaceDetailsPageClient: React.FC<
 
     const { t } = useTranslations();
     const handleAddAccounts = useWorkspaceAddAccountsDialog(workspaceId);
-    const { open } = useDialogContext();
+
+    const queryClient = useQueryClient();
+    const { mutate: addWorkspaceAccount } = useAddWorkspaceAccount({
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: workspaceServiceKeys.workspace({
+                        urlParams: { id: workspaceId },
+                    }),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: workspaceServiceKeys.workspaceList(),
+                }),
+            ]),
+    });
+
+    // The created account joins the workspace at once: nothing else is listed here to confirm it with.
+    const openCreateAccount = useWorkspaceCreateAccountDialog();
+    const handleCreateAccount = () =>
+        openCreateAccount({
+            onCreated: (account) =>
+                addWorkspaceAccount({
+                    urlParams: { id: workspaceId },
+                    body: { account },
+                }),
+        });
 
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
@@ -147,10 +176,7 @@ export const WorkspaceDetailsPageClient: React.FC<
                                         label: t(
                                             'app.workspace.workspaceDetailsPage.emptyAccounts.createAction',
                                         ),
-                                        onClick: () =>
-                                            open(
-                                                CreateDaoDialogId.CREATE_DAO_DETAILS,
-                                            ),
+                                        onClick: handleCreateAccount,
                                     }}
                                 />
                             </Card>

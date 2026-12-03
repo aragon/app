@@ -4804,7 +4804,9 @@
           "heading": "Error loading transactions"
         },
         "item": {
+          "receivedAt": "at {{account}}",
           "rejection": "Onchain rejection · {{date}}",
+          "sentFrom": "from {{account}}",
           "status": {
             "active": "Active",
             "executable": "Executable",

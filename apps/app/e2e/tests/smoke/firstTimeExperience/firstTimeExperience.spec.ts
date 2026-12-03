@@ -455,16 +455,17 @@ test.describe('First-time workspace experience', () => {
             await expect(page).toHaveURL(/\/overview$/);
         });
 
-        test('opens DAO creation from the empty workspace', async ({
+        test('asks for a wallet before creating an account from the empty workspace', async ({
             page,
         }) => {
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
-            await page.getByRole('button', { name: 'Create account' }).click();
 
-            await expect(
-                page.getByRole('dialog', { name: 'Create new DAO' }),
-            ).toBeVisible();
+            // Account creation is behind the wallet guard, as adding an existing account is.
+            await expect(page.locator('w3m-modal.open')).toHaveCount(0);
+            await page.getByRole('button', { name: 'Create account' }).click();
+            await expect(page.locator('w3m-modal.open')).toBeVisible();
+            await expect(page.getByRole('dialog')).toHaveCount(0);
         });
     });
 });

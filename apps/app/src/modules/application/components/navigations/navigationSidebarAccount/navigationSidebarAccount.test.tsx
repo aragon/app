@@ -89,6 +89,17 @@ describe('<NavigationSidebarAccount /> component', () => {
         expect(onConnect).not.toHaveBeenCalled();
     });
 
+    it('takes the hover and active treatment of the navigation selectors', () => {
+        render(createTestComponent({ user: { address } }));
+
+        expect(screen.getByRole('button', { name: /0x251D…96B8/ })).toHaveClass(
+            'hover:bg-surface-hover',
+            'hover:shadow-surface-default',
+            'active:border-surface-active',
+            'active:bg-surface-active',
+        );
+    });
+
     it('shows the to-dos waiting on the avatar and passes them to the menu', async () => {
         render(
             createTestComponent({

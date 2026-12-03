@@ -52,4 +52,24 @@ describe('useDepositAction hook', () => {
             secondaryButton: result.current.action,
         });
     });
+
+    it('lays the same empty state out stacked when asked to', () => {
+        const { result } = renderHook(() =>
+            useDepositAction(params, { isStacked: true }),
+        );
+
+        expect(result.current.emptyState).toEqual({
+            heading: 'app.finance.useDepositAction.emptyState.heading',
+            description: 'app.finance.useDepositAction.emptyState.description',
+            objectIllustration: { object: 'WALLET' },
+            isStacked: true,
+            secondaryButton: result.current.action,
+        });
+    });
+
+    it('returns nothing without an account to deposit to', () => {
+        const { result } = renderHook(() => useDepositAction(undefined));
+
+        expect(result.current).toBeUndefined();
+    });
 });
