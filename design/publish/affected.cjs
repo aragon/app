@@ -11,12 +11,12 @@
 //   node design/publish/affected.cjs [--base <commit>] [--head <commit>] [--json] [--check] [--record [commit]]
 //
 // --base defaults to appCommit in design/canvases/prototypes.json, --head to HEAD. --check validates the map: a
-// part per .dc.html file, a file per part, and every source glob matching a tracked file (exit 1 otherwise).
-// --record sets appCommit to a commit's full sha (default HEAD) and changes nothing else in the file.
+// part per .dc.html file, a file per part, at least one source per part, and every source glob matching a tracked
+// file (exit 1 otherwise). --record sets appCommit to a commit's full sha (default HEAD) and changes nothing else in
+// the file.
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
-const { CANVAS, REPO, die } = require('./paths.cjs');
+const { CANVAS, REPO, die, gitIn } = require('./paths.cjs');
 
 const MAP_FILE = path.join(REPO, 'design', 'sources.json');
 const POINTER_FILE = path.join(REPO, 'design', 'canvases', 'prototypes.json');
@@ -207,6 +207,11 @@ const checkMap = ({ map, partNames, trackedFiles }) => {
         problems.push(`entry ${name} has no ${name}.dc.html`);
     }
     for (const [name, { sources }] of Object.entries(map.parts)) {
+        if (!sources?.length) {
+            problems.push(
+                `${name}: no sources. If the app no longer has what it shows, delete the prototype file with its entry and frame; otherwise list the app code it shows`,
+            );
+        }
         for (const glob of sources ?? []) {
             const re = globToRegExp(glob);
             if (!trackedFiles.some((file) => re.test(file))) {
@@ -217,12 +222,7 @@ const checkMap = ({ map, partNames, trackedFiles }) => {
     return problems;
 };
 
-const git = (...args) =>
-    execFileSync('git', args, {
-        cwd: REPO,
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-    });
+const git = (...args) => gitIn(REPO, ...args);
 const resolve = (rev) => git('rev-parse', '--verify', `${rev}^{commit}`).trim();
 const changedBetween = (base, head, paths, filter = []) =>
     git(
