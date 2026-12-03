@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 // biome-ignore lint/style/noRestrictedImports: server component cannot use the gov-ui-kit client shim; called with { strict: false } below.
 import { getAddress, isAddress } from 'viem';
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoService } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -27,6 +28,10 @@ export interface IDaoMemberDetailsPageProps {
      * the same way, so the page does not report a body the member is not in.
      */
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
+    /**
+     * Workspace selection of the page, set when the page runs inside a workspace.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 /**
@@ -37,7 +42,7 @@ export interface IDaoMemberDetailsPageProps {
 export const DaoMemberDetailsPage: React.FC<
     IDaoMemberDetailsPageProps
 > = async (props) => {
-    const { params, searchParams } = props;
+    const { params, searchParams, workspaceParams } = props;
     const pageParams = await params;
     const { address: rawAddress, addressOrEns, network } = pageParams;
     const { members } = (await searchParams) ?? {};
@@ -137,6 +142,7 @@ export const DaoMemberDetailsPage: React.FC<
                 network={tokenInfo?.network}
                 pluginAddress={bodyPlugin.address}
                 tokenAddress={tokenInfo?.address}
+                workspaceParams={workspaceParams}
             />
         </Page.Container>
     );

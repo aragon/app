@@ -6,9 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "abf2f0d5535d41d3466f354eb2d4bf0d9e2197ea",
+            "commit": "2bc2f20af827d34d1f660e5df2d33ca5f3728e9f",
             "dirty": [],
-            "sourceVersion": "3.1.0",
+            "sourceVersion": "3.2.0",
             "entrypoints": {
                 "js": [
                     "."
@@ -2901,15 +2901,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                "line": 30,
-                "sha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                "line": 35,
+                "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                    "line": 16,
-                    "sha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                    "line": 21,
+                    "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                 }
             ],
             "stories": [
@@ -2917,7 +2917,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
@@ -2925,7 +2925,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.test.tsx",
                     "line": 1,
-                    "sha256": "b374a26f2b81bc377ae11c615179bf2f4d92d778a591a3e085995e17f312b830"
+                    "sha256": "2b0b2fadc8b678ece8859177c545c893d9d0decbe729a98d622278d0d6ee87a0"
                 }
             ],
             "docs": [],
@@ -2945,56 +2945,56 @@
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "line": 30,
-                        "sha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217"
+                        "line": 35,
+                        "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "line": 16,
-                        "sha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217"
+                        "line": 21,
+                        "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "line": 23,
-                        "sha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217"
+                        "line": 28,
+                        "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
-                        "line": 5,
-                        "sha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95"
+                        "line": 6,
+                        "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                     }
                 ],
                 "evidenceStatus": [
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "status": "changed",
-                        "expectedSha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217",
-                        "actualSha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                        "status": "current",
+                        "expectedSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474",
+                        "actualSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "status": "changed",
-                        "expectedSha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217",
-                        "actualSha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                        "status": "current",
+                        "expectedSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474",
+                        "actualSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                        "status": "changed",
-                        "expectedSha256": "511a0a191614b90d4cdb6a8e17df0d615602d61a1bf9a8b3430103b2eafbb217",
-                        "actualSha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                        "status": "current",
+                        "expectedSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474",
+                        "actualSha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                         "status": "current",
-                        "expectedSha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95",
-                        "actualSha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95"
+                        "expectedSha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac",
+                        "actualSha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                     }
                 ],
                 "review": {
@@ -3002,7 +3002,7 @@
                     "by": null,
                     "at": null
                 },
-                "stale": true
+                "stale": false
             }
         },
         {
@@ -11135,8 +11135,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                "line": 5,
-                "sha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                "line": 6,
+                "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
             },
             "props": [],
             "stories": [
@@ -11144,7 +11144,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
@@ -11152,7 +11152,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.test.tsx",
                     "line": 1,
-                    "sha256": "b374a26f2b81bc377ae11c615179bf2f4d92d778a591a3e085995e17f312b830"
+                    "sha256": "2b0b2fadc8b678ece8859177c545c893d9d0decbe729a98d622278d0d6ee87a0"
                 }
             ],
             "docs": [],
@@ -11194,8 +11194,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/breadcrumbs/breadcrumbs.tsx",
-                "line": 16,
-                "sha256": "9cf1f26e102c2fcca6d9eed9ebf269d4d46a7faedfcfc2e30191bd5477a9e94f"
+                "line": 21,
+                "sha256": "f6eeb56bb8193d6c9258fe864c868caff749afd6db9949c58c2f07c98c962474"
             },
             "props": [],
             "stories": [
@@ -11203,7 +11203,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.stories.tsx",
                     "line": 1,
-                    "sha256": "2dc3a3d61b25f02d1b01efb222870a6d93b30213a89217d808cbb34fdff4ca95"
+                    "sha256": "b4963278c1bd11304309b682cff283671a0b0e574ad3fcb2e93b0200a64469ac"
                 }
             ],
             "tests": [
@@ -11211,7 +11211,7 @@
                     "repository": "kit",
                     "path": "src/core/components/breadcrumbs/breadcrumbs.test.tsx",
                     "line": 1,
-                    "sha256": "b374a26f2b81bc377ae11c615179bf2f4d92d778a591a3e085995e17f312b830"
+                    "sha256": "2b0b2fadc8b678ece8859177c545c893d9d0decbe729a98d622278d0d6ee87a0"
                 }
             ],
             "docs": [],

@@ -19,6 +19,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEnsName } from '@/modules/ens';
 import { ProposalExecutionStatus } from '@/modules/governance/components/proposalExecutionStatus';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
+import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -60,6 +65,11 @@ export interface IDaoProposalDetailsPageClientProps {
      * The slug of the proposal.
      */
     proposalSlug: string;
+    /**
+     * Workspace selection of the page, set when the page runs inside a workspace. The breadcrumbs then lead to the
+     * workspace proposals instead of the DAO ones.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 // Matching proposal actions cannot be simulated again within 10 minutes.
@@ -68,7 +78,7 @@ const actionSimulationLimitMillis = 10 * 60 * 1000;
 export const DaoProposalDetailsPageClient: React.FC<
     IDaoProposalDetailsPageClientProps
 > = (props) => {
-    const { daoId, proposalSlug } = props;
+    const { daoId, proposalSlug, workspaceParams } = props;
 
     const { t } = useTranslations();
     const { copy } = useGukModulesContext();
@@ -83,6 +93,11 @@ export const DaoProposalDetailsPageClient: React.FC<
 
     const daoParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoParams });
+
+    const accountBreadcrumb = useWorkspaceAccountBreadcrumb({
+        dao,
+        workspaceParams,
+    });
 
     const { networkDefinition, buildEntityUrl, chainId } = useDaoChain({
         network: proposal?.network,
@@ -210,8 +225,12 @@ export const DaoProposalDetailsPageClient: React.FC<
     const hasStandardMetadata =
         metadataStatus === ProposalMetadataStatus.STANDARD;
 
-    const proposalsUrl = daoUtils.getDaoUrl(dao, 'proposals');
+    const proposalsUrl =
+        workspaceParams == null
+            ? daoUtils.getDaoUrl(dao, 'proposals')
+            : workspaceUrlUtils.getSectionUrl('proposals', workspaceParams);
     const pageBreadcrumbs = [
+        ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
             href: proposalsUrl,
             label: t(

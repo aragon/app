@@ -15,6 +15,8 @@ import {
     type IDaoMemberDetailsPageProps,
 } from './daoMemberDetailsPage';
 
+import { DaoMemberDetailsPageClient } from './daoMemberDetailsPageClient';
+
 jest.mock('@tanstack/react-query', () => ({
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
     HydrationBoundary: (props: { children: ReactNode; state?: unknown }) => (
@@ -28,7 +30,9 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 
 jest.mock('./daoMemberDetailsPageClient', () => ({
-    DaoMemberDetailsPageClient: () => <div data-testid="page-client-mock" />,
+    DaoMemberDetailsPageClient: jest.fn(() => (
+        <div data-testid="page-client-mock" />
+    )),
 }));
 
 describe('<DaoMemberDetailsPage /> component', () => {
@@ -57,6 +61,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
         fetchQuerySpy.mockReset();
         prefetchQuerySpy.mockReset();
         resolveDaoIdSpy.mockReset();
+        (DaoMemberDetailsPageClient as jest.Mock).mockClear();
         getDaoSpy.mockReset();
     });
 
@@ -108,6 +113,16 @@ describe('<DaoMemberDetailsPage /> component', () => {
         render(await createTestComponent({ params: Promise.resolve(params) }));
         expect(fetchQuerySpy.mock.calls[1][0].queryKey).toEqual(
             memberOptions(memberParams).queryKey,
+        );
+    });
+
+    it('hands the page client the workspace selection of a workspace page', async () => {
+        const workspaceParams = { ws: 'workspace-id' };
+        render(await createTestComponent({ workspaceParams }));
+
+        expect(DaoMemberDetailsPageClient).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
+            undefined,
         );
     });
 

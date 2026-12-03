@@ -22,6 +22,11 @@ import {
     buildMemberLinks,
     MemberLinksCard,
 } from '@/modules/governance/components/memberLinksCard';
+import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -64,6 +69,11 @@ export interface IDaoMemberDetailsPageClientProps {
      * Network of the DAO.
      */
     network?: string;
+    /**
+     * Workspace selection of the page, set when the page runs inside a workspace. The breadcrumbs then lead to the
+     * workspace members instead of the DAO ones.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 const memberProposalsCount = 3;
@@ -81,6 +91,7 @@ export const DaoMemberDetailsPageClient: React.FC<
         network,
         pluginAddress,
         tokenAddress,
+        workspaceParams,
     } = props;
 
     const { t } = useTranslations();
@@ -90,6 +101,11 @@ export const DaoMemberDetailsPageClient: React.FC<
 
     const daoUrlParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoUrlParams });
+
+    const accountBreadcrumb = useWorkspaceAccountBreadcrumb({
+        dao,
+        workspaceParams,
+    });
 
     const memberUrlParams = { address };
     const memberQueryParams = {
@@ -198,12 +214,17 @@ export const DaoMemberDetailsPageClient: React.FC<
         id: address,
     });
 
+    const membersUrl =
+        workspaceParams == null
+            ? daoUtils.withMemberTab(
+                  daoUtils.getDaoUrl(dao, 'members'),
+                  memberSourceId,
+              )
+            : workspaceUrlUtils.getSectionUrl('members', workspaceParams);
     const pageBreadcrumbs = [
+        ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
-            href: daoUtils.withMemberTab(
-                daoUtils.getDaoUrl(dao, 'members'),
-                memberSourceId,
-            ),
+            href: membersUrl,
             label: t(
                 'app.governance.daoMemberDetailsPage.header.breadcrumb.members',
             ),

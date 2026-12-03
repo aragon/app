@@ -4,15 +4,23 @@ import { notFound } from 'next/navigation-original';
 // out of the barrel's client graph.
 import { DaoProposalDetailsPage } from '@/modules/governance/pages/daoProposalDetailsPage/daoProposalDetailsPage';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspaceAccountProposalPageParams } from '@/shared/types';
+import type {
+    IPageSearchParams,
+    IWorkspaceAccountProposalPageParams,
+} from '@/shared/types';
 import { WorkspaceSectionGuard } from '../../components/workspaceSectionGuard';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceProposalDetailsPageProps {
     /**
      * URL parameters of the page.
      */
     params: Promise<IWorkspaceAccountProposalPageParams>;
+    /**
+     * Search parameters of the page, carrying the workspace selection.
+     */
+    searchParams?: Promise<IPageSearchParams>;
 }
 
 /**
@@ -22,14 +30,16 @@ export interface IWorkspaceProposalDetailsPageProps {
  * and only the shape of the route parameters is adapted. `WorkspaceSectionGuard`, as the proposals section, 404s a
  * Safe that reaches the URL.
  *
- * Deliberately deferred: the page's breadcrumb and its error `actionLink` resolve to `/dao/…`, as do the voter,
- * publisher and settings links of its nested plugin components, so a reader who uses one leaves the workspace. The
- * rewiring is held back until the rest of the workspace migration lands and every call site is visible.
+ * The workspace selection is passed on, so the breadcrumbs stay inside the workspace (Account / Proposals / Proposal).
+ *
+ * Deliberately deferred: its error `actionLink` resolves to `/dao/…`, as do the voter, publisher and settings links of
+ * its nested plugin components, so a reader who uses one leaves the workspace. The rewiring is held back until the
+ * rest of the workspace migration lands and every call site is visible.
  */
 export const WorkspaceProposalDetailsPage: React.FC<
     IWorkspaceProposalDetailsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { params, searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
@@ -40,6 +50,9 @@ export const WorkspaceProposalDetailsPage: React.FC<
         network,
         address,
     });
+    const workspaceParams = workspaceUrlUtils.getUrlParams(
+        (await searchParams) ?? {},
+    );
 
     return (
         <WorkspaceSectionGuard accountId={accountId} section="proposals">
@@ -49,6 +62,7 @@ export const WorkspaceProposalDetailsPage: React.FC<
                     addressOrEns: address,
                     proposalSlug,
                 })}
+                workspaceParams={workspaceParams}
             />
         </WorkspaceSectionGuard>
     );
