@@ -1,16 +1,16 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useContext, useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import {
     type IWorkspaceAccountInfo,
     type IWorkspaceAccountRef,
-    useWorkspaceAccounts,
     WorkspaceAccountInfoType,
     WorkspaceQueryServiceKey,
 } from '../../api/workspaceQueryService';
 import { useWorkspace, WorkspaceAccountType } from '../../api/workspaceService';
 import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
+import { useWorkspaceAccountInfos } from '../useWorkspaceAccountInfos';
 
 /**
  * How often the lists of a Safe that is being synced are read again, so its rows show up without a reload.
@@ -92,8 +92,8 @@ export interface IUseWorkspaceSyncingSafesResult {
  * its rows are on the way and read again until they arrive.
  *
  * Answered from the account lookup of the workspace (`tracked`, and `transfersIndexed` or `indexed` per list, see
- * `isListSynced`), with the same request body as
- * `useWorkspaceAccountOptions`, so both read one cached request. While a Safe of the workspace is syncing the lookup
+ * `isListSynced`), read through `useWorkspaceAccountInfos` like `useWorkspaceAccountOptions`, so both read one
+ * cached request. While a Safe of the workspace is syncing the lookup
  * is read again too, which is how the answer turns once the sync is done. Outside a workspace, or for an account the
  * workspace does not hold, nothing is syncing: only the Safes of a workspace are registered for tracking.
  *
@@ -111,14 +111,6 @@ export const useWorkspaceSyncingSafes = (
         { enabled: workspaceId != null },
     );
     const workspaceAccounts = workspace?.accounts;
-    const accountRefs = useMemo(
-        () =>
-            (workspaceAccounts ?? []).map(({ network, address }) => ({
-                network,
-                address,
-            })),
-        [workspaceAccounts],
-    );
     const hasSafes =
         workspaceAccounts?.some(
             (account) => account.type === WorkspaceAccountType.SAFE,
@@ -142,19 +134,16 @@ export const useWorkspaceSyncingSafes = (
             : workspaceSyncSlowRefetchMs;
 
     const queryClient = useQueryClient();
-    const { data: accountInfos } = useWorkspaceAccounts(
-        { body: { accounts: accountRefs } },
-        {
-            enabled: hasSafes,
-            // Per observer: a page of synced assets stops reading the lookup while a history backfill still runs.
-            refetchInterval: (query) => {
-                const keys = (query.state.data ?? [])
-                    .filter((info) => isSyncingSafe(info, list))
-                    .map(accountKey);
-                return keys.length > 0 ? syncInterval(keys) : false;
-            },
+    const { data: accountInfos } = useWorkspaceAccountInfos(workspaceAccounts, {
+        enabled: hasSafes,
+        // Per observer: a page of synced assets stops reading the lookup while a history backfill still runs.
+        refetchInterval: (query) => {
+            const keys = (query.state.data ?? [])
+                .filter((info) => isSyncingSafe(info, list))
+                .map(accountKey);
+            return keys.length > 0 ? syncInterval(keys) : false;
         },
-    );
+    });
 
     useEffect(() => {
         if (accountInfos == null) {

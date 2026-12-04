@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     type IWorkspaceAccountRef,
     type IWorkspaceTrackResult,
@@ -20,17 +20,25 @@ import {
  */
 export const trackWorkspaceSafesMinRetryMs = 60_000;
 
+/**
+ * Longest random delay added to a retry. A Safe deferred by the backend's hourly registration cap is told to come back
+ * at the top of the hour, so without it every deferred page would ask at the same second and race for the new slots.
+ */
+export const trackWorkspaceSafesRetryJitterMs = 5 * 60_000;
+
 const retryableStatuses = new Set([
     WorkspaceTrackStatus.DEFERRED,
     WorkspaceTrackStatus.UNAVAILABLE,
 ]);
 
 /**
- * When to ask again: at the soonest `retryAfter` of the Safes the backend could not register yet, or never when every
- * answer is final. An `unavailable` answer without a `retryAfter` waits for the next session or a change of the Safes.
+ * When to ask again: at the soonest `retryAfter` of the Safes the backend could not register yet, plus `jitterMs`, or
+ * never when every answer is final. An `unavailable` answer without a `retryAfter` waits for the next session or a
+ * change of the Safes.
  */
 export const getTrackRetryInterval = (
     results?: IWorkspaceTrackResult[],
+    jitterMs = 0,
 ): number | false => {
     const waits = (results ?? [])
         .filter(
@@ -42,7 +50,8 @@ export const getTrackRetryInterval = (
 
     return waits.length === 0
         ? false
-        : Math.max(Math.min(...waits), trackWorkspaceSafesMinRetryMs);
+        : Math.max(Math.min(...waits), trackWorkspaceSafesMinRetryMs) +
+              jitterMs;
 };
 
 const toTrackedSafes = (
@@ -73,6 +82,10 @@ const toTrackedSafes = (
 export const useTrackWorkspaceSafes = (accounts: IWorkspaceAccount[]) => {
     const queryClient = useQueryClient();
     const safes = useMemo(() => toTrackedSafes(accounts), [accounts]);
+    // Drawn once: the interval is computed again on every update of the query, and a new value restarts its timer.
+    const [retryJitterMs] = useState(
+        () => Math.random() * trackWorkspaceSafesRetryJitterMs,
+    );
 
     const { data } = useTrackWorkspaceAccounts(
         { body: { accounts: safes } },
@@ -84,7 +97,8 @@ export const useTrackWorkspaceSafes = (accounts: IWorkspaceAccount[]) => {
             retryOnMount: false,
             refetchOnWindowFocus: false,
             refetchOnReconnect: false,
-            refetchInterval: (query) => getTrackRetryInterval(query.state.data),
+            refetchInterval: (query) =>
+                getTrackRetryInterval(query.state.data, retryJitterMs),
         },
     );
 

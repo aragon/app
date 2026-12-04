@@ -23,6 +23,7 @@ import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     getTrackRetryInterval,
     trackWorkspaceSafesMinRetryMs,
+    trackWorkspaceSafesRetryJitterMs,
     useTrackWorkspaceSafes,
 } from './useTrackWorkspaceSafes';
 
@@ -87,9 +88,17 @@ describe('useTrackWorkspaceSafes hook', () => {
         return { ...view, client, Wrapper };
     };
 
+    // No jitter unless a test asks for it, so retries land at their retry time.
+    let randomSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+        randomSpy = jest.spyOn(Math, 'random').mockReturnValue(0);
+    });
+
     afterEach(() => {
         trackAccountsSpy.mockReset();
         getAccountsSpy.mockReset();
+        randomSpy.mockRestore();
         jest.useRealTimers();
     });
 
@@ -252,6 +261,33 @@ describe('useTrackWorkspaceSafes hook', () => {
         expect(trackAccountsSpy).toHaveBeenCalledTimes(2);
     });
 
+    it('spreads the retries of deferred Safes by a random delay drawn once per page', async () => {
+        jest.useFakeTimers();
+        // Any later draw would move the retry.
+        randomSpy.mockReturnValueOnce(0.5).mockReturnValue(0.9);
+        const jitterMs = 0.5 * trackWorkspaceSafesRetryJitterMs;
+        trackAccountsSpy.mockResolvedValue([
+            result(safeA, {
+                status: WorkspaceTrackStatus.DEFERRED,
+                retryAfter: 120,
+            }),
+        ]);
+
+        const { rerender } = renderTrack([safeA]);
+        await waitFor(() => expect(trackAccountsSpy).toHaveBeenCalledTimes(1));
+
+        // Renders in between do not move the retry.
+        await act(() => jest.advanceTimersByTimeAsync(60_000));
+        rerender({ accounts: [safeA] });
+        await act(() =>
+            jest.advanceTimersByTimeAsync(60_000 + jitterMs - 1000),
+        );
+        expect(trackAccountsSpy).toHaveBeenCalledTimes(1);
+
+        await act(() => jest.advanceTimersByTimeAsync(1000));
+        await waitFor(() => expect(trackAccountsSpy).toHaveBeenCalledTimes(2));
+    });
+
     it('sends no more Safes than one request takes', async () => {
         trackAccountsSpy.mockResolvedValue([]);
         const safes = Array.from(
@@ -302,6 +338,21 @@ describe('useTrackWorkspaceSafes hook', () => {
                     }),
                 ]),
             ).toBe(trackWorkspaceSafesMinRetryMs);
+        });
+
+        it('adds the jitter to the wait', () => {
+            expect(
+                getTrackRetryInterval(
+                    [
+                        result(safeA, {
+                            status: WorkspaceTrackStatus.DEFERRED,
+                            retryAfter: 120,
+                        }),
+                    ],
+                    1000,
+                ),
+            ).toBe(121_000);
+            expect(getTrackRetryInterval([], 1000)).toBe(false);
         });
     });
 });

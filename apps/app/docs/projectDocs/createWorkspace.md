@@ -891,16 +891,18 @@ came to hold them: created, imported, added to, a demo, or a registry from befor
 - **Idempotent on the backend.** It registers a Safe it does not track yet, which queues its first sync, and repairs
   one whose first sync never finished. Its contract: `docs/safeWorkspaceRegistration.md` in `app-backend`.
 - **Re-asked only when the backend says so.** A Safe answered `deferred` (the backend's hourly registration cap) or
-  `unavailable` with a `retryAfter` is asked about again after that wait, never sooner than a minute.
+  `unavailable` with a `retryAfter` is asked about again after that wait, never sooner than a minute, plus a random
+  delay of up to 5 minutes drawn once per page: a deferred Safe is told to come back at the top of the hour, and the
+  delay keeps every deferred page from racing for the new slots at the same second.
 - **Never in the way.** Nothing renders from it, and a failed request is dropped until the next session, which also
   covers a backend without the endpoint.
 
 While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
 warns about. The account lookup tells that state apart, per list (`useWorkspaceSyncingSafes`, reading the same
-request as `useWorkspaceAccountOptions`): a Safe the backend `tracked` is syncing for the asset list until its
-`transfersIndexed` is set, and for the transaction list until it is `indexed`, which also waits for the history
-backfill. The backend reports asset coverage the same way, so a stalled backfill (Safe API 404, budget) leaves the
-assets complete and only the transactions syncing. For such a Safe:
+request as `useWorkspaceAccountOptions` through `useWorkspaceAccountInfos`): a Safe the backend `tracked` is syncing
+for the asset list until its `transfersIndexed` is set, and for the transaction list until it is `indexed`, which
+also waits for the history backfill. The backend reports asset coverage the same way, so a stalled backfill (Safe
+API 404, budget) leaves the assets complete and only the transactions syncing. For such a Safe:
 
 - the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
   `workspaceTransactionList.syncing`), single-account copy naming the Safe;
@@ -1459,6 +1461,7 @@ src/modules/workspace/
 ├── pages/workspaceEntryPage/{workspaceEntryPage.tsx,workspaceEntryPageClient.tsx,workspaceGettingStarted.tsx,index.ts}
 ├── components/workspaceAccountSelector/{workspaceAccountSelector.tsx,index.ts}
 ├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
+├── hooks/useWorkspaceAccountInfos/{useWorkspaceAccountInfos.ts,index.ts}
 ├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
 ├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
 ├── hooks/useTrackWorkspaceSafes/{useTrackWorkspaceSafes.ts,index.ts}
