@@ -5,16 +5,26 @@
         "icon": "paintbrush",
         "modes": [
             "next",
-            "dark"
-        ]
+            "dark",
+            "next-v2",
+            "dark-v2"
+        ],
+        "labels": {
+            "next-v2": "Next v2",
+            "dark-v2": "Dark v2"
+        }
     },
     {
         "attribute": "typography",
         "title": "Typography",
         "icon": "paragraph",
         "modes": [
-            "next"
-        ]
+            "next",
+            "next-v2"
+        ],
+        "labels": {
+            "next-v2": "Next v2"
+        }
     },
     {
         "attribute": "spacing",
@@ -24,6 +34,11 @@
             "new",
             "looser",
             "compact"
-        ]
+        ],
+        "labels": {
+            "new": "Next – Normal",
+            "looser": "Next – Loose",
+            "compact": "Next – Compact"
+        }
     }
 ]
