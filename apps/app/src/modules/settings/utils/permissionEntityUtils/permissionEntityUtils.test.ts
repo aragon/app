@@ -4,6 +4,7 @@ import {
     PermissionEntityExternalBrandId,
 } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import { mockTranslations } from '@/test/utils';
 import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
 import {
     type IPermissionAccountRef,
@@ -25,6 +26,8 @@ interface IProcessBodyNameCase {
 }
 
 describe('permissionEntity Utils', () => {
+    const t = mockTranslations.tMock;
+
     describe('resolvePermissionEntity', () => {
         const pluginAddress = '0x1234567890123456789012345678901234567890';
         const daoAddress = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -55,7 +58,7 @@ describe('permissionEntity Utils', () => {
                 description: 'resolves ANY_ADDR to "Anyone" sentinel',
                 address: ANY_ADDR,
                 expected: {
-                    label: 'Anyone',
+                    label: 'app.settings.permissionSentinel.anyone',
                     isSentinel: true,
                     tag: undefined,
                     type: 'sentinel',
@@ -68,20 +71,22 @@ describe('permissionEntity Utils', () => {
                 description: 'resolves ANY_ADDR case-insensitively to "Anyone"',
                 address: ANY_ADDR.toUpperCase(),
                 expected: {
-                    label: 'Anyone',
+                    label: 'app.settings.permissionSentinel.anyone',
                     isSentinel: true,
                     tag: undefined,
                     type: 'sentinel',
                 },
             },
             {
-                description: 'resolves ALLOW_FLAG to "Any Address" sentinel',
+                // Named only as a condition: as the party, ALLOW_FLAG is its raw address.
+                description:
+                    'leaves ALLOW_FLAG as a plain address outside the condition role',
                 address: ALLOW_FLAG,
                 expected: {
-                    label: 'Any Address',
-                    isSentinel: true,
+                    label: undefined,
+                    isSentinel: false,
                     tag: undefined,
-                    type: 'sentinel',
+                    type: 'address',
                 },
             },
             {
@@ -120,6 +125,7 @@ describe('permissionEntity Utils', () => {
         ])('$description', ({ address, expected }) => {
             const result: IPermissionEntity =
                 permissionEntityUtils.resolvePermissionEntity(address, {
+                    t,
                     daoPlugins,
                     accounts,
                 });
@@ -134,10 +140,69 @@ describe('permissionEntity Utils', () => {
             expect(result.address).toEqual(address);
         });
 
+        it.each([
+            [ANY_ADDR, 'who', 'anyone'],
+            [ANY_ADDR, 'where', 'anyContract'],
+            [ALLOW_FLAG, 'condition', 'noCondition'],
+        ] as const)(
+            'names the sentinel %s by the part it plays (%s)',
+            (address, role, key) => {
+                const result = permissionEntityUtils.resolvePermissionEntity(
+                    address,
+                    { t, role },
+                );
+
+                expect(result.label).toEqual(
+                    `app.settings.permissionSentinel.${key}`,
+                );
+                expect(result.isSentinel).toBe(true);
+            },
+        );
+
+        it.each([
+            [ALLOW_FLAG, 'who'],
+            [ALLOW_FLAG, 'where'],
+            [ANY_ADDR, 'condition'],
+        ] as const)(
+            'shows the sentinel %s as its raw address in a part it does not name (%s)',
+            (address, role) => {
+                const result = permissionEntityUtils.resolvePermissionEntity(
+                    address,
+                    { t, role },
+                );
+
+                expect(result.isSentinel).toBe(false);
+                expect(result.label).toBeUndefined();
+            },
+        );
+
+        it('finds a sentinel whatever the case of its address', () => {
+            expect(
+                permissionEntityUtils.getSentinel(ANY_ADDR.toUpperCase()),
+            ).toBe('anyAddress');
+            expect(permissionEntityUtils.getSentinel(ALLOW_FLAG)).toBe(
+                'allowFlag',
+            );
+            expect(
+                permissionEntityUtils.getSentinel(unknownAddress),
+            ).toBeUndefined();
+        });
+
+        it('gives a normal address no sentinel name, whatever its role', () => {
+            const result = permissionEntityUtils.resolvePermissionEntity(
+                unknownAddress,
+                { t, role: 'where' },
+            );
+
+            expect(result.isSentinel).toBe(false);
+            expect(result.label).toBeUndefined();
+        });
+
         it('presents backend-unresolved addresses as their address, not a placeholder label', () => {
             const result = permissionEntityUtils.resolvePermissionEntity(
                 unknownAddress,
                 {
+                    t,
                     entity: {
                         address: unknownAddress,
                         label: 'Unknown address',
@@ -158,6 +223,7 @@ describe('permissionEntity Utils', () => {
             const result = permissionEntityUtils.resolvePermissionEntity(
                 unknownAddress,
                 {
+                    t,
                     entity: {
                         address: unknownAddress,
                         interfaceType: 'tokenVoting',
@@ -184,6 +250,7 @@ describe('permissionEntity Utils', () => {
                 const result = permissionEntityUtils.resolvePermissionEntity(
                     pluginAddress,
                     {
+                        t,
                         daoPlugins,
                         entity: {
                             address: pluginAddress,
@@ -208,6 +275,7 @@ describe('permissionEntity Utils', () => {
             const result = permissionEntityUtils.resolvePermissionEntity(
                 gaugeAddress,
                 {
+                    t,
                     daoPlugins: [
                         {
                             id: 'gauge',
@@ -258,6 +326,7 @@ describe('permissionEntity Utils', () => {
             const result = permissionEntityUtils.resolvePermissionEntity(
                 unknownAddress,
                 {
+                    t,
                     entity: {
                         address: unknownAddress,
                         brandId: PermissionEntityExternalBrandId.SAFE,
@@ -306,6 +375,7 @@ describe('permissionEntity Utils', () => {
             const result = permissionEntityUtils.resolvePermissionEntity(
                 unknownAddress,
                 {
+                    t,
                     daoPlugins,
                     entity: {
                         address: unknownAddress,

@@ -1,4 +1,5 @@
 import { addressUtils, normalizeName, validateName } from '@aragon/gov-ui-kit';
+import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import type { IResource, Network } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import type {
@@ -367,13 +368,18 @@ class WorkspaceAliasUtils {
         return { name: name as string, url: url as string };
     };
 
-    // A mixed-case address must match its checksum; an all-lowercase one is accepted and checksummed.
+    // A mixed-case address must match its checksum; an all-lowercase one is accepted and checksummed. A sentinel
+    // (the zero address, ANY_ADDR, ALLOW_FLAG) stands for no address or for any: it is never named.
     private parseAddress = (value: unknown): string => {
         if (
             typeof value !== 'string' ||
             !addressUtils.isAddress(value, { strict: true })
         ) {
             throw new Error('The address of an alias is not valid.');
+        }
+
+        if (permissionEntityUtils.isUnnameable(value)) {
+            throw new Error('A sentinel address cannot be named.');
         }
 
         return addressUtils.getChecksum(value);

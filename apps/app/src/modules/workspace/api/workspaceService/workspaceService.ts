@@ -1,5 +1,6 @@
 // biome-ignore-all lint/suspicious/useAwait: async keeps the service contract of a real backend over the sync storage.
 import { addressUtils, checkLabel } from '@aragon/gov-ui-kit';
+import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { IResource } from '@/shared/api/daoService';
 import { networkUtils } from '@/shared/utils/networkUtils';
@@ -172,6 +173,7 @@ const isWorkspaceAccount = (value: unknown): value is IWorkspaceAccount => {
         networkUtils.isValidNetwork(account.network) &&
         typeof account.address === 'string' &&
         addressUtils.isAddress(account.address) &&
+        !permissionEntityUtils.isUnnameable(account.address) &&
         account.id ===
             workspaceUtils.buildAccountId({
                 network: account.network,

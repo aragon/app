@@ -1,13 +1,9 @@
-import {
-    AddressOutput,
-    Avatar,
-    addressUtils,
-    DaoAvatar,
-    Tag,
-} from '@aragon/gov-ui-kit';
+import { AddressOutput, Avatar, DaoAvatar, Tag } from '@aragon/gov-ui-kit';
 import { PermissionEntityExternalBrandId } from '@/shared/api/daoService';
-import { ANY_ADDR } from '../../constants/permissionSentinels';
-import type { IPermissionEntity } from '../../utils/permissionEntityUtils';
+import {
+    type IPermissionEntity,
+    permissionEntityUtils,
+} from '../../utils/permissionEntityUtils';
 import { MembersAvatarIcon, SafeAccountAvatar } from '../permissionEntityIcons';
 
 interface IPermissionEntityCellProps {
@@ -40,7 +36,8 @@ export const PermissionEntityCell: React.FC<IPermissionEntityCellProps> = ({
                 />
             )}
         {entity.type === 'sentinel' &&
-            (addressUtils.isAddressEqual(entity.address, ANY_ADDR) ? (
+            (permissionEntityUtils.getSentinel(entity.address) ===
+            'anyAddress' ? (
                 <MembersAvatarIcon />
             ) : (
                 <Avatar

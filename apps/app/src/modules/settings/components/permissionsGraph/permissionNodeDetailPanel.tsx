@@ -3,7 +3,6 @@
 import {
     AddressOutput,
     AlertCard,
-    addressUtils,
     Button,
     ChainEntityType,
     DefinitionList,
@@ -12,8 +11,8 @@ import {
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
 import type { IPermissionGraphNode } from '../../types';
+import { permissionEntityUtils } from '../../utils/permissionEntityUtils';
 import { getPermissionNodeTypeKey } from './permissionGraphNode';
 import { useDraggablePanel } from './useDraggablePanel';
 
@@ -30,13 +29,10 @@ export const PermissionNodeDetailPanel: React.FC<
     const { t } = useTranslations();
     const { buildEntityUrl } = useBlockExplorer({ chainId });
     const { panelRef, headerProps, style } = useDraggablePanel();
-    const isSentinelAddress =
-        addressUtils.isAddressEqual(node.address, ANY_ADDR) ||
-        addressUtils.isAddressEqual(node.address, ALLOW_FLAG);
-    const isAnyoneSentinel = addressUtils.isAddressEqual(
-        node.address,
-        ANY_ADDR,
-    );
+    const sentinel = permissionEntityUtils.getSentinel(node.address);
+    const isSentinelAddress = sentinel != null;
+    // "Anyone" is ANY_ADDR as the party only; as the target it reads as a target.
+    const isAnyoneSentinel = sentinel === 'anyAddress' && node.role === 'who';
 
     // A node with no name is only an address, shown through the widget.
     const isAddressLabel = node.label == null;

@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect } from 'react';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
+import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import {
     workspaceServiceKeys,
     workspaceStorageKey,
@@ -21,6 +22,10 @@ import { createAddressResolver } from '../../utils/resolveAddress';
 
 // One resolver for the app: the kit clears what it resolved when the function changes.
 const resolve = createAddressResolver(wagmiConfig);
+
+// The zero address and the permission sentinels stand for no address or for any: never named.
+const canEdit = (address: string) =>
+    !permissionEntityUtils.isUnnameable(address);
 
 export interface IAddressBookProviderProps {
     children?: ReactNode;
@@ -85,6 +90,7 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
 
     return (
         <AddressResolutionProvider
+            canEdit={canEdit}
             entries={entries}
             // No workspace, nowhere to save: no edit button.
             onEdit={workspace == null ? undefined : handleEdit}

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "2f5baaf408210626b7c097afa87c4e745c7d38957bc02769e58335a8f004ae6f",
+            "sha256": "e5ec0ca117c592f2ba9633ef1d833ba122eb6d2483eccfcc6cab4a65b2aa3b97",
             "totalRecords": 430,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -299,11 +299,11 @@
                 "There is no inline copy button: copy is in the popover",
                 "The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else",
                 "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
-                "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\""
+                "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:585",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:587",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -325,7 +325,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:40",
+                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:48",
                 "stories": []
             }
         },

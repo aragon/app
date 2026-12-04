@@ -9,8 +9,8 @@ import type { NodeProps } from '@xyflow/react';
 import classNames from 'classnames';
 import { PermissionEntityExternalBrandId } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { ANY_ADDR } from '../../constants/permissionSentinels';
 import type { IPermissionGraphNode, PermissionNodeKind } from '../../types';
+import { permissionEntityUtils } from '../../utils/permissionEntityUtils';
 import { MembersAvatarIcon, SafeAccountAvatar } from '../permissionEntityIcons';
 import { PermissionGraphHandles } from './permissionGraphHandles';
 import type {
@@ -62,14 +62,18 @@ export const PermissionGraphNode: React.FC<NodeProps<IPermissionFlowNode>> = ({
         avatarSrc,
         brandId,
         address,
+        role,
         selectionRole,
         active,
         dimmed,
     } = data;
     const isDaoKind = kind === 'dao' || kind === 'linkedDao';
     const isSafeBody = brandId === PermissionEntityExternalBrandId.SAFE;
+    // "Anyone" is ANY_ADDR as the party only; as the target it is "Any contract", with no members icon.
     const isAnyoneActor =
-        kind === 'actor' && address.toLowerCase() === ANY_ADDR.toLowerCase();
+        kind === 'actor' &&
+        role === 'who' &&
+        permissionEntityUtils.getSentinel(address) === 'anyAddress';
     const isSelected = selectionRole != null || active === true;
     const subtitleKey = getPermissionNodeTypeKey(data);
     return (

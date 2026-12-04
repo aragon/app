@@ -147,11 +147,25 @@ describe('<PermissionGraphNode /> component', () => {
             address: ANY_ADDR,
             kind: 'actor',
             label: 'Anyone',
+            role: 'who',
             tag: undefined,
         });
 
         expect(screen.getByText('Anyone')).toBeInTheDocument();
         expect(screen.getByLabelText('Members')).toBeInTheDocument();
+    });
+
+    it('renders the Any contract node, ANY_ADDR as a target, without the members icon', () => {
+        renderGraphNode({
+            address: ANY_ADDR,
+            kind: 'actor',
+            label: 'Any contract',
+            role: 'where',
+            tag: undefined,
+        });
+
+        expect(screen.getByText('Any contract')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Members')).not.toBeInTheDocument();
     });
 
     it('shows the name of a named node, not the address book name of its address', () => {

@@ -28,6 +28,8 @@ import {
     ReactQueryWrapper,
 } from '@/shared/testUtils';
 import { AddressBookProvider } from './addressBookProvider';
+import { zeroAddress } from 'viem';
+import { ANY_ADDR } from '@/modules/settings/constants/permissionSentinels';
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
 jest.mock('../../utils/resolveAddress', () => ({
@@ -148,6 +150,38 @@ describe('<AddressBookProvider /> component', () => {
             params: { workspaceId: 'current', address, chainId: 8453 },
         });
     });
+
+    it.each([
+        ['the any-address sentinel', ANY_ADDR, false],
+        ['the zero address', zeroAddress, false],
+        ['an ordinary address', address, true],
+    ])(
+        'offers to name %s only when it is an address',
+        async (_, shown, hasPencil) => {
+            getWorkspaceListSpy.mockResolvedValue([
+                { ...workspace('Treasury'), aliases: [] },
+            ]);
+            render(
+                <ReactQueryWrapper client={new QueryClient()}>
+                    <AddressBookProvider>
+                        <AddressOutput address={shown} />
+                    </AddressBookProvider>
+                </ReactQueryWrapper>,
+            );
+
+            // The edit button waits for the workspace list: wait for it before looking.
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            await act(async () => undefined);
+            await userEvent.hover(screen.getByRole('button'));
+            const popover = await screen.findByRole('tooltip');
+
+            expect(
+                within(popover).queryAllByRole('button', {
+                    name: 'Name this address',
+                }),
+            ).toHaveLength(hasPencil ? 1 : 0);
+        },
+    );
 
     it('leaves the workspace to the dialog when the page has none in its route', async () => {
         useParamsSpy.mockReturnValue({});

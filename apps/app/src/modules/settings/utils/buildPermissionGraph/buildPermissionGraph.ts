@@ -18,6 +18,7 @@ import type {
 import { conditionTypeUtils, NO_CONDITION } from '../conditionTypeUtils';
 import {
     type IPermissionAccountRef,
+    type PermissionEntityRole,
     permissionEntityUtils,
 } from '../permissionEntityUtils';
 
@@ -44,13 +45,30 @@ export interface IBuildPermissionGraphParams {
 
 type IResolveNodeContext = Omit<IBuildPermissionGraphParams, 'rows'>;
 
+// A node is one address, except a sentinel: one node per part it plays, so "Anyone" and "Any contract" never merge.
+const getNodeId = (address: string, role: PermissionEntityRole) =>
+    permissionEntityUtils.getSentinel(address) == null
+        ? address.toLowerCase()
+        : `${address.toLowerCase()}-${role}`;
+
 const resolveNode = (
     address: string,
     context: IResolveNodeContext,
-    enrichedEntity?: IPermissionEntityRef,
+    enrichedEntity: IPermissionEntityRef | undefined,
+    role: PermissionEntityRole,
 ): IPermissionGraphNode => {
-    const { dao, daoPlugins, accountRefs } = context;
-    const id = address.toLowerCase();
+    const { dao, daoPlugins, accountRefs, t } = context;
+    const id = getNodeId(address, role);
+
+    // A sentinel first: no DAO, account or backend label can rename it.
+    if (permissionEntityUtils.getSentinel(address) != null) {
+        const { label } = permissionEntityUtils.resolvePermissionEntity(
+            address,
+            { t, role },
+        );
+
+        return { id, kind: 'actor', label, address, role };
+    }
 
     if (addressUtils.isAddressEqual(address, dao.address)) {
         const account = accountRefs?.find((item) =>
@@ -100,6 +118,8 @@ const resolveNode = (
         daoPlugins,
         accounts: accountRefs,
         entity: enrichedEntity,
+        t,
+        role,
     });
 
     if (entity.type === 'plugin') {
@@ -155,7 +175,7 @@ const resolveGoverningBodyActorNode = (
     row: IDaoPermission,
     context: IResolveNodeContext,
 ): IPermissionGraphNode => {
-    const baseNode = resolveNode(row.whoAddress, context, row.who);
+    const baseNode = resolveNode(row.whoAddress, context, row.who, 'who');
     // DAO and linked-DAO actors identify canonically by address, so the same
     // DAO never duplicates across the governance bodies it holds permissions
     // on. Every other actor keeps its per-body synthetic id.
@@ -203,8 +223,8 @@ const resolveEdge = (
 
     return {
         id: `${row.permissionId}-${whoAddress}-${whereAddress}-${conditionNodeAddress}`,
-        source: sourceId ?? whoAddress,
-        target: whereAddress,
+        source: sourceId ?? getNodeId(row.whoAddress, 'who'),
+        target: getNodeId(row.whereAddress, 'where'),
         permissionName: permissionNameUtils.getPermissionName(row.permissionId),
         permissionDisplayName: permissionNameUtils.getPermissionDisplayName(
             row.permissionId,
@@ -223,12 +243,13 @@ export const buildPermissionGraph = (
 
     const ensureNode = (
         address: string,
-        entity?: IPermissionEntityRef,
+        entity: IPermissionEntityRef | undefined,
+        role: PermissionEntityRole,
     ): void => {
-        const id = address.toLowerCase();
+        const id = getNodeId(address, role);
 
         if (!nodesById.has(id)) {
-            nodesById.set(id, resolveNode(address, context, entity));
+            nodesById.set(id, resolveNode(address, context, entity, role));
         }
     };
 
@@ -242,8 +263,8 @@ export const buildPermissionGraph = (
 
     for (const row of graphRows) {
         if (!targetsGovernanceBody(row)) {
-            ensureNode(row.whoAddress, row.who);
-            ensureNode(row.whereAddress, row.where);
+            ensureNode(row.whoAddress, row.who, 'who');
+            ensureNode(row.whereAddress, row.where, 'where');
             edges.push(resolveEdge(row));
             continue;
         }
@@ -252,7 +273,7 @@ export const buildPermissionGraph = (
         if (!nodesById.has(actorNode.id)) {
             nodesById.set(actorNode.id, actorNode);
         }
-        ensureNode(row.whereAddress, row.where);
+        ensureNode(row.whereAddress, row.where, 'where');
         edges.push(resolveEdge(row, { sourceId: actorNode.id }));
     }
 

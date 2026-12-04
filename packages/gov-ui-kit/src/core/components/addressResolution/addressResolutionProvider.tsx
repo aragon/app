@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useLayoutEffect, useState } from 'react';
+import { createContext, type ReactNode, useLayoutEffect, useMemo, useState } from 'react';
 import type { IAddressEntry } from './addressLabelUtils';
 import { AddressResolutionStore, type AddressResolver } from './addressResolutionStore';
 
@@ -11,7 +11,10 @@ export const AddressResolutionContext = createContext<AddressResolutionStore | n
  */
 export type AddressEditHandler = (address: string, chainId?: number) => void;
 
-export const AddressEditContext = createContext<AddressEditHandler | undefined>(undefined);
+export const AddressEditContext = createContext<{
+    onEdit?: AddressEditHandler;
+    canEdit?: (address: string) => boolean;
+}>({});
 
 export interface IAddressResolutionProviderProps {
     /**
@@ -31,6 +34,11 @@ export interface IAddressResolutionProviderProps {
      * Turns the edit button on, in every address popover.
      */
     onEdit?: AddressEditHandler;
+    /**
+     * Whether an address can be named, when `onEdit` is set: the popover of one that cannot has no edit button (an
+     * address that stands for no address or for any). Every address by default.
+     */
+    canEdit?: (address: string) => boolean;
     children: ReactNode;
 }
 
@@ -38,7 +46,8 @@ export interface IAddressResolutionProviderProps {
  * Gives the widgets below it the names of addresses. The nearest provider wins. The app owns the data, the kit renders it.
  */
 export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps> = (props) => {
-    const { entries, resolve, onEdit, children } = props;
+    const { entries, resolve, onEdit, canEdit, children } = props;
+    const edit = useMemo(() => ({ onEdit, canEdit }), [onEdit, canEdit]);
 
     const [store] = useState(() => new AddressResolutionStore(entries, resolve));
 
@@ -48,7 +57,7 @@ export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps
 
     return (
         <AddressResolutionContext.Provider value={store}>
-            <AddressEditContext.Provider value={onEdit}>{children}</AddressEditContext.Provider>
+            <AddressEditContext.Provider value={edit}>{children}</AddressEditContext.Provider>
         </AddressResolutionContext.Provider>
     );
 };

@@ -38,6 +38,8 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 - **`onEdit`**: turns on the pencil beside the title of every address popover: "Rename" when you have a name for the
   address (your workspace) on this network or on all networks, else "Name this address". It goes away
   with the popover (`popover={false}`).
+- **`canEdit(address)`**: returning false hides the pencil for that address (an address that stands for no address or
+  for any).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
 - **`useResolveAddress(address, chainId?, { full? })`**: `{ names, isLoading }`, each name with its `label`, `source`,

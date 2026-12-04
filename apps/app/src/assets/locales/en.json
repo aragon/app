@@ -4147,6 +4147,11 @@
       }
     },
     "settings": {
+      "permissionSentinel": {
+        "anyone": "Anyone",
+        "anyContract": "Any contract",
+        "noCondition": "No condition"
+      },
       "daoPluginInfo": {
         "bodyName": "Body name",
         "processKey": "Process key",

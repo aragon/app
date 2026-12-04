@@ -69,6 +69,7 @@ export const PermissionChangesDetails: React.FC<
                     {renderEntity(
                         t('app.actions.core.permissionManager.whereTerm'),
                         hoistedWhere,
+                        'where',
                     )}
                 </DefinitionList.Container>
             )}

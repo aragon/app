@@ -162,11 +162,11 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 - There is no inline copy button: copy is in the popover
 - The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
-- With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"
+- With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:585`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:587`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -177,7 +177,7 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 
 **References**
 
-- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:40`
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:48`
 
 ### AlertCard
 

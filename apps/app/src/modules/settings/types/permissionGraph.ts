@@ -2,6 +2,7 @@ import type {
     IDaoPermission,
     IPermissionEntityRef,
 } from '@/shared/api/daoService';
+import type { PermissionEntityRole } from '../utils/permissionEntityUtils';
 
 export type PermissionNodeKind = 'dao' | 'linkedDao' | 'plugin' | 'actor';
 
@@ -19,6 +20,11 @@ export interface IPermissionGraphNode {
     brandId?: IPermissionEntityRef['brandId'];
     avatarSrc?: string;
     address: string;
+    /**
+     * The part a sentinel node plays: a sentinel has one node per part ("Anyone" as the party, "Any contract" as the
+     * target). Unset for every other node.
+     */
+    role?: PermissionEntityRole;
 }
 
 export interface IPermissionGraphEdge {

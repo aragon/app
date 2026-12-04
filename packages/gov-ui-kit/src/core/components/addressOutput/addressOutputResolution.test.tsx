@@ -566,6 +566,16 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
         });
 
+        it('has no pencil for an address the app says cannot be named', async () => {
+            render(
+                <AddressResolutionProvider canEdit={() => false} onEdit={jest.fn()}>
+                    <AddressOutput address={address} />
+                </AddressResolutionProvider>,
+            );
+            const popover = await hover('0xd8da…6045');
+            expect(within(popover).queryByRole('button', { name: /Name this address|Rename/ })).not.toBeInTheDocument();
+        });
+
         it('carries the pencil when your name is saved only for another network, to name it for this one', async () => {
             setup(undefined, { entry: own, chainId: 1, entryChainId: 137, onEdit: jest.fn() });
             const popover = await hover(/Treasury.*show address/);

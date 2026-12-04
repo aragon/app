@@ -64,7 +64,13 @@ export const PermissionsList: React.FC<IPermissionsListProps> = (props) => {
             whereLabel:
                 permissionEntityUtils.resolvePermissionEntity(
                     row.whereAddress,
-                    { daoPlugins, accounts: accountRefs, entity: row.where },
+                    {
+                        daoPlugins,
+                        accounts: accountRefs,
+                        entity: row.where,
+                        t,
+                        role: 'where',
+                    },
                 ).label ?? row.whereAddress,
         }))
         .sort((first, second) =>

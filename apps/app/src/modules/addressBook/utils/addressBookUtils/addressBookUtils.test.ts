@@ -1,4 +1,9 @@
 import { addressEntryKey } from '@aragon/gov-ui-kit';
+import { zeroAddress } from 'viem';
+import {
+    ALLOW_FLAG,
+    ANY_ADDR,
+} from '@/modules/settings/constants/permissionSentinels';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
@@ -180,6 +185,24 @@ describe('addressBookUtils.buildEntries', () => {
 
         expect(entries.size).toBe(1);
         expect(entries.get(addressEntryKey(b, 0))?.[0]?.label).toBe('Kept');
+    });
+
+    it('names no sentinel, even one stored before or planted in the storage', () => {
+        const entries = build([
+            workspace('current', {
+                aliases: [
+                    alias({ address: zeroAddress, name: 'Burn' }),
+                    alias({ address: ANY_ADDR, name: 'Everyone' }),
+                    alias({ address: ALLOW_FLAG.toUpperCase(), name: 'Flag' }),
+                    alias({ address: b, name: 'Kept' }),
+                ],
+            }),
+            workspace('other', {
+                aliases: [alias({ address: ANY_ADDR, name: 'Theirs' })],
+            }),
+        ]);
+
+        expect([...entries.keys()]).toEqual([addressEntryKey(b, 0)]);
     });
 
     it('does not turn an alias with no network field into an all-networks name', () => {

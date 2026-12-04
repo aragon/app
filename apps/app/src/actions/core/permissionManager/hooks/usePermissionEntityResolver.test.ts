@@ -104,12 +104,17 @@ describe('usePermissionEntityResolver hook', () => {
         expect(result.current(linkedAddress).label).toBeUndefined();
     });
 
-    it('resolves the OSx any-address sentinel', () => {
+    it('names the OSx any-address sentinel by the part it plays', () => {
         const { result } = renderHook(() =>
             usePermissionEntityResolver({ daoId: 'test-dao' }),
         );
 
-        expect(result.current(ANY_ADDR).label).toBe('Anyone');
+        expect(result.current(ANY_ADDR).label).toBe(
+            'app.settings.permissionSentinel.anyone',
+        );
+        expect(result.current(ANY_ADDR, 'where').label).toBe(
+            'app.settings.permissionSentinel.anyContract',
+        );
     });
 
     it('leaves an unknown account without a name', () => {

@@ -6,6 +6,12 @@ describe('workspaceAliasUtils', () => {
     const checksum = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
     const wrongChecksum = '0xD8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
     const now = 1_700_000_000_000;
+    // The zero address, ALLOW_FLAG and ANY_ADDR: never named.
+    const sentinels = [
+        '0x0000000000000000000000000000000000000000',
+        '0x0000000000000000000000000000000000000002',
+        '0xffffffffffffffffffffffffffffffffffffffff',
+    ];
 
     const raw = (alias?: Record<string, unknown>) => ({
         address: lower,
@@ -52,6 +58,26 @@ describe('workspaceAliasUtils', () => {
         ])('rejects %s', (_name, value) => {
             expect(() => workspaceAliasUtils.parse(value, now)).toThrow();
         });
+
+        it.each(sentinels)(
+            'refuses to import a name for the sentinel %s, in any case',
+            (address) => {
+                expect(() =>
+                    workspaceAliasUtils.parse([raw({ address })], now),
+                ).toThrow('A sentinel address cannot be named.');
+                // An upper-case form is refused too, as a sentinel or as a wrong checksum.
+                expect(() =>
+                    workspaceAliasUtils.parse(
+                        [
+                            raw({
+                                address: `0x${address.slice(2).toUpperCase()}`,
+                            }),
+                        ],
+                        now,
+                    ),
+                ).toThrow();
+            },
+        );
 
         it('keeps one name per address and network: the newer, or the later one on a tie', () => {
             const newer = workspaceAliasUtils.parse(
@@ -102,7 +128,9 @@ describe('workspaceAliasUtils', () => {
         it('rejects more than 500 aliases in a workspace', () => {
             const many = (count: number) =>
                 Array.from({ length: count }, (_, i) =>
-                    raw({ address: `0x${i.toString(16).padStart(40, '0')}` }),
+                    raw({
+                        address: `0x${(i + 0x1_00).toString(16).padStart(40, '0')}`,
+                    }),
                 );
             expect(workspaceAliasUtils.parse(many(500), now)).toHaveLength(500);
             expect(() => workspaceAliasUtils.parse(many(501), now)).toThrow();
@@ -396,6 +424,18 @@ describe('workspaceAliasUtils', () => {
                 workspaceAliasUtils.upsert([], { ...input, ...override }, now),
             ).toThrow();
         });
+
+        it.each(sentinels)(
+            'refuses to save a name for the sentinel %s, while a normal address saves',
+            (address) => {
+                expect(() =>
+                    workspaceAliasUtils.upsert([], { ...input, address }, now),
+                ).toThrow('A sentinel address cannot be named.');
+                expect(workspaceAliasUtils.upsert([], input, now)).toHaveLength(
+                    1,
+                );
+            },
+        );
 
         it('accepts an 0x prefix name', () => {
             expect(

@@ -3,6 +3,7 @@ import {
     type IAddressEntry,
     validateName,
 } from '@aragon/gov-ui-kit';
+import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import type {
     IWorkspace,
     IWorkspaceAlias,
@@ -158,6 +159,8 @@ class AddressBookUtils {
             (alias): alias is IWorkspaceAlias =>
                 alias != null &&
                 typeof alias.address === 'string' &&
+                // A sentinel is never named, even one stored before or planted in the storage.
+                !permissionEntityUtils.isUnnameable(alias.address) &&
                 typeof alias.name === 'string' &&
                 typeof alias.updatedAt === 'number' &&
                 this.getChainId(alias.network) != null &&

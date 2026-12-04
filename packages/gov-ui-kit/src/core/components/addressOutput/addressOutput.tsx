@@ -213,7 +213,9 @@ interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' |
 // address. Opening it asks for the full list, so names hidden behind the first one load.
 const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const { address, chainId, name: givenText, close } = props;
-    const onEdit = useContext(AddressEditContext);
+    const edit = useContext(AddressEditContext);
+    // No edit button for an address the app says cannot be named.
+    const onEdit = edit.canEdit?.(address) === false ? undefined : edit.onEdit;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 

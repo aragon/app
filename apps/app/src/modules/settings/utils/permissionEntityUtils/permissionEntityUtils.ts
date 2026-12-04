@@ -1,10 +1,12 @@
 import { addressUtils } from '@aragon/gov-ui-kit';
+import { zeroAddress } from 'viem';
 import {
     type IDaoPlugin,
     type IPermissionEntityRef,
     PermissionEntityExternalBrandId,
 } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
 
@@ -80,7 +82,26 @@ export interface IPermissionAccountRef {
 
 type DaoPluginEntries = IFilterComponentPlugin<IDaoPlugin>[];
 
+/**
+ * The part an address plays in a permission: the party it is granted to, or the contract it applies to.
+ */
+export type PermissionEntityRole = 'who' | 'where' | 'condition';
+
+/**
+ * The permission sentinel an address is, if any: ANY_ADDR or ALLOW_FLAG.
+ */
+export type PermissionSentinel = 'anyAddress' | 'allowFlag';
+
 interface IResolvePermissionEntityOptions {
+    /**
+     * Translates the names of the sentinels.
+     */
+    t: TranslationFunction;
+    /**
+     * The part the address plays, which names ANY_ADDR: "Anyone" as the party, "Any contract" as the target.
+     * @default who
+     */
+    role?: PermissionEntityRole;
     /**
      * Installed DAO plugin entries (as returned by `useDaoPlugins`) matched
      * against the address to resolve plugin names and type tags.
@@ -103,32 +124,55 @@ class PermissionEntityUtils {
      * Resolves a permission `who` / `where` address to a display-ready entity.
      *
      * Resolution order:
-     * 1. {@link ANY_ADDR} sentinel -> "Anyone".
-     * 2. {@link ALLOW_FLAG} sentinel -> "Any Address".
+     * 1. {@link ANY_ADDR} sentinel -> "Anyone" as the party, "Any contract" as the target.
+     * 2. {@link ALLOW_FLAG} sentinel -> "No condition".
      * 3. Backend-enriched permission entity metadata.
      * 4. A matching installed DAO plugin -> the plugin name plus its interface
      *    type as an uppercase tag (e.g. `MULTISIG`) and a `name vX.Y` detail.
      * 5. A matching DAO / linked account -> the account name and avatar.
      * 6. Otherwise -> the truncated address.
      */
+    /**
+     * The permission sentinel an address is, compared lowercased: the kit validates the checksum before folding the
+     * case, so `0XFF…` would not match otherwise.
+     */
+    getSentinel = (address: string): PermissionSentinel | undefined => {
+        const lowerAddress = address.toLowerCase();
+
+        return lowerAddress === ANY_ADDR
+            ? 'anyAddress'
+            : lowerAddress === ALLOW_FLAG
+              ? 'allowFlag'
+              : undefined;
+    };
+
+    /**
+     * Whether an address stands for no address (the zero address) or for any (a permission sentinel): it is never
+     * named, edited or held as an account.
+     */
+    isUnnameable = (address: string): boolean =>
+        address.toLowerCase() === zeroAddress ||
+        this.getSentinel(address) != null;
+
     resolvePermissionEntity = (
         address: string,
-        options: IResolvePermissionEntityOptions = {},
+        options: IResolvePermissionEntityOptions,
     ): IPermissionEntity => {
-        const { daoPlugins, accounts, entity } = options;
+        const { daoPlugins, accounts, entity, t, role = 'who' } = options;
+        const sentinel = this.getSentinel(address);
+        const sentinelKey =
+            sentinel === 'anyAddress' && role !== 'condition'
+                ? role === 'where'
+                    ? 'anyContract'
+                    : 'anyone'
+                : sentinel === 'allowFlag' && role === 'condition'
+                  ? 'noCondition'
+                  : undefined;
 
-        if (addressUtils.isAddressEqual(address.toLowerCase(), ANY_ADDR)) {
+        // The sentinels are named by the part they play here; anywhere else they show as their raw address.
+        if (sentinelKey != null) {
             return {
-                label: 'Anyone',
-                address,
-                isSentinel: true,
-                type: 'sentinel',
-            };
-        }
-
-        if (addressUtils.isAddressEqual(address.toLowerCase(), ALLOW_FLAG)) {
-            return {
-                label: 'Any Address',
+                label: t(`app.settings.permissionSentinel.${sentinelKey}`),
                 address,
                 isSentinel: true,
                 type: 'sentinel',

@@ -1,3 +1,5 @@
+import { getAddress } from 'viem';
+import { ANY_ADDR } from '@/modules/settings/constants/permissionSentinels';
 import { Network } from '@/shared/api/daoService';
 import workspaceDemoFixture from '../../fixtures/workspaceDemo.fixture.json';
 import {
@@ -831,6 +833,22 @@ describe('workspace service', () => {
                 }),
             ],
             [
+                'an account on a sentinel address',
+                JSON.stringify({
+                    version: 3,
+                    workspace: buildBody({
+                        accounts: [
+                            {
+                                id: `${Network.ETHEREUM_SEPOLIA}-${getAddress(ANY_ADDR)}`,
+                                type: WorkspaceAccountType.SAFE,
+                                address: getAddress(ANY_ADDR),
+                                network: Network.ETHEREUM_SEPOLIA,
+                            },
+                        ],
+                    }),
+                }),
+            ],
+            [
                 'a workspace registry',
                 JSON.stringify({ first: { ...buildBody(), id: 'first' } }),
             ],
@@ -1108,7 +1126,9 @@ describe('workspace service', () => {
             [
                 'more than 500 aliases',
                 Array.from({ length: 501 }, (_, i) =>
-                    alias({ address: `0x${i.toString(16).padStart(40, '0')}` }),
+                    alias({
+                        address: `0x${(i + 0x1_00).toString(16).padStart(40, '0')}`,
+                    }),
                 ),
             ],
         ])('rejects a workspace file with %s', async (_name, aliases) => {
@@ -1159,7 +1179,9 @@ describe('workspace service', () => {
                 workspaceService.importWorkspaceRegistry(registryOf(101)),
             ).rejects.toThrow();
             const aliases = Array.from({ length: 100 }, (_, i) =>
-                alias({ address: `0x${i.toString(16).padStart(40, '0')}` }),
+                alias({
+                    address: `0x${(i + 0x1_00).toString(16).padStart(40, '0')}`,
+                }),
             );
             await expect(
                 workspaceService.importWorkspaceRegistry(
