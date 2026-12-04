@@ -28,6 +28,9 @@ say which operation you understood using the "Say it as" column.
 | "implement this design", "build this", "make the app match the canvas" | "Implement: build the design from this branch in the app." | Implement a design |
 | "this one is done" | "Finish: clean up after the merge." | Finish a ticket |
 
+Implement starts only from a design saved on the branch: `design/canvases/<name>.json` with `intent` and `states`.
+Never from the ticket's text when a canvas exists (`RUNBOOK.md`, "Implement a design", step 1).
+
 Nothing after the command, or you cannot tell which: ask, offering these seven in plain words.
 
 "Sync" and "latest" can mean either direction, their canvas edits going into the repo (Save) or the repo's files
@@ -50,3 +53,4 @@ settle it, ask.
 
 You have told the person, in a sentence or two: what you did, the canvas link if one was created, which files
 changed and on which branch if you saved, whether the load check (`RUNBOOK.md`, "Load check") passed, and anything you did not check.
+For Implement, also which of the `states` were compared by eye with the canvas and which were not.

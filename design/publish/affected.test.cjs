@@ -223,21 +223,38 @@ test('report groups: files that reach the same parts are listed together', () =>
     ]);
 });
 
-test('map check: entries, files and globs', () => {
+test('map check: entries, files, sources and globs', () => {
     const map = {
         parts: {
             One: { sources: ['src/one/**'] },
             Extra: { sources: ['src/missing/**'] },
+            Empty: { sources: [] },
+            Bare: { route: '/bare' },
         },
     };
+    const problems = checkMap({
+        map,
+        partNames: ['One', 'Lonely', 'Extra', 'Empty', 'Bare'],
+        trackedFiles: ['src/one/a.ts'],
+    });
+    assert.deepEqual(
+        problems.map((p) => p.split('.')[0]),
+        [
+            'no entry for Lonely',
+            'Extra: "src/missing/**" matches no tracked file',
+            'Empty: no sources',
+            'Bare: no sources',
+        ],
+    );
+    // The message says what to do.
+    assert.match(problems[2], /delete the prototype file .* list the app code/);
     assert.deepEqual(
         checkMap({
-            map,
-            partNames: ['One', 'Lonely'],
-            trackedFiles: ['src/one/a.ts'],
+            map: { parts: { Extra: map.parts.Extra } },
+            partNames: [],
+            trackedFiles: [],
         }),
         [
-            'no entry for Lonely.dc.html',
             'entry Extra has no Extra.dc.html',
             'Extra: "src/missing/**" matches no tracked file',
         ],

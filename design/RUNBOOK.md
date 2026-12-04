@@ -5,9 +5,21 @@ were written on 19 November 2026 and each was then run once by a session startin
 ticket (2.5 minutes), saving a designer's changes made four ways (through a coding session, the canvas's chat, by
 hand, and a tweak default), implementing that design in the app, and catching up with `main`. On 23 November
 creating a canvas stopped touching git, and saving and updating were reworked around that; Create, Save and Update
-have not been run as they now read. "Finish a ticket" has not been run either. Where a step fails, fix this file.
+have not been run as they now read. "Finish a ticket" has not been run either. On 30 November, after the first
+ticket run end to end (APP-1523), these were changed and have not been run as they now read: the rule "One writer
+per kind of change", the ticket branch with sub-PRs, when Save runs and its steps 4, 7 and 8, and all of
+"Implement a design" except how to read a prototype file. On 1 December these were changed and have not been run
+either: Save step 3, whose merge moved into `pull-canvas.cjs`, and the catch-up's move to `main` ("One catch-up at
+a time", step 1 and "In CI": CI catches up `main` and opens its pull request there, not into the release branch).
+On 2 December the base of a save moved to the canvas's `published.json` (Save step 3, Update step 2); that has not
+been run on a real canvas either. Where a step fails, fix this file.
 
 The model: **one ticket = one chat session = one branch = one canvas.**
+
+A large ticket may instead be a ticket branch with sub-PRs into it. The canvas is then saved on the ticket branch
+only. A sub-PR does not touch `design/canvas/`, except to delete the prototype of a screen it deletes (Implement
+step 4), and changes `design/sources.json` only to keep `affected.cjs --check` passing. The ticket branch's final
+pull request into `main` carries the design and the code together.
 
 | | Reference | A ticket |
 | --- | --- | --- |
@@ -18,6 +30,12 @@ The model: **one ticket = one chat session = one branch = one canvas.**
 Rules: create a branch, a canvas or a pull request only when the owner asked for it. Never reformat a file in
 `design/canvas/` (Biome and editors are configured to leave it alone). Images are written as literal paths in the
 files (`assets/networks/base.svg`); the scripts swap them for the canvas's uploads and back.
+
+**One writer per kind of change.** Mass mechanical edits of the prototypes (renaming tokens or classes,
+reformatting) are made on `main` only, in a pull request of their own, never on a ticket canvas. On a ticket they
+bury the design in a diff that is mostly not design, and they conflict with every branch that touched the same
+files. *APP-1523: the canvas diff was 99 files, about 15 of them design; saving it gave 49 conflicts with a catch-up
+that made the same token migration on `main`.*
 
 Prototype files are large, so keep a session from reading more of them than its task needs:
 
@@ -38,8 +56,9 @@ Of the three canvas commands, **only Save commits and pushes.** Create and Updat
 A lost record: a draft exists only in the checkout that created the canvas. If it is gone before the first save, the
 canvas can still be saved. Create an empty record (`record-assets.cjs` with a file holding `{}`), add `canvas`,
 `base` and `sourceCommit` as in Create step 6, and run Save. The pull lists every image as an unknown upload and
-leaves its url in the files; `git diff design/canvas` then shows, line by line, which path each url replaced. Record
-those pairs with `record-assets.cjs` and pull again. A url that replaced no path is an image added on the canvas.
+writes nothing; `git diff --no-index design/canvas <folder>/project` shows, line by line, which path each url
+replaced. Record those pairs with `record-assets.cjs` and pull again. A url that replaced no path is an image added
+on the canvas.
 
 ## Load check
 
@@ -63,7 +82,7 @@ Makes a private canvas from the checkout and ends with its link. No branch, no c
 serve a new ticket, an idea, and a look at someone's pull request.
 
 1. Use the checkout as it is: the branch the person named, or the one the session is on, with no uncommitted
-   changes under `design/`. Pick a short canvas name (`proposal-filters`) that neither `design/canvases/` nor
+   changes under `design/` and its commit pushed (`prepare-publish.cjs` refuses otherwise). Pick a short canvas name (`proposal-filters`) that neither `design/canvases/` nor
    `design/.runtime/canvases/` has yet.
 2. Create an empty Design canvas with the Artifact tool, unless the owner gave you the url of one to use:
    `action: "quickstart"`, `intent: "design"` names the Design type; publish with its `type_url`, a title, no files
@@ -99,7 +118,7 @@ serve a new ticket, an idea, and a look at someone's pull request.
 ## Save a canvas: canvas → branch
 
 Puts what is on the canvas into the repo: one commit on the ticket's branch, pushed. Run it when the person asks
-to save, and never as a step of something else.
+to save, or as Implement step 1 with the canvas owner's OK, and never as a step of anything else.
 
 - **Which branch.** A canvas saved before: the branch in its record (`branch`); switch to it. A first save: a new
   branch cut from the commit the canvas was made from, `git switch -c design/<name> <sourceCommit>`, or the branch
@@ -112,14 +131,31 @@ to save, and never as a step of something else.
    publish). Always read the files and let the diff decide.
 2. Read every file under `project/` except `project/ds/` into a folder (`action: "read"`, `paths`, `out_dir`). The
    paths have to be listed one by one, from step 1's listing.
-3. `node design/publish/pull-canvas.cjs <folder> <name>` makes `design/canvas/` match: image urls go back to paths,
-   files deleted on the canvas are deleted. Tested locally: publishing and pulling with no change gives an empty diff.
-   - Exit code 2: an image was added on the canvas. Download it (read by its asset id), save it under
-     `design/canvas/assets/`, record it with `record-assets.cjs`, run the pull again. If it is an image the repo
-     already has (an update in another session uploaded it), record the url against that path and save no copy.
-   - If the branch's `design/canvas/` also changed since the canvas last got the repo's files, do not overwrite:
-     merge file by file (`git merge-file`), and on a conflict show the owner both versions.
-4. New or removed frames: add a new prototype to `canvas-layout.json`, then `node design/publish/layout-canvas.cjs`
+3. `node design/publish/pull-canvas.cjs <folder> <name>` makes `design/canvas/` match the canvas: image urls go
+   back to paths, files deleted on the canvas are deleted. It refuses to run over uncommitted changes in
+   `design/canvas/`. It prints the base, the last commit the canvas held as it is, and whether the branch changed
+   `design/canvas` since. The base is the commit in the canvas's `published.json`, which every publish and Update
+   writes and a save never moves, or the last save after it if that save left the canvas exactly as it committed
+   (a canvas with no `published.json` falls back to the record's last commit, then `sourceCommit`). If the branch
+   changed it, nothing of the branch's is written over: a file only one side changed takes that side, a file both changed is merged
+   (`git merge-file`), and a `canvas.json` both changed keeps the branch's version (step 4 lays it out). One line
+   per file says what happened. Tested locally: publishing and pulling with no change gives an empty diff.
+   - Exit code 0: done.
+   - Exit code 2: an image was added on the canvas, and nothing was written. Download it (read by its asset id),
+     save it under `design/canvas/assets/`, record it with `record-assets.cjs`, run the pull again. If it is an
+     image the repo already has (an update in another session uploaded it), record the url against that path and
+     save no copy.
+   - Exit code 3: conflicts, listed as `conflict`: both sides changed the same lines, or one deleted a file the
+     other changed. Everything else was written. Each conflicted file is left as the branch has it, and the
+     canvas's version is in `<folder>/conflicts/` (none for a file deleted on the canvas). Show the owner both and
+     let them choose; copy the chosen version into `design/canvas/`. Never write a file with conflict markers.
+   - Exit code 1: it refused or failed; the message says why.
+
+   After a save that listed `kept` or `merged`, the canvas still has the older text of those files, so the base
+   stays at `published.json` and lines the designer edits again can come back as conflicts. An Update, with the
+   owner's OK, gives the canvas the branch's files and moves the base.
+4. New or removed frames, or a `canvas.json` kept in step 3: add a new prototype to `canvas-layout.json`, then
+   `node design/publish/layout-canvas.cjs`
    (it fails if a file is mounted by no prototype). Give a new file an entry in `sources.json` and drop a removed
    file's entry (`node design/publish/affected.cjs --check` fails otherwise). A variant the designer duplicated is a
    new file; ask whether it replaces the original or is dropped before the branch is handed over.
@@ -128,10 +164,14 @@ to save, and never as a step of something else.
 6. The record: set `canvasVersion` to the listing's version (a record of when, not a test) and run
    `node design/publish/canvas-digest.cjs <folder>/project <name> --record`. On a first save also set `branch`, and
    move the record to where git sees it: `mv design/.runtime/canvases/<name>.json design/canvases/<name>.json`.
-7. Commit `design/canvas/`, the layout files if they changed, and the record together, as the person; push.
+7. Before committing, read `git diff --stat design/canvas` and the diff. If many files change only inside
+   `class="…"` (a token or class rename) or only in their formatting, stop: ask the owner whether to drop those
+   files and have the rewrite redone on `main` (One writer per kind of change). Then commit `design/canvas/`, the
+   layout files if they changed, and the record together, as the person; push.
 8. Tell the person, in plain words and frame by frame, what changed on the canvas, as a designer would describe it,
    and ask whether that is what they did. They should never have to list their changes for you. Point out anything
-   in the diff that does not look like a deliberate design change (reformatting, image addresses, layout churn).
+   in the diff that does not look like a deliberate design change (reformatting, class-only rewrites across many
+   files, image addresses, layout churn).
 9. Once they confirm, write two fields into `canvases/<name>.json`, commit as the person and push: `intent`, one or two sentences
    in their words on what the change is for, and `states`, a list of the states that matter, each a short name and
    how to reach it (a tweak, or the clicks). Ask for what the canvas cannot show: the loading, empty and error cases
@@ -184,9 +224,16 @@ expect, and ignore, a re-quoted `data-props` line where a tweak's default was ch
 ## Implement a design
 
 For a developer's session, on the ticket's branch. The design and the code live on the same branch and go in the
-same pull request: do not create another branch.
+same pull request (for a ticket branch with sub-PRs, its final pull request): do not create another branch.
 
-1. Build from the saved ticket diff. If the canvas has newer edits, ask its owner to save them first.
+1. Build only from a design saved on this branch:
+   `jq -e '.intent and (.states | length > 0)' design/canvases/<name>.json` must exit 0. If the ticket links a
+   canvas and the branch has no record for it, run Save first, with the canvas owner's OK, then build; the draft
+   record stays in the checkout that created the canvas, so this session starts from "A lost record", and Save
+   steps 8 and 9 need the designer. If the record exists without `intent` or
+   `states`, ask the designer for them. If the canvas has edits newer than the record, ask its owner to save them
+   first. Never build from the ticket's text when a canvas exists: the ticket says what was asked for, the saved
+   diff what was designed. *APP-1523: the canvas was never saved, and the build followed the ticket text.*
 2. The design is the diff above (against the ticket's `base`, without `canvas.json`). Read the changed files in
    full, not only the changed lines. How to read a prototype file:
    - `<x-import component-from-global-scope="GovUiKit.X" …>` is the kit component `X`; attributes are its props in
@@ -195,19 +242,38 @@ same pull request: do not create another branch.
      components and classes; do not copy the markup.
    - `renderVals()` and everything in it is mock data and prototype wiring, not spec.
    - A tweak's default is the design (see Tweaks).
-   - `canvases/<name>.json` → `intent` and `states` say what the change is for and which states to build. If they
-     are missing, ask the designer before building.
+   - `canvases/<name>.json` → `intent` and `states` (step 1 checked they are there) say what the change is for and
+     which states to build.
    - The ticket's canvas (`canvases/<name>.json` → `canvas`) is there to look at when a file is ambiguous.
-3. Before writing code, tell the person: in plain words what you understand the design change to be; which app
-   files you will change; anything the design implies that is more than UI (new data, sorting, an API field) and
-   anything it leaves undecided. Then wait for their go-ahead. If they named a part ("only the to-dos"), keep to it.
-4. Implement in `apps/app` following the repo's `AGENTS.md` (changeset included), run type-check, lint and the tests
-   for what you touched (and the load check if you changed a prototype), and report the results as they are. Say plainly what you could not verify by running the
-   app. No pull request unless asked.
+3. Before asking anything, check in the code what the design implies beyond UI: the data it shows (does the app
+   have it; is it indexed, or only on chain), the routes it links to (do they exist), the feature flags it sits
+   behind, and the props and callbacks of any existing component or dialog it replaces. Write what that settles
+   into the ticket as a "Decided" list. Then tell the person in plain words what you understand the design change
+   to be, which app files you will change, and only the questions the code could not answer, and wait for their
+   go-ahead. If they named a part ("only the to-dos"), keep to it. *APP-1523: callbacks of an existing dialog, data
+   that is not indexed and a route that does not exist came out as 17 questions.*
+4. Keep the map true in the same pull request. A screen or dialog the change deletes from the app: delete its
+   prototype file(s), their `sources.json` entries and their frames (`canvas-layout.json`, then
+   `layout-canvas.cjs`). `affected.cjs --check` fails on a part with no sources, so emptying them is no way round.
+   A dialog or page the change adds needs no prototype; if one exists, give it its `sources.json` entry.
+   *APP-1523: two dialogs nobody mounts any more were left behind, and one part was kept with `"sources": []`.*
+5. Implement in `apps/app` following the repo's `AGENTS.md` (changeset included), run type-check, lint and the
+   tests for what you touched (and `affected.cjs --check` and the load check if you changed a prototype or the map),
+   and report the results as they are. Say plainly what you could not verify by running the app. No pull request
+   unless asked.
+6. Last, compare by eye. Start the app (`pnpm dev` in `apps/app`; `PORT=<port>` if 3000 is taken). For each state in `states`, shoot the
+   app with `node design/publish/shoot-app.cjs --base http://localhost:<port> <route>` (with `--flags` set to the
+   flags that are on in `canvases/prototypes.json` → `flags.values`, `--wallet <address>` for a connected state, and
+   `--eval <file.js>` for the clicks), and the prototype with `check-canvas.cjs --shots` and the click-through that
+   reaches the same state; put the two side by side (`design/.runtime/app-shots/`, `design/.runtime/shots/`). Say
+   which states were compared by eye and which were not, and why. Screenshots never open a transaction dialog and
+   never sign: a click-through stops before the dialog. The script's wallet refuses to sign and the script aborts
+   requests that would write elsewhere, but that is the safety net, not the rule. *APP-1523: an agent's own script
+   opened a transaction dialog whose first step pinned a test file to IPFS with the local credentials.*
 
-Run once: five design changes were built in the app from this section, with type-check, lint and tests passing.
-Nothing compared the result with the canvas by eye; a visual check as a last step here is proposed in the spec
-and not built.
+Run once, before the 30 November changes: five design changes were built in the app from this section, with
+type-check, lint and tests passing, and nothing compared the result with the canvas by eye. Step 6 and
+`shoot-app.cjs` have not been part of an implementation yet.
 
 ## Update a canvas: branch → canvas
 
@@ -221,10 +287,11 @@ Replaces the canvas's files with the checkout's. No commit, no push. On the tick
    The read is also what the tools ask for: the Artifact tool refuses a publish to a canvas this session has not
    read, and the Design type asks that each file you replace is read first.
 2. `prepare-publish.cjs <folder> <name>` into a fresh folder; upload and record any image it lists, and run it
-   again until it exits 0.
+   again until it exits 0. It refuses uncommitted changes in `design/canvas/` and a commit on no remote branch: the
+   commit it writes into `published.json` is the base of the next save, from any checkout.
 3. Publish: `url` = the canvas, `file_path` = `<folder>/project/canvas.json`, `root` = `<folder>`, `files` = the
    entries of `<folder>/files.json` for the files that changed (`diff -rq <folder>/project <download>/project` names
-   them). A file in step 1's listing that `<folder>/project/` does not have was deleted
+   them, `published.json` among them). A file in step 1's listing that `<folder>/project/` does not have was deleted
    in the repo: add `"project/<file>": null` to `files` for each, or it stays on the canvas.
 4. The record: set `canvasVersion` to the version the publish answered with and run
    `node design/publish/canvas-digest.cjs <folder>/project <name> --record`. A saved canvas's record is a tracked
@@ -250,15 +317,23 @@ A design ticket keeps its prototypes current by itself: design and code merge to
 of change, app code changed with no design ticket, which leaves a prototype behind without anything noticing.
 `canvases/prototypes.json` → `appCommit` is the app commit the prototypes were last brought in line with.
 
+**One catch-up at a time.** Every catch-up, by hand or from CI, starts at the `appCommit` recorded on `main` and is
+a pull request into `main`. Two open at once over the same app commits make different edits to the same lines:
+merge one, then close the other, or redo it from the new `main`, where its range is only what is left. *30
+November: CI caught up the release branch when its pull request opened; a manual catch-up, already open, merged
+into `main` 80 minutes later, and merging the CI one would have made the release conflict with `main` in four
+files. With both into `main`, the second shows its conflicts in its own pull request and the release is never
+involved.*
+
 Follow every step in order, in CI too. Each one exists because a run without it missed something; the examples say
 what.
 
 ### 1. Fix the range
 
-Work on a branch off an up-to-date `main`, or off the release branch when catching up a release. Write down two
-commits: `base` = `appCommit`, and `head` = the tip of `main` (or of the release branch): `git rev-parse origin/main`.
-`head` must be a commit that will exist on `main` after the merge. Never your branch's own commits or a merge commit
-of your branch: a squash merge drops them and the next catch-up cannot resolve its range.
+Work on a branch off an up-to-date `main`, in CI too. Write down two commits: `base` = `appCommit`, and `head` = the
+tip of `main`: `git rev-parse origin/main`. `head` must be a commit that will exist on `main` after the merge. Never
+your branch's own commits or a merge commit of your branch: a squash merge drops them and the next catch-up cannot
+resolve its range.
 
 ### 2. Get the reading list
 
@@ -351,9 +426,12 @@ start; only someone looking does.
 
 ### In CI
 
-`app-design-catch-up.yml` runs this section when the app release PR opens, or by hand for a branch. The script runs
-first, and when it lists no part nothing else runs. Otherwise a headless session follows steps 2 to 8 above, with
-these differences:
+`app-design-catch-up.yml` runs this section when the app release PR opens, or by hand. Either way it catches up
+`main` at its tip when the run starts, never the release branch: the release branch is `main` plus its version
+commit, so the range covers the release's app code, and the release branch gets no push and no new run of its
+checks. A manual catch-up that merged before the run leaves only the commits after it. The script runs first, and
+when it lists no part nothing else runs. Otherwise a headless session follows steps 2 to 8 above, with these
+differences:
 
 - Nobody is there to ask. Skip the wait in step 6 and leave undone anything that needs a product decision; never
   run the design sync.
@@ -365,9 +443,10 @@ these differences:
 - Change files only under `design/`. `design/sources.json` is locked: list missing sources in the report instead.
 - Write the report from step 6, then the whole ledger inside `<details><summary>Ledger</summary>…</details>`, to
   `design/.runtime/catch-up.md`: it becomes the pull request's description.
-- The job, not the session, sets `appCommit` and opens the pull request into the release branch. The release's
-  Slack thread and a comment on the release PR get one line: a ping to check that pull request, or that nothing
-  was behind, or that the run failed. A failed run does not hold the release; the next run covers the same range again.
+- The job, not the session, sets `appCommit` to that tip of `main` and opens the pull request into `main`, from
+  `design/catch-up-<release>`; a rerun replaces that branch and keeps its pull request. The release's Slack thread
+  and a comment on the release PR get one line: a ping to check that pull request, or that nothing was behind, or
+  that the run failed. A failed run does not hold the release; the next run covers the same range again.
 
 Runs so far:
 

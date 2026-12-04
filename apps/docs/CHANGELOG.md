@@ -1,5 +1,15 @@
 # @aragon/docs
 
+## 0.1.4
+
+### Patch Changes
+
+- [#1610](https://github.com/aragon/app/pull/1610) [`892d99b`](https://github.com/aragon/app/commit/892d99b5d925c93057b012adfcd90775fafb58db) Thanks [@evanaronson](https://github.com/evanaronson)! - The help site's header, footer, page actions and base styles take their colours from the Governance UI Kit's role classes (`bg-surface-primary`, `text-surface-secondary`, …) instead of palette classes. Nothing looks different.
+
+- [#1612](https://github.com/aragon/app/pull/1612) [`4d88d22`](https://github.com/aragon/app/commit/4d88d22272d8b12731749d847b21ce06432ff722) Thanks [@evanaronson](https://github.com/evanaronson)! - The help site's header, footer and page pager use the Governance UI Kit's spacing roles. Nothing looks different.
+
+- [#1611](https://github.com/aragon/app/pull/1611) [`ffdc9d6`](https://github.com/aragon/app/commit/ffdc9d61c729acaec7a8d78a8c8d285c126168a6) Thanks [@evanaronson](https://github.com/evanaronson)! - The help site's header and footer use the Governance UI Kit's typography roles. Nothing looks different.
+
 ## 0.1.3
 
 ### Patch Changes
