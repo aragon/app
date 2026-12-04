@@ -288,6 +288,57 @@ describe('useWorkspaceSyncingSafes hook', () => {
         expect(getAccountsSpy).toHaveBeenCalledTimes(slowCalls + 1);
     });
 
+    it('starts the window of a Safe when it is first seen syncing, not when the page opened', async () => {
+        jest.useFakeTimers();
+        getAccountsSpy.mockResolvedValue([
+            info(syncingSafe, { tracked: true, indexed: false }),
+            info(syncedSafe, { tracked: false, indexed: false }),
+        ]);
+
+        const { result, rerender, client } = renderSyncing([
+            ref(syncingSafe),
+            ref(syncedSafe),
+        ]);
+        await waitFor(() => expect(result.current.isSyncing).toBe(true));
+        await act(() =>
+            jest.advanceTimersByTimeAsync(workspaceSyncPollWindowMs),
+        );
+        rerender();
+        expect(result.current.isDelayed).toBe(true);
+
+        // The other Safe is registered on the open page, e.g. once the backend's hourly cap lets it in.
+        getAccountsSpy.mockResolvedValue([
+            info(syncingSafe, { tracked: true, indexed: false }),
+            info(syncedSafe, { tracked: true, indexed: false }),
+        ]);
+        await act(() =>
+            client.invalidateQueries({
+                queryKey: [WorkspaceQueryServiceKey.ACCOUNTS],
+            }),
+        );
+
+        await waitFor(() =>
+            expect(result.current.syncingAccounts).toHaveLength(2),
+        );
+        expect(result.current).toEqual(
+            expect.objectContaining({
+                isDelayed: false,
+                refetchInterval: workspaceSyncRefetchMs,
+            }),
+        );
+
+        await act(() =>
+            jest.advanceTimersByTimeAsync(workspaceSyncPollWindowMs),
+        );
+        rerender();
+        expect(result.current).toEqual(
+            expect.objectContaining({
+                isDelayed: true,
+                refetchInterval: workspaceSyncSlowRefetchMs,
+            }),
+        );
+    });
+
     describe('asset list', () => {
         const renderAssets = (accounts: IWorkspaceAccountRef[]) =>
             renderSyncing(

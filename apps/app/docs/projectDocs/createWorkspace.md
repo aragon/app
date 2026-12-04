@@ -906,10 +906,13 @@ assets complete and only the transactions syncing. For such a Safe:
   `workspaceTransactionList.syncing`), single-account copy naming the Safe;
 - the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
 - those lists, and the lookup itself, are read again every 30 s until the Safe is synced for that list, so the rows
-  appear without a reload; the list is read once more when it turns synced. A Safe still syncing 15 minutes after the page opened is late - the backend retries a stalled
-  transfer crawl after 1, 5 and 15 minutes, and repairs on the next open at most daily - so the hint says it is
-  taking longer than usual (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still
-  picks up a retry or repair without a reload.
+  appear without a reload; the list is read once more when it turns synced. A Safe still syncing 15 minutes after
+  the page first saw it syncing is late - the backend retries a stalled transfer crawl after 1, 5 and 15 minutes, and
+  repairs on the next open at most daily - so the hint says it is taking longer than usual
+  (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still picks up a retry or repair
+  without a reload. A Safe registered while the page is open (added from it, or let in once the backend's hourly cap
+  allows) gets 15 minutes of its own, and the fast reads go on while any syncing Safe of the selection is within its
+  window.
 
 A registration answered by `/track` invalidates the account lookup, which may have been read before it, so the
 syncing state shows at once.

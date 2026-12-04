@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import {
     type IWorkspaceAccountInfo,
     type IWorkspaceAccountRef,
@@ -18,9 +18,11 @@ import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 export const workspaceSyncRefetchMs = 30_000;
 
 /**
- * How long a page reads again at `workspaceSyncRefetchMs` while a Safe is being synced. A first sync takes minutes; a
- * Safe still syncing past this window is late - the backend is retrying or repairing it - so it is read again at the
- * slower `workspaceSyncSlowRefetchMs` and its lists say it is taking longer than usual.
+ * How long a page reads again at `workspaceSyncRefetchMs` while a Safe is being synced, counted from when the page
+ * first sees that Safe syncing: a Safe registered later (added from the page, or deferred by the backend's hourly cap)
+ * gets a window of its own. A first sync takes minutes; a Safe still syncing past this window is late - the backend is
+ * retrying or repairing it - so it is read again at the slower `workspaceSyncSlowRefetchMs` and its lists say it is
+ * taking longer than usual.
  */
 export const workspaceSyncPollWindowMs = 15 * 60_000;
 
@@ -74,12 +76,13 @@ export interface IUseWorkspaceSyncingSafesResult {
      */
     isSyncing: boolean;
     /**
-     * Whether the selection's Safes are still syncing past `workspaceSyncPollWindowMs`, i.e. taking longer than usual.
+     * Whether every syncing Safe of the selection is still syncing past `workspaceSyncPollWindowMs`, i.e. taking longer
+     * than usual.
      */
     isDelayed: boolean;
     /**
-     * Interval to read the selection's lists again at: `workspaceSyncRefetchMs` while syncing, the slower
-     * `workspaceSyncSlowRefetchMs` once late, `false` once nothing is syncing.
+     * Interval to read the selection's lists again at: `workspaceSyncRefetchMs` while a syncing Safe of the selection is
+     * within its window, the slower `workspaceSyncSlowRefetchMs` once all are late, `false` once nothing is syncing.
      */
     refetchInterval: number | false;
 }
@@ -102,7 +105,6 @@ export const useWorkspaceSyncingSafes = (
     list: WorkspaceSyncedList,
 ): IUseWorkspaceSyncingSafesResult => {
     const workspaceId = useContext(CurrentWorkspaceIdContext);
-    const [mountedAt] = useState(() => Date.now());
 
     const { data: workspace } = useWorkspace(
         { urlParams: { id: workspaceId ?? '' } },
@@ -122,10 +124,20 @@ export const useWorkspaceSyncingSafes = (
             (account) => account.type === WorkspaceAccountType.SAFE,
         ) ?? false;
 
-    const isPollWindowOpen = () =>
-        Date.now() - mountedAt < workspaceSyncPollWindowMs;
-    const syncInterval = () =>
-        isPollWindowOpen()
+    // When each workspace Safe syncing at the last answer of the lookup was first seen syncing, by `accountKey`.
+    const syncingSinceRef = useRef(new Map<string, number>());
+
+    // A Safe not recorded yet - its answer has just arrived - has just started syncing.
+    const isPollWindowOpen = (keys: string[]) => {
+        const now = Date.now();
+        return keys.some(
+            (key) =>
+                now - (syncingSinceRef.current.get(key) ?? now) <
+                workspaceSyncPollWindowMs,
+        );
+    };
+    const syncInterval = (keys: string[]) =>
+        isPollWindowOpen(keys)
             ? workspaceSyncRefetchMs
             : workspaceSyncSlowRefetchMs;
 
@@ -135,15 +147,14 @@ export const useWorkspaceSyncingSafes = (
         {
             enabled: hasSafes,
             // Per observer: a page of synced assets stops reading the lookup while a history backfill still runs.
-            refetchInterval: (query) =>
-                query.state.data?.some((info) => isSyncingSafe(info, list))
-                    ? syncInterval()
-                    : false,
+            refetchInterval: (query) => {
+                const keys = (query.state.data ?? [])
+                    .filter((info) => isSyncingSafe(info, list))
+                    .map(accountKey);
+                return keys.length > 0 ? syncInterval(keys) : false;
+            },
         },
     );
-
-    // Keys of the workspace Safes syncing at the last answer of the lookup.
-    const syncingRef = useRef(new Set<string>());
 
     useEffect(() => {
         if (accountInfos == null) {
@@ -152,9 +163,13 @@ export const useWorkspaceSyncingSafes = (
 
         const isSyncing = (info: IWorkspaceAccountInfo) =>
             isSyncingSafe(info, list);
-        const wasSyncing = syncingRef.current;
-        syncingRef.current = new Set(
-            accountInfos.filter(isSyncing).map(accountKey),
+        const wasSyncing = syncingSinceRef.current;
+        const now = Date.now();
+        syncingSinceRef.current = new Map(
+            accountInfos
+                .filter(isSyncing)
+                .map(accountKey)
+                .map((key) => [key, wasSyncing.get(key) ?? now]),
         );
         const hasFinished = accountInfos.some(
             (info) => wasSyncing.has(accountKey(info)) && !isSyncing(info),
@@ -180,11 +195,12 @@ export const useWorkspaceSyncingSafes = (
         syncingKeys.has(accountKey(account)),
     );
     const isSyncing = syncingAccounts.length > 0;
+    const syncingAccountKeys = syncingAccounts.map(accountKey);
 
     return {
         syncingAccounts,
         isSyncing,
-        isDelayed: isSyncing && !isPollWindowOpen(),
-        refetchInterval: isSyncing ? syncInterval() : false,
+        isDelayed: isSyncing && !isPollWindowOpen(syncingAccountKeys),
+        refetchInterval: isSyncing ? syncInterval(syncingAccountKeys) : false,
     };
 };
