@@ -441,6 +441,11 @@ the marker did its job and should stay on every row still read off a doc comment
 - **Consequence the repository owner accepted:** until the backend aggregates Safe data, a selected Safe shows an
   empty list and 0 / $0 totals, silently. A distinct "Safe accounts aren't aggregated yet" message and reverting to
   the blunt warning were both considered and declined.
+
+> **Status (APP-1571).** The cause was that the backend aggregates only the Safes it *tracks*, and only an admin
+> could register one. A workspace now registers its Safes when it is opened (`useTrackWorkspaceSafes`, see
+> "Safe tracking" in `createWorkspace.md`), so a selected Safe's assets and transactions fill in within minutes of
+> the first open. Until then the list is empty and coverage `unverified`, as described above.
 - **An adjacent, independent bug:** `query/accounts` fails the *entire* request with 404 `{"code":"safeNotFound"}`
   when any address is neither an indexed DAO nor a Safe, contradicting the per-entry `status: "unsupported"` the
   client types are built around. It affects the create form today. Recorded in `createWorkspace.md`.

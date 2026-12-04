@@ -878,6 +878,47 @@ client's external option uses too; `resolveAccountType` turns the state into the
 | Members page, external account | no `WorkspaceAccountStateCard` when the client lookup fails | see Known gaps |
 | DAO pages rendered under workspace routes | some still redirect client-side with `RedirectToUrl` | server `redirect()`, follow-up PR |
 
+### Safe tracking
+
+The backend aggregates the assets and transactions of a Safe only once it *tracks* it, and the registry lives in the
+browser, so the backend never sees a Safe being added to a workspace. `WorkspaceGate` therefore asks it to track the
+Safes of the loaded workspace (`useTrackWorkspaceSafes` → `POST /v2/workspaces/track`), whichever way the workspace
+came to hold them: created, imported, added to, a demo, or a registry from before this existed.
+
+- **Once per session per set of Safes.** The call is a query keyed on the workspace's Safes, cached for good and never
+  refetched on focus, reconnect or remount. Every write to the accounts invalidates the workspace, so adding a Safe
+  changes the set and asks again at once; the Safes already tracked answer `tracked` at no cost.
+- **Idempotent on the backend.** It registers a Safe it does not track yet, which queues its first sync, and repairs
+  one whose first sync never finished. Its contract: `docs/safeWorkspaceRegistration.md` in `app-backend`.
+- **Re-asked only when the backend says so.** A Safe answered `deferred` (the backend's hourly registration cap) or
+  `unavailable` with a `retryAfter` is asked about again after that wait, never sooner than a minute, plus a random
+  delay of up to 5 minutes drawn once per page: a deferred Safe is told to come back at the top of the hour, and the
+  delay keeps every deferred page from racing for the new slots at the same second.
+- **Never in the way.** Nothing renders from it, and a failed request is dropped until the next session, which also
+  covers a backend without the endpoint.
+
+While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
+warns about. The account lookup tells that state apart, per list (`useWorkspaceSyncingSafes`, reading the same
+request as `useWorkspaceAccountOptions` through `useWorkspaceAccountInfos`): a Safe the backend `tracked` is syncing
+for the asset list until its `transfersIndexed` is set, and for the transaction list until it is `indexed`, which
+also waits for the history backfill. The backend reports asset coverage the same way, so a stalled backfill (Safe
+API 404, budget) leaves the assets complete and only the transactions syncing. For such a Safe:
+
+- the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
+  `workspaceTransactionList.syncing`), single-account copy naming the Safe;
+- the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
+- those lists, and the lookup itself, are read again every 30 s until the Safe is synced for that list, so the rows
+  appear without a reload; the list is read once more when it turns synced. A Safe still syncing 15 minutes after
+  the page first saw it syncing is late - the backend retries a stalled transfer crawl after 1, 5 and 15 minutes, and
+  repairs on the next open at most daily - so the hint says it is taking longer than usual
+  (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still picks up a retry or repair
+  without a reload. A Safe registered while the page is open (added from it, or let in once the backend's hourly cap
+  allows) gets 15 minutes of its own, and the fast reads go on while any syncing Safe of the selection is within its
+  window.
+
+A registration answered by `/track` invalidates the account lookup, which may have been read before it, so the
+syncing state shows at once.
+
 ### Dashboard page
 
 `/overview?scope={account}` serves a DAO and a Safe. `WorkspaceDetailsPage` resolves the scope
@@ -1382,6 +1423,7 @@ src/modules/workspace/
 │   ├── domain/enum/{workspaceAccountInfoStatus.ts,workspaceAccountInfoType.ts,workspaceCoverageStatus.ts,workspaceCoverageSource.ts,index.ts}
 │   ├── queries/useWorkspaceAccounts/{useWorkspaceAccounts.ts,index.ts}
 │   ├── queries/useWorkspaceAssetList/{useWorkspaceAssetList.ts,index.ts}
+│   ├── queries/useTrackWorkspaceAccounts/{useTrackWorkspaceAccounts.ts,index.ts}
 │   ├── queries/index.ts
 │   └── {workspaceQueryService.ts,workspaceQueryService.api.ts,workspaceQueryServiceKeys.ts,workspaceQueryService.test.ts,index.ts}
 ├── api/workspaceService/
@@ -1419,8 +1461,11 @@ src/modules/workspace/
 ├── pages/workspaceEntryPage/{workspaceEntryPage.tsx,workspaceEntryPageClient.tsx,workspaceGettingStarted.tsx,index.ts}
 ├── components/workspaceAccountSelector/{workspaceAccountSelector.tsx,index.ts}
 ├── hooks/useWorkspaceAccountOptions/{useWorkspaceAccountOptions.ts,index.ts}
+├── hooks/useWorkspaceAccountInfos/{useWorkspaceAccountInfos.ts,index.ts}
 ├── hooks/useWorkspaceUrlParams/{useWorkspaceUrlParams.ts,index.ts}
 ├── hooks/useCurrentWorkspaceId/{useCurrentWorkspaceId.ts,index.ts}
+├── hooks/useTrackWorkspaceSafes/{useTrackWorkspaceSafes.ts,index.ts}
+├── hooks/useWorkspaceSyncingSafes/{useWorkspaceSyncingSafes.ts,index.ts}
 ├── components/workspaceSelector/{workspaceSelector.tsx,index.ts}
 ├── components/workspaceAssetList/{workspaceAssetList.tsx,index.ts}
 ├── components/workspaceAssetsAsideCard/{workspaceAssetsAsideCard.tsx,workspaceAllAssetsAsideCard.tsx,workspaceDaoAssetsAsideCard.tsx,index.ts}

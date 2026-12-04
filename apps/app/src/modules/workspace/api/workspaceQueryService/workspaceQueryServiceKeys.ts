@@ -7,6 +7,7 @@ import type {
     IGetWorkspaceProposalListParams,
     IGetWorkspaceTodoParams,
     IGetWorkspaceTransactionsParams,
+    ITrackWorkspaceAccountsParams,
 } from './workspaceQueryService.api';
 
 export enum WorkspaceQueryServiceKey {
@@ -17,6 +18,7 @@ export enum WorkspaceQueryServiceKey {
     PROPOSAL_LIST = 'WORKSPACE_PROPOSAL_LIST',
     MEMBER_LIST = 'WORKSPACE_MEMBER_LIST',
     TODO = 'WORKSPACE_TODO',
+    TRACK_ACCOUNTS = 'WORKSPACE_TRACK_ACCOUNTS',
 }
 
 export const workspaceQueryServiceKeys = {
@@ -52,6 +54,11 @@ export const workspaceQueryServiceKeys = {
     ],
     todo: (params: IGetWorkspaceTodoParams) => [
         WorkspaceQueryServiceKey.TODO,
+        apiVersionUtils.getApiVersion(),
+        params,
+    ],
+    trackAccounts: (params: ITrackWorkspaceAccountsParams) => [
+        WorkspaceQueryServiceKey.TRACK_ACCOUNTS,
         apiVersionUtils.getApiVersion(),
         params,
     ],

@@ -22,10 +22,12 @@ import {
     type IWorkspaceAccountRef,
     type IWorkspaceTransaction,
     useWorkspaceTransactions,
+    WorkspaceQueryServiceKey,
     WorkspaceTransactionType,
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 import { workspaceCoverageUtils } from '../../utils/workspaceCoverageUtils';
 import {
     workspaceSafeTransactionParam,
@@ -112,6 +114,13 @@ export const WorkspaceTransactionList: React.FC<
     }));
     const hasAccounts = accounts.length > 0;
 
+    // A Safe being synced has no transfers yet: say they are on the way, and read the lists again until they arrive.
+    const { isSyncing, isDelayed, refetchInterval } = useWorkspaceSyncingSafes(
+        accountRefs,
+        WorkspaceQueryServiceKey.TRANSACTIONS,
+    );
+    const queryOptions = { enabled: hasAccounts, refetchInterval };
+
     // One row is enough to know whether a type has anything to show, and the answer decides which toggles are
     // rendered, so a toggle never leads to an empty list.
     const availabilityParams = (
@@ -129,15 +138,15 @@ export const WorkspaceTransactionList: React.FC<
 
     const receivedTransactions = useWorkspaceTransactions(
         availabilityParams(WorkspaceTransactionListTypeFilter.RECEIVED),
-        { enabled: hasAccounts },
+        queryOptions,
     );
     const sentTransactions = useWorkspaceTransactions(
         availabilityParams(WorkspaceTransactionListTypeFilter.SENT),
-        { enabled: hasAccounts },
+        queryOptions,
     );
     const executionTransactions = useWorkspaceTransactions(
         availabilityParams(WorkspaceTransactionListTypeFilter.EXECUTIONS),
-        { enabled: hasAccounts },
+        queryOptions,
     );
 
     const filterAvailability = {
@@ -190,7 +199,7 @@ export const WorkspaceTransactionList: React.FC<
                 pageSize,
                 activeTypeFilter as WorkspaceTransactionListTypeFilter,
             ),
-            { enabled: hasAccounts },
+            queryOptions,
         );
     const { daos, isPending: isDaosPending } = useWorkspaceDaos(accounts);
 
@@ -237,6 +246,10 @@ export const WorkspaceTransactionList: React.FC<
     const partialMessage = isSingleAccount
         ? t('app.workspace.workspaceTransactionList.partialSingle')
         : t('app.workspace.workspaceTransactionList.partial');
+
+    const syncingMessage = t(
+        `app.workspace.workspaceTransactionList.syncing.${isDelayed ? 'delayedDescription' : 'description'}${isSingleAccount ? 'Single' : ''}`,
+    );
 
     const emptyStateDescription = isSingleAccount
         ? t(
@@ -292,6 +305,9 @@ export const WorkspaceTransactionList: React.FC<
                         />
                     ))}
                 </ToggleGroup>
+            )}
+            {isSyncing && (
+                <AlertInline message={syncingMessage} variant="info" />
             )}
             {isPartial && (
                 <AlertInline message={partialMessage} variant="warning" />

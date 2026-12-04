@@ -2,10 +2,12 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
 import { generatePaginatedResponseMetadata } from '@/shared/testUtils';
+import { WorkspaceQueryServiceKey } from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import * as useWorkspaceSyncingSafesHook from '../../hooks/useWorkspaceSyncingSafes';
 import {
     type IWorkspaceSafeAssetsAsideCardProps,
     WorkspaceSafeAssetsAsideCard,
@@ -66,5 +68,33 @@ describe('<WorkspaceSafeAssetsAsideCard /> component', () => {
     it('falls back to a placeholder while the totals are not read yet', () => {
         render(createTestComponent({ metadata: undefined }));
         expect(screen.getAllByText('-')).toHaveLength(2);
+    });
+
+    it('shows the totals as unknown rather than zero while the Safe is being synced', () => {
+        const useWorkspaceSyncingSafesSpy = jest
+            .spyOn(useWorkspaceSyncingSafesHook, 'useWorkspaceSyncingSafes')
+            .mockReturnValue({
+                syncingAccounts: [safeAccount],
+                isSyncing: true,
+                isDelayed: false,
+                refetchInterval: 30_000,
+            });
+        const metadata = {
+            ...generatePaginatedResponseMetadata({ totalRecords: 0 }),
+            totalAmountUsd: '0',
+        };
+
+        try {
+            render(createTestComponent({ metadata }));
+
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                [safeAccount],
+                WorkspaceQueryServiceKey.ASSET_LIST,
+            );
+            expect(screen.getAllByText('-')).toHaveLength(2);
+            expect(screen.queryByText('0')).not.toBeInTheDocument();
+        } finally {
+            useWorkspaceSyncingSafesSpy.mockRestore();
+        }
     });
 });
