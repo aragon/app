@@ -378,7 +378,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]);
     });
 
-    it('names the accounts added before a failure also when Escape or a click outside closes the dialog', async () => {
+    it('names nothing when Escape or a click outside closes the dialog after a partial failure', async () => {
         addWorkspaceAccountSpy
             .mockResolvedValueOnce(workspace)
             .mockRejectedValueOnce(new Error('storage'));
@@ -389,12 +389,10 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         await screen.findByText(
             'app.workspace.workspaceAddAccountsDialog.error',
         );
-        // Escape and an outside click call the location's close, which the dialog sets to its own.
-        const [{ onClose }] = updateOptionsSpy.mock.lastCall;
-        act(() => onClose());
 
-        expect(closeSpy).toHaveBeenCalled();
-        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]);
+        // The dialog sets no close of its own: Escape and an outside click use the plain close, which names nothing.
+        expect(updateOptionsSpy).not.toHaveBeenCalled();
+        expect(nameSafesMock).not.toHaveBeenCalled();
     });
 
     it('names every account added over a retry, once', async () => {

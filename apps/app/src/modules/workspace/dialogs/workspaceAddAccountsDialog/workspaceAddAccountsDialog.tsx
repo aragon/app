@@ -8,7 +8,7 @@ import {
     revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import {
     type IDialogComponentProps,
@@ -54,7 +54,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const { workspaceId } = location.params;
 
     const { t } = useTranslations();
-    const { close, updateOptions } = useDialogContext();
+    const { close } = useDialogContext();
     const queryClient = useQueryClient();
 
     const { data: workspace } = useWorkspace({
@@ -79,8 +79,9 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const [hasError, setHasError] = useState(false);
 
     const nameSafes = useWorkspaceNameSafes();
-    // Every account added here, over all attempts: once the dialog closes, saved or not, the Safes among them that
-    // were not created here are named, even those added before a later one failed.
+    // Every account added here, over all attempts: once the dialog closes by its own buttons (✕ or a successful add),
+    // the Safes among them that were not created here are named, even those added before a later one failed. Escape
+    // and a click outside only close it.
     const addedRef = useRef<IWorkspaceAccount[]>([]);
     const handleClose = () => {
         close(location.id);
@@ -91,13 +92,6 @@ export const WorkspaceAddAccountsDialog: React.FC<
             ),
         );
     };
-    // Escape and a click outside close through the dialog's location: they name the added Safes too. Set once, while
-    // this dialog is on top; the ref keeps the latest close.
-    const handleCloseRef = useRef(handleClose);
-    handleCloseRef.current = handleClose;
-    useEffect(() => {
-        updateOptions({ onClose: () => handleCloseRef.current() });
-    }, [updateOptions]);
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
