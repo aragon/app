@@ -40,15 +40,16 @@ export type WorkspaceSyncedList =
     | WorkspaceQueryServiceKey.TRANSACTIONS;
 
 /**
- * Whether the backend holds every row of a list for an account. The assets are complete once the transfers are
- * synced; the transactions also wait for the history backfill, which a stalled Safe API can hold up for long after.
+ * Whether the backend holds every row of a list for an account. The assets are complete once every balance is stored
+ * after the transfer sync; the transactions wait for the history backfill, which a stalled Safe API can hold up for
+ * long after.
  */
 const isListSynced: Record<
     WorkspaceSyncedList,
     (info: IWorkspaceAccountInfo) => boolean
 > = {
     [WorkspaceQueryServiceKey.ASSET_LIST]: (info) =>
-        info.transfersIndexed === true,
+        info.assetsIndexed === true,
     [WorkspaceQueryServiceKey.TRANSACTIONS]: (info) => info.indexed,
 };
 
@@ -91,7 +92,7 @@ export interface IUseWorkspaceSyncingSafesResult {
  * Which accounts of a selection are Safes the backend is still syncing the rows of a list for, so the list can say
  * its rows are on the way and read again until they arrive.
  *
- * Answered from the account lookup of the workspace (`tracked`, and `transfersIndexed` or `indexed` per list, see
+ * Answered from the account lookup of the workspace (`tracked`, and `assetsIndexed` or `indexed` per list, see
  * `isListSynced`), read through `useWorkspaceAccountInfos` like `useWorkspaceAccountOptions`, so both read one
  * cached request. While a Safe of the workspace is syncing the lookup
  * is read again too, which is how the answer turns once the sync is done. Outside a workspace, or for an account the

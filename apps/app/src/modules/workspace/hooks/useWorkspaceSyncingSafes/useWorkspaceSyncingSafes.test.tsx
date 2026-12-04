@@ -347,17 +347,17 @@ describe('useWorkspaceSyncingSafes hook', () => {
                 WorkspaceQueryServiceKey.ASSET_LIST,
             );
 
-        it('reports a Safe as synced once its transfers are, while its history is still backfilled', async () => {
+        it('reports a Safe as synced once its assets are, while its history is still backfilled', async () => {
             jest.useFakeTimers();
             getAccountsSpy.mockResolvedValue([
                 info(syncingSafe, {
                     tracked: true,
-                    transfersIndexed: true,
+                    assetsIndexed: true,
                     indexed: false,
                 }),
                 info(syncedSafe, {
                     tracked: true,
-                    transfersIndexed: false,
+                    assetsIndexed: false,
                     indexed: false,
                 }),
             ]);
@@ -371,7 +371,7 @@ describe('useWorkspaceSyncingSafes hook', () => {
             expect(result.current.syncingAccounts).toEqual([ref(syncedSafe)]);
         });
 
-        it('stops reading the lookup once the transfers are synced, however long the backfill stalls', async () => {
+        it('stops reading the lookup once the assets are synced, however long the backfill stalls', async () => {
             jest.useFakeTimers();
             getAccountsSpy
                 .mockResolvedValueOnce([
@@ -380,7 +380,7 @@ describe('useWorkspaceSyncingSafes hook', () => {
                 .mockResolvedValue([
                     info(syncingSafe, {
                         tracked: true,
-                        transfersIndexed: true,
+                        assetsIndexed: true,
                         indexed: false,
                     }),
                 ]);

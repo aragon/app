@@ -900,9 +900,9 @@ came to hold them: created, imported, added to, a demo, or a registry from befor
 While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
 warns about. The account lookup tells that state apart, per list (`useWorkspaceSyncingSafes`, reading the same
 request as `useWorkspaceAccountOptions` through `useWorkspaceAccountInfos`): a Safe the backend `tracked` is syncing
-for the asset list until its `transfersIndexed` is set, and for the transaction list until it is `indexed`, which
-also waits for the history backfill. The backend reports asset coverage the same way, so a stalled backfill (Safe
-API 404, budget) leaves the assets complete and only the transactions syncing. For such a Safe:
+for the asset list until its `assetsIndexed` is set (every balance stored), and for the transaction list until it is
+`indexed`, which waits for the history backfill. The backend reports asset coverage the same way, so a stalled
+backfill (Safe API 404, budget) leaves the assets complete and only the transactions syncing. For such a Safe:
 
 - the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
   `workspaceTransactionList.syncing`), single-account copy naming the Safe;
