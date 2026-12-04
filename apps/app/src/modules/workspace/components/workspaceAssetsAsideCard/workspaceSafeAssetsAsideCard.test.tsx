@@ -2,6 +2,7 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
 import { generatePaginatedResponseMetadata } from '@/shared/testUtils';
+import { WorkspaceQueryServiceKey } from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -86,9 +87,10 @@ describe('<WorkspaceSafeAssetsAsideCard /> component', () => {
         try {
             render(createTestComponent({ metadata }));
 
-            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith([
-                safeAccount,
-            ]);
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                [safeAccount],
+                WorkspaceQueryServiceKey.ASSET_LIST,
+            );
             expect(screen.getAllByText('-')).toHaveLength(2);
             expect(screen.queryByText('0')).not.toBeInTheDocument();
         } finally {

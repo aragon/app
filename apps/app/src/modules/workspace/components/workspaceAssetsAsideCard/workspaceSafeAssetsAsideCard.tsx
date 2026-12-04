@@ -1,6 +1,9 @@
 'use client';
 
-import type { IWorkspaceAssetListMetadata } from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceAssetListMetadata,
+    WorkspaceQueryServiceKey,
+} from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 import { WorkspaceSafeAsideCard } from '../workspaceSafeAsideCard';
@@ -30,7 +33,10 @@ export const WorkspaceSafeAssetsAsideCard: React.FC<
 > = (props) => {
     const { account, label, metadata } = props;
 
-    const { isSyncing } = useWorkspaceSyncingSafes([account]);
+    const { isSyncing } = useWorkspaceSyncingSafes(
+        [account],
+        WorkspaceQueryServiceKey.ASSET_LIST,
+    );
     const stats = useWorkspaceAssetStats(isSyncing ? undefined : metadata);
 
     return (

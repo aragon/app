@@ -31,21 +31,35 @@ export const workspaceSyncPollWindowMs = 15 * 60_000;
 export const workspaceSyncSlowRefetchMs = 5 * 60_000;
 
 /**
- * A Safe the backend tracks but has not finished its first sync of: it stores the Safe, while its transfers or its
- * history are still being read in.
+ * Lists that show a Safe's synced rows, each read again when the Safe's sync of its rows is done.
  */
-export const isSyncingSafe = (info: IWorkspaceAccountInfo): boolean =>
-    info.type === WorkspaceAccountInfoType.SAFE &&
-    info.tracked === true &&
-    !info.indexed;
+export type WorkspaceSyncedList =
+    | WorkspaceQueryServiceKey.ASSET_LIST
+    | WorkspaceQueryServiceKey.TRANSACTIONS;
 
 /**
- * Lists that poll while a Safe is being synced, read once more when its sync is done.
+ * Whether the backend holds every row of a list for an account. The assets are complete once the transfers are
+ * synced; the transactions also wait for the history backfill, which a stalled Safe API can hold up for long after.
  */
-const syncedListKeys = [
-    WorkspaceQueryServiceKey.ASSET_LIST,
-    WorkspaceQueryServiceKey.TRANSACTIONS,
-];
+const isListSynced: Record<
+    WorkspaceSyncedList,
+    (info: IWorkspaceAccountInfo) => boolean
+> = {
+    [WorkspaceQueryServiceKey.ASSET_LIST]: (info) =>
+        info.transfersIndexed === true,
+    [WorkspaceQueryServiceKey.TRANSACTIONS]: (info) => info.indexed,
+};
+
+/**
+ * A Safe the backend tracks but has not synced the rows of the given list for yet.
+ */
+export const isSyncingSafe = (
+    info: IWorkspaceAccountInfo,
+    list: WorkspaceSyncedList,
+): boolean =>
+    info.type === WorkspaceAccountInfoType.SAFE &&
+    info.tracked === true &&
+    !isListSynced[list](info);
 
 const accountKey = ({ network, address }: IWorkspaceAccountRef) =>
     `${network}:${address.toLowerCase()}`;
@@ -71,19 +85,21 @@ export interface IUseWorkspaceSyncingSafesResult {
 }
 
 /**
- * Which accounts of a selection are Safes the backend is still syncing, so the lists showing them can say their rows
- * are on the way and read again until they arrive.
+ * Which accounts of a selection are Safes the backend is still syncing the rows of a list for, so the list can say
+ * its rows are on the way and read again until they arrive.
  *
- * Answered from the account lookup of the workspace (`tracked` and `indexed`), with the same request body as
+ * Answered from the account lookup of the workspace (`tracked`, and `transfersIndexed` or `indexed` per list, see
+ * `isListSynced`), with the same request body as
  * `useWorkspaceAccountOptions`, so both read one cached request. While a Safe of the workspace is syncing the lookup
  * is read again too, which is how the answer turns once the sync is done. Outside a workspace, or for an account the
  * workspace does not hold, nothing is syncing: only the Safes of a workspace are registered for tracking.
  *
- * The lists poll on their own clock, so their last read may come before the sync was done: when a Safe of the
- * workspace turns from syncing to synced, they are read once more.
+ * The list polls on its own clock, so its last read may come before the sync was done: when a Safe of the
+ * workspace turns from syncing to synced, the list is read once more.
  */
 export const useWorkspaceSyncingSafes = (
     accounts: IWorkspaceAccountRef[],
+    list: WorkspaceSyncedList,
 ): IUseWorkspaceSyncingSafesResult => {
     const workspaceId = useContext(CurrentWorkspaceIdContext);
     const [mountedAt] = useState(() => Date.now());
@@ -118,8 +134,11 @@ export const useWorkspaceSyncingSafes = (
         { body: { accounts: accountRefs } },
         {
             enabled: hasSafes,
+            // Per observer: a page of synced assets stops reading the lookup while a history backfill still runs.
             refetchInterval: (query) =>
-                query.state.data?.some(isSyncingSafe) ? syncInterval() : false,
+                query.state.data?.some((info) => isSyncingSafe(info, list))
+                    ? syncInterval()
+                    : false,
         },
     );
 
@@ -131,29 +150,31 @@ export const useWorkspaceSyncingSafes = (
             return;
         }
 
+        const isSyncing = (info: IWorkspaceAccountInfo) =>
+            isSyncingSafe(info, list);
         const wasSyncing = syncingRef.current;
         syncingRef.current = new Set(
-            accountInfos.filter(isSyncingSafe).map(accountKey),
+            accountInfos.filter(isSyncing).map(accountKey),
         );
         const hasFinished = accountInfos.some(
-            (info) => wasSyncing.has(accountKey(info)) && !isSyncingSafe(info),
+            (info) => wasSyncing.has(accountKey(info)) && !isSyncing(info),
         );
 
         if (!hasFinished) {
             return;
         }
 
-        // Every list on the page reads this hook and sees the same answer: without cancelRefetch they share one read.
-        for (const key of syncedListKeys) {
-            void queryClient.invalidateQueries(
-                { queryKey: [key] },
-                { cancelRefetch: false },
-            );
-        }
-    }, [accountInfos, queryClient]);
+        // Every reader of the list on the page sees the same answer: without cancelRefetch they share one read.
+        void queryClient.invalidateQueries(
+            { queryKey: [list] },
+            { cancelRefetch: false },
+        );
+    }, [accountInfos, list, queryClient]);
 
     const syncingKeys = new Set(
-        (accountInfos ?? []).filter(isSyncingSafe).map(accountKey),
+        (accountInfos ?? [])
+            .filter((info) => isSyncingSafe(info, list))
+            .map(accountKey),
     );
     const syncingAccounts = accounts.filter((account) =>
         syncingKeys.has(accountKey(account)),

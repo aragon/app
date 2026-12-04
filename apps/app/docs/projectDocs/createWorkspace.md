@@ -896,14 +896,17 @@ came to hold them: created, imported, added to, a demo, or a registry from befor
   covers a backend without the endpoint.
 
 While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
-warns about. The account lookup tells that state apart: a Safe the backend `tracked` but has not `indexed` yet is
-syncing (`useWorkspaceSyncingSafes`, reading the same request as `useWorkspaceAccountOptions`). For such a Safe:
+warns about. The account lookup tells that state apart, per list (`useWorkspaceSyncingSafes`, reading the same
+request as `useWorkspaceAccountOptions`): a Safe the backend `tracked` is syncing for the asset list until its
+`transfersIndexed` is set, and for the transaction list until it is `indexed`, which also waits for the history
+backfill. The backend reports asset coverage the same way, so a stalled backfill (Safe API 404, budget) leaves the
+assets complete and only the transactions syncing. For such a Safe:
 
 - the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
   `workspaceTransactionList.syncing`), single-account copy naming the Safe;
 - the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
-- those lists, and the lookup itself, are read again every 30 s until the Safe is indexed, so the rows appear
-  without a reload. A Safe still syncing 15 minutes after the page opened is late - the backend retries a stalled
+- those lists, and the lookup itself, are read again every 30 s until the Safe is synced for that list, so the rows
+  appear without a reload; the list is read once more when it turns synced. A Safe still syncing 15 minutes after the page opened is late - the backend retries a stalled
   transfer crawl after 1, 5 and 15 minutes, and repairs on the next open at most daily - so the hint says it is
   taking longer than usual (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still
   picks up a retry or repair without a reload.

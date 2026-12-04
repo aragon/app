@@ -10,7 +10,10 @@ import {
 } from '@aragon/gov-ui-kit';
 import { AssetList } from '@/modules/finance/components/assetList';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountRef } from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceAccountRef,
+    WorkspaceQueryServiceKey,
+} from '../../api/workspaceQueryService';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
 import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 
@@ -47,8 +50,10 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
     const isSingleAccount = accounts.length === 1;
 
     // A Safe being synced has no rows yet: say they are on the way, and read the list again until they arrive.
-    const { isSyncing, isDelayed, refetchInterval } =
-        useWorkspaceSyncingSafes(accounts);
+    const { isSyncing, isDelayed, refetchInterval } = useWorkspaceSyncingSafes(
+        accounts,
+        WorkspaceQueryServiceKey.ASSET_LIST,
+    );
 
     const {
         onLoadMore,

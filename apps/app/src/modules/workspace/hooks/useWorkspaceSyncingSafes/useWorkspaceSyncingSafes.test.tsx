@@ -21,6 +21,7 @@ import { workspaceUtils } from '../../utils/workspaceUtils';
 import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 import {
     useWorkspaceSyncingSafes,
+    type WorkspaceSyncedList,
     workspaceSyncPollWindowMs,
     workspaceSyncRefetchMs,
     workspaceSyncSlowRefetchMs,
@@ -84,6 +85,7 @@ describe('useWorkspaceSyncingSafes hook', () => {
     const renderSyncing = (
         accounts: IWorkspaceAccountRef[],
         workspaceId: string | null = 'demo',
+        list: WorkspaceSyncedList = WorkspaceQueryServiceKey.TRANSACTIONS,
     ) => {
         const client = new QueryClient({
             defaultOptions: { queries: { retry: false } },
@@ -96,9 +98,12 @@ describe('useWorkspaceSyncingSafes hook', () => {
             </ReactQueryWrapper>
         );
 
-        const view = renderHook(() => useWorkspaceSyncingSafes(accounts), {
-            wrapper: Wrapper,
-        });
+        const view = renderHook(
+            () => useWorkspaceSyncingSafes(accounts, list),
+            {
+                wrapper: Wrapper,
+            },
+        );
 
         return { ...view, client };
     };
@@ -221,16 +226,11 @@ describe('useWorkspaceSyncingSafes hook', () => {
         await act(() => jest.advanceTimersByTimeAsync(workspaceSyncRefetchMs));
         await waitFor(() => expect(result.current.isSyncing).toBe(false));
 
-        expect(invalidateSpy).toHaveBeenCalledTimes(2);
-        for (const key of [
-            WorkspaceQueryServiceKey.ASSET_LIST,
-            WorkspaceQueryServiceKey.TRANSACTIONS,
-        ]) {
-            expect(invalidateSpy).toHaveBeenCalledWith(
-                { queryKey: [key] },
-                { cancelRefetch: false },
-            );
-        }
+        expect(invalidateSpy).toHaveBeenCalledTimes(1);
+        expect(invalidateSpy).toHaveBeenCalledWith(
+            { queryKey: [WorkspaceQueryServiceKey.TRANSACTIONS] },
+            { cancelRefetch: false },
+        );
     });
 
     it('leaves the lists alone for a Safe that was already synced or is still syncing', async () => {
@@ -286,5 +286,73 @@ describe('useWorkspaceSyncingSafes hook', () => {
             jest.advanceTimersByTimeAsync(workspaceSyncSlowRefetchMs),
         );
         expect(getAccountsSpy).toHaveBeenCalledTimes(slowCalls + 1);
+    });
+
+    describe('asset list', () => {
+        const renderAssets = (accounts: IWorkspaceAccountRef[]) =>
+            renderSyncing(
+                accounts,
+                'demo',
+                WorkspaceQueryServiceKey.ASSET_LIST,
+            );
+
+        it('reports a Safe as synced once its transfers are, while its history is still backfilled', async () => {
+            jest.useFakeTimers();
+            getAccountsSpy.mockResolvedValue([
+                info(syncingSafe, {
+                    tracked: true,
+                    transfersIndexed: true,
+                    indexed: false,
+                }),
+                info(syncedSafe, {
+                    tracked: true,
+                    transfersIndexed: false,
+                    indexed: false,
+                }),
+            ]);
+
+            const { result } = renderAssets([
+                ref(syncingSafe),
+                ref(syncedSafe),
+            ]);
+
+            await waitFor(() => expect(result.current.isSyncing).toBe(true));
+            expect(result.current.syncingAccounts).toEqual([ref(syncedSafe)]);
+        });
+
+        it('stops reading the lookup once the transfers are synced, however long the backfill stalls', async () => {
+            jest.useFakeTimers();
+            getAccountsSpy
+                .mockResolvedValueOnce([
+                    info(syncingSafe, { tracked: true, indexed: false }),
+                ])
+                .mockResolvedValue([
+                    info(syncingSafe, {
+                        tracked: true,
+                        transfersIndexed: true,
+                        indexed: false,
+                    }),
+                ]);
+
+            const { result, client } = renderAssets([ref(syncingSafe)]);
+            const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+            await waitFor(() => expect(result.current.isSyncing).toBe(true));
+
+            await act(() =>
+                jest.advanceTimersByTimeAsync(workspaceSyncRefetchMs),
+            );
+            await waitFor(() => expect(result.current.isSyncing).toBe(false));
+            expect(result.current.refetchInterval).toBe(false);
+            expect(invalidateSpy).toHaveBeenCalledTimes(1);
+            expect(invalidateSpy).toHaveBeenCalledWith(
+                { queryKey: [WorkspaceQueryServiceKey.ASSET_LIST] },
+                { cancelRefetch: false },
+            );
+
+            await act(() =>
+                jest.advanceTimersByTimeAsync(workspaceSyncSlowRefetchMs),
+            );
+            expect(getAccountsSpy).toHaveBeenCalledTimes(2);
+        });
     });
 });

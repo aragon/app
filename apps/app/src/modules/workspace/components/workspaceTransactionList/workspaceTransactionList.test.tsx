@@ -19,6 +19,7 @@ import * as workspaceQueryService from '../../api/workspaceQueryService';
 import {
     WorkspaceCoverageSource,
     WorkspaceCoverageStatus,
+    WorkspaceQueryServiceKey,
     WorkspaceTransactionType,
 } from '../../api/workspaceQueryService';
 import {
@@ -333,6 +334,10 @@ describe('<WorkspaceTransactionList /> component', () => {
                     'app.workspace.workspaceTransactionList.syncing.descriptionSingle',
                 ),
             ).toBeInTheDocument();
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                [account],
+                WorkspaceQueryServiceKey.TRANSACTIONS,
+            );
             // The three type checks and the list itself.
             expect(useWorkspaceTransactionsSpy).toHaveBeenCalledTimes(4);
             for (const [, options] of useWorkspaceTransactionsSpy.mock.calls) {

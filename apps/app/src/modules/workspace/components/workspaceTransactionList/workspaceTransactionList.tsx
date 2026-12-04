@@ -22,6 +22,7 @@ import {
     type IWorkspaceAccountRef,
     type IWorkspaceTransaction,
     useWorkspaceTransactions,
+    WorkspaceQueryServiceKey,
     WorkspaceTransactionType,
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
@@ -114,8 +115,10 @@ export const WorkspaceTransactionList: React.FC<
     const hasAccounts = accounts.length > 0;
 
     // A Safe being synced has no transfers yet: say they are on the way, and read the lists again until they arrive.
-    const { isSyncing, isDelayed, refetchInterval } =
-        useWorkspaceSyncingSafes(accountRefs);
+    const { isSyncing, isDelayed, refetchInterval } = useWorkspaceSyncingSafes(
+        accountRefs,
+        WorkspaceQueryServiceKey.TRANSACTIONS,
+    );
     const queryOptions = { enabled: hasAccounts, refetchInterval };
 
     // One row is enough to know whether a type has anything to show, and the answer decides which toggles are

@@ -8,6 +8,7 @@ import {
     type IWorkspaceAssetListResponse,
     WorkspaceCoverageSource,
     WorkspaceCoverageStatus,
+    WorkspaceQueryServiceKey,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import * as useWorkspaceAssetListDataHook from '../../hooks/useWorkspaceAssetListData';
@@ -174,6 +175,11 @@ describe('<WorkspaceAssetList /> component', () => {
                     /workspaceAssetList\.syncing\.descriptionSingle$/,
                 ),
             ).toBeInTheDocument();
+            // Its assets wait for the transfers alone, not for the history backfill.
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                expect.any(Array),
+                WorkspaceQueryServiceKey.ASSET_LIST,
+            );
             await waitFor(() =>
                 expect(getAssetListSpy).toHaveBeenCalledTimes(1),
             );
