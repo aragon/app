@@ -1,11 +1,13 @@
 'use client';
 
-import { useContext, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
     type IWorkspaceAccountInfo,
     type IWorkspaceAccountRef,
     useWorkspaceAccounts,
     WorkspaceAccountInfoType,
+    WorkspaceQueryServiceKey,
 } from '../../api/workspaceQueryService';
 import { useWorkspace, WorkspaceAccountType } from '../../api/workspaceService';
 import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
@@ -36,6 +38,14 @@ export const isSyncingSafe = (info: IWorkspaceAccountInfo): boolean =>
     info.type === WorkspaceAccountInfoType.SAFE &&
     info.tracked === true &&
     !info.indexed;
+
+/**
+ * Lists that poll while a Safe is being synced, read once more when its sync is done.
+ */
+const syncedListKeys = [
+    WorkspaceQueryServiceKey.ASSET_LIST,
+    WorkspaceQueryServiceKey.TRANSACTIONS,
+];
 
 const accountKey = ({ network, address }: IWorkspaceAccountRef) =>
     `${network}:${address.toLowerCase()}`;
@@ -68,6 +78,9 @@ export interface IUseWorkspaceSyncingSafesResult {
  * `useWorkspaceAccountOptions`, so both read one cached request. While a Safe of the workspace is syncing the lookup
  * is read again too, which is how the answer turns once the sync is done. Outside a workspace, or for an account the
  * workspace does not hold, nothing is syncing: only the Safes of a workspace are registered for tracking.
+ *
+ * The lists poll on their own clock, so their last read may come before the sync was done: when a Safe of the
+ * workspace turns from syncing to synced, they are read once more.
  */
 export const useWorkspaceSyncingSafes = (
     accounts: IWorkspaceAccountRef[],
@@ -100,6 +113,7 @@ export const useWorkspaceSyncingSafes = (
             ? workspaceSyncRefetchMs
             : workspaceSyncSlowRefetchMs;
 
+    const queryClient = useQueryClient();
     const { data: accountInfos } = useWorkspaceAccounts(
         { body: { accounts: accountRefs } },
         {
@@ -108,6 +122,35 @@ export const useWorkspaceSyncingSafes = (
                 query.state.data?.some(isSyncingSafe) ? syncInterval() : false,
         },
     );
+
+    // Keys of the workspace Safes syncing at the last answer of the lookup.
+    const syncingRef = useRef(new Set<string>());
+
+    useEffect(() => {
+        if (accountInfos == null) {
+            return;
+        }
+
+        const wasSyncing = syncingRef.current;
+        syncingRef.current = new Set(
+            accountInfos.filter(isSyncingSafe).map(accountKey),
+        );
+        const hasFinished = accountInfos.some(
+            (info) => wasSyncing.has(accountKey(info)) && !isSyncingSafe(info),
+        );
+
+        if (!hasFinished) {
+            return;
+        }
+
+        // Every list on the page reads this hook and sees the same answer: without cancelRefetch they share one read.
+        for (const key of syncedListKeys) {
+            void queryClient.invalidateQueries(
+                { queryKey: [key] },
+                { cancelRefetch: false },
+            );
+        }
+    }, [accountInfos, queryClient]);
 
     const syncingKeys = new Set(
         (accountInfos ?? []).filter(isSyncingSafe).map(accountKey),

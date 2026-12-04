@@ -8,6 +8,7 @@ import {
     type IWorkspaceAccountRef,
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
+    WorkspaceQueryServiceKey,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import {
@@ -95,9 +96,11 @@ describe('useWorkspaceSyncingSafes hook', () => {
             </ReactQueryWrapper>
         );
 
-        return renderHook(() => useWorkspaceSyncingSafes(accounts), {
+        const view = renderHook(() => useWorkspaceSyncingSafes(accounts), {
             wrapper: Wrapper,
         });
+
+        return { ...view, client };
     };
 
     beforeEach(() => {
@@ -198,6 +201,54 @@ describe('useWorkspaceSyncingSafes hook', () => {
             jest.advanceTimersByTimeAsync(5 * workspaceSyncRefetchMs),
         );
         expect(getAccountsSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('reads the lists once more when a Safe of the workspace is done syncing', async () => {
+        jest.useFakeTimers();
+        getAccountsSpy
+            .mockResolvedValueOnce([
+                info(syncingSafe, { tracked: true, indexed: false }),
+            ])
+            .mockResolvedValue([
+                info(syncingSafe, { tracked: true, indexed: true }),
+            ]);
+
+        const { result, client } = renderSyncing([ref(syncingSafe)]);
+        const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+        await waitFor(() => expect(result.current.isSyncing).toBe(true));
+        expect(invalidateSpy).not.toHaveBeenCalled();
+
+        await act(() => jest.advanceTimersByTimeAsync(workspaceSyncRefetchMs));
+        await waitFor(() => expect(result.current.isSyncing).toBe(false));
+
+        expect(invalidateSpy).toHaveBeenCalledTimes(2);
+        for (const key of [
+            WorkspaceQueryServiceKey.ASSET_LIST,
+            WorkspaceQueryServiceKey.TRANSACTIONS,
+        ]) {
+            expect(invalidateSpy).toHaveBeenCalledWith(
+                { queryKey: [key] },
+                { cancelRefetch: false },
+            );
+        }
+    });
+
+    it('leaves the lists alone for a Safe that was already synced or is still syncing', async () => {
+        jest.useFakeTimers();
+        getAccountsSpy.mockResolvedValue([
+            info(syncingSafe, { tracked: true, indexed: false }),
+            info(syncedSafe, { tracked: true, indexed: true }),
+        ]);
+
+        const { result, client } = renderSyncing([ref(syncingSafe)]);
+        const invalidateSpy = jest.spyOn(client, 'invalidateQueries');
+        await waitFor(() => expect(result.current.isSyncing).toBe(true));
+        await act(() =>
+            jest.advanceTimersByTimeAsync(2 * workspaceSyncRefetchMs),
+        );
+
+        expect(getAccountsSpy.mock.calls.length).toBeGreaterThan(1);
+        expect(invalidateSpy).not.toHaveBeenCalled();
     });
 
     it('reports a Safe still syncing past the poll window as late, and reads it again at the slower pace', async () => {
