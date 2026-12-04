@@ -1,0 +1,447 @@
+import type { IRoleFlag } from '../roleFlagUtils';
+import {
+    type ColourFamily,
+    type IRoleVocabulary,
+    roleVocabularyUtils,
+    type SpacingDimension,
+} from '../roleVocabularyUtils';
+import { tokenPreviewUtils } from '../tokenPreviewUtils';
+import type {
+    IElementRoles,
+    IRoleEntry,
+    RoleLayer,
+} from './roleInspectorUtils.api';
+
+interface IUtilityFamily<TReads> {
+    /**
+     * What the class sets, in plain words.
+     */
+    property: string;
+    /**
+     * What the utility reads (colour family, or spacing dimensions in the order the utility falls back).
+     */
+    reads: TReads;
+}
+
+/**
+ * The colour utilities of the kit's `colorRoles.css`.
+ */
+const colourUtilities: Record<string, IUtilityFamily<ColourFamily>> = {
+    bg: { property: 'background', reads: 'bg' },
+    text: { property: 'text colour', reads: 'text' },
+    icon: { property: 'icon colour', reads: 'icon' },
+    border: { property: 'border', reads: 'border' },
+    'border-x': { property: 'border left & right', reads: 'border' },
+    'border-y': { property: 'border top & bottom', reads: 'border' },
+    'border-t': { property: 'border top', reads: 'border' },
+    'border-r': { property: 'border right', reads: 'border' },
+    'border-b': { property: 'border bottom', reads: 'border' },
+    'border-l': { property: 'border left', reads: 'border' },
+    ring: { property: 'focus ring', reads: 'ring' },
+};
+
+const inlineReads: SpacingDimension[] = ['x', 'gap'];
+const blockReads: SpacingDimension[] = ['y', 'gap'];
+const gapReads: SpacingDimension[] = ['gap'];
+const heightReads: SpacingDimension[] = ['height'];
+
+/**
+ * The spacing utilities of the kit's `spacingRoles.css`. `p` is the only one that reads two dimensions at once.
+ */
+const spacingUtilities: Record<string, IUtilityFamily<SpacingDimension[]>> = {
+    p: { property: 'padding', reads: ['x', 'y'] },
+    px: { property: 'padding x', reads: inlineReads },
+    py: { property: 'padding y', reads: blockReads },
+    pt: { property: 'padding top', reads: blockReads },
+    pb: { property: 'padding bottom', reads: blockReads },
+    pl: { property: 'padding left', reads: inlineReads },
+    pr: { property: 'padding right', reads: inlineReads },
+    ps: { property: 'padding start', reads: inlineReads },
+    mx: { property: 'margin x', reads: inlineReads },
+    my: { property: 'margin y', reads: blockReads },
+    mt: { property: 'margin top', reads: blockReads },
+    mb: { property: 'margin bottom', reads: blockReads },
+    ml: { property: 'margin left', reads: inlineReads },
+    mr: { property: 'margin right', reads: inlineReads },
+    ms: { property: 'margin start', reads: inlineReads },
+    gap: { property: 'gap', reads: gapReads },
+    'gap-x': { property: 'column gap', reads: gapReads },
+    'gap-y': { property: 'row gap', reads: gapReads },
+    'space-x': { property: 'space between (x)', reads: gapReads },
+    'space-y': { property: 'space between (y)', reads: gapReads },
+    h: { property: 'height', reads: heightReads },
+    'min-h': { property: 'min height', reads: heightReads },
+    w: { property: 'width', reads: heightReads },
+};
+
+// Longest prefix first, so `border-t-…` is not read as `border-…` and `min-h-…` not as `m…`.
+const byLength = (left: string, right: string) => right.length - left.length;
+const colourPrefixes = Object.keys(colourUtilities).toSorted(byLength);
+const spacingPrefixes = Object.keys(spacingUtilities).toSorted(byLength);
+
+const layers: RoleLayer[] = ['colour', 'text', 'spacing'];
+
+const emptyRoles = (): IElementRoles => ({ colour: [], text: [], spacing: [] });
+
+class RoleInspectorUtils {
+    /**
+     * Reads the roles of one class, undefined for a class that is not a role (`flex`, `text-sm`, `p-4`).
+     */
+    parseClass = (
+        className: string,
+        vocabulary: IRoleVocabulary = roleVocabularyUtils.getVocabulary(),
+    ): IRoleEntry | undefined => {
+        const { utility, variant } = this.splitVariant(className);
+        const name = utility.replace(/^!|!$/g, '').replace(/^-/, '');
+        const base = { className, variant };
+
+        return (
+            this.parseType(name, base, vocabulary) ??
+            this.parseColour(name, base, vocabulary) ??
+            this.parseSpacing(name, base, vocabulary)
+        );
+    };
+
+    /**
+     * Reads the roles of a class list, by layer.
+     */
+    parseClassList = (
+        classNames: Iterable<string>,
+        vocabulary: IRoleVocabulary = roleVocabularyUtils.getVocabulary(),
+    ): IElementRoles => {
+        const roles = emptyRoles();
+
+        for (const className of classNames) {
+            const entry = this.parseClass(className, vocabulary);
+            if (entry != null) {
+                roles[entry.layer].push(entry);
+            }
+        }
+
+        return roles;
+    };
+
+    /**
+     * Reads the roles of an element; when it sets no typography role itself, adds the one of the nearest ancestor
+     * that sets one.
+     */
+    getElementRoles = (
+        element: Element,
+        vocabulary: IRoleVocabulary = roleVocabularyUtils.getVocabulary(),
+    ): IElementRoles => {
+        const roles = this.parseClassList(element.classList, vocabulary);
+
+        if (this.hasTypeRole(roles.text)) {
+            return roles;
+        }
+
+        for (
+            let ancestor = element.parentElement;
+            ancestor != null;
+            ancestor = ancestor.parentElement
+        ) {
+            const entry = this.parseClassList(
+                ancestor.classList,
+                vocabulary,
+            ).text.find(({ property }) => property === 'type');
+
+            if (entry != null) {
+                return {
+                    ...roles,
+                    inheritedText: { entry, from: this.getCssPath(ancestor) },
+                };
+            }
+        }
+
+        return roles;
+    };
+
+    /**
+     * Builds the flag of an element from what the page shows now: its roles, the page, the viewport and the token
+     * preview modes.
+     */
+    createFlag = (params: {
+        element: Element;
+        roles: IElementRoles;
+        intendedRoles: IRoleFlag['intendedRoles'];
+        note: string;
+    }): IRoleFlag => {
+        const { element, roles, intendedRoles, note } = params;
+        const previewModes = Object.fromEntries(
+            tokenPreviewUtils.axes.map((axis) => [
+                axis.attribute,
+                tokenPreviewUtils.getCurrentMode(axis),
+            ]),
+        );
+        const currentRoles = Object.fromEntries(
+            layers.map((layer) => [layer, this.formatLayer(roles, layer)]),
+        ) as IRoleFlag['currentRoles'];
+
+        return {
+            id: crypto.randomUUID(),
+            createdAt: new Date().toISOString(),
+            url: window.location.href,
+            pathname: window.location.pathname,
+            cssPath: this.getCssPath(element),
+            text: this.getTextSnippet(element),
+            classList: [...element.classList],
+            viewportWidth: window.innerWidth,
+            previewModes,
+            currentRoles,
+            intendedRoles,
+            note: note.trim(),
+        };
+    };
+
+    /**
+     * Formats an entry for a person: `body (exception: unstepped)`, `surface-hover (on hover)`.
+     */
+    formatEntry = (entry: IRoleEntry): string => {
+        const exception =
+            entry.exception == null
+                ? entry.role
+                : `${entry.baseRole} (exception: ${entry.exception})`;
+        const variant = entry.variant == null ? '' : ` (on ${entry.variant})`;
+
+        return `${exception}${variant}`;
+    };
+
+    /**
+     * Formats the roles of one layer as lines of `property: role`; the text layer falls back to the inherited role,
+     * then to "no role".
+     */
+    formatLayer = (roles: IElementRoles, layer: RoleLayer): string[] => {
+        const lines = roles[layer].map(
+            (entry) => `${entry.property}: ${this.formatEntry(entry)}`,
+        );
+
+        if (layer !== 'text' || this.hasTypeRole(roles.text)) {
+            return lines;
+        }
+
+        const inherited =
+            roles.inheritedText == null
+                ? 'type: no role'
+                : `type: ${this.formatEntry(roles.inheritedText.entry)} (inherited)`;
+
+        return [inherited, ...lines];
+    };
+
+    /**
+     * Returns a short CSS path of the element: up to four steps, each a tag with its position among siblings of that
+     * tag, stopping at an id.
+     */
+    getCssPath = (element: Element, maxDepth = 4): string => {
+        const steps: string[] = [];
+
+        for (
+            let current: Element | null = element;
+            current != null && steps.length < maxDepth;
+            current = current.parentElement
+        ) {
+            const tag = current.tagName.toLowerCase();
+
+            if (current.id !== '') {
+                steps.unshift(`${tag}#${CSS.escape(current.id)}`);
+                break;
+            }
+
+            if (tag === 'body' || tag === 'html') {
+                steps.unshift(tag);
+                break;
+            }
+
+            const parent: Element | null = current.parentElement;
+            const sameTag =
+                parent == null
+                    ? []
+                    : [...parent.children].filter(
+                          (child) => child.tagName === current?.tagName,
+                      );
+            const position =
+                sameTag.length > 1
+                    ? `:nth-of-type(${sameTag.indexOf(current) + 1})`
+                    : '';
+
+            steps.unshift(`${tag}${position}`);
+        }
+
+        return steps.join(' > ');
+    };
+
+    /**
+     * Finds the element a flag was saved on, by its stored CSS path; when the path matches several elements, the one
+     * whose text still matches. Undefined when no single element matches (the page changed).
+     */
+    findFlagElement = (
+        flag: Pick<IRoleFlag, 'cssPath' | 'text'>,
+        root: ParentNode = document,
+    ): Element | undefined => {
+        let matches: Element[];
+
+        try {
+            matches = [...root.querySelectorAll(flag.cssPath)];
+        } catch {
+            return undefined;
+        }
+
+        if (matches.length > 1) {
+            matches = matches.filter(
+                (element) => this.getTextSnippet(element) === flag.text,
+            );
+        }
+
+        return matches.length === 1 ? matches[0] : undefined;
+    };
+
+    /**
+     * Returns the first characters of the element's text, whitespace collapsed.
+     */
+    getTextSnippet = (element: Element, length = 80): string =>
+        (element.textContent ?? '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, length);
+
+    private readonly hasTypeRole = (entries: IRoleEntry[]) =>
+        entries.some(({ property }) => property === 'type');
+
+    /**
+     * Splits `md:hover:bg-surface-hover` into the variant `md:hover` and the utility; a colon inside an arbitrary
+     * variant (`[&:hover]:…`) does not split.
+     */
+    private readonly splitVariant = (
+        className: string,
+    ): { utility: string; variant?: string } => {
+        let depth = 0;
+        let lastColon = -1;
+
+        for (let index = 0; index < className.length; index++) {
+            const char = className[index];
+            if (char === '[' || char === '(') {
+                depth++;
+            } else if (char === ']' || char === ')') {
+                depth--;
+            } else if (char === ':' && depth === 0) {
+                lastColon = index;
+            }
+        }
+
+        return lastColon === -1
+            ? { utility: className }
+            : {
+                  utility: className.slice(lastColon + 1),
+                  variant: className.slice(0, lastColon),
+              };
+    };
+
+    private readonly withException = (role: string) => {
+        const [baseRole, exception] = role.split('--', 2);
+
+        return { role, baseRole, exception };
+    };
+
+    private readonly parseType = (
+        name: string,
+        base: Pick<IRoleEntry, 'className' | 'variant'>,
+        vocabulary: IRoleVocabulary,
+    ): IRoleEntry | undefined => {
+        if (!name.startsWith('type-')) {
+            return undefined;
+        }
+
+        const value = name.slice('type-'.length);
+
+        if (vocabulary.typeModifiers.includes(value)) {
+            return {
+                ...base,
+                layer: 'text',
+                property: 'modifier',
+                role: value,
+                baseRole: value,
+            };
+        }
+
+        if (
+            vocabulary.typeRoles.includes(value) ||
+            vocabulary.typeExceptions.includes(value)
+        ) {
+            return {
+                ...base,
+                layer: 'text',
+                property: 'type',
+                ...this.withException(value),
+            };
+        }
+
+        return undefined;
+    };
+
+    private readonly parseColour = (
+        name: string,
+        base: Pick<IRoleEntry, 'className' | 'variant'>,
+        vocabulary: IRoleVocabulary,
+    ): IRoleEntry | undefined => {
+        for (const prefix of colourPrefixes) {
+            if (!name.startsWith(`${prefix}-`)) {
+                continue;
+            }
+
+            const { property, reads } = colourUtilities[prefix];
+            const value = name.slice(prefix.length + 1);
+
+            return vocabulary.colour[reads].has(value)
+                ? {
+                      ...base,
+                      layer: 'colour',
+                      property,
+                      role: `${reads}-${value}`,
+                      baseRole: `${reads}-${value}`,
+                  }
+                : undefined;
+        }
+
+        return undefined;
+    };
+
+    private readonly parseSpacing = (
+        name: string,
+        base: Pick<IRoleEntry, 'className' | 'variant'>,
+        vocabulary: IRoleVocabulary,
+    ): IRoleEntry | undefined => {
+        for (const prefix of spacingPrefixes) {
+            if (!name.startsWith(`${prefix}-`)) {
+                continue;
+            }
+
+            const { property, reads } = spacingUtilities[prefix];
+            const value = name.slice(prefix.length + 1);
+            const { spacingByVariable } = vocabulary;
+            // `p-*` sets both axes from one inset; every other utility reads its dimensions in fallback order.
+            const token =
+                prefix === 'p'
+                    ? spacingByVariable.x.get(value) != null &&
+                      spacingByVariable.y.get(value) != null
+                        ? spacingByVariable.x.get(value)
+                        : undefined
+                    : reads
+                          .map((dimension) =>
+                              spacingByVariable[dimension].get(value),
+                          )
+                          .find((match) => match != null);
+
+            if (token != null) {
+                return {
+                    ...base,
+                    layer: 'spacing',
+                    property,
+                    ...this.withException(token),
+                };
+            }
+        }
+
+        return undefined;
+    };
+}
+
+export const roleInspectorUtils = new RoleInspectorUtils();
