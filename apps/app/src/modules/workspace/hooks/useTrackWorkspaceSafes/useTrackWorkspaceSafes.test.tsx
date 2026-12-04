@@ -4,7 +4,11 @@ import type { ReactNode } from 'react';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import {
+    type IWorkspaceAccountInfo,
     type IWorkspaceTrackResult,
+    useWorkspaceAccounts,
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
     WorkspaceQueryServiceKey,
     WorkspaceTrackStatus,
     workspaceAccountsRequestLimit,
@@ -24,6 +28,7 @@ import {
 
 describe('useTrackWorkspaceSafes hook', () => {
     const trackAccountsSpy = jest.spyOn(workspaceQueryService, 'trackAccounts');
+    const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
 
     const buildAccount = (
         address: string,
@@ -57,6 +62,17 @@ describe('useTrackWorkspaceSafes hook', () => {
         ...values,
     });
 
+    const accountInfo = (
+        account: IWorkspaceAccount,
+        values?: Partial<IWorkspaceAccountInfo>,
+    ): IWorkspaceAccountInfo => ({
+        ...ref(account),
+        type: WorkspaceAccountInfoType.SAFE,
+        status: WorkspaceAccountInfoStatus.AVAILABLE,
+        indexed: false,
+        ...values,
+    });
+
     const renderTrack = (initialAccounts: IWorkspaceAccount[]) => {
         const client = new QueryClient();
         const Wrapper = ({ children }: { children?: ReactNode }) => (
@@ -73,6 +89,7 @@ describe('useTrackWorkspaceSafes hook', () => {
 
     afterEach(() => {
         trackAccountsSpy.mockReset();
+        getAccountsSpy.mockReset();
         jest.useRealTimers();
     });
 
@@ -124,6 +141,54 @@ describe('useTrackWorkspaceSafes hook', () => {
                 queryKey: [WorkspaceQueryServiceKey.ACCOUNTS],
             }),
         );
+    });
+
+    it('starts a fresh account lookup when the first one is still in flight as a Safe is registered', async () => {
+        let resolveTrack: (results: IWorkspaceTrackResult[]) => void = () =>
+            undefined;
+        trackAccountsSpy.mockReturnValue(
+            new Promise((resolve) => {
+                resolveTrack = resolve;
+            }),
+        );
+        const staleInfo = accountInfo(safeA, { tracked: false });
+        const freshInfo = accountInfo(safeA, { tracked: true });
+        // The first lookup is read before the registration and answers last.
+        let resolveStaleLookup: (infos: IWorkspaceAccountInfo[]) => void = () =>
+            undefined;
+        getAccountsSpy
+            .mockReturnValueOnce(
+                new Promise((resolve) => {
+                    resolveStaleLookup = resolve;
+                }),
+            )
+            .mockResolvedValue([freshInfo]);
+
+        const client = new QueryClient();
+        const Wrapper = ({ children }: { children?: ReactNode }) => (
+            <ReactQueryWrapper client={client}>{children}</ReactQueryWrapper>
+        );
+        const { result: view } = renderHook(
+            () => {
+                useTrackWorkspaceSafes([safeA]);
+                return useWorkspaceAccounts({
+                    body: { accounts: [ref(safeA)] },
+                });
+            },
+            { wrapper: Wrapper },
+        );
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalledTimes(1));
+
+        await act(async () => {
+            resolveTrack([
+                result(safeA, { status: WorkspaceTrackStatus.REGISTERED }),
+            ]);
+            await Promise.resolve();
+        });
+        await waitFor(() => expect(getAccountsSpy).toHaveBeenCalledTimes(2));
+        act(() => resolveStaleLookup([staleInfo]));
+
+        await waitFor(() => expect(view.current.data).toEqual([freshInfo]));
     });
 
     it('leaves the account lookup alone when nothing was registered', async () => {

@@ -95,10 +95,15 @@ export const useTrackWorkspaceSafes = (accounts: IWorkspaceAccount[]) => {
         .join(',');
 
     useEffect(() => {
-        if (registeredKey !== '') {
-            queryClient.invalidateQueries({
-                queryKey: [WorkspaceQueryServiceKey.ACCOUNTS],
-            });
+        if (registeredKey === '') {
+            return;
         }
+
+        const queryKey = [WorkspaceQueryServiceKey.ACCOUNTS];
+        // A first lookup still in flight would be reused by the invalidation and may have been read before the
+        // registration, so it is cancelled first and a fresh one starts.
+        void queryClient
+            .cancelQueries({ queryKey })
+            .then(() => queryClient.invalidateQueries({ queryKey }));
     }, [registeredKey, queryClient]);
 };
