@@ -416,7 +416,7 @@ describe('<AddressBookProvider /> component', () => {
                 return match as HTMLElement;
             });
 
-            return within(popover).queryByText('Name set by the DAO') != null;
+            return within(popover).queryByText('Self-reported name') != null;
         };
 
         it.each([

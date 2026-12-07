@@ -47,7 +47,7 @@ export const coreCopy = {
         sourceWorkspace: 'Your workspace',
         sourceOtherWorkspace: (name: string) => `Workspace “${name}”`,
         sourceDao: 'DAO',
-        sourceDaoSelfReported: 'Name set by the DAO',
+        sourceDaoSelfReported: 'Self-reported name',
         selfReported: '(self-reported)',
         sourceEns: 'ENS',
         alsoKnownAs: 'Also known as',

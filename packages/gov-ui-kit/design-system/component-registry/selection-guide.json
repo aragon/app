@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "0d1ebef59bfaf7a51b92669a4eb98a9c12ac944256ecce5901ae082821cc54cb",
+            "sha256": "dbf0f970311080f17eeb08f8fc500b3dec24077af99c0d4038cab8c666685723",
             "totalRecords": 430,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -275,7 +275,7 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address, named through the AddressResolutionProvider. A popover, titled with your saved name, else the given name, else the first resolved name and its source, else the short address, lists the other names of the address with their source, then holds the full address and the only copy button. A name a DAO chose for itself is marked (self-reported). An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source and mark; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
+            "description": "Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, lists the other names of the address with their source, then holds the full address and the only copy button. An unnamed address has no title, or, when the provider sets onEdit, a muted \"Unnamed address\" with the pencil. A name a DAO or plugin chose for itself shows alone; its popover scope reads \"Self-reported name\". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
             "useWhen": [
                 "Rendering a wallet/contract address read-only",
                 "Showing an address inside cards, rows or the Wallet component"

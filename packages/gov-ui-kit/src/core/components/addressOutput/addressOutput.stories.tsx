@@ -240,7 +240,7 @@ const resolveEns = () => Promise.resolve([{ label: 'treasury.eth', source: 'ens'
 
 /**
  * An address with several names: the first one titles the popover, the others follow with their scope. Hovering loads
- * the ENS name too. A name a DAO chose for itself is marked.
+ * the ENS name too. A name a DAO chose for itself has the scope "Self-reported name".
  */
 export const SeveralNames: Story = {
     render: () => (
@@ -267,7 +267,7 @@ export const SeveralNames: Story = {
 };
 
 /**
- * A name a DAO chose for itself is marked inline, and its popover says the DAO set it.
+ * A name a DAO chose for itself shows alone, and its popover reads "Self-reported name".
  */
 export const SelfReported: Story = {
     render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao', isSelfReported: true }} />,

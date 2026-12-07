@@ -149,13 +149,13 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getAllByText(/^vault$/i)).toHaveLength(1);
     });
 
-    it('shows a self-reported name alone inline and says in the popover that the DAO set it', async () => {
+    it('shows a self-reported name alone inline, and as a self-reported name in the popover', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: { label: 'Lido DAO', source: 'dao', isSelfReported: true } });
         expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: 'Lido DAO, show address' }));
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Name set by the DAO')).toBeInTheDocument();
+        expect(within(popover).getByText('Self-reported name')).toBeInTheDocument();
     });
 
     it('shows a DAO name that is not self-reported plainly, with the DAO scope', async () => {
@@ -255,7 +255,7 @@ describe('<AddressOutput /> address resolution', () => {
         setup({ name: 'Council' }, { entry: { label: 'Council', source: 'dao', isSelfReported: true } });
         expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: 'Council, show address' }));
-        expect(within(await screen.findByRole('tooltip')).getByText('Name set by the DAO')).toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText('Self-reported name')).toBeInTheDocument();
     });
 
     it('offers to rename your failing name here, also under a given name', async () => {

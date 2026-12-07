@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "02c5263c2d97d08cab82a350e6f5f4c19d4f4343",
+            "commit": "9f355e61225b75392a2432a43f6db3130a65f4a1",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -1437,7 +1437,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                     "line": 1,
-                    "sha256": "e0e7725f3fadcc10c1446d2d9182c9ed45b1c8bc269d4541b3b5b78580efaec5"
+                    "sha256": "af70262c7a795769010ff83f48a8d8d0e5e493ec49a665affb6a84bf451f5a9c"
                 }
             ],
             "tests": [
@@ -1451,7 +1451,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "e4e4c7ce6a4f6a389370460f473ad3184616c588a829b85bb690fb9d34fd1839"
+                    "sha256": "60e6ef4a2ecb59c484838dfd622f65f27307ac3a2d5f487e8a11541b2b8a069c"
                 },
                 {
                     "repository": "kit",
@@ -1462,7 +1462,7 @@
             ],
             "docs": [],
             "intent": {
-                "description": "Displays an address, named through the AddressResolutionProvider. A popover, titled with your saved name, else the given name, else the first resolved name and its source, else the short address, lists the other names of the address with their source, then holds the full address and the only copy button. A name a DAO chose for itself is marked (self-reported). An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source and mark; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
+                "description": "Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, lists the other names of the address with their source, then holds the full address and the only copy button. An unnamed address has no title, or, when the provider sets onEdit, a muted \"Unnamed address\" with the pencil. A name a DAO or plugin chose for itself shows alone; its popover scope reads \"Self-reported name\". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
                 "useWhen": [
                     "Rendering a wallet/contract address read-only",
                     "Showing an address inside cards, rows or the Wallet component"
@@ -1586,7 +1586,7 @@
                         "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                         "status": "changed",
                         "expectedSha256": "73dae7763039c5377b5888ade8338cd7f1c5d83ace6ab1bc88803fb70ec75f16",
-                        "actualSha256": "e0e7725f3fadcc10c1446d2d9182c9ed45b1c8bc269d4541b3b5b78580efaec5"
+                        "actualSha256": "af70262c7a795769010ff83f48a8d8d0e5e493ec49a665affb6a84bf451f5a9c"
                     },
                     {
                         "repository": "kit",
@@ -5545,7 +5545,7 @@
                 "repository": "kit",
                 "path": "src/core/assets/copy/coreCopy.ts",
                 "line": 6,
-                "sha256": "251787caf2c17a3452e20c1c21aec7053b0b9b8cf5d7d480d2e2b4696bdb0f8c"
+                "sha256": "bc2d3be7cb17dd33869627cf329761b84e2960902f060bab3ae888bb48cca790"
             },
             "props": [],
             "stories": [],
@@ -5590,7 +5590,7 @@
                 "repository": "kit",
                 "path": "src/core/assets/copy/coreCopy.ts",
                 "line": 63,
-                "sha256": "251787caf2c17a3452e20c1c21aec7053b0b9b8cf5d7d480d2e2b4696bdb0f8c"
+                "sha256": "bc2d3be7cb17dd33869627cf329761b84e2960902f060bab3ae888bb48cca790"
             },
             "props": [],
             "stories": [],
@@ -11442,7 +11442,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                     "line": 1,
-                    "sha256": "e0e7725f3fadcc10c1446d2d9182c9ed45b1c8bc269d4541b3b5b78580efaec5"
+                    "sha256": "af70262c7a795769010ff83f48a8d8d0e5e493ec49a665affb6a84bf451f5a9c"
                 }
             ],
             "tests": [
@@ -11456,7 +11456,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "e4e4c7ce6a4f6a389370460f473ad3184616c588a829b85bb690fb9d34fd1839"
+                    "sha256": "60e6ef4a2ecb59c484838dfd622f65f27307ac3a2d5f487e8a11541b2b8a069c"
                 },
                 {
                     "repository": "kit",
