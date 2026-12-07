@@ -7,8 +7,14 @@ import { useDebugContext } from '@/shared/components/debugProvider/debugProvider
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useAddressImpersonation } from '../../hooks/useAddressImpersonation';
+import {
+    roleInspectorControlName,
+    useRoleInspector,
+} from '../../hooks/useRoleInspector';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
+import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
 import { DebugPanelControl } from './debugPanelControl';
+import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
 // The kit's preview value sets (Next, Dark) and the Next faces: loaded with the panel only, so they never reach other
 // users.
@@ -27,6 +33,7 @@ export const DebugPanel: React.FC = () => {
     const { controls, registerControl } = useDebugContext();
     useAddressImpersonation();
     useTokenPreview();
+    const isRoleInspectorOn = useRoleInspector();
     const { t } = useTranslations();
     const { snapshot: featureFlagsSnapshot, setOverride } = useFeatureFlags();
 
@@ -85,11 +92,47 @@ export const DebugPanel: React.FC = () => {
         (left, right) => (groupOrder[left] ?? 3) - (groupOrder[right] ?? 3),
     );
 
+    const renderGroup = (group: string) => (
+        // biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users
+        <section className="flex flex-col gap-2" key={group}>
+            <Heading size="h3">{group}</Heading>
+            {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
+            <div className="flex flex-col gap-2">
+                {groupedControls[group]
+                    ?.toSorted(
+                        (left, right) =>
+                            Number(right.name === roleInspectorControlName) -
+                            Number(left.name === roleInspectorControlName),
+                    )
+                    .map((control) => (
+                        <Fragment key={control.name}>
+                            <DebugPanelControl control={control} />
+                            {control.name === roleInspectorControlName && (
+                                <RoleFlagList />
+                            )}
+                        </Fragment>
+                    ))}
+            </div>
+        </section>
+    );
+
+    // One section per group of options, the workspace registry before "Simulation"; a rule separates them.
+    const sections = groupNames.flatMap((group) =>
+        group === 'Simulation'
+            ? [
+                  <WorkspaceRegistryControls key="workspaceRegistry" />,
+                  renderGroup(group),
+              ]
+            : [renderGroup(group)],
+    );
+
     return (
         <>
+            {isRoleInspectorOn && <RoleInspectorLazy />}
             {/* Halfway up: the support chat launcher owns the bottom-right corner and rests above the page footer. */}
             <Button
                 className="fixed top-1/2 right-4.5 -translate-y-1/2"
+                data-debug-panel=""
                 iconLeft={IconType.SETTINGS}
                 onClick={togglePanel}
                 size="md"
@@ -101,6 +144,7 @@ export const DebugPanel: React.FC = () => {
                     'fixed right-0 z-50 flex h-full w-full flex-col gap-4 border-l border-surface-secondary bg-surface-primary px-4 py-2 screen-sm:w-[480px]',
                     { hidden: !isOpen },
                 )}
+                data-debug-panel=""
                 ref={panelRef}
             >
                 <div className="flex flex-row justify-between">
@@ -116,24 +160,12 @@ export const DebugPanel: React.FC = () => {
                 </div>
                 {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
                 <div className="flex flex-col gap-4 overflow-y-auto">
-                    {groupNames.map((group) => (
-                        <Fragment key={group}>
-                            {group === 'Simulation' && (
-                                <WorkspaceRegistryControls />
+                    {sections.map((section, index) => (
+                        <Fragment key={section.key}>
+                            {index > 0 && (
+                                <hr className="border-surface-secondary" />
                             )}
-                            {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
-                            <div className="flex flex-col gap-2">
-                                <Heading size="h3">{group}</Heading>
-                                {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
-                                <div className="flex flex-col gap-2">
-                                    {groupedControls[group]?.map((control) => (
-                                        <DebugPanelControl
-                                            control={control}
-                                            key={control.name}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
+                            {section}
                         </Fragment>
                     ))}
                 </div>
