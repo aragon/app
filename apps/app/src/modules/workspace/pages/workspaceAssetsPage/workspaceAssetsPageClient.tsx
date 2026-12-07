@@ -1,12 +1,17 @@
 'use client';
 
+import safeWallet from '@/assets/images/safeWallet.png';
+import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountStateCard } from '../../components/workspaceAccountStateCard';
 import { WorkspaceAssetList } from '../../components/workspaceAssetList';
 import { WorkspaceAssetsAsideCard } from '../../components/workspaceAssetsAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
+import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 
 export interface IWorkspaceAssetsPageClientProps {
     /**
@@ -51,6 +56,28 @@ export const WorkspaceAssetsPageClient: React.FC<
         { enabled: accountsToDisplay.length > 0 },
     );
 
+    // A single account takes deposits; "All accounts" would need to pick one first, so it keeps the default state.
+    const account = activeOption?.isAllAccounts
+        ? undefined
+        : activeOption?.account;
+    // The registry stores no avatar for a DAO account, so it comes from the DAO, cached app-wide.
+    const { daos } = useWorkspaceDaos(account == null ? [] : [account]);
+    const assetsEmptyState = useDepositAction(
+        account == null
+            ? undefined
+            : {
+                  network: account.network,
+                  address: account.address,
+                  name: activeOption?.label ?? account.address,
+                  avatar:
+                      account.type === WorkspaceAccountType.DAO
+                          ? ipfsUtils.cidToSrc(daos[account.id]?.avatar)
+                          : (ipfsUtils.cidToSrc(account.metadata?.avatar) ??
+                            safeWallet.src),
+              },
+        { isStacked: true },
+    )?.emptyState;
+
     if (isUnresolvedExternal) {
         return (
             <Page.Content>
@@ -72,6 +99,7 @@ export const WorkspaceAssetsPageClient: React.FC<
             >
                 <WorkspaceAssetList
                     accounts={accountsToDisplay}
+                    emptyState={assetsEmptyState}
                     isPending={isPending}
                     pageSize={pageSize}
                 />

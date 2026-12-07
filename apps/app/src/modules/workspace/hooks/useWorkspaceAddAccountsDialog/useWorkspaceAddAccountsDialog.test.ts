@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import * as useConnectWalletModule from '@/modules/application/hooks/useConnectWallet';
 import * as useWalletConnectedModule from '@/modules/application/hooks/useWalletConnected';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
@@ -8,7 +8,12 @@ import { useWorkspaceAddAccountsDialog } from './useWorkspaceAddAccountsDialog';
 
 describe('useWorkspaceAddAccountsDialog hook', () => {
     const open = jest.fn();
+    const connect = jest.fn();
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useConnectWalletSpy = jest.spyOn(
+        useConnectWalletModule,
+        'useConnectWallet',
+    );
     const useWalletConnectedSpy = jest.spyOn(
         useWalletConnectedModule,
         'useWalletConnected',
@@ -16,12 +21,15 @@ describe('useWorkspaceAddAccountsDialog hook', () => {
 
     beforeEach(() => {
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useConnectWalletSpy.mockReturnValue({ connect });
     });
 
     afterEach(() => {
         useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
         useWalletConnectedSpy.mockReset();
         open.mockReset();
+        connect.mockReset();
     });
 
     it('opens the add accounts dialog when a wallet is connected', () => {
@@ -45,14 +53,11 @@ describe('useWorkspaceAddAccountsDialog hook', () => {
 
         result.current();
 
-        expect(open).toHaveBeenCalledTimes(1);
-        expect(open).toHaveBeenCalledWith(
-            ApplicationDialogId.CONNECT_WALLET,
-            expect.anything(),
-        );
+        expect(open).not.toHaveBeenCalled();
+        expect(connect).toHaveBeenCalledTimes(1);
 
-        const [, { params }] = open.mock.calls[0];
-        params.onSuccess();
+        const [{ onSuccess }] = connect.mock.calls[0];
+        onSuccess();
 
         expect(open).toHaveBeenLastCalledWith(WorkspaceDialogId.ADD_ACCOUNTS, {
             params: { workspaceId: 'demo' },

@@ -63,6 +63,7 @@ describe('<WorkspaceAccountOverviewPage /> component', () => {
     ) => {
         const completeProps: IWorkspaceAccountOverviewPageProps = {
             account: buildAccount(WorkspaceAccountType.DAO),
+            workspaceParams: {},
             ...props,
         };
 
@@ -100,9 +101,20 @@ describe('<WorkspaceAccountOverviewPage /> component', () => {
             });
         });
 
+        it('hands the dashboard the workspace selection, so its links stay inside the workspace', () => {
+            const workspaceParams = { ws: 'abc', scope: accountId };
+            render(createTestComponent({ workspaceParams }));
+
+            expect(daoDashboardPageMock).toHaveBeenCalledWith(
+                expect.objectContaining({ workspaceParams }),
+                undefined,
+            );
+        });
+
         it('keys the dashboard by the account, so it starts over when the scope changes', () => {
             const element = WorkspaceAccountOverviewPage({
                 account: buildAccount(WorkspaceAccountType.DAO),
+                workspaceParams: {},
             }) as ReactElement;
 
             expect(element.key).toEqual(accountId);

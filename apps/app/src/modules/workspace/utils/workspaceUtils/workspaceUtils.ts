@@ -224,6 +224,16 @@ class WorkspaceUtils {
         /^https?:\/\//i.test(url) ? url : `https://${url}`;
 
     /**
+     * Translation key of an account count ("1 account", "3 accounts"); the count is passed as its `count` value.
+     * @param count - Number of accounts.
+     * @returns The translation key.
+     */
+    getAccountCountKey = (count: number): string =>
+        count === 1
+            ? 'app.workspace.workspaceAccountSelector.account'
+            : 'app.workspace.workspaceAccountSelector.accounts';
+
+    /**
      * Whether a section is served for a scope (`workspaceSectionScopes`). The navigation hides the link to a section
      * that is not, and the account selector sends an option that does not have the current section to its overview
      * instead. An account scope whose type is not known yet has none of the sections restricted by type, so their
@@ -290,73 +300,6 @@ class WorkspaceUtils {
     ): boolean =>
         addressA.network === addressB.network &&
         addressUtils.isAddressEqual(addressA.address, addressB.address);
-
-    /**
-     * Validates the entry at the given index, rejecting invalid addresses and addresses already used on the same
-     * network by a previous entry of the list.
-     *
-     * The list is read from the live form state by the field validator, so it may be missing or shorter than
-     * expected while rows are being added, removed or re-mounted. Those states are treated as an invalid address
-     * rather than throwing.
-     * @param networkAddresses - Complete list of entries the validated one belongs to, if already set.
-     * @param index - Index of the entry being validated.
-     * @returns True when valid, otherwise the translation key of the validation error.
-     */
-    validateNetworkAddress = (
-        networkAddresses: IWorkspaceNetworkAddress[] | undefined,
-        index: number,
-    ): true | string => {
-        const errorNamespace = 'app.workspace.createWorkspaceForm.error';
-
-        if (networkAddresses == null) {
-            return `${errorNamespace}.invalidAddress`;
-        }
-
-        const entry = networkAddresses[index];
-
-        if (entry == null || !addressUtils.isAddress(entry.address)) {
-            return `${errorNamespace}.invalidAddress`;
-        }
-
-        const isDuplicate = networkAddresses
-            .slice(0, index)
-            .some(
-                (current) =>
-                    current != null &&
-                    this.isSameNetworkAddress(current, entry),
-            );
-
-        return isDuplicate ? `${errorNamespace}.duplicateAddress` : true;
-    };
-
-    /**
-     * Validates the account resolved by the workspace accounts API, rejecting addresses that are neither an indexed
-     * DAO nor a readable Safe.
-     * @param accountInfo - Account as resolved by the API, undefined while the lookup is still pending.
-     * @returns True when the account can be added to a workspace, otherwise the translation key of the error.
-     */
-    validateAccountInfo = (
-        accountInfo: IWorkspaceAccountInfo | undefined,
-    ): true | string => {
-        const errorNamespace = 'app.workspace.createWorkspaceForm.error';
-
-        // The lookup has not resolved yet, the field is revalidated once it does.
-        if (accountInfo == null) {
-            return true;
-        }
-
-        if (accountInfo.status === WorkspaceAccountInfoStatus.UNSUPPORTED) {
-            return `${errorNamespace}.unsupportedAccount`;
-        }
-
-        // Transient source failure: the address may well be a Safe, we just cannot tell right now. Blocking the
-        // form would be wrong, but so would storing an account whose type is unknown, so the user retries.
-        if (accountInfo.status === WorkspaceAccountInfoStatus.UNAVAILABLE) {
-            return `${errorNamespace}.unverifiedAccount`;
-        }
-
-        return true;
-    };
 
     /**
      * Maps the type resolved by the workspace accounts API to the account type stored on the workspace.

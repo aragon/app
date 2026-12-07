@@ -6,8 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "2bc2f20af827d34d1f660e5df2d33ca5f3728e9f",
-            "dirty": [],
+            "commit": "225d8e2de7129a33aad5564982784d0d503aae49",
+            "dirty": [
+                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx"
+            ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
                 "js": [
@@ -8696,15 +8698,15 @@
                     "source": {
                         "repository": "kit",
                         "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
-                        "line": 48,
-                        "sha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                        "line": 49,
+                        "sha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                             "line": 7,
-                            "sha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                            "sha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
                         }
                     ],
                     "stories": [
@@ -8720,7 +8722,7 @@
                             "repository": "kit",
                             "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                             "line": 1,
-                            "sha256": "14d028068e4d2a93e87936a8b3af6ddd37304b8b3a74f235f7b4e16b07540765"
+                            "sha256": "5597fa3e38e16d7d14dcebce7932b469b95e7a5e10aaeeb90495e0c3e721916b"
                         }
                     ],
                     "docs": []
@@ -8995,15 +8997,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
-                "line": 48,
-                "sha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                "line": 49,
+                "sha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                     "line": 7,
-                    "sha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                    "sha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
                 }
             ],
             "stories": [
@@ -9019,7 +9021,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                     "line": 1,
-                    "sha256": "14d028068e4d2a93e87936a8b3af6ddd37304b8b3a74f235f7b4e16b07540765"
+                    "sha256": "5597fa3e38e16d7d14dcebce7932b469b95e7a5e10aaeeb90495e0c3e721916b"
                 }
             ],
             "docs": [],
@@ -9052,7 +9054,7 @@
                         "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                         "status": "changed",
                         "expectedSha256": "3bf1d1a1196829d87790b41c4ff27854bec2460651446c247a5a959454f58543",
-                        "actualSha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                        "actualSha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
                     }
                 ],
                 "review": {
@@ -14060,7 +14062,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                 "line": 7,
-                "sha256": "ac6e31d1ccc2737efbc13868204146d5de26016601876ec1f7e128d72f03bf8d"
+                "sha256": "e3c222f4c9d33249d3757500745d1b45c6c1a67a097cf86b909983f23fc7fc91"
             },
             "props": [],
             "stories": [
@@ -14076,7 +14078,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                     "line": 1,
-                    "sha256": "14d028068e4d2a93e87936a8b3af6ddd37304b8b3a74f235f7b4e16b07540765"
+                    "sha256": "5597fa3e38e16d7d14dcebce7932b469b95e7a5e10aaeeb90495e0c3e721916b"
                 }
             ],
             "docs": [],

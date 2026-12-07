@@ -191,7 +191,7 @@ class Component extends DCLogic {
       address: acc ? acc.address : '',
       links: acc ? acc.links : [],
       octav: acc ? 'https://pro.octav.fi/?addresses=' + acc.address : '',
-      addressLink: acc ? { href: scope === 'safe' ? 'https://app.safe.global/home?safe=eth:' + acc.address : 'https://etherscan.io/address/' + acc.address, isExternal: true, isOnchainEntity: true } : undefined,
+      addressLink: acc ? { href: 'https://etherscan.io/address/' + acc.address, isExternal: true, isOnchainEntity: true } : undefined,
     };
     return {
       yes: true, no: false, two: 2, click: this.click,

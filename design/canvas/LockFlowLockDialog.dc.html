@@ -32,7 +32,7 @@ body{margin:0}
     <dc-import name="LockFlowLockForm" mode="before" wallet="{{wallet}}" symbol="{{symbol}}" balance="{{balance}}" locked="{{locked}}" allowance="{{allowance}}" on-submit="{{onSubmit}}" on-cancel="{{onClose}}" on-connect="{{onConnect}}" hint-size="100%,300px"></dc-import>
   </sc-if>
   <sc-if value="{{isOnboarding}}" hint-placeholder-val="{{no}}">
-    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
+    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pb-inset-surface-wide pt-inset-surface-flat--fixed-16">
       <dc-import name="LockFlowLockForm" mode="dialog" wallet="{{wallet}}" symbol="{{symbol}}" balance="{{balance}}" locked="{{locked}}" allowance="{{allowance}}" on-submit="{{onSubmit}}" on-cancel="{{onClose}}" on-connect="{{onConnect}}" hint-size="100%,380px"></dc-import>
     </x-import>
   </sc-if>

@@ -12,7 +12,6 @@ import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import type { INavigationWizardProps } from '@/modules/application/components/navigations/navigationWizard';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
 import * as useWalletConnectedModule from '@/modules/application/hooks/useWalletConnected';
 import { Network } from '@/shared/api/daoService';
@@ -612,6 +611,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
     });
 
     it('returns to the landing page without prompting to reconnect when the wallet disconnects', () => {
+        const openWalletModalSpy = jest.spyOn(AppKit.modal!, 'open');
         const { rerender } = render(createTestComponent());
         expect(replaceMock).not.toHaveBeenCalled();
 
@@ -619,13 +619,8 @@ describe('<WorkspaceGettingStarted /> component', () => {
         rerender(createTestComponent());
 
         expect(replaceMock).toHaveBeenCalledWith('/');
-        expect(openMock).not.toHaveBeenCalledWith(
-            ApplicationDialogId.CONNECT_WALLET,
-            expect.anything(),
-        );
-        expect(openMock).not.toHaveBeenCalledWith(
-            ApplicationDialogId.CONNECT_WALLET,
-        );
+        expect(openWalletModalSpy).not.toHaveBeenCalled();
+        openWalletModalSpy.mockReset();
     });
 
     it('renders nothing once the wallet disconnects, so no wallet-less state shows before the landing page', () => {

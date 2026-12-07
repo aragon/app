@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { SupportChatTrigger } from '@/modules/application/components/supportChat';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useEnsName } from '@/modules/ens';
@@ -27,6 +28,7 @@ export const ExploreNav: React.FC = () => {
             ? { address, name: displayName ?? undefined }
             : undefined;
     const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const [isPostHero, setIsPostHero] = useState(false);
 
@@ -51,12 +53,8 @@ export const ExploreNav: React.FC = () => {
         return () => window.removeEventListener('scroll', checkScrollPosition);
     }, []);
 
-    const handleWalletClick = () => {
-        const dialog = effectiveIsConnected
-            ? ApplicationDialogId.USER
-            : ApplicationDialogId.CONNECT_WALLET;
-        open(dialog);
-    };
+    const handleWalletClick = () =>
+        effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
     return (
         <Navigation.Container

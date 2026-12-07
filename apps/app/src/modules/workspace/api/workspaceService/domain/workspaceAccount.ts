@@ -18,6 +18,11 @@ export interface IWorkspaceAccountMetadata {
      * Links of the account, shown with its details.
      */
     links?: IResource[];
+    /**
+     * IPFS URI of the metadata pinned when the account was created from the app, for an account type that stores no
+     * metadata of its own (a Safe).
+     */
+    metadataUri?: string;
 }
 
 export interface IWorkspaceAccount {

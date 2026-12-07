@@ -25,7 +25,6 @@ import {
     type ITransactionListItemProps,
     TransactionList,
 } from '@/modules/finance/components/transactionList';
-import { transactionExecutionUtils } from '@/modules/finance/utils/transactionExecutionUtils';
 import { SafeExecutionDetails } from '@/modules/safe/components/safeExecutionDetails';
 import { SafeTransactionSimulation } from '@/modules/safe/components/safeTransactionSimulation';
 import { SafeTransactionVoting } from '@/modules/safe/components/safeTransactionVoting';
@@ -56,7 +55,7 @@ export interface IWorkspaceTransactionListItemProps
     transaction: IWorkspaceTransaction;
     /**
      * Account the transaction belongs to. Its type decides how an execution is decoded and its name labels the
-     * transactions of a Safe account.
+     * row, else its address.
      */
     account?: IWorkspaceAccount;
     /**
@@ -66,7 +65,8 @@ export interface IWorkspaceTransactionListItemProps
     value: string;
     /**
      * DAO the transaction belongs to. An execution of a DAO account cannot be expanded without it, as its actions are
-     * decoded in the context of the DAO, so it is rendered as a block-explorer row instead.
+     * decoded in the context of the DAO, so it is rendered as a block-explorer row instead. Its name, which already
+     * carries the name the workspace gave the account (`useWorkspaceDaos`), labels the row of a DAO account.
      */
     dao?: IDao;
     /**
@@ -117,10 +117,13 @@ interface ITransactionHeaderDisplay {
      */
     iconVariant: AvatarIconVariant;
     /**
-     * Title of the transaction: its type for a transfer; for an execution, its executor (a plugin name or an address)
-     * or the account of a Safe transaction.
+     * Title of the transaction: its type for a transfer, the account it belongs to for an execution.
      */
     title: string;
+    /**
+     * Account of a transfer, displayed after its type in a muted tone ("at" or "from" the account).
+     */
+    titleAccount?: string;
     /**
      * Identifier displayed after the title of an execution: the slug of the proposal behind it or the nonce of its
      * Safe transaction, when known.
@@ -278,8 +281,9 @@ const buildExecutionDisplay = (
     const { row, isRejection, proposalSlug, accountName, t } = params;
     const { transaction } = row;
 
-    // An execution is identified by the proposal behind it, else, for a Safe transaction, by its account and nonce.
-    // Without either it is identified by its executor alone, its status tag already saying it executed.
+    // An execution is titled by its account and identified by the proposal behind it, whose key also tells the
+    // processes of a DAO apart, else, for a Safe transaction, by its nonce. Without either it is identified by its
+    // account alone, its status tag already saying it executed.
     const safeTransactionIdentifier =
         row.kind === 'safe' && transaction.nonce != null
             ? workspaceTransactionUtils.getSafeTransactionTitle(
@@ -287,18 +291,11 @@ const buildExecutionDisplay = (
                   accountName,
               )
             : undefined;
-    const title =
-        row.kind === 'safe'
-            ? (accountName ?? transaction.account.address)
-            : transactionExecutionUtils.getExecutionLabel(
-                  row.transaction,
-                  row.dao,
-              );
 
     return {
         icon: isRejection ? IconType.CLOSE : IconType.BLOCKCHAIN_SMARTCONTRACT,
         iconVariant: isRejection ? 'critical' : 'neutral',
-        title,
+        title: accountName ?? transaction.account.address,
         identifier: proposalSlug?.toUpperCase() ?? safeTransactionIdentifier,
         status: buildExecutionStatus(transaction, t),
     };
@@ -307,6 +304,8 @@ const buildExecutionDisplay = (
 const buildTransferDisplay = (
     transfer: ITransactionTransfer,
     headerCopy: TransactionHeaderCopy,
+    accountLabel: string,
+    t: TranslationFunction,
 ): ITransactionHeaderDisplay => {
     const isDeposit = transfer.side === TransactionSide.DEPOSIT;
     const formattedAmount = formatterUtils.formatNumber(transfer.value, {
@@ -317,6 +316,10 @@ const buildTransferDisplay = (
         icon: isDeposit ? IconType.DEPOSIT : IconType.WITHDRAW,
         iconVariant: isDeposit ? 'success' : 'warning',
         title: isDeposit ? headerCopy.received : headerCopy.sent,
+        titleAccount: t(
+            `app.workspace.workspaceTransactionList.item.${isDeposit ? 'receivedAt' : 'sentFrom'}`,
+            { account: accountLabel },
+        ),
         value:
             formattedAmount == null
                 ? '-'
@@ -344,7 +347,8 @@ export const WorkspaceTransactionListItem: React.FC<
 
     const row = getRow(transaction, account?.type, dao);
     const accountName =
-        account == null ? undefined : workspaceUtils.getAccountName(account);
+        dao?.name ??
+        (account == null ? undefined : workspaceUtils.getAccountName(account));
 
     // Rows come from the backend store, which learns of a confirmation or a rejection once it syncs the Safe and of an
     // execution once it indexes the execution event: a single refresh right after the change usually reads the old
@@ -420,11 +424,18 @@ export const WorkspaceTransactionListItem: React.FC<
         icon,
         iconVariant,
         title,
+        titleAccount,
         identifier,
         status,
         value: amount,
     } = row.kind === 'transfer'
-        ? buildTransferDisplay(row.transaction, headerCopy)
+        ? buildTransferDisplay(
+              row.transaction,
+              headerCopy,
+              accountName ??
+                  addressUtils.truncateAddress(transaction.account.address),
+              t,
+          )
         : buildExecutionDisplay({
               row,
               isRejection,
@@ -469,7 +480,16 @@ export const WorkspaceTransactionListItem: React.FC<
                                 hasInteractiveAncestor={true}
                             />
                         ) : (
-                            title
+                            <>
+                                {title}
+                                {/* Inside the title, so a long account name truncates with it. */}
+                                {titleAccount != null && (
+                                    <span className="text-surface-secondary">
+                                        {' '}
+                                        {titleAccount}
+                                    </span>
+                                )}
+                            </>
                         )
                     }
                     value={amount}

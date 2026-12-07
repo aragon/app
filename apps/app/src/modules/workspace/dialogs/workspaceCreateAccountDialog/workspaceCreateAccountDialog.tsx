@@ -207,6 +207,10 @@ export interface ICreatedAccountDeployment extends IWorkspaceNetworkAddress {
      * IPFS URI of the logo pinned during the deployment.
      */
     avatarUri?: string;
+    /**
+     * IPFS URI of the account metadata pinned during the deployment, for account types with no metadata of their own.
+     */
+    metadataUri?: string;
 }
 
 export type CreatedAccountDetails = Pick<
@@ -223,7 +227,7 @@ export const buildCreatedAccount = (
     deployed: ICreatedAccountDeployment,
     details?: CreatedAccountDetails,
 ): IWorkspaceAccount => {
-    const { address, network, avatarUri } = deployed;
+    const { address, network, avatarUri, metadataUri } = deployed;
     const account: IWorkspaceAccount = {
         id: workspaceUtils.buildAccountId({ address, network }),
         type: workspaceAccountTypes[accountType],
@@ -245,6 +249,7 @@ export const buildCreatedAccount = (
         ...(description && { description }),
         ...(links.length > 0 && { links }),
         ...(avatarUri && { avatar: avatarUri }),
+        ...(metadataUri && { metadataUri }),
     };
 
     return { ...account, metadata };
@@ -289,6 +294,7 @@ export const buildCreateAccountRequest = (
                 name,
                 description,
                 avatar,
+                resources,
                 owners: form.members.map(({ address }) => address),
                 threshold: form.threshold,
                 onCreated: (deployed) =>

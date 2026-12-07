@@ -78,6 +78,7 @@ const isWorkspaceAccountMetadata = (
         typeof metadata.name === 'string' &&
         isOptionalString(metadata.description) &&
         isOptionalString(metadata.avatar) &&
+        isOptionalString(metadata.metadataUri) &&
         (metadata.links == null ||
             (Array.isArray(metadata.links) &&
                 metadata.links.every(isWorkspaceLink)))

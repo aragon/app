@@ -24,7 +24,7 @@ body{margin:0}
     <div class="flex flex-col gap-y-related">
       <x-import component-from-global-scope="GovUiKit.InputContainer" id="wrapAmount" wrapper-class-name="transfer-amount__field items-center" alert="{{alert}}" variant="{{variant}}">
         <div class="wf-token"><x-import component-from-global-scope="GovUiKit.Avatar" size="xs" src="assets/mock/token/nsp.svg"></x-import><span>{{under}}</span></div>
-        <input class="size-full rounded-xl bg-transparent px-inset-item-flat py-inset-item-flat caret-surface-secondary transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
+        <input class="size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
         <p class="wf-fiat">{{fiat}}</p>
       </x-import>
       <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{percent}}" on-change="{{onPercent}}" variant="space-between">

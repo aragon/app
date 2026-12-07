@@ -63,7 +63,7 @@ body{margin:0}
                           </div>
                         </sc-if>
                         <sc-if value="{{showOptions}}" hint-placeholder-val="{{no}}">
-                          <x-import component-from-global-scope="GovUiKit.Card" class-name="shadow-surface-sm p-inset-surface-wide">
+                          <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
                             <x-import component-from-global-scope="GovUiKit.InputContainer" id="vote-options" label="Do you want to approve this proposal?" use-custom-wrapper="{{yes}}">
                               <div class="vote-options" role="radiogroup">
                               <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">

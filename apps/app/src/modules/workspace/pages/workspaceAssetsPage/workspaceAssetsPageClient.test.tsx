@@ -1,9 +1,13 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import safeWallet from '@/assets/images/safeWallet.png';
+import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { Network } from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import {
     type IWorkspace,
@@ -156,7 +160,11 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
             ),
         );
 
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const open = jest.fn();
+
     beforeEach(() => {
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         assetsAsideCardSpy.mockImplementation(() => null);
         getAccountsSpy.mockResolvedValue([]);
         getWorkspaceAssetsSpy.mockResolvedValue({
@@ -179,6 +187,8 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
         getWorkspaceAssetsSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
         assetsAsideCardSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        open.mockReset();
     });
 
     const createTestComponent = (
@@ -345,6 +355,61 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
                 undefined,
             ),
         );
+    });
+
+    const mockNoAssets = () =>
+        getWorkspaceAssetsSpy.mockResolvedValue({
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 20,
+                totalPages: 0,
+                totalRecords: 0,
+                totalAmountUsd: '0',
+            },
+            coverage: [],
+            partial: false,
+        });
+
+    it('offers the large deposit empty state of a single account, opening its Deposit dialog', async () => {
+        mockNoAssets();
+        const { component, safeAddress } = createTestComponent(
+            undefined,
+            ({ safeAddress: address }) => ({
+                accountId: `ethereum-sepolia-${address}`,
+                activeOption: buildSafeOption(address),
+                isAllAccounts: false,
+            }),
+        );
+        render(component);
+
+        expect(
+            await screen.findByText(/useDepositAction\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        await userEvent.click(
+            screen.getByRole('button', { name: /useDepositAction\.label$/ }),
+        );
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: {
+                network: Network.ETHEREUM_SEPOLIA,
+                address: safeAddress,
+                name: 'Treasury Safe',
+                avatar: safeWallet.src,
+            },
+        });
+    });
+
+    it('offers no deposit on "All accounts", which has no single account to deposit to', async () => {
+        mockNoAssets();
+        const { component } = createTestComponent();
+        render(component);
+
+        expect(
+            await screen.findByText(/workspaceAssetList\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /useDepositAction\.label$/ }),
+        ).not.toBeInTheDocument();
     });
 
     // There is nothing to list for an account the lookup cannot place, so the page says what the account is instead.

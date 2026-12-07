@@ -58,7 +58,7 @@ body{margin:0}
                 <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProposalFlow.dc.html">Proposal</x-import>
               </div>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{three}}" page-size="{{three}}" state="idle">
-                <x-import component-from-global-scope="GovUiKit.DataList.Container">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyProposals}}">
                   <sc-for list="{{proposals}}" as="p" hint-placeholder-count="3">
                     <x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="{{p.id}}" title="{{p.title}}" summary="{{p.summary}}" status="{{p.status}}" status-context="{{p.statusContext}}" date="{{p.date}}" publisher="{{p.publisher}}" href="{{p.href}}"></x-import>
                   </sc-for>
@@ -67,6 +67,20 @@ body{margin:0}
               </x-import>
             </div>
 
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Assets</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="DEPOSIT" on-click="{{openDeposit}}">Deposit</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Assets" items-count="{{three}}" page-size="{{three}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyAssets}}">
+                  <sc-for list="{{assets}}" as="a" hint-placeholder-count="3">
+                    <x-import component-from-global-scope="GovUiKit.AssetDataListItem.Structure" name="{{a.name}}" symbol="{{a.symbol}}" amount="{{a.amount}}" fiat-price="{{a.price}}" logo-src="{{a.logo}}"></x-import>
+                  </sc-for>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="CHEVRON_RIGHT" href="#nav:assets" class-name="self-start">View all</x-import>
+              </x-import>
+            </div>
             <div class="page-section">
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Members</x-import>
@@ -81,7 +95,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{memberCount}}" page-size="{{memberCount}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 lg:grid-cols-2">
                   <sc-if value="{{showYou}}" hint-placeholder-val="{{false}}">
-                  <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex min-w-fit flex-col items-start justify-center gap-y-related py-inset-surface md:min-w-44" href="#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a">
+                  <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex min-w-fit flex-col items-start justify-center gap-y-related py-inset-item--16-24 md:min-w-44" href="#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a">
                     <div class="mb-tight flex w-full items-center justify-between">
                       <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" ens-name="nadia.eth" responsive-size="{{mdSize}}" size="sm"></x-import>
                       <x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import>
@@ -91,8 +105,8 @@ body{margin:0}
                     </x-import>
                     <sc-if value="{{youIsTv}}" hint-placeholder-val="{{true}}">
                     <div class="flex flex-col gap-y-related--fixed-8">
-                      <x-import component-from-global-scope="GovUiKit.Heading" as="h3" type-class-name="type-supporting"><span class="text-surface-primary">41</span> <span class="text-surface-secondary">Delegations</span></x-import>
-                      <x-import component-from-global-scope="GovUiKit.Heading" as="h3" type-class-name="type-supporting"><span class="text-surface-primary">3.2M</span><span class="text-surface-secondary"> Voting Power</span></x-import>
+                      <x-import component-from-global-scope="GovUiKit.Heading" as="h3" size="h5"><span class="text-surface-primary">41</span> <span class="text-surface-secondary">Delegations</span></x-import>
+                      <x-import component-from-global-scope="GovUiKit.Heading" as="h3" size="h5"><span class="text-surface-primary">3.2M</span><span class="text-surface-secondary"> Voting Power</span></x-import>
                     </div>
                     </sc-if>
                   </x-import>
@@ -106,19 +120,6 @@ body{margin:0}
               </div>
             </div>
 
-            <div class="page-section">
-              <div class="page-section__header">
-                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Assets</x-import>
-              </div>
-              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Assets" items-count="{{three}}" page-size="{{three}}" state="idle">
-                <x-import component-from-global-scope="GovUiKit.DataList.Container">
-                  <sc-for list="{{assets}}" as="a" hint-placeholder-count="3">
-                    <x-import component-from-global-scope="GovUiKit.AssetDataListItem.Structure" name="{{a.name}}" symbol="{{a.symbol}}" amount="{{a.amount}}" fiat-price="{{a.price}}" logo-src="{{a.logo}}"></x-import>
-                  </sc-for>
-                </x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="CHEVRON_RIGHT" href="#nav:assets" class-name="self-start">View all</x-import>
-              </x-import>
-            </div>
           </main>
 
           <aside class="page-aside">
@@ -148,6 +149,7 @@ body{margin:0}
             </x-import>
           </aside>
         </div>
+      <sc-if value="{{depositOpen}}" hint-placeholder-val="{{false}}"><dc-import name="XeDepositDialog" open="{{yes}}" account-name="Northstar Protocol" account-avatar="assets/mock/avatar/northstar.svg" address="0xa767846912853e30403f3efb946a5250e8e6a063" on-close="{{closeDeposit}}" hint-size="0px,0px"></dc-import></sc-if>
       </div>
 </x-import>
 </x-dc>
@@ -166,7 +168,7 @@ class Component extends DCLogic {
     e.preventDefault();
     if (h && h.indexOf('#nav:') === 0 && this.props.onNav) this.props.onNav(h.slice(5));
   };
-  state = { body: 'tv' };
+  state = { body: 'tv', deposit: false };
   setBody = (v) => { if (typeof v === 'string' && v) this.setState({ body: v }); };
   renderVals() {
     const hour = 3600000;
@@ -192,6 +194,10 @@ class Component extends DCLogic {
     const showYou = connected && list.some((x) => x.address === NADIA);
     const shown = list.filter((x) => !(showYou && x.address === NADIA));
     return {
+      // empty states (from the Alex feedback pass): kit small variant, action-first help, the create action in the secondary slot; with content the action sits in the section header
+      emptyProposals: { heading: 'No proposals found', description: 'Create a proposal to put a decision to a vote.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false, secondaryButton: { label: 'Proposal', iconLeft: 'PLUS', href: 'CreateProposalFlow.dc.html' } },
+      emptyAssets: { heading: 'No assets found', description: 'Send tokens to the account’s address to fund it.', objectIllustration: { object: 'WALLET' }, isStacked: false, secondaryButton: { label: 'Deposit', iconLeft: 'DEPOSIT', onClick: () => this.setState({ deposit: true }) } },
+      depositOpen: !!this.state.deposit, openDeposit: () => this.setState({ deposit: true }), closeDeposit: () => this.setState({ deposit: false }),
       click: this.click, body, setBody: this.setBody, connected, showYou, youIsTv: body === 'tv', mdSize: { md: 'md' },
       yes: true, no: false, two: 2, three: 3, memberCount: shown.length + (showYou ? 1 : 0),
       proposals: [

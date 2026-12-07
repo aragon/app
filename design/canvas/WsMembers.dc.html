@@ -139,7 +139,7 @@ class Component extends DCLogic {
     return Object.assign({
       onClick: this.click, show, count, pageSize: 18,
       isSafe, notSafe: !isSafe, hasDropdown: !isSafe, nonceText: this.props.safe && this.props.safe.nonceText ? this.props.safe.nonceText : '5',
-      safeLink: { href: 'https://app.safe.global/home?safe=eth:0x515feC2E8F6553948b1D57C14c1243a1405C02e2', isExternal: true, isOnchainEntity: true },
+      safeLink: { href: 'https://etherscan.io/address/0x515feC2E8F6553948b1D57C14c1243a1405C02e2', isExternal: true, isOnchainEntity: true },
       filterLabel: cur ? cur.label : 'All members',
       asideTitle: cur ? cur.label : 'All members',
       accountsCount: cur ? 1 : 4,
