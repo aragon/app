@@ -363,8 +363,8 @@ export const InvalidName: Story = {
 
 /**
  * A named address has its name as the popover title; an unnamed one has no title. With `onEdit` set on the provider,
- * every popover has a pencil beside the title ("Name this address" when you have no name for it here), or in its place
- * with that text for an unnamed address.
+ * every popover has a pencil beside the title ("Name this address" when you have no name for it here), and an unnamed
+ * address is titled "Unnamed address".
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 

@@ -166,7 +166,7 @@ Displays an address, named through the AddressResolutionProvider. A popover, tit
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:597`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:592`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider

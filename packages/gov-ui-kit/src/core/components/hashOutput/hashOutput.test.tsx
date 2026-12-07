@@ -18,7 +18,8 @@ describe('<HashOutput /> component', () => {
         await user.hover(screen.getByRole('button', { name: short }));
         const popover = await screen.findByRole('tooltip');
         // The title does not repeat the short form: the kit cannot tell what kind of value it is.
-        expect(within(popover).getByText('Value')).toBeInTheDocument();
+        // Muted: it says what kind of value it is, it is not a name.
+        expect(within(popover).getByText('Value')).toHaveClass('text-surface-secondary');
         expect(within(popover).queryByText(short)).not.toBeInTheDocument();
         expect(popover).toHaveTextContent(hash);
 

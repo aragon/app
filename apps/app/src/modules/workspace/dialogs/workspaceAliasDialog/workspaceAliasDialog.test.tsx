@@ -130,6 +130,23 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ]);
     });
 
+    it('tidies the spaces of a name instead of refusing it, and saves it tidied', async () => {
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), treasury);
+        await userEvent.type(getNameInput(), ' Main  Treasury ');
+
+        expect(
+            screen.queryByText(/addressBook.nameError/),
+        ).not.toBeInTheDocument();
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({ name: 'Main Treasury' }),
+        ]);
+    });
+
     const storedAlias: IWorkspaceAlias = {
         address: treasury,
         name: 'Treasury',
@@ -249,8 +266,9 @@ describe('<WorkspaceAliasDialog /> component', () => {
         );
     });
 
-    it('keeps the stored avatar of a name it edits', async () => {
+    it('keeps the stored avatar, description and links of a name it edits, and asks for neither of the last two', async () => {
         const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        const links = [{ name: 'Site', url: 'https://site.org' }];
         await workspaceService.upsertWorkspaceAlias({
             urlParams: { id: workspace.id },
             body: {
@@ -258,117 +276,63 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 name: 'Treasury',
                 network: null,
                 avatar,
+                description: 'Main fund',
+                links,
             },
         });
         const [stored] = (await readAliases()) ?? [];
         render(createTestComponent({ alias: stored }));
 
         await getAddressInput();
+        expect(screen.getAllByRole('textbox')).toHaveLength(2);
+        expect(
+            screen.queryByRole('button', { name: /resourcesInput.add/ }),
+        ).not.toBeInTheDocument();
         await userEvent.type(getNameInput(), ' fund');
         await userEvent.click(getSaveButton());
 
         await waitFor(() => expect(closeSpy).toHaveBeenCalled());
         expect(await readAliases()).toEqual([
-            expect.objectContaining({ name: 'Treasury fund', avatar }),
-        ]);
-    });
-
-    it('saves the links with the name, and says the limit when there are too many', async () => {
-        render(createTestComponent({ address: treasury }));
-        const addLink = async (index: number) => {
-            await userEvent.click(
-                screen.getByRole('button', { name: /resourcesInput.add/ }),
-            );
-            const labels = screen.getAllByRole('textbox', {
-                name: /resourcesInput.item.labelInput/,
-            });
-            const links = screen.getAllByRole('textbox', {
-                name: /resourcesInput.item.linkInput/,
-            });
-            await userEvent.type(labels[index], `Site ${index}`);
-            await userEvent.type(links[index], `site${index}.org`);
-        };
-
-        await getAddressInput();
-        await userEvent.type(getNameInput(), 'Treasury');
-        await addLink(0);
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1));
-        expect(await readAliases()).toEqual([
             expect.objectContaining({
-                links: [{ name: 'Site 0', url: 'https://site0.org' }],
+                name: 'Treasury fund',
+                avatar,
+                description: 'Main fund',
+                links,
             }),
         ]);
-
-        for (let index = 1; index <= 10; index++) {
-            await addLink(index);
-        }
-        await userEvent.click(getSaveButton());
-
-        expect(
-            await screen.findByText(/workspaceAliasDialog.error.links/),
-        ).toBeInTheDocument();
-        expect(closeSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('starts a new name from the first name the address has that is not yours', async () => {
-        getBytecodeMock.mockResolvedValue(undefined);
-        render(
-            <AddressResolutionProvider
-                entries={
-                    new Map([
-                        [
-                            addressEntryKey(treasury, 0),
+    it.each([
+        { label: 'Ops', expected: 'Ops' },
+        { label: 'Lido  DAO', expected: 'Lido DAO' },
+    ])(
+        'starts a new name from the first name the address has that is not yours, tidied: "$label"',
+        async ({ label, expected }) => {
+            getBytecodeMock.mockResolvedValue(undefined);
+            render(
+                <AddressResolutionProvider
+                    entries={
+                        new Map([
                             [
-                                {
-                                    label: 'Ops',
-                                    source: 'other-workspace' as const,
-                                    sourceLabel: 'Team',
-                                },
+                                addressEntryKey(treasury, 0),
+                                [
+                                    {
+                                        label,
+                                        source: 'other-workspace' as const,
+                                        sourceLabel: 'Team',
+                                    },
+                                ],
                             ],
-                        ],
-                    ])
-                }
-            >
-                {createTestComponent({ address: treasury })}
-            </AddressResolutionProvider>,
-        );
+                        ])
+                    }
+                >
+                    {createTestComponent({ address: treasury })}
+                </AddressResolutionProvider>,
+            );
 
-        await waitFor(() => expect(getNameInput()).toHaveValue('Ops'));
-    });
-
-    it('saves the description with the name, and clears a description emptied on edit', async () => {
-        const { unmount } = render(createTestComponent());
-        const getDescriptionInput = () =>
-            screen.getByRole('textbox', {
-                name: /workspaceAliasDialog.description/,
-            });
-
-        await userEvent.type(await getAddressInput(), treasury);
-        await userEvent.type(getNameInput(), 'Treasury');
-        await userEvent.type(getDescriptionInput(), 'Main fund');
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(1));
-        const [saved] = (await readAliases()) ?? [];
-        expect(saved).toMatchObject({
-            name: 'Treasury',
-            description: 'Main fund',
-        });
-
-        unmount();
-        render(createTestComponent({ alias: saved }));
-        await getAddressInput();
-        expect(getDescriptionInput()).toHaveValue('Main fund');
-        await userEvent.clear(getDescriptionInput());
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(closeSpy).toHaveBeenCalledTimes(2));
-        const [edited] = (await readAliases()) ?? [];
-        expect(edited).toMatchObject({ name: 'Treasury' });
-        expect(edited.description).toBeUndefined();
-    });
+            await waitFor(() => expect(getNameInput()).toHaveValue(expected));
+        },
+    );
 
     it('shows the errors of the name and the address, and disables Save', async () => {
         render(createTestComponent());
@@ -403,6 +367,35 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ]);
     });
 
+    it('keeps the description and links of the name it replaces', async () => {
+        const links = [{ name: 'Site', url: 'https://site.org' }];
+        await workspaceService.upsertWorkspaceAlias({
+            urlParams: { id: workspace.id },
+            body: {
+                address: treasury,
+                name: 'Treasury',
+                network: null,
+                description: 'Main fund',
+                links,
+            },
+        });
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), treasury);
+        await userEvent.type(getNameInput(), 'Vault');
+        await screen.findByText(/workspaceAliasDialog.note.replaces/);
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({
+                name: 'Vault',
+                description: 'Main fund',
+                links,
+            }),
+        ]);
+    });
+
     it('says the address has a name for another network, and adds the new one next to it', async () => {
         await saveAlias(treasury, 'Polygon Treasury', Network.POLYGON_MAINNET);
         render(createTestComponent());
@@ -424,7 +417,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         render(createTestComponent());
 
         await userEvent.type(await getAddressInput(), treasury);
-        await userEvent.type(getNameInput(), 'treasury');
+        await userEvent.type(getNameInput(), ' treasury ');
 
         expect(
             await screen.findByText(/workspaceAliasDialog.warning.sameName/),

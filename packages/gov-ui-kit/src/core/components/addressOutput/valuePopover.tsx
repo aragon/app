@@ -25,10 +25,21 @@ const popoverClassName = classNames(
 const triggerClassName = 'underline decoration-(--guk-text-surface-placeholder) decoration-dotted underline-offset-2';
 
 /**
- * The title of a popover: the name of the address, or what kind of value it is.
+ * The title of a popover: the name of the address, or what kind of value it is. A placeholder title (no name, or the
+ * kind of value) is muted, so a name that reads the same never looks like it.
  */
-export const PopoverTitle: React.FC<{ children: ReactNode }> = ({ children }) => (
-    <bdi className="min-w-0 type-title-item--unstepped type-strong break-words text-surface-primary">{children}</bdi>
+export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boolean }> = ({
+    children,
+    isPlaceholder = false,
+}) => (
+    <bdi
+        className={classNames(
+            'min-w-0 type-title-item--unstepped type-strong break-words',
+            isPlaceholder ? 'text-surface-secondary' : 'text-surface-primary',
+        )}
+    >
+        {children}
+    </bdi>
 );
 
 const PopoverCopy: React.FC<{ value: string; label: string }> = ({ value, label }) => {

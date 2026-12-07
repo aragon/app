@@ -171,15 +171,9 @@ class WorkspaceAliasUtils {
     };
 
     /**
-     * Whether links go over the store's limits: their number, or the length of a name or URL.
+     * A typed name as it is checked and saved: no spaces at the ends, and single spaces inside.
      */
-    exceedsLinkLimits = (links: IResource[] = []) =>
-        links.length > this.maxLinks ||
-        links.some(
-            (link) =>
-                link.name.length > this.maxLinkNameLength ||
-                link.url.length > this.maxLinkUrlLength,
-        );
+    tidyName = (name: string) => name.trim().replace(/ {2,}/g, ' ');
 
     /**
      * The name of an address on a network as the address book shows it: the one saved for the network, else the one

@@ -5228,8 +5228,6 @@
         },
         "address": "Address",
         "name": "Name",
-        "description": "Description",
-        "linksHelp": "Links about this address, such as its website or explorer page.",
         "onNetwork": "This name is for {{network}}, the network of this account.",
         "position": "{{index}} of {{count}}",
         "network": "Network",
@@ -5251,7 +5249,6 @@
         },
         "error": {
           "address": "Enter a valid address.",
-          "links": "Use up to {{count}} links, each with a name of up to {{nameLength}} characters and a URL of up to {{urlLength}} characters.",
           "save": "Could not save. Try again."
         },
         "networkHint": {

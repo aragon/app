@@ -243,19 +243,14 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
 
     return (
         <>
-            {title == null ? (
-                // An unnamed address has no title: the popover opens on its full address, under the button that names it.
-                onEdit != null && (
-                    <span className="flex px-inset-tight">
-                        <Button iconLeft={IconType.PEN} onClick={handleEdit} size="sm" variant="tertiary">
-                            {texts.nameThisAddress}
-                        </Button>
-                    </span>
-                )
-            ) : (
+            {/* An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder
+                titles it instead. */}
+            {(title != null || onEdit != null) && (
                 <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
                     <span className="flex items-center justify-between gap-related">
-                        <PopoverTitle>{title.label}</PopoverTitle>
+                        <PopoverTitle isPlaceholder={title == null}>
+                            {title?.label ?? texts.unnamedAddress}
+                        </PopoverTitle>
                         {(networkText != null || onEdit != null) && (
                             <span className="flex shrink-0 items-center gap-related">
                                 {networkText != null && (

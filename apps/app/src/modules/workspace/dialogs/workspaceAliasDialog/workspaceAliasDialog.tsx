@@ -12,7 +12,6 @@ import {
     Radio,
     RadioGroup,
     revealUnsafeCharacters,
-    TextArea,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,14 +19,13 @@ import { useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
-import type { IResource, Network } from '@/shared/api/daoService';
+import type { Network } from '@/shared/api/daoService';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { NetworkInput } from '@/shared/components/forms/networkInput';
-import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
@@ -44,7 +42,6 @@ import {
 import { useResolveWorkspaceAvatar } from '../../hooks/useResolveWorkspaceAvatar';
 import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
@@ -86,9 +83,7 @@ interface IWorkspaceAliasFormData {
     address: string;
     name: string;
     network: Network | null;
-    description: string;
     avatar?: IInputFileAvatarValue;
-    resources: IResource[];
 }
 
 const formId = 'workspaceAliasForm';
@@ -256,7 +251,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     const queryClient = useQueryClient();
     const { mutateAsync: upsertWorkspaceAlias } = useUpsertWorkspaceAlias();
     const resolveAvatarUri = useResolveWorkspaceAvatar();
-    const [error, setError] = useState<'save' | 'links'>();
+    const [error, setError] = useState(false);
 
     const isEdit = alias != null;
     const aliases = workspace.aliases ?? [];
@@ -286,13 +281,11 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             address: startAddress,
             name: alias?.name ?? '',
             network: startNetwork,
-            description: alias?.description ?? '',
             // A URL with no file: the stored avatar is kept, not pinned again.
             avatar:
                 alias?.avatar == null
                     ? undefined
                     : { url: ipfsUtils.cidToSrc(alias.avatar) },
-            resources: alias?.links ?? [],
         },
     });
     const {
@@ -304,10 +297,11 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         formState: { isSubmitting },
     } = formMethods;
 
-    const [address, name, network] = useWatch({
+    const [address, typedName, network] = useWatch({
         control,
         name: ['address', 'name', 'network'],
     });
+    const name = workspaceAliasUtils.tidyName(typedName);
 
     // A network the user picked is never overwritten.
     const [isNetworkTouched, setIsNetworkTouched] = useState(false);
@@ -386,8 +380,11 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         label: t(`${namespace}.name`),
         control,
         rules: {
+            // Spaces at the ends or in a row are tidied on save, not refused while typing.
             validate: (value) => {
-                const result = validateName(value);
+                const result = validateName(
+                    workspaceAliasUtils.tidyName(value),
+                );
 
                 return (
                     result.ok ||
@@ -403,16 +400,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         fieldName: 'name',
         address: isEdit ? undefined : address,
         chainId,
-    });
-
-    const descriptionField = useFormField<
-        IWorkspaceAliasFormData,
-        'description'
-    >('description', {
-        label: t(`${namespace}.description`),
-        control,
-        rules: { maxLength: workspaceAliasUtils.maxDescriptionLength },
-        sanitizeMode: 'multiline',
     });
 
     // A saved name that breaks the rules opens with its reason shown.
@@ -469,21 +456,12 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     const startsWithHex =
         nameResult.ok && nameResult.warnings.includes('looks-like-address');
 
-    const { maxLinks, maxLinkNameLength, maxLinkUrlLength } =
-        workspaceAliasUtils;
-
     const onFormSubmit = async (values: IWorkspaceAliasFormData) => {
-        setError(undefined);
-        const { address, name, network, description, resources } = values;
-        const links = resources.map((link) => ({
-            name: link.name,
-            url: workspaceUtils.ensureUrlProtocol(link.url),
-        }));
-        // The store's limits, said before anything is pinned or saved.
-        if (workspaceAliasUtils.exceedsLinkLimits(links)) {
-            setError('links');
-            return;
-        }
+        setError(false);
+        const { address, name, network } = values;
+        // The form does not edit the description and links, and saving replaces the saved name for the address and
+        // network: they come from that name, the edited one or the one replaced.
+        const kept = alias ?? replacedAlias;
 
         try {
             const avatar = await resolveAvatarUri(values.avatar);
@@ -492,13 +470,15 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                 urlParams: { id: workspace.id },
                 body: {
                     address,
-                    name,
+                    name: workspaceAliasUtils.tidyName(name),
                     network,
                     // An edited name moves to its new network: it is not copied.
                     previousNetwork: alias?.network,
-                    ...(description.trim() !== '' && { description }),
                     ...(avatar != null && { avatar }),
-                    ...(links.length > 0 && { links }),
+                    ...(kept?.description != null && {
+                        description: kept.description,
+                    }),
+                    ...(kept?.links != null && { links: kept.links }),
                 },
             });
             await Promise.all([
@@ -514,7 +494,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             ]);
             onClose();
         } catch {
-            setError('save');
+            setError(true);
         }
     };
 
@@ -663,25 +643,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             </div>
                         </AlertCard>
                     )}
-                    <TextArea
-                        // One line, growing as the user writes more.
-                        inputClassName="min-h-0! field-sizing-content"
-                        isOptional={true}
-                        maxLength={workspaceAliasUtils.maxDescriptionLength}
-                        {...descriptionField}
-                    />
                     <AvatarInput name="avatar" />
-                    <ResourcesInput
-                        helpText={t(`${namespace}.linksHelp`)}
-                        name="resources"
-                    />
-                    {error != null && (
+                    {error && (
                         <AlertCard
-                            message={t(`${namespace}.error.${error}`, {
-                                count: maxLinks,
-                                nameLength: maxLinkNameLength,
-                                urlLength: maxLinkUrlLength,
-                            })}
+                            message={t(`${namespace}.error.save`)}
                             variant="critical"
                         />
                     )}

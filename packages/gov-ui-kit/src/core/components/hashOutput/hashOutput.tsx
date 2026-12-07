@@ -59,7 +59,7 @@ export const HashOutput: React.FC<IHashOutputProps> = (props) => {
                 content={() => (
                     <>
                         <span className="px-inset-tight">
-                            <PopoverTitle>{title}</PopoverTitle>
+                            <PopoverTitle isPlaceholder={true}>{title}</PopoverTitle>
                         </span>
                         <PopoverValue copyLabel={copy.clipboard.copy} value={value} />
                     </>

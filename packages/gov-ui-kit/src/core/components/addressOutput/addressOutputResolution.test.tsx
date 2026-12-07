@@ -495,19 +495,31 @@ describe('<AddressOutput /> address resolution', () => {
             return screen.findByRole('tooltip');
         };
 
-        it('takes the place of the title of an unnamed address, with its text, and calls onEdit with the address and network', async () => {
+        it('sits beside a placeholder title on an unnamed address, and calls onEdit with the address and network', async () => {
             const user = userEvent.setup();
             const onEdit = jest.fn();
             setup(undefined, { onEdit, chainId: 8453 });
             // Nothing beside the address itself.
             expect(screen.queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
             const popover = await openPopover(user, '0xd8da…6045');
-            // No title repeats the address: the button, then the full address.
+            // No title repeats the address: the placeholder and the pencil, then the full address.
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
-            expect(within(popover).getByText('Name this address')).toBeInTheDocument();
+            expect(within(popover).getByText('Unnamed address')).toBeInTheDocument();
             expect(within(popover).getByText(checksum)).toBeInTheDocument();
             await user.click(within(popover).getByRole('button', { name: 'Name this address' }));
             expect(onEdit).toHaveBeenCalledWith(checksum, 8453);
+        });
+
+        it('mutes the placeholder title, never a name that reads the same', async () => {
+            const user = userEvent.setup();
+            const { unmount } = setup(undefined, { onEdit: jest.fn() });
+            const placeholder = await openPopover(user, '0xd8da…6045');
+            expect(within(placeholder).getByText('Unnamed address')).toHaveClass('text-surface-secondary');
+            unmount();
+
+            setup(undefined, { entry: { label: 'Unnamed address', source: 'workspace' }, onEdit: jest.fn() });
+            const named = await openPopover(user, 'Unnamed address, show address');
+            expect(within(named).getByText('Unnamed address')).toHaveClass('text-surface-primary');
         });
 
         it('is not offered for a named address', async () => {

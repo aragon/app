@@ -482,6 +482,19 @@ describe('workspaceAliasUtils', () => {
         });
     });
 
+    describe('tidyName', () => {
+        it.each([
+            { name: ' Main  Treasury ', expected: 'Main Treasury' },
+            { name: 'Main   Treasury', expected: 'Main Treasury' },
+            { name: 'Treasury', expected: 'Treasury' },
+            { name: '   ', expected: '' },
+            // Only spaces are collapsed inside: other whitespace stays for the name checks.
+            { name: 'Main\t\tTreasury', expected: 'Main\t\tTreasury' },
+        ])('tidies "$name" to "$expected"', ({ name, expected }) => {
+            expect(workspaceAliasUtils.tidyName(name)).toEqual(expected);
+        });
+    });
+
     describe('dialog checks', () => {
         const treasury = {
             address: checksum,

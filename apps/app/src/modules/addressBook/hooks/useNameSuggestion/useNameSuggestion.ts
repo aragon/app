@@ -8,6 +8,7 @@ import type {
     PathValue,
     UseFormReturn,
 } from 'react-hook-form';
+import { workspaceAliasUtils } from '@/modules/workspace/utils/workspaceAliasUtils';
 
 export interface IUseNameSuggestionParams<TForm extends FieldValues> {
     /**
@@ -33,7 +34,7 @@ export interface IUseNameSuggestionParams<TForm extends FieldValues> {
 
 /**
  * Starts an empty, untouched name field from the first name the address has that is not yours (another workspace, a
- * DAO, ENS), editable. A name that fails the rules is skipped.
+ * DAO, ENS), editable, its spaces tidied as the form saves them. A name that fails the rules even so is skipped.
  */
 export const useNameSuggestion = <TForm extends FieldValues>(
     params: IUseNameSuggestionParams<TForm>,
@@ -42,10 +43,10 @@ export const useNameSuggestion = <TForm extends FieldValues>(
     const { getValues, getFieldState, setValue } = form;
 
     const { names } = useResolveAddress(address, chainId, { full: true });
-    const suggestedName = names.find(
-        (resolved) =>
-            resolved.source !== 'workspace' && validateName(resolved.label).ok,
-    )?.label;
+    const suggestedName = names
+        .filter((resolved) => resolved.source !== 'workspace')
+        .map((resolved) => workspaceAliasUtils.tidyName(resolved.label))
+        .find((label) => validateName(label).ok);
 
     useEffect(() => {
         if (
