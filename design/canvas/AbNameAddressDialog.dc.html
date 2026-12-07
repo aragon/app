@@ -43,8 +43,30 @@ body{margin:0}
       <sc-if value="{{startsWithHex}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertInline" message="This name starts with 0x. People may take it for an address." variant="warning"></x-import>
       </sc-if>
+      <x-import component-from-global-scope="GovUiKit.InputContainer" id="ab-alias-network" label="Network" use-custom-wrapper="{{yes}}">
+        <x-import component-from-global-scope="GovUiKit.Dropdown.Container" align="start" class-name="w-full" custom-trigger="{{networkTrigger}}">
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{allSelected}}" on-click="{{pickAll}}">
+            <span class="network-option">
+              <x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_BLOCKCHAIN" class-name="icon-surface-secondary"></x-import>
+              <span class="network-option__name">All networks</span>
+            </span>
+          </x-import>
+          <sc-for list="{{networks}}" as="n" hint-placeholder-count="5">
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{n.selected}}" on-click="{{n.pick}}">
+              <span class="network-option">
+                <x-import component-from-global-scope="GovUiKit.Avatar" alt="{{n.name}}" size="sm" src="{{n.logo}}"></x-import>
+                <span class="network-option__name">{{n.name}}</span>
+                <sc-if value="{{n.tag}}" hint-placeholder-val="{{false}}"><span class="network-tag">{{n.tag}}</span></sc-if>
+              </span>
+            </x-import>
+          </sc-for>
+        </x-import>
+      </x-import>
       <sc-if value="{{replaces}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{replacesText}}" variant="info"></x-import>
+      </sc-if>
+      <sc-if value="{{otherScope}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{otherScopeText}}" variant="info"></x-import>
       </sc-if>
       <sc-if value="{{sameName}}" hint-placeholder-val="{{false}}">
         <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{sameNameText}}" variant="warning"></x-import>
@@ -67,18 +89,21 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"ctx":{"editor":null},"addressField":{"editor":null},"onSave":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: the app's WorkspaceAliasDialog (apps/app: modules/workspace/dialogs/workspaceAliasDialog/
-// workspaceAliasDialog.tsx, branch f/address-book), all real kit components (InputText, AlertInline, AlertCard). Title "Add address" (also from "Name this
+// workspaceAliasDialog.tsx, branch f/address-book), all real kit components (InputText, AlertInline, AlertCard,
+// InputContainer + Dropdown as the app's NetworkInput with its "All networks" option). Title "Add address" (also from "Name this
 // address" in a popover, with the address fixed) or "Edit name" (from the admin list: the address is fixed and the name opens checked).
 // - Address: required, a valid address ("Enter a valid address."). A field with an error has the critical variant (useFormField).
 // - Name: the kit's validateName (GovUiKit.validateName), checked as typed (react-hook-form mode onChange) and on Save; the messages are
 //   app.workspace.addressBook.nameError.*: empty, too long, hidden or special characters (try pasting a zero-width space), extra spaces,
 //   the › sign, looks like an address (0x + hex, look-alikes such as O for 0 included), looks like a shortened address (AbC1…dEf2), looks
 //   like an ENS name (a dot), confusing words ("official", "verified"…). A name that only starts with 0x passes with a warning.
-// - DESIGN CHANGE (not in the branch code): no Network field, no address-type check (useAddressKind) and no network hints. A contact
-//   name holds for every network: one name per address in the workspace.
-// - Notes and warnings: a name already saved for this address is replaced (info), the same name already used for another address (warning, names compared as the kit compares them, look-alikes included), an
+// - Network: All networks or one network, the user's choice. DESIGN CHANGE (the branch checks the address and picks for the user):
+//   no address-type check (useAddressKind), no automatic pick and no help or hint under the field. It starts on the saved name's
+//   network when editing, else on All networks. The list is book.nets in order, a net's `tag` ("Testnet") drawn as the NetworkInput's tag.
+// - Notes and warnings: a name already saved for this address and network is replaced (info), one for another network is kept next to it
+//   (info), the same name already used for another address (warning, names compared as the kit compares them, look-alikes included), an
 //   address that starts and ends like a named one (warning, with both addresses named and in full: an AddressDisplayBoundary).
-// Save is disabled while a field shows an error; it saves after a short "saving" and calls onSave({ address, name, network: null,
+// Save is disabled while a field shows an error; it saves after a short "saving" and calls onSave({ address, name, network,
 // previousNetwork }); the prototype stores it and closes. Cancel / X / Escape: onClose(). The look-alike's two addresses are the kit's
 // AddressOutput under its AddressDisplayBoundary (name and full address), on the route's network from AddressNetworkProvider.
 // Not drawn: the workspace picker (every page of this prototype has a workspace in its route) and the save error (saving never fails).
@@ -98,6 +123,7 @@ class Component extends DCLogic {
     const start = alias ? alias.address : (ctx.address || '');
     this.state = {
       address: start, name: alias ? alias.name : (ctx.name || ''),
+      network: alias ? alias.network : null,
       addressDirty: false, nameDirty: !!alias, submitted: false, saving: false, addressInput: start
     };
   }
@@ -130,7 +156,7 @@ class Component extends DCLogic {
     const ctx = this.props.ctx || {};
     this.st = setTimeout(() => {
       if (typeof this.props.onSave === 'function') {
-        this.props.onSave({ address: this.state.address, name: this.state.name, network: null, previousNetwork: ctx.mode === 'edit' && ctx.alias ? ctx.alias.network : undefined });
+        this.props.onSave({ address: this.state.address, name: this.state.name, network: this.state.network, previousNetwork: ctx.mode === 'edit' && ctx.alias ? ctx.alias.network : undefined });
       }
     }, 500);
   }
@@ -146,13 +172,15 @@ class Component extends DCLogic {
     const aliases = b.aliases || [];
     const key = (x) => x.address.toLowerCase() + ':' + (x.network || '');
     const others = isEdit ? aliases.filter((x) => key(x) !== key(ctx.alias)) : aliases;
-    const replaced = valid ? others.find((x) => isSame(x.address, s.address)) : null;
+    const scopeName = (n) => (n == null ? 'All networks' : (b.netByKey(n) || {}).name || 'Unknown network');
+    const replaced = valid ? others.find((x) => isSame(x.address, s.address) && (x.network || null) === (s.network || null)) : null;
+    const otherScope = valid && !isEdit && !replaced ? others.find((x) => isSame(x.address, s.address)) : null;
     // workspaceAliasUtils.findSameName / findLookAlike over the workspace's other names and its accounts.
     const named = others.map((x) => ({ address: x.address, name: x.name })).concat((b.accounts || []).map((a) => ({ address: a.address, name: a.name })));
     const sameName = valid && s.name !== '' ? named.find((x) => !isSame(x.address, s.address) && GovUiKit.normalizeName(x.name) === GovUiKit.normalizeName(s.name)) : null;
     const shape = (a) => { const hex = a.slice(2).toLowerCase(); return hex.slice(0, 4) + '…' + hex.slice(-4); };
     const lookAlike = valid ? named.find((x) => !isSame(x.address, s.address) && shape(x.address) === shape(s.address)) : null;
-    return { isEdit, valid, addressError, nameError, result, replaced, sameName, lookAlike };
+    return { isEdit, valid, addressError, nameError, result, replaced, otherScope, sameName, lookAlike, scopeName };
   }
   renderVals() {
     const b = this.props.book || {};
@@ -160,6 +188,12 @@ class Component extends DCLogic {
     const ctx = this.props.ctx || {};
     const c = this.computed();
     const h = React.createElement;
+    const net = s.network ? b.netByKey(s.network) : null;
+    const trigger = h('button', { type: 'button', className: 'network-input', 'aria-label': 'Network' },
+      net ? h(GovUiKit.Avatar, { alt: net.name, size: 'sm', src: net.logo, className: 'shrink-0' }) : h(GovUiKit.Icon, { icon: 'BLOCKCHAIN_BLOCKCHAIN', className: 'shrink-0 icon-surface-secondary' }),
+      h('span', { className: 'network-input__name' }, net ? net.name : 'All networks'),
+      h(GovUiKit.Icon, { icon: 'CHEVRON_DOWN', className: 'shrink-0 icon-surface-secondary' }));
+    const pick = (key) => this.setState({ network: key });
     const showAddressError = (s.addressDirty || s.submitted) && !!c.addressError;
     const showNameError = (s.nameDirty || s.submitted) && !!c.nameError;
     const short = (a) => GovUiKit.addressUtils.truncateAddress(a);
@@ -184,7 +218,10 @@ class Component extends DCLogic {
       acceptAddress: (val) => { if (val && val.address && !GovUiKit.addressUtils.isAddressEqual(val.address, this.state.address)) this.setAddress(val.address); },
       changeName: (e) => this.setState({ name: (e && e.target ? e.target.value : '') || '', nameDirty: true }),
       startsWithHex: c.result.ok && (c.result.warnings || []).indexOf('looks-like-address') >= 0,
-      replaces: !!c.replaced, replacesText: c.replaced ? 'This address is already named “' + c.replaced.name + '”. Saving replaces that name.' : '',
+      networkTrigger: trigger, allSelected: s.network == null, pickAll: () => pick(null),
+      networks: (b.nets || []).map((n) => ({ name: n.name, logo: n.logo, tag: n.tag || '', selected: s.network === n.key, pick: () => pick(n.key) })),
+      replaces: !!c.replaced, replacesText: c.replaced ? 'This address is already named “' + c.replaced.name + '” for ' + c.scopeName(c.replaced.network) + '. Saving replaces that name.' : '',
+      otherScope: !!c.otherScope, otherScopeText: c.otherScope ? 'This address is already named “' + c.otherScope.name + '” for ' + c.scopeName(c.otherScope.network) + '. This name is added next to it.' : '',
       sameName: !!c.sameName, sameNameText: c.sameName ? 'You already use this name for ' + short(c.sameName.address) + '. Use another name?' : '',
       lookAlike: !!c.lookAlike, lookAlikeAddress: c.lookAlike ? c.lookAlike.address : '',
       lookAlikeText: c.lookAlike ? 'This address starts and ends like ' + short(c.lookAlike.address) + ' (' + c.lookAlike.name + '). Check the full address.' : '',

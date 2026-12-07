@@ -34,10 +34,10 @@
     <div class="ab-stack ab-stack--12" data-design-variant="contactRow">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
         <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row">
-          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md" class-name="shrink-0"></x-import>
+          <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{row.address}}" size="md" class-name="shrink-0" badge="{{row.badge}}"></x-import>
           <div class="ab-card-row__main">
             <span class="ab-account__name">{{row.name}}</span>
-            <span class="ab-account__meta"><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
+            <span class="ab-account__meta"><span class="text-surface-primary">{{row.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.address}}" address-only="{{yes}}" chain-id="{{row.chainId}}" copy="{{no}}"></x-import></span></span>
             <sc-if value="{{row.hasError}}" hint-placeholder-val="{{false}}"><p class="ab-alias__error">{{row.error}}</p></sc-if>
           </div>
           <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{row.menuTrigger}}" constrain-content-width="{{no}}" size="md">
@@ -114,8 +114,7 @@ class Component extends DCLogic {
       no: false, yes: true, rows, rowCount: rows.length,
       // Tweak contactRow (AddressBook, via book.contactRow): branch = the branch's cards; list = DESIGN PROPOSAL, each contact built
       // exactly like the admin page's own removable account rows (workspaceAccountItem.tsx: a row with a menu is a Card with
-      // p-inset-surface, not a DataList.Item link): avatar, name, short address, and ⋮. DESIGN CHANGE: no network (badge or text):
-      // a contact name holds for every network.
+      // p-inset-surface, not a DataList.Item link): avatar with network badge, name, network and short address, and ⋮.
       listVisible: visible.length > 0 && book.contactRow === 'list', cardsVisible: visible.length > 0 && book.contactRow !== 'list',
       title: 'Contacts',
       hasAliases: aliases.length > 0, isEmpty: aliases.length === 0,
