@@ -79,6 +79,30 @@ describe('<DaoSettingsInfo /> component', () => {
         );
     });
 
+    it('links the permissions of the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            ens: 'somedao.dao.eth',
+            network: Network.ETHEREUM_MAINNET,
+        });
+        render(
+            createTestComponent({
+                dao,
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: /daoSettingsInfo.permissionsLink/,
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/permissions?ws=abc&scope=scope-id`,
+        );
+    });
+
     it('renders the correct definition values of the dao', () => {
         const dao = generateDao({
             name: 'Some DAO',

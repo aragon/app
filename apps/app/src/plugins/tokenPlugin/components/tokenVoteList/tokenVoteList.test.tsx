@@ -24,16 +24,23 @@ jest.mock('../../../../modules/governance/components/voteList', () => ({
         vote,
         daoId,
         voteIndicator,
+        workspaceParams,
     }: {
         vote: IVote;
         daoId: string;
         voteIndicator: VoteIndicator;
+        workspaceParams?: { ws?: string; scope?: string };
     }) => {
         const slug = `TOKENVOTING-${vote.proposal!.incrementalId.toString()}`;
         const href = `/test/${daoId}/proposals/${slug}`;
 
         return (
-            <a data-testid="vote-proposal-list-item-mock" href={href}>
+            <a
+                data-scope={workspaceParams?.scope}
+                data-testid="vote-proposal-list-item-mock"
+                data-ws={workspaceParams?.ws}
+                href={href}
+            >
                 <span data-testid="proposal-title">{vote.proposal!.title}</span>
                 <span data-testid="vote-indicator">
                     {voteIndicator.toLowerCase()}
@@ -276,6 +283,41 @@ describe('<TokenVoteList /> component', () => {
                 addressUtils.truncateAddress(votes[1].member.address),
             ),
         ).not.toBeInTheDocument();
+    });
+
+    it('hands the workspace selection to the proposal items', () => {
+        const votes = [
+            generateTokenVote({
+                token: generateToken(),
+                proposal: generateProposal({ incrementalId: 1 }),
+            }),
+        ];
+        useVoteListDataSpy.mockReturnValue({
+            voteList: votes,
+            onLoadMore: jest.fn(),
+            state: 'idle',
+            pageSize: 10,
+            itemsCount: votes.length,
+            emptyState: { heading: '', description: '' },
+            errorState: { heading: '', description: '' },
+        });
+
+        render(
+            createTestComponent({
+                initialParams: {
+                    queryParams: {
+                        includeInfo: true,
+                        pluginAddress: '0x123',
+                        network: daoService.Network.ETHEREUM_SEPOLIA,
+                    },
+                },
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        const item = screen.getByTestId('vote-proposal-list-item-mock');
+        expect(item.dataset.ws).toEqual('abc');
+        expect(item.dataset.scope).toEqual('scope-id');
     });
 
     it('calls useVoteListData with the correct query initialParams', () => {

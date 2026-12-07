@@ -1,3 +1,4 @@
+import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IDaoPageParams } from '@/shared/types';
@@ -10,12 +11,17 @@ export interface IDaoSettingsPageProps {
      * DAO page parameters.
      */
     params: Promise<IDaoPageParams>;
+    /**
+     * Workspace selection of the page, set when the settings are the ones of a workspace account: the permissions
+     * link then leads to the permissions of the workspace account instead of the DAO page.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DaoSettingsPage: React.FC<IDaoSettingsPageProps> = async (
     props,
 ) => {
-    const { params } = props;
+    const { params, workspaceParams } = props;
     const daoPageParams = await params;
 
     if (!networkUtils.isValidNetwork(daoPageParams.network)) {
@@ -37,6 +43,7 @@ export const DaoSettingsPage: React.FC<IDaoSettingsPageProps> = async (
                     daoId={daoId}
                     isAutomationEnabled={isAutomationEnabled}
                     isLinkedAccountEnabled={isLinkedAccountEnabled}
+                    workspaceParams={workspaceParams}
                 />
             </Page.Content>
         </Page.Container>

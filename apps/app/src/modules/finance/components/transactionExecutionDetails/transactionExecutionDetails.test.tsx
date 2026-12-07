@@ -112,6 +112,29 @@ describe('<TransactionExecutionDetails /> component', () => {
         );
     });
 
+    it('links the proposal page of the workspace account inside a workspace', () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_SEPOLIA,
+        });
+        mockActions({ proposalSlug: 'multisig-3' });
+
+        render(
+            createTestComponent({
+                dao,
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        expect(
+            screen.getByRole('link', { name: /MULTISIG-3/ }),
+        ).toHaveAttribute(
+            'href',
+            `/account/${Network.ETHEREUM_SEPOLIA}/${address}/proposals/multisig-3?ws=abc&scope=scope-id`,
+        );
+    });
+
     it('renders the data of the transaction while its actions are loading', () => {
         useTransactionActionsSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<

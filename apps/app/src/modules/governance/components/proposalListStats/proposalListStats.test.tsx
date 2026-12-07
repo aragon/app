@@ -134,4 +134,23 @@ describe('<ProposalListStats /> component', () => {
             `/dao/ethereum-mainnet/${address}/settings#governance`,
         );
     });
+
+    it('links the settings button to the settings of the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({ address: address.toLowerCase() });
+
+        render(
+            createTestComponent({
+                dao,
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        expect(
+            screen.getByRole('link', { name: /proposalListStats.button/ }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/settings?ws=abc&scope=scope-id#governance`,
+        );
+    });
 });

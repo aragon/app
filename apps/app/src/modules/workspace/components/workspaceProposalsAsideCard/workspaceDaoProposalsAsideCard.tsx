@@ -4,6 +4,7 @@ import { ProposalListStats } from '@/modules/governance/components/proposalListS
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 
 export interface IWorkspaceDaoProposalsAsideCardProps {
     /**
@@ -39,6 +40,9 @@ export const WorkspaceDaoProposalsAsideCard: React.FC<
 > = (props) => {
     const { account, label, pageSize } = props;
 
+    // The settings button of the stats keeps the selection of the page.
+    const { ws, scope } = useWorkspaceUrlParams();
+
     // A workspace account ID is already the DAO ID, so this shares its key with the DAO pages' own query.
     const { data: dao } = useDao({ urlParams: { id: account.id } });
 
@@ -63,7 +67,11 @@ export const WorkspaceDaoProposalsAsideCard: React.FC<
 
     return (
         <Page.AsideCard title={label}>
-            <ProposalListStats dao={dao} initialParams={initialParams} />
+            <ProposalListStats
+                dao={dao}
+                initialParams={initialParams}
+                workspaceParams={{ ws, scope }}
+            />
         </Page.AsideCard>
     );
 };

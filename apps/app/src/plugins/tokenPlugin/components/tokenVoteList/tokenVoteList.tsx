@@ -32,7 +32,7 @@ const voteOptionToIndicator: Record<VoteOption, VoteIndicator> = {
 };
 
 export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
-    const { initialParams, daoId, isVeto } = props;
+    const { initialParams, daoId, isVeto, workspaceParams } = props;
 
     const { t } = useTranslations();
 
@@ -87,6 +87,7 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
                             key={vote.transactionHash}
                             vote={vote}
                             voteIndicator={voteIndicator}
+                            workspaceParams={workspaceParams}
                         />
                     ) : (
                         <TokenVoteItem

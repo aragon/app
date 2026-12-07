@@ -8,6 +8,10 @@ import {
     DefinitionList,
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao, ILinkedAccountSummary } from '@/shared/api/daoService';
 import { DaoTypeTag } from '@/shared/components/daoTypeTag';
 import { ResourceLink } from '@/shared/components/resourceLink';
@@ -25,6 +29,11 @@ export interface IDaoHierarchyProps {
      * Current DAO ID to determine if we're viewing a linked account.
      */
     currentDaoId: string;
+    /**
+     * Workspace selection of the page, set when the settings are the ones of a workspace account: the permissions
+     * link then leads to the permissions of the workspace account instead of the DAO page.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 interface IDaoInfoProps {
@@ -143,7 +152,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
 };
 
 export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
-    const { dao, currentDaoId } = props;
+    const { dao, currentDaoId, workspaceParams } = props;
 
     const isViewingMainDao = dao.id === currentDaoId;
     const hasLinkedAccounts =
@@ -152,7 +161,14 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
     const getDaoAvatar = (d: IDao | ILinkedAccountSummary) =>
         ipfsUtils.cidToSrc(d.avatar);
 
-    const permissionsHref = daoUtils.getDaoUrl(dao, 'permissions');
+    const permissionsHref =
+        workspaceParams == null
+            ? daoUtils.getDaoUrl(dao, 'permissions')
+            : workspaceUrlUtils.getAccountUrl(
+                  dao,
+                  'permissions',
+                  workspaceParams,
+              );
 
     // If viewing main DAO with linked accounts, show accordion structure
     if (isViewingMainDao && hasLinkedAccounts) {

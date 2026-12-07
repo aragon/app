@@ -70,8 +70,8 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
  * scope the reader is on.
  *
  * The DAO branch is unchanged: the DAO member page is rendered as is and only the shape of the route parameters is
- * adapted. Its address-validation fallbacks (invalid address, non-checksummed redirect) build `/dao/…` URLs, so the
- * links to this page always carry the checksummed address.
+ * adapted. The workspace selection is passed on, so its address-validation fallbacks (invalid address,
+ * non-checksummed redirect) stay inside the workspace.
  */
 export const WorkspaceAccountMemberDetailsPage: React.FC<
     IWorkspaceAccountMemberDetailsPageProps

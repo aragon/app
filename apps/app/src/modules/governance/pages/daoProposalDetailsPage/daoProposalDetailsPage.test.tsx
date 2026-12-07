@@ -147,4 +147,17 @@ describe('<DaoProposalDetailsPage /> component', () => {
             `/dao/${daoNetwork}/${daoEns}/proposals`,
         );
     });
+
+    it('links the error to the proposals of the scope inside a workspace', async () => {
+        fetchQuerySpy.mockRejectedValue('error');
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+
+        render(await createTestComponent({ workspaceParams }));
+        const errorLink = screen.getByRole('link', {
+            name: /daoProposalDetailsPage.error.action/,
+        });
+        expect(errorLink.getAttribute('href')).toEqual(
+            '/proposals?ws=workspace-id&scope=scope-id',
+        );
+    });
 });

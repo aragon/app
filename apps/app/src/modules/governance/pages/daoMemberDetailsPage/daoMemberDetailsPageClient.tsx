@@ -284,6 +284,7 @@ export const DaoMemberDetailsPageClient: React.FC<
                             daoId={daoId}
                             defaultPluginId={memberSourceId}
                             initialParams={votesByMemberParams}
+                            workspaceParams={workspaceParams}
                         />
                     </Page.MainSection>
                     <Page.MainSection
@@ -293,6 +294,7 @@ export const DaoMemberDetailsPageClient: React.FC<
                     >
                         <DaoProposalList
                             initialParams={proposalsByMemberParams}
+                            workspaceParams={workspaceParams}
                         />
                     </Page.MainSection>
                     <Page.MainSection

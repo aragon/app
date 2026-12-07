@@ -1,7 +1,7 @@
 import type * as ReactQuery from '@tanstack/react-query';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import {
     daoOptions,
     Network,
@@ -167,5 +167,35 @@ describe('<DaoMembersPage /> component', () => {
     it('renders the page client component', async () => {
         render(await createTestComponent());
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
+    });
+    describe('without a visible body', () => {
+        const getRedirectUrl = (element: unknown) =>
+            (element as ReactElement<{ url: string }>).props.url;
+
+        beforeEach(() => {
+            getDaoPluginsSpy.mockReturnValue([]);
+        });
+
+        it('redirects to the DAO dashboard', async () => {
+            const dao = generateDao();
+            fetchQuerySpy.mockReset();
+            fetchQuerySpy.mockResolvedValueOnce(dao).mockResolvedValue({});
+
+            const element = await createTestComponent();
+
+            expect(getRedirectUrl(element)).toEqual(
+                daoUtils.getDaoUrl(dao, 'dashboard'),
+            );
+        });
+
+        it('redirects to the overview of the scope inside a workspace', async () => {
+            const element = await createTestComponent({
+                workspaceParams: { ws: 'workspace-id', scope: 'scope-id' },
+            });
+
+            expect(getRedirectUrl(element)).toEqual(
+                '/overview?ws=workspace-id&scope=scope-id',
+            );
+        });
     });
 });

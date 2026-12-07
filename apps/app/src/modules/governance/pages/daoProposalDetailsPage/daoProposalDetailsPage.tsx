@@ -1,5 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { Page } from '@/shared/components/page';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { errorUtils } from '@/shared/utils/errorUtils';
@@ -50,7 +53,10 @@ export const DaoProposalDetailsPage: React.FC<
     } catch (error: unknown) {
         const parsedError = errorUtils.serialize(error);
         const errorNamespace = 'app.governance.daoProposalDetailsPage.error';
-        const actionLink = `/dao/${network}/${addressOrEns}/proposals`;
+        const actionLink =
+            workspaceParams == null
+                ? `/dao/${network}/${addressOrEns}/proposals`
+                : workspaceUrlUtils.getSectionUrl('proposals', workspaceParams);
 
         return (
             <Page.Error

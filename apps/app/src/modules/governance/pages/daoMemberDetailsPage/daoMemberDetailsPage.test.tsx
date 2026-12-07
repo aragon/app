@@ -1,7 +1,7 @@
 import type * as ReactQuery from '@tanstack/react-query';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import {
     daoService,
     Network,
@@ -263,6 +263,83 @@ describe('<DaoMemberDetailsPage /> component', () => {
         expect(errorLink.getAttribute('href')).toEqual(
             `/dao/${daoNetwork}/${daoEns}/members`,
         );
+    });
+
+    describe('fallbacks', () => {
+        const accountAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const memberAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        const lowercaseParams = {
+            addressOrEns: accountAddress.toLowerCase(),
+            network: Network.ETHEREUM_MAINNET,
+            address: memberAddress.toLowerCase(),
+        };
+
+        const getRedirectUrl = (element: unknown) =>
+            (element as ReactElement<{ url: string }>).props.url;
+
+        it('redirects a non-checksummed address to the checksummed DAO member page, keeping the body', async () => {
+            const element = await createTestComponent({
+                params: Promise.resolve(lowercaseParams),
+                searchParams: Promise.resolve({ members: 'body-id' }),
+            });
+
+            expect(getRedirectUrl(element)).toEqual(
+                `/dao/${Network.ETHEREUM_MAINNET}/${lowercaseParams.addressOrEns}/members/${memberAddress}?members=body-id`,
+            );
+        });
+
+        it('redirects a non-checksummed address to the workspace member page inside a workspace, the body as vote', async () => {
+            const element = await createTestComponent({
+                params: Promise.resolve(lowercaseParams),
+                searchParams: Promise.resolve({ members: 'body-id' }),
+                workspaceParams,
+            });
+
+            expect(getRedirectUrl(element)).toEqual(
+                `/account/${Network.ETHEREUM_MAINNET}/${accountAddress}/members/${memberAddress}?ws=workspace-id&scope=scope-id&vote=body-id`,
+            );
+        });
+
+        it('links the invalid-address error to the members of the scope inside a workspace', async () => {
+            render(
+                await createTestComponent({
+                    params: Promise.resolve({
+                        ...lowercaseParams,
+                        address: 'not-an-address',
+                    }),
+                    workspaceParams,
+                }),
+            );
+
+            const errorLink = screen.getByRole('link', {
+                name: /daoMemberDetailsPage.error.action/,
+            });
+            expect(errorLink.getAttribute('href')).toEqual(
+                '/members?ws=workspace-id&scope=scope-id',
+            );
+        });
+
+        it('redirects to the DAO members page when the DAO has no visible body', async () => {
+            const dao = generateDao({ plugins: [] });
+            getDaoSpy.mockResolvedValue(dao);
+
+            const element = await createTestComponent();
+
+            expect(getRedirectUrl(element)).toEqual(
+                daoUtils.getDaoUrl(dao, 'members'),
+            );
+        });
+
+        it('redirects to the members of the scope inside a workspace when the DAO has no visible body', async () => {
+            getDaoSpy.mockResolvedValue(generateDao({ plugins: [] }));
+
+            const element = await createTestComponent({ workspaceParams });
+
+            expect(getRedirectUrl(element)).toEqual(
+                '/members?ws=workspace-id&scope=scope-id',
+            );
+        });
     });
 
     it('still renders the page client component when the member prefetch fails', async () => {

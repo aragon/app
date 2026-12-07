@@ -6,9 +6,13 @@ import { notFound } from 'next/navigation-original';
 import { DaoSettingsPage } from '@/modules/settings/pages/daoSettingsPage/daoSettingsPage';
 import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
-import type { IWorkspaceAccountPageParams } from '@/shared/types';
+import type {
+    IPageSearchParams,
+    IWorkspaceAccountPageParams,
+} from '@/shared/types';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceSafeSettingsPageClient } from './workspaceSafeSettingsPageClient';
 
 export interface IWorkspaceAccountSettingsPageProps {
@@ -16,6 +20,10 @@ export interface IWorkspaceAccountSettingsPageProps {
      * URL parameters of the page.
      */
     params: Promise<IWorkspaceAccountPageParams>;
+    /**
+     * Search parameters of the page, carrying the workspace selection.
+     */
+    searchParams?: Promise<IPageSearchParams>;
 }
 
 /**
@@ -32,7 +40,7 @@ export interface IWorkspaceAccountSettingsPageProps {
 export const WorkspaceAccountSettingsPage: React.FC<
     IWorkspaceAccountSettingsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { params, searchParams } = props;
 
     if (!(await featureFlags.isEnabled('workspaces'))) {
         notFound();
@@ -61,6 +69,9 @@ export const WorkspaceAccountSettingsPage: React.FC<
             return (
                 <DaoSettingsPage
                     params={Promise.resolve({ network, addressOrEns: address })}
+                    workspaceParams={workspaceUrlUtils.getUrlParams(
+                        (await searchParams) ?? {},
+                    )}
                 />
             );
         default:

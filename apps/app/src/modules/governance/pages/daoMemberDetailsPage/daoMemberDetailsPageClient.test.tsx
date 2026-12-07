@@ -26,6 +26,7 @@ import {
 import { networkUtils } from '@/shared/utils/networkUtils';
 import { timeUtils } from '@/test/utils';
 import * as governanceService from '../../api/governanceService';
+import * as daoProposalListModule from '../../components/daoProposalList';
 import { VoteList } from '../../components/voteList';
 import { generateMember } from '../../testUtils';
 import {
@@ -66,6 +67,10 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         UseWorkspaceAccountBreadcrumb,
         'useWorkspaceAccountBreadcrumb',
     );
+    const daoProposalListSpy = jest.spyOn(
+        daoProposalListModule,
+        'DaoProposalList',
+    );
 
     const defaultPlugin = generateDaoPlugin({
         interfaceType: PluginInterfaceType.MULTISIG,
@@ -74,6 +79,9 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
     beforeEach(() => {
         useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
+        daoProposalListSpy.mockReturnValue(
+            <div data-testid="proposal-list-mock" />,
+        );
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateDao({ plugins: [defaultPlugin] }),
@@ -106,6 +114,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         useEnsNameSpy.mockReset();
         useEnsProfileRecordsSpy.mockReset();
         useWorkspaceAccountBreadcrumbSpy.mockReset();
+        daoProposalListSpy.mockReset();
         (DaoList as jest.Mock).mockClear();
     });
 
@@ -551,6 +560,21 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
         expect(VoteList).toHaveBeenCalledWith(
             expect.objectContaining({ defaultPluginId: 'x' }),
+            undefined,
+        );
+    });
+    it('hands the vote list and the proposal list the workspace selection inside a workspace', () => {
+        (VoteList as jest.Mock).mockClear();
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+
+        render(createTestComponent({ workspaceParams }));
+
+        expect(VoteList).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
+            undefined,
+        );
+        expect(daoProposalListSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ workspaceParams }),
             undefined,
         );
     });

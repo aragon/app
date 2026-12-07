@@ -1,7 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 // biome-ignore lint/style/noRestrictedImports: server component cannot use the gov-ui-kit client shim; called with { strict: false } below.
 import { getAddress, isAddress } from 'viem';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoService } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -10,6 +13,7 @@ import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { daoVisibilityUtils } from '@/shared/utils/daoVisibilityUtils';
 import { memberOptions } from '../../api/governanceService';
+import { voteListFilterParam } from '../../components/voteList/voteListConstants';
 import type { IDaoMemberPageParams } from '../../types';
 import { DaoMemberDetailsPageClient } from './daoMemberDetailsPageClient';
 
@@ -35,9 +39,9 @@ export interface IDaoMemberDetailsPageProps {
 }
 
 /**
- * TODO: the fallbacks below build `/dao/…` URLs, which drop a reader who arrived through
- * `WorkspaceAccountMemberDetailsPage` out of the workspace — see the TODO on `DaoMembersPage`, where the three
- * exits are listed and fixed together.
+ * Inside a workspace (`workspaceParams` set) the fallbacks stay in it: the invalid-address error and the missing-body
+ * redirect lead to the members of the scope, and a non-checksummed address redirects to the workspace member page,
+ * the body carried as `vote` as the workspace member links carry it.
  */
 export const DaoMemberDetailsPage: React.FC<
     IDaoMemberDetailsPageProps
@@ -50,7 +54,10 @@ export const DaoMemberDetailsPage: React.FC<
 
     if (!isAddress(rawAddress, { strict: false })) {
         const errorNamespace = 'app.governance.daoMemberDetailsPage.error';
-        const actionLink = `/dao/${network}/${addressOrEns}/members`;
+        const actionLink =
+            workspaceParams == null
+                ? `/dao/${network}/${addressOrEns}/members`
+                : workspaceUrlUtils.getSectionUrl('members', workspaceParams);
 
         return (
             <Page.Error
@@ -64,12 +71,19 @@ export const DaoMemberDetailsPage: React.FC<
     const address = getAddress(rawAddress);
 
     if (address !== rawAddress) {
-        const canonicalUrl = `/dao/${network}/${addressOrEns}/members/${address}`;
-        return (
-            <RedirectToUrl
-                url={daoUtils.withMemberTab(canonicalUrl, bodyPluginId)!}
-            />
-        );
+        const canonicalUrl =
+            workspaceParams == null
+                ? daoUtils.withMemberTab(
+                      `/dao/${network}/${addressOrEns}/members/${address}`,
+                      bodyPluginId,
+                  )!
+                : workspaceUrlUtils.getAccountUrl(
+                      { network, address: addressOrEns },
+                      `members/${address}`,
+                      workspaceParams,
+                      { [voteListFilterParam]: bodyPluginId },
+                  );
+        return <RedirectToUrl url={canonicalUrl} />;
     }
 
     const daoId = await daoUtils.resolveDaoId({ addressOrEns, network });
@@ -102,7 +116,10 @@ export const DaoMemberDetailsPage: React.FC<
         ) ?? visibleBodyPlugins[0];
 
     if (bodyPlugin == null) {
-        const membersUrl = daoUtils.getDaoUrl(dao, 'members')!;
+        const membersUrl =
+            workspaceParams == null
+                ? daoUtils.getDaoUrl(dao, 'members')!
+                : workspaceUrlUtils.getSectionUrl('members', workspaceParams);
         return <RedirectToUrl url={membersUrl} />;
     }
 

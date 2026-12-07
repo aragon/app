@@ -1,0 +1,114 @@
+import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { render } from '@testing-library/react';
+import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
+import * as useWalletConnectedModule from '@/modules/application/hooks/useWalletConnected';
+import type { IUseEnsNameReturn } from '@/modules/ens';
+import * as ensModule from '@/modules/ens';
+import { Network } from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
+import {
+    generateDao,
+    generateDaoPlugin,
+    generateDialogContext,
+} from '@/shared/testUtils';
+import {
+    DashboardOnboarding,
+    type IDashboardOnboardingProps,
+} from './dashboardOnboarding';
+import * as nonAdminOnboardingModule from './nonAdminOnboarding';
+
+describe('<DashboardOnboarding /> component', () => {
+    const useWalletAccountSpy = jest.spyOn(
+        useWalletAccountModule,
+        'useWalletAccount',
+    );
+    const useWalletConnectedSpy = jest.spyOn(
+        useWalletConnectedModule,
+        'useWalletConnected',
+    );
+    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const useAdminStatusSpy = jest.spyOn(
+        useAdminStatusModule,
+        'useAdminStatus',
+    );
+    const nonAdminOnboardingSpy = jest.spyOn(
+        nonAdminOnboardingModule,
+        'NonAdminOnboarding',
+    );
+
+    const adminPlugin = generateDaoPlugin({ slug: 'admin' });
+    const dao = generateDao({
+        address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
+        network: Network.ETHEREUM_MAINNET,
+    });
+
+    beforeEach(() => {
+        useWalletAccountSpy.mockReturnValue({
+            address: undefined,
+            chainId: 1,
+            isConnecting: false,
+            isReconnecting: false,
+        });
+        useWalletConnectedSpy.mockReturnValue(false);
+        useEnsNameSpy.mockReturnValue({
+            data: null,
+            isLoading: false,
+        } as unknown as IUseEnsNameReturn);
+        useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useAdminStatusSpy.mockReturnValue({
+            isAdminMember: false,
+            isLoading: false,
+            adminPlugin,
+        });
+        nonAdminOnboardingSpy.mockReturnValue(<div>non-admin-onboarding</div>);
+    });
+
+    afterEach(() => {
+        useWalletAccountSpy.mockReset();
+        useWalletConnectedSpy.mockReset();
+        useEnsNameSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        useAdminStatusSpy.mockReset();
+        nonAdminOnboardingSpy.mockReset();
+    });
+
+    const createTestComponent = (
+        props?: Partial<IDashboardOnboardingProps>,
+    ) => {
+        const completeProps: IDashboardOnboardingProps = { dao, ...props };
+
+        return (
+            <GukModulesProvider>
+                <DashboardOnboarding {...completeProps} />
+            </GukModulesProvider>
+        );
+    };
+
+    it('links the admins to the members page of the DAO', () => {
+        render(createTestComponent());
+
+        expect(nonAdminOnboardingSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                viewAdminsHref: `/dao/${Network.ETHEREUM_MAINNET}/${dao.address}/members?members=admin`,
+            }),
+            undefined,
+        );
+    });
+
+    it('links the admins to the members of the workspace scope inside a workspace', () => {
+        render(
+            createTestComponent({
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        expect(nonAdminOnboardingSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                viewAdminsHref: '/members?ws=abc&scope=scope-id&members=admin',
+            }),
+            undefined,
+        );
+    });
+});

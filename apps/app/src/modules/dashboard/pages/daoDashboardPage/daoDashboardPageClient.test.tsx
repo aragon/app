@@ -20,6 +20,7 @@ import {
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { DashboardOnboarded } from '../../components/dashboardOnboarded';
+import { DashboardOnboarding } from '../../components/dashboardOnboarding';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
@@ -30,7 +31,9 @@ jest.mock('../../components/dashboardOnboarded', () => ({
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
-    DashboardOnboarding: () => <div data-testid="dashboard-onboarding-mock" />,
+    DashboardOnboarding: jest.fn(() => (
+        <div data-testid="dashboard-onboarding-mock" />
+    )),
 }));
 
 describe('<DaoDashboardPageClient /> component', () => {
@@ -338,6 +341,33 @@ describe('<DaoDashboardPageClient /> component', () => {
             expect(
                 screen.queryByText('dashboard-onboarded'),
             ).not.toBeInTheDocument();
+        });
+
+        it('hands the onboarding the workspace selection of the page', () => {
+            const workspaceParams = { ws: 'abc', scope: 'scope-id' };
+            // Inside a workspace the DAO address is checksummed for the account links, so it has to be a valid one.
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
+                    }),
+                }),
+            );
+            useAdminStatusSpy.mockReturnValue({
+                isAdminMember: false,
+                isLoading: false,
+                adminPlugin: { address: '0x1', slug: 'admin' } as ReturnType<
+                    typeof useAdminStatusModule.useAdminStatus
+                >['adminPlugin'],
+            });
+            useDaoPluginsSpy.mockReturnValue(undefined);
+
+            render(createTestComponent({ workspaceParams }));
+
+            expect(DashboardOnboarding).toHaveBeenCalledWith(
+                expect.objectContaining({ workspaceParams }),
+                undefined,
+            );
         });
 
         it('renders DashboardOnboarding for non-admin users when admin plugin is present', () => {

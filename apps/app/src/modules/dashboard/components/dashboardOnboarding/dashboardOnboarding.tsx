@@ -7,6 +7,10 @@ import { useWalletConnected } from '@/modules/application/hooks/useWalletConnect
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import type { ICreateProcessDetailsDialogParams } from '@/modules/createDao/dialogs/createProcessDetailsDialog';
 import { daoMembersPageFilterParam } from '@/modules/governance/pages/daoMembersPage';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useAdminStatus } from '@/shared/hooks/useAdminStatus';
@@ -19,12 +23,16 @@ export interface IDashboardOnboardingProps {
      * The DAO data.
      */
     dao: IDao;
+    /**
+     * Workspace selection of the page, set when the dashboard is the overview of a workspace account.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
     props,
 ) => {
-    const { dao } = props;
+    const { dao, workspaceParams } = props;
 
     const { open } = useDialogContext();
     const { address } = useWalletAccount();
@@ -72,7 +80,13 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
         );
     }
 
-    const viewAdminsHref = `${daoUrl}/members?${daoMembersPageFilterParam}=${adminPlugin?.slug ?? ''}`;
+    // Inside a workspace the members are the section of the workspace, scoped to this DAO by the carried selection.
+    const viewAdminsHref =
+        workspaceParams == null
+            ? `${daoUrl}/members?${daoMembersPageFilterParam}=${adminPlugin?.slug ?? ''}`
+            : workspaceUrlUtils.getSectionUrl('members', workspaceParams, {
+                  [daoMembersPageFilterParam]: adminPlugin?.slug,
+              });
 
     return (
         <NonAdminOnboarding

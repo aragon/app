@@ -129,7 +129,10 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
             <Page.Content>
                 <Page.Main>
                     {isOnboarding ? (
-                        <DashboardOnboarding dao={dao} />
+                        <DashboardOnboarding
+                            dao={dao}
+                            workspaceParams={workspaceParams}
+                        />
                     ) : (
                         <DashboardOnboarded
                             dao={dao}

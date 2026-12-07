@@ -89,6 +89,35 @@ describe('<WorkspaceAccountSettingsPage /> component', () => {
         });
     });
 
+    it('hands the settings page the workspace selection of the page', async () => {
+        render(
+            await createTestComponent({
+                searchParams: Promise.resolve({
+                    ws: 'workspace-id',
+                    scope: accountId,
+                }),
+            }),
+        );
+
+        expect(daoSettingsPageMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                workspaceParams: { ws: 'workspace-id', scope: accountId },
+            }),
+            undefined,
+        );
+    });
+
+    it('hands the settings page an empty selection when the URL carries none', async () => {
+        render(await createTestComponent());
+
+        expect(daoSettingsPageMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                workspaceParams: { ws: undefined, scope: undefined },
+            }),
+            undefined,
+        );
+    });
+
     it('renders the 404 page when the workspaces feature is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);
 

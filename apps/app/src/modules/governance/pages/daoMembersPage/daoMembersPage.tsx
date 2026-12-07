@@ -1,4 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { cmsService, daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoOptions } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -25,28 +29,24 @@ export interface IDaoMembersPageProps {
      * Whether to show body plugin filters in "dropdown" variant.
      */
     showFiltersAsDropdown?: boolean;
+    /**
+     * Workspace selection of the page, set when the page is the members of a workspace account.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const daoMembersCount = 18;
 
 /**
- * TODO: every URL this page and `DaoMemberDetailsPage` build is a `/dao/…` URL, so a reader who reached them
- * through `WorkspaceAccountMembersPage` / `WorkspaceAccountMemberDetailsPage` is dropped out of the workspace by
- * the next click. Three exits, to be closed together:
- *
- * - the rows of `DaoMemberListDefault` link to `daoUtils.getDaoUrl(dao, 'members/{address}')`;
- * - the no-visible-body redirect below points at the DAO dashboard;
- * - `DaoMemberDetailsPage` redirects a non-checksummed address to `/dao/…` and its invalid-address error links
- *   there too, which is what makes a hand-typed or shared lowercase workspace URL leave the workspace.
- *
- * The fix is to make the base URL of these pages a parameter rather than always `daoUtils.getDaoUrl`, so the
- * workspace pages can pass their own account-scoped base. Alternatively, the utility can be updated to serve
- * workspace-scoped URLS as well for now. Either way the shape already exists: the workspace hands
- * `DaoMemberDetailsPage` the body through the `members` search parameter.
+ * TODO: the rows of `DaoMemberListDefault` still link to `daoUtils.getDaoUrl(dao, 'members/{address}')`, so a reader
+ * who reached this page through `WorkspaceAccountMembersPage` is dropped out of the workspace by opening a member.
+ * The workspace member URL also carries the body differently (`vote` and `proposals` rather than `members`, see
+ * `WorkspaceMemberListDefault`). The no-visible-body redirect below and the fallbacks of `DaoMemberDetailsPage`
+ * already stay in the workspace through `workspaceParams`.
  */
 
 export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {
-    const { params, showFiltersAsDropdown } = props;
+    const { params, showFiltersAsDropdown, workspaceParams } = props;
     const daoPageParams = await params;
 
     if (!networkUtils.isValidNetwork(daoPageParams.network)) {
@@ -90,8 +90,11 @@ export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {
     );
 
     if (!plugins.length) {
-        const daoUrl = daoUtils.getDaoUrl(dao, 'dashboard')!;
-        return <RedirectToUrl url={daoUrl} />;
+        const dashboardUrl =
+            workspaceParams == null
+                ? daoUtils.getDaoUrl(dao, 'dashboard')!
+                : workspaceUrlUtils.getSectionUrl('overview', workspaceParams);
+        return <RedirectToUrl url={dashboardUrl} />;
     }
 
     const bodyPlugin = plugins[0];

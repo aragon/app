@@ -44,6 +44,7 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import { WorkspaceListItemSummary } from '../workspaceListItemSummary';
@@ -344,6 +345,8 @@ export const WorkspaceTransactionListItem: React.FC<
     const { t } = useTranslations();
     const { copy } = useGukModulesContext();
     const headerCopy = copy.transactionDataListItemStructure;
+    // The proposal link of an execution keeps the selection of the list.
+    const { ws, scope } = useWorkspaceUrlParams();
     const queryClient = useQueryClient();
 
     const row = getRow(transaction, account?.type, dao);
@@ -515,63 +518,62 @@ export const WorkspaceTransactionListItem: React.FC<
                             assetSymbol={row.transaction.token.symbol}
                             chainId={
                                 networkDefinitions[row.transaction.network].id
-                            }
-                            recipient={{ address: row.transaction.toAddress }}
-                            sender={{ address: row.transaction.fromAddress }}
-                        />
-                    )}
-                    {row.kind === 'safe' && (
-                        <div className="flex w-full flex-col gap-y-related--8-12">
-                            {workspaceTransactionUtils.isPendingExecution(
-                                row.transaction,
-                            ) && (
-                                <>
-                                    <SafeTransactionVoting
+                            }recipient={{ address: row.transaction.toAddress }}
+                        sender={{ address: row.transaction.fromAddress }}
+                    />
+                )}
+                {row.kind === 'safe' && (
+                    <div className="flex w-full flex-col gap-y-related--8-12">
+                        {workspaceTransactionUtils.isPendingExecution(
+                            row.transaction,
+                        ) && (
+                            <>
+                                <SafeTransactionVoting
+                                    network={row.transaction.network}
+                                    onRejectionSigned={() =>
+                                        awaitSafeState('nonceRivals')
+                                    }
+                                    onSafeStateChange={() =>
+                                        awaitSafeState('row')
+                                    }
+                                    safeAddress={
+                                        row.transaction.account.address
+                                    }
+                                    safeTxHash={row.safeTxHash}
+                                />
+                                {/* A rejection performs no action, so it has nothing to simulate. */}
+                                {!isRejection && (
+                                    <SafeTransactionSimulation
+                                        actionCount={
+                                            row.transaction.actionCount
+                                        }
                                         network={row.transaction.network}
-                                        onRejectionSigned={() =>
-                                            awaitSafeState('nonceRivals')
-                                        }
-                                        onSafeStateChange={() =>
-                                            awaitSafeState('row')
-                                        }
                                         safeAddress={
                                             row.transaction.account.address
                                         }
                                         safeTxHash={row.safeTxHash}
                                     />
-                                    {/* A rejection performs no action, so it has nothing to simulate. */}
-                                    {!isRejection && (
-                                        <SafeTransactionSimulation
-                                            actionCount={
-                                                row.transaction.actionCount
-                                            }
-                                            network={row.transaction.network}
-                                            safeAddress={
-                                                row.transaction.account.address
-                                            }
-                                            safeTxHash={row.safeTxHash}
-                                        />
-                                    )}
-                                </>
-                            )}
-                            <SafeExecutionDetails
-                                isRejection={isRejection}
-                                safeAddress={row.transaction.account.address}
-                                safeTxHash={row.safeTxHash}
-                                transaction={row.transaction}
-                            />
-                        </div>
-                    )}
-                    {row.kind === 'daoExecution' && (
-                        <div className="flex w-full flex-col gap-y-related--8-12">
-                            <TransactionExecutionDetails
-                                dao={row.dao}
-                                transaction={row.transaction}
-                            />
-                        </div>
-                    )}
-                </Accordion.ItemContent>
-            </AddressNetworkProvider>
+                                )}
+                            </>
+                        )}
+                        <SafeExecutionDetails
+                            isRejection={isRejection}
+                            safeAddress={row.transaction.account.address}
+                            safeTxHash={row.safeTxHash}
+                            transaction={row.transaction}
+                        />
+                    </div>
+                )}
+                {row.kind === 'daoExecution' && (
+                    <div className="flex w-full flex-col gap-y-related--8-12">
+                        <TransactionExecutionDetails
+                            dao={row.dao}
+                            transaction={row.transaction}
+                            workspaceParams={{ ws, scope }}
+                        />
+                    </div>
+                )}
+            </Accordion.ItemContent></AddressNetworkProvider>
         </Accordion.Item>
     );
 };

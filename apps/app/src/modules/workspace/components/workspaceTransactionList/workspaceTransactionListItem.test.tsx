@@ -14,6 +14,7 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
+import * as useWorkspaceUrlParamsModule from '../../hooks/useWorkspaceUrlParams';
 import {
     generateWorkspaceAccount,
     generateWorkspacePendingTransaction,
@@ -43,9 +44,20 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         'SafeTransactionSimulation',
     );
     const isRejectionSpy = jest.spyOn(safeTransactionUtils, 'isRejection');
+    const useWorkspaceUrlParamsSpy = jest.spyOn(
+        useWorkspaceUrlParamsModule,
+        'useWorkspaceUrlParams',
+    );
+
+    const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
 
     beforeEach(() => {
         isRejectionSpy.mockReturnValue(false);
+        useWorkspaceUrlParamsSpy.mockReturnValue({
+            ...workspaceParams,
+            workspaceId: workspaceParams.ws,
+            isPathWorkspace: false,
+        });
         assetTransferSpy.mockReturnValue(<div>asset-transfer</div>);
         transactionExecutionDetailsSpy.mockReturnValue(
             <div>execution-detail</div>,
@@ -63,6 +75,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
     afterEach(() => {
         isRejectionSpy.mockReset();
+        useWorkspaceUrlParamsSpy.mockReset();
         assetTransferSpy.mockReset();
         transactionExecutionDetailsSpy.mockReset();
         safeExecutionDetailsSpy.mockReset();
@@ -464,7 +477,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         );
     });
 
-    it('expands an execution to its detail in the context of its DAO', async () => {
+    it('expands an execution to its detail in the context of its DAO, keeping the workspace selection', async () => {
         const dao = generateDao();
         const transaction = generateWorkspaceTransaction({
             side: TransactionSide.EXECUTION,
@@ -480,7 +493,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
         expect(screen.getByText('execution-detail')).toBeInTheDocument();
         expect(transactionExecutionDetailsSpy).toHaveBeenCalledWith(
-            { dao, transaction },
+            { dao, transaction, workspaceParams },
             undefined,
         );
     });
