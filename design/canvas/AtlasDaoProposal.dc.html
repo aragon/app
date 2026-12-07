@@ -696,7 +696,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-1' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-1' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-1' }],
       statusTag: { label: 'Executed', variant: 'success' },
       description: "<h2>Summary</h2><p>Fund the Nexus Research Guild with 40,000 USDC to publish reproducible benchmarks for zk proving systems.</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() - 2 * day,
@@ -717,7 +717,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-2' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-2' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-2' }],
       statusTag: { label: 'Expired', variant: 'critical' },
       description: "<h2>Summary</h2><p>Fund a public dashboard that tracks delegate participation across ecosystem DAOs (25,000 USDC).</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() - 2 * day,
@@ -738,7 +738,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-3' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-3' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-3' }],
       statusTag: { label: 'Rejected', variant: 'critical' },
       description: "<h2>Summary</h2><p>Provide a 15,000 DAI prize pool for the Atlas Q4 hackathon tracks.</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() - 2 * day,
@@ -759,7 +759,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-4' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-4' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-4' }],
       statusTag: { label: 'Executable', variant: 'info' },
       description: "<h2>Summary</h2><p>Expand the council with a research seat to improve technical review of grant applications.</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() - 2 * day,
@@ -780,7 +780,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-5' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-5' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-5' }],
       statusTag: { label: 'Active', variant: 'info' },
       description: "<h2>Summary</h2><p>Commission an accessibility audit of the five most-used governance wallets (18,500 USDC).</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() + 6 * day + hour,
@@ -801,7 +801,7 @@ class Component extends DCLogic {
     const plugin = '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-6' }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Atlas Grants Council', href: '#nav:account:atlas:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'AGC-6' }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'AGC-6' }],
       statusTag: { label: 'Pending', variant: 'neutral' },
       description: "<h2>Summary</h2><p>Approve the 30,000 USDC operating budget for council operations, tooling and legal review in Q1 2027.</p><h2>Motivation</h2><p>The applicant team has shipped two previous milestones on time and the work is fully open source. The council reviewed the application in the monthly grants call and the scope was reduced after feedback from two council members.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Funds are released in a single transfer upon execution. The council can claw back unspent funds if milestones are missed for more than 60 days.</p>",
       endDate: Date.now() + 5 * day + 4 * hour,

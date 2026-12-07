@@ -196,7 +196,7 @@ class Component extends DCLogic {
       usersIllustration: { object: 'USERS' }, statementButton: { label: 'Add delegate statement' },
       formOpen: this.state.formOpen, txOpen: this.state.txOpen, closeForm: this.closeForm, startTx: this.startTx, closeTx: this.closeTx, txDone: this.txDone, connect: this.connect,
       yes: true, two: 2, three: 3, five: 5, seven: 7,
-      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: title }],
+      breadcrumbs: this.props.viaAll ? [{ href: '#nav:account:meridian:overview', label: 'Meridian DAO' }, { href: '#nav:all:members', label: 'Members' }, { label: title }] : [{ href: '#nav:members', label: 'Members' }, { label: title }],
       nadia: { address: '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', name: self ? 'You' : 'nadia.eth', link: '#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a' },
       dates: {
         v8: now - 1.875 * day,

@@ -44,7 +44,9 @@ The prototypes:
   accounts to start with, or creating one.
 - `CreateProposalFlow.dc.html`: the create proposal wizard for the token-voting DAO: describe, add a transfer action,
   simulate, settings, publish.
-- `SafeFlow.dc.html`: a Safe account page: balances, owners, pending transactions, review, approve and execute.
+- `SafeFlow.dc.html`: a Safe's overview: balances, queued transactions, approve and execute. The standalone
+  `/safe/[network]/[address]` page it was drawn from left the app on 7 December (APP-1523); the Safe overview now lives
+  in the workspace (`/workspace/[workspaceId]/[accountId]/overview`).
 - `AtlasDao.dc.html`: the multisig mock DAO (Atlas Grants Council): all its pages, approving and executing a proposal.
 - `NorthstarDao.dc.html`: the multi-stage mock DAO (Northstar Protocol): all its pages, body tabs on members, proposal
   stages, approve, veto, advance and execute, with Safes as voting bodies.
@@ -81,9 +83,8 @@ feature flags of the OCC environment** (new.app.aragon.org), not what users of a
   | On | `workspaces`, `linkedAccount`, `governanceDesigner`, `osxUpdates`, `aragonProfiles`, `supportChat`, `supportChatDocs`, `helpCenter`, `telegramSubscription` |
   | Off | `capitalFlowAutomation` (no Automation section in DAO settings), `existingProposalCreationCondition` (no existing conditions in the governance designer), `safeAccountPage`, `domainMemberList`, `gateAdvancedGovernance` (the exception), and the developer-only `debugPanel`, `useMocks` |
 
-  `safeAccountPage` being off means the standalone Safe account page (`SafeFlow.dc.html`) is not reachable in that
-  build. The frame is kept because the page is real code behind a flag; the Safe inside the workspace is reachable.
-  The flag values are read when a catch-up runs, not continuously: check `app-cms` when in doubt.
+  `safeAccountPage` is off, and the standalone Safe account page it gated left the app on 7 December (APP-1523), so
+  nothing is behind it any more; the Safe inside the workspace is what `SafeFlow.dc.html` shows. The flag values are read when a catch-up runs, not continuously: check `app-cms` when in doubt.
 - **Data:** mock data written for this, not any real DAO.
 
 ## How they were made
@@ -147,6 +148,15 @@ on a canvas", says what to do when a canvas's copy falls behind.
   rejection. Not drawn: loading and load-error states, the "You" mark on the connected owner's vote, the gas-refund
   warning in the review, and the error states of the create Safe transaction dialog. A rejection does not appear in
   the to-dos. None of this has been compared with a screenshot.
+- **Account / List / Object breadcrumbs (APP-1533, caught up 7 December).** A proposal or member opened from "All
+  accounts" keeps that selection and leads its breadcrumbs with the account, as the app does. The account crumb has
+  no avatar: the kit's `Breadcrumbs` `avatar` prop is newer than the canvas's kit copy (check `meta.ref` in the
+  canvas's `tokens.json`; run the design sync to get it). Only the Meridian, Atlas and Northstar pages and the
+  Workspace prototype change; the standalone DAO prototypes still start at the list. Not drawn: the detail pages of
+  an account with no prototype, and the breadcrumb on process pages (the app does not add one).
+- **Safes syncing (APP-1571, caught up 7 December).** A workspace's Safes are now registered for tracking when it
+  opens; until a Safe is synced, Assets and Transactions show an info alert ("This Safe is being synced…", later "…is
+  taking longer than usual…") and the Safe's totals read as unknown instead of zero. A transient state, not drawn.
 - **Create proposal from the workspace** exits back to the workspace by carrying the account on the link. That works
   in the local check; whether the canvas keeps it when following a link between frames is not confirmed. If it does
   not, the wizard exits to the DAO as before. The "+ Proposal" buttons on an account's own pages inside the

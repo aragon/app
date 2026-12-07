@@ -220,7 +220,7 @@ class Component extends DCLogic {
     }
     return {
       click: this.click, m, title, btn, yes: true, no: false, noSteps: [], two: 2, three: 3, five: 5, four: 4,
-      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: title }],
+      breadcrumbs: this.props.viaAll ? [{ href: '#nav:account:northstar:overview', label: 'Northstar Protocol' }, { href: '#nav:all:members', label: 'Members' }, { label: title }] : [{ href: '#nav:members', label: 'Members' }, { label: title }],
       vbody: vb, setVbody: (x) => { if (typeof x === 'string' && x) this.setState({ vbody: x }); },
       v, vshow, vCount: votes.length, pr, pshow, pCount: mine.length,
       emptyVotes: { heading: 'No votes found', description: vb === 'c' || vb === 'g' ? 'Safe confirmations are not indexed as votes.' : 'This member has not voted in this body yet.' },

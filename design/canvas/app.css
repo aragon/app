@@ -1026,6 +1026,8 @@
 /* ---- Aragon logo: aragonLogo.tsx (sm h-6, md h-8, lg h-10; responsiveIconOnly shows the mark below md) ---- */
 .aragon-logo { display: block; width: auto; color: var(--guk-text-accent-primary); }
 .aragon-logo--white { color: var(--guk-text-accent-inverse); }
+.aragon-logo--inherit { color: inherit; }
+.aragon-logo--xs { height: 16px; }
 .aragon-logo--sm { height: 24px; }
 .aragon-logo--lg { height: 40px; }
 .aragon-logo--mark { display: none; }

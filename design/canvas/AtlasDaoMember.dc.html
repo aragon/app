@@ -164,7 +164,7 @@ class Component extends DCLogic {
     return {
       click: this.click, yes: true, one: 1, three: 3, five: 5,
       m, title: m.ens, votes, voteCount, created, createdCount,
-      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: m.ens }],
+      breadcrumbs: this.props.viaAll ? [{ href: '#nav:account:atlas:overview', label: 'Atlas Grants Council' }, { href: '#nav:all:members', label: 'Members' }, { label: m.ens }] : [{ href: '#nav:members', label: 'Members' }, { label: m.ens }],
       daos: { meridian: '0xc8c322384903ee8f11f511b71d0504237886bcde', solace: '0xe2f001c33fca00ad672f2a79abbcd567803178ee', harbor: '0x506b251c4cefd8a679955e7d17c8968b3d994693' },
       addressLink: { href: 'https://etherscan.io/address/' + m.address, isOnchainEntity: true }
     };

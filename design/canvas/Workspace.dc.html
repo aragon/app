@@ -16,7 +16,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="app-page app-page--sidebar">
   <div class="app-shell">
-    <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{todoRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-disconnect="{{disconnect}}" on-add-account="{{openAddAccounts}}" extra-accounts="{{extraAccounts}}" workspace-id="{{wsId}}" workspace-name="{{wsName}}" workspaces="{{wsRows}}" on-workspace="{{switchWorkspace}}" on-workspace-created="{{createWorkspace}}" hint-size="256px,900px"></dc-import>
+    <dc-import name="WsNav" scope="{{navScope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{todoRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-disconnect="{{disconnect}}" on-add-account="{{openAddAccounts}}" extra-accounts="{{extraAccounts}}" workspace-id="{{wsId}}" workspace-name="{{wsName}}" workspaces="{{wsRows}}" on-workspace="{{switchWorkspace}}" on-workspace-created="{{createWorkspace}}" hint-size="256px,900px"></dc-import>
 
     <div class="app-column">
       <div class="dao-slot">
@@ -48,13 +48,13 @@
           <dc-import name="DaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="DaoProposal" via-all="{{viaAll}}" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="DaoMember" via-all="{{viaAll}}" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_assets}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -75,13 +75,13 @@
           <dc-import name="AtlasDaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AtlasDaoProposal" via-all="{{viaAll}}" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AtlasDaoMember" via-all="{{viaAll}}" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_assets}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -102,13 +102,13 @@
           <dc-import name="NorthstarDaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="NorthstarDaoProposal" via-all="{{viaAll}}" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="NorthstarDaoMember" via-all="{{viaAll}}" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_assets}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -178,7 +178,8 @@
 //                                   transactions | permissions | settings | process:<slug>
 //   '<target>' (no prefix)          the same scope: inside an account it stays in that account ('dashboard' = overview). Bare proposal:/member: targets
 //                                   from the all-accounts scope (and from the Safe, which has none) open in the account the slug belongs to (MGP- Meridian,
-//                                   AGC- Atlas, NSP- Northstar; members: Meridian). A Safe has no proposals, permissions or process pages (workspaceSectionScopes):
+//                                   AGC- Atlas, NSP- Northstar; members: Meridian). From all accounts the sidebar keeps "All accounts" (navScope) and the page's
+//                                   breadcrumbs lead with the account (viaAll: Account / List / Object); the list crumb returns to the all-accounts list. A Safe has no proposals, permissions or process pages (workspaceSectionScopes):
 //                                   those targets open its overview, as WorkspaceSectionGuard does.
 // Every page part also gets wallet, onConnect() and scope. Pages by account: DAOs use the Dao* / AtlasDao* / NorthstarDao* parts, the overview and to-dos
 // use WsAccountOverview / WsAccountTodos. The Safe (id 'safe') shows, as the app does: Transactions = WsTransactions (scope safe), Assets = WsAssets (scope safe),
@@ -215,7 +216,7 @@ const SAFE_TXS = [
 class Component extends DCLogic {
   // Opened from CreateProposalFlow.dc.html's exit: ?account=<meridian|atlas|northstar>&page=proposals lands on that account's proposals page.
   static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } return ['meridian', 'atlas', 'northstar'].indexOf(a) >= 0 && q.get('page') === 'proposals' ? { ...w, scope: a, page: 'proposals' } : w; } catch (e) { return {}; } }
-  state = { scope: 'all', page: 'overview', param: '', wallet: '', dialog: '', ws: 'meridian', wsSeq: 0, workspaces: [], safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
+  state = { scope: 'all', page: 'overview', param: '', viaAll: false, wallet: '', dialog: '', ws: 'meridian', wsSeq: 0, workspaces: [], safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
   poll = null;
   sig = '';
   componentDidMount() {
@@ -276,7 +277,7 @@ class Component extends DCLogic {
       if (t.indexOf('all:') === 0) t = t.slice(4);
       const section = t.indexOf('account:') === 0 ? 'overview' : t.split(':')[0];
       const page = ['todos', 'proposals', 'transactions', 'assets', 'members'].indexOf(section) >= 0 ? section : 'overview';
-      this.setState({ scope: 'all', page, param: '' }, this.scrollTop);
+      this.setState({ scope: 'all', page, param: '', viaAll: false }, this.scrollTop);
       return;
     }
     let scope = this.state.scope;
@@ -292,6 +293,9 @@ class Component extends DCLogic {
     const param = i < 0 ? '' : t.slice(i + 1);
     if (page === 'dashboard' || page === '') page = 'overview';
     const byParam = () => (page === 'proposal' && /^AGC-/.test(param) ? 'atlas' : page === 'proposal' && /^NSP-/.test(param) ? 'northstar' : 'meridian');
+    // A proposal or member opened from All accounts keeps that selection, as the app does (Account / List / Object breadcrumbs, APP-1533): the page
+    // itself still draws the account's parts, so only the sidebar (navScope) and the breadcrumbs (viaAll) know.
+    const viaAll = scope === 'all' && (page === 'proposal' || page === 'member');
     if (scope === 'all' && (page === 'proposal' || page === 'member' || page === 'process' || page === 'permissions' || page === 'settings')) scope = byParam();
     if (scope !== 'all' && ACCOUNTS.indexOf(scope) < 0) scope = 'meridian';
     if (scope === 'safe') {
@@ -299,7 +303,7 @@ class Component extends DCLogic {
       if (page === 'proposal' || page === 'member') scope = byParam();
       else if (page === 'proposals' || page === 'permissions' || page === 'process') page = 'overview';
     }
-    this.setState({ scope, page, param }, this.scrollTop);
+    this.setState({ scope, page, param, viaAll }, this.scrollTop);
   };
   safeView() {
     const s = this.state;
@@ -369,7 +373,7 @@ class Component extends DCLogic {
     const active = page === 'proposal' ? 'proposals' : page === 'member' ? 'members' : page === 'process' ? 'settings' : page;
     const safe = this.safeView();
     return {
-      yes: true, nav: this.nav, show, scope, active, param: this.state.param,
+      yes: true, nav: this.nav, show, scope, navScope: this.state.viaAll && (page === 'proposal' || page === 'member') ? 'all' : scope, viaAll: !!this.state.viaAll && (page === 'proposal' || page === 'member'), active, param: this.state.param,
       safe, safeApply: this.safeApply, todoRows: this.state.wallet === 'connected' && !openWs ? this.todoRows(safe) : [],
       wallet: this.state.wallet, connect: this.connect, openUser: this.openUser,
       dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user', welcome: this.state.dialog === 'welcome', addAccounts: this.state.dialog === 'addAccounts', createAccount: this.state.dialog === 'createAccount' },

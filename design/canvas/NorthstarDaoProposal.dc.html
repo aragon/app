@@ -403,7 +403,7 @@ class Component extends DCLogic {
     return {
       click: this.click,
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5, six: 6, fifty: 50, supply: 100000000, noSteps: [],
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
+      breadcrumbs: this.props.viaAll ? [{ label: 'Northstar Protocol', href: '#nav:account:northstar:overview' }, { label: 'Proposals', href: '#nav:all:proposals' }, { label: 'NSP-' + n }] : [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
       p, s0: s0o, s1: s1o, council, guardian, core, tv, cv: rowsOf(cvList, 3), tvv: rowsOf(tvList, 7),
       hideVotes: ['VOTES'],
       safeBrand: { logo: 'assets/safeWallet.png', label: 'Safe{Wallet}' },
