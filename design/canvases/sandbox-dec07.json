@@ -164,6 +164,37 @@
     "canvas": "https://claude.ai/artifact/HjAJrHfs7UMZFNrDQDQ1wo",
     "branch": "claude/zealous-ride-wnga4q",
     "canvasVersion": "1796659314-5936",
+    "intent": "Lets someone delete a workspace from the workspace settings page. Because a workspace exists only in the browser, they are offered an export first, then asked to confirm.",
+    "states": [
+        {
+            "name": "Workspace settings",
+            "reach": "Workspace prototype: workspace menu, then Workspace settings."
+        },
+        {
+            "name": "Delete workspace section",
+            "reach": "Bottom of the settings page, under Accounts."
+        },
+        {
+            "name": "Export before deleting?",
+            "reach": "Click Delete workspace on the settings page. Export and continue exports, then goes to the confirmation; Skip goes straight to it; closing the dialog cancels."
+        },
+        {
+            "name": "Delete confirmation",
+            "reach": "Export and continue or Skip in the export dialog. Delete workspace deletes it; Cancel closes."
+        },
+        {
+            "name": "After deleting",
+            "reach": "Confirm the delete. With another workspace left, that one opens; with none left, the getting-started screen opens."
+        },
+        {
+            "name": "Export fails (not on the canvas; assumed, not confirmed by the designer)",
+            "reach": "Stay on the export dialog and show the error the Storage card's Export workspace shows. Do not continue to the confirmation."
+        },
+        {
+            "name": "Delete fails (not on the canvas; assumed, not confirmed by the designer)",
+            "reach": "Keep the workspace and the confirmation open and show an error."
+        }
+    ],
     "base": "claude/zealous-ride-wnga4q",
     "sourceCommit": "e5c7dd8fb088c25c558794dd8db02c4f336fe182",
     "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
