@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
@@ -113,7 +113,7 @@ describe('<GaugeVoterVoteDialog /> component', () => {
         );
     };
 
-    it('shows each gauge with its name, and the full address in the popover', async () => {
+    it('shows each gauge with its own name and its address, your name and the full address in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [gaugeA.address]: 'Main gauge' }}>
                 <DialogAddressBoundary
@@ -129,7 +129,15 @@ describe('<GaugeVoterVoteDialog /> component', () => {
         );
 
         expect(screen.getByText('Gauge A')).toBeInTheDocument();
-        await expectSigningAddress('Main gauge', gaugeA.address);
+        await expectSigningAddress(
+            addressUtils.truncateAddress(gaugeA.address),
+            gaugeA.address,
+        );
+        expect(
+            screen
+                .getAllByRole('tooltip')
+                .some((popover) => popover.textContent?.includes('Main gauge')),
+        ).toBe(true);
     });
 
     it('initializes each gauge with the equal-default weight of "1" when there are no existing votes', () => {
