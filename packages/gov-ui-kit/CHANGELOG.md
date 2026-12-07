@@ -1,5 +1,19 @@
 # @aragon/gov-ui-kit
 
+## 3.3.0
+
+### Minor Changes
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Add an optional `avatar` to the `Breadcrumbs` links, rendered before the label inside the link
+
+### Patch Changes
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Truncate the `Breadcrumbs` path links when the trail is too long for its container, instead of collapsing the current page and overflowing into the tag
+
+- [#1645](https://github.com/aragon/app/pull/1645) [`a6145a1`](https://github.com/aragon/app/commit/a6145a1a580efe95cce347e25811b71726efd7b2) Thanks [@tyhonchik](https://github.com/tyhonchik)! - `DataList.Filter` passes text typed into its server-rendered search input before hydration to `onSearchValueChange`, instead of dropping it.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - `Dropdown.Item` draws the checkmark of a selected item in the accent colour, and its label wrapper is a `div` that fills the row, so an item can hold block content such as a `Tag`. The app alias `icon-accent-selected-nav` is removed: the navigation uses `icon-accent-selected`.
+
 ## 3.2.0
 
 ### Minor Changes
