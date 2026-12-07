@@ -1,8 +1,12 @@
 'use client';
 
-import type { IWorkspaceAssetListMetadata } from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceAssetListMetadata,
+    WorkspaceQueryServiceKey,
+} from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
+import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 import { WorkspaceSafeAsideCard } from '../workspaceSafeAsideCard';
 
 export interface IWorkspaceSafeAssetsAsideCardProps {
@@ -22,13 +26,18 @@ export interface IWorkspaceSafeAssetsAsideCardProps {
 
 /**
  * Assets aside card of a Safe account of a workspace: the Safe card fed with the asset stats of that single account.
+ * While the Safe is being synced its totals are not known yet, so they read as unknown rather than as zero.
  */
 export const WorkspaceSafeAssetsAsideCard: React.FC<
     IWorkspaceSafeAssetsAsideCardProps
 > = (props) => {
     const { account, label, metadata } = props;
 
-    const { stats } = useWorkspaceAssetStats(metadata);
+    const { isSyncing } = useWorkspaceSyncingSafes(
+        [account],
+        WorkspaceQueryServiceKey.ASSET_LIST,
+    );
+    const { stats } = useWorkspaceAssetStats(isSyncing ? undefined : metadata);
 
     return (
         <WorkspaceSafeAsideCard account={account} stats={stats} title={label} />

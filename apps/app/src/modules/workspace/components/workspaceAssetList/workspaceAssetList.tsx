@@ -2,6 +2,7 @@
 
 import {
     AlertCard,
+    AlertInline,
     AssetDataListItem,
     DataListContainer,
     DataListPagination,
@@ -11,11 +12,13 @@ import {
 import { useEffect } from 'react';
 import { AssetList } from '@/modules/finance/components/assetList';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type {
-    IGetWorkspaceAssetListParams,
-    IWorkspaceAccountRef,
+import {
+    type IGetWorkspaceAssetListParams,
+    type IWorkspaceAccountRef,
+    WorkspaceQueryServiceKey,
 } from '../../api/workspaceQueryService';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
+import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 
 /**
  * Parameters of the list's query. Exposed so other components can read the list's first page, and the totals it
@@ -76,6 +79,12 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
 
     const isSingleAccount = accounts.length === 1;
 
+    // A Safe being synced has no rows yet: say they are on the way, and read the list again until they arrive.
+    const { isSyncing, isDelayed, refetchInterval } = useWorkspaceSyncingSafes(
+        accounts,
+        WorkspaceQueryServiceKey.ASSET_LIST,
+    );
+
     const {
         onLoadMore,
         assetList,
@@ -86,7 +95,7 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
         errorState,
     } = useWorkspaceAssetListData(
         buildWorkspaceAssetListParams(accounts, pageSize),
-        { enabled: accounts.length > 0, isSingleAccount },
+        { enabled: accounts.length > 0, isSingleAccount, refetchInterval },
     );
 
     useEffect(() => {
@@ -105,6 +114,14 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
 
     return (
         <div className="flex flex-col gap-group-stepped">
+            {isSyncing && (
+                <AlertInline
+                    message={t(
+                        `app.workspace.workspaceAssetList.syncing.${isDelayed ? 'delayedDescription' : 'description'}${isSingleAccount ? 'Single' : ''}`,
+                    )}
+                    variant="info"
+                />
+            )}
             {unavailableAccounts.length > 0 && (
                 <AlertCard
                     message={t(

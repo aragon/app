@@ -10,6 +10,7 @@ import {
 import type { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceAccountInfos } from '../useWorkspaceAccountInfos';
 import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
 
 /**
@@ -115,18 +116,9 @@ export const useWorkspaceAccountOptions =
         );
 
         const accounts = workspace?.accounts;
-        const accountRefs = useMemo(
-            () =>
-                (accounts ?? []).map(({ network, address }) => ({
-                    network,
-                    address,
-                })),
-            [accounts],
-        );
-        const { data: accountInfos } = useWorkspaceAccounts(
-            { body: { accounts: accountRefs } },
-            { enabled: accountRefs.length > 0 },
-        );
+        const { data: accountInfos } = useWorkspaceAccountInfos(accounts, {
+            enabled: accounts != null && accounts.length > 0,
+        });
 
         const isAllAccounts = scope == null;
 

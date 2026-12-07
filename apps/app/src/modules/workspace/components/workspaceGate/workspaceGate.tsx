@@ -7,12 +7,14 @@ import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Page } from '@/shared/components/page';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
+    type IWorkspaceAccount,
     useDefaultWorkspaceId,
     useWorkspace,
     WorkspaceRegistryScope,
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
+import { useTrackWorkspaceSafes } from '../../hooks/useTrackWorkspaceSafes';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import {
     workspaceParam,
@@ -20,6 +22,8 @@ import {
 } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceGateNotFound } from './workspaceGateNotFound';
+
+const noAccounts: IWorkspaceAccount[] = [];
 
 export interface IWorkspaceGateProps {
     /**
@@ -52,6 +56,10 @@ export interface IWorkspaceGateProps {
  * Every page below runs with at least one workspace: the default one is created first when the persistent registry
  * is empty (`useDefaultWorkspaceId`), before any state above shows. A demo workspace lives in a registry of its own, so
  * its pages never touch the persistent one, which would also drop the demo registry.
+ *
+ * Once the workspace has loaded, its Safes are registered for tracking (`useTrackWorkspaceSafes`), however the
+ * workspace came to hold them - created, imported, added to or opened from an older registry. The call runs beside the
+ * pages and never holds them back.
  */
 export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
     const { children } = props;
@@ -75,6 +83,9 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
         { urlParams: { id: workspaceId ?? '' } },
         { enabled: workspaceId != null, retry: false },
     );
+
+    // Every write to the accounts invalidates the workspace, so a Safe added later is tracked as soon as it lands.
+    useTrackWorkspaceSafes(workspace.data?.accounts ?? noAccounts);
 
     // A disabled query stays pending, so the default workspace is only waited for where it is read.
     const isDefaultPending = !isDemo && defaultWorkspaceIdQuery.isPending;

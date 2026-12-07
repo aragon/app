@@ -36,6 +36,7 @@ describe('<WorkspaceGate /> component', () => {
     const replaceMock = jest.fn();
 
     const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+    const trackAccountsSpy = jest.spyOn(workspaceQueryService, 'trackAccounts');
 
     const scopeAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
     const scope = `ethereum-sepolia-${scopeAddress}`;
@@ -104,6 +105,7 @@ describe('<WorkspaceGate /> component', () => {
         usePathnameSpy.mockReset();
         replaceMock.mockReset();
         getAccountsSpy.mockReset();
+        trackAccountsSpy.mockReset();
         localStorage.clear();
     });
 
@@ -136,6 +138,51 @@ describe('<WorkspaceGate /> component', () => {
         expect(getWorkspaceSpy).toHaveBeenCalledWith(
             expect.objectContaining({ urlParams: { id: 'demo' } }),
         );
+    });
+
+    it('asks to track the Safes of the loaded workspace and renders the page even when that fails', async () => {
+        const safeAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const safe = {
+            id: `${Network.ETHEREUM_SEPOLIA}-${safeAddress}`,
+            type: WorkspaceAccountType.SAFE,
+            network: Network.ETHEREUM_SEPOLIA,
+            address: safeAddress,
+        };
+        const dao = {
+            ...safe,
+            id: `${Network.ETHEREUM_SEPOLIA}-${scopeAddress}`,
+            type: WorkspaceAccountType.DAO,
+            address: scopeAddress,
+        };
+        getWorkspaceSpy.mockResolvedValue({
+            ...buildWorkspace(),
+            accounts: [dao, safe],
+        });
+        trackAccountsSpy.mockRejectedValue(new Error('Not found'));
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        await waitFor(() =>
+            expect(trackAccountsSpy).toHaveBeenCalledWith({
+                body: {
+                    accounts: [
+                        {
+                            network: Network.ETHEREUM_SEPOLIA,
+                            address: safeAddress,
+                        },
+                    ],
+                },
+            }),
+        );
+        expect(screen.getByText('page of demo')).toBeInTheDocument();
+    });
+
+    it('does not ask to track anything for a workspace without Safes', async () => {
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        expect(trackAccountsSpy).not.toHaveBeenCalled();
     });
 
     it('resolves the workspace on the path of a workspace page over ws', async () => {

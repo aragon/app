@@ -1,4 +1,8 @@
 export {
+    trackWorkspaceAccountsOptions,
+    useTrackWorkspaceAccounts,
+} from './useTrackWorkspaceAccounts';
+export {
     useWorkspaceAccountSuggestionList,
     workspaceAccountSuggestionListOptions,
 } from './useWorkspaceAccountSuggestionList';
