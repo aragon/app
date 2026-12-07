@@ -332,6 +332,10 @@
 .ab-review-row dd { margin: 0; min-width: 0; text-align: right; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-primary); }
 @media (min-width: 48rem) { .ab-review-row dt, .ab-review-row dd { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; } }
 
+/* DESIGN PROPOSAL (AddressBook.dc.html tweak addressUnderline = "namesOnly"): an address shown as hex has no dotted underline; a
+   name keeps it. AddressBook marks the hex triggers with data-ab-hex. */
+html[data-ab-underline="names"] [data-address-trigger][data-ab-hex] { text-decoration-line: none !important; }
+
 /* DESIGN PROPOSAL (AddressBook.dc.html tweak popoverLayout = "contactCard", AbContactCard.dc.html): with the variant on, the kit's
    address popover is hidden (only it: the Radix wrapper holding [data-address-popover]) and the contact card shows instead. */
 html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([data-address-popover]) { visibility: hidden !important; pointer-events: none !important; }
