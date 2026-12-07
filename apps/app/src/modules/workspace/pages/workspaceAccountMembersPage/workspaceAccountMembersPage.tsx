@@ -3,9 +3,9 @@
 
 import { DaoMembersPage } from '@/modules/governance/pages/daoMembersPage/daoMembersPage';
 import { Page } from '@/shared/components/page';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import type { IWorkspaceScopeAccount } from '../../utils/workspaceAccountInfoUtils';
-import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
 import { workspaceMembersCount } from '../workspaceMembersPage/workspaceMembersConstants';
 import { WorkspaceMembersPageClient } from '../workspaceMembersPage/workspaceMembersPageClient';
 
@@ -15,9 +15,9 @@ export interface IWorkspaceAccountMembersPageProps {
      */
     account: IWorkspaceScopeAccount;
     /**
-     * Workspace selection of the page, carried on by the fallbacks of the DAO members page.
+     * Route of the page, carried on by the fallbacks of the DAO members page.
      */
-    workspaceParams: IWorkspaceUrlParams;
+    route: DaoRoute;
 }
 
 /**
@@ -28,7 +28,7 @@ export interface IWorkspaceAccountMembersPageProps {
 export const WorkspaceAccountMembersPage: React.FC<
     IWorkspaceAccountMembersPageProps
 > = (props) => {
-    const { account, workspaceParams } = props;
+    const { account, route } = props;
     const { accountId, network, address, type } = account;
 
     switch (type) {
@@ -46,8 +46,8 @@ export const WorkspaceAccountMembersPage: React.FC<
                 <DaoMembersPage
                     key={accountId}
                     params={Promise.resolve({ network, addressOrEns: address })}
+                    route={route}
                     showFiltersAsDropdown={true}
-                    workspaceParams={workspaceParams}
                 />
             );
         default:

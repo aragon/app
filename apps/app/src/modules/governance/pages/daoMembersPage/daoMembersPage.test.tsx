@@ -190,7 +190,11 @@ describe('<DaoMembersPage /> component', () => {
 
         it('redirects to the overview of the scope inside a workspace', async () => {
             const element = await createTestComponent({
-                workspaceParams: { ws: 'workspace-id', scope: 'scope-id' },
+                route: {
+                    kind: 'workspace',
+                    ws: 'workspace-id',
+                    scope: 'scope-id',
+                },
             });
 
             expect(getRedirectUrl(element)).toEqual(

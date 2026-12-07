@@ -44,7 +44,6 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import { WorkspaceListItemSummary } from '../workspaceListItemSummary';
@@ -345,8 +344,6 @@ export const WorkspaceTransactionListItem: React.FC<
     const { t } = useTranslations();
     const { copy } = useGukModulesContext();
     const headerCopy = copy.transactionDataListItemStructure;
-    // The proposal link of an execution keeps the selection of the list.
-    const { ws, scope } = useWorkspaceUrlParams();
     const queryClient = useQueryClient();
 
     const row = getRow(transaction, account?.type, dao);
@@ -569,7 +566,6 @@ export const WorkspaceTransactionListItem: React.FC<
                         <TransactionExecutionDetails
                             dao={row.dao}
                             transaction={row.transaction}
-                            workspaceParams={{ ws, scope }}
                         />
                     </div>
                 )}

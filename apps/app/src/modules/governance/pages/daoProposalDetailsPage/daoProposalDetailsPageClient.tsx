@@ -20,10 +20,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ProposalExecutionStatus } from '@/modules/governance/components/proposalExecutionStatus';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
 import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -32,9 +29,9 @@ import { ResourceLink } from '@/shared/components/resourceLink';
 import { SafeDocumentParser } from '@/shared/components/SafeDocumentParser';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { useSlotSingleFunction } from '@/shared/hooks/useSlotSingleFunction';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     actionSimulationServiceKeys,
     useLastSimulation,
@@ -65,11 +62,6 @@ export interface IDaoProposalDetailsPageClientProps {
      * The slug of the proposal.
      */
     proposalSlug: string;
-    /**
-     * Workspace selection of the page, set when the page runs inside a workspace. The breadcrumbs then lead to the
-     * workspace proposals instead of the DAO ones.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 // Matching proposal actions cannot be simulated again within 10 minutes.
@@ -78,9 +70,10 @@ const actionSimulationLimitMillis = 10 * 60 * 1000;
 export const DaoProposalDetailsPageClient: React.FC<
     IDaoProposalDetailsPageClientProps
 > = (props) => {
-    const { daoId, proposalSlug, workspaceParams } = props;
+    const { daoId, proposalSlug } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { copy } = useGukModulesContext();
     const queryClient = useQueryClient();
 
@@ -96,7 +89,6 @@ export const DaoProposalDetailsPageClient: React.FC<
 
     const accountBreadcrumb = useWorkspaceAccountBreadcrumb({
         dao,
-        workspaceParams,
     });
 
     const { networkDefinition, buildEntityUrl, chainId } = useDaoChain({
@@ -223,10 +215,12 @@ export const DaoProposalDetailsPageClient: React.FC<
     const hasStandardMetadata =
         metadataStatus === ProposalMetadataStatus.STANDARD;
 
-    const proposalsUrl =
-        workspaceParams == null
-            ? daoUtils.getDaoUrl(dao, 'proposals')
-            : workspaceUrlUtils.getSectionUrl('proposals', workspaceParams);
+    // The proposals of the workspace selection inside a workspace, of the DAO otherwise.
+    const proposalsUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'proposals',
+        dao,
+    );
     const pageBreadcrumbs = [
         ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {

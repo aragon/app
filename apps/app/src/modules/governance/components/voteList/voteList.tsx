@@ -1,6 +1,5 @@
 'use client';
 
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { PluginFilterComponent } from '@/shared/components/pluginFilterComponent';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
 import { PluginType } from '@/shared/types';
@@ -32,22 +31,11 @@ export interface IVoteListProps {
      * precedence, and the user can still switch tabs.
      */
     defaultPluginId?: string;
-    /**
-     * Workspace selection of the page, set when the list is rendered inside a workspace: the proposal rows then link
-     * to the proposal page of the workspace account instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const VoteList: React.FC<IVoteListProps> = (props) => {
-    const {
-        initialParams,
-        daoId,
-        pluginAddress,
-        isVeto,
-        defaultPluginId,
-        workspaceParams,
-    } = props;
+    const { initialParams, daoId, pluginAddress, isVeto, defaultPluginId } =
+        props;
 
     const processPlugins = useDaoPlugins({
         daoId,
@@ -78,7 +66,6 @@ export const VoteList: React.FC<IVoteListProps> = (props) => {
             value={processedPlugins?.find(
                 (plugin) => plugin.uniqueId === defaultPluginId,
             )}
-            workspaceParams={workspaceParams}
         />
     );
 };

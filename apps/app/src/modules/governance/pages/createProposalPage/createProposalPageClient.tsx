@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -11,6 +10,7 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { errorUtils } from '@/shared/utils/errorUtils';
 import { pendingTransactionManager } from '@/shared/utils/pendingTransactionManager';
@@ -29,6 +29,7 @@ import type {
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
 import { useProposalPermissionCheckGuard } from '../../hooks/useProposalPermissionCheckGuard';
 import { proposalResumeRegistry } from '../../utils/proposalResumeRegistry';
+import { proposalUrlUtils } from '../../utils/proposalUrlUtils';
 import { CreateProposalPageClientSteps } from './createProposalPageClientSteps';
 import {
     createProposalWizardId,
@@ -48,19 +49,16 @@ export interface ICreateProposalPageClientProps {
      * Exit of the wizard when the reader cannot create the proposal. Defaults to the proposals of the DAO.
      */
     exitPath?: string;
-    /**
-     * Workspace selection of the wizard, set when the wizard runs inside a workspace.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const CreateProposalPageClient: React.FC<
     ICreateProposalPageClientProps
 > = (props) => {
-    const { daoId, pluginAddress, exitPath, workspaceParams } = props;
+    const { daoId, pluginAddress, exitPath } = props;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const route = useDaoRoute();
     const returnTo = useWizardReturnTo();
 
     // Undefined only when the plugin address is unknown (e.g. a stale link to an uninstalled
@@ -122,7 +120,8 @@ export const CreateProposalPageClient: React.FC<
         return (
             <Page.Error
                 actionLink={
-                    wizardExitUrl ?? daoUtils.getDaoUrl(dao, 'proposals')
+                    wizardExitUrl ??
+                    proposalUrlUtils.getProposalsUrl(route, dao)
                 }
                 error={errorUtils.serialize(pluginNotFoundError)}
                 errorNamespace="app.governance.createProposalPage.error"
@@ -145,7 +144,6 @@ export const CreateProposalPageClient: React.FC<
             plugin,
             prepareActions,
             indexingFallbackUrl: wizardExitUrl,
-            workspaceParams,
         };
 
         // Editing the form after closing the dialog produces a new intentId, so the prior in-flight
@@ -185,9 +183,9 @@ export const CreateProposalPageClient: React.FC<
             // "New transaction" / no conflict: the user has committed to this proposal, so supersede any
             // other in-flight creation for this DAO + plugin that would otherwise keep warning forever.
             pendingTransactionManager.clearActive(conflictFilter);
-            proposalResumeRegistry.set(intentId, params);
+            proposalResumeRegistry.set(intentId, { params, route });
             trackWizardSubmit();
-            open(GovernanceDialogId.PUBLISH_PROPOSAL, { params });
+            open(GovernanceDialogId.PUBLISH_PROPOSAL, { params, route });
         };
 
         const conflicts = pendingTransactionManager.getActive(conflictFilter);
@@ -195,14 +193,16 @@ export const CreateProposalPageClient: React.FC<
         if (conflicts.length > 0) {
             // Offer to resume the conflicting in-flight creation when we still hold the params needed
             // to reopen its dialog (session-scoped; lost after a reload).
-            const resumeParams = conflicts
+            const resumeEntry = conflicts
                 .map(([id]) => proposalResumeRegistry.get(id))
                 .find((registered) => registered != null);
+            // Reopened on the route it was first opened on, which its indexing fallback was built for.
             const onResume =
-                resumeParams != null
+                resumeEntry != null
                     ? () =>
                           open(GovernanceDialogId.PUBLISH_PROPOSAL, {
-                              params: resumeParams,
+                              params: resumeEntry.params,
+                              route: resumeEntry.route,
                           })
                     : undefined;
 

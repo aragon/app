@@ -7,6 +7,7 @@ import * as ensModule from '@/modules/ens';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -76,12 +77,15 @@ describe('<DashboardOnboarding /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDashboardOnboardingProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDashboardOnboardingProps = { dao, ...props };
 
         return (
             <GukModulesProvider>
-                <DashboardOnboarding {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DashboardOnboarding {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -99,9 +103,10 @@ describe('<DashboardOnboarding /> component', () => {
 
     it('links the admins to the members of the workspace scope inside a workspace', () => {
         render(
-            createTestComponent({
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(nonAdminOnboardingSpy).toHaveBeenCalledWith(

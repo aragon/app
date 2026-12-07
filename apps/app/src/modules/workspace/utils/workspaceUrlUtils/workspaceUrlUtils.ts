@@ -1,7 +1,13 @@
-import { getAddress } from 'viem';
+// biome-ignore lint/style/noRestrictedImports: getMemberUrl also runs on server pages (member details redirect), where the gov-ui-kit client shim breaks; called with { strict: false } below.
+import { getAddress, isAddress } from 'viem';
 import type { IProposal } from '@/modules/governance/api/governanceService';
-import type { IDaoPlugin, Network } from '@/shared/api/daoService';
+import type { IDao, IDaoPlugin, Network } from '@/shared/api/daoService';
+import {
+    type DaoRoute,
+    workspaceSections,
+} from '@/shared/hooks/useDaoRoute/daoRoute';
 import type { IPageSearchParams } from '@/shared/types';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     type IWorkspaceNetworkAddress,
     workspaceUtils,
@@ -22,14 +28,7 @@ export const scopeParam = 'scope';
 /**
  * Sections served at the root, `/{section}?ws&scope`, each aggregated over the scope.
  */
-export const workspaceSections = [
-    'overview',
-    'todos',
-    'proposals',
-    'members',
-    'assets',
-    'transactions',
-] as const;
+export { workspaceSections };
 
 export type WorkspaceSection = (typeof workspaceSections)[number];
 
@@ -65,6 +64,90 @@ export type WorkspaceUrlQuery = Record<string, string | undefined>;
  * normalise either value, so a link changes the selection only where it means to.
  */
 class WorkspaceUrlUtils {
+    /** Resolves an entity or wizard page using the account that owns the destination. */
+    getDaoAccountUrl = (
+        route: DaoRoute,
+        account: IWorkspaceNetworkAddress & Partial<Pick<IDao, 'ens'>>,
+        path: string,
+        query?: WorkspaceUrlQuery,
+    ): string =>
+        route.kind === 'workspace'
+            ? this.getAccountUrl(account, path, route, query)
+            : daoUtils.getDaoUrl(account, path)!;
+
+    /**
+     * URL of the page of a member of an account.
+     *
+     * The body the membership is read under travels the way each page reads it: `members` on the DAO page
+     * (`daoUtils.withMemberTab`), `vote` on the workspace page, which hands it to the DAO page. Either takes the tab ID
+     * of the body (`daoUtils.getPluginTabId`) or its plain address.
+     * @param route - Route the link is built on.
+     * @param account - Account the member belongs to; on a workspace route its address must be valid, as it is
+     * checksummed.
+     * @param address - Address of the member; a workspace route links nowhere for an invalid one.
+     * @param legacyAccount - Account for the DAO page, e.g. the DAO with its ENS name; defaults to `account`.
+     * @param body - Body to read the membership under, if known.
+     * @returns The member URL, undefined when there is none to link to.
+     */
+    getMemberUrl = (
+        route: DaoRoute,
+        account: IWorkspaceNetworkAddress,
+        address: string,
+        legacyAccount: Parameters<typeof daoUtils.getDaoUrl>[0] = account,
+        body?: string,
+    ): string | undefined => {
+        if (route.kind === 'dao') {
+            return daoUtils.withMemberTab(
+                daoUtils.getDaoUrl(legacyAccount, `members/${address}`),
+                body,
+            );
+        }
+        return isAddress(address, { strict: false })
+            ? this.getAccountUrl(
+                  account,
+                  `members/${getAddress(address)}`,
+                  route,
+                  { vote: body },
+              )
+            : undefined;
+    };
+
+    /**
+     * URL of a list: the section of the workspace, aggregated over the selection, or the page of the DAO.
+     * @param route - Route the link is built on.
+     * @param section - Section of the workspace; the overview is the dashboard of a DAO.
+     * @param dao - DAO of the list, for the DAO page.
+     * @param query - Other query parameters of the page, e.g. the selected tab.
+     * @returns The list URL, undefined on a DAO route without a DAO.
+     */
+    getDaoSectionUrl = (
+        route: DaoRoute,
+        section: WorkspaceSection,
+        dao?: Pick<IDao, 'network' | 'address'> & Partial<Pick<IDao, 'ens'>>,
+        query?: WorkspaceUrlQuery,
+    ): string | undefined => {
+        if (route.kind === 'workspace') {
+            return this.getSectionUrl(section, route, query);
+        }
+
+        const daoUrl = daoUtils.getDaoUrl(
+            dao,
+            section === 'overview' ? 'dashboard' : section,
+        );
+
+        return daoUrl == null ? undefined : this.buildUrl(daoUrl, {}, query);
+    };
+
+    /**
+     * Route of a workspace page rendered on the server, which cannot read the route of the client.
+     * @param searchParams - Search parameters of the page.
+     * @returns The workspace route, with the selection of the page.
+     */
+    getDaoRoute = (searchParams: IPageSearchParams): DaoRoute => ({
+        kind: 'workspace',
+        ...this.getUrlParams(searchParams),
+    });
+
     /**
      * URL of a section, aggregated over the scope.
      * @param section - Section of the workspace, e.g. `proposals`.

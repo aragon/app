@@ -1,12 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { cmsService, daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoOptions } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { RedirectToUrl } from '@/shared/components/redirectToUrl';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { type IDaoPageParams, PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { daoVisibilityUtils } from '@/shared/utils/daoVisibilityUtils';
@@ -30,9 +28,10 @@ export interface IDaoMembersPageProps {
      */
     showFiltersAsDropdown?: boolean;
     /**
-     * Workspace selection of the page, set when the page is the members of a workspace account.
+     * Route of the page, a workspace route when the page is the members of a workspace account. A server page cannot
+     * read the route of the client, so the workspace page passes it.
      */
-    workspaceParams?: IWorkspaceUrlParams;
+    route?: DaoRoute;
 }
 
 export const daoMembersCount = 18;
@@ -42,11 +41,11 @@ export const daoMembersCount = 18;
  * who reached this page through `WorkspaceAccountMembersPage` is dropped out of the workspace by opening a member.
  * The workspace member URL also carries the body differently (`vote` and `proposals` rather than `members`, see
  * `WorkspaceMemberListDefault`). The no-visible-body redirect below and the fallbacks of `DaoMemberDetailsPage`
- * already stay in the workspace through `workspaceParams`.
+ * already stay in the workspace through `route`.
  */
 
 export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {
-    const { params, showFiltersAsDropdown, workspaceParams } = props;
+    const { params, showFiltersAsDropdown, route = { kind: 'dao' } } = props;
     const daoPageParams = await params;
 
     if (!networkUtils.isValidNetwork(daoPageParams.network)) {
@@ -91,9 +90,9 @@ export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {
 
     if (!plugins.length) {
         const dashboardUrl =
-            workspaceParams == null
-                ? daoUtils.getDaoUrl(dao, 'dashboard')!
-                : workspaceUrlUtils.getSectionUrl('overview', workspaceParams);
+            route.kind === 'workspace'
+                ? workspaceUrlUtils.getSectionUrl('overview', route)
+                : daoUtils.getDaoUrl(dao, 'dashboard')!;
         return <RedirectToUrl url={dashboardUrl} />;
     }
 

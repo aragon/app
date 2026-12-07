@@ -14,6 +14,7 @@ import { type IDaoPlugin, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPluginFilterUrlParamModule from '@/shared/hooks/useDaoPluginFilterUrlParam';
 import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -59,14 +60,10 @@ const MockList: React.FC<IMockListProps & { itemsCount?: number }> = (
     );
 };
 
-const mockDaoProposalListProps = jest.fn();
-
 jest.mock('@/modules/governance/components/daoProposalList', () => ({
-    DaoProposalList: (props: IMockListProps) => {
-        mockDaoProposalListProps(props);
-
-        return <MockList {...props} itemsCount={mockItemsCounts.proposals} />;
-    },
+    DaoProposalList: (props: IMockListProps) => (
+        <MockList {...props} itemsCount={mockItemsCounts.proposals} />
+    ),
 }));
 
 jest.mock('@/modules/finance/components/assetList', () => ({
@@ -146,10 +143,12 @@ describe('<DashboardOnboarded /> component', () => {
         useDaoPluginFilterUrlParamSpy.mockReset();
         hasSupportedPluginsSpy.mockReset();
         createProposalOnClick.mockReset();
-        mockDaoProposalListProps.mockReset();
     });
 
-    const createTestComponent = (props?: Partial<IDashboardOnboardedProps>) => {
+    const createTestComponent = (
+        props?: Partial<IDashboardOnboardedProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IDashboardOnboardedProps = {
             dao,
             featuredDelegates: [],
@@ -158,7 +157,9 @@ describe('<DashboardOnboarded /> component', () => {
 
         return (
             <GukModulesProvider>
-                <DashboardOnboarded {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DashboardOnboarded {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -195,17 +196,7 @@ describe('<DashboardOnboarded /> component', () => {
             daoId: dao.id,
             activePlugin: processTab,
             plugins: [processTab],
-            workspaceParams: undefined,
         });
-    });
-
-    it('creates the proposal inside the workspace when the dashboard is a workspace account overview', () => {
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
-        render(createTestComponent({ workspaceParams }));
-
-        expect(useCreateProposalActionSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-        );
     });
 
     it('renders the proposal and deposit buttons next to the headings and the view all links when the lists have content', async () => {
@@ -249,19 +240,15 @@ describe('<DashboardOnboarded /> component', () => {
     });
 
     describe('inside a workspace', () => {
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        const workspaceRoute: DaoRoute = {
+            kind: 'workspace',
+            ws: 'workspace-id',
+            scope: 'scope-id',
+        };
         const selection = 'ws=workspace-id&scope=scope-id';
 
-        it('hands the workspace selection to the proposal list', () => {
-            render(createTestComponent({ workspaceParams }));
-
-            expect(mockDaoProposalListProps).toHaveBeenCalledWith(
-                expect.objectContaining({ workspaceParams }),
-            );
-        });
-
         it('links the view all links to the workspace sections, keeping the selected tabs', () => {
-            render(createTestComponent({ workspaceParams }));
+            render(createTestComponent({}, workspaceRoute));
 
             const proposalsTabId = workspaceUrlUtils.getProposalTabId(
                 dao.network,
@@ -285,7 +272,7 @@ describe('<DashboardOnboarded /> component', () => {
                 setActivePlugin: jest.fn(),
                 plugins: [pluginGroupFilter, processTab],
             });
-            render(createTestComponent({ workspaceParams }));
+            render(createTestComponent({}, workspaceRoute));
 
             const [proposalsLink] = screen.getAllByRole('link', {
                 name: /page\.viewAll$/,

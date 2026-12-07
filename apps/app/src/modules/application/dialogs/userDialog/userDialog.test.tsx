@@ -14,9 +14,11 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
 import * as ensModule from '@/modules/ens';
+import { Network } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import type { FeatureFlagSnapshot } from '@/shared/featureFlags';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDialogContext } from '@/shared/testUtils';
 import { type IUserDialogProps, UserDialog } from './userDialog';
 
@@ -37,12 +39,14 @@ describe('<UserDialog /> component', () => {
     const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const replace = jest.fn();
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+    const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
 
     beforeEach(() => {
         useRouterSpy.mockReturnValue({
             replace,
         } as unknown as AppRouterInstance);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useParamsSpy.mockReturnValue({});
         useConnectionSpy.mockReturnValue(
             {} as unknown as wagmi.UseConnectionReturnType,
         );
@@ -68,6 +72,7 @@ describe('<UserDialog /> component', () => {
         clipboardCopySpy.mockReset();
         replace.mockReset();
         useRouterSpy.mockReset();
+        useParamsSpy.mockReset();
     });
 
     const featureFlagsSnapshot: FeatureFlagSnapshot[] = [
@@ -106,6 +111,81 @@ describe('<UserDialog /> component', () => {
             </GukModulesProvider>
         );
     };
+
+    describe('member profile link', () => {
+        const userAddress = '0x95222290DD7278Aa3Ddd389Cc1E1d165CC4BAfe5';
+        const accountAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const network = Network.ETHEREUM_MAINNET;
+
+        const getProfileHref = () =>
+            screen
+                .getByTestId('member-avatar-mock')
+                .closest('a')
+                ?.getAttribute('href');
+
+        beforeEach(() => {
+            useConnectionSpy.mockReturnValue({
+                address: userAddress,
+            } as unknown as wagmi.UseConnectionReturnType);
+        });
+
+        // The dialog reads the account from the route it was opened on, as the page it was opened from named it, rather
+        // than from the live URL, which can change while the dialog is open.
+        const renderOnRoute = (route: DaoRoute) =>
+            render(
+                <DaoRouteContext.Provider value={route}>
+                    {createTestComponent()}
+                </DaoRouteContext.Provider>,
+            );
+
+        it('builds the link under the DAO of the legacy page it was opened on', () => {
+            renderOnRoute({
+                kind: 'dao',
+                account: { network, address: 'mydao.dao.eth' },
+            });
+
+            expect(getProfileHref()).toEqual(
+                `/dao/${network}/mydao.dao.eth/members/${userAddress}`,
+            );
+        });
+
+        it('builds the link under the workspace account it was opened on, keeping the selection', () => {
+            renderOnRoute({
+                kind: 'workspace',
+                ws: 'abc',
+                scope: 'scope-id',
+                account: { network, address: accountAddress.toLowerCase() },
+            });
+
+            expect(getProfileHref()).toEqual(
+                `/account/${network}/${accountAddress}/members/${userAddress}?ws=abc&scope=scope-id`,
+            );
+        });
+
+        it('ignores the account of the live URL, which a navigation can change while the dialog is open', () => {
+            useParamsSpy.mockReturnValue({
+                network,
+                addressOrEns: 'other.dao.eth',
+            });
+            renderOnRoute({
+                kind: 'workspace',
+                ws: 'abc',
+                account: { network, address: accountAddress },
+            });
+
+            expect(getProfileHref()).toEqual(
+                `/account/${network}/${accountAddress}/members/${userAddress}?ws=abc`,
+            );
+        });
+
+        it('builds no profile link on a page that names no account', () => {
+            renderOnRoute({ kind: 'workspace', ws: 'abc' });
+
+            expect(
+                screen.getByTestId('member-avatar-mock').closest('a'),
+            ).toBeNull();
+        });
+    });
 
     it('renders empty container when address is not defined', () => {
         useConnectionSpy.mockReturnValue({

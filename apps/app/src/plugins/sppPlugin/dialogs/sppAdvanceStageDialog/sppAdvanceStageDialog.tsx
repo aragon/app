@@ -8,6 +8,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { useIndexedProposalStatus } from '@/modules/governance/hooks/useIndexedProposalStatus';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { PluginInterfaceType, useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -18,8 +19,8 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import type { ISppProposal } from '../../types';
 import { sppProposalUtils } from '../../utils/sppProposalUtils';
 import { sppStageUtils } from '../../utils/sppStageUtils';
@@ -51,6 +52,8 @@ export const SppAdvanceStageDialog: React.FC<ISppAdvanceStageDialogProps> = (
     const { proposal, daoId } = location.params;
 
     const { t } = useTranslations();
+    // The route the dialog was opened on, which its links keep.
+    const route = useDaoRoute();
     const router = useRouter();
     const { data: dao } = useDao({ urlParams: { id: daoId } });
 
@@ -101,7 +104,12 @@ export const SppAdvanceStageDialog: React.FC<ISppAdvanceStageDialogProps> = (
     return (
         <TransactionDialog
             description={t('app.plugins.spp.advanceStageDialog.description')}
-            indexingFallbackUrl={daoUtils.getDaoUrl(dao, `proposals/${slug}`)}
+            indexingFallbackUrl={proposalUrlUtils.getProposalUrl(
+                route,
+                proposal,
+                dao,
+                slug,
+            )}
             network={proposal.network}
             onIndexed={handleIndexed}
             prepareTransaction={handlePrepareTransaction}

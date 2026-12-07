@@ -2,10 +2,10 @@
 
 import { invariant } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import type { Address } from 'viem';
 import { ensAvatarKey, ensTransactionUtils } from '@/modules/ens';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { Network } from '@/shared/api/daoService';
 import { usePinFile } from '@/shared/api/ipfsService/mutations';
 import {
@@ -20,6 +20,7 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper/useStepper';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { AragonProfilePreviewCard } from '../../components/aragonProfilePreviewCard';
@@ -60,15 +61,12 @@ export const AragonProfileUpdateTransactionDialog: React.FC<
     const { t } = useTranslations();
     const { close } = useDialogContext();
     const queryClient = useQueryClient();
-
-    const { network, addressOrEns } = useParams<{
-        network?: string;
-        addressOrEns?: string;
-    }>();
+    // The route the dialog was opened on: the profile link stays on the account and in the workspace it was opened on.
+    const route = useDaoRoute();
 
     const profileHref =
-        network != null && addressOrEns != null
-            ? `/dao/${network}/${addressOrEns}/members/${address}`
+        route.account != null && address != null
+            ? workspaceUrlUtils.getMemberUrl(route, route.account, address)
             : undefined;
 
     const stepper = useStepper<

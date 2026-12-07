@@ -97,7 +97,7 @@ describe('<WorkspaceMembersPage /> component', () => {
 
         expect(screen.getByTestId('account-members-mock')).toBeInTheDocument();
         expect(accountMembersMock).toHaveBeenCalledWith(
-            { account: scopeAccount, workspaceParams: {} },
+            { account: scopeAccount, route: { kind: 'workspace' } },
             undefined,
         );
         expect(WorkspaceMembersPageClient).not.toHaveBeenCalled();
@@ -116,7 +116,7 @@ describe('<WorkspaceMembersPage /> component', () => {
         );
     });
 
-    it('hands the account members the workspace selection of the page', async () => {
+    it('hands the account members the workspace route of the page', async () => {
         resolveSectionScopeSpy.mockResolvedValue(scopeAccount);
         const searchParams = { ws: 'abc', scope: accountId };
 
@@ -127,7 +127,10 @@ describe('<WorkspaceMembersPage /> component', () => {
         );
 
         expect(accountMembersMock).toHaveBeenCalledWith(
-            { account: scopeAccount, workspaceParams: searchParams },
+            {
+                account: scopeAccount,
+                route: { kind: 'workspace', ...searchParams },
+            },
             undefined,
         );
     });

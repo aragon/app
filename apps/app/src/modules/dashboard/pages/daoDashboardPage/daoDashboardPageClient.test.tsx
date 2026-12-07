@@ -12,6 +12,7 @@ import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
 import * as useDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoMetrics,
@@ -19,21 +20,17 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { DashboardOnboarded } from '../../components/dashboardOnboarded';
-import { DashboardOnboarding } from '../../components/dashboardOnboarding';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
 } from './daoDashboardPageClient';
 
 jest.mock('../../components/dashboardOnboarded', () => ({
-    DashboardOnboarded: jest.fn(() => <p>dashboard-onboarded</p>),
+    DashboardOnboarded: () => <p>dashboard-onboarded</p>,
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
-    DashboardOnboarding: jest.fn(() => (
-        <div data-testid="dashboard-onboarding-mock" />
-    )),
+    DashboardOnboarding: () => <div data-testid="dashboard-onboarding-mock" />,
 }));
 
 describe('<DaoDashboardPageClient /> component', () => {
@@ -84,6 +81,7 @@ describe('<DaoDashboardPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoDashboardPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoDashboardPageClientProps = {
             daoId: 'dao-id',
@@ -94,7 +92,9 @@ describe('<DaoDashboardPageClient /> component', () => {
         return (
             <GukModulesProvider>
                 <FeatureFlagsProvider>
-                    <DaoDashboardPageClient {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <DaoDashboardPageClient {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </FeatureFlagsProvider>
             </GukModulesProvider>
         );
@@ -130,9 +130,10 @@ describe('<DaoDashboardPageClient /> component', () => {
             generateReactQueryResultSuccess({ data: dao }),
         );
         render(
-            createTestComponent({
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(
@@ -210,24 +211,6 @@ describe('<DaoDashboardPageClient /> component', () => {
     it('renders the sections of an onboarded DAO', () => {
         render(createTestComponent());
         expect(screen.getByText('dashboard-onboarded')).toBeInTheDocument();
-    });
-
-    it('hands the sections the workspace selection of the page', () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-        // Inside a workspace the DAO address is checksummed for the account links, so it has to be a valid one.
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: generateDao({
-                    address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
-                }),
-            }),
-        );
-        render(createTestComponent({ workspaceParams }));
-
-        expect(DashboardOnboarded).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-            undefined,
-        );
     });
 
     it('renders the dao information', () => {
@@ -341,33 +324,6 @@ describe('<DaoDashboardPageClient /> component', () => {
             expect(
                 screen.queryByText('dashboard-onboarded'),
             ).not.toBeInTheDocument();
-        });
-
-        it('hands the onboarding the workspace selection of the page', () => {
-            const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-            // Inside a workspace the DAO address is checksummed for the account links, so it has to be a valid one.
-            useDaoSpy.mockReturnValue(
-                generateReactQueryResultSuccess({
-                    data: generateDao({
-                        address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
-                    }),
-                }),
-            );
-            useAdminStatusSpy.mockReturnValue({
-                isAdminMember: false,
-                isLoading: false,
-                adminPlugin: { address: '0x1', slug: 'admin' } as ReturnType<
-                    typeof useAdminStatusModule.useAdminStatus
-                >['adminPlugin'],
-            });
-            useDaoPluginsSpy.mockReturnValue(undefined);
-
-            render(createTestComponent({ workspaceParams }));
-
-            expect(DashboardOnboarding).toHaveBeenCalledWith(
-                expect.objectContaining({ workspaceParams }),
-                undefined,
-            );
         });
 
         it('renders DashboardOnboarding for non-admin users when admin plugin is present', () => {

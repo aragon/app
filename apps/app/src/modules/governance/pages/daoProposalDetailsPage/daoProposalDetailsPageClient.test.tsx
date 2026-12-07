@@ -24,6 +24,7 @@ import * as UseWorkspaceAccountBreadcrumb from '@/modules/workspace/hooks/useWor
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import * as DaoService from '@/shared/api/daoService';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import * as useSlotSingleFunction from '@/shared/hooks/useSlotSingleFunction';
 import {
     generateAddressInfo,
@@ -144,6 +145,7 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoProposalDetailsPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoProposalDetailsPageClientProps = {
             daoId: 'dao-id',
@@ -153,7 +155,9 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
 
         return (
             <GukModulesProvider>
-                <DaoProposalDetailsPageClient {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DaoProposalDetailsPageClient {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -257,26 +261,26 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
 
     it('links the proposals breadcrumb to the workspace proposals of the unchanged selection inside a workspace', () => {
         const dao = generateDao({ id: 'test-id' });
-        const workspaceParams = {
+        const scope =
+            'ethereum-mainnet-0x9fC3dc011b461664c835F2527fffb1169b3C213e';
+        const route: DaoRoute = {
+            kind: 'workspace',
             ws: 'workspace-id',
-            scope: 'ethereum-mainnet-0x9fC3dc011b461664c835F2527fffb1169b3C213e',
+            scope,
         };
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: dao }),
         );
 
-        render(createTestComponent({ daoId: dao.id, workspaceParams }));
+        render(createTestComponent({ daoId: dao.id }, route));
 
         const proposalsLink = screen.getByRole('link', {
             name: /daoProposalDetailsPage.header.breadcrumb.proposals/,
         });
         expect(proposalsLink.getAttribute('href')).toEqual(
-            `/proposals?ws=workspace-id&scope=${workspaceParams.scope}`,
+            `/proposals?ws=workspace-id&scope=${scope}`,
         );
-        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({
-            dao,
-            workspaceParams,
-        });
+        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({ dao });
     });
 
     it('leads the breadcrumbs with the account breadcrumb of the workspace when set', () => {
@@ -287,7 +291,7 @@ describe('<DaoProposalDetailsPageClient /> component', () => {
         };
         useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
 
-        render(createTestComponent({ proposalSlug, workspaceParams: {} }));
+        render(createTestComponent({ proposalSlug }, { kind: 'workspace' }));
 
         const breadcrumbsContainer = screen.getByRole('navigation');
         const links = within(breadcrumbsContainer).getAllByRole('link');

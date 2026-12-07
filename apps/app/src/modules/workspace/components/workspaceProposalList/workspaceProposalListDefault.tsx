@@ -20,8 +20,6 @@ import type {
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceProposalListData } from '../../hooks/useWorkspaceProposalListData';
-import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
-import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 /**
@@ -103,9 +101,6 @@ export const WorkspaceProposalListDefault: React.FC<
     } = props;
 
     const { t } = useTranslations();
-    // Rows link to the proposal page of their account, keeping the selection of the list.
-    const { ws, scope } = useWorkspaceUrlParams();
-
     const isSingleAccount = accounts.length === 1;
 
     const {
@@ -157,15 +152,6 @@ export const WorkspaceProposalListDefault: React.FC<
                         dao,
                     );
 
-                    const href =
-                        proposalSlug == null
-                            ? undefined
-                            : workspaceUrlUtils.getProposalUrl(
-                                  proposal,
-                                  proposalSlug,
-                                  { ws, scope },
-                              );
-
                     // The list mixes the accounts of several networks: each row names its publisher on the
                     // proposal's own network.
                     return (
@@ -176,7 +162,6 @@ export const WorkspaceProposalListDefault: React.FC<
                             <PluginSingleComponent
                                 dao={dao}
                                 Fallback={DaoProposalListDefaultItem}
-                                href={href}
                                 pluginId={proposal.pluginInterfaceType}
                                 proposal={proposal}
                                 proposalSlug={proposalSlug}

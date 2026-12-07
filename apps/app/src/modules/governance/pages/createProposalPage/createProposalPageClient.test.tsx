@@ -6,6 +6,7 @@ import * as daoService from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPlugins from '@/shared/hooks/useDaoPlugins';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -27,11 +28,14 @@ import {
 
 jest.mock('./createProposalPageClientSteps', () => ({
     CreateProposalPageClientSteps: () => (
-        <button data-testid="steps-mock" type="submit" />
+        <button data-testid="steps-mock" type="submit">
+            Continue
+        </button>
     ),
 }));
 
 jest.mock('next/navigation', () => ({
+    ...jest.requireActual('next/navigation'),
     useRouter: jest.fn(),
 }));
 
@@ -46,6 +50,7 @@ describe('<CreateProposalPageClient /> component', () => {
     const getActiveSpy = jest.spyOn(pendingTransactionManager, 'getActive');
     const clearActiveSpy = jest.spyOn(pendingTransactionManager, 'clearActive');
     const resumeRegistryGetSpy = jest.spyOn(proposalResumeRegistry, 'get');
+    const resumeRegistrySetSpy = jest.spyOn(proposalResumeRegistry, 'set');
     const trackAnalyticsSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
     const useWizardReturnToSpy = jest.spyOn(
         UseWizardReturnTo,
@@ -77,6 +82,7 @@ describe('<CreateProposalPageClient /> component', () => {
         getActiveSpy.mockReset();
         clearActiveSpy.mockReset();
         resumeRegistryGetSpy.mockReset();
+        resumeRegistrySetSpy.mockReset();
         trackAnalyticsSpy.mockReset();
         useWizardReturnToSpy.mockReset();
     });
@@ -160,6 +166,12 @@ describe('<CreateProposalPageClient /> component', () => {
         };
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
             params: expectedParams,
+            route: { kind: 'dao' },
+        });
+        // Registered with its route, so a resume reopens it where it was opened.
+        expect(resumeRegistrySetSpy).toHaveBeenCalledWith(expect.any(String), {
+            params: expectedParams,
+            route: { kind: 'dao' },
         });
         expect(trackAnalyticsSpy).toHaveBeenCalledWith(
             'wizard_submit',
@@ -188,7 +200,16 @@ describe('<CreateProposalPageClient /> component', () => {
         const resumeParams = {
             proposal: { title: 'Other', actions: [] },
         } as never;
-        resumeRegistryGetSpy.mockReturnValue(resumeParams);
+        // Opened from another workspace: the resumed dialog keeps that route, which its indexing fallback was built for.
+        const resumeRoute = {
+            kind: 'workspace' as const,
+            ws: 'other-workspace',
+            scope: 'ethereum-mainnet-0x123',
+        };
+        resumeRegistryGetSpy.mockReturnValue({
+            params: resumeParams,
+            route: resumeRoute,
+        });
         render(createTestComponent());
 
         await userEvent.click(screen.getByTestId('steps-mock'));
@@ -240,10 +261,11 @@ describe('<CreateProposalPageClient /> component', () => {
             {},
         );
 
-        // "Resume existing transaction" reopens the conflicting proposal's dialog with its params.
+        // "Resume existing transaction" reopens the conflicting proposal's dialog with its params, on its route.
         warnParams.onResume();
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
             params: resumeParams,
+            route: resumeRoute,
         });
     });
 
@@ -272,23 +294,28 @@ describe('<CreateProposalPageClient /> component', () => {
         await userEvent.click(screen.getByTestId('steps-mock'));
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
             params: expect.objectContaining({ indexingFallbackUrl: exitPath }),
+            route: { kind: 'dao' },
         });
     });
 
-    it('passes the workspace selection to the publish proposal dialog', async () => {
-        const workspaceParams = {
+    it('links the not-found state to the workspace proposals inside a workspace', () => {
+        const route = {
+            kind: 'workspace' as const,
             ws: 'workspace-id',
             scope: 'ethereum-mainnet-0x123',
         };
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
-        render(createTestComponent({ workspaceParams }));
-        await userEvent.click(screen.getByTestId('steps-mock'));
-        await userEvent.click(screen.getByTestId('steps-mock'));
-        await userEvent.click(screen.getByTestId('steps-mock'));
-        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
-            params: expect.objectContaining({ workspaceParams }),
+        useDaoPluginsSpy.mockReturnValue([]);
+        render(
+            <DaoRouteContext.Provider value={route}>
+                {createTestComponent()}
+            </DaoRouteContext.Provider>,
+        );
+        const link = screen.getByRole('link', {
+            name: 'app.governance.createProposalPage.error.action',
         });
+        expect(link.getAttribute('href')).toEqual(
+            '/proposals?ws=workspace-id&scope=ethereum-mainnet-0x123',
+        );
     });
 
     it('prefers the returnTo path over the exit path as indexing fallback of the publish proposal dialog', async () => {
@@ -302,6 +329,7 @@ describe('<CreateProposalPageClient /> component', () => {
         await userEvent.click(screen.getByTestId('steps-mock'));
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
             params: expect.objectContaining({ indexingFallbackUrl: returnTo }),
+            route: { kind: 'dao' },
         });
     });
 

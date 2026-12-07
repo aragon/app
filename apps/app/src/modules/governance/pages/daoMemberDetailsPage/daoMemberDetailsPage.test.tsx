@@ -7,6 +7,7 @@ import {
     Network,
     PluginInterfaceType,
 } from '@/shared/api/daoService';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { memberOptions } from '../../api/governanceService';
@@ -14,7 +15,6 @@ import {
     DaoMemberDetailsPage,
     type IDaoMemberDetailsPageProps,
 } from './daoMemberDetailsPage';
-
 import { DaoMemberDetailsPageClient } from './daoMemberDetailsPageClient';
 
 jest.mock('@tanstack/react-query', () => ({
@@ -116,12 +116,15 @@ describe('<DaoMemberDetailsPage /> component', () => {
         );
     });
 
-    it('hands the page client the workspace selection of a workspace page', async () => {
-        const workspaceParams = { ws: 'workspace-id' };
-        render(await createTestComponent({ workspaceParams }));
+    it('leaves the route to the page client, which reads it on the client', async () => {
+        render(
+            await createTestComponent({
+                route: { kind: 'workspace', ws: 'workspace-id' },
+            }),
+        );
 
         expect(DaoMemberDetailsPageClient).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
+            expect.not.objectContaining({ route: expect.anything() }),
             undefined,
         );
     });
@@ -268,7 +271,11 @@ describe('<DaoMemberDetailsPage /> component', () => {
     describe('fallbacks', () => {
         const accountAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
         const memberAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        const route: DaoRoute = {
+            kind: 'workspace',
+            ws: 'workspace-id',
+            scope: 'scope-id',
+        };
         const lowercaseParams = {
             addressOrEns: accountAddress.toLowerCase(),
             network: Network.ETHEREUM_MAINNET,
@@ -293,7 +300,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
             const element = await createTestComponent({
                 params: Promise.resolve(lowercaseParams),
                 searchParams: Promise.resolve({ members: 'body-id' }),
-                workspaceParams,
+                route,
             });
 
             expect(getRedirectUrl(element)).toEqual(
@@ -308,7 +315,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
                         ...lowercaseParams,
                         address: 'not-an-address',
                     }),
-                    workspaceParams,
+                    route,
                 }),
             );
 
@@ -334,7 +341,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
         it('redirects to the members of the scope inside a workspace when the DAO has no visible body', async () => {
             getDaoSpy.mockResolvedValue(generateDao({ plugins: [] }));
 
-            const element = await createTestComponent({ workspaceParams });
+            const element = await createTestComponent({ route });
 
             expect(getRedirectUrl(element)).toEqual(
                 '/members?ws=workspace-id&scope=scope-id',

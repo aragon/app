@@ -5,6 +5,7 @@ import { TransactionSide } from '@/modules/finance/api/financeService';
 import { generateTransaction } from '@/modules/finance/testUtils';
 import * as useNormalizedProposalActions from '@/modules/governance/hooks/useNormalizedProposalActions';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -58,6 +59,7 @@ describe('<TransactionExecutionDetails /> component', () => {
 
     const createTestComponent = (
         props?: Partial<ITransactionExecutionDetailsProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ITransactionExecutionDetailsProps = {
             dao: generateDao(),
@@ -69,7 +71,9 @@ describe('<TransactionExecutionDetails /> component', () => {
 
         return (
             <GukModulesProvider>
-                <TransactionExecutionDetails {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <TransactionExecutionDetails {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -121,10 +125,10 @@ describe('<TransactionExecutionDetails /> component', () => {
         mockActions({ proposalSlug: 'multisig-3' });
 
         render(
-            createTestComponent({
-                dao,
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                { dao },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(

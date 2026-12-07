@@ -2,6 +2,7 @@ import * as formatterUtilsModule from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as daoService from '@/shared/api/daoService';
 import * as pluginHooks from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateFilterComponentPlugin,
@@ -39,13 +40,20 @@ describe('<ProposalListStats /> component', () => {
         'formatDate',
     );
 
-    const createTestComponent = (props?: Partial<IProposalListStatsProps>) => {
+    const createTestComponent = (
+        props?: Partial<IProposalListStatsProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IProposalListStatsProps = {
             dao: generateDao(),
             initialParams: { queryParams: { daoId: 'dao-id' } },
             ...props,
         };
-        return <ProposalListStats {...completeProps} />;
+        return (
+            <DaoRouteContext.Provider value={route}>
+                <ProposalListStats {...completeProps} />
+            </DaoRouteContext.Provider>
+        );
     };
 
     beforeEach(() => {
@@ -140,10 +148,10 @@ describe('<ProposalListStats /> component', () => {
         const dao = generateDao({ address: address.toLowerCase() });
 
         render(
-            createTestComponent({
-                dao,
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                { dao },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(

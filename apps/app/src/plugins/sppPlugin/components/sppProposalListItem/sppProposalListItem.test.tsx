@@ -1,7 +1,12 @@
-import { GukModulesProvider, ProposalStatus } from '@aragon/gov-ui-kit';
+import {
+    addressUtils,
+    GukModulesProvider,
+    ProposalStatus,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { PluginInterfaceType } from '@/shared/api/daoService';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
 import {
     generateSppPluginSettings,
@@ -55,21 +60,7 @@ describe('<SppProposalListItem /> component', () => {
             .getAllByRole('link')
             .find((link) => !link.getAttribute('href')?.includes('/members/'));
 
-    // The workspace proposals list passes the account-scoped workspace URL so a row keeps the reader inside it.
-    it('links the row to the given href', () => {
-        render(
-            createTestComponent({
-                href: '/workspace/demo/eth-0xAbc/proposals/SPP-1',
-            }),
-        );
-
-        expect(rowLink()).toHaveAttribute(
-            'href',
-            '/workspace/demo/eth-0xAbc/proposals/SPP-1',
-        );
-    });
-
-    it('falls back to the DAO proposal URL when no href is given', () => {
+    it('links the row to the DAO proposal URL in the legacy view', () => {
         render(createTestComponent());
 
         const expectedHref = proposalUtils.getProposalUrl(
@@ -80,6 +71,38 @@ describe('<SppProposalListItem /> component', () => {
         // A DAO-route URL rather than a workspace one, and the row uses exactly it.
         expect(expectedHref).toMatch(/^\/dao\/.+\/proposals\/SPP-1$/);
         expect(rowLink()).toHaveAttribute('href', expectedHref);
+    });
+
+    it('links to the proposal and its publisher on the owning account while preserving the selection', () => {
+        const owningAddress = '0x1234567890123456789012345678901234567890';
+        const scope =
+            'ethereum-mainnet-0x1111111111111111111111111111111111111111';
+        const proposal = generateSppProposal({
+            daoAddress: owningAddress,
+            title: 'Staged proposal',
+        });
+        const accountUrl = `/account/${proposal.network}/${owningAddress}`;
+        const selection = `ws=demo&scope=${scope}`;
+
+        render(
+            <DaoRouteContext.Provider
+                value={{ kind: 'workspace', ws: 'demo', scope }}
+            >
+                {createTestComponent({ proposal, proposalSlug: 'SPP-1' })}
+            </DaoRouteContext.Provider>,
+        );
+
+        expect(
+            screen.getByRole('link', { name: /Staged proposal/ }),
+        ).toHaveAttribute('href', `${accountUrl}/proposals/SPP-1?${selection}`);
+        expect(
+            screen.getByRole('link', {
+                name: addressUtils.truncateAddress(proposal.creator.address),
+            }),
+        ).toHaveAttribute(
+            'href',
+            `${accountUrl}/members/${proposal.creator.address}?${selection}`,
+        );
     });
 
     it('renders the SPP proposal', () => {

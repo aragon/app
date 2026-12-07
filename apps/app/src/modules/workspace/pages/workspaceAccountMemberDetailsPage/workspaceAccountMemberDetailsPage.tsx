@@ -136,8 +136,8 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
                 addressOrEns: address,
                 address: memberAddress,
             })}
+            route={{ kind: 'workspace', ...workspaceParams }}
             searchParams={Promise.resolve({ members: bodyPluginId })}
-            workspaceParams={workspaceParams}
         />
     );
 };

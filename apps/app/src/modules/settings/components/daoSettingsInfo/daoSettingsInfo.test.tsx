@@ -2,6 +2,7 @@ import type * as GovUiKit from '@aragon/gov-ui-kit';
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao } from '@/shared/testUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { DaoSettingsInfo, type IDaoSettingsInfoProps } from './daoSettingsInfo';
@@ -14,7 +15,10 @@ jest.mock('@aragon/gov-ui-kit', () => ({
 }));
 
 describe('<DaoSettingsInfo /> component', () => {
-    const createTestComponent = (props?: Partial<IDaoSettingsInfoProps>) => {
+    const createTestComponent = (
+        props?: Partial<IDaoSettingsInfoProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IDaoSettingsInfoProps = {
             dao: generateDao(),
             ...props,
@@ -22,7 +26,9 @@ describe('<DaoSettingsInfo /> component', () => {
 
         return (
             <GukModulesProvider>
-                <DaoSettingsInfo {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DaoSettingsInfo {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -87,10 +93,10 @@ describe('<DaoSettingsInfo /> component', () => {
             network: Network.ETHEREUM_MAINNET,
         });
         render(
-            createTestComponent({
-                dao,
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                { dao },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(

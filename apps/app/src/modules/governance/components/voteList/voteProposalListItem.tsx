@@ -3,11 +3,9 @@ import {
     VoteProposalDataListItem,
 } from '@aragon/gov-ui-kit';
 import type { IVote } from '@/modules/governance/api/governanceService';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { proposalUtils } from '../../utils/proposalUtils';
 
 export interface IVoteProposalListItemProps {
@@ -23,43 +21,46 @@ export interface IVoteProposalListItemProps {
      * ID of the DAO related to the votes.
      */
     daoId: string;
-    /**
-     * Workspace selection of the page, set when the item is rendered inside a workspace: it then links to the
-     * proposal page of the workspace account instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const VoteProposalListItem: React.FC<IVoteProposalListItemProps> = (
     props,
 ) => {
-    const { vote, daoId, voteIndicator, workspaceParams } = props;
+    const { vote, daoId, voteIndicator } = props;
 
     const proposal = vote.parentProposal ?? vote.proposal!;
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    const route = useDaoRoute();
     const slug = proposalUtils.getProposalSlug(proposal, dao);
 
     if (slug == null) {
         return null;
     }
 
-    const getWorkspaceProposalUrl = (params: IWorkspaceUrlParams) => {
-        // A parent proposal carries no DAO of its own: it belongs to the DAO of the list, as on the DAO pages.
-        const proposalAccount =
-            vote.parentProposal == null
-                ? vote.proposal
-                : dao && { network: dao.network, daoAddress: dao.address };
+    // A parent proposal carries no DAO of its own: it belongs to the DAO of the list, as on the DAO pages.
+    const getWorkspaceProposalUrl = () => {
+        const account =
+            vote.parentProposal == null && vote.proposal != null
+                ? {
+                      network: vote.proposal.network,
+                      address: vote.proposal.daoAddress,
+                  }
+                : dao;
 
-        return proposalAccount == null
+        return account == null
             ? undefined
-            : workspaceUrlUtils.getProposalUrl(proposalAccount, slug, params);
+            : workspaceUrlUtils.getDaoAccountUrl(
+                  route,
+                  account,
+                  `proposals/${slug}`,
+              );
     };
 
     const proposalHref =
-        workspaceParams == null
-            ? proposalUtils.getProposalUrl(proposal, dao)
-            : getWorkspaceProposalUrl(workspaceParams);
+        route.kind === 'workspace'
+            ? getWorkspaceProposalUrl()
+            : proposalUtils.getProposalUrl(proposal, dao);
 
     return (
         <VoteProposalDataListItem.Structure

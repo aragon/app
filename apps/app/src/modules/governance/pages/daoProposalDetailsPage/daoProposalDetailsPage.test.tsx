@@ -110,13 +110,16 @@ describe('<DaoProposalDetailsPage /> component', () => {
         );
     });
 
-    it('hands the page client the workspace selection of a workspace page', async () => {
+    it('leaves the route to the page client, which reads it on the client', async () => {
         fetchQuerySpy.mockResolvedValueOnce({ id: 'proposal-id' });
-        const workspaceParams = { ws: 'workspace-id' };
-        render(await createTestComponent({ workspaceParams }));
+        render(
+            await createTestComponent({
+                route: { kind: 'workspace', ws: 'workspace-id' },
+            }),
+        );
 
         expect(DaoProposalDetailsPageClient).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
+            expect.not.objectContaining({ route: expect.anything() }),
             undefined,
         );
     });
@@ -150,9 +153,15 @@ describe('<DaoProposalDetailsPage /> component', () => {
 
     it('links the error to the proposals of the scope inside a workspace', async () => {
         fetchQuerySpy.mockRejectedValue('error');
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
-
-        render(await createTestComponent({ workspaceParams }));
+        render(
+            await createTestComponent({
+                route: {
+                    kind: 'workspace',
+                    ws: 'workspace-id',
+                    scope: 'scope-id',
+                },
+            }),
+        );
         const errorLink = screen.getByRole('link', {
             name: /daoProposalDetailsPage.error.action/,
         });

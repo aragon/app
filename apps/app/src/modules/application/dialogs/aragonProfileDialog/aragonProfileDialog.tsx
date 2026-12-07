@@ -11,7 +11,7 @@ import {
     Link,
     TextArea,
 } from '@aragon/gov-ui-kit';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import type { TEnsRecordKey } from '@/modules/ens';
@@ -23,12 +23,14 @@ import {
     useEnsName,
     useEnsProfileRecords,
 } from '@/modules/ens';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useFormField } from '@/shared/hooks/useFormField';
 import { socialHandleUtils } from '@/shared/utils/socialHandleUtils';
 import { ApplicationDialogId } from '../../constants/applicationDialogId';
@@ -96,11 +98,8 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
     const { address } = useWalletAccount();
 
     const router = useRouter();
-    const { network, addressOrEns } = useParams<{
-        network?: string;
-        addressOrEns?: string;
-    }>();
-
+    // The route the dialog was opened on: the member link stays on the account and in the workspace it was opened on.
+    const route = useDaoRoute();
     const { data: ensName } = useEnsName(address);
     const { data: ensAvatar } = useEnsAvatar(ensName);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
@@ -244,13 +243,17 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
         });
     };
 
+    const memberHref =
+        route.account != null && address != null
+            ? workspaceUrlUtils.getMemberUrl(route, route.account, address)
+            : undefined;
     const handleViewProfile = () => {
-        if (network == null || addressOrEns == null || address == null) {
+        if (memberHref == null) {
             close();
             return;
         }
 
-        router.push(`/dao/${network}/${addressOrEns}/members/${address}`);
+        router.push(memberHref);
         close();
     };
 
@@ -258,7 +261,7 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
         ? t('app.application.aragonProfileDialog.actions.updateProfile')
         : t(
               // just confirm profile if outside the DAO context
-              `app.application.aragonProfileDialog.actions.${addressOrEns ? 'viewProfile' : 'confirmProfile'}`,
+              `app.application.aragonProfileDialog.actions.${memberHref ? 'viewProfile' : 'confirmProfile'}`,
           );
 
     return (

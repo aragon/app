@@ -5,16 +5,18 @@ import {
     IconType,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { exploreDaoFilterParam } from '@/modules/explore/components/exploreDaos/exploreDaos';
 import { exploreDaosSectionId } from '@/modules/explore/pages/exploreDaosPage';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { Link as RouterLink } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useConnectedUser } from '../../hooks/useConnectedUser';
 
 export interface IUserDialogProps extends IDialogComponentProps {}
@@ -37,11 +39,8 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
     } = useConnectedUser();
 
     const router = useRouter();
-    const { network, addressOrEns } = useParams<{
-        network?: string;
-        addressOrEns?: string;
-    }>();
-
+    // The route the dialog was opened on: the member link stays on the account and in the workspace it was opened on.
+    const route = useDaoRoute();
     const handleMyDaosClick = () => {
         router.push(
             `/?${exploreDaoFilterParam}=member#${exploreDaosSectionId}`,
@@ -62,8 +61,8 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
 
     const hasAragonProfile = ensName != null;
     const memberProfileHref =
-        network != null && addressOrEns != null
-            ? `/dao/${network}/${addressOrEns}/members/${address}`
+        route.account != null && address != null
+            ? workspaceUrlUtils.getMemberUrl(route, route.account, address)
             : undefined;
     const avatar = (
         <MemberAvatar

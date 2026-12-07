@@ -2,6 +2,7 @@ import { DaoDataListItem, invariant } from '@aragon/gov-ui-kit';
 import { useCallback, useMemo } from 'react';
 import type { Hex, TransactionReceipt } from 'viem';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { Network } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
@@ -14,6 +15,7 @@ import {
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { usePinMetadata } from '@/shared/hooks/usePinMetadata';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
@@ -90,6 +92,8 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
     const { name: networkName } = networkDefinitions[network];
 
     const { t } = useTranslations();
+    // The route the dialog was opened on, which its links keep.
+    const route = useDaoRoute();
 
     const stepper = useStepper<
         ITransactionDialogStepMeta,
@@ -167,7 +171,15 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
         const daoAddress = getCreatedDao(receipt);
         const daoEnsName = ens !== '' ? `${ens}.dao.eth` : undefined;
 
-        return `/dao/${network}/${daoEnsName ?? daoAddress}`;
+        return route.kind === 'workspace'
+            ? workspaceUrlUtils.getSectionUrl('overview', {
+                  ws: route.ws,
+                  scope: workspaceUrlUtils.buildScope({
+                      network,
+                      address: daoAddress,
+                  }),
+              })
+            : `/dao/${network}/${daoEnsName ?? daoAddress}`;
     };
 
     const successLabel =

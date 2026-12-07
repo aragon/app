@@ -26,7 +26,7 @@ export interface IDaoProposalListProps
         >,
         Pick<
             IDaoProposalListDefaultProps,
-            'emptyState' | 'onItemsCountChange' | 'workspaceParams'
+            'emptyState' | 'onItemsCountChange'
         > {
     /**
      * Parameters to use for fetching the proposal list.

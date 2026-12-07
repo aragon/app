@@ -12,10 +12,7 @@ import { DaoProposalList } from '@/modules/governance/components/daoProposalList
 import { useCreateProposalAction } from '@/modules/governance/hooks/useCreateProposalAction';
 import { daoMembersPageFilterParam } from '@/modules/governance/pages/daoMembersPage';
 import { daoProposalsPageFilterParam } from '@/modules/governance/pages/daoProposalsPage';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { FeaturedDelegatesList } from '@/plugins/tokenPlugin/components/featuredDelegatesList';
 import { useFeaturedDelegatesPlugin } from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
@@ -24,6 +21,7 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPluginFilterUrlParam } from '@/shared/hooks/useDaoPluginFilterUrlParam';
 import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -45,10 +43,6 @@ export interface IDashboardOnboardedProps {
      * Featured delegates config from CMS.
      */
     featuredDelegates: IFeaturedDelegates[];
-    /**
-     * Workspace selection of the page, set when the dashboard is the overview of a workspace account.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 /**
@@ -59,9 +53,10 @@ export interface IDashboardOnboardedProps {
 export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
     props,
 ) => {
-    const { dao, featuredDelegates, workspaceParams } = props;
+    const { dao, featuredDelegates } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const [proposalsCount, setProposalsCount] = useState<number>();
     const [assetsCount, setAssetsCount] = useState<number>();
@@ -100,10 +95,8 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
         daoId: dao.id,
         activePlugin: proposalsPlugin,
         plugins: proposalsPlugins,
-        workspaceParams,
     });
 
-    const daoUrl = daoUtils.getDaoUrl(dao)!;
     const hasSupportedPlugins = daoUtils.hasSupportedPlugins(dao);
 
     const proposalListParams = {
@@ -132,24 +125,29 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                   dao.network,
                   proposalsPlugin.meta,
               );
+    const proposalsTabId =
+        route.kind === 'workspace'
+            ? workspaceProposalsTabId
+            : proposalsPlugin?.uniqueId;
 
-    // Inside a workspace the sections are the ones of the workspace, scoped to this DAO by the carried selection.
-    const membersPageUrl =
-        workspaceParams == null
-            ? `${daoUrl}/members?${daoMembersPageFilterParam}=${membersTabParam}`
-            : workspaceUrlUtils.getSectionUrl('members', workspaceParams, {
-                  [daoMembersPageFilterParam]: membersTabParam || undefined,
-              });
-    const proposalsPageUrl =
-        workspaceParams == null
-            ? `${daoUrl}/proposals?${daoProposalsPageFilterParam}=${proposalsPlugin?.uniqueId ?? ''}`
-            : workspaceUrlUtils.getSectionUrl('proposals', workspaceParams, {
-                  [daoProposalsPageFilterParam]: workspaceProposalsTabId,
-              });
-    const assetsPageUrl =
-        workspaceParams == null
-            ? `${daoUrl}/assets`
-            : workspaceUrlUtils.getSectionUrl('assets', workspaceParams);
+    // Inside a workspace the lists are the sections of the workspace, scoped to this DAO by the carried selection.
+    const membersPageUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'members',
+        dao,
+        { [daoMembersPageFilterParam]: membersTabParam || undefined },
+    )!;
+    const proposalsPageUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'proposals',
+        dao,
+        { [daoProposalsPageFilterParam]: proposalsTabId },
+    )!;
+    const assetsPageUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'assets',
+        dao,
+    )!;
 
     const membersTitle = featuredDelegatesInfo.hasFeaturedDelegates
         ? t('app.dashboard.daoDashboardPage.main.featuredDelegates.title')
@@ -203,7 +201,6 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                         onItemsCountChange={setProposalsCount}
                         onValueChange={setProposalsPlugin}
                         value={proposalsPlugin}
-                        workspaceParams={workspaceParams}
                     >
                         {hasProposals && (
                             <Page.ViewAllLink href={proposalsPageUrl} />

@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useIndexedProposalStatus } from '@/modules/governance/hooks/useIndexedProposalStatus';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
@@ -17,8 +18,8 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IProposal } from '../../api/governanceService';
 import { proposalUtils } from '../../utils/proposalUtils';
@@ -56,6 +57,8 @@ export const ExecuteDialog: React.FC<IExecuteDialogProps> = (props) => {
     invariant(address != null, 'ExecuteDialog: user must be connected.');
 
     const { t } = useTranslations();
+    // The route the dialog was opened on, which its links keep.
+    const route = useDaoRoute();
 
     const { proposal, status, daoId } = location.params;
     const { title, summary, creator, proposalIndex, pluginAddress, network } =
@@ -97,7 +100,12 @@ export const ExecuteDialog: React.FC<IExecuteDialogProps> = (props) => {
                 }),
             }}
             description={t('app.governance.executeDialog.description')}
-            indexingFallbackUrl={daoUtils.getDaoUrl(dao, `proposals/${slug}`)}
+            indexingFallbackUrl={proposalUrlUtils.getProposalUrl(
+                route,
+                proposal,
+                dao,
+                slug,
+            )}
             network={network}
             onIndexed={handleIndexed}
             prepareTransaction={handlePrepareTransaction}

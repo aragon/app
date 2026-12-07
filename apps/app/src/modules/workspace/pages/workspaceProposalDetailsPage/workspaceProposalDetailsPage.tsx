@@ -30,11 +30,10 @@ export interface IWorkspaceProposalDetailsPageProps {
  * and only the shape of the route parameters is adapted. `WorkspaceSectionGuard`, as the proposals section, 404s a
  * Safe that reaches the URL.
  *
- * The workspace selection is passed on, so the breadcrumbs stay inside the workspace (Account / Proposals / Proposal).
+ * The client part reads the workspace route from the URL (`useDaoRoute`), so its links and breadcrumbs stay inside the
+ * workspace. The server part cannot, so the route is passed on for its error link.
  *
- * Deliberately deferred: its error `actionLink` resolves to `/dao/…`, as do the voter, publisher and settings links of
- * its nested plugin components, so a reader who uses one leaves the workspace. The rewiring is held back until the
- * rest of the workspace migration lands and every call site is visible.
+ * Still leaving the workspace: the voter links of the plugin vote lists, which wait for the member-link migration.
  */
 export const WorkspaceProposalDetailsPage: React.FC<
     IWorkspaceProposalDetailsPageProps
@@ -50,9 +49,7 @@ export const WorkspaceProposalDetailsPage: React.FC<
         network,
         address,
     });
-    const workspaceParams = workspaceUrlUtils.getUrlParams(
-        (await searchParams) ?? {},
-    );
+    const route = workspaceUrlUtils.getDaoRoute((await searchParams) ?? {});
 
     return (
         <WorkspaceSectionGuard accountId={accountId} section="proposals">
@@ -62,7 +59,7 @@ export const WorkspaceProposalDetailsPage: React.FC<
                     addressOrEns: address,
                     proposalSlug,
                 })}
-                workspaceParams={workspaceParams}
+                route={route}
             />
         </WorkspaceSectionGuard>
     );

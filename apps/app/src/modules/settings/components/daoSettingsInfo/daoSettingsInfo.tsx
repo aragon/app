@@ -7,15 +7,13 @@ import {
     Link,
     Tag,
 } from '@aragon/gov-ui-kit';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
@@ -24,15 +22,11 @@ export interface IDaoSettingsInfoProps {
      * Dao Object.
      */
     dao: IDao;
-    /**
-     * Workspace selection of the page, set when the settings are the ones of a workspace account: the permissions
-     * link then leads to the permissions of the workspace account instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
-    const { dao, workspaceParams } = props;
+    const { dao } = props;
+    const route = useDaoRoute();
     const { t } = useTranslations();
 
     const daoAvatar = ipfsUtils.cidToSrc(dao.avatar);
@@ -126,14 +120,11 @@ export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
                         'app.settings.daoSettingsInfo.permissionsDescription',
                     )}
                     link={{
-                        href:
-                            workspaceParams == null
-                                ? daoUtils.getDaoUrl(dao, 'permissions')
-                                : workspaceUrlUtils.getAccountUrl(
-                                      dao,
-                                      'permissions',
-                                      workspaceParams,
-                                  ),
+                        href: workspaceUrlUtils.getDaoAccountUrl(
+                            route,
+                            dao,
+                            'permissions',
+                        ),
                         isExternal: false,
                     }}
                     term={t('app.settings.daoSettingsInfo.permissions')}

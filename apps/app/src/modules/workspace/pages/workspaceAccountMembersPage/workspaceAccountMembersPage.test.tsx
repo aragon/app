@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { DaoMembersPage } from '@/modules/governance/pages/daoMembersPage/daoMembersPage';
 import { Network } from '@/shared/api/daoService';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import type { IWorkspaceScopeAccount } from '../../utils/workspaceAccountInfoUtils';
 import { workspaceMembersCount } from '../workspaceMembersPage/workspaceMembersConstants';
@@ -43,14 +44,18 @@ describe('<WorkspaceAccountMembersPage /> component', () => {
         type,
     });
 
-    const workspaceParams = { ws: 'workspace-id', scope: accountId };
+    const route: DaoRoute = {
+        kind: 'workspace',
+        ws: 'workspace-id',
+        scope: accountId,
+    };
 
     const createTestComponent = (
         props?: Partial<IWorkspaceAccountMembersPageProps>,
     ) => {
         const completeProps: IWorkspaceAccountMembersPageProps = {
             account: buildAccount(WorkspaceAccountType.DAO),
-            workspaceParams,
+            route,
             ...props,
         };
 
@@ -69,7 +74,7 @@ describe('<WorkspaceAccountMembersPage /> component', () => {
             expect(membersClientMock).not.toHaveBeenCalled();
         });
 
-        it('hands the members page the account as DAO route parameters, with the filters as a dropdown and the workspace selection', async () => {
+        it('hands the members page the account as DAO route parameters, with the filters as a dropdown and the workspace route', async () => {
             render(createTestComponent());
 
             const membersPageProps = daoMembersPageMock.mock.calls.at(
@@ -78,12 +83,12 @@ describe('<WorkspaceAccountMembersPage /> component', () => {
                 | {
                       params: Promise<unknown>;
                       showFiltersAsDropdown: boolean;
-                      workspaceParams: unknown;
+                      route: unknown;
                   }
                 | undefined;
 
             expect(membersPageProps?.showFiltersAsDropdown).toBe(true);
-            expect(membersPageProps?.workspaceParams).toEqual(workspaceParams);
+            expect(membersPageProps?.route).toEqual(route);
             await expect(membersPageProps?.params).resolves.toEqual({
                 network: Network.ETHEREUM_SEPOLIA,
                 addressOrEns: address,
@@ -93,7 +98,7 @@ describe('<WorkspaceAccountMembersPage /> component', () => {
         it('keys the page by the account, so it starts over when the scope changes', () => {
             const element = WorkspaceAccountMembersPage({
                 account: buildAccount(WorkspaceAccountType.DAO),
-                workspaceParams,
+                route,
             }) as ReactElement;
 
             expect(element.key).toEqual(accountId);

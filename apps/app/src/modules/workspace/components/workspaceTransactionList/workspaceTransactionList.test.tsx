@@ -448,7 +448,7 @@ describe('<WorkspaceTransactionList /> component', () => {
 
         expect(screen.getByText('execution-detail')).toBeInTheDocument();
         expect(transactionExecutionDetailsSpy).toHaveBeenCalledWith(
-            { dao, transaction, workspaceParams: {} },
+            { dao, transaction },
             undefined,
         );
     });

@@ -6,7 +6,6 @@ import { GovernanceDialogId } from '@/modules/governance/constants/governanceDia
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import type { ISelectPluginDialogParams } from '@/modules/governance/dialogs/selectPluginDialog';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AdminSettingsPanel } from '@/plugins/adminPlugin/components/adminSettingsPanel';
 import {
     type IDaoPlugin,
@@ -48,22 +47,12 @@ export interface IDaoSettingsPageClientProps {
      * Whether linked account feature is enabled.
      */
     isLinkedAccountEnabled?: boolean;
-    /**
-     * Workspace selection of the page, set when the settings are the ones of a workspace account: the permissions
-     * link then leads to the permissions of the workspace account instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
     props,
 ) => {
-    const {
-        daoId,
-        isAutomationEnabled,
-        isLinkedAccountEnabled,
-        workspaceParams,
-    } = props;
+    const { daoId, isAutomationEnabled, isLinkedAccountEnabled } = props;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
@@ -219,16 +208,9 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
                     )}
                 >
                     {isLinkedAccountEnabled ? (
-                        <DaoHierarchy
-                            currentDaoId={daoId}
-                            dao={dao}
-                            workspaceParams={workspaceParams}
-                        />
+                        <DaoHierarchy currentDaoId={daoId} dao={dao} />
                     ) : (
-                        <DaoSettingsInfo
-                            dao={dao}
-                            workspaceParams={workspaceParams}
-                        />
+                        <DaoSettingsInfo dao={dao} />
                     )}
                 </Page.MainSection>
                 {hasSupportedPlugins && (

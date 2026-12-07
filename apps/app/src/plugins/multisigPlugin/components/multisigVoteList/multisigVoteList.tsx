@@ -27,7 +27,7 @@ export interface IMultisigVoteListProps extends IVoteListProps {
 }
 
 export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
-    const { initialParams, daoId, isVeto, workspaceParams } = props;
+    const { initialParams, daoId, isVeto } = props;
 
     const { t } = useTranslations();
 
@@ -68,7 +68,6 @@ export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
                             key={vote.transactionHash}
                             vote={vote}
                             voteIndicator={votingIndicator}
-                            workspaceParams={workspaceParams}
                         />
                     ) : (
                         <MultisigVoteItem

@@ -2,13 +2,11 @@
 
 import { TransactionDetailSummary } from '@aragon/gov-ui-kit';
 import { useNormalizedProposalActions } from '@/modules/governance/hooks/useNormalizedProposalActions';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     type ITransactionExecution,
@@ -26,11 +24,6 @@ export interface ITransactionExecutionDetailsProps {
      * Execution transaction to display.
      */
     transaction: ITransactionExecution;
-    /**
-     * Workspace selection of the page, set when the details are rendered inside a workspace: the proposal link then
-     * leads to the proposal page of the workspace account instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 /**
@@ -40,9 +33,10 @@ export interface ITransactionExecutionDetailsProps {
 export const TransactionExecutionDetails: React.FC<
     ITransactionExecutionDetailsProps
 > = (props) => {
-    const { dao, transaction, workspaceParams } = props;
+    const { dao, transaction } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const {
         data: actionData,
@@ -76,16 +70,14 @@ export const TransactionExecutionDetails: React.FC<
         actionData?.actionCount ??
         transaction.actionCount;
     const proposalSlug = actionData?.proposalSlug;
-    const getProposalHref = (slug: string) =>
-        workspaceParams == null
-            ? daoUtils.getDaoUrl(dao, `proposals/${slug}`)
-            : workspaceUrlUtils.getProposalUrl(
-                  { network: dao.network, daoAddress: dao.address },
-                  slug,
-                  workspaceParams,
-              );
     const proposalHref =
-        proposalSlug != null ? getProposalHref(proposalSlug) : undefined;
+        proposalSlug != null
+            ? workspaceUrlUtils.getDaoAccountUrl(
+                  route,
+                  dao,
+                  `proposals/${proposalSlug}`,
+              )
+            : undefined;
     const executedByAddress = actionData?.executedBy ?? transaction.fromAddress;
     const executedBySource = actionData?.source ?? transaction.source;
     const sourcePlugin = transactionExecutionUtils.getSourcePlugin(

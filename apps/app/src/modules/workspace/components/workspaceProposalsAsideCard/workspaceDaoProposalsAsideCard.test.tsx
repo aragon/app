@@ -12,7 +12,6 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import * as useWorkspaceUrlParamsModule from '../../hooks/useWorkspaceUrlParams';
 import {
     type IWorkspaceDaoProposalsAsideCardProps,
     WorkspaceDaoProposalsAsideCard,
@@ -26,15 +25,6 @@ describe('<WorkspaceDaoProposalsAsideCard /> component', () => {
         proposalListStats,
         'ProposalListStats',
     );
-    const useWorkspaceUrlParamsSpy = jest.spyOn(
-        useWorkspaceUrlParamsModule,
-        'useWorkspaceUrlParams',
-    );
-
-    const workspaceParams = {
-        ws: 'workspace-id',
-        scope: `${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
-    };
 
     const daoAccount: IWorkspaceAccount = {
         id: `${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
@@ -54,17 +44,11 @@ describe('<WorkspaceDaoProposalsAsideCard /> component', () => {
         proposalListStatsSpy.mockImplementation(() => (
             <div data-testid="proposal-list-stats-mock" />
         ));
-        useWorkspaceUrlParamsSpy.mockReturnValue({
-            ...workspaceParams,
-            workspaceId: workspaceParams.ws,
-            isPathWorkspace: false,
-        });
     });
 
     afterEach(() => {
         useDaoSpy.mockReset();
         proposalListStatsSpy.mockReset();
-        useWorkspaceUrlParamsSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -107,15 +91,6 @@ describe('<WorkspaceDaoProposalsAsideCard /> component', () => {
                     },
                 },
             }),
-            undefined,
-        );
-    });
-
-    it('hands the stats the workspace selection, so their settings link stays in the workspace', () => {
-        render(createTestComponent());
-
-        expect(proposalListStatsSpy).toHaveBeenLastCalledWith(
-            expect.objectContaining({ workspaceParams }),
             undefined,
         );
     });

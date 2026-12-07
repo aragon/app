@@ -52,12 +52,11 @@ describe('<DaoDashboardPage /> component', () => {
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
     });
 
-    it('hands the client the workspace selection of the page', async () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-        render(await createTestComponent({ workspaceParams }));
+    it('hands the client the DAO alone, the client reading the route of the page itself', async () => {
+        render(await createTestComponent());
 
         expect(DaoDashboardPageClient).toHaveBeenCalledWith(
-            expect.objectContaining({ daoId: 'test-dao-id', workspaceParams }),
+            expect.not.objectContaining({ workspaceParams: expect.anything() }),
             undefined,
         );
     });

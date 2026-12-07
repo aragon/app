@@ -47,7 +47,6 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
                 address,
                 pluginAddress,
             }),
-            searchParams: Promise.resolve({}),
             ...props,
         };
 
@@ -97,21 +96,6 @@ describe('<WorkspaceCreateProposalPage /> component', () => {
         });
 
         expect(page.props.exitPath).toEqual(`/proposals?scope=${accountId}`);
-    });
-
-    it('passes the workspace selection of the URL to the DAO proposal page', async () => {
-        const { page } = await createTestComponent({
-            searchParams: Promise.resolve({
-                ws: 'workspace-id',
-                scope: accountId,
-                returnTo: '/proposals',
-            }),
-        });
-
-        expect(page.props.workspaceParams).toEqual({
-            ws: 'workspace-id',
-            scope: accountId,
-        });
     });
 
     it('renders the 404 page when the workspaces flag is disabled', async () => {

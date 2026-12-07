@@ -49,14 +49,4 @@ describe('<DaoSettingsPage /> component', () => {
             undefined,
         );
     });
-    it('hands DaoSettingsPageClient the workspace selection of a workspace page', async () => {
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
-
-        render(await createTestComponent({ workspaceParams }));
-
-        expect(DaoSettingsPageClient).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-            undefined,
-        );
-    });
 });

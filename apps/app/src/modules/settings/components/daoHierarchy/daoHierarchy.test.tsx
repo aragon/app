@@ -1,6 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao } from '@/shared/testUtils';
 import { DaoHierarchy, type IDaoHierarchyProps } from './daoHierarchy';
 
@@ -13,7 +14,10 @@ describe('<DaoHierarchy /> component', () => {
         linkedAccounts: [],
     });
 
-    const createTestComponent = (props?: Partial<IDaoHierarchyProps>) => {
+    const createTestComponent = (
+        props?: Partial<IDaoHierarchyProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IDaoHierarchyProps = {
             dao,
             currentDaoId: dao.id,
@@ -22,7 +26,9 @@ describe('<DaoHierarchy /> component', () => {
 
         return (
             <GukModulesProvider>
-                <DaoHierarchy {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DaoHierarchy {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -42,9 +48,10 @@ describe('<DaoHierarchy /> component', () => {
 
     it('links the permissions of the workspace account inside a workspace', () => {
         render(
-            createTestComponent({
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
         );
 
         expect(

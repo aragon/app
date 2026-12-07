@@ -104,61 +104,6 @@ describe('<DaoSettingsPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it.each([
-        { isLinkedAccountEnabled: false, component: 'DaoSettingsInfo' },
-        { isLinkedAccountEnabled: true, component: 'DaoHierarchy' },
-    ])(
-        'links the permissions to the DAO page outside a workspace ($component)',
-        ({ isLinkedAccountEnabled }) => {
-            const dao = generateDao({
-                network: DaoService.Network.ETHEREUM_MAINNET,
-            });
-            useDaoSpy.mockReturnValue(
-                generateReactQueryResultSuccess({ data: dao }),
-            );
-            render(createTestComponent({ isLinkedAccountEnabled }));
-
-            expect(
-                screen.getByRole('link', {
-                    name: /daoSettingsInfo.permissionsLink/,
-                }),
-            ).toHaveAttribute('href', daoUtils.getDaoUrl(dao, 'permissions'));
-        },
-    );
-
-    it.each([
-        { isLinkedAccountEnabled: false, component: 'DaoSettingsInfo' },
-        { isLinkedAccountEnabled: true, component: 'DaoHierarchy' },
-    ])(
-        'links the permissions to the workspace account inside a workspace ($component)',
-        ({ isLinkedAccountEnabled }) => {
-            const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
-            useDaoSpy.mockReturnValue(
-                generateReactQueryResultSuccess({
-                    data: generateDao({
-                        address: address.toLowerCase(),
-                        network: DaoService.Network.ETHEREUM_MAINNET,
-                    }),
-                }),
-            );
-            render(
-                createTestComponent({
-                    isLinkedAccountEnabled,
-                    workspaceParams: { ws: 'workspace-id', scope: 'scope-id' },
-                }),
-            );
-
-            expect(
-                screen.getByRole('link', {
-                    name: /daoSettingsInfo.permissionsLink/,
-                }),
-            ).toHaveAttribute(
-                'href',
-                `/account/${DaoService.Network.ETHEREUM_MAINNET}/${address}/permissions?ws=workspace-id&scope=scope-id`,
-            );
-        },
-    );
-
     it('renders the governance processes of the DAO', () => {
         const plugins = [
             generateFilterComponentPlugin({

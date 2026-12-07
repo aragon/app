@@ -17,6 +17,7 @@ import * as UseWorkspaceAccountBreadcrumb from '@/modules/workspace/hooks/useWor
 import * as daoService from '@/shared/api/daoService';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -118,9 +119,10 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         (DaoList as jest.Mock).mockClear();
     });
 
-    // The member's name comes from the address book: `name` is what it holds for the member's address.
+    // The page reads its route from `route`; the member's name comes from the address book: `name` is what it holds for the member's address.
     const createTestComponent = (
         props?: Partial<IDaoMemberDetailsPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
         name?: string,
     ) => {
         const completeProps: IDaoMemberDetailsPageClientProps = {
@@ -144,7 +146,9 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             <GukModulesProvider>
                 <AddressResolutionProvider entries={entries}>
                     <FeatureFlagsProvider>
-                        <DaoMemberDetailsPageClient {...completeProps} />
+                        <DaoRouteContext.Provider value={route}>
+                            <DaoMemberDetailsPageClient {...completeProps} />
+                        </DaoRouteContext.Provider>
                     </FeatureFlagsProvider>
                 </AddressResolutionProvider>
             </GukModulesProvider>
@@ -182,6 +186,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
                     daoId: dao.id,
                     pluginAddress: plugin.address,
                 },
+                undefined,
                 ens,
             ),
         );
@@ -264,16 +269,15 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
     it('links the members breadcrumb to the workspace members of the unchanged selection inside a workspace', () => {
         const dao = generateDao({ plugins: [defaultPlugin] });
-        const workspaceParams = { ws: 'workspace-id' };
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: dao }),
         );
 
         render(
-            createTestComponent({
-                memberSourceId: 'multisig',
-                workspaceParams,
-            }),
+            createTestComponent(
+                { memberSourceId: 'multisig' },
+                { kind: 'workspace', ws: 'workspace-id' },
+            ),
         );
 
         const membersLink = screen.getByRole('link', {
@@ -282,10 +286,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         expect(membersLink.getAttribute('href')).toEqual(
             '/members?ws=workspace-id',
         );
-        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({
-            dao,
-            workspaceParams,
-        });
+        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({ dao });
     });
 
     it('leads the breadcrumbs with the account breadcrumb of the workspace when set', () => {
@@ -295,7 +296,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         };
         useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
 
-        render(createTestComponent({ workspaceParams: {} }));
+        render(createTestComponent(undefined, { kind: 'workspace' }));
 
         const links = within(screen.getByRole('navigation')).getAllByRole(
             'link',
@@ -350,7 +351,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             isLoading: false,
         } as ReturnType<typeof ensModule.useEnsName>);
 
-        render(createTestComponent({ address }, 'alice'));
+        render(createTestComponent({ address }, undefined, 'alice'));
 
         expect(
             screen.getByRole('heading', { level: 1, name: 'alice' }),
@@ -563,18 +564,21 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             undefined,
         );
     });
-    it('hands the vote list and the proposal list the workspace selection inside a workspace', () => {
+    it('leaves the route to the lists, which read it themselves inside a workspace', () => {
         (VoteList as jest.Mock).mockClear();
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
 
-        render(createTestComponent({ workspaceParams }));
+        render(
+            createTestComponent(undefined, {
+                kind: 'workspace',
+                ws: 'workspace-id',
+                scope: 'scope-id',
+            }),
+        );
 
         expect(VoteList).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-            undefined,
-        );
-        expect(daoProposalListSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
+            expect.not.objectContaining({
+                workspaceParams: expect.anything(),
+            }),
             undefined,
         );
     });

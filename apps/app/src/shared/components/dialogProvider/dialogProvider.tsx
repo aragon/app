@@ -8,6 +8,8 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
+import { readDaoRoute } from '@/shared/hooks/useDaoRoute/daoRoute';
 import type {
     DialogComponentProps,
     IDialogContext,
@@ -56,10 +58,16 @@ export const DialogProvider: React.FC<IDialogProviderProps> = (props) => {
         ) => {
             const { stack = false, ...restOptions } = options ?? {};
 
+            // Captured now rather than read later, so the links of the dialog keep the route it was opened on.
+            const route =
+                restOptions.route ??
+                readDaoRoute(
+                    window.location.pathname,
+                    new URLSearchParams(window.location.search),
+                );
+            const location = { ...restOptions, id, route };
             setLocations((currentLocations) =>
-                stack
-                    ? [...currentLocations, { id, ...restOptions }]
-                    : [{ id, ...restOptions }],
+                stack ? [...currentLocations, location] : [location],
             );
         },
         [],
@@ -93,14 +101,26 @@ export const DialogProvider: React.FC<IDialogProviderProps> = (props) => {
     );
 };
 
-export const useDialogContext = () => {
+export const useDialogContext = (): IDialogContext => {
     const values = useContext(DialogContext);
 
-    if (values == null) {
+    // Inside a dialog, the route it was opened on: a dialog it opens in turn inherits it.
+    const route = useContext(DaoRouteContext);
+    const scopedValues = useMemo(() => {
+        if (!values || !route) {
+            return values;
+        }
+        // An explicit route wins, e.g. a dialog resumed on the route it was first opened on.
+        const open = (id: string, options?: IDialogLocationOptions) =>
+            values.open(id, { ...options, route: options?.route ?? route });
+        return { ...values, open } satisfies IDialogContext;
+    }, [values, route]);
+
+    if (scopedValues == null) {
         throw new Error(
             'useDialogContext: hook must be used inside a DialogContextProvider to work properly.',
         );
     }
 
-    return values;
+    return scopedValues;
 };

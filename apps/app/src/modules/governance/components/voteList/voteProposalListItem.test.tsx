@@ -7,6 +7,7 @@ import { render, screen } from '@testing-library/react';
 import { generateProposal, generateVote } from '@/modules/governance/testUtils';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateReactQueryResultSuccess,
@@ -38,6 +39,7 @@ describe('<VoteProposalListItem /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IVoteProposalListItemProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps = {
             vote: generateVote(),
@@ -48,7 +50,9 @@ describe('<VoteProposalListItem /> component', () => {
 
         return (
             <GukModulesProvider>
-                <VoteProposalListItem {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <VoteProposalListItem {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -94,7 +98,11 @@ describe('<VoteProposalListItem /> component', () => {
     });
 
     describe('inside a workspace', () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
+        const workspaceRoute: DaoRoute = {
+            kind: 'workspace',
+            ws: 'abc',
+            scope: 'scope-id',
+        };
         const proposalAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
         const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
 
@@ -105,7 +113,7 @@ describe('<VoteProposalListItem /> component', () => {
             });
             const vote = generateVote({ proposal, parentProposal: undefined });
 
-            render(createTestComponent({ vote, workspaceParams }));
+            render(createTestComponent({ vote }, workspaceRoute));
 
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
@@ -129,7 +137,7 @@ describe('<VoteProposalListItem /> component', () => {
                 }),
             });
 
-            render(createTestComponent({ vote, workspaceParams }));
+            render(createTestComponent({ vote }, workspaceRoute));
 
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',

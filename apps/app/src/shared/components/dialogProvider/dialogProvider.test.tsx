@@ -1,4 +1,6 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { testLogger } from '@/test/utils';
 import {
     DialogProvider,
@@ -36,6 +38,7 @@ describe('<DialogProvider /> component', () => {
 
         it('updates active location on dialog open and close', () => {
             const newLocation = {
+                route: { kind: 'dao' },
                 id: 'dialog-id',
                 params: { customDialogParams: 'value' },
             };
@@ -55,12 +58,76 @@ describe('<DialogProvider /> component', () => {
             expect(result.current.locations).toEqual([]);
         });
 
+        it('captures the route of the current URL when opening a dialog', () => {
+            window.history.pushState({}, '', '/overview?ws=abc&scope=scope-id');
+            const { result } = renderHook(() => useDialogContext(), {
+                wrapper: createTestComponent,
+            });
+
+            act(() => result.current.open('dialog-id'));
+            window.history.pushState({}, '', '/');
+
+            expect(result.current.locations[0].route).toEqual({
+                kind: 'workspace',
+                ws: 'abc',
+                scope: 'scope-id',
+            });
+        });
+
+        it('gives a dialog opened from inside a dialog the route of its parent', () => {
+            const parentRoute: DaoRoute = {
+                kind: 'workspace',
+                ws: 'abc',
+                scope: 'scope-id',
+            };
+            // As `DialogRoot` does for the dialog it renders.
+            const wrapper = ({ children }: { children: ReactNode }) => (
+                <DialogProvider>
+                    <DaoRouteContext.Provider value={parentRoute}>
+                        {children}
+                    </DaoRouteContext.Provider>
+                </DialogProvider>
+            );
+            const { result } = renderHook(() => useDialogContext(), {
+                wrapper,
+            });
+
+            act(() => result.current.open('child-dialog-id', { stack: true }));
+
+            expect(result.current.locations[0].route).toEqual(parentRoute);
+        });
+
+        it('keeps an explicit route over the inherited one, e.g. for a dialog resumed where it was first opened', () => {
+            const parentRoute: DaoRoute = { kind: 'workspace', ws: 'abc' };
+            const resumedRoute: DaoRoute = { kind: 'workspace', ws: 'other' };
+            const wrapper = ({ children }: { children: ReactNode }) => (
+                <DialogProvider>
+                    <DaoRouteContext.Provider value={parentRoute}>
+                        {children}
+                    </DaoRouteContext.Provider>
+                </DialogProvider>
+            );
+            const { result } = renderHook(() => useDialogContext(), {
+                wrapper,
+            });
+
+            act(() =>
+                result.current.open('resumed-dialog-id', {
+                    route: resumedRoute,
+                }),
+            );
+
+            expect(result.current.locations[0].route).toEqual(resumedRoute);
+        });
+
         it('overwrites the previous dialog by default', () => {
             const location1 = {
+                route: { kind: 'dao' },
                 id: 'dialog-id-1',
                 params: { customDialogParams: 'value 1' },
             };
             const location2 = {
+                route: { kind: 'dao' },
                 id: 'dialog-id-2',
                 params: { customDialogParams: 'value 2' },
             };
@@ -79,10 +146,12 @@ describe('<DialogProvider /> component', () => {
 
         it('supports stacked dialogs (parent-child)', () => {
             const location1 = {
+                route: { kind: 'dao' },
                 id: 'parent-dialog-id',
                 params: { customDialogParams: 'value 1' },
             };
             const location2 = {
+                route: { kind: 'dao' },
                 id: 'child-dialog-id',
                 params: { customDialogParams: 'value 2' },
             };
@@ -104,10 +173,12 @@ describe('<DialogProvider /> component', () => {
 
         it('closes all dialogs by default', () => {
             const location1 = {
+                route: { kind: 'dao' },
                 id: 'parent-dialog-id',
                 params: { customDialogParams: 'value 1' },
             };
             const location2 = {
+                route: { kind: 'dao' },
                 id: 'child-dialog-id',
                 params: { customDialogParams: 'value 2' },
             };
@@ -131,10 +202,12 @@ describe('<DialogProvider /> component', () => {
 
         it('closes only selected dialog if provided with ID', () => {
             const location1 = {
+                route: { kind: 'dao' },
                 id: 'parent-dialog-id',
                 params: { customDialogParams: 'value 1' },
             };
             const location2 = {
+                route: { kind: 'dao' },
                 id: 'child-dialog-id',
                 params: { customDialogParams: 'value 2' },
             };

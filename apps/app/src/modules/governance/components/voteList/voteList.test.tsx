@@ -14,15 +14,12 @@ jest.mock('@/shared/components/pluginFilterComponent', () => ({
         slotId: string;
         plugins: IPluginFilterComponentProps[];
         value?: { uniqueId: string };
-        workspaceParams?: { ws?: string; scope?: string };
     }) => (
         <div
             data-plugins={props.plugins[0].id}
-            data-scope={props.workspaceParams?.scope}
             data-slotid={props.slotId}
             data-testid="plugin-component-mock"
             data-value={props.value?.uniqueId}
-            data-ws={props.workspaceParams?.ws}
         />
     ),
 }));
@@ -100,19 +97,5 @@ describe('<VoteList /> component', () => {
         expect(
             screen.getByTestId('plugin-component-mock').dataset.value,
         ).toBeUndefined();
-    });
-
-    it('hands the workspace selection to the plugin vote lists', () => {
-        useDaoPluginsSpy.mockReturnValue([generateFilterComponentPlugin()]);
-
-        render(
-            createTestComponent({
-                workspaceParams: { ws: 'abc', scope: 'scope-id' },
-            }),
-        );
-
-        const { dataset } = screen.getByTestId('plugin-component-mock');
-        expect(dataset.ws).toEqual('abc');
-        expect(dataset.scope).toEqual('scope-id');
     });
 });

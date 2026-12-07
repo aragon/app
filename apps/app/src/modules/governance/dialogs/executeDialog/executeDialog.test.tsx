@@ -13,6 +13,7 @@ import {
     type ITransactionDialogProps,
     TransactionDialog,
 } from '@/shared/components/transactionDialog';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import * as useSlotSingleFunction from '@/shared/hooks/useSlotSingleFunction';
 import {
     generateDao,
@@ -42,6 +43,7 @@ jest.mock('@/shared/components/transactionDialog', () => {
 });
 
 jest.mock('next/navigation', () => ({
+    ...jest.requireActual('next/navigation'),
     useRouter: jest.fn(() => ({ refresh: jest.fn() })),
     useParams: jest.fn(() => ({})),
 }));
@@ -215,5 +217,68 @@ describe('<ExecuteDialog /> proposal card status after indexing', () => {
             ([params]) => params.urlParams.slug === 'SLUG-1',
         );
         expect(fetchedWithLocalSlug).toBe(true);
+    });
+
+    describe('indexing fallback', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const pluginAddress = '0x1c8Cae0e29e1a0dc65f0f0E4C74DCE9f9C9F4a2B';
+        const plugin = generateDaoPlugin({
+            address: pluginAddress,
+            slug: 'multisig',
+            interfaceType: PluginInterfaceType.MULTISIG,
+        });
+        const dao = generateDao({
+            address: daoAddress,
+            network: Network.ETHEREUM_MAINNET,
+            plugins: [plugin],
+        });
+        const workspaceRoute = {
+            kind: 'workspace' as const,
+            ws: 'workspace-id',
+            scope: 'scope-id',
+        };
+
+        const getIndexingFallbackUrl = () =>
+            (
+                (TransactionDialog as jest.Mock).mock.calls.at(
+                    -1,
+                )[0] as ITransactionDialogProps
+            ).indexingFallbackUrl;
+
+        beforeEach(() => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({ data: dao }),
+            );
+        });
+        const proposal = generateProposal({
+            pluginAddress,
+            incrementalId: 3,
+            daoAddress,
+            network: Network.ETHEREUM_MAINNET,
+        });
+
+        it('leads to the proposal on the DAO page outside a workspace', () => {
+            render(
+                createTestComponent({
+                    location: generateDialogLocation({ proposal }),
+                }),
+            );
+            expect(getIndexingFallbackUrl()).toEqual(
+                `/dao/${Network.ETHEREUM_MAINNET}/${daoAddress}/proposals/MULTISIG-3`,
+            );
+        });
+
+        it('leads to the proposal on its account page inside the workspace the dialog was opened in', () => {
+            render(
+                <DaoRouteContext.Provider value={workspaceRoute}>
+                    {createTestComponent({
+                        location: generateDialogLocation({ proposal }),
+                    })}
+                </DaoRouteContext.Provider>,
+            );
+            expect(getIndexingFallbackUrl()).toEqual(
+                `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/proposals/MULTISIG-3?ws=workspace-id&scope=scope-id`,
+            );
+        });
     });
 });
