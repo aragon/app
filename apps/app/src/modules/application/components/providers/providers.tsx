@@ -26,6 +26,7 @@ import type { Translations } from '@/shared/utils/translationsUtils';
 import { ensureAppKit, wagmiConfig } from '../../constants/wagmi';
 import { fetchInterceptorUtils } from '../../utils/fetchInterceptorUtils';
 import { queryClientUtils } from '../../utils/queryClientUtils';
+import { ConnectWalletWatcher } from '../connectWalletWatcher';
 import { DesyncWatcher } from '../desyncWatcher';
 import { SentryUserSync } from '../sentryUserSync';
 import { providersDialogs } from './providersDialogs';
@@ -102,6 +103,7 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                             inside a dialog shares the imported contracts. */}
                                         <ImportedContractAbisProvider>
                                             <DesyncWatcher />
+                                            <ConnectWalletWatcher />
                                             <SentryUserSync />
                                             {children}
                                             <DialogRoot

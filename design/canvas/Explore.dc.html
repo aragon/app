@@ -115,7 +115,7 @@ body{margin:0}
               <p>Group DAOs and accounts across networks into a single workspace to see their assets, transactions and members together.</p>
             </div>
             <div class="cta-card__actions">
-              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="w-full md:w-auto" href="CreateWorkspaceFlow.dc.html">Create a workspace</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="w-full md:w-auto" on-click="{{addWorkspace}}">Create a workspace</x-import>
             </div>
           </x-import>
           <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
@@ -186,6 +186,8 @@ body{margin:0}
 <sc-if value="{{dialog.user}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletUser" on-close="{{closeDialog}}" on-disconnect="{{disconnect}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<dc-import name="WsAddWorkspaceDialog" open="{{dialog.addWs}}" on-close="{{closeDialog}}" on-created="{{wsCreated}}" hint-size="1px,1px"></dc-import>
+<a id="ex-open-workspace" href="{{workspaceHref}}" class="gs-hidden-link" tabindex="-1" aria-hidden="true">Open workspace</a>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2719}}'>
@@ -202,6 +204,19 @@ class Component extends DCLogic {
   closeDialog = () => this.setState({ dialog: '' });
   pickWallet = () => this.setState({ wallet: 'connected', dialog: '' });
   disconnect = () => this.setState({ wallet: '', dialog: '' });
+  // "Create a workspace" opens WsAddWorkspaceDialog (the app pushed /create/workspace, which is gone). Once a workspace is created or imported
+  // the app opens it: Workspace.dc.html?newWorkspace=1 for an empty one, ?importedWorkspace=<its name, description, links and accounts as JSON>
+  // for an imported one. Through a link, as Getting started does.
+  addWorkspace = () => this.setState({ dialog: 'addWs' });
+  wsCreated = (w) => { this.setState({ dialog: '', created: w || null }, () => setTimeout(() => { const a = document.getElementById('ex-open-workspace'); if (a) a.click(); }, 0)); };
+  workspaceHref() {
+    const w = this.state.created;
+    const q = [];
+    if (this.state.wallet) q.push('wallet=connected');
+    if (w && w.kind === 'import') q.push('importedWorkspace=' + encodeURIComponent(JSON.stringify({ name: w.name, description: w.description || '', links: w.links || [], accounts: w.accountList || [] })));
+    else if (w) q.push('newWorkspace=1');
+    return 'Workspace.dc.html' + (q.length ? '?' + q.join('&') : '');
+  }
   // exploreNav.tsx: the bar is a gradient over the hero and turns solid once the hero has scrolled under it.
   checkHero = () => {
     const hero = document.getElementById('explore-page-hero');
@@ -219,7 +234,7 @@ class Component extends DCLogic {
     const D = { meridian: 'Meridian DAO meridian.dao.eth 0xc8c322384903ee8f11f511b71d0504237886bcde', atlas: 'Atlas Grants Council atlas-grants.dao.eth 0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368', lido: 'Lido DAO lido.dao.eth 0x612309293021ea0289246c9e5ee84c0e0cb034df', polygon: 'Polygon Village polygon-village.dao.eth 0x5f0cfb4039b4094a7034c9e3f2035af861eeb42c', solace: 'Solace Collective solace.dao.eth 0xe2f001c33fca00ad672f2a79abbcd567803178ee', harbor: 'Harbor Protocol harbor.dao.eth 0x506b251c4cefd8a679955e7d17c8968b3d994693', greenfield: 'Greenfield Climate DAO greenfield.dao.eth 0x8fbfe35944a15b4aedfe95d04194b6667a98f094', nexus: 'Nexus Research Guild nexus.dao.eth 0x2bb42aad9340728612feabf3be9b5b7fee8b96b9', orbit: 'Orbit Gaming DAO orbit.dao.eth 0x86f9e0f117f631ac91c6a32005817e8350e19435' };
     const show = {}; let n = 0;
     for (const k in D) { show[k] = !q || D[k].toLowerCase().includes(q); if (show[k]) n++; }
-    return { user: this.state.wallet ? { address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth' } : undefined, walletClick: this.walletClick, dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user' }, closeDialog: this.closeDialog, pickWallet: this.pickWallet, disconnect: this.disconnect, emptyState: { heading: 'No DAOs found', description: 'This will show relevant DAOs when available.' }, navState: this.state.postHero ? 'explore-nav--solid' : '', yes: true, no: false, daoCount: n, pageSize: 20, show, search: this.state.search || '', filter: 'all',
+    return { user: this.state.wallet ? { address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth' } : undefined, walletClick: this.walletClick, dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user', addWs: this.state.dialog === 'addWs' }, addWorkspace: this.addWorkspace, wsCreated: this.wsCreated, workspaceHref: this.workspaceHref(), closeDialog: this.closeDialog, pickWallet: this.pickWallet, disconnect: this.disconnect, emptyState: { heading: 'No DAOs found', description: 'This will show relevant DAOs when available.' }, navState: this.state.postHero ? 'explore-nav--solid' : '', yes: true, no: false, daoCount: n, pageSize: 20, show, search: this.state.search || '', filter: 'all',
       onSearch: (v) => this.setState({ search: v || '' }) };
   }
 }

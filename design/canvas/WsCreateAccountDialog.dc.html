@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create account dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{wizardOpen}}" size="lg" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-description="Create a Safe or Aragon account">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Create account" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pb-inset-tight--fixed-6 ca-content">
+    <div class="ca-body">
+      <div class="ca-head">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{stepTitle}}</x-import>
+        <p class="ca-head__text">{{stepText}}</p>
+      </div>
+
+      <sc-if value="{{is.network}}" hint-placeholder-val="{{yes}}">
+        <x-import component-from-global-scope="GovUiKit.RadioGroup" value="{{network}}" on-value-change="{{pickNetwork}}">
+          <div class="ca-sections">
+            <div class="ca-section">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h4">Mainnets</x-import>
+              <div class="ca-list">
+                <sc-for list="{{mainnets}}" as="n" hint-placeholder-count="14">
+                  <x-import component-from-global-scope="GovUiKit.RadioCard" avatar="{{n.logo}}" label="{{n.name}}" value="{{n.key}}"></x-import>
+                </sc-for>
+              </div>
+            </div>
+            <div class="ca-section">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h4">Testnets</x-import>
+              <div class="ca-list">
+                <sc-for list="{{testnets}}" as="n" hint-placeholder-count="1">
+                  <x-import component-from-global-scope="GovUiKit.RadioCard" avatar="{{n.logo}}" label="{{n.name}}" value="{{n.key}}"></x-import>
+                </sc-for>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-right="{{toggleIcon}}" class-name="w-fit" on-click="{{toggleTestnets}}">{{toggleLabel}}</x-import>
+            </div>
+          </div>
+        </x-import>
+      </sc-if>
+
+      <sc-if value="{{is.details}}" hint-placeholder-val="{{no}}">
+        <div class="ca-fields">
+          <x-import component-from-global-scope="GovUiKit.InputText" label="Name" max-length="{{d128}}" value="{{name}}" alert="{{nameAlert}}" on-change="{{changeName}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.InputFileAvatar" label="Logo" help-text="JPG, PNG, GIF, or WebP of no more than 1 MB and less than 1024x1024px." is-optional="{{yes}}" max-file-size="{{d1mb}}" max-dimension="{{d1024}}" value="{{avatar}}" on-change="{{changeAvatar}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.TextArea" label="Description" help-text="This is shown on the account’s dashboard." is-optional="{{yes}}" max-length="{{d480}}" value="{{description}}" on-change="{{changeDescription}}"></x-import>
+          <dc-import name="ResourcesInput" vm="{{resourcesVm}}" hint-size="100%,120px"></dc-import>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.signers}}" hint-placeholder-val="{{no}}">
+        <div class="ca-fields">
+          <div class="ca-signers">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" id="ca-signers" label="Signers" help-text="Wallets that can approve the transactions of this account." use-custom-wrapper="{{yes}}"></x-import>
+            <sc-for list="{{members}}" as="m" hint-placeholder-count="1">
+              <x-import component-from-global-scope="GovUiKit.Card" class-name="ca-signer">
+                <x-import component-from-global-scope="GovUiKit.AddressInput" class-name="w-full min-w-0" placeholder="ENS or 0x…" value="{{m.address}}" alert="{{m.alert}}" on-change="{{m.change}}"></x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="CLOSE" class-name="ca-signer__remove" disabled="{{m.onlyOne}}" on-click="{{m.remove}}" aria-label="Remove signer"></x-import>
+              </x-import>
+            </sc-for>
+            <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" icon-left="PLUS" class-name="w-fit" on-click="{{addMember}}">Add</x-import>
+          </div>
+          <dc-import name="CreateProcessFlowNumberInput" vm="{{approvalsVm}}" hint-size="100%,160px"></dc-import>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.type}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.RadioGroup" value="{{type}}" on-value-change="{{pickType}}">
+          <div class="ca-list">
+            <x-import component-from-global-scope="GovUiKit.RadioCard" label="Safe" description="A Safe multisig. Works with the Safe ecosystem." value="safe" disabled="{{safeUnsupported}}" tag="{{safeTag}}"></x-import>
+            <x-import component-from-global-scope="GovUiKit.RadioCard" label="Aragon" description="An Aragon OSx multisig. Governance can be extended later." value="aragon"></x-import>
+          </div>
+        </x-import>
+      </sc-if>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" variant="wizard" has-error="{{hasError}}" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+<dc-import name="TxFlowDialog" open="{{deployOpen}}" title="{{deploy.title}}" description="To create the account, confirm the onchain transaction in your wallet." steps="{{deploy.steps}}" submit-label="{{deploy.title}}" success-label="{{deploy.success}}" indexing="{{deploy.indexing}}" summary="{{deploy.summary}}" on-close="{{closeDeploy}}" on-success="{{deployed}}" hint-size="1px,1px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"userAddress":{"editor":"text","default":"0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A"},"onClose":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// WsCreateAccountDialog: "Create a new account" from Add accounts (apps/app: modules/workspace/dialogs/workspaceCreateAccountDialog,
+// a WizardDialog). Four steps, copy from en.json (app.workspace.workspaceCreateAccountDialog): Select chain, Account details,
+// Signers and approvals (ManageMembershipAddressList without "Clear all" + NumberProgressInput), Account type (Safe preselected;
+// Safe is disabled with "Not supported" on chains the Safe transaction service lacks: Citrea, Chiliz, Hoodi, Amoy, BNB testnet).
+// Footer: the wizard Dialog.Footer, Next / Create account, Close on the first step and Back after; a failed Next turns the primary
+// button critical (hasError) and shows the field errors.
+// Create account opens the prototype's transaction dialog (TxFlowDialog, the app's TransactionDialog) with the account card
+// (DaoDataListItem.Structure) above the steps, as the app's SafeDeployTransactionDialog / PublishDaoDialog do:
+//   Safe   -> "Create Safe Account", Pin data on IPFS / Prepare / Sign / Confirm / Index onchain data, success "Done" (same steps as
+//             Aragon, for consistency; the app's SafeDeployTransactionDialog has no pin or index step today).
+//   Aragon -> "Create Aragon Account", Pin data on IPFS / Prepare / Sign / Confirm / Index onchain data, success "Continue".
+// The wizard hides while the transaction dialog is open; closing it returns to the last step with everything kept.
+// Props: open, userAddress (first signer), onClose(), onCreated({ name, description, network, networkName, type, avatar }).
+const SAFE_LOGO = 'data:image/png;base64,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'; // the app's assets/images/safeWallet.png
+const NETWORK_LOGOS = { 'arbitrum': 'assets/networks/arbitrum.svg', 'avalanche': 'assets/networks/avalanche.svg', 'base': 'assets/networks/base.svg', 'base_sepolia': 'assets/networks/base_sepolia.svg', 'bnb': 'assets/networks/bnb.svg', 'bnb_testnet': 'assets/networks/bnb_testnet.svg', 'chiliz': 'assets/networks/chiliz.svg', 'citrea': 'assets/networks/citrea.svg', 'ethereum': 'assets/networks/ethereum.svg', 'hemi': 'assets/networks/hemi.svg', 'hoodi': 'assets/networks/hoodi.svg', 'katana': 'assets/networks/katana.svg', 'monad': 'assets/networks/monad.svg', 'optimism': 'assets/networks/optimism.svg', 'polygon': 'assets/networks/polygon.svg', 'polygon_amoy': 'assets/networks/polygon_amoy.svg', 'robinhood': 'assets/networks/robinhood.svg', 'sepolia': 'assets/networks/sepolia.svg', 'zksync': 'assets/networks/zksync.svg' };
+const NETS = [
+  ['ethereum', 'Ethereum', 1], ['base', 'Base', 2], ['bnb', 'BNB Smart Chain', 3], ['monad', 'Monad', 4],
+  ['robinhood', 'Robinhood Chain', 5], ['arbitrum', 'Arbitrum', 6], ['polygon', 'Polygon', 7], ['avalanche', 'Avalanche', 8],
+  ['optimism', 'Optimism', 9], ['katana', 'Katana', 10], ['zksync', 'zkSync', 11], ['citrea', 'Citrea', 12],
+  ['chiliz', 'Chiliz', 13], ['hemi', 'Hemi', 14],
+  ['sepolia', 'Ethereum Sepolia', 0], ['hoodi', 'Ethereum Hoodi', 15], ['base_sepolia', 'Base Sepolia', 16],
+  ['bnb_testnet', 'BNB Smart Chain Testnet', 17], ['polygon_amoy', 'Polygon Amoy', 18]
+].map(([key, name, order]) => ({ key, name, order, logo: NETWORK_LOGOS[key] }));
+// safeTxServiceShortNames = null in the app
+const NO_SAFE = ['citrea', 'chiliz', 'hoodi', 'polygon_amoy', 'bnb_testnet'];
+const STEPS = [
+  ['network', 'Select chain', 'The chain you choose is where your account will be created.'],
+  ['details', 'Account details', 'Describe your account so people know they’ve come to the right place. Don’t worry if these aren’t final—any of these fields can be changed later.'],
+  ['signers', 'Signers and approvals', 'Choose who can approve transactions and how many approvals are needed.'],
+  ['type', 'Account type', 'Choose the kind of account to create. Both use the signers and approvals you set.']
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.uid = 1;
+    this.state = this.initial();
+  }
+  initial() {
+    return {
+      step: 0, network: 'sepolia', showAll: false,
+      name: '', nameTried: false, avatar: undefined, description: '', resources: [],
+      members: [{ id: this.uid++, address: this.props.userAddress || '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A' }], threshold: 1, signersTried: false,
+      type: 'safe', deploy: null
+    };
+  }
+  componentDidUpdate(prev) { if (prev.open !== this.props.open && this.props.open) this.setState(this.initial()); }
+  isAddr(v) { return /^0x[0-9a-fA-F]{40}$/.test(v || ''); }
+  memberError(i) {
+    const m = this.state.members[i];
+    if (this.isAddr(m.address) && this.state.members.findIndex((o) => this.isAddr(o.address) && o.address.toLowerCase() === m.address.toLowerCase()) !== i) return 'Address has already been added.';
+    if (this.state.signersTried && !this.isAddr(m.address)) return 'Address is not valid.';
+    return null;
+  }
+  stepValid(step) {
+    const s = this.state;
+    if (step === 1) return s.name.trim() !== '' && !s.resources.some((r) => r.url.trim() === '');
+    if (step === 2) return s.members.every((m, i) => this.isAddr(m.address) && s.members.findIndex((o) => o.address.toLowerCase() === m.address.toLowerCase()) === i);
+    return true;
+  }
+  next() {
+    const s = this.state;
+    if (!this.stepValid(s.step)) {
+      if (s.step === 1) this.setState({ nameTried: true, resources: s.resources.map((r) => ({ ...r, touched: true })) });
+      if (s.step === 2) this.setState({ signersTried: true });
+      return;
+    }
+    if (s.step < 3) { this.setState({ step: s.step + 1 }); return; }
+    this.setState({ deploy: this.resolvedType() });
+  }
+  resolvedType() { return this.state.type === 'safe' && NO_SAFE.includes(this.state.network) ? 'aragon' : this.state.type; }
+  close() { if (this.props.onClose) this.props.onClose(); }
+  renderVals() {
+    const s = this.state;
+    const step = STEPS[s.step];
+    const net = NETS.find((n) => n.key === s.network) || NETS[14];
+    const mainnets = NETS.filter((n) => n.order >= 1 && n.order <= 14).sort((a, b) => a.order - b.order);
+    const testnets = NETS.filter((n) => n.order === 0 || n.order >= 15).sort((a, b) => a.order - b.order)
+      .filter((n, i) => s.showAll || i < 1 || n.key === s.network);
+    const total = s.members.length;
+    const threshold = Math.min(s.threshold, total);
+    const failed = (s.step === 1 && s.nameTried && !this.stepValid(1)) || (s.step === 2 && s.signersTried && !this.stepValid(2));
+    const safeUnsupported = NO_SAFE.includes(s.network);
+    const type = this.resolvedType();
+    const upRes = (i, p) => this.setState((st) => ({ resources: st.resources.map((r, j) => (j === i ? { ...r, ...p } : r)) }));
+    const kind = s.deploy;
+    // Same item as the app: Safe shows the predicted address and falls back to the Safe logo; Aragon shows the logo if one was added.
+    const summary = { type: 'dao', name: s.name.trim(), description: s.description.trim(), network: net.name, logoSrc: (s.avatar && s.avatar.url) || (kind === 'safe' ? SAFE_LOGO : undefined), address: kind === 'safe' ? '0x5afe3c9F2b1e7A4d8C0b6E91D2a4F7c3B8e0d1A2' : undefined };
+    return {
+      yes: true, no: false, d128: 128, d480: 480, d1024: 1024, d1mb: 1024 * 1024,
+      wizardOpen: !!this.props.open && !kind,
+      deployOpen: !!this.props.open && !!kind,
+      noFocus: (e) => e.preventDefault(),
+      openChange: (o) => { if (!o && !s.deploy) this.close(); },
+      close: () => this.close(),
+      is: { network: s.step === 0, details: s.step === 1, signers: s.step === 2, type: s.step === 3 },
+      stepTitle: step[1], stepText: step[2],
+      // chain
+      network: s.network, mainnets, testnets,
+      pickNetwork: (v) => this.setState({ network: v }),
+      toggleTestnets: () => this.setState({ showAll: !s.showAll }),
+      toggleLabel: s.showAll ? 'Show fewer' : 'Show all testnets',
+      toggleIcon: s.showAll ? 'CHEVRON_UP' : 'CHEVRON_DOWN',
+      // details
+      name: s.name,
+      nameAlert: s.nameTried && s.name.trim() === '' ? { message: 'Name is required.', variant: 'critical' } : undefined,
+      changeName: (e) => this.setState({ name: e.target.value }),
+      avatar: s.avatar, changeAvatar: (v) => this.setState({ avatar: v }),
+      description: s.description, changeDescription: (e) => this.setState({ description: e.target.value }),
+      resourcesVm: {
+        helpText: 'These are shown as links on the account dashboard. They are best suited for your website, social media, or other communication channels.',
+        resources: s.resources.map((r, i) => ({
+          url: r.url, name: r.name, namePlaceholder: 'e.g. Website',
+          urlAlert: r.touched && r.url.trim() === '' ? { message: 'URL is mandatory.', variant: 'critical' } : undefined,
+          onUrl: (e) => upRes(i, { url: e.target.value }), onUrlBlur: () => upRes(i, { touched: true }),
+          onName: (e) => upRes(i, { name: e.target.value }),
+          onRemove: () => this.setState((st) => ({ resources: st.resources.filter((_, j) => j !== i) }))
+        })),
+        onAdd: () => this.setState((st) => ({ resources: st.resources.concat([{ url: '', name: '', touched: false }]) }))
+      },
+      // signers
+      members: s.members.map((m, i) => {
+        const err = this.memberError(i);
+        return {
+          address: m.address, onlyOne: total <= 1,
+          alert: err ? { message: err, variant: 'critical' } : undefined,
+          change: (v) => this.setState((st) => ({ members: st.members.map((x) => (x.id === m.id ? { ...x, address: v || '' } : x)) })),
+          remove: () => this.setState((st) => { const next = st.members.filter((x) => x.id !== m.id); return { members: next, threshold: Math.min(st.threshold, next.length) }; })
+        };
+      }),
+      addMember: () => this.setState((st) => ({ members: st.members.concat([{ id: this.uid++, address: '' }]) })),
+      approvalsVm: {
+        id: 'ca-approvals', label: 'Approvals', helpText: 'How many signers must approve a transaction before it can be executed.',
+        value: threshold, min: 1, total, valueLabel: String(threshold), totalLabel: threshold + ' of ' + total + ' must approve',
+        onChange: (v) => this.setState({ threshold: Math.max(1, Math.min(total, Number(v) || 1)) })
+      },
+      // type
+      type, pickType: (v) => this.setState({ type: v }),
+      safeUnsupported, safeTag: safeUnsupported ? { label: 'Not supported', variant: 'info' } : undefined,
+      // footer
+      hasError: failed,
+      primary: { label: s.step < 3 ? 'Next' : 'Create account', onClick: () => this.next() },
+      secondary: s.step === 0 ? { label: 'Close', onClick: () => this.close() } : { label: 'Back', onClick: () => this.setState({ step: s.step - 1 }) },
+      // deploy (the prototype's transaction dialog, like every other transaction)
+      deploy: kind === 'aragon'
+        ? { title: 'Create Aragon Account', success: 'Continue', indexing: true, steps: ['Pin data on IPFS'], summary }
+        : { title: 'Create Safe Account', success: 'Done', indexing: true, steps: ['Pin data on IPFS'], summary },
+      closeDeploy: () => this.setState({ deploy: null }),
+      deployed: () => {
+        const created = { name: s.name.trim(), description: s.description.trim(), network: s.network, networkName: net.name, type: kind, avatar: s.avatar && s.avatar.url };
+        this.setState({ deploy: null });
+        if (this.props.onCreated) this.props.onCreated(created);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

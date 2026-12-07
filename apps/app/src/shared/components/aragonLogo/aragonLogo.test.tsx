@@ -39,4 +39,31 @@ describe('<AragonLogo /> component', () => {
         expect(iconLogo).toBeInTheDocument();
         expect(logoWithText).toBeInTheDocument();
     });
+
+    describe('container classes', () => {
+        // Labels the container through its own div props, so it can be found by role.
+        const groupProps = { role: 'group', 'aria-label': 'Aragon' };
+        const getContainer = () =>
+            screen.getByRole('group', { name: 'Aragon' });
+
+        it('adds no colour class with the inherit variant', () => {
+            render(createTestComponent({ ...groupProps, variant: 'inherit' }));
+            expect(getContainer()).toHaveClass('h-8', { exact: true });
+        });
+
+        it('renders the xs size 16px tall', () => {
+            render(createTestComponent({ ...groupProps, size: 'xs' }));
+            expect(getContainer()).toHaveClass('h-4');
+        });
+    });
+
+    it('applies eagleClassName to the eagle only, not to the wordmark', () => {
+        const eagleClassName = 'eagle-colour';
+        render(createTestComponent({ eagleClassName }));
+
+        const logo = screen.getByRole('img', { name: 'Aragon logo' });
+        // The class appears once in the logo, on the group of the eagle paths.
+        expect(logo.outerHTML).toContain(`<g class="${eagleClassName}">`);
+        expect(logo.outerHTML.split(eagleClassName)).toHaveLength(2);
+    });
 });

@@ -421,45 +421,24 @@
           "message": "This DAO is governed by admins. They can make changes to the DAO without a proposal."
         }
       },
-      "connectWalletDialog": {
-        "a11y": {
-          "description": "Connect your wallet to Aragon",
-          "title": "Connect wallet"
-        },
-        "action": {
-          "cancel": "Cancel",
-          "connect": "Connect"
-        },
-        "auditLink": "https://github.com/aragon/osx/blob/main/audits/Halborn_AragonOSx_v1_4_Smart_Contract_Security_Assessment_Report_2025_01_03.pdf",
-        "connect": "wants to connect to your wallet",
-        "feature": {
-          "permissions": "View-only permissions",
-          "smartContracts": "Audited smart contracts",
-          "stats": "Trusted by 7,500+ DAOs and $27B+"
-        }
-      },
       "debugPanel": {
         "title": "Debug"
       },
       "footer": {
         "copyright": "© {{year}} Aragon",
-        "governed": "Governed on",
+        "governed": "Powered by",
         "link": {
           "build": "Build",
-          "explore": "Explore",
           "help": "Support",
           "learn": "Learn",
           "privacy": "Privacy",
-          "termsOfService": "Terms of Service"
+          "termsOfService": "Terms"
         }
       },
       "navigationDao": {
         "a11y": {
           "description": "This dialog provides key DAO details and links to governance, treasury, and community pages",
           "title": "DAO navigation menu"
-        },
-        "dialog": {
-          "explore": "Explore all DAOs"
         },
         "link": {
           "assets": "Assets",
@@ -474,15 +453,18 @@
       "navigationSidebarAccount": {
         "connect": "Connect"
       },
+      "navigationUserMenu": {
+        "disconnect": "Disconnect",
+        "profile": {
+          "create": "Create profile",
+          "edit": "Edit profile"
+        },
+        "todos": "To do"
+      },
       "navigationWorkspace": {
         "a11y": {
           "description": "Navigate between the pages of this workspace",
           "title": "Workspace navigation"
-        },
-        "group": {
-          "inbox": "Inbox",
-          "workspace": "Workspace",
-          "settings": "Settings"
         },
         "link": {
           "accountSettings": "Settings",
@@ -492,9 +474,7 @@
           "members": "Members",
           "permissions": "Permissions",
           "proposals": "Proposals",
-          "todos": "To-dos",
-          "transactions": "Transactions",
-          "admin": "Workspace admin"
+          "transactions": "Transactions"
         }
       },
       "notFoundBase": {
@@ -1753,9 +1733,12 @@
             "title": "Members"
           },
           "proposals": {
+            "emptyState": {
+              "description": "Create a proposal to put a decision to a vote.",
+              "heading": "No proposals found"
+            },
             "title": "Latest proposals"
-          },
-          "viewAll": "View all"
+          }
         }
       },
       "dashboardDefaultHeader": {
@@ -1940,6 +1923,20 @@
           "newTransaction": "Execution",
           "title": "Transactions"
         }
+      },
+      "depositDialog": {
+        "address": "Address",
+        "description": "Send tokens to this address to fund the account.",
+        "name": "Name",
+        "network": "Network",
+        "title": "Deposit"
+      },
+      "useDepositAction": {
+        "emptyState": {
+          "description": "Send tokens to the account’s address to fund it.",
+          "heading": "No assets found"
+        },
+        "label": "Deposit"
       },
       "financeDetailsList": {
         "chain": "Chain",
@@ -2271,7 +2268,6 @@
           }
         },
         "main": {
-          "action": "Proposal",
           "title": "Proposals"
         }
       },
@@ -2489,6 +2485,9 @@
         "skipSimulation": "Skip simulation",
         "title": "Simulate actions",
         "unavailable": "Simulation is not available right now. Try again later or continue without it."
+      },
+      "useCreateProposalAction": {
+        "label": "Proposal"
       },
       "verifySmartContractDialog": {
         "action": {
@@ -3386,7 +3385,7 @@
           "vetoOnly": "Veto only",
           "vetoed": "Vetoed",
           "vetoedAndExecuted": "Vetoed and executed",
-          "viewInAccountQueue": "View in Safe"
+          "viewOnExplorer": "View on {{explorer}}"
         },
         "safeMultisigVotePermissionCheck": {
           "ownerOnly": "Not an owner of this Safe",
@@ -3867,87 +3866,11 @@
     },
     "safe": {
       "safeDeployTransactionDialog": {
-        "addressError": "Unable to read the deployed Safe address. Try again.",
-        "title": "Deploy Safe Account",
-        "description": "To deploy the account, confirm the onchain transaction in your wallet.",
-        "submit": "Deploy Safe Account",
+        "addressError": "Unable to read the new Safe address. Try again.",
+        "title": "Create Safe Account",
+        "description": "To create the account, confirm the onchain transaction in your wallet.",
+        "submit": "Create Safe Account",
         "success": "Done"
-      },
-      "safeAccountPage": {
-        "aside": {
-          "details": {
-            "chain": "Chain",
-            "title": "Details"
-          }
-        },
-        "header": {
-          "description": "An overview of this Safe account: its owners, signing threshold, contract version, nonce, transaction queue, balances, and any transaction guard or enabled modules that govern what it can do."
-        },
-        "main": {
-          "assets": {
-            "title": "Assets"
-          },
-          "owners": {
-            "title": "Owners"
-          },
-          "pending": {
-            "description": "Transactions waiting to be executed. Transactions below the current nonce can never execute and are not shown.",
-            "title": "Pending transactions"
-          }
-        },
-        "stats": {
-          "nonce": "Nonce",
-          "owners": "Owners",
-          "threshold": "Threshold"
-        },
-        "unsupportedNetwork": {
-          "description": "Safe does not run a transaction service on {{network}}, so this Safe cannot be read here.",
-          "heading": "Not supported on this network"
-        }
-      },
-      "safeBalanceList": {
-        "empty": {
-          "description": "This Safe does not hold any assets yet.",
-          "heading": "No assets"
-        },
-        "entity": "Assets",
-        "error": {
-          "description": "The balances of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load assets"
-        }
-      },
-      "safeOwnerList": {
-        "empty": {
-          "description": "No owners were reported for this Safe.",
-          "heading": "No owners"
-        },
-        "entity": "Owners",
-        "error": {
-          "description": "The owners of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load owners"
-        }
-      },
-      "safePendingTransactionList": {
-        "empty": {
-          "description": "This Safe has no transactions waiting to be executed.",
-          "heading": "No pending transactions"
-        },
-        "entity": "Transactions",
-        "error": {
-          "description": "The pending transactions of this Safe could not be loaded. Please try again later.",
-          "heading": "Unable to load pending transactions"
-        },
-        "item": {
-          "confirmations": "{{count}} of {{required}} confirmations",
-          "confirmationCount": "{{count}} of {{required}}",
-          "nonceRival": "Another queued transaction uses this same nonce. Only one of them can execute; the other becomes permanently unexecutable.",
-          "review": "Review",
-          "transaction": "Safe transaction",
-          "waitingForTurn": "Fully signed. It executes once the Safe reaches this nonce; nonce {{currentNonce}} is next.",
-          "queuedOn": "Queued {{date}}"
-        },
-        "stale": "This queue could not be re-read from the Safe service, so it may be out of date.",
-        "staleWithTimestamp": "This queue could not be re-read from the Safe service, so it may be out of date. Last updated {{date}}."
       },
       "safeSettings": {
         "currentNonce": "Current Safe nonce",
@@ -3999,7 +3922,6 @@
           "call": "Call",
           "delegateCall": "Delegate call"
         },
-        "title": "Review transaction",
         "detailsToggle": {
           "closed": "Verify transaction details",
           "opened": "Hide transaction details"
@@ -4567,13 +4489,6 @@
       "governanceBodyInfo": {
         "external": "External address"
       },
-      "networkInput": {
-        "label": "Network",
-        "tag": {
-          "beta": "Beta",
-          "testnet": "Testnet"
-        }
-      },
       "networkSwitchAlert": {
         "body": "Switch to {{networkName}} in your wallet.",
         "title": "Switch network"
@@ -4582,7 +4497,8 @@
         "header": {
           "readLess": "Read less",
           "readMore": "Read more"
-        }
+        },
+        "viewAll": "View all"
       },
       "policyDataListItem": {
         "defaultDescription": "No description",
@@ -4703,41 +4619,27 @@
       }
     },
     "workspace": {
+      "addWorkspaceDialog": {
+        "title": "Add workspace",
+        "option": {
+          "empty": {
+            "label": "Create empty workspace",
+            "description": "Build it yourself."
+          },
+          "import": {
+            "label": "Import existing workspace",
+            "description": "Upload a workspace JSON file you exported."
+          }
+        },
+        "action": {
+          "create": "Create workspace",
+          "upload": "Upload workspace JSON",
+          "cancel": "Cancel"
+        },
+        "importError": "This file is not a valid workspace export.",
+        "createError": "Unable to create the workspace. Try again."
+      },
       "createWorkspaceForm": {
-        "accounts": {
-          "add": "Add account",
-          "helpText": "The accounts whose assets, transactions and members this workspace brings together.",
-          "identity": {
-            "resolving": "Checking address…",
-            "type": {
-              "dao": "DAO",
-              "safe": "Safe"
-            }
-          },
-          "label": "Accounts",
-          "metadata": {
-            "description": {
-              "label": "Account description"
-            },
-            "hide": "Remove metadata",
-            "name": {
-              "label": "Account name"
-            },
-            "show": "Add metadata",
-            "title": "Metadata"
-          },
-          "remove": "Remove account"
-        },
-        "address": {
-          "label": "Address",
-          "placeholder": "0x… or ENS name"
-        },
-        "error": {
-          "duplicateAddress": "This address is already used on the selected network.",
-          "invalidAddress": "Enter a valid address or ENS name.",
-          "unsupportedAccount": "This address is not an Aragon DAO or a Safe on the selected network.",
-          "unverifiedAccount": "This address could not be verified right now. Please try again."
-        },
         "metadata": {
           "description": {
             "helpText": "This is shown on the workspace pages so visitors know what this workspace covers.",
@@ -4749,52 +4651,7 @@
           "resources": {
             "helpText": "These are shown as links on the workspace pages. They are best suited for your website, social media, or other communication channels."
           }
-        },
-        "targets": {
-          "add": "Add target",
-          "helpText": "Addresses this workspace relates to. They are stored as-is for now and will later be used to discover accounts automatically.",
-          "label": "Targets",
-          "remove": "Remove target"
         }
-      },
-      "createWorkspacePage": {
-        "steps": {
-          "ACCOUNTS": {
-            "description": "Add the accounts belonging to this workspace. Each one is identified by its network and address. This step is optional and accounts can be added later.",
-            "name": "Add accounts",
-            "title": "Add accounts"
-          },
-          "METADATA": {
-            "description": "Describe your workspace so visitors know what it covers. Don't worry if these aren't final—any of these fields can be changed later.",
-            "name": "Describe your workspace",
-            "title": "Describe your workspace"
-          },
-          "TARGETS": {
-            "description": "Add the addresses this workspace relates to. This step is optional and can be left empty.",
-            "name": "Add targets",
-            "title": "Add targets"
-          }
-        },
-        "submitLabel": "Create workspace"
-      },
-      "layoutWizardCreateWorkspace": {
-        "name": "Create workspace"
-      },
-      "publishWorkspaceDialog": {
-        "button": {
-          "retry": "Try again",
-          "success": "View workspace"
-        },
-        "create": {
-          "error": {
-            "description": "The workspace could not be created. Check your connection and try again.",
-            "title": "Unable to create the workspace"
-          },
-          "submit": "Create workspace",
-          "success": "Workspace created",
-          "title": "Create workspace"
-        },
-        "summary": "{{accounts}} accounts · {{targets}} targets"
       },
       "workspaceAccountAvatar": {
         "safe": "Safe"
@@ -4866,18 +4723,15 @@
           "action": "Add an existing account",
           "description": "This workspace has no accounts yet. Add the DAOs and Safes it should bring together.",
           "heading": "Add a Safe or an Aragon account",
-          "createAction": "Create a new account"
+          "createAction": "Create account"
         },
         "section": {
           "accounts": "Accounts",
-          "targets": "Targets",
-          "targetsDescription": "Addresses this workspace relates to.",
-          "todos": "To-dos",
-          "todosDescription": "Across every account in {{workspace}}. To-dos belong to your wallet; the workspace only filters them."
+          "todos": "To do"
         },
         "stat": {
           "accounts": "Accounts",
-          "targets": "Targets"
+          "balances": "All balances"
         }
       },
       "workspaceGate": {
@@ -4890,7 +4744,7 @@
         "description": "This workspace isn't on this device. Workspaces are saved in the browser they were created in, so a link from someone else or another device won't open here.",
         "heading": "Workspace not found",
         "action": {
-          "create": "Create workspace",
+          "add": "Add workspace",
           "open": "Go to my workspaces"
         }
       },
@@ -4903,10 +4757,10 @@
       },
       "workspaceGettingStarted": {
         "name": "Getting started",
-        "title": "Add accounts",
-        "description": "Choose the accounts you want to include in your workspace. You can add or remove them anytime.",
+        "title": "Set up your workspace",
+        "description": "See balances, transactions and what’s waiting on your signature across your Safes and Aragon DAOs in one place. Choose the accounts to start with. You can add or remove them anytime.",
         "action": {
-          "createAccount": "Create a new account",
+          "createAccount": "Create account",
           "later": "Add accounts later",
           "add": "Add accounts",
           "addOne": "Add 1 account",
@@ -4956,7 +4810,9 @@
           "heading": "Error loading transactions"
         },
         "item": {
+          "receivedAt": "at {{account}}",
           "rejection": "Onchain rejection · {{date}}",
+          "sentFrom": "from {{account}}",
           "status": {
             "active": "Active",
             "executable": "Executable",
@@ -4985,7 +4841,6 @@
       },
       "workspaceTransactionsPage": {
         "main": {
-          "action": "New transaction",
           "title": "Transactions"
         }
       },
@@ -5045,7 +4900,11 @@
       "useWorkspaceAccountOptions": {
         "allAccounts": "All accounts"
       },
+      "useWorkspaceCreateTransactionAction": {
+        "label": "New transaction"
+      },
       "workspaceAccountSelector": {
+        "account": "{{count}} account",
         "accounts": "{{count}} accounts",
         "addAccount": "Add account",
         "notInWorkspace": "Not in this workspace"
@@ -5057,30 +4916,28 @@
         "message": "{{account}} isn't part of {{workspace}}."
       },
       "workspaceSelector": {
-        "create": "Create workspace",
-        "import": "Import workspace",
-        "importError": "This file is not a valid workspace export."
+        "add": "Add workspace",
+        "settings": "Workspace settings",
+        "settingsLabel": "{{workspace}} settings"
       },
       "workspaceSafeDashboardPage": {
         "main": {
           "assets": {
             "title": "Assets"
           },
-          "members": {
-            "title": "Members"
-          },
-          "pending": {
-            "description": "Transactions waiting for the signatures of the owners of this Safe.",
-            "title": "Pending transactions",
-            "unavailable": "Safe does not serve {{network}}, so the pending transactions of this Safe cannot be read.",
-            "unavailableHeading": "Pending transactions unavailable"
-          },
-          "viewAllAssets": "View all",
-          "viewAllMembers": "View all"
+          "queued": {
+            "emptyState": {
+              "description": "Create a transaction to send tokens or run actions from this Safe.",
+              "heading": "No queued transactions"
+            },
+            "title": "Queued transactions",
+            "unavailable": "Safe does not serve {{network}}, so the queued transactions of this Safe cannot be read.",
+            "unavailableHeading": "Queued transactions unavailable"
+          }
         },
         "stats": {
+          "balance": "Balance",
           "nonce": "Nonce",
-          "owners": "Owners",
           "threshold": "Threshold"
         }
       },
@@ -5106,15 +4963,16 @@
         }
       },
       "workspaceTodoList": {
-        "entity": "to-dos",
+        "entity": "items",
         "connect": {
-          "heading": "Connect a wallet to see your to-dos",
-          "description": "To-dos are what your wallet can vote on or sign right now across the accounts of this workspace.",
-          "action": "Connect wallet"
+          "heading": "No wallet connected",
+          "description": "Connect one to see what’s waiting on you across all accounts in this workspace.",
+          "descriptionSingle": "Connect one to see what’s waiting on you in this account.",
+          "action": "Connect"
         },
         "emptyState": {
-          "heading": "Nothing is waiting for you",
-          "description": "Active proposals you can vote on and Safe transactions you can sign will show up here."
+          "heading": "You’re all caught up",
+          "description": "Check back here when something needs your signature."
         },
         "errorState": {
           "heading": "Unable to load your to-dos",
@@ -5133,7 +4991,6 @@
         }
       },
       "workspaceTodoPreview": {
-        "viewAll": "View all",
         "proposal": {
           "title": "{{slug}} · {{title}}",
           "meta": "Vote · ends {{date}}",
@@ -5147,13 +5004,12 @@
         }
       },
       "workspaceTodosAsideCard": {
-        "allTodos": "All to-dos",
         "proposals": "To vote",
         "transactions": "To sign"
       },
       "workspaceTodosPage": {
         "main": {
-          "title": "To-dos"
+          "title": "To do"
         }
       },
       "layoutWizardCreateWorkspaceTransaction": {
@@ -5246,17 +5102,17 @@
           "add": "Add accounts",
           "addOne": "Add 1 account",
           "addMany": "Add {{count}} accounts",
-          "createAccount": "Create a new account"
+          "createAccount": "Create account"
         },
         "error": "Unable to add the accounts. Try again."
       },
       "workspaceCreateAccountDialog": {
         "title": "Create account",
-        "submit": "Deploy account",
+        "submit": "Create account",
         "steps": {
           "NETWORK": {
             "title": "Select chain",
-            "description": "The chain you choose is where your account will be deployed."
+            "description": "The chain you choose is where your account will be created."
           },
           "DETAILS": {
             "title": "Account details",
@@ -5268,7 +5124,7 @@
           },
           "TYPE": {
             "title": "Account type",
-            "description": "Choose how the account is deployed. Both use the signers and approvals you set."
+            "description": "Choose the kind of account to create. Both use the signers and approvals you set."
           }
         },
         "network": {
@@ -5315,9 +5171,9 @@
           }
         },
         "deploy": {
-          "title": "Deploy Aragon Account",
-          "description": "To deploy the account, confirm the onchain transaction in your wallet.",
-          "submit": "Deploy Aragon Account",
+          "title": "Create Aragon Account",
+          "description": "To create the account, confirm the onchain transaction in your wallet.",
+          "submit": "Create Aragon Account",
           "success": "Continue"
         }
       },

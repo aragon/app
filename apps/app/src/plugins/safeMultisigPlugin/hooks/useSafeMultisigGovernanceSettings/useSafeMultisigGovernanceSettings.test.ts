@@ -6,6 +6,7 @@ import {
 } from '@/plugins/sppPlugin/testUtils';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
+import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
 import { generateSafeInfo } from '../../testUtils';
 import * as settledReportApi from '../useSafeSettledReport';
 import { useSafeMultisigGovernanceSettings } from './useSafeMultisigGovernanceSettings';
@@ -20,8 +21,13 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         'useSafeSettledReport',
     );
     const useEnsNameSpy = jest.spyOn(ensApi, 'useEnsName');
+    const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
 
     beforeEach(() => {
+        useDaoChainSpy.mockReturnValue({
+            buildEntityUrl: ({ type, id }: { type: string; id?: string }) =>
+                `https://explorer.test/${type}/${id ?? ''}`,
+        } as unknown as useDaoChainHook.IUseDaoChainReturn);
         useSafeInfoSpy.mockReturnValue({
             data: generateSafeInfo({ threshold: 2, nonce: '7' }),
         } as unknown as ReturnType<typeof safeServiceApi.useSafeInfo>);
@@ -77,5 +83,25 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         expect(terms).not.toContain(`${key}.currentNonce`);
         expect(terms).not.toContain(`${key}.version`);
         expect(terms).toContain(`${key}.safe`);
+    });
+
+    it('links the Safe to its address on the block explorer', () => {
+        const { result } = renderHook(() =>
+            useSafeMultisigGovernanceSettings({
+                daoId,
+                pluginAddress: body,
+                settings: {},
+            }),
+        );
+
+        const safeRow = result.current.find(
+            (setting) => setting.term === `${key}.safe`,
+        );
+        expect(useDaoChainSpy).toHaveBeenCalledWith({
+            network: Network.ETHEREUM_SEPOLIA,
+        });
+        expect(safeRow?.link?.href).toEqual(
+            `https://explorer.test/address/${body}`,
+        );
     });
 });

@@ -5,9 +5,9 @@ import {
     WorkspaceQueryServiceKey,
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
+import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceSyncingSafes } from '../../hooks/useWorkspaceSyncingSafes';
 import { WorkspaceSafeAsideCard } from '../workspaceSafeAsideCard';
-import { useWorkspaceAssetStats } from './useWorkspaceAssetStats';
 
 export interface IWorkspaceSafeAssetsAsideCardProps {
     /**
@@ -37,7 +37,7 @@ export const WorkspaceSafeAssetsAsideCard: React.FC<
         [account],
         WorkspaceQueryServiceKey.ASSET_LIST,
     );
-    const stats = useWorkspaceAssetStats(isSyncing ? undefined : metadata);
+    const { stats } = useWorkspaceAssetStats(isSyncing ? undefined : metadata);
 
     return (
         <WorkspaceSafeAsideCard account={account} stats={stats} title={label} />

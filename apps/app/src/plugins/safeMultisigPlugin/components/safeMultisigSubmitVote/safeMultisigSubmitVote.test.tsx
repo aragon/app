@@ -1,4 +1,4 @@
-import { ProposalStatus } from '@aragon/gov-ui-kit';
+import { GukModulesProvider, ProposalStatus } from '@aragon/gov-ui-kit';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -21,7 +21,6 @@ import {
 } from '@/shared/api/daoService';
 import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
-import * as featureFlagsProvider from '@/shared/components/featureFlagsProvider';
 import {
     generateDao,
     generateDaoPlugin,
@@ -57,10 +56,6 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     const dialogOpen = jest.fn();
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
-    const useFeatureFlagsSpy = jest.spyOn(
-        featureFlagsProvider,
-        'useFeatureFlags',
-    );
 
     const safeInfo = generateSafeInfo({
         address: safeAddress,
@@ -80,8 +75,11 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
     const stage = generateSppStage({ stageIndex: 1 });
     const executedHash = `0x${'4'.repeat(64)}` as `0x${string}`;
-    const pendingTransactionHref = `https://app.safe.global/transactions/tx?safe=sep:${safeAddress}&id=multisig_${safeAddress}_0xsafeTxHash`;
-    const accountHref = `https://app.safe.global/home?safe=sep:${safeAddress}`;
+    const executionTransactionHash = `0x${'5'.repeat(64)}`;
+    const addressHref = `https://sepolia.etherscan.io/address/${safeAddress}`;
+    const executionHref = `https://sepolia.etherscan.io/tx/${executionTransactionHash}`;
+    const explorerLinkName =
+        'app.plugins.safeMultisig.safeMultisigSubmitVote.viewOnExplorer (explorer=Etherscan)';
 
     const createPendingReport = (
         transaction?: Partial<ISafeMultisigTransaction>,
@@ -106,6 +104,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             confirmationsRequired: 1,
             isExecuted: true,
             safeTxHash: executedHash,
+            transactionHash: executionTransactionHash,
         }),
         report: {
             proposalId: BigInt(1),
@@ -178,7 +177,9 @@ describe('<SafeMultisigSubmitVote /> component', () => {
 
         return (
             <QueryClientProvider client={queryClient}>
-                <SafeMultisigSubmitVote {...completeProps} />
+                <GukModulesProvider queryClient={queryClient}>
+                    <SafeMultisigSubmitVote {...completeProps} />
+                </GukModulesProvider>
             </QueryClientProvider>
         );
     };
@@ -200,11 +201,6 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ open: dialogOpen }),
         );
-        useFeatureFlagsSpy.mockReturnValue({
-            snapshot: [],
-            setOverride: jest.fn(),
-            isEnabled: () => true,
-        });
         dialogOpen.mockReset();
     });
 
@@ -614,7 +610,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         );
     });
 
-    it('shows the ghost Safe link for a queued report', () => {
+    it('links a queued report to the Safe on the block explorer', () => {
         useSafeBodyStateSpy.mockReturnValue({
             ...baseState,
             pendingReport: createPendingReport({ nonce: '4' }),
@@ -623,13 +619,19 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         renderCard();
 
         expect(
-            screen.getByRole('link', {
-                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.viewInAccountQueue',
-            }),
-        ).toHaveAttribute('href', pendingTransactionHref);
+            screen.getByRole('link', { name: explorerLinkName }),
+        ).toHaveAttribute('href', addressHref);
     });
 
-    it('shows the Safe link for stale reads but hides the vote action', () => {
+    it('shows no explorer link while nothing is queued and the queue is read', () => {
+        renderCard();
+
+        expect(
+            screen.queryByRole('link', { name: explorerLinkName }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows the explorer link for stale reads but hides the vote action', () => {
         useSafeBodyStateSpy.mockReturnValue({ ...baseState, isStale: true });
 
         renderCard();
@@ -655,10 +657,8 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             }),
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole('link', {
-                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.viewInAccountQueue',
-            }),
-        ).toHaveAttribute('href', accountHref);
+            screen.getByRole('link', { name: explorerLinkName }),
+        ).toHaveAttribute('href', addressHref);
     });
 
     it('uses the no-data read description and keeps settled cards suppressed during errors', () => {
@@ -689,7 +689,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('does not offer retry or an action while reads are rate limited', () => {
+    it('offers neither retry nor an action, only the explorer, while reads are rate limited', () => {
         useSafeBodyStateSpy.mockReturnValue({
             ...baseState,
             isError: true,
@@ -717,10 +717,8 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             }),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('link', {
-                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.viewInAccountQueue',
-            }),
-        ).not.toBeInTheDocument();
+            screen.getByRole('link', { name: explorerLinkName }),
+        ).toHaveAttribute('href', addressHref);
     });
 
     it('disables the action while Safe reads are loading', () => {
@@ -953,22 +951,16 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         const completedAction = screen.getByRole('link', {
             name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approved',
         });
-        const safeLink = screen.getByRole('link', {
-            name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.viewInAccountQueue',
+        const explorerLink = screen.getByRole('link', {
+            name: explorerLinkName,
         });
-        const internalHref = `/safe/${proposal.network}/${safeAddress}`;
 
-        expect(completedAction).toHaveAttribute('href', internalHref);
-        expect(safeLink).toHaveAttribute('href', pendingTransactionHref);
-        expect(safeLink).toHaveAttribute('target', '_blank');
-        expect(safeLink).not.toHaveAttribute('href', internalHref);
+        expect(completedAction).toHaveAttribute('href', addressHref);
+        expect(explorerLink).toHaveAttribute('href', addressHref);
+        expect(explorerLink).toHaveAttribute('target', '_blank');
     });
-    it('disables a signed waiting action without a queued report link', () => {
-        useFeatureFlagsSpy.mockReturnValue({
-            snapshot: [],
-            setOverride: jest.fn(),
-            isEnabled: () => false,
-        });
+
+    it('disables a signed waiting action on a network with no block explorer', () => {
         useSafeBodyStateSpy.mockReturnValue({
             ...baseState,
             pendingReport: createPendingReport({
@@ -978,7 +970,10 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             hasConnectedWalletSigned: true,
         });
 
-        renderCard();
+        // The test wagmi configuration holds no ZKsync chain, so no explorer resolves.
+        renderCard({
+            proposal: { ...proposal, network: Network.ZKSYNC_MAINNET },
+        });
 
         expect(
             screen.getByRole('button', {
@@ -1008,11 +1003,11 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         const action = screen.getByRole('link', {
             name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approvedAndExecuted',
         });
-        expect(action).toHaveAttribute(
-            'href',
-            expect.stringContaining(executedHash),
-        );
+        expect(action).toHaveAttribute('href', executionHref);
         expect(action).toBeEnabled();
+        expect(
+            screen.queryByRole('link', { name: explorerLinkName }),
+        ).not.toBeInTheDocument();
         expect(
             screen.queryByText(
                 'app.plugins.safeMultisig.safeMultisigSubmitVote.nonceQueued (currentNonce=0)',
@@ -1053,23 +1048,27 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         ).toBeEnabled();
     });
 
-    it('hides the internal account link when its feature flag is disabled', () => {
-        useFeatureFlagsSpy.mockReturnValue({
-            snapshot: [],
-            setOverride: jest.fn(),
-            isEnabled: () => false,
-        });
+    it('links a settled result without an execution hash to the Safe on the block explorer', () => {
+        const settledReport = createSettledReport();
         useSafeBodyStateSpy.mockReturnValue({
             ...baseState,
-            pendingReport: createPendingReport({ nonce: '4' }),
+            canStillAffectOutcome: false,
+            settledResultType: SppProposalType.APPROVAL,
+            settledReport: {
+                ...settledReport,
+                transaction: {
+                    ...settledReport.transaction,
+                    transactionHash: undefined,
+                },
+            },
         });
 
         renderCard();
 
         expect(
-            screen.queryByRole('link', {
-                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.viewInAccountQueue',
+            screen.getByRole('link', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approvedAndExecuted',
             }),
-        ).not.toBeInTheDocument();
+        ).toHaveAttribute('href', addressHref);
     });
 });

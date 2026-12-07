@@ -189,7 +189,7 @@ test.describe('First-time workspace experience', () => {
                 ],
             );
             await page.goto('/overview?ws=my-workspace-12345678');
-            await page.locator('button[class*="bottom-18"]').click();
+            await page.locator('button[class*="top-1/2"]').click();
             await expect(
                 page.getByRole('heading', { name: 'Workspace registry' }),
             ).toBeVisible();
@@ -200,7 +200,7 @@ test.describe('First-time workspace experience', () => {
                 debugHeadings.indexOf('Simulation'),
             );
 
-            // Scoped to the debug panel: the workspace selector has a file input of its own (Import workspace).
+            // Scoped to the debug panel: the Add workspace dialog has a file input of its own.
             const registryFileInput = page
                 .locator('section')
                 .filter({
@@ -245,7 +245,7 @@ test.describe('First-time workspace experience', () => {
                 }),
             ).toBeVisible();
 
-            await page.locator('button[class*="bottom-18"]').click();
+            await page.locator('button[class*="top-1/2"]').click();
             page.once('dialog', (dialog) => dialog.accept());
             await registryFileInput.setInputFiles({
                 name: 'blank-aragon-workspaces.json',
@@ -269,7 +269,7 @@ test.describe('First-time workspace experience', () => {
 
             await expect(page).toHaveURL(/\/overview\?ws=aragon-demo$/);
             await expect(
-                page.getByRole('link', { name: 'Workspace admin' }),
+                page.getByRole('link', { name: 'Members', exact: true }),
             ).toBeVisible();
             const polygonSafe = page
                 .getByRole('link', { name: /Polygon Safe/ })
@@ -321,8 +321,11 @@ test.describe('First-time workspace experience', () => {
                 })
                 .click();
             await expect(
-                page.getByRole('menuitem', { name: 'Create workspace' }),
+                page.getByRole('menuitem', { name: 'Add workspace' }),
             ).toBeVisible();
+            await expect(
+                page.getByRole('menuitem', { name: 'Import workspace' }),
+            ).toHaveCount(0);
             await expect(
                 page.getByRole('menuitem', { name: 'My workspace' }),
             ).toHaveCount(0);
@@ -440,28 +443,29 @@ test.describe('First-time workspace experience', () => {
             });
             await expect(addExistingAccount).toBeVisible();
             await expect(
-                page.getByRole('button', { name: 'Create a new account' }),
+                page.getByRole('button', { name: 'Create account' }),
             ).toBeVisible();
 
+            // The guard opens the AppKit modal directly. AppKit mounts its host element on load and marks it `open`
+            // while the modal shows: the host alone covers the page, invisibly, once AppKit has loaded.
+            await expect(page.locator('w3m-modal.open')).toHaveCount(0);
             await addExistingAccount.click();
-            await expect(
-                page.getByRole('dialog', { name: 'Connect wallet' }),
-            ).toBeVisible();
+            await expect(page.locator('w3m-modal.open')).toBeVisible();
+            await expect(page.getByRole('dialog')).toHaveCount(0);
             await expect(page).toHaveURL(/\/overview$/);
         });
 
-        test('opens DAO creation from the empty workspace', async ({
+        test('asks for a wallet before creating an account from the empty workspace', async ({
             page,
         }) => {
             await seedEmptyWorkspace(page);
             await page.goto('/workspace');
-            await page
-                .getByRole('button', { name: 'Create a new account' })
-                .click();
 
-            await expect(
-                page.getByRole('dialog', { name: 'Create new DAO' }),
-            ).toBeVisible();
+            // Account creation is behind the wallet guard, as adding an existing account is.
+            await expect(page.locator('w3m-modal.open')).toHaveCount(0);
+            await page.getByRole('button', { name: 'Create account' }).click();
+            await expect(page.locator('w3m-modal.open')).toBeVisible();
+            await expect(page.getByRole('dialog')).toHaveCount(0);
         });
     });
 });

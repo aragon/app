@@ -5,7 +5,8 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -29,6 +30,7 @@ describe('<WorkspaceGate /> component', () => {
     );
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
     const replaceMock = jest.fn();
@@ -80,6 +82,7 @@ describe('<WorkspaceGate /> component', () => {
     );
 
     beforeEach(() => {
+        useDialogContextSpy.mockReturnValue(generateDialogContext());
         ensureDefaultWorkspaceSpy.mockResolvedValue({
             workspace: buildWorkspace('default'),
             isCreated: false,
@@ -93,6 +96,7 @@ describe('<WorkspaceGate /> component', () => {
     });
 
     afterEach(() => {
+        useDialogContextSpy.mockReset();
         getWorkspaceSpy.mockReset();
         ensureDefaultWorkspaceSpy.mockReset();
         useParamsSpy.mockReset();

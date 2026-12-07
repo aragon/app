@@ -144,6 +144,90 @@ describe('<WorkspaceAssetList /> component', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('renders the given empty state once every account was read', async () => {
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+    });
+
+    // An unread account's assets are unknown, not missing: the warning says so above the given empty state.
+    it('renders the given empty state under the warning while an account could not be read', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNAVAILABLE)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+        expect(
+            screen.getByText(/workspaceAssetList\.unavailable\.title$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(
+                /workspaceAssetList\.emptyState\.unknownHeading$/,
+            ),
+        ).not.toBeInTheDocument();
+    });
+
+    // The index returns no row for an address it does not hold (a Safe it does not index), every Safe today.
+    it('renders the given empty state when an unverified account returned no row', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNVERIFIED)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceAssetList\.emptyState\.heading$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('reports the total number of assets', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                data: [],
+                metadata: {
+                    page: 1,
+                    pageSize: 20,
+                    totalPages: 1,
+                    totalRecords: 7,
+                },
+            }),
+        );
+        const onItemsCountChange = jest.fn();
+        render(createTestComponent({ onItemsCountChange }));
+
+        await waitFor(() =>
+            expect(onItemsCountChange).toHaveBeenLastCalledWith(7),
+        );
+    });
+
     describe('while a Safe of the selection is being synced', () => {
         // Spied per test and restored after it, so the other tests of the file keep the real hook.
         let useWorkspaceSyncingSafesSpy: jest.SpyInstance;

@@ -1,10 +1,10 @@
 'use client';
 
-import { DaoAvatar, Dropdown, Wallet } from '@aragon/gov-ui-kit';
+import { DaoAvatar, Dropdown } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useEnsName } from '@/modules/ens';
 import { useWorkspace } from '@/modules/workspace/api/workspaceService';
@@ -13,17 +13,16 @@ import { WorkspaceSelector } from '@/modules/workspace/components/workspaceSelec
 import { useWorkspaceAccountOptions } from '@/modules/workspace/hooks/useWorkspaceAccountOptions';
 import { useWorkspaceTodoData } from '@/modules/workspace/hooks/useWorkspaceTodoData';
 import { useWorkspaceUrlParams } from '@/modules/workspace/hooks/useWorkspaceUrlParams';
-import { useDialogContext } from '@/shared/components/dialogProvider';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type INavigationContainerProps,
-    type INavigationLinkGroup,
     Navigation,
 } from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWalletAccount } from '../../../hooks/useWalletAccount';
-import { FooterSidebar } from '../../footer';
+import { NavigationBarWallet } from '../navigationBarWallet';
 import { NavigationSidebarAccount } from '../navigationSidebarAccount';
 import { navigationWorkspaceUtils } from './navigationWorkspaceUtils';
 
@@ -70,85 +69,57 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
     });
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     // The links keep the scope being looked at, so a tab change keeps the reader on it.
     const { activeOption, scopedAccounts } = useWorkspaceAccountOptions();
 
-    const handleWalletClick = () => {
-        const dialog = effectiveIsConnected
-            ? ApplicationDialogId.USER
-            : ApplicationDialogId.CONNECT_WALLET;
-        open(dialog);
-    };
+    const handleConnect = () => connect();
 
     const walletUser =
         isMounted && address != null
             ? { address, name: displayName ?? undefined }
             : undefined;
 
-    // The to-dos of the wallet in the scope the to-dos link opens, for its badge. Read under the same query as the
-    // to-dos page and the overview, so the badge counts the rows its link leads to at no extra request.
+    // The to-dos of the wallet in the current scope, read under the same query as the To do page and the overview,
+    // so the count matches the rows of the page at no extra request.
     const { todos } = useWorkspaceTodoData({
         accounts: scopedAccounts,
         address: effectiveIsConnected ? address : undefined,
     });
+    const userTodos = {
+        count: todos.length,
+        href: workspaceUrlUtils.getSectionUrl('todos', { ws, scope }),
+        isActive: workspaceUrlUtils.getPathSection(pathname) === 'todos',
+    };
 
-    // Three groups: the wallet's inbox (hidden with its label until a wallet connects), the sections of the account in
-    // scope under the name of the workspace, and the workspace itself. The section links are built from the URL,
-    // so they are complete on the first paint; under an account scope, the ones served for some account types alone
-    // (proposals, permissions, settings) wait for the workspace read that tells a DAO account from a Safe.
-    const groups: INavigationLinkGroup[] = [
-        {
-            id: 'inbox',
-            label: t('app.application.navigationWorkspace.group.inbox'),
-            links: navigationWorkspaceUtils.buildInboxLinks(
-                { ws, scope },
-                {
-                    isConnected: effectiveIsConnected,
-                    count: todos.length,
-                },
-            ),
-        },
-        {
-            id: 'account',
-            label: workspace?.name,
-            links: navigationWorkspaceUtils.buildLinks(
-                { ws, scope },
-                activeOption?.account?.type,
-            ),
-        },
-        {
-            id: 'workspace',
-            label: t('app.application.navigationWorkspace.group.settings'),
-            links: navigationWorkspaceUtils.buildWorkspaceLinks(
-                workspaceId,
-                scope,
-            ),
-        },
-    ];
+    // The section links are built from the URL, so they are complete on the first paint; under an account scope, the
+    // ones served for some account types alone (proposals, permissions, settings) wait for the workspace read that
+    // tells a DAO account from a Safe.
+    const links = navigationWorkspaceUtils.buildLinks(
+        { ws, scope },
+        activeOption?.account?.type,
+    );
 
     return (
         <>
             <Navigation.Sidebar
                 footer={
-                    <>
-                        {workspace != null ? (
-                            <NavigationSidebarAccount
-                                onClick={handleWalletClick}
-                                user={walletUser}
-                            />
-                        ) : null}
-                        <FooterSidebar />
-                    </>
+                    workspace != null ? (
+                        <NavigationSidebarAccount
+                            onConnect={handleConnect}
+                            todos={userTodos}
+                            user={walletUser}
+                        />
+                    ) : null
                 }
-                groups={groups}
                 header={
                     <Dropdown.Group>
                         <WorkspaceSelector workspaceId={workspaceId} />
                         <WorkspaceAccountSelector workspaceId={workspaceId} />
                     </Dropdown.Group>
                 }
+                links={links}
             />
             <Navigation.Container
                 className={classNames('lg:hidden', className)}
@@ -184,18 +155,21 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                         </span>
                     </button>
                     {workspace != null ? (
-                        <Wallet onClick={handleWalletClick} user={walletUser} />
+                        <NavigationBarWallet
+                            onConnect={handleConnect}
+                            todos={userTodos}
+                            user={walletUser}
+                        />
                     ) : null}
                 </div>
                 <Navigation.Dialog
-                    groups={groups}
                     hiddenDescription={t(
                         'app.application.navigationWorkspace.a11y.description',
                     )}
                     hiddenTitle={t(
                         'app.application.navigationWorkspace.a11y.title',
                     )}
-                    hideExplore={true}
+                    links={links}
                     onOpenChange={handleDialogOpenChange}
                     open={isDialogOpen}
                 >

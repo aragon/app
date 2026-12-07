@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New workspace</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+      <div class="page-container">
+        <sc-if value="{{is.overview}}" hint-placeholder-val="{{true}}">
+        <header class="page-header">
+          <div class="app-container page-header__inner">
+            <div class="page-header__row">
+              <div class="page-header__text">
+                <div class="page-header__title">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">{{wsName}}</x-import>
+                  <sc-if value="{{hasDescription}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">{{description}}</x-import></sc-if>
+                </div>
+                <div class="page-header__stats">
+                  <div class="page-stat">
+                    <div class="page-stat__value"><p>{{balance}}</p></div>
+                    <p class="page-stat__label">All balances</p>
+                  </div>
+                  <div class="page-stat">
+                    <div class="page-stat__value"><p>{{count}}</p></div>
+                    <p class="page-stat__label">Accounts</p>
+                  </div>
+                </div>
+              </div>
+              <div class="page-header__avatar">
+                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="2xl"></x-import>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-container page-content">
+          <main class="page-main">
+            <sc-if value="{{hasAccounts}}" hint-placeholder-val="{{false}}">
+            <div class="page-section">
+              <div class="ws-section__heading">
+                <div class="page-section__header">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h2">To do</x-import>
+                </div>
+              </div>
+              <sc-if value="{{disconnected}}" hint-placeholder-val="{{false}}">
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No wallet connected" description="Connect one to see what’s waiting on you across all accounts in this workspace." object-illustration="{{walletIllustration}}" is-stacked="{{no}}" secondary-button="{{connectButton}}"></x-import>
+              </sc-if>
+              <sc-if value="{{connected}}" hint-placeholder-val="{{false}}">
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="You’re all caught up" description="Check back here when something needs your signature." object-illustration="{{checkIllustration}}" is-stacked="{{no}}"></x-import>
+              </sc-if>
+            </div>
+            </sc-if>
+
+            <div class="page-section">
+              <div class="ws-section__heading">
+                <div class="page-section__header">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Accounts</x-import>
+                </div>
+              </div>
+              <sc-if value="{{noAccounts}}" hint-placeholder-val="{{true}}">
+                <x-import component-from-global-scope="GovUiKit.Card" class-name="py-section-wide">
+                  <x-import component-from-global-scope="GovUiKit.EmptyState" heading="Add a Safe or an Aragon account" object-illustration="{{buildIllustration}}" primary-button="{{addButton}}" secondary-button="{{createButton}}"></x-import>
+                </x-import>
+              </sc-if>
+              <div class="ws-account-list">
+                <sc-for list="{{accounts}}" as="a" hint-placeholder-count="0">
+                  <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related p-inset-surface">
+                    <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0"></x-import></sc-if>
+                    <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0"></x-import></sc-if>
+                    <div class="ws-account-item__text">
+                      <span class="ws-account-item__name">{{a.name}}</span>
+                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><span>{{a.address}}</span></span>
+                    </div>
+                    <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.tag}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
+                  </x-import>
+                </sc-for>
+              </div>
+            </div>
+          </main>
+          <aside class="page-aside">
+            <sc-if value="{{hasLinks}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+              <div class="aside-card__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Resources</x-import>
+              </div>
+              <div class="aside-links">
+                <sc-for list="{{links}}" as="l" hint-placeholder-count="1">
+                  <x-import component-from-global-scope="GovUiKit.Link" href="{{l.url}}" is-external="{{yes}}" show-url="{{yes}}">{{l.label}}</x-import>
+                </sc-for>
+              </div>
+            </x-import>
+            </sc-if>
+          </aside>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{is.section}}" hint-placeholder-val="{{false}}">
+        <div class="app-container page-content">
+          <main class="page-main page-main--titled">
+            <header class="page-main__header">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h1">{{title}}</x-import>
+            </header>
+            <sc-if value="{{todosDisconnected}}" hint-placeholder-val="{{false}}">
+              <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No wallet connected" description="Connect one to see what’s waiting on you across all accounts in this workspace." object-illustration="{{walletIllustration}}" is-stacked="{{no}}" secondary-button="{{connectButton}}"></x-import>
+            </sc-if>
+            <sc-if value="{{todosConnected}}" hint-placeholder-val="{{false}}">
+              <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="You’re all caught up" description="Check back here when something needs your signature." object-illustration="{{checkIllustration}}" is-stacked="{{no}}"></x-import>
+            </sc-if>
+            <sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+              <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="{{empty.heading}}" description="{{empty.description}}" object-illustration="{{errorIllustration}}"></x-import>
+            </sc-if>
+          </main>
+          <aside class="page-aside"></aside>
+        </div>
+        </sc-if>
+      </div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"wsName":{"editor":"text","default":"New workspace"},"wsDescription":{"editor":"text","default":""},"wsLinks":{"editor":null},"accounts":{"editor":null},"section":{"editor":"enum","options":["overview","todos","proposals","transactions","assets","members"],"default":"overview"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"onConnect":{"editor":null},"onAddAccounts":{"editor":null},"onCreateAccount":{"editor":null},"$preview":{"width":1100,"height":900}}'>
+// PART of the workspace prototype (mounted by Workspace.dc.html): a workspace added with WsAddWorkspaceDialog, which the shell opens right
+// after it is made, as the app does: empty ("Create empty workspace"), or with the description, links and accounts of an imported file.
+// - overview (apps/app: workspaceDetailsPage/workspaceDetailsPageClient.tsx): the header (the name, the description if any, the spec's
+//   stats All balances · Accounts), the To do section only once the workspace has an account (as in the app), the accounts, the
+//   Resources card when there are links; with no accounts, the
+//   Accounts section's empty state: a Card (py-10) around the kit EmptyState with the BUILD illustration, "Add a Safe or an Aragon account"
+//   (en.json workspaceDetailsPage.emptyAccounts.heading; the app passes no description), primary "Add an existing account" (the Add accounts
+//   dialog: onAddAccounts) and secondary "Create a new account" (here the create account flow: onCreateAccount).
+// - todos, proposals, transactions, assets, members: the page title and the list's empty state (en.json workspaceProposalList /
+//   workspaceTransactionList / workspaceAssetList / workspaceMemberList .emptyState; the kit DataList draws it with its default ERROR
+//   illustration). To do uses the spec's "No wallet connected" / "You’re all caught up" states, as WsTodos does.
+// Props: wsName, wsDescription, wsLinks ([{ name, url }]), accounts ([{ id, name, address, fullAddress?, avatar, network, type: 'dao' | 'safe' }]:
+//   imported or added in the session), section, wallet, onConnect(), onAddAccounts(), onCreateAccount().
+// The accounts are listed on the overview and counted in its stats; All balances adds up the prototype's four accounts (the same figures as
+// WsAssets, matched by id or address), any other account counts as 0. Not built: the accounts' data on the other pages (to-dos, proposals,
+// transactions, assets, members keep their empty states), the pages' aside cards and actions, account pages (rows are not links).
+const PRICES = { USDC: 1, ETH: 3148.62, MRD: 0.84, WETH: 3148.62, DAI: 0.9998, NSP: 0.42 };
+const BALANCES = {
+  meridian: { USDC: 1852340.55, ETH: 418.274, MRD: 1100000, WETH: 152.5, DAI: 231420.18 },
+  atlas: { USDC: 412880.15, DAI: 120000, ETH: 25.32 },
+  northstar: { USDC: 2415380.42, NSP: 8500000, ETH: 612.48, DAI: 384210.07 },
+  safe: { ETH: 42.5, USDC: 185000, NSP: 750000 }
+};
+const ADDRESSES = {
+  '0xc8c322384903ee8f11f511b71d0504237886bcde': 'meridian', '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368': 'atlas',
+  '0xa767846912853e30403f3efb946a5250e8e6a063': 'northstar', '0x515fec2e8f6553948b1d57c14c1243a1405c02e2': 'safe'
+};
+const SECTIONS = {
+  todos: { title: 'To do' },
+  proposals: { title: 'Proposals', heading: 'No proposals', description: 'The accounts of this workspace have no proposals yet.' },
+  transactions: { title: 'Transactions', heading: 'No transactions found', description: 'This will show the transactions of every account in this workspace when available.' },
+  assets: { title: 'Assets', heading: 'No assets', description: 'This will show the assets of every account in this workspace when available.' },
+  members: { title: 'Members', heading: 'No members', description: 'The accounts of this workspace have no members yet.' }
+};
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const kit = window.GovUiKit;
+    const section = SECTIONS[p.section] ? p.section : 'overview';
+    const connected = p.wallet === 'connected';
+    const list = Array.isArray(p.accounts) ? p.accounts : [];
+    const usd = (id) => { const b = BALANCES[id] || {}; return Object.keys(b).reduce((s, sym) => s + b[sym] * (PRICES[sym] || 0), 0); };
+    const known = (a) => (BALANCES[a.id] ? a.id : ADDRESSES[String(a.fullAddress || '').toLowerCase()]);
+    const total = list.reduce((s, a) => s + usd(known(a)), 0);
+    const description = typeof p.wsDescription === 'string' ? p.wsDescription : '';
+    const links = (Array.isArray(p.wsLinks) ? p.wsLinks : []).map((l) => ({ url: l.url, label: l.name ? l.name : l.url }));
+    const call = (fn) => () => { if (!connected) { if (typeof p.onConnect === 'function') p.onConnect(); return; } if (typeof fn === 'function') fn(); };
+    const info = SECTIONS[section] || {};
+    return {
+      yes: true, no: false, two: 2,
+      wsName: p.wsName || 'New workspace',
+      description, hasDescription: description !== '', links, hasLinks: links.length > 0,
+      is: { overview: section === 'overview', section: section !== 'overview' },
+      title: info.title || '',
+      empty: { heading: info.heading || '', description: info.description || '' },
+      isList: section !== 'overview' && section !== 'todos',
+      todosDisconnected: section === 'todos' && !connected,
+      todosConnected: section === 'todos' && connected,
+      balance: kit.formatterUtils.formatNumber(total, { format: kit.NumberFormat.FIAT_TOTAL_SHORT }) ?? '-',
+      count: String(list.length),
+      hasAccounts: list.length > 0, noAccounts: list.length === 0,
+      connected, disconnected: !connected,
+      accounts: list.map((a) => ({
+        name: a.name, address: a.address, avatar: a.avatar, network: a.network,
+        isDao: a.type !== 'safe', isSafe: a.type === 'safe',
+        tag: a.type === 'safe' ? 'Safe' : 'DAO', tagVariant: a.type === 'safe' ? 'neutral' : 'primary'
+      })),
+      walletIllustration: { object: 'WALLET' }, checkIllustration: { object: 'SUCCESS' },
+      buildIllustration: { object: 'BUILD' }, errorIllustration: { object: 'ERROR' },
+      connectButton: { label: 'Connect', onClick: () => { if (typeof p.onConnect === 'function') p.onConnect(); } },
+      addButton: { label: 'Add an existing account', onClick: call(p.onAddAccounts) },
+      createButton: { label: 'Create a new account', onClick: call(p.onCreateAccount) }
+    };
+  }
+}
+</script>
+</body>
+</html>

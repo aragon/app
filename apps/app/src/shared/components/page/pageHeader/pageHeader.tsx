@@ -37,6 +37,10 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      * Optional avatar of the header.
      */
     avatar?: ReactNode;
+    /**
+     * Keeps the empty avatar column when no avatar is set, so the content keeps the width it has next to an avatar.
+     */
+    reserveAvatarSpace?: boolean;
 }
 
 export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
@@ -45,6 +49,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
         description,
         stats,
         avatar,
+        reserveAvatarSpace,
         breadcrumbs,
         breadcrumbsTag,
         children,
@@ -108,10 +113,17 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                             </div>
                         )}
                     </div>
-                    {avatar && (
+                    {avatar ? (
                         <div className="hidden w-[400px] shrink-0 lg:block">
                             {avatar}
                         </div>
+                    ) : (
+                        reserveAvatarSpace && (
+                            <div
+                                aria-hidden={true}
+                                className="invisible hidden w-[400px] shrink-0 lg:block"
+                            />
+                        )
                     )}
                 </div>
                 {children}

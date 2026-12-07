@@ -1,27 +1,21 @@
 import {
     AddressOutput,
     Button,
-    ChainEntityType,
     Dialog,
     IconType,
     MemberAvatar,
-    useBlockExplorer,
 } from '@aragon/gov-ui-kit';
-import { useDisconnect } from '@reown/appkit/react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { exploreDaoFilterParam } from '@/modules/explore/components/exploreDaos/exploreDaos';
 import { exploreDaosSectionId } from '@/modules/explore/pages/exploreDaosPage';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
-import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { Link as RouterLink } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { ApplicationDialogId } from '../../constants/applicationDialogId';
-import { useWalletAccount } from '../../hooks/useWalletAccount';
+import { useConnectedUser } from '../../hooks/useConnectedUser';
 
 export interface IUserDialogProps extends IDialogComponentProps {}
 
@@ -30,55 +24,23 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
 
     const { t } = useTranslations();
 
-    const { close, open } = useDialogContext();
-    const { isEnabled } = useFeatureFlags();
-    const isAragonProfileEnabled = isEnabled('aragonProfiles');
-    const isWorkspacesEnabled = isEnabled('workspaces');
-    const { address, chainId } = useWalletAccount();
-    const { disconnect } = useDisconnect();
-
-    const { data: ensName } = useEnsName(address);
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
-    });
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-
-    const { buildEntityUrl } = useBlockExplorer();
-    const addressLink = buildEntityUrl({
-        type: ChainEntityType.ADDRESS,
-        id: address,
-        chainId,
-    });
+    const { close } = useDialogContext();
+    const {
+        address,
+        ensName,
+        displayName,
+        avatarSrc,
+        addressLink,
+        profileMode,
+        openProfile,
+        disconnect,
+    } = useConnectedUser();
 
     const router = useRouter();
     const { network, addressOrEns } = useParams<{
         network?: string;
         addressOrEns?: string;
     }>();
-
-    const handleCreateAragonProfile = () =>
-        open(ApplicationDialogId.ARAGON_PROFILE_INTRO, {
-            stack: true,
-            disableOutsideClick: true,
-            params: { mode: 'create' },
-        });
-
-    const handleEditAragonProfile = () =>
-        open(ApplicationDialogId.ARAGON_PROFILE_INTRO, {
-            stack: true,
-            disableOutsideClick: true,
-            params: { mode: 'edit' },
-        });
-
-    // With workspaces on, the home route is the sign-in landing, which is where a disconnected user belongs. With
-    // the flag off that route is the Explore list instead, so the user stays where they are.
-    const handleDisconnect = async () => {
-        await disconnect();
-
-        if (isWorkspacesEnabled) {
-            router.replace('/');
-        }
-    };
 
     const handleMyDaosClick = () => {
         router.push(
@@ -106,8 +68,8 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
     const avatar = (
         <MemberAvatar
             address={address}
-            avatarSrc={ensAvatar ?? undefined}
-            ensName={ensName ?? undefined}
+            avatarSrc={avatarSrc}
+            ensName={ensName}
             responsiveSize={{ sm: 'xl' }}
             size="lg"
         />
@@ -131,17 +93,17 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                         avatar
                     )}
                     <div className="flex gap-related--fixed-8">
-                        {hasAragonProfile && isAragonProfileEnabled && (
+                        {profileMode === 'edit' && (
                             <Button
                                 iconLeft={IconType.PEN}
-                                onClick={handleEditAragonProfile}
+                                onClick={() => openProfile('edit')}
                                 size="md"
                                 variant="tertiary"
                             />
                         )}
                         <Button
                             iconLeft={IconType.LOGOUT}
-                            onClick={handleDisconnect}
+                            onClick={disconnect}
                             size="md"
                             variant="tertiary"
                         />
@@ -176,10 +138,10 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                     >
                         {t('app.application.userDialog.myDaos')}
                     </Button>
-                    {!hasAragonProfile && isAragonProfileEnabled && (
+                    {profileMode === 'create' && (
                         <Button
                             className="w-full"
-                            onClick={handleCreateAragonProfile}
+                            onClick={() => openProfile('create')}
                             size="md"
                             variant="primary"
                         >
@@ -189,7 +151,7 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                         </Button>
                     )}
                 </div>
-                {!hasAragonProfile && isAragonProfileEnabled && (
+                {profileMode === 'create' && (
                     <p className="text-center type-body-compact--unstepped text-surface-secondary">
                         {t('app.application.userDialog.description')}
                     </p>

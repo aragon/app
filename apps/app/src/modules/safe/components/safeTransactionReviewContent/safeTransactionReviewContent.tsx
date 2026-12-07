@@ -5,6 +5,7 @@ import {
     AlertCard,
     AlertInline,
     addressUtils,
+    ChainEntityType,
     Collapsible,
     Link as KitLink,
     Tag,
@@ -17,12 +18,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { Hex } from 'viem';
 import { usePublicClient, useReadContract } from 'wagmi';
-import { safeAppAccountUrl } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
 import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { safeCalldataUtils } from '../../utils/safeCalldataUtils';
 import {
     type ISafeCall,
@@ -175,6 +176,7 @@ export const SafeTransactionReviewContent: React.FC<
         onGateChange,
     } = props;
     const { t } = useTranslations();
+    const { buildEntityUrl } = useDaoChain({ network });
     const [detailsOpen, setDetailsOpen] = useState(false);
 
     const envelope = safeTransactionEnvelopeUtils.getEnvelope(transaction);
@@ -445,9 +447,9 @@ export const SafeTransactionReviewContent: React.FC<
                     <dd className="type-body-compact--transaction-review text-surface-primary">
                         <AddressOutput
                             address={safeAddress}
-                            href={safeAppAccountUrl({
-                                address: safeAddress,
-                                network,
+                            href={buildEntityUrl({
+                                type: ChainEntityType.ADDRESS,
+                                id: safeAddress,
                             })}
                             isExternal={true}
                         />
