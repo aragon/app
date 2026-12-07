@@ -2,6 +2,7 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as useProposalListData from '@/modules/governance/hooks/useProposalListData';
 import * as useDao from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
 import {
     generateDao,
     generateDaoPlugin,
@@ -16,8 +17,14 @@ import {
 } from './daoProposalListDefault';
 
 jest.mock('./daoProposalListDefaultItem', () => ({
-    DaoProposalListDefaultItem: ({ proposal }: { proposal: IProposal }) => (
-        <div data-testid="dao-proposal-default-list-item-mock">
+    DaoProposalListDefaultItem: ({
+        proposal,
+        href,
+    }: {
+        proposal: IProposal;
+        href?: string;
+    }) => (
+        <div data-href={href} data-testid="dao-proposal-default-list-item-mock">
             {proposal.title}
         </div>
     ),
@@ -152,5 +159,56 @@ describe('<DaoProposalListDefault /> component', () => {
         });
         render(createTestComponent({ onItemsCountChange }));
         expect(onItemsCountChange).toHaveBeenLastCalledWith(12);
+    });
+
+    describe('row links', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const proposal = generateProposal({
+            title: 'First',
+            network: Network.ETHEREUM_MAINNET,
+            daoAddress: daoAddress.toLowerCase(),
+        });
+
+        beforeEach(() => {
+            useProposalListDataSpy.mockReturnValue({
+                proposalList: [proposal],
+                onLoadMore: jest.fn(),
+                state: 'idle',
+                pageSize: 10,
+                itemsCount: 1,
+                emptyState: { heading: '', description: '' },
+                errorState: { heading: '', description: '' },
+            });
+        });
+
+        it('leaves the link to the item outside a workspace', () => {
+            render(createTestComponent());
+            expect(
+                screen.getByTestId('dao-proposal-default-list-item-mock'),
+            ).not.toHaveAttribute('data-href');
+        });
+
+        it('links the rows to the proposal page of the workspace account inside a workspace', () => {
+            const workspaceParams = { ws: 'abc', scope: 'scope-id' };
+            render(createTestComponent({ workspaceParams }));
+            expect(
+                screen.getByTestId('dao-proposal-default-list-item-mock'),
+            ).toHaveAttribute(
+                'data-href',
+                `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/proposals/proposal-1?ws=abc&scope=scope-id`,
+            );
+        });
+
+        it('leaves the link to the item inside a workspace when the proposal has no slug', () => {
+            getProposalSlugSpy.mockReturnValue(undefined);
+            render(
+                createTestComponent({
+                    workspaceParams: { ws: 'abc', scope: 'scope-id' },
+                }),
+            );
+            expect(
+                screen.getByTestId('dao-proposal-default-list-item-mock'),
+            ).not.toHaveAttribute('data-href');
+        });
     });
 });

@@ -69,6 +69,35 @@ describe('workspaceUrl utils', () => {
         });
     });
 
+    describe('getProposalUrl', () => {
+        it('returns the proposal page under the account of the proposal, carrying the selection', () => {
+            const proposal = {
+                network: Network.ETHEREUM_MAINNET,
+                daoAddress: lowercaseAddress,
+            };
+
+            expect(
+                workspaceUrlUtils.getProposalUrl(proposal, 'PROP-1', {
+                    ws: 'abc',
+                    scope,
+                }),
+            ).toEqual(
+                `/account/${Network.ETHEREUM_MAINNET}/${address}/proposals/PROP-1?ws=abc&scope=${scope}`,
+            );
+        });
+    });
+
+    describe('getProposalTabId', () => {
+        it('names the process with its network, address and slug', () => {
+            expect(
+                workspaceUrlUtils.getProposalTabId(Network.ETHEREUM_MAINNET, {
+                    address,
+                    slug: 'gov',
+                }),
+            ).toEqual(`${Network.ETHEREUM_MAINNET}-${address}-gov`);
+        });
+    });
+
     describe('getWorkspacePageUrl', () => {
         it('returns the workspace page URL carrying the scope alone', () => {
             expect(

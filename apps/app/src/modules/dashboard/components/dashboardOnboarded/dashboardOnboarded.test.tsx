@@ -8,10 +8,12 @@ import { userEvent } from '@testing-library/user-event';
 import { type ReactNode, useEffect } from 'react';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import * as useCreateProposalActionModule from '@/modules/governance/hooks/useCreateProposalAction';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import * as useFeaturedDelegatesPluginModule from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import { type IDaoPlugin, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPluginFilterUrlParamModule from '@/shared/hooks/useDaoPluginFilterUrlParam';
+import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
 import {
     generateDao,
     generateDaoPlugin,
@@ -57,10 +59,14 @@ const MockList: React.FC<IMockListProps & { itemsCount?: number }> = (
     );
 };
 
+const mockDaoProposalListProps = jest.fn();
+
 jest.mock('@/modules/governance/components/daoProposalList', () => ({
-    DaoProposalList: (props: IMockListProps) => (
-        <MockList {...props} itemsCount={mockItemsCounts.proposals} />
-    ),
+    DaoProposalList: (props: IMockListProps) => {
+        mockDaoProposalListProps(props);
+
+        return <MockList {...props} itemsCount={mockItemsCounts.proposals} />;
+    },
 }));
 
 jest.mock('@/modules/finance/components/assetList', () => ({
@@ -140,6 +146,7 @@ describe('<DashboardOnboarded /> component', () => {
         useDaoPluginFilterUrlParamSpy.mockReset();
         hasSupportedPluginsSpy.mockReset();
         createProposalOnClick.mockReset();
+        mockDaoProposalListProps.mockReset();
     });
 
     const createTestComponent = (props?: Partial<IDashboardOnboardedProps>) => {
@@ -239,6 +246,55 @@ describe('<DashboardOnboarded /> component', () => {
         expect(
             screen.queryByText(/useDepositAction\.emptyState\.heading$/),
         ).not.toBeInTheDocument();
+    });
+
+    describe('inside a workspace', () => {
+        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
+        const selection = 'ws=workspace-id&scope=scope-id';
+
+        it('hands the workspace selection to the proposal list', () => {
+            render(createTestComponent({ workspaceParams }));
+
+            expect(mockDaoProposalListProps).toHaveBeenCalledWith(
+                expect.objectContaining({ workspaceParams }),
+            );
+        });
+
+        it('links the view all links to the workspace sections, keeping the selected tabs', () => {
+            render(createTestComponent({ workspaceParams }));
+
+            const proposalsTabId = workspaceUrlUtils.getProposalTabId(
+                dao.network,
+                processTab.meta,
+            );
+            const viewAllLinks = screen.getAllByRole('link', {
+                name: /page\.viewAll$/,
+            });
+            expect(
+                viewAllLinks.map((link) => link.getAttribute('href')),
+            ).toEqual([
+                `/proposals?${selection}&proposals=${encodeURIComponent(proposalsTabId)}`,
+                `/assets?${selection}`,
+                `/members?${selection}&members=${processTab.uniqueId}`,
+            ]);
+        });
+
+        it('leaves the process out of the proposals link when the group tab is selected', () => {
+            useDaoPluginFilterUrlParamSpy.mockReturnValue({
+                activePlugin: pluginGroupFilter,
+                setActivePlugin: jest.fn(),
+                plugins: [pluginGroupFilter, processTab],
+            });
+            render(createTestComponent({ workspaceParams }));
+
+            const [proposalsLink] = screen.getAllByRole('link', {
+                name: /page\.viewAll$/,
+            });
+            expect(proposalsLink).toHaveAttribute(
+                'href',
+                `/proposals?${selection}`,
+            );
+        });
     });
 
     it('moves the buttons into the empty states and hides the view all links of empty lists', async () => {

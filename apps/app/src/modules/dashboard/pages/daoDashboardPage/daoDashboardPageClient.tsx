@@ -9,7 +9,10 @@ import {
     formatterUtils,
     IconType,
 } from '@aragon/gov-ui-kit';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
 import {
     type Network,
@@ -104,6 +107,15 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
         id: dao.transactionHash,
     });
 
+    const permissionsUrl =
+        workspaceParams == null
+            ? daoUtils.getDaoUrl(dao, 'permissions')
+            : workspaceUrlUtils.getAccountUrl(
+                  dao,
+                  'permissions',
+                  workspaceParams,
+              );
+
     return (
         <>
             {!isOnboarding && (
@@ -176,7 +188,7 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                         </DefinitionList.Container>
                         <Button
                             className="w-full"
-                            href={daoUtils.getDaoUrl(dao, 'permissions')}
+                            href={permissionsUrl}
                             iconRight={IconType.CHEVRON_RIGHT}
                             size="md"
                             variant="tertiary"

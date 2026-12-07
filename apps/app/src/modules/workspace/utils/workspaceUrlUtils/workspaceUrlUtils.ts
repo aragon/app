@@ -1,4 +1,6 @@
 import { getAddress } from 'viem';
+import type { IProposal } from '@/modules/governance/api/governanceService';
+import type { IDaoPlugin, Network } from '@/shared/api/daoService';
 import type { IPageSearchParams } from '@/shared/types';
 import {
     type IWorkspaceNetworkAddress,
@@ -97,6 +99,36 @@ class WorkspaceUrlUtils {
 
         return this.buildUrl(pathname, params, query);
     };
+
+    /**
+     * URL of the page of a proposal, under the account the proposal belongs to: the DAO, or its linked account.
+     * @param proposal - Network and address of the DAO the proposal belongs to.
+     * @param slug - Slug of the proposal, as `proposalUtils.getProposalSlug` builds it.
+     * @param params - Workspace selection to carry.
+     * @returns The proposal URL, e.g. `/account/{network}/{checksumAddress}/proposals/{slug}?ws=…&scope=…`.
+     */
+    getProposalUrl = (
+        proposal: Pick<IProposal, 'network' | 'daoAddress'>,
+        slug: string,
+        params?: IWorkspaceUrlParams,
+    ): string =>
+        this.getAccountUrl(
+            { network: proposal.network, address: proposal.daoAddress },
+            `proposals/${slug}`,
+            params,
+        );
+
+    /**
+     * Value of the proposals filter parameter naming a process on the workspace proposals page. The network is part
+     * of it, as the same address is a different plugin on another chain.
+     * @param network - Network of the DAO the process is installed on.
+     * @param plugin - The process plugin.
+     * @returns The tab ID, `{network}-{address}-{slug}`.
+     */
+    getProposalTabId = (
+        network: Network,
+        plugin: Pick<IDaoPlugin, 'address' | 'slug'>,
+    ): string => `${network}-${plugin.address}-${plugin.slug}`;
 
     /**
      * URL of a page of a workspace itself. The workspace is on the path, so only the scope is carried.

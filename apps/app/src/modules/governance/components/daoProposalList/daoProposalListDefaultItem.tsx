@@ -33,7 +33,7 @@ export interface IDaoProposalListDefaultItemProps<
     tag?: string;
     /**
      * URL the row links to. Unused on the DAO pages, which build it from the
-     * DAO; the workspace proposal list passes the account-scoped workspace URL
+     * DAO; inside a workspace, the lists pass the account-scoped workspace URL
      * so that a row keeps the reader inside the workspace.
      *
      * TODO: Investigate this when doing the overall refactor of the link generation

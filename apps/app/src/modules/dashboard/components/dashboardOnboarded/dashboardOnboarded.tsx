@@ -12,7 +12,10 @@ import { DaoProposalList } from '@/modules/governance/components/daoProposalList
 import { useCreateProposalAction } from '@/modules/governance/hooks/useCreateProposalAction';
 import { daoMembersPageFilterParam } from '@/modules/governance/pages/daoMembersPage';
 import { daoProposalsPageFilterParam } from '@/modules/governance/pages/daoProposalsPage';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
 import { FeaturedDelegatesList } from '@/plugins/tokenPlugin/components/featuredDelegatesList';
 import { useFeaturedDelegatesPlugin } from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
@@ -20,6 +23,7 @@ import type { IDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPluginFilterUrlParam } from '@/shared/hooks/useDaoPluginFilterUrlParam';
+import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -120,8 +124,32 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
     const membersTabParam = featuredDelegatesInfo.hasFeaturedDelegates
         ? featuredDelegatesTabId
         : (membersPlugin?.uniqueId ?? '');
-    const membersPageUrl = `${daoUrl}/members?${daoMembersPageFilterParam}=${membersTabParam}`;
-    const proposalsPageUrl = `${daoUrl}/proposals?${daoProposalsPageFilterParam}=${proposalsPlugin?.uniqueId ?? ''}`;
+    // The workspace proposals page names its process tabs with the network, and has no tab for the group filter.
+    const workspaceProposalsTabId =
+        proposalsPlugin == null || proposalsPlugin.id === pluginGroupFilter.id
+            ? undefined
+            : workspaceUrlUtils.getProposalTabId(
+                  dao.network,
+                  proposalsPlugin.meta,
+              );
+
+    // Inside a workspace the sections are the ones of the workspace, scoped to this DAO by the carried selection.
+    const membersPageUrl =
+        workspaceParams == null
+            ? `${daoUrl}/members?${daoMembersPageFilterParam}=${membersTabParam}`
+            : workspaceUrlUtils.getSectionUrl('members', workspaceParams, {
+                  [daoMembersPageFilterParam]: membersTabParam || undefined,
+              });
+    const proposalsPageUrl =
+        workspaceParams == null
+            ? `${daoUrl}/proposals?${daoProposalsPageFilterParam}=${proposalsPlugin?.uniqueId ?? ''}`
+            : workspaceUrlUtils.getSectionUrl('proposals', workspaceParams, {
+                  [daoProposalsPageFilterParam]: workspaceProposalsTabId,
+              });
+    const assetsPageUrl =
+        workspaceParams == null
+            ? `${daoUrl}/assets`
+            : workspaceUrlUtils.getSectionUrl('assets', workspaceParams);
 
     const membersTitle = featuredDelegatesInfo.hasFeaturedDelegates
         ? t('app.dashboard.daoDashboardPage.main.featuredDelegates.title')
@@ -175,6 +203,7 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                         onItemsCountChange={setProposalsCount}
                         onValueChange={setProposalsPlugin}
                         value={proposalsPlugin}
+                        workspaceParams={workspaceParams}
                     >
                         {hasProposals && (
                             <Page.ViewAllLink href={proposalsPageUrl} />
@@ -196,9 +225,7 @@ export const DashboardOnboarded: React.FC<IDashboardOnboardedProps> = (
                     initialParams={assetListParams}
                     onItemsCountChange={setAssetsCount}
                 >
-                    {hasAssets && (
-                        <Page.ViewAllLink href={`${daoUrl}/assets`} />
-                    )}
+                    {hasAssets && <Page.ViewAllLink href={assetsPageUrl} />}
                 </AssetList.Default>
             </Page.MainSection>
             {hasSupportedPlugins && (

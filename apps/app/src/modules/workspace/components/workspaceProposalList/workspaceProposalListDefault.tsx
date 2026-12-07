@@ -160,12 +160,9 @@ export const WorkspaceProposalListDefault: React.FC<
                     const href =
                         proposalSlug == null
                             ? undefined
-                            : workspaceUrlUtils.getAccountUrl(
-                                  {
-                                      network: proposal.network,
-                                      address: proposal.daoAddress,
-                                  },
-                                  `proposals/${proposalSlug}`,
+                            : workspaceUrlUtils.getProposalUrl(
+                                  proposal,
+                                  proposalSlug,
                                   { ws, scope },
                               );
 

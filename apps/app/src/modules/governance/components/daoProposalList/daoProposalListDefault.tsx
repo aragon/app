@@ -9,6 +9,10 @@ import { type ReactNode, useEffect, useMemo } from 'react';
 import type { IGetProposalListParams } from '@/modules/governance/api/governanceService';
 import { useProposalListData } from '@/modules/governance/hooks/useProposalListData';
 import {
+    type IWorkspaceUrlParams,
+    workspaceUrlUtils,
+} from '@/modules/workspace/utils/workspaceUrlUtils';
+import {
     type IDaoPlugin,
     type IPluginSettings,
     useDao,
@@ -47,6 +51,11 @@ export interface IDaoProposalListDefaultProps<
      * Callback called with the total number of proposals of the list, undefined while it is not known.
      */
     onItemsCountChange?: (itemsCount?: number) => void;
+    /**
+     * Workspace selection of the page, set when the list is rendered inside a workspace: the rows then link to the
+     * proposal page of the workspace account instead of the DAO page.
+     */
+    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
@@ -59,6 +68,7 @@ export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
         children,
         emptyState: emptyStateProp,
         onItemsCountChange,
+        workspaceParams,
     } = props;
     const { daoId } = initialParams.queryParams;
 
@@ -116,22 +126,37 @@ export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
                 layoutClassName="grid grid-cols-1"
                 SkeletonElement={ProposalDataListItem.Skeleton}
             >
-                {proposalList?.map((proposal) => (
-                    <PluginSingleComponent
-                        dao={dao}
-                        Fallback={DaoProposalListDefaultItem}
-                        key={proposal.id}
-                        pluginId={proposal.pluginInterfaceType}
-                        proposal={proposal}
-                        proposalSlug={proposalUtils.getProposalSlug(
-                            proposal,
-                            dao,
-                        )}
-                        slotId={
-                            GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
-                        }
-                    />
-                ))}
+                {proposalList?.map((proposal) => {
+                    const proposalSlug = proposalUtils.getProposalSlug(
+                        proposal,
+                        dao,
+                    );
+
+                    // Undefined outside a workspace, where the item builds the DAO page URL itself.
+                    const href =
+                        workspaceParams == null || proposalSlug == null
+                            ? undefined
+                            : workspaceUrlUtils.getProposalUrl(
+                                  proposal,
+                                  proposalSlug,
+                                  workspaceParams,
+                              );
+
+                    return (
+                        <PluginSingleComponent
+                            dao={dao}
+                            Fallback={DaoProposalListDefaultItem}
+                            href={href}
+                            key={proposal.id}
+                            pluginId={proposal.pluginInterfaceType}
+                            proposal={proposal}
+                            proposalSlug={proposalSlug}
+                            slotId={
+                                GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
+                            }
+                        />
+                    );
+                })}
             </DataListContainer>
             {!hidePagination && <DataListPagination />}
             {children}

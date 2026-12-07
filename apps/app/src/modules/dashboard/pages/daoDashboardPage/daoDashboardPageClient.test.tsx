@@ -117,6 +117,31 @@ describe('<DaoDashboardPageClient /> component', () => {
         );
     });
 
+    it('links the permissions to the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            createTestComponent({
+                workspaceParams: { ws: 'abc', scope: 'scope-id' },
+            }),
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: /daoDashboardPage.aside.details.permissions/,
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/permissions?ws=abc&scope=scope-id`,
+        );
+    });
+
     it('fetches and renders the dao name and description, without its avatar', () => {
         const daoId = 'test-id';
         const dao = generateDao({
@@ -186,6 +211,14 @@ describe('<DaoDashboardPageClient /> component', () => {
 
     it('hands the sections the workspace selection of the page', () => {
         const workspaceParams = { ws: 'abc', scope: 'scope-id' };
+        // Inside a workspace the DAO address is checksummed for the account links, so it has to be a valid one.
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    address: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
+                }),
+            }),
+        );
         render(createTestComponent({ workspaceParams }));
 
         expect(DashboardOnboarded).toHaveBeenCalledWith(
