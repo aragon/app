@@ -163,8 +163,8 @@ const presetAliases = (kind) => {
   const list = [
     { address: M[3], name: 'Treasury ops', network: null, updatedAt: T0 + 1 },
     { address: M[1], name: 'Kofi (grants lead)', network: null, updatedAt: T0 + 2 },
-    { address: GUARD, name: 'Guardian Safe', network: 'ethereum', updatedAt: T0 + 3 },
-    { address: RELAY, name: 'Northstar result relay', network: kind === 'warnings' ? 'base' : 'ethereum', updatedAt: T0 + 4 }
+    { address: GUARD, name: 'Guardian Safe', network: null, updatedAt: T0 + 3 },
+    { address: RELAY, name: 'Northstar result relay', network: null, updatedAt: T0 + 4 }
   ];
   // Imported with the workspace: the zero-width space fails the rules, so it shows nowhere but the admin list, with its reason.
   if (kind === 'warnings') list.push({ address: M[8], name: 'Chen\u200Bwei', network: null, updatedAt: T0 + 5 });
@@ -369,13 +369,11 @@ class Component extends DCLogic {
       try { window.scrollTo(0, 0); document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
     });
   };
-  // workspaceAliasUtils.upsert / remove: one name per address and network; an edited name moves to its new network.
+  // workspaceAliasUtils.upsert / remove. DESIGN CHANGE (the branch keeps one name per address and network): one name per address,
+  // for every network; saving replaces any name the address had.
   saveName = (input) => {
     const address = checksum(input.address);
-    const key = (x) => x.address.toLowerCase() + ':' + (x.network || '');
-    const replaced = [key({ address, network: input.network })];
-    if (input.previousNetwork !== undefined) replaced.push(key({ address, network: input.previousNetwork }));
-    const others = this.state.aliases.filter((x) => replaced.indexOf(key(x)) < 0);
+    const others = this.state.aliases.filter((x) => !same(x.address, address));
     this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: '', nameCtx: null });
   };
   removeName = () => {

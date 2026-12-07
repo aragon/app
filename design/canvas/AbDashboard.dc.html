@@ -176,7 +176,9 @@ class Component extends DCLogic {
         const isDao = a.type === 'dao';
         return {
           name: a.name, address: a.address, networkName: net.name, chainId: net.id, badge, avatar: a.avatar, isDao, isSafe: !isDao,
-          href: '#nav:account:' + a.id + ':overview', tag: isDao ? 'DAO' : 'Safe', tagVariant: isDao ? 'primary' : 'neutral'
+          href: '#nav:account:' + a.id + ':overview',
+          // DESIGN CHANGE (the branch reads "DAO"): an Aragon account's tag names its framework, OSx.
+          tag: isDao ? 'OSx' : 'Safe', tagVariant: isDao ? 'primary' : 'neutral'
         };
       })
     };
