@@ -4,16 +4,14 @@ import {
     AlertCard,
     AlertInline,
     Button,
+    ChainEntityType,
     Dropdown,
     IconType,
     ProposalStatus,
+    useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import {
-    safeAppAccountUrl,
-    safeAppTransactionUrl,
-} from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
@@ -30,9 +28,9 @@ import {
 } from '@/shared/api/daoService';
 import { safeServiceKeys } from '@/shared/api/safeService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
-import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { Link } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useSafeMultisigBodyState } from '../../hooks/useSafeMultisigBodyState';
 
 export interface ISafeMultisigSubmitVoteProps
@@ -50,9 +48,10 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     props,
 ) => {
     const { daoId, proposal, externalAddress, stage, isVeto } = props;
-    const { isEnabled } = useFeatureFlags();
-    const isSafeAccountPageEnabled = isEnabled('safeAccountPage');
     const { t } = useTranslations();
+    const { blockExplorer, buildEntityUrl } = useBlockExplorer({
+        chainId: networkDefinitions[proposal.network].id,
+    });
     const { open } = useDialogContext();
     const queryClient = useQueryClient();
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -307,41 +306,31 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     }
 
     /**
-     * The route to the app's own Safe account page, built from the stage alone so it never depends
-     * on a Safe read. Offered whenever the app's view of the queue is not authoritative: a report is
-     * queued, superseded, or the queue could not be read. Not once settled (the completed button
-     * links the executed transaction) and not while rate limited (the account page shares the origin
-     * and would 429 too).
+     * The Safe on the block explorer of its network: the transaction that executed it once settled,
+     * the Safe's address before that, as nothing of a queued transaction is onchain yet (and as the
+     * fallback when the settled report carries no execution hash).
      */
-    const queuedReportHref =
-        isSafeAccountPageEnabled &&
+    const settledTransactionHash = settledReport?.transaction.transactionHash;
+    const explorerHref =
+        settledTransactionHash == null
+            ? buildEntityUrl({
+                  type: ChainEntityType.ADDRESS,
+                  id: externalAddress,
+              })
+            : buildEntityUrl({
+                  type: ChainEntityType.TRANSACTION,
+                  id: settledTransactionHash,
+              });
+
+    /**
+     * The explorer is offered as a navigate-away action whenever the app's view of the queue is not
+     * authoritative: a report is queued, superseded, or the queue could not be read. Not once
+     * settled, where the completed button links the executed transaction itself.
+     */
+    const showExplorerLink =
         !hasSettled &&
-        !isRateLimited &&
-        (pendingReport != null || canRetryRead)
-            ? `/safe/${proposal.network}/${externalAddress}`
-            : undefined;
-
-    const settledHref =
-        settledReport != null
-            ? safeAppTransactionUrl({
-                  network: proposal.network,
-                  address: externalAddress,
-                  safeTxHash: settledReport.transaction.safeTxHash,
-              })
-            : undefined;
-
-    const safeExternalHref =
-        (liveReport != null
-            ? safeAppTransactionUrl({
-                  network: proposal.network,
-                  address: externalAddress,
-                  safeTxHash: liveReport.transaction.safeTxHash,
-              })
-            : undefined) ??
-        safeAppAccountUrl({
-            network: proposal.network,
-            address: externalAddress,
-        });
+        explorerHref != null &&
+        (pendingReport != null || isReadBlocked);
 
     const showAction = !isReadBlocked && (hasSettled || canStillAffectOutcome);
     // An unsigned owner who could execute now gets both the bundled default and a sign-only opt-out;
@@ -355,20 +344,12 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
             ? 'secondary'
             : 'primary';
     const isActionDisabled = !hasSettled && (isQueuedBehindNonce || isLoading);
-    // A signed-and-waiting body links the queued confirmation; a settled one links the executed
-    // Safe transaction. Both read as a completed checkmark rather than a button to press.
+    // A signed-and-waiting body links the Safe, a settled one the executed transaction, both on the
+    // explorer. Both read as a completed checkmark rather than a button to press.
     const completedLinkProps =
-        isWaitingForOwners && queuedReportHref != null
-            ? {
-                  href: queuedReportHref,
-                  target: '_blank',
-              }
-            : hasSettled && settledHref != null
-              ? {
-                    href: settledHref,
-                    target: '_blank',
-                }
-              : undefined;
+        (isWaitingForOwners || hasSettled) && explorerHref != null
+            ? { href: explorerHref, target: '_blank' }
+            : undefined;
     const invalidateSafeState = async () => {
         const urlParams = {
             network: proposal.network,
@@ -515,7 +496,7 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
                     )}
                 </div>
             )}
-            {(showAction || queuedReportHref != null) && (
+            {(showAction || showExplorerLink) && (
                 <div className="flex flex-col items-start gap-related md:flex-row md:items-center">
                     {showAction &&
                         (showBundleChoice ? (
@@ -613,16 +594,18 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
                         ))}
                     {/* A contextual navigate-away action: one emphasis everywhere, so ghost in every
                         state it appears rather than styled by its neighbour count. */}
-                    {queuedReportHref != null && safeExternalHref != null && (
+                    {showExplorerLink && (
                         <Button
                             className="w-full md:w-fit"
-                            href={safeExternalHref}
+                            href={explorerHref}
                             iconRight={IconType.LINK_EXTERNAL}
                             size="md"
                             target="_blank"
                             variant="ghost"
                         >
-                            {t(`${translationKey}.viewInAccountQueue`)}
+                            {t(`${translationKey}.viewOnExplorer`, {
+                                explorer: blockExplorer?.name,
+                            })}
                         </Button>
                     )}
                 </div>

@@ -16,7 +16,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="app-page app-page--sidebar">
   <div class="app-shell">
-    <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{todoRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" hint-size="256px,900px"></dc-import>
+    <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{todoRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-disconnect="{{disconnect}}" on-add-account="{{openAddAccounts}}" extra-accounts="{{extraAccounts}}" workspace-id="{{wsId}}" workspace-name="{{wsName}}" workspaces="{{wsRows}}" on-workspace="{{switchWorkspace}}" on-workspace-created="{{createWorkspace}}" hint-size="256px,900px"></dc-import>
 
     <div class="app-column">
       <div class="dao-slot">
@@ -39,7 +39,7 @@
           <dc-import name="WsTransactions"  todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_overview}}" hint-placeholder-val="{{false}}">
-          <dc-import name="WsAccountOverview" account="{{scope}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="WsAccountOverview" account="{{scope}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_todos}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAccountTodos" account="{{scope}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -137,8 +137,12 @@
         <sc-if value="{{show.safe_settings}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAccountSafe"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" safe="{{safe}}" hint-size="100%,900px"></dc-import>
         </sc-if>
+        <sc-if value="{{show.newws}}" hint-placeholder-val="{{false}}">
+          <dc-import name="WsNewWorkspace" ws-name="{{wsName}}" ws-description="{{wsDescription}}" ws-links="{{wsLinks}}" accounts="{{extraAccounts}}" section="{{page}}" wallet="{{wallet}}" on-connect="{{connect}}" on-add-accounts="{{openAddAccounts}}" on-create-account="{{openCreateAccount}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
       </div>
 
+      <dc-import name="ContentFooter" hint-size="100%,80px"></dc-import>
       <div class="app-launcher">
         <button type="button" aria-label="Ask Aragon">
           <x-import component-from-global-scope="GovUiKit.Icon" icon="FEEDBACK" size="md"></x-import>
@@ -147,11 +151,12 @@
       </div>
     </div>
   </div>
-  <dc-import name="Footer" with-sidebar="{{yes}}" hint-size="100%,65px"></dc-import>
 </div>
 <sc-if value="{{dialog.connect}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletConnect" on-close="{{closeDialog}}" on-pick="{{pickWallet}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<dc-import name="WsAddAccountsDialog" open="{{dialog.addAccounts}}" added="{{addedIds}}" workspace-accounts="{{wsAccountIds}}" on-close="{{closeDialog}}" on-add="{{addAccounts}}" hint-size="1px,1px"></dc-import>
+<dc-import name="WsCreateAccountDialog" open="{{dialog.createAccount}}" on-close="{{closeDialog}}" on-created="{{accountCreated}}" hint-size="1px,1px"></dc-import>
 <sc-if value="{{dialog.welcome}}" hint-placeholder-val="{{false}}">
   <dc-import name="WsWelcomeDialog" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
@@ -161,9 +166,12 @@
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
-// Workspace prototype: a workspace of four accounts as one artboard. state = { scope, page, param, wallet, dialog, safeNonce, safeTxs }.
+// Workspace prototype: a workspace of four accounts as one artboard. Add workspace (WsNav) can add more, and opens the one it adds: empty, or
+// imported from a file (WsNewWorkspace in place of every page; ws / workspaces in state, see createWorkspace). Meridian Ecosystem is the
+// workspace with pages. ?newWorkspace=1 / ?importedWorkspace=<JSON> (Explore's "Create a workspace") open on one.
+// state = { scope, page, param, wallet, dialog, safeNonce, safeTxs }.
 // scope: 'all' | 'meridian' | 'atlas' | 'northstar' | 'safe'. page: overview | todos | proposals | proposal (param = slug) | members | member (param = address)
-//   | assets | transactions | permissions | settings | process (param = slug). wallet: '' | 'connected' (nadia.eth). dialog: '' | 'connect' | 'user' | 'welcome' (WsWelcomeDialog, opened by ?welcome=1: the link at the end of CreateWorkspaceFlow).
+//   | assets | transactions | permissions | settings | process (param = slug). wallet: '' | 'connected' (nadia.eth). dialog: '' | 'connect' | 'user' | 'welcome' (WsWelcomeDialog, opened by ?welcome=1: the link at the end of Getting started).
 // nav(target), given to every page part as onNav:
 //   'all:<section>'                 all-accounts page (overview, todos, proposals, members, assets, transactions)
 //   'account:<id>:<target>'         page of one account; <target> = overview | todos | proposals | proposal:<slug> | members | member:<address> | assets |
@@ -206,8 +214,8 @@ const SAFE_TXS = [
 ];
 class Component extends DCLogic {
   // Opened from CreateProposalFlow.dc.html's exit: ?account=<meridian|atlas|northstar>&page=proposals lands on that account's proposals page.
-  static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; return ['meridian', 'atlas', 'northstar'].indexOf(a) >= 0 && q.get('page') === 'proposals' ? { ...w, scope: a, page: 'proposals' } : w; } catch (e) { return {}; } }
-  state = { scope: 'all', page: 'overview', param: '', wallet: '', dialog: '', safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
+  static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } return ['meridian', 'atlas', 'northstar'].indexOf(a) >= 0 && q.get('page') === 'proposals' ? { ...w, scope: a, page: 'proposals' } : w; } catch (e) { return {}; } }
+  state = { scope: 'all', page: 'overview', param: '', wallet: '', dialog: '', ws: 'meridian', wsSeq: 0, workspaces: [], safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
   poll = null;
   sig = '';
   componentDidMount() {
@@ -221,6 +229,38 @@ class Component extends DCLogic {
   closeDialog = () => this.setState({ dialog: '' });
   pickWallet = () => this.setState({ wallet: 'connected', dialog: '' });
   disconnect = () => this.setState({ wallet: '', dialog: '' });
+  // Add account (account menu) -> Add accounts dialog -> pick the wallet's accounts or Create a new account (WsCreateAccountDialog).
+  openAddAccounts = () => this.setState({ dialog: 'addAccounts' });
+  addAccounts = (list) => this.setState((s) => {
+    const fresh = (have) => (list || []).filter((a) => !have.some((x) => x.id === a.id));
+    if (s.ws !== 'meridian') return { dialog: '', workspaces: (s.workspaces || []).map((w) => (w.id === s.ws ? Object.assign({}, w, { accounts: w.accounts.concat(fresh(w.accounts)) }) : w)) };
+    return { dialog: '', extraAccounts: (s.extraAccounts || []).concat(fresh(s.extraAccounts || [])) };
+  });
+  // "Create a new account" on a new workspace's empty state: the create account flow on its own; the account it makes joins the open workspace.
+  openCreateAccount = () => this.setState({ dialog: 'createAccount' });
+  accountCreated = (c) => {
+    const hex = Math.random().toString(16).slice(2, 10);
+    this.addAccounts([{ id: 'new-' + hex, name: c.name, address: '0x' + hex.slice(0, 4) + '…' + hex.slice(4, 8), avatar: c.avatar, network: c.networkName, type: c.type === 'safe' ? 'safe' : 'dao' }]);
+  };
+  // Workspaces (WsNav's workspace menu and WsAddWorkspaceDialog). ws = the open one: 'meridian' (Meridian Ecosystem, the workspace with pages) or
+  // one added in the session. workspaces = those added: { id, name, description, links, accounts, canOpen }. Both choices of the dialog open
+  // the new workspace on its overview (WsNewWorkspace), as the app does: "Create empty workspace" with nothing in it, an import with the
+  // file's description, links and accounts.
+  scrollTop = () => {
+    try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
+    try { document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
+  };
+  createWorkspace = (w) => this.setState((s) => {
+    const seq = (s.wsSeq || 0) + 1, id = 'ws-' + seq;
+    const imported = !!w && w.kind === 'import';
+    const entry = {
+      id, name: (w && w.name) || 'New workspace', canOpen: true,
+      description: imported ? w.description || '' : '', links: imported && Array.isArray(w.links) ? w.links : [],
+      accounts: imported && Array.isArray(w.accountList) ? w.accountList : []
+    };
+    return { wsSeq: seq, workspaces: (s.workspaces || []).concat([entry]), ws: id, scope: 'all', page: 'overview', param: '' };
+  }, this.scrollTop);
+  switchWorkspace = (id) => this.setState({ ws: id, scope: 'all', page: 'overview', param: '' }, this.scrollTop);
   safeApply = (id, mode) => {
     this.setState((s) => {
       if (mode === 'execute') return { safeNonce: s.safeNonce + 1, safeDone: Object.assign({}, s.safeDone, { [id]: true }) };
@@ -231,6 +271,14 @@ class Component extends DCLogic {
   nav = (target) => {
     const ACCOUNTS = ['meridian', 'atlas', 'northstar', 'safe'];
     let t = String(target || 'overview');
+    if (this.state.ws !== 'meridian') {
+      // a new workspace has only its all-accounts pages (WsNewWorkspace); anything else opens its overview
+      if (t.indexOf('all:') === 0) t = t.slice(4);
+      const section = t.indexOf('account:') === 0 ? 'overview' : t.split(':')[0];
+      const page = ['todos', 'proposals', 'transactions', 'assets', 'members'].indexOf(section) >= 0 ? section : 'overview';
+      this.setState({ scope: 'all', page, param: '' }, this.scrollTop);
+      return;
+    }
     let scope = this.state.scope;
     if (t.indexOf('all:') === 0) { scope = 'all'; t = t.slice(4); }
     else if (t.indexOf('account:') === 0) {
@@ -251,10 +299,7 @@ class Component extends DCLogic {
       if (page === 'proposal' || page === 'member') scope = byParam();
       else if (page === 'proposals' || page === 'permissions' || page === 'process') page = 'overview';
     }
-    this.setState({ scope, page, param }, () => {
-      try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
-      try { document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
-    });
+    this.setState({ scope, page, param }, this.scrollTop);
   };
   safeView() {
     const s = this.state;
@@ -311,13 +356,31 @@ class Component extends DCLogic {
       ['proposals', 'proposal', 'members', 'member', 'assets', 'transactions', 'permissions', 'settings', 'process'].forEach((p) => { show[a + '_' + p] = scope === a && page === p; });
     });
     ['transactions', 'assets', 'members', 'settings'].forEach((p) => { show['safe_' + p] = scope === 'safe' && page === p; });
+    // a new workspace (ws other than Meridian Ecosystem) shows WsNewWorkspace in place of every page
+    const added = this.state.workspaces || [];
+    const openWs = added.find((w) => w.id === this.state.ws);
+    if (openWs) Object.keys(show).forEach((k) => { show[k] = false; });
+    show.newws = !!openWs;
+    const meridianExtra = this.state.extraAccounts || [];
+    const countLabel = (n) => (n === 1 ? '1 account' : n + ' accounts');
+    const wsRows = [{ id: 'meridian', name: 'Meridian Ecosystem', meta: countLabel(4 + meridianExtra.length), canOpen: true }]
+      .concat(added.map((w) => ({ id: w.id, name: w.name, meta: countLabel(w.accounts.length), canOpen: w.canOpen })));
+    const wsAccounts = openWs ? openWs.accounts : meridianExtra;
     const active = page === 'proposal' ? 'proposals' : page === 'member' ? 'members' : page === 'process' ? 'settings' : page;
     const safe = this.safeView();
     return {
       yes: true, nav: this.nav, show, scope, active, param: this.state.param,
-      safe, safeApply: this.safeApply, todoRows: this.state.wallet === 'connected' ? this.todoRows(safe) : [],
+      safe, safeApply: this.safeApply, todoRows: this.state.wallet === 'connected' && !openWs ? this.todoRows(safe) : [],
       wallet: this.state.wallet, connect: this.connect, openUser: this.openUser,
-      dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user', welcome: this.state.dialog === 'welcome' },
+      dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user', welcome: this.state.dialog === 'welcome', addAccounts: this.state.dialog === 'addAccounts', createAccount: this.state.dialog === 'createAccount' },
+      openAddAccounts: this.openAddAccounts, addAccounts: this.addAccounts, openCreateAccount: this.openCreateAccount, accountCreated: this.accountCreated,
+      extraAccounts: wsAccounts, addedIds: wsAccounts.map((a) => a.id),
+      // the Add accounts dialog marks the open workspace's accounts "In workspace": Meridian Ecosystem's four by default, none in a new one
+      wsAccountIds: openWs ? [] : undefined,
+      page: this.state.page,
+      wsId: this.state.ws || 'meridian', wsName: openWs ? openWs.name : 'Meridian Ecosystem', wsRows,
+      wsDescription: openWs ? openWs.description || '' : '', wsLinks: openWs ? openWs.links || [] : [],
+      switchWorkspace: this.switchWorkspace, createWorkspace: this.createWorkspace,
       closeDialog: this.closeDialog, pickWallet: this.pickWallet, disconnect: this.disconnect
     };
   }

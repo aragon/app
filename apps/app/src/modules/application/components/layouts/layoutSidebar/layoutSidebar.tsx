@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
+import { FooterContent } from '../../footer';
 import { SupportChatLauncher } from '../../supportChat';
 
 export interface ILayoutSidebarProps {
     /**
      * Navigation of the page: a `Navigation.Sidebar` shown from `lg` plus the navigation bar shown below it. Null lays
-     * the page out alone, with the page footer, keeping the children where they are (e.g. a workspace that failed to
-     * load, whose gate must not remount).
+     * the page out alone, with the full-width page footer, keeping the children where they are (e.g. a workspace that
+     * failed to load, whose gate must not remount).
      */
     navigation: ReactNode;
     /**
@@ -22,8 +23,9 @@ export interface ILayoutSidebarProps {
  * one (see breakpoints.css), so the page lays out against the width left beside the sidebar, the same way it does
  * beside the support chat panel.
  *
- * `data-app-sidebar` is read by `LayoutRoot`, which moves the footer into the sidebar while it is shown, so it is only
- * set while there is a navigation.
+ * With a navigation, the footer is the last thing in the content column, after the support chat launcher, which
+ * therefore comes to rest above it at the end of the page. `data-app-sidebar` is read by `LayoutRoot`, which hides its
+ * full-width footer then, so it is only set while there is a navigation.
  */
 export const LayoutSidebar: React.FC<ILayoutSidebarProps> = (props) => {
     const { navigation, children } = props;
@@ -37,6 +39,7 @@ export const LayoutSidebar: React.FC<ILayoutSidebarProps> = (props) => {
             <div className="@container/app flex min-w-0 grow flex-col">
                 {children}
                 <SupportChatLauncher />
+                {navigation != null && <FooterContent />}
             </div>
         </div>
     );

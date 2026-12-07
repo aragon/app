@@ -11,6 +11,7 @@ import {
 import classNames from 'classnames';
 import type { Route } from 'next';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { useEnsName } from '@/modules/ens';
@@ -98,13 +99,10 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const effectiveIsConnected = isMounted && isConnected && address != null;
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
-    const handleWalletClick = () => {
-        const dialog = effectiveIsConnected
-            ? ApplicationDialogId.USER
-            : ApplicationDialogId.CONNECT_WALLET;
-        open(dialog);
-    };
+    const handleWalletClick = () =>
+        effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
     const walletUser =
         isMounted && address != null

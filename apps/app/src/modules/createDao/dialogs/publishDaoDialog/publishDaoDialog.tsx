@@ -3,13 +3,10 @@ import { useCallback, useMemo } from 'react';
 import type { Hex, TransactionReceipt } from 'viem';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import type { Network } from '@/shared/api/daoService';
-import type { IPinResult } from '@/shared/api/ipfsService/domain';
-import { usePinFile, usePinJson } from '@/shared/api/ipfsService/mutations';
 import { TransactionType } from '@/shared/api/transactionService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import {
     type IBuildTransactionDialogSuccessLinkHref,
-    type ITransactionDialogActionParams,
     type ITransactionDialogStep,
     type ITransactionDialogStepMeta,
     TransactionDialog,
@@ -17,6 +14,7 @@ import {
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { usePinMetadata } from '@/shared/hooks/usePinMetadata';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import type { ICreateDaoFormData } from '../../components/createDaoForm';
@@ -100,68 +98,21 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
         initialActiveStep: PublishDaoStep.PIN_METADATA,
     });
 
+    const buildMetadata = useCallback(
+        (avatarCid?: string) =>
+            publishDaoDialogUtils.prepareMetadata(values, avatarCid),
+        [values],
+    );
+
     const {
-        data: pinJsonData,
-        status: pinJsonStatus,
-        mutate: pinJson,
-    } = usePinJson({ onSuccess: stepper.nextStep });
-
-    const { mutate: pinFile, status: pinFileStatus } = usePinFile();
-
-    const handlePinData = useCallback(
-        (params: ITransactionDialogActionParams, avatarCid?: string) => {
-            const daoMetadata = publishDaoDialogUtils.prepareMetadata(
-                values,
-                avatarCid,
-            );
-            pinJson({ body: daoMetadata }, params);
-        },
-        [pinJson, values],
-    );
-
-    const handlePinFileSuccess = useCallback(
-        (params: ITransactionDialogActionParams, fileResult: IPinResult) => {
-            const avatarCid = fileResult.IpfsHash;
-            handlePinData(params, avatarCid);
-        },
-        [handlePinData],
-    );
-
-    const handlePinFile = useCallback(
-        (params: ITransactionDialogActionParams) => {
-            invariant(
-                values.avatar?.file != null,
-                'PublishDaoDialog: avatar.file must be defined.',
-            );
-            pinFile(
-                { body: values.avatar.file },
-                {
-                    onSuccess: (fileResult) =>
-                        handlePinFileSuccess(params, fileResult),
-                    ...params,
-                },
-            );
-        },
-        [pinFile, values, handlePinFileSuccess],
-    );
-
-    const pinningStatus = useMemo(() => {
-        if (!values.avatar?.file) {
-            return pinJsonStatus;
-        }
-
-        if (pinFileStatus === 'error' || pinJsonStatus === 'error') {
-            return 'error';
-        }
-        if (pinFileStatus === 'pending' || pinJsonStatus === 'pending') {
-            return 'pending';
-        }
-        if (pinFileStatus === 'success' && pinJsonStatus === 'success') {
-            return 'success';
-        }
-
-        return 'idle';
-    }, [values.avatar, pinFileStatus, pinJsonStatus]);
+        pinMetadata,
+        status: pinningStatus,
+        metadataCid,
+    } = usePinMetadata({
+        buildMetadata,
+        avatarFile: values.avatar?.file,
+        onSuccess: stepper.nextStep,
+    });
 
     const buildPluginSettings = (): ICreateDaoPluginSettings[] | undefined => {
         if (plugin == null) {
@@ -185,10 +136,9 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
 
     const handlePrepareTransaction = () => {
         invariant(
-            pinJsonData != null,
+            metadataCid != null,
             'PublishDaoDialog: metadata not pinned for prepare transaction step.',
         );
-        const { IpfsHash: metadataCid } = pinJsonData;
 
         return publishDaoDialogUtils.buildTransaction({
             values,
@@ -227,10 +177,6 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
             ? { label: successLabel, onClick: handleCreated }
             : { label: successLabel, href: getDaoLink };
 
-    const metadataPinAction = values.avatar?.file
-        ? handlePinFile
-        : handlePinData;
-
     const customSteps: ITransactionDialogStep<PublishDaoStep>[] = useMemo(
         () => [
             {
@@ -244,12 +190,12 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
                         `app.createDao.publishDaoDialog.step.${PublishDaoStep.PIN_METADATA}.errorLabel`,
                     ),
                     state: pinningStatus,
-                    action: metadataPinAction,
+                    action: pinMetadata,
                     auto: true,
                 },
             },
         ],
-        [t, metadataPinAction, pinningStatus],
+        [t, pinMetadata, pinningStatus],
     );
 
     return (

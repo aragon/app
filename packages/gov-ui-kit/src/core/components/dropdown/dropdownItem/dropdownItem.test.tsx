@@ -36,6 +36,28 @@ describe('<Dropdown.Item /> component', () => {
         expect(screen.getByTestId(IconType.CHECKMARK)).toBeInTheDocument();
     });
 
+    it('renders the default checkmark of a selected item in the accent colour', () => {
+        render(createTestComponent({ selected: true }));
+        const checkmark = screen.getByTestId(IconType.CHECKMARK);
+        expect(checkmark).toHaveClass('icon-accent-selected');
+        expect(checkmark).not.toHaveClass('icon-surface-default');
+    });
+
+    it('keeps the default colour of a custom icon on a selected item', () => {
+        const icon = IconType.BLOCKCHAIN_BLOCKCHAIN;
+        render(createTestComponent({ icon, selected: true }));
+        const customIcon = screen.getByTestId(icon);
+        expect(customIcon).toHaveClass('icon-surface-default');
+        expect(customIcon).not.toHaveClass('icon-accent-selected');
+    });
+
+    it('keeps the default colour of the checkmark on an unselected item', () => {
+        render(createTestComponent({ icon: IconType.CHECKMARK }));
+        const checkmark = screen.getByTestId(IconType.CHECKMARK);
+        expect(checkmark).toHaveClass('icon-surface-default');
+        expect(checkmark).not.toHaveClass('icon-accent-selected');
+    });
+
     it('renders the menuitem as link when the href property is set', () => {
         const href = 'https://test.com/';
         render(createTestComponent({ href }));

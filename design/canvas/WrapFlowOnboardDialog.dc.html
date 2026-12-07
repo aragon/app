@@ -28,7 +28,7 @@ body{margin:0}
 <sc-if value="{{isForm}}" hint-placeholder-val="{{no}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Wrap tokens" hidden-description="Wrap tokens form">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Wrap tokens" on-close="{{close}}"></x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pb-inset-surface-wide pt-inset-surface-flat--fixed-16">
     <dc-import name="WrapFlowForm" mode="dialog" wallet="connected" underlying="{{underlying}}" wrapped="{{wrapped}}" allowance="{{allowance}}" on-submit="{{onSubmit}}" on-cancel="{{close}}" hint-size="100%,420px"></dc-import>
   </x-import>
 </x-import>
@@ -43,7 +43,7 @@ body{margin:0}
 <sc-if value="{{isDelForm}}" hint-placeholder-val="{{no}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Set up your delegation" hidden-description="Delegation form">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Set up your delegation" on-close="{{close}}"></x-import>
-  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex w-full flex-col gap-group pb-inset-surface-wide pt-inset-surface-flat--fixed-16">
     <dc-import name="DaoDelegateForm" token-symbol="wHBR" mode="dialog" wallet="{{wallet}}" current="" on-submit="{{onSubmit}}" on-cancel="{{close}}" hint-size="100%,420px"></dc-import>
   </x-import>
 </x-import>

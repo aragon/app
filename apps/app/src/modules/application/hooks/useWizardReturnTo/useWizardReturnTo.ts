@@ -1,7 +1,7 @@
 'use client';
 
 import type { Route } from 'next';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 /**
  * Query parameter naming the page a wizard was opened from, so its exit returns there, e.g. the workspace a new one is
@@ -30,4 +30,18 @@ export const useWizardReturnTo = (): Route | undefined => {
     const returnTo = useSearchParams()?.get(wizardReturnToParam) ?? null;
 
     return isAppPath(returnTo) ? returnTo : undefined;
+};
+
+/**
+ * Query to add to the URL of a wizard opened from the current page, so that its exits return there, the query of the
+ * page included (`wizardReturnToParam`).
+ * @returns The query, e.g. `{ returnTo: '/proposals?scope=…' }`.
+ */
+export const useWizardReturnToQuery = (): Record<string, string> => {
+    const pathname = usePathname();
+    const query = useSearchParams()?.toString() ?? '';
+
+    return {
+        [wizardReturnToParam]: query !== '' ? `${pathname}?${query}` : pathname,
+    };
 };

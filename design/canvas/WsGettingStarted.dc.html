@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting started</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="app-page">
+  <dc-import name="WizardNav" wizard-name="Getting started" exit-href="Landing.dc.html" hint-size="100%,91px"></dc-import>
+  <main class="gs-main">
+    <div class="gs-inner">
+      <div class="gs-head">
+        <div class="gs-head__text">
+          <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Set up your workspace</x-import>
+          <p class="gs-head__desc">See balances, transactions and what’s waiting on your signature across your Safes and Aragon DAOs in one place. Choose the accounts to start with. You can add or remove them anytime.</p>
+        </div>
+        <sc-if value="{{scanning}}" hint-placeholder-val="{{no}}">
+          <div class="gs-scan" role="status">
+            <x-import component-from-global-scope="GovUiKit.Spinner" size="sm" variant="neutral"></x-import>
+            <span>Scanning 19 networks, {{found}} found so far</span>
+          </div>
+        </sc-if>
+      </div>
+      <dc-import name="WsAccountPicker" selected="{{picked}}" extra="{{createdAccounts}}" on-change="{{pick}}" on-created="{{accountCreated}}" hint-size="100%,700px"></dc-import>
+      <div class="gs-actions">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="ghost" size="lg" disabled="{{busy}}" is-loading="{{addingLater}}" on-click="{{later}}">Add accounts later</x-import>
+        <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" disabled="{{addDisabled}}" is-loading="{{adding}}" on-click="{{add}}">{{addLabel}}</x-import>
+      </div>
+    </div>
+  </main>
+  <a id="gs-open-workspace" href="Workspace.dc.html?wallet=connected&welcome=1" class="gs-hidden-link" tabindex="-1" aria-hidden="true">Open workspace</a>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+// Getting started: the first-time path after connecting with no workspace (apps/app: modules/workspace/pages/workspaceEntryPage,
+// workspaceEntryPageClient -> workspaceGettingStarted). Landing.dc.html opens it after "Continue with wallet".
+// Wizard nav "Getting started" (close = back to Landing, the app disconnects and returns to "/"), "Add accounts" with the wallet scan
+// status (simulated: ~1.5 s), the account picker (WsAccountPicker: search, the wallet's Safes and DAOs, Create a new account), then
+// "Add accounts later" (ghost) and "Add accounts" / "Add 1 account" / "Add N accounts" (primary, disabled until one is picked).
+// Either button creates the workspace (button loading, ~0.8 s) and opens it connected, with the welcome dialog: Workspace.dc.html?wallet=connected&welcome=1.
+// The prototype's workspace is always Meridian Ecosystem, whatever was picked here. Copy: en.json app.workspace.workspaceGettingStarted.
+// Not built: the empty card when the scan finds nothing, the partial-scan warning and the create error.
+class Component extends DCLogic {
+  state = { scanning: true, picked: [], createdAccounts: [], busy: '' };
+  componentDidMount() { this.t = setTimeout(() => this.setState({ scanning: false }), 1500); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.t2); }
+  create(kind) {
+    if (this.state.busy) return;
+    this.setState({ busy: kind });
+    // Leaves through a link (as Landing does), so the canvas treats it as a prototype link, not the document navigating itself.
+    this.t2 = setTimeout(() => { const a = document.getElementById('gs-open-workspace'); if (a) a.click(); }, 800);
+  }
+  renderVals() {
+    const s = this.state, n = s.picked.length;
+    return {
+      yes: true, no: false,
+      scanning: s.scanning, found: s.scanning ? 4 : 6,
+      picked: s.picked, createdAccounts: s.createdAccounts,
+      pick: (ids) => this.setState({ picked: ids }),
+      accountCreated: (a) => this.setState((st) => ({ createdAccounts: [a].concat(st.createdAccounts), picked: st.picked.concat([a.id]) })),
+      busy: !!s.busy, addingLater: s.busy === 'later', adding: s.busy === 'add',
+      addDisabled: n === 0 || !!s.busy,
+      addLabel: n === 0 ? 'Add accounts' : n === 1 ? 'Add 1 account' : 'Add ' + n + ' accounts',
+      later: () => this.create('later'), add: () => this.create('add')
+    };
+  }
+}
+</script>
+</body>
+</html>

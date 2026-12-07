@@ -40,7 +40,7 @@ describe('<LayoutRoot /> component', () => {
     const headersSpy = jest.spyOn(headers, 'headers');
     const getSnapshotSpy = jest.spyOn(featureFlags, 'getSnapshot');
 
-    // The Providers component is mocked, so the footer renders without a FeatureFlagsProvider.
+    // The Providers component is mocked, so the support chat panel renders without a FeatureFlagsProvider.
     const useFeatureFlagsSpy = jest.spyOn(
         featureFlagsProvider,
         'useFeatureFlags',
@@ -79,7 +79,7 @@ describe('<LayoutRoot /> component', () => {
         const children = 'test-children';
         render(await createTestComponent({ children }));
         expect(screen.getByText(children)).toBeInTheDocument();
-        expect(screen.getByText(/footer.link.explore/)).toBeInTheDocument();
+        expect(screen.getByText(/footer.link.privacy/)).toBeInTheDocument();
     });
 
     it('renders the providers components and passes the english translations', async () => {
@@ -97,7 +97,7 @@ describe('<LayoutRoot /> component', () => {
         };
 
         render(await createTestComponent({ children: <Children /> }));
-        expect(screen.getByText(/footer.link.explore/)).toBeInTheDocument();
+        expect(screen.getByText(/footer.link.privacy/)).toBeInTheDocument();
         expect(screen.getByText('Something went wrong')).toBeInTheDocument();
     });
 

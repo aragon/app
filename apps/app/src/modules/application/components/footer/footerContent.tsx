@@ -1,0 +1,71 @@
+'use client';
+
+import classNames from 'classnames';
+import type { ComponentProps } from 'react';
+import { AragonLogo } from '@/shared/components/aragonLogo';
+import { Container } from '@/shared/components/container';
+import { Link } from '@/shared/components/link';
+import { useTranslations } from '@/shared/components/translationsProvider';
+import { useApplicationVersion } from '@/shared/hooks/useApplicationVersion';
+import { ARAGON_WEBSITE_URL, footerLinks } from './footerLinks';
+
+export interface IFooterContentProps extends ComponentProps<'footer'> {}
+
+const linkClassNames =
+    'text-link-secondary-default hover:text-link-secondary-hover-nav';
+
+/**
+ * Footer of the pages with the side navigation: one line at the end of the content column, lined up with the content.
+ */
+export const FooterContent: React.FC<IFooterContentProps> = (props) => {
+    const { className, ...otherProps } = props;
+
+    const { t } = useTranslations();
+    const version = useApplicationVersion();
+
+    const year = new Date().getFullYear();
+
+    return (
+        <footer
+            className={classNames(
+                'mt-auto pt-section-wide pb-section',
+                className,
+            )}
+            {...otherProps}
+        >
+            <Container className="flex flex-wrap items-center gap-x-nav-group gap-y-nav-tight type-caption--unstepped text-surface-secondary">
+                <Link
+                    className={classNames(
+                        'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
+                        linkClassNames,
+                    )}
+                    href={ARAGON_WEBSITE_URL}
+                    target="_blank"
+                >
+                    {t('app.application.footer.governed')}
+                    <AragonLogo
+                        eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
+                        size="xs"
+                        variant="inherit"
+                    />
+                </Link>
+                <div className="flex flex-wrap gap-x-nav-related--fixed-12">
+                    {footerLinks.map(({ link, label, target }) => (
+                        <Link
+                            className={linkClassNames}
+                            href={link}
+                            key={label}
+                            target={target}
+                        >
+                            {t(`app.application.footer.link.${label}`)}
+                        </Link>
+                    ))}
+                </div>
+                <p className="ml-auto">
+                    {t('app.application.footer.copyright', { year })} ·{' '}
+                    {version}
+                </p>
+            </Container>
+        </footer>
+    );
+};
