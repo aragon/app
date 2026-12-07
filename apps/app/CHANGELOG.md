@@ -1,5 +1,29 @@
 # @aragon/app
 
+## 1.48.0
+
+### Minor Changes
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Replace the Create workspace wizard with an Add workspace dialog that creates an empty workspace or imports one from a file, opened from the workspace menu, the workspace-not-found states and Explore. Retitle Getting started "Set up your workspace", label every create-account button "Create account", and say "create" instead of "deploy" in the account creation copy.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Rework the DAO and workspace dashboards: no header avatar, a total balance stat on the workspace overview, new To do and empty-state copy, Proposal and Deposit buttons on the DAO dashboard and a new Deposit dialog
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Simplify the sidebar: one list of section links, a user menu on the account card with To do and its count, 320px workspace and account menus with Workspace settings, and the Aragon footer as one line at the end of the page. Remove the links to Explore from the footer and the DAO navigation dialog.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Make the workspace Safe overview the Safe's page (balance, queued transactions to sign, New transaction, Deposit), remove the standalone Safe page, link Safes to the block explorer and pin a new Safe's details on IPFS as its first step
+
+### Patch Changes
+
+- [#1637](https://github.com/aragon/app/pull/1637) [`400f355`](https://github.com/aragon/app/commit/400f3552a419850b68570c76cedc99b7c99fa4e8) Thanks [@milosh86](https://github.com/milosh86)! - Always open workspace pages with a workspace: create an empty "My workspace" on the first visit, give workspaces globally unique IDs, and have Getting started add the picked accounts to that default workspace
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Keep the breadcrumbs of the workspace proposal and member details inside the workspace, led by the account on "All accounts"
+
+- [#1653](https://github.com/aragon/app/pull/1653) [`fa4e3de`](https://github.com/aragon/app/commit/fa4e3ded3e60aaf50c22a44d61d58a8a16d04231) Thanks [@milosh86](https://github.com/milosh86)! - Keep the workspace proposal and execute wizards inside the workspace when the permission guard redirects, and on the not-found, indexing fallback, execute success and "View proposal" links
+
+- [#1659](https://github.com/aragon/app/pull/1659) [`e5c7dd8`](https://github.com/aragon/app/commit/e5c7dd8fb088c25c558794dd8db02c4f336fe182) Thanks [@milosh86](https://github.com/milosh86)! - Register the Safes of a workspace for tracking when the workspace is opened, so their assets and transactions show up in the workspace lists, and say on the asset and transaction lists when a Safe's data is still being synced
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Every Connect button opens the wallet modal directly, without the Aragon connect-wallet dialog before it.
+
 ## 1.47.0
 
 ### Minor Changes
