@@ -1002,6 +1002,13 @@
                 "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**"
             ]
         },
+        "WsSettings": {
+            "route": "/workspace/[workspaceId]/settings",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountItem/**"
+            ]
+        },
         "WsTodos": {
             "route": "/workspace/[workspaceId]/all/todos",
             "sources": [

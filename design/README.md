@@ -15,7 +15,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (114 files) |
+| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (115 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |

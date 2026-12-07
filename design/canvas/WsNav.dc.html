@@ -43,7 +43,7 @@ body{margin:0}
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add workspace</span></span>
           </a>
           <div class="ws-menu__sep"></div>
-          <a class="ws-menu__item" href="#" onClick="{{closeMenu}}" aria-label="{{wsSettingsLabel}}">
+          <a class="ws-menu__item" href="#" onClick="{{openWsSettings}}" aria-label="{{wsSettingsLabel}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Workspace settings</span></span>
           </a>
@@ -224,7 +224,7 @@ body{margin:0}
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add workspace</span></span>
           </a>
           <div class="ws-menu__sep"></div>
-          <a class="ws-menu__item" href="#" onClick="{{closeMenu}}" aria-label="{{wsSettingsLabel}}">
+          <a class="ws-menu__item" href="#" onClick="{{openWsSettings}}" aria-label="{{wsSettingsLabel}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
             <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Workspace settings</span></span>
           </a>
@@ -301,7 +301,7 @@ body{margin:0}
 // Sections by scope follow workspaceSectionScopes: all accounts = Dashboard, Proposals, Transactions, Assets, Members; a DAO account adds Permissions and
 // Settings; a Safe has no Proposals or Permissions. Choosing an account keeps the current section when that account has it, else opens its overview.
 // The workspace menu lists the workspaces, the open one checked, and "Add workspace" (opens WsAddWorkspaceDialog: create an empty workspace
-// or import one), then, after a rule, "Workspace settings" for the open workspace (no screen yet).
+// or import one), then, after a rule, "Workspace settings" for the open workspace (onNav('wssettings'): WsSettings).
 // Workspaces from the shell (Workspace.dc.html): workspaces ([{ id, name, meta, canOpen }], Meridian Ecosystem first), workspaceId (the open
 // one), workspaceName, onWorkspace(id) (picking one that can open switches to it), onWorkspaceCreated(workspace) (from the dialog; the shell
 // opens it). A workspace other than Meridian Ecosystem has only the accounts in extraAccounts, so with
@@ -415,6 +415,8 @@ class Component extends DCLogic {
       toggleWs: (e) => { stop(e); this.setState({ menu: this.state.menu === 'ws' ? '' : 'ws' }); },
       toggleAcct: (e) => { stop(e); this.setState({ menu: this.state.menu === 'acct' ? '' : 'acct' }); },
       closeMenu: (e) => { stop(e); this.setState({ menu: '' }); },
+      // Workspace settings: closes the menu (and the navigation dialog) and opens the workspace settings page (WsSettings, target 'wssettings').
+      openWsSettings: (e) => { stop(e); this.setState({ menu: '', navOpen: false }); go('wssettings'); },
       // Add workspace: closes the menu (and the navigation dialog) and opens WsAddWorkspaceDialog. addWs = where it was opened from ('side' | 'nav'),
       // so the workspace menu opens again there with the new workspace listed.
       addWorkspace: (e) => { stop(e); this.setState({ menu: '', addWs: 'side' }); },

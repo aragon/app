@@ -137,6 +137,9 @@
         <sc-if value="{{show.safe_settings}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAccountSafe"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" safe="{{safe}}" hint-size="100%,900px"></dc-import>
         </sc-if>
+        <sc-if value="{{show.wssettings}}" hint-placeholder-val="{{false}}">
+          <dc-import name="WsSettings" ws-name="{{wsName}}" ws-description="{{wsSettingsDescription}}" ws-links="{{wsSettingsLinks}}" base="{{wsIsMeridian}}" extra-accounts="{{extraAccounts}}" removed="{{wsRemovedIds}}" on-remove-account="{{removeAccount}}" on-add-accounts="{{addAccountsGuarded}}" on-remove-workspace="{{removeWorkspace}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
         <sc-if value="{{show.newws}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsNewWorkspace" ws-name="{{wsName}}" ws-description="{{wsDescription}}" ws-links="{{wsLinks}}" accounts="{{extraAccounts}}" section="{{page}}" wallet="{{wallet}}" on-connect="{{connect}}" on-add-accounts="{{openAddAccounts}}" on-create-account="{{openCreateAccount}}" hint-size="100%,900px"></dc-import>
         </sc-if>
@@ -171,7 +174,7 @@
 // workspace with pages. ?newWorkspace=1 / ?importedWorkspace=<JSON> (Explore's "Create a workspace") open on one.
 // state = { scope, page, param, wallet, dialog, safeNonce, safeTxs }.
 // scope: 'all' | 'meridian' | 'atlas' | 'northstar' | 'safe'. page: overview | todos | proposals | proposal (param = slug) | members | member (param = address)
-//   | assets | transactions | permissions | settings | process (param = slug). wallet: '' | 'connected' (nadia.eth). dialog: '' | 'connect' | 'user' | 'welcome' (WsWelcomeDialog, opened by ?welcome=1: the link at the end of Getting started).
+//   | assets | transactions | permissions | settings | process (param = slug) | wssettings (the workspace settings page, WsSettings: target 'wssettings', scope kept). wallet: '' | 'connected' (nadia.eth). dialog: '' | 'connect' | 'user' | 'welcome' (WsWelcomeDialog, opened by ?welcome=1: the link at the end of Getting started).
 // nav(target), given to every page part as onNav:
 //   'all:<section>'                 all-accounts page (overview, todos, proposals, members, assets, transactions)
 //   'account:<id>:<target>'         page of one account; <target> = overview | todos | proposals | proposal:<slug> | members | member:<address> | assets |
@@ -236,6 +239,26 @@ class Component extends DCLogic {
     if (s.ws !== 'meridian') return { dialog: '', workspaces: (s.workspaces || []).map((w) => (w.id === s.ws ? Object.assign({}, w, { accounts: w.accounts.concat(fresh(w.accounts)) }) : w)) };
     return { dialog: '', extraAccounts: (s.extraAccounts || []).concat(fresh(s.extraAccounts || [])) };
   });
+  // Workspace settings: Add account checks the wallet first (useWorkspaceAddAccountsDialog); Remove from workspace takes an account out
+  // of the list there (wsRemoved: ids per workspace). The other pages keep showing it.
+  addAccountsGuarded = () => this.setState({ dialog: this.state.wallet === 'connected' ? 'addAccounts' : 'connect' });
+  removeAccount = (id) => this.setState((s) => {
+    const ws = s.ws || 'meridian', cur = (s.wsRemoved || {})[ws] || [];
+    return cur.indexOf(id) >= 0 ? null : { wsRemoved: Object.assign({}, s.wsRemoved, { [ws]: cur.concat([id]) }) };
+  });
+  // Workspace settings, "Remove workspace" (design): drops the open workspace and opens another one on its overview: Meridian Ecosystem
+  // while it exists (meridianRemoved), else the first one added. None left: Getting started (WsGettingStarted.dc.html), through a link click.
+  removeWorkspace = () => {
+    const s = this.state, cur = s.ws || 'meridian';
+    const rest = (s.workspaces || []).filter((w) => w.id !== cur);
+    const meridianGone = !!s.meridianRemoved || cur === 'meridian';
+    const next = meridianGone ? (rest.find((w) => w.canOpen) || rest[0] || {}).id : 'meridian';
+    if (!next) {
+      try { const a = document.createElement('a'); a.href = 'WsGettingStarted.dc.html'; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+      return;
+    }
+    this.setState({ workspaces: rest, meridianRemoved: meridianGone, ws: next, scope: 'all', page: 'overview', param: '' }, this.scrollTop);
+  };
   // "Create a new account" on a new workspace's empty state: the create account flow on its own; the account it makes joins the open workspace.
   openCreateAccount = () => this.setState({ dialog: 'createAccount' });
   accountCreated = (c) => {
@@ -271,6 +294,8 @@ class Component extends DCLogic {
   nav = (target) => {
     const ACCOUNTS = ['meridian', 'atlas', 'northstar', 'safe'];
     let t = String(target || 'overview');
+    // Workspace settings (WsNav's workspace menu): the workspace's own page, for any workspace; the scope is kept.
+    if (t === 'wssettings') { this.setState({ page: 'wssettings', param: '' }, this.scrollTop); return; }
     if (this.state.ws !== 'meridian') {
       // a new workspace has only its all-accounts pages (WsNewWorkspace); anything else opens its overview
       if (t.indexOf('all:') === 0) t = t.slice(4);
@@ -360,10 +385,11 @@ class Component extends DCLogic {
     const added = this.state.workspaces || [];
     const openWs = added.find((w) => w.id === this.state.ws);
     if (openWs) Object.keys(show).forEach((k) => { show[k] = false; });
-    show.newws = !!openWs;
+    show.newws = !!openWs && page !== 'wssettings';
+    show.wssettings = page === 'wssettings';
     const meridianExtra = this.state.extraAccounts || [];
     const countLabel = (n) => (n === 1 ? '1 account' : n + ' accounts');
-    const wsRows = [{ id: 'meridian', name: 'Meridian Ecosystem', meta: countLabel(4 + meridianExtra.length), canOpen: true }]
+    const wsRows = (this.state.meridianRemoved ? [] : [{ id: 'meridian', name: 'Meridian Ecosystem', meta: countLabel(4 + meridianExtra.length), canOpen: true }])
       .concat(added.map((w) => ({ id: w.id, name: w.name, meta: countLabel(w.accounts.length), canOpen: w.canOpen })));
     const wsAccounts = openWs ? openWs.accounts : meridianExtra;
     const active = page === 'proposal' ? 'proposals' : page === 'member' ? 'members' : page === 'process' ? 'settings' : page;
@@ -380,6 +406,11 @@ class Component extends DCLogic {
       page: this.state.page,
       wsId: this.state.ws || 'meridian', wsName: openWs ? openWs.name : 'Meridian Ecosystem', wsRows,
       wsDescription: openWs ? openWs.description || '' : '', wsLinks: openWs ? openWs.links || [] : [],
+      // Workspace settings: Meridian Ecosystem's details are those its overview shows (description, the Website resource)
+      wsIsMeridian: !openWs, wsRemovedIds: (this.state.wsRemoved || {})[this.state.ws || 'meridian'] || [],
+      wsSettingsDescription: openWs ? openWs.description || '' : 'Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.',
+      wsSettingsLinks: openWs ? openWs.links || [] : [{ name: 'Website', url: 'https://meridian.xyz' }],
+      removeWorkspace: this.removeWorkspace, removeAccount: this.removeAccount, addAccountsGuarded: this.addAccountsGuarded,
       switchWorkspace: this.switchWorkspace, createWorkspace: this.createWorkspace,
       closeDialog: this.closeDialog, pickWallet: this.pickWallet, disconnect: this.disconnect
     };

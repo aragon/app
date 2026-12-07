@@ -1530,6 +1530,22 @@
 .ws-account-item__meta { display: flex; gap: 4px; overflow: hidden; color: var(--guk-text-surface-secondary); font-size: 14px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .ws-account-item__network { color: var(--guk-text-surface-primary); }
 
+/* ---- WorkspaceAdmin: modules/workspace/pages/workspaceAdminPage (workspaceAdminPageClient.tsx, workspaceAdminAccounts.tsx) ---- */
+/* name: flex items-center gap-related--fixed-8 */
+.ws-admin__name { display: flex; align-items: center; gap: var(--guk-space-gap-related--fixed-8); }
+/* links: flex flex-col gap-group--fixed-12 */
+.ws-admin__links { display: flex; flex-direction: column; gap: var(--guk-space-gap-group--fixed-12); }
+/* accounts: Page.MainSection inset={false} className gap-group--fixed-12; list flex flex-col gap-group--fixed-12 */
+.page-section.ws-admin__accounts { gap: var(--guk-space-gap-group--fixed-12); }
+.ws-admin__list { display: flex; flex-direction: column; gap: var(--guk-space-gap-group--fixed-12); }
+/* storage aside card body: flex w-full flex-col gap-y-group-stepped */
+/* pageMainSection.tsx description: type-body--unstepped text-surface-secondary */
+.page-section__description { color: var(--guk-text-surface-secondary); font-size: 16px; line-height: 1.5; }
+/* DESIGN, Delete workspace: dialog bodies of the flow (aragonProfileReleaseAlertDialog / uninstallPluginAlertDialog: flex flex-col gap-y-group pb-group type-body--unstepped text-surface-secondary) */
+.ws-admin__remove-dialog { display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group); padding-bottom: var(--guk-space-gap-group); color: var(--guk-text-surface-secondary); font-size: 16px; line-height: 1.5; }
+.ws-admin__remove-dialog > p { margin: 0; }
+.ws-admin__storage { display: flex; width: 100%; flex-direction: column; row-gap: var(--guk-space-gap-group-stepped); }
+
 /* ---- WorkspaceProposals: modules/workspace/components/workspaceProposalsAsideCard/workspaceAllProposalsAsideCard.tsx,
    shared/components/statCard/statCard.tsx (suffix: text-xs text-neutral-500 md:text-sm) ---- */
 .stat-card__suffix { color: var(--guk-text-surface-secondary); font-size: 12px; line-height: 16px; }
