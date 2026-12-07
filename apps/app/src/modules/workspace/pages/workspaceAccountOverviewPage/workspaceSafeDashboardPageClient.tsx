@@ -8,6 +8,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import safeWallet from '@/assets/images/safeWallet.png';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
 import { safeSettingsTranslationKey } from '@/modules/safe/utils/safeSettingsUtils';
@@ -25,9 +26,11 @@ import {
 import { WorkspaceQueuedTransactionList } from '../../components/workspaceQueuedTransactionList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspaceAccountText } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceCreateTransactionAction } from '../../hooks/useWorkspaceCreateTransactionAction';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceSafeDashboardPageClientProps {
@@ -83,7 +86,14 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
         SafeServiceError.isUnsupportedChainError(safeInfoError);
 
     const account = activeOption?.account;
-    const name = activeOption?.label ?? addressUtils.truncateAddress(address);
+    // The option's label is the account's text already; the address alone serves until the options load.
+    const addressText = useWorkspaceAccountText({ network, address });
+    const name = activeOption?.label ?? addressText;
+    const alias = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        address,
+        network,
+    );
 
     const assetAccounts = scopedAccounts.map((scopedAccount) => ({
         network: scopedAccount.network,
@@ -111,8 +121,7 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
             network,
             address,
             name,
-            avatar:
-                ipfsUtils.cidToSrc(account?.metadata?.avatar) ?? safeWallet.src,
+            avatar: ipfsUtils.cidToSrc(alias?.avatar) ?? safeWallet.src,
         });
 
     const hasQueued = queuedCount != null && queuedCount > 0;

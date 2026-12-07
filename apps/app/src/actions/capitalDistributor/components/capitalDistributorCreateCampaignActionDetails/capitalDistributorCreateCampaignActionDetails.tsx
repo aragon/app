@@ -1,12 +1,14 @@
 'use client';
 
 import {
+    AddressOutput,
     Avatar,
     addressUtils,
     ChainEntityType,
     DateFormat,
     DefinitionList,
     formatterUtils,
+    HashOutput,
     type IProposalAction,
     type IProposalActionComponentProps,
     NumberFormat,
@@ -185,13 +187,15 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 </DefinitionList.Item>
             )}
             <DefinitionList.Item
-                copyValue={tokenSymbol ? payoutTokenAddress : undefined}
-                link={{ href: payoutTokenLink, isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.assetTerm',
                 )}
             >
-                {tokenSymbol ?? payoutTokenAddress}
+                <AddressOutput
+                    address={payoutTokenAddress}
+                    href={payoutTokenLink}
+                    name={tokenSymbol || undefined}
+                />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(
@@ -201,12 +205,11 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 {t(payoutTypeKey)}
             </DefinitionList.Item>
             <DefinitionList.Item
-                link={{ isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.merkleRootTerm',
                 )}
             >
-                {merkleRoot}
+                <HashOutput value={merkleRoot} />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(

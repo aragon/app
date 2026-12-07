@@ -61,10 +61,7 @@ export const GaugeVoterGaugeListItem: React.FC<
                             {gauge.name}
                         </p>
                         <p className="type-supporting--compact-detail text-surface-secondary">
-                            <AddressOutput
-                                address={gauge.address}
-                                copy={false}
-                            />
+                            <AddressOutput address={gauge.address} />
                         </p>
                     </div>
                 </div>

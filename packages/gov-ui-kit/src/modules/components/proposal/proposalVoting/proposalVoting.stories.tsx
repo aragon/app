@@ -27,14 +27,14 @@ const getTotalVotes = (votes: IVoteDataListItemStructureProps[], indicator: stri
 
 const tokenVotes: IVoteDataListItemStructureProps[] = [
     {
-        voter: { address: '0x17366cae2b9c6C3055e9e3C78936a69006BE5409', name: 'cgero.eth' },
+        voter: { address: '0x17366cae2b9c6C3055e9e3C78936a69006BE5409' },
         isDelegate: true,
         voteIndicator: 'yes',
         votingPower: 47_289_374,
         tokenSymbol: 'ARA',
     },
     {
-        voter: { address: '0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5', name: 'sio.eth' },
+        voter: { address: '0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5' },
         voteIndicator: 'yes',
         votingPower: 1_238_948,
         tokenSymbol: 'ARA',
@@ -49,7 +49,7 @@ const tokenVotes: IVoteDataListItemStructureProps[] = [
 
 const multisigVotes: IVoteDataListItemStructureProps[] = [
     {
-        voter: { address: '0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7', name: 'ens.eth' },
+        voter: { address: '0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7' },
         voteIndicator: 'approve',
     },
     {

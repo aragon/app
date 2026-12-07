@@ -1,6 +1,11 @@
-import { addressUtils, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import * as ensModule from '@/modules/ens';
+import { userEvent } from '@testing-library/user-event';
 import * as smartContractService from '@/modules/governance/api/smartContractService';
 import { generateSmartContractAbi } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
@@ -8,30 +13,25 @@ import {
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IPermissionEntityItemProps,
     PermissionEntityItem,
 } from './permissionEntityItem';
 
 describe('<PermissionEntityItem /> component', () => {
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
     const useSmartContractAbiSpy = jest.spyOn(
         smartContractService,
         'useSmartContractAbi',
     );
 
     beforeEach(() => {
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
         useSmartContractAbiSpy.mockReturnValue(
             generateReactQueryResultError({ error: new Error() }),
         );
     });
 
     afterEach(() => {
-        useEnsNameSpy.mockReset();
         useSmartContractAbiSpy.mockReset();
     });
 
@@ -62,24 +62,58 @@ describe('<PermissionEntityItem /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('uses the ENS name as the link text instead of the address', () => {
-        useEnsNameSpy.mockReturnValue({
-            data: 'vitalik.eth',
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        render(createTestComponent({ label: 'Token Voting' }));
+    it('shows a plugin name the address book knows from its DAO tier, the name alone', () => {
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, 0),
+                            [
+                                {
+                                    label: 'Council',
+                                    source: 'dao' as const,
+                                    isSelfReported: true,
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({
+                    label: 'Council',
+                    network: Network.ETHEREUM_MAINNET,
+                })}
+            </AddressResolutionProvider>,
+        );
 
-        expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
-        expect(screen.getByText('Token Voting')).toBeInTheDocument();
+        expect(screen.getByText('Council')).toBeInTheDocument();
+        expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
+        expect(useSmartContractAbiSpy).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ enabled: false }),
+        );
     });
 
-    it('shows a resolved name as help text', () => {
+    it('shows your saved name inline and the entity name under it in the popover', async () => {
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent({ label: 'Token Voting' })}
+            </AddressBookWrapper>,
+        );
+
+        await userEvent.hover(screen.getByText('Treasury'));
+        const popover = await screen.findByRole('tooltip');
+        expect(popover).toHaveTextContent(/Treasury.*Token Voting/);
+    });
+
+    it('shows the entity name in place of the short address outside the signing view', () => {
         render(createTestComponent({ label: 'Token Voting' }));
 
         expect(screen.getByText('Token Voting')).toBeInTheDocument();
         expect(
-            screen.getByText(addressUtils.truncateAddress(address)),
-        ).toBeInTheDocument();
+            screen.queryByText(addressUtils.truncateAddress(address)),
+        ).not.toBeInTheDocument();
     });
 
     it('omits the help text when the label is only the address again', () => {
@@ -103,6 +137,31 @@ describe('<PermissionEntityItem /> component', () => {
         render(createTestComponent({ network: Network.ETHEREUM_MAINNET }));
 
         expect(screen.getByText('ExecuteSelector')).toBeInTheDocument();
+    });
+
+    it('leaves out the contract name when the address book names the address', () => {
+        useSmartContractAbiSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateSmartContractAbi({ name: 'DAO' }),
+            }),
+        );
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, 0),
+                            [{ label: 'Test DAO', source: 'dao' as const }],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({ network: Network.ETHEREUM_MAINNET })}
+            </AddressResolutionProvider>,
+        );
+
+        expect(screen.getByText('Test DAO')).toBeInTheDocument();
+        expect(screen.queryByText('DAO')).not.toBeInTheDocument();
     });
 
     it('only looks up the contract name when no name resolves and the network is known', () => {

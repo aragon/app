@@ -30,9 +30,16 @@ describe('<GaugeVoterVoteDialogItem /> component', () => {
         );
     };
 
-    it('renders the gauge name and truncated address', () => {
+    it('renders the gauge name and its address', () => {
         render(createTestComponent({ gaugeName: 'My Gauge' }));
         expect(screen.getByText('My Gauge')).toBeInTheDocument();
+        expect(screen.getByText('0x1234…7890')).toBeInTheDocument();
+    });
+
+    it('renders only the address of a gauge without a name', () => {
+        render(createTestComponent({ gaugeName: null }));
+        expect(screen.queryByText('Test Gauge')).not.toBeInTheDocument();
+        expect(screen.getByText('0x1234…7890')).toBeInTheDocument();
     });
 
     it.each([

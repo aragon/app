@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     AlertInline,
     type IProposalAction as IGukProposalAction,
     type IProposalActionsFooterDropdownItem,
@@ -96,44 +97,55 @@ export const TransactionExecutionActions: React.FC<
               ]
             : [];
 
+    // The actions a transaction executes are what the user decides on: a decision surface, so it mounts
+    // AddressDisplayBoundary.
     return (
-        <ProposalActions.Root actionsCount={actionCount} isLoading={isLoading}>
-            <ProposalActions.Container emptyStateDescription="">
-                {normalizedActions.map((action, index) => {
-                    const key = `${action.to}-${action.data}-${index.toString()}`;
+        <AddressDisplayBoundary>
+            <ProposalActions.Root
+                actionsCount={actionCount}
+                isLoading={isLoading}
+            >
+                <ProposalActions.Container emptyStateDescription="">
+                    {normalizedActions.map((action, index) => {
+                        const key = `${action.to}-${action.data}-${index.toString()}`;
 
-                    if (daoId != null) {
+                        if (daoId != null) {
+                            return (
+                                <ProposalActionsItem
+                                    action={action}
+                                    chainId={chainId}
+                                    daoId={daoId}
+                                    key={key}
+                                />
+                            );
+                        }
+
+                        const functionSelector =
+                            proposalActionUtils.actionToFunctionSelector(
+                                action,
+                            );
+                        const customActionView =
+                            actionViewRegistry.getDaoIndependentView(
+                                action.type,
+                                functionSelector,
+                            );
+
                         return (
-                            <ProposalActionsItem
-                                action={action}
+                            <ProposalActions.Item<IProposalActionData>
+                                action={action as IProposalActionData}
+                                actionFunctionSelector={functionSelector}
+                                CustomComponent={
+                                    customActionView?.componentDetails
+                                }
                                 chainId={chainId}
-                                daoId={daoId}
                                 key={key}
+                                readOnly={true}
                             />
                         );
-                    }
-
-                    const functionSelector =
-                        proposalActionUtils.actionToFunctionSelector(action);
-                    const customActionView =
-                        actionViewRegistry.getDaoIndependentView(
-                            action.type,
-                            functionSelector,
-                        );
-
-                    return (
-                        <ProposalActions.Item<IProposalActionData>
-                            action={action as IProposalActionData}
-                            actionFunctionSelector={functionSelector}
-                            CustomComponent={customActionView?.componentDetails}
-                            chainId={chainId}
-                            key={key}
-                            readOnly={true}
-                        />
-                    );
-                })}
-            </ProposalActions.Container>
-            <ProposalActions.Footer dropdownItems={dropdownItems} />
-        </ProposalActions.Root>
+                    })}
+                </ProposalActions.Container>
+                <ProposalActions.Footer dropdownItems={dropdownItems} />
+            </ProposalActions.Root>
+        </AddressDisplayBoundary>
     );
 };

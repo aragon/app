@@ -56,7 +56,6 @@ export const UpdateDaoContractsCard: React.FC<IUpdateDaoContractsCardProps> = (
                     <AddressOutput
                         address={address}
                         className="type-supporting--framework-leading-large text-surface-secondary"
-                        copy={false}
                     />
                 </div>
                 <p className="type-supporting--framework-leading text-surface-secondary">

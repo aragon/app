@@ -4,7 +4,6 @@ import { invariant, MemberDataListItem } from '@aragon/gov-ui-kit';
 import { useRouter } from 'next/navigation';
 import { zeroAddress } from 'viem';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type { Network } from '@/shared/api/daoService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import {
@@ -60,11 +59,6 @@ export const TokenDelegationDialog: React.FC<ITokenDelegationDialogProps> = (
         network,
         onSuccessClick,
     } = location.params;
-    const { data: delegateEnsName } = useEnsName(delegate);
-    const { data: delegateEnsAvatar } = useEnsAvatar(delegateEnsName);
-    const { data: delegateDisplayName } = useEnsName(delegate, {
-        stripAragonRegistrySuffix: true,
-    });
 
     const { t } = useTranslations();
     const router = useRouter();
@@ -104,8 +98,6 @@ export const TokenDelegationDialog: React.FC<ITokenDelegationDialogProps> = (
         >
             <MemberDataListItem.Structure
                 address={delegate}
-                avatarSrc={delegateEnsAvatar ?? undefined}
-                ensName={delegateDisplayName ?? undefined}
                 isDelegate={true}
             />
         </TransactionDialog>

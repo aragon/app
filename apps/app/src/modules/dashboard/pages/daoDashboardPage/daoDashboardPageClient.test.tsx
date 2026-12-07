@@ -2,10 +2,8 @@ import {
     addressUtils,
     clipboardUtils,
     GukModulesProvider,
-    IconType,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
 import * as useProposalListDataModule from '@/modules/governance/hooks/useProposalListData';
 import * as daoService from '@/shared/api/daoService';
@@ -41,6 +39,7 @@ describe('<DaoDashboardPageClient /> component', () => {
         useProposalListDataModule,
         'useProposalListData',
     );
+    const hasSupportedPluginsSpy = jest.spyOn(daoUtils, 'hasSupportedPlugins');
     const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const useAdminStatusSpy = jest.spyOn(
         useAdminStatusModule,
@@ -74,6 +73,7 @@ describe('<DaoDashboardPageClient /> component', () => {
     afterEach(() => {
         useDaoSpy.mockReset();
         useProposalListDataSpy.mockReset();
+        hasSupportedPluginsSpy.mockReset();
         clipboardCopySpy.mockReset();
         useAdminStatusSpy.mockReset();
         useConnectionSpy.mockReset();
@@ -252,24 +252,6 @@ describe('<DaoDashboardPageClient /> component', () => {
             'href',
             expect.stringMatching(dao.transactionHash),
         );
-    });
-
-    it('copies the DAO address from address and ENS rows', async () => {
-        const dao = generateDao({
-            address: '0xeed34C7B9B9A7B16B26125650C0f7202D4018620',
-            ens: 'test-dao.dao.eth',
-        });
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: dao }),
-        );
-        render(createTestComponent());
-        const clipboards = screen.getAllByTestId(IconType.COPY);
-        expect(clipboards.length).toBe(2);
-        await userEvent.click(clipboards[0]);
-        expect(clipboardCopySpy).toHaveBeenCalledWith(dao.address);
-        await userEvent.click(clipboards[1]);
-        expect(clipboardCopySpy).toHaveBeenCalledTimes(2);
-        expect(clipboardCopySpy).toHaveBeenLastCalledWith(dao.address);
     });
 
     it('renders the dao links', () => {

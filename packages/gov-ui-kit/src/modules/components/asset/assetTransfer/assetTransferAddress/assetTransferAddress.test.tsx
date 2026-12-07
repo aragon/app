@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { GukModulesProvider } from '../../../gukModulesProvider';
 import { AssetTransferAddress, type IAssetTransferAddressProps } from './assetTransferAddress';
 
@@ -37,16 +38,23 @@ describe('<AssetTransferAddress /> component', () => {
         expect(screen.getByText('To')).toBeInTheDocument();
     });
 
-    it('uses truncated address if ensName is undefined', () => {
+    it('uses the truncated address when nothing names it', () => {
         const participant = { address: '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7' };
         render(createTestComponent({ participant }));
 
         expect(screen.getByText('0x028F…57e7')).toBeInTheDocument();
     });
 
-    it('renders ENS name over address when available', () => {
-        const participant = { address: '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7', name: 'vitalik.eth' };
-        render(createTestComponent({ participant }));
+    it('renders the name the address resolution service gives the participant over the address', () => {
+        const participant = { address: '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7' };
+        const entries = new Map([
+            [addressEntryKey(participant.address, 0), [{ label: 'vitalik.eth', source: 'ens' as const }]],
+        ]);
+        render(
+            <AddressResolutionProvider entries={entries}>
+                {createTestComponent({ participant })}
+            </AddressResolutionProvider>,
+        );
 
         const ensName = screen.getByText('vitalik.eth');
         expect(ensName).toBeInTheDocument();
@@ -75,7 +83,7 @@ describe('<AssetTransferAddress /> component', () => {
 
         const link = screen.getByRole('link');
         const buttons = screen.getAllByRole('button');
-        expect(buttons).toHaveLength(2);
+        expect(buttons).toHaveLength(1);
         for (const button of buttons) {
             expect(link).not.toContainElement(button);
         }

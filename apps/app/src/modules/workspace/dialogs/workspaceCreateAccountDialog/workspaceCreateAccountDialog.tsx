@@ -34,9 +34,10 @@ import { WizardDialog } from '@/shared/components/wizards/wizardDialog';
 import { useFormField } from '@/shared/hooks/useFormField';
 import {
     type IWorkspaceAccount,
-    type IWorkspaceAccountMetadata,
+    type IWorkspaceAccountDetails,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import {
     type IWorkspaceNetworkAddress,
     workspaceUtils,
@@ -49,20 +50,19 @@ import {
 import { WorkspaceCreateAccountDialogNetwork } from './workspaceCreateAccountDialogNetwork';
 import { WorkspaceCreateAccountDialogSigners } from './workspaceCreateAccountDialogSigners';
 
-export interface IWorkspaceCreateAccountDialogParams {
-    /**
-     * Called with the deployed account, after the dialog closes.
-     */
-    onCreated: (account: IWorkspaceAccount) => void;
-}
+export interface IWorkspaceCreateAccountDialogParams
+    extends Pick<IBuildCreateAccountRequestOptions, 'onCreated'> {}
 
 export interface IWorkspaceCreateAccountDialogProps
     extends IDialogComponentProps<IWorkspaceCreateAccountDialogParams> {}
 
 const i18nBase = 'app.workspace.workspaceCreateAccountDialog';
 
-const nameMaxLength = 128;
-const descriptionMaxLength = 480;
+// The store's limits, from one place.
+const {
+    maxDisplayNameLength: nameMaxLength,
+    maxDescriptionLength: descriptionMaxLength,
+} = workspaceAliasUtils;
 
 const resolveAccountType = (
     network: Network,
@@ -220,46 +220,46 @@ export type CreatedAccountDetails = Pick<
 
 /**
  * Maps an account deployed as the given account type to its workspace account.
- * @param details - Form details kept as the account metadata, for account types with no metadata of their own.
  */
 export const buildCreatedAccount = (
     accountType: WorkspaceCreateAccountType,
-    deployed: ICreatedAccountDeployment,
-    details?: CreatedAccountDetails,
-): IWorkspaceAccount => {
-    const { address, network, avatarUri, metadataUri } = deployed;
-    const account: IWorkspaceAccount = {
-        id: workspaceUtils.buildAccountId({ address, network }),
-        type: workspaceAccountTypes[accountType],
-        address,
-        network,
-    };
+    { address, network, metadataUri }: ICreatedAccountDeployment,
+): IWorkspaceAccount => ({
+    id: workspaceUtils.buildAccountId({ address, network }),
+    type: workspaceAccountTypes[accountType],
+    address,
+    network,
+    ...(metadataUri && { metadataUri }),
+});
 
-    if (details == null) {
-        return account;
-    }
-
-    const { name, description, resources } = details;
-    const links = resources.map((link) => ({
-        ...link,
-        url: workspaceUtils.ensureUrlProtocol(link.url),
+/**
+ * Maps the form details of an account with no metadata of its own (a Safe) to the details its alias keeps.
+ */
+export const buildCreatedAccountDetails = (
+    { name, description, resources }: CreatedAccountDetails,
+    { avatarUri }: ICreatedAccountDeployment,
+): IWorkspaceAccountDetails => {
+    const links = resources.map(({ name, url }) => ({
+        name,
+        url: workspaceUtils.ensureUrlProtocol(url),
     }));
-    const metadata: IWorkspaceAccountMetadata = {
+
+    return {
         name,
         ...(description && { description }),
         ...(links.length > 0 && { links }),
         ...(avatarUri && { avatar: avatarUri }),
-        ...(metadataUri && { metadataUri }),
     };
-
-    return { ...account, metadata };
 };
 
 export interface IBuildCreateAccountRequestOptions {
     /**
-     * Called with the deployed account.
+     * Called with the deployed account, and the name and details its alias keeps when it has no metadata of its own.
      */
-    onCreated: (account: IWorkspaceAccount) => void;
+    onCreated: (
+        account: IWorkspaceAccount,
+        details?: IWorkspaceAccountDetails,
+    ) => void;
     /**
      * Translates the labels of the deploy dialog.
      */
@@ -299,11 +299,11 @@ export const buildCreateAccountRequest = (
                 threshold: form.threshold,
                 onCreated: (deployed) =>
                     onCreated(
-                        buildCreatedAccount(accountType, deployed, {
-                            name,
-                            description,
-                            resources,
-                        }),
+                        buildCreatedAccount(accountType, deployed),
+                        buildCreatedAccountDetails(
+                            { name, description, resources },
+                            deployed,
+                        ),
                     ),
             },
         };
@@ -363,9 +363,9 @@ export const WorkspaceCreateAccountDialog: React.FC<
     // Stacked, so closing the deploy dialog returns to the filled-in wizard.
     const handleSubmit = (values: IWorkspaceCreateAccountForm) => {
         const { dialogId, params } = buildCreateAccountRequest(values, {
-            onCreated: (account) => {
+            onCreated: (account, details) => {
                 close(location.id);
-                onCreated(account);
+                onCreated(account, details);
             },
             t,
         });

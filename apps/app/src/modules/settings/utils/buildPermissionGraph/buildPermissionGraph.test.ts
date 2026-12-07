@@ -6,8 +6,15 @@ import {
     generateFilterComponentPlugin,
     generateLinkedAccount,
 } from '@/shared/testUtils/generators';
+import { mockTranslations } from '@/test/utils';
 import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
-import { buildPermissionGraph } from './buildPermissionGraph';
+import {
+    buildPermissionGraph as buildGraph,
+    type IBuildPermissionGraphParams,
+} from './buildPermissionGraph';
+
+const buildPermissionGraph = (params: Omit<IBuildPermissionGraphParams, 't'>) =>
+    buildGraph({ ...params, t: mockTranslations.tMock });
 
 const ROOT_PERMISSION_ID =
     '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33';
@@ -131,7 +138,7 @@ describe('buildPermissionGraph', () => {
             versionName: 'Multisig v1.2',
         });
         expect(graph.nodes.find((node) => node.kind === 'actor')).toMatchObject(
-            { label: 'Anyone' },
+            { label: 'app.settings.permissionSentinel.anyone' },
         );
     });
 
@@ -163,7 +170,7 @@ describe('buildPermissionGraph', () => {
             avatarSrc: 'https://external-dao.png',
         });
     });
-    it('falls back to the address for an unresolved external DAO', () => {
+    it('leaves an unresolved external DAO without a name, for the address widget to show', () => {
         const externalDaoAddress = '0x3333333333333333333333333333333333333333';
         const graph = buildPermissionGraph({
             rows: [
@@ -184,10 +191,7 @@ describe('buildPermissionGraph', () => {
             graph.nodes.find(
                 (node) => node.id === externalDaoAddress.toLowerCase(),
             ),
-        ).toMatchObject({
-            kind: 'linkedDao',
-            label: '0x3333…3333',
-        });
+        ).toMatchObject({ kind: 'linkedDao', label: undefined });
     });
 
     it.each([
@@ -234,6 +238,63 @@ describe('buildPermissionGraph', () => {
         expect(
             graph.nodes.find((node) => node.id === pluginAddress.toLowerCase()),
         ).toMatchObject(expected);
+    });
+
+    it('names ANY_ADDR by its part: "Any contract" as a target, "Anyone" as an actor', () => {
+        const asTarget = buildPermissionGraph({
+            rows: [buildRow({ whereAddress: ANY_ADDR })],
+            dao,
+        });
+        expect(
+            asTarget.nodes.find((node) => node.address === ANY_ADDR)?.label,
+        ).toBe('app.settings.permissionSentinel.anyContract');
+
+        const asActor = buildPermissionGraph({
+            rows: [buildRow({ whoAddress: ANY_ADDR })],
+            dao,
+        });
+        expect(
+            asActor.nodes.find((node) => node.address === ANY_ADDR)?.label,
+        ).toBe('app.settings.permissionSentinel.anyone');
+    });
+
+    it('keeps one ANY_ADDR node per part it plays, so "Anyone → Token: MINT" never reads "Any contract"', () => {
+        const actor = '0x1111111111111111111111111111111111111111';
+        const token = '0x2222222222222222222222222222222222222222';
+        const mintPermissionId =
+            '0x154c00819833dac601ee5ddded6fda79d9d8b506b911b3dbd54cdb95fe6c3686';
+        const graph = buildPermissionGraph({
+            rows: [
+                buildRow({ whoAddress: actor, whereAddress: ANY_ADDR }),
+                buildRow({
+                    permissionId: mintPermissionId,
+                    whoAddress: ANY_ADDR,
+                    whereAddress: token,
+                }),
+                // The same ordinary address as a target: still one node.
+                buildRow({ whoAddress: token, whereAddress: actor }),
+            ],
+            dao,
+        });
+
+        const sentinelNodes = graph.nodes.filter(
+            (node) => node.address === ANY_ADDR,
+        );
+        expect(sentinelNodes.map((node) => node.label).sort()).toEqual([
+            'app.settings.permissionSentinel.anyContract',
+            'app.settings.permissionSentinel.anyone',
+        ]);
+        const anyoneNode = sentinelNodes.find(
+            (node) => node.label === 'app.settings.permissionSentinel.anyone',
+        );
+        const mintEdge = graph.edges.find(
+            (edge) => edge.row.permissionId === mintPermissionId,
+        );
+        expect(mintEdge?.source).toBe(anyoneNode?.id);
+        expect(mintEdge?.target).toBe(token.toLowerCase());
+        expect(
+            graph.nodes.filter((node) => node.address === actor),
+        ).toHaveLength(1);
     });
 
     it('preserves every selected ordinary row and only omits condition endpoints', () => {
@@ -379,8 +440,8 @@ describe('buildPermissionGraph', () => {
 
         expect(creatorNodes).toHaveLength(2);
         expect(creatorNodes.map((node) => node.label)).toEqual([
-            'Anyone',
-            'Anyone',
+            'app.settings.permissionSentinel.anyone',
+            'app.settings.permissionSentinel.anyone',
         ]);
         expect(new Set(creatorNodes.map((node) => node.id)).size).toBe(2);
         expect(graph.edges.map((edge) => edge.source)).toEqual(
@@ -474,7 +535,7 @@ describe('buildPermissionGraph', () => {
             ),
         ).toMatchObject({
             kind: 'actor',
-            label: 'Members of Treasury Multisig',
+            label: 'app.settings.permissionsGraph.membersOf (name=Treasury Multisig)',
             address: multisigAddress,
         });
     });
@@ -535,7 +596,10 @@ describe('buildPermissionGraph', () => {
         // Safe body's create-proposal eligibility stays visible next to the
         // open Anyone grant on the same body.
         expect(creators).toHaveLength(2);
-        expect(creators.map((node) => node.label)).toEqual(['Anyone', 'Safe']);
+        expect(creators.map((node) => node.label)).toEqual([
+            'app.settings.permissionSentinel.anyone',
+            'Safe',
+        ]);
         expect(graph.edges).toHaveLength(2);
     });
 

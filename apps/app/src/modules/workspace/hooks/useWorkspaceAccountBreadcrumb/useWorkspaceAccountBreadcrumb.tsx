@@ -3,12 +3,14 @@ import { useContext } from 'react';
 import type { IDao } from '@/shared/api/daoService';
 import { useWorkspace, WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import {
     type IWorkspaceUrlParams,
     workspaceUrlUtils,
 } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
+import { useWorkspaceAccountName } from '../useWorkspaceAccountText';
 
 export interface IUseWorkspaceAccountBreadcrumbParams {
     /**
@@ -29,8 +31,8 @@ export interface IUseWorkspaceAccountBreadcrumbParams {
  * object belongs to. Scoped to an account, the selector already names it and the trail starts at the list. Following
  * the crumb scopes the selector to the account, which is allowed as the account is a first-class object.
  *
- * The label follows the workspace label (`workspaceUtils.getAccountLabel`): the name the workspace gave the account,
- * else the indexed name, else the truncated address. The page renders only once `WorkspaceGate` has read the
+ * The label follows the account rows (`useWorkspaceAccountName`): your name for the account, else the indexed name,
+ * else what the address book knows, else the truncated address. The page renders only once `WorkspaceGate` has read the
  * workspace under the same query, so the workspace name is there from the first render.
  * @returns The account breadcrumb, or undefined outside a workspace, on a scoped selection and while the DAO loads.
  */
@@ -51,6 +53,9 @@ export const useWorkspaceAccountBreadcrumb = (
         { enabled: isAllAccounts && workspaceId != null },
     );
 
+    // An empty name, which the backend returns for unnamed DAOs, falls back like a missing one.
+    const name = useWorkspaceAccountName(dao, dao?.name || undefined);
+
     if (!isAllAccounts || dao == null) {
         return undefined;
     }
@@ -64,12 +69,6 @@ export const useWorkspaceAccountBreadcrumb = (
         }),
     );
 
-    // An empty name, which the backend returns for unnamed DAOs, falls back to the address like a missing one.
-    const name =
-        (account == null
-            ? undefined
-            : workspaceUtils.getAccountName(account)) ??
-        (dao.name || undefined);
     const label = name ?? addressUtils.truncateAddress(address);
 
     return {
@@ -80,7 +79,13 @@ export const useWorkspaceAccountBreadcrumb = (
         }),
         avatar: (
             <WorkspaceAccountAvatar
-                avatar={account?.metadata?.avatar ?? dao.avatar}
+                avatar={
+                    workspaceAliasUtils.find(
+                        workspace?.aliases,
+                        address,
+                        network,
+                    )?.avatar ?? dao.avatar
+                }
                 name={name}
                 size="sm"
                 type={account?.type ?? WorkspaceAccountType.DAO}

@@ -63,6 +63,34 @@ describe('ActionComposer', () => {
         ).toBeInTheDocument();
     });
 
+    // WalletConnect requests become actions of the list being built, which shows their addresses in full: they never
+    // go to the wallet on their own.
+    it('adds the actions of WalletConnect requests to the actions being built', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const onAddAction = jest.fn();
+        const action = generateProposalAction();
+        render(createTestComponent({ onAddAction }));
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /walletConnect/i }),
+        );
+        const [dialogId, { params }] = open.mock.calls[0] as [
+            string,
+            { params: IWalletConnectActionDialogParams },
+        ];
+        params.onAddActionsClick([action]);
+
+        expect(dialogId).toEqual(GovernanceDialogId.WALLET_CONNECT_ACTION);
+        expect(onAddAction).toHaveBeenCalledWith([
+            expect.objectContaining({
+                daoId: 'dao-1',
+                to: action.to,
+                data: action.data,
+            }),
+        ]);
+    });
+
     it('does not render WalletConnect button when hideWalletConnect is true', () => {
         render(createTestComponent({ hideWalletConnect: true }));
         expect(

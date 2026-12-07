@@ -30,15 +30,16 @@ const variantToClassName: Record<TagVariant, string> = {
 export const Tag: React.FC<ITagProps> = (props) => {
     const { label, variant = 'neutral', className } = props;
 
+    // Phrasing content only, so a tag fits anywhere text does (a menu item renders its children inside a paragraph).
     return (
-        <div
+        <span
             className={classNames(
                 'flex h-tag items-center rounded-full px-tag',
                 variantToClassName[variant],
                 className,
             )}
         >
-            <p className="type-supporting">{label}</p>
-        </div>
+            <span className="type-supporting">{label}</span>
+        </span>
     );
 };

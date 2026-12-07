@@ -79,6 +79,15 @@ describe('<SafeSettingsDetails /> component', () => {
         );
     });
 
+    it('wraps text values in a paragraph but never the Safe address', () => {
+        const { container } = render(createTestComponent());
+
+        expect(screen.getByText('15').closest('p')).not.toBeNull();
+        expect(
+            container.querySelector('[data-address-trigger]')?.closest('p'),
+        ).toBeNull();
+    });
+
     it('renders the Safe row alone while the Safe is not read', () => {
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<

@@ -27,7 +27,7 @@ describe('workspaceFormUtils', () => {
     });
 
     describe('buildFormValues', () => {
-        it('maps the stored workspace to the form values', () => {
+        it('maps the stored workspace to the details form values', () => {
             expect(
                 workspaceFormUtils.buildFormValues(buildWorkspace()),
             ).toEqual({

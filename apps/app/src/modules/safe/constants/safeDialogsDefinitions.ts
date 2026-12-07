@@ -18,11 +18,13 @@ export const safeDialogsDefinitions: Record<
     // disconnection, and every wallet action guards on the connected owner and chain itself.
     [SafeDialogId.TRANSACTION]: {
         Component: SafeTransactionDialog,
+        addressDisplayBoundary: true,
     },
     // Same again: re-checking a proposal whose submission got no answer is read-only and must survive wallet
     // disconnection, and signing guards on the connected owner and chain itself.
     [SafeDialogId.CREATE_TRANSACTION]: {
         Component: SafeCreateTransactionDialog,
+        addressDisplayBoundary: true,
     },
     [SafeDialogId.DEPLOY_TRANSACTION]: {
         Component: SafeDeployTransactionDialog,

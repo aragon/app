@@ -6,7 +6,6 @@ import {
 import { render, screen } from '@testing-library/react';
 import { act, type ReactNode } from 'react';
 import * as Wagmi from 'wagmi';
-import * as ensModule from '@/modules/ens';
 import * as governanceService from '@/modules/governance/api/governanceService';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { externalPluginId } from '@/plugins/safeMultisigPlugin/constants';
@@ -24,6 +23,7 @@ import {
     generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     generateSppPluginSettings,
     generateSppProposal,
@@ -70,12 +70,8 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         sppProposalUtils.sppProposalUtils,
         'getProposalStatus',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
 
     beforeEach(() => {
-        useEnsNameSpy.mockReturnValue({ data: null } as ReturnType<
-            typeof ensModule.useEnsName
-        >);
         useConnectionSpy.mockReturnValue({
             address: '0xAdvancer',
         } as unknown as Wagmi.UseConnectionReturnType);
@@ -99,7 +95,6 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         useProposalBySlugSpy.mockReset();
         useSlotSingleFunctionSpy.mockReset();
         getProposalStatusSpy.mockReset();
-        useEnsNameSpy.mockReset();
         (TransactionDialog as jest.Mock).mockClear();
     });
 
@@ -220,23 +215,23 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         expect(fetchedWithLocalSlug).toBe(true);
     });
 
-    it('shows the resolved ENS name of the proposal creator', () => {
+    it('names the proposal creator through the address book', () => {
         const creator = {
             address: '0x92e9d0Cd7f5E87a2B2b19661aAa4C2e6D019472F',
             ens: null,
             avatar: null,
         };
-        useEnsNameSpy.mockReturnValue({ data: 'creator.eth' } as ReturnType<
-            typeof ensModule.useEnsName
-        >);
         const location = generateDialogLocation({
             proposal: generateSppProposal({ creator }),
         });
 
-        render(createTestComponent({ location }));
+        render(
+            <AddressBookWrapper names={{ [creator.address]: 'creator.eth' }}>
+                {createTestComponent({ location })}
+            </AddressBookWrapper>,
+        );
 
-        expect(useEnsNameSpy).toHaveBeenCalledWith(creator.address);
-        expect(screen.getByText(/creator\.eth/)).toBeInTheDocument();
+        expect(screen.getByText('creator.eth')).toBeInTheDocument();
     });
 
     describe('queued Safe report forfeiture warning', () => {

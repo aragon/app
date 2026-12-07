@@ -2,7 +2,6 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAccount';
-import * as ensModule from '@/modules/ens';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import type { IVoteDialogParams } from '@/modules/governance/dialogs/voteDialog';
 import * as useUserVoteHook from '@/modules/governance/hooks/useUserVote';
@@ -17,6 +16,10 @@ import {
     generateDialogContext,
     generateFilterComponentPlugin,
 } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectSigningAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import * as useAlchemixOverrideStatusHook from '../../hooks/useAlchemixOverrideStatus/useAlchemixOverrideStatus';
 import type { IAlchemixVoteOption } from '../../utils/alchemixTransactionUtils';
 import {
@@ -44,8 +47,6 @@ describe('<AlchemixSubmitVote /> component', () => {
     const useDaoPluginsSpy = jest.spyOn(useDaoPluginsHook, 'useDaoPlugins');
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
     const useUserVoteSpy = jest.spyOn(useUserVoteHook, 'useUserVote');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useAlchemixOverrideStatusSpy = jest.spyOn(
         useAlchemixOverrideStatusHook,
         'useAlchemixOverrideStatus',
@@ -90,14 +91,6 @@ describe('<AlchemixSubmitVote /> component', () => {
                 id != null ? `https://explorer.test/tx/${id}` : undefined,
         } as unknown as ReturnType<typeof useDaoChainHook.useDaoChain>);
         useUserVoteSpy.mockReturnValue(undefined);
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useAlchemixOverrideStatusSpy.mockReturnValue(buildOverrideStatus());
     });
 
@@ -107,8 +100,6 @@ describe('<AlchemixSubmitVote /> component', () => {
         useDaoPluginsSpy.mockReset();
         useDaoChainSpy.mockReset();
         useUserVoteSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useAlchemixOverrideStatusSpy.mockReset();
     });
 
@@ -199,6 +190,37 @@ describe('<AlchemixSubmitVote /> component', () => {
                 name: /alchemixSubmitVote.buttons.override/,
             }),
         ).toBeEnabled();
+    });
+
+    it('shows the delegate and the user with their name, and the full address in the popover', async () => {
+        useAlchemixOverrideStatusSpy.mockReturnValue(
+            buildOverrideStatus({
+                userVoteRecord: {
+                    voteOption: VoteOption.NO,
+                    votingPower: BigInt(100),
+                    reduction: BigInt(0),
+                    hasOverridden: true,
+                    votedWithDelegatedVp: false,
+                },
+            }),
+        );
+
+        render(
+            <AddressBookWrapper
+                names={{
+                    [delegatee]: 'Delegate',
+                    [userAddress]: 'Main wallet',
+                }}
+            >
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        await expectSigningAddress('Delegate', delegatee);
+        await expectSigningAddress('Main wallet', userAddress);
+        expect(
+            screen.getByText(/position.overrode.*delegate=Delegate/),
+        ).toBeInTheDocument();
     });
 
     it('renders the vote option of the delegate when they voted', () => {

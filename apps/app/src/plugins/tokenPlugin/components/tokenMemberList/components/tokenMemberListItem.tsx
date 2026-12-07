@@ -1,7 +1,6 @@
 import type { TokenVotingMemberDTO } from '@aragon/aragon-domain';
 import { MemberDataListItem } from '@aragon/gov-ui-kit';
 import { formatUnits } from 'viem';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -41,19 +40,12 @@ export const TokenMemberListItem: React.FC<ITokenMemberListItemProps> = (
         tokenDecimals,
     );
     const { data: dao } = useDao({ urlParams: { id: daoId } });
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-    const { data: displayName } = useEnsName(member.address, {
-        stripAragonRegistrySuffix: true,
-    });
 
     return (
         <MemberDataListItem.Structure
             address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
             className="min-w-0"
             delegationCount={member.delegationCount}
-            ensName={displayName ?? undefined}
             href={daoUtils.withMemberTab(
                 daoUtils.getDaoUrl(dao, `members/${member.address}`),
                 memberSourceId,

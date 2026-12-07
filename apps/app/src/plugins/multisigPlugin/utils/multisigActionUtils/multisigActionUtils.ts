@@ -1,4 +1,4 @@
-import { addressUtils, IconType } from '@aragon/gov-ui-kit';
+import { IconType } from '@aragon/gov-ui-kit';
 import {
     type IProposalAction,
     type IProposalActionChangeSettings,
@@ -76,7 +76,7 @@ class MultisigActionUtils {
                 {
                     id: address,
                     name: daoUtils.getPluginName(plugin),
-                    info: addressUtils.truncateAddress(address),
+                    address,
                     indexData: [address],
                 },
             ],

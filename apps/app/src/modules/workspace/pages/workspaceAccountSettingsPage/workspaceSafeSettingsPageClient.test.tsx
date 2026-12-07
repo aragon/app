@@ -1,6 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as NextNavigation from 'next/navigation';
+import * as useCurrentWorkspaceModule from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
 import {
@@ -9,13 +10,7 @@ import {
     generateReactQueryResultSuccess,
     generateSafeInfoResponse,
 } from '@/shared/testUtils';
-import * as workspaceServiceModule from '../../api/workspaceService';
-import {
-    type IWorkspace,
-    type IWorkspaceAccount,
-    WorkspaceAccountType,
-} from '../../api/workspaceService';
-import { CurrentWorkspaceIdContext } from '../../hooks/useCurrentWorkspaceId';
+import { generateWorkspace } from '../../testUtils';
 import {
     type IWorkspaceSafeSettingsPageClientProps,
     WorkspaceSafeSettingsPageClient,
@@ -26,29 +21,32 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
 
     const useSafeInfoSpy = jest.spyOn(safeServiceApi, 'useSafeInfo');
-    const useWorkspaceSpy = jest.spyOn(workspaceServiceModule, 'useWorkspace');
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
-
-    const safeAccount: IWorkspaceAccount = {
-        id: accountId,
-        type: WorkspaceAccountType.SAFE,
-        address,
-        network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe', description: 'Pays the grants' },
-    };
-
     // Another account of the workspace, which the selector may be scoped to while the page shows the Safe.
     const otherAccountId = `${Network.ETHEREUM_SEPOLIA}-0x2222222222222222222222222222222222222222`;
+    const useCurrentWorkspaceSpy = jest.spyOn(
+        useCurrentWorkspaceModule,
+        'useCurrentWorkspace',
+    );
 
-    const mockWorkspaceAccounts = (accounts: IWorkspaceAccount[]) =>
-        useWorkspaceSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: { id: 'demo', accounts } as unknown as IWorkspace,
+    // The description your workspace keeps for the Safe.
+    const mockDescription = (description?: string) =>
+        useCurrentWorkspaceSpy.mockReturnValue(
+            generateWorkspace({
+                aliases: [
+                    {
+                        address,
+                        network: Network.ETHEREUM_SEPOLIA,
+                        name: 'Grants Safe',
+                        updatedAt: 1,
+                        ...(description != null && { description }),
+                    },
+                ],
             }),
         );
 
     beforeEach(() => {
-        mockWorkspaceAccounts([safeAccount]);
+        mockDescription('Pays the grants');
         useSearchParamsSpy.mockReturnValue(
             new URLSearchParams(
                 `ws=demo&scope=${otherAccountId}`,
@@ -69,7 +67,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
 
     afterEach(() => {
         useSafeInfoSpy.mockReset();
-        useWorkspaceSpy.mockReset();
+        useCurrentWorkspaceSpy.mockReset();
         useSearchParamsSpy.mockReset();
     });
 
@@ -84,9 +82,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
 
         return (
             <GukModulesProvider>
-                <CurrentWorkspaceIdContext.Provider value="demo">
-                    <WorkspaceSafeSettingsPageClient {...completeProps} />
-                </CurrentWorkspaceIdContext.Provider>
+                <WorkspaceSafeSettingsPageClient {...completeProps} />
             </GukModulesProvider>
         );
     };
@@ -140,15 +136,26 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     });
 
     it('reads the description of the Safe on the path, whichever account the selector is scoped to', () => {
-        mockWorkspaceAccounts([
-            {
-                ...safeAccount,
-                id: otherAccountId,
-                address: '0x2222222222222222222222222222222222222222',
-                metadata: { name: 'Other', description: 'Not this Safe' },
-            },
-            safeAccount,
-        ]);
+        useCurrentWorkspaceSpy.mockReturnValue(
+            generateWorkspace({
+                aliases: [
+                    {
+                        address: '0x2222222222222222222222222222222222222222',
+                        network: Network.ETHEREUM_SEPOLIA,
+                        name: 'Other',
+                        description: 'Not this Safe',
+                        updatedAt: 2,
+                    },
+                    {
+                        address,
+                        network: Network.ETHEREUM_SEPOLIA,
+                        name: 'Grants Safe',
+                        description: 'Pays the grants',
+                        updatedAt: 1,
+                    },
+                ],
+            }),
+        );
         render(createTestComponent());
 
         expect(screen.getByText('Pays the grants')).toBeInTheDocument();
@@ -156,9 +163,7 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
     });
 
     it('leaves the summary out for an account with no description', () => {
-        mockWorkspaceAccounts([
-            { ...safeAccount, metadata: { name: 'Grants Safe' } },
-        ]);
+        mockDescription();
         render(createTestComponent());
 
         expect(
@@ -166,8 +171,8 @@ describe('<WorkspaceSafeSettingsPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('renders the blockchain and address of the Safe when the workspace does not hold it', () => {
-        mockWorkspaceAccounts([]);
+    it('renders the blockchain and address of the Safe when your workspace keeps nothing for it', () => {
+        useCurrentWorkspaceSpy.mockReturnValue(generateWorkspace());
         render(createTestComponent());
 
         expect(screen.getByText('Ethereum Sepolia')).toBeInTheDocument();

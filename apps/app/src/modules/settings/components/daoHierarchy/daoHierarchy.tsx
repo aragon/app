@@ -1,5 +1,6 @@
 import {
     Accordion,
+    AddressOutput,
     Card,
     ChainEntityType,
     Collapsible,
@@ -61,38 +62,34 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
             </DefinitionList.Item>
             {hasEns ? (
                 <DefinitionList.Item
-                    copyValue={dao.address}
                     description={t(
                         'app.settings.daoSettingsInfo.notChangeable',
                     )}
-                    link={{
-                        href: buildEntityUrl({
-                            type: ChainEntityType.ADDRESS,
-                            id: dao.address,
-                        }),
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t('app.settings.daoSettingsInfo.ens')}
                 >
-                    {dao.ens}
+                    <AddressOutput
+                        address={dao.address}
+                        href={buildEntityUrl({
+                            type: ChainEntityType.ADDRESS,
+                            id: dao.address,
+                        })}
+                        name={dao.ens ?? undefined}
+                    />
                 </DefinitionList.Item>
             ) : (
                 <DefinitionList.Item
                     description={t(
                         'app.settings.daoSettingsInfo.notChangeable',
                     )}
-                    link={{
-                        href: buildEntityUrl({
-                            type: ChainEntityType.ADDRESS,
-                            id: dao.address,
-                        }),
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t('app.settings.daoSettingsInfo.address')}
                 >
-                    {dao.address}
+                    <AddressOutput
+                        address={dao.address}
+                        href={buildEntityUrl({
+                            type: ChainEntityType.ADDRESS,
+                            id: dao.address,
+                        })}
+                    />
                 </DefinitionList.Item>
             )}
             {dao.description && (

@@ -7,7 +7,8 @@ import { getAddress } from 'viem';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import { generateDao, ReactQueryWrapper } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -21,6 +22,7 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
+import * as useWorkspaceDaosModule from '../useWorkspaceDaos';
 import {
     allAccountsOptionId,
     useWorkspaceAccountOptions,
@@ -100,11 +102,13 @@ describe('useWorkspaceAccountOptions hook', () => {
         getAccountsSpy.mockReset();
     });
 
-    const renderTestHook = () => {
+    const renderTestHook = (names: Record<string, string> = {}) => {
         const wrapper = ({ children }: { children: ReactNode }) => (
             // The app config, so a failed lookup settles without retries as it does in the app.
             <ReactQueryWrapper client={new QueryClient(queryClientConfig)}>
-                {children}
+                <AddressBookWrapper names={names}>
+                    {children}
+                </AddressBookWrapper>
             </ReactQueryWrapper>
         );
 
@@ -132,16 +136,11 @@ describe('useWorkspaceAccountOptions hook', () => {
         expect(safeOption?.isAllAccounts).toBeFalsy();
     });
 
-    it('labels a Safe by its registry name', async () => {
+    it('labels a Safe by its address book name', async () => {
         getWorkspaceSpy.mockResolvedValue(
-            buildWorkspace({
-                accounts: [
-                    daoAccount,
-                    { ...safeAccount, metadata: { name: 'Treasury Safe' } },
-                ],
-            }),
+            buildWorkspace({ accounts: [daoAccount, safeAccount] }),
         );
-        const { result } = renderTestHook();
+        const { result } = renderTestHook({ [safeAddress]: 'Treasury Safe' });
 
         await waitFor(() =>
             expect(result.current.options[2]?.label).toEqual('Treasury Safe'),
@@ -163,6 +162,29 @@ describe('useWorkspaceAccountOptions hook', () => {
         await waitFor(() =>
             expect(result.current.options[1]?.label).toEqual('Demo DAO'),
         );
+    });
+
+    it("labels a DAO account with your name over the DAO's own, as its row does", async () => {
+        const { result } = renderTestHook({ [daoAddress]: 'Ops' });
+
+        await waitFor(() =>
+            expect(result.current.options[1]?.label).toEqual('Ops'),
+        );
+    });
+
+    it('labels a DAO account with its indexed name over the accounts API name, as its row does', async () => {
+        const useWorkspaceDaosSpy = jest
+            .spyOn(useWorkspaceDaosModule, 'useWorkspaceDaos')
+            .mockReturnValue({
+                daos: { [daoAccount.id]: generateDao({ name: 'Indexed DAO' }) },
+                isPending: false,
+            });
+        const { result } = renderTestHook();
+
+        await waitFor(() =>
+            expect(result.current.options[1]?.label).toEqual('Indexed DAO'),
+        );
+        useWorkspaceDaosSpy.mockRestore();
     });
 
     it('reads a URL without a scope as every account', async () => {

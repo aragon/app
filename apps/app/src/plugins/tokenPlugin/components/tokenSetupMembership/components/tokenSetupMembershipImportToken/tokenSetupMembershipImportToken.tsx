@@ -1,12 +1,17 @@
-import { AddressInput, addressUtils, Link } from '@aragon/gov-ui-kit';
-import { AlertCard } from '@aragon/gov-ui-kit-original';
+import {
+    AddressDisplayBoundary,
+    AddressInput,
+    AddressOutput,
+    AlertCard,
+    addressUtils,
+    Link,
+} from '@aragon/gov-ui-kit';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { Hex } from 'viem';
 import { mainnet } from 'viem/chains';
 import type { ITokenSetupMembershipForm } from '@/plugins/tokenPlugin/components/tokenSetupMembership';
 import {
-    type ITransactionInfo,
     type ITransactionStatusStepMeta,
     TransactionStatus,
 } from '@/shared/components/transactionStatus';
@@ -160,10 +165,6 @@ export const TokenSetupMembershipImportToken: React.FC<
         : 'notGovernanceCompatible';
     const alertNamespace = `app.plugins.token.tokenSetupMembership.importToken.alert.${alertContext}`;
 
-    const transactionInfo: ITransactionInfo = {
-        title: addressUtils.truncateAddress(importTokenAddress),
-    };
-
     return (
         <>
             <div className="flex flex-col gap-related--8-12">
@@ -182,14 +183,19 @@ export const TokenSetupMembershipImportToken: React.FC<
                     {...importTokenAddressField}
                 />
                 {isTokenCheckCardVisible && (
-                    <TransactionStatus.Container
-                        steps={steps}
-                        transactionInfo={transactionInfo}
-                    >
-                        {steps.map((step) => (
-                            <TransactionStatus.Step key={step.id} {...step} />
-                        ))}
-                    </TransactionStatus.Container>
+                    // The token the body will use is what the user decides on: a decision surface, so it mounts
+                    // AddressDisplayBoundary.
+                    <AddressDisplayBoundary>
+                        <AddressOutput address={importTokenAddress} />
+                        <TransactionStatus.Container steps={steps}>
+                            {steps.map((step) => (
+                                <TransactionStatus.Step
+                                    key={step.id}
+                                    {...step}
+                                />
+                            ))}
+                        </TransactionStatus.Container>
+                    </AddressDisplayBoundary>
                 )}
             </div>
             {displayAlert && (

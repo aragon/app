@@ -175,7 +175,8 @@ describe('<NavigationUserMenu /> component', () => {
             await user.keyboard('{Enter}');
         };
 
-        it('moves through the explorer link, the copy button and the menu items with Tab and Shift+Tab', async () => {
+        // The address has no copy button of its own: its copy button is in its popover.
+        it('moves through the explorer link and the menu items with Tab and Shift+Tab', async () => {
             const user = userEvent.setup();
             mockConnectedUser({ profileMode: 'edit' });
             render(createTestComponent());
@@ -187,31 +188,14 @@ describe('<NavigationUserMenu /> component', () => {
             const explorerLink = screen.getByRole('link', {
                 name: addressUtils.truncateAddress(address),
             });
-            const copyButton = screen.getByRole('button', { name: 'Copy' });
             expect(profileItem).toHaveFocus();
 
             await user.tab();
             expect(explorerLink).toHaveFocus();
             await user.tab();
-            expect(copyButton).toHaveFocus();
-            await user.tab();
             expect(profileItem).toHaveFocus();
             await user.tab({ shift: true });
-            expect(copyButton).toHaveFocus();
-        });
-
-        it('copies the address with Enter on the copy button', async () => {
-            const user = userEvent.setup();
-            render(createTestComponent());
-            await openMenuWithKeyboard(user);
-
-            await user.tab();
-            await user.tab();
-            await user.keyboard('{Enter}');
-
-            await expect(navigator.clipboard.readText()).resolves.toEqual(
-                address,
-            );
+            expect(explorerLink).toHaveFocus();
         });
 
         it('keeps the arrow keys, Enter and Escape of the menu', async () => {

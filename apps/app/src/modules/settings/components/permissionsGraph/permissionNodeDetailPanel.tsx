@@ -3,7 +3,6 @@
 import {
     AddressOutput,
     AlertCard,
-    addressUtils,
     Button,
     ChainEntityType,
     DefinitionList,
@@ -12,8 +11,8 @@ import {
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
 import type { IPermissionGraphNode } from '../../types';
+import { permissionEntityUtils } from '../../utils/permissionEntityUtils';
 import { getPermissionNodeTypeKey } from './permissionGraphNode';
 import { useDraggablePanel } from './useDraggablePanel';
 
@@ -30,20 +29,13 @@ export const PermissionNodeDetailPanel: React.FC<
     const { t } = useTranslations();
     const { buildEntityUrl } = useBlockExplorer({ chainId });
     const { panelRef, headerProps, style } = useDraggablePanel();
-    const isSentinelAddress =
-        addressUtils.isAddressEqual(node.address, ANY_ADDR) ||
-        addressUtils.isAddressEqual(node.address, ALLOW_FLAG);
-    const isAnyoneSentinel = addressUtils.isAddressEqual(
-        node.address,
-        ANY_ADDR,
-    );
+    const sentinel = permissionEntityUtils.getSentinel(node.address);
+    const isSentinelAddress = sentinel != null;
+    // "Anyone" is ANY_ADDR as the party only; as the target it reads as a target.
+    const isAnyoneSentinel = sentinel === 'anyAddress' && node.role === 'who';
 
-    // Unresolved nodes are labelled with their own truncated address, so that
-    // case renders as an address instead of a name. The panel header is the
-    // drag handle and the address row below owns the copy control, so the
-    // reveal stays passive here.
-    const isAddressLabel =
-        addressUtils.truncateAddress(node.address) === node.label;
+    // A node with no name is only an address, shown through the widget.
+    const isAddressLabel = node.label == null;
 
     const explorerUrl = isSentinelAddress
         ? undefined
@@ -68,7 +60,6 @@ export const PermissionNodeDetailPanel: React.FC<
                             <AddressOutput
                                 address={node.address}
                                 className="text-surface-primary-panel-title"
-                                copy={false}
                             />
                         ) : (
                             <p className="truncate text-surface-primary-panel-title">
@@ -118,16 +109,14 @@ export const PermissionNodeDetailPanel: React.FC<
                         </DefinitionList.Item>
                         {!isSentinelAddress && (
                             <DefinitionList.Item
-                                link={{
-                                    href: explorerUrl,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.settings.daoPermissionsPage.graphView.detail.address',
                                 )}
                             >
-                                {node.address}
+                                <AddressOutput
+                                    address={node.address}
+                                    href={explorerUrl}
+                                />
                             </DefinitionList.Item>
                         )}
                     </DefinitionList.Container>

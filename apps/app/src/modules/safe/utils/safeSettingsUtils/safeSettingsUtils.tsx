@@ -1,4 +1,4 @@
-import { addressUtils, type IDefinitionSetting } from '@aragon/gov-ui-kit';
+import { AddressOutput, type IDefinitionSetting } from '@aragon/gov-ui-kit';
 import type { Network } from '@/shared/api/daoService';
 import type { ISafeInfo } from '@/shared/api/safeService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
@@ -13,10 +13,6 @@ export interface ISafeAddressRowParams {
      * is still in flight, and on a network Safe does not serve at all.
      */
     address: string;
-    /**
-     * Name the Safe is shown under - its ENS name, or the truncated address.
-     */
-    safeName: string;
     /**
      * Where the Safe's address resolves, the block explorer of its network. Absent when the network
      * has no explorer, in which case the row states the Safe without linking anywhere.
@@ -50,16 +46,10 @@ export interface ISafeContractRowsParams extends ISafeSettingsRowsParams {
     network: Network;
 }
 
-const buildContractLink = (
-    address: string,
-    buildAddressHref?: (address: string) => string | undefined,
-): IDefinitionSetting['link'] => {
-    const href = buildAddressHref?.(address);
-
-    return href == null
-        ? undefined
-        : { href, isExternal: true, isOnchainEntity: true };
-};
+// An address row, linked or not, shows the address through the kit widget, which names it and copies it.
+const addressDefinition = (address: string, href?: string) => (
+    <AddressOutput address={address} href={href} />
+);
 
 /**
  * One description of a Safe, stated the same way wherever it appears: the body's Settings tab in a
@@ -71,28 +61,19 @@ const buildContractLink = (
  */
 class SafeSettingsUtils {
     /**
-     * The Safe's identity. `isOnchainEntity` hands the row to the kit's address output, which owns
-     * the reveal and copies the checksummed address rather than the shown label.
+     * The Safe's identity, shown through the kit's address output, which names it, owns the popover
+     * and copies the checksummed address.
      *
      * Safe serves only the current version and a contract can be upgraded after a decision
      * executes, so the version can only ever mean "now" - which is why it sits under the live
      * address as help text rather than claiming a row of its own.
      */
     addressRow = (params: ISafeAddressRowParams): IDefinitionSetting => {
-        const { address, safeName, safeHref, version, t } = params;
+        const { address, safeHref, version, t } = params;
 
         return {
             term: t(`${safeSettingsTranslationKey}.safe`),
-            definition: safeName,
-            link:
-                safeHref == null
-                    ? undefined
-                    : {
-                          href: safeHref,
-                          isExternal: true,
-                          isOnchainEntity: true,
-                      },
-            copyValue: address,
+            definition: addressDefinition(address, safeHref),
             description: t(`${safeSettingsTranslationKey}.versionHelp`, {
                 version:
                     version ??
@@ -143,9 +124,10 @@ class SafeSettingsUtils {
         if (safeInfo.guard != null) {
             rows.push({
                 term: t(`${safeSettingsTranslationKey}.guard`),
-                definition: addressUtils.truncateAddress(safeInfo.guard),
-                link: buildContractLink(safeInfo.guard, buildAddressHref),
-                copyValue: safeInfo.guard,
+                definition: addressDefinition(
+                    safeInfo.guard,
+                    buildAddressHref?.(safeInfo.guard),
+                ),
             });
         }
 
@@ -177,9 +159,7 @@ class SafeSettingsUtils {
             description: string,
         ): IDefinitionSetting => ({
             term,
-            definition: addressUtils.truncateAddress(address),
-            link: buildContractLink(address, buildAddressHref),
-            copyValue: address,
+            definition: addressDefinition(address, buildAddressHref?.(address)),
             description,
         });
 

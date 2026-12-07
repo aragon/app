@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { zeroAddress } from 'viem';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../core';
 import { AssetTransfer } from './assetTransfer';
 
 const meta: Meta<typeof AssetTransfer> = {
@@ -20,11 +21,8 @@ type Story = StoryObj<typeof AssetTransfer>;
  */
 export const Default: Story = {
     args: {
-        sender: { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', name: 'vitalik.eth' },
-        recipient: {
-            address: '0x168dAa4529bf88369ac8c1ABA5A2ad8CF2A61Fb9',
-            name: 'decentralizedtransactions.eth',
-        },
+        sender: { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' },
+        recipient: { address: '0x168dAa4529bf88369ac8c1ABA5A2ad8CF2A61Fb9' },
         assetIconSrc: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
         assetSymbol: 'ETH',
         assetAmount: 1,
@@ -32,6 +30,27 @@ export const Default: Story = {
         assetFiatPrice: 3850,
         chainId: 1,
     },
+    // Names come from the address resolution service, as in an app that mounts the provider.
+    decorators: [
+        (Story) => (
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 0),
+                            [{ label: 'vitalik.eth', source: 'ens' }],
+                        ],
+                        [
+                            addressEntryKey('0x168dAa4529bf88369ac8c1ABA5A2ad8CF2A61Fb9', 0),
+                            [{ label: 'decentralizedtransactions.eth', source: 'ens' }],
+                        ],
+                    ])
+                }
+            >
+                <Story />
+            </AddressResolutionProvider>
+        ),
+    ],
 };
 
 /**

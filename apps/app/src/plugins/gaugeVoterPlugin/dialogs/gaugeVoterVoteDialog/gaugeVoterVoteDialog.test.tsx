@@ -3,8 +3,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { generateDialogContext } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectSigningAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { GaugeVoterPluginDialogId } from '../../constants/gaugeVoterPluginDialogId';
+import { gaugeVoterPluginDialogsDefinitions } from '../../constants/gaugeVoterPluginDialogsDefinitions';
 import { generateGauge } from '../../testUtils';
 import {
     GaugeVoterVoteDialog,
@@ -106,6 +112,25 @@ describe('<GaugeVoterVoteDialog /> component', () => {
             </GukModulesProvider>
         );
     };
+
+    it('shows each gauge with its name, and the full address in the popover', async () => {
+        render(
+            <AddressBookWrapper names={{ [gaugeA.address]: 'Main gauge' }}>
+                <DialogAddressBoundary
+                    definition={
+                        gaugeVoterPluginDialogsDefinitions[
+                            GaugeVoterPluginDialogId.VOTE_GAUGES
+                        ]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
+            </AddressBookWrapper>,
+        );
+
+        expect(screen.getByText('Gauge A')).toBeInTheDocument();
+        await expectSigningAddress('Main gauge', gaugeA.address);
+    });
 
     it('initializes each gauge with the equal-default weight of "1" when there are no existing votes', () => {
         render(createTestComponent());

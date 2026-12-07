@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     addressUtils,
     Button,
     Card,
@@ -178,15 +179,14 @@ export const DispatchDialog: React.FC<IDispatchDialogProps> = (props) => {
                         <DefinitionList.Container>
                             <DefinitionList.Item
                                 description={typeName}
-                                link={{
-                                    href: policyAddressLink,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.capitalFlow.dispatchDialog.routerAddress',
                                 )}
                             >
-                                {policy.address}
+                                <AddressOutput
+                                    address={policy.address}
+                                    href={policyAddressLink}
+                                />
                             </DefinitionList.Item>
                         </DefinitionList.Container>
                     </Card>

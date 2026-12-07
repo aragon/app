@@ -1,6 +1,10 @@
 'use client';
 
 import { ChainEntityType } from '@aragon/gov-ui-kit';
+import {
+    type PermissionEntityRole,
+    permissionEntityUtils,
+} from '@/modules/settings/utils/permissionEntityUtils';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import { PermissionEntityItem } from '../components/permissionEntityItem';
@@ -26,7 +30,7 @@ export interface IUsePermissionEntityRendererParams {
 export type PermissionEntityRenderer = (
     term: string,
     address: string,
-    isCondition?: boolean,
+    role: PermissionEntityRole,
 ) => React.ReactNode;
 
 /**
@@ -47,16 +51,22 @@ export const usePermissionEntityRenderer = (
     const network =
         chainId != null ? networkUtils.getNetworkByChainId(chainId) : undefined;
 
-    return (term, address, isCondition = false) => (
+    return (term, address, role) => (
         <PermissionEntityItem
             address={address}
-            href={buildEntityUrl({
-                type: ChainEntityType.ADDRESS,
-                id: address,
-            })}
+            // A sentinel is no contract: it has no explorer page.
+            href={
+                permissionEntityUtils.getSentinel(address) == null
+                    ? buildEntityUrl({
+                          type: ChainEntityType.ADDRESS,
+                          id: address,
+                      })
+                    : undefined
+            }
             label={
-                (isCondition ? resolveCondition(address) : undefined) ??
-                resolveEntity(address).label
+                (role === 'condition'
+                    ? resolveCondition(address)
+                    : undefined) ?? resolveEntity(address, role).label
             }
             network={network}
             term={term}

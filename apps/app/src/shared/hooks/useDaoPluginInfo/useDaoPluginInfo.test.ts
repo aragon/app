@@ -9,6 +9,7 @@ import {
     generateFilterComponentPlugin,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import type { IUseDaoChainReturn } from '../useDaoChain';
 import * as useDaoChainHook from '../useDaoChain';
 import { useDaoPluginInfo } from './useDaoPluginInfo';
@@ -85,7 +86,10 @@ describe('useDaoPluginInfo', () => {
             );
 
             expect(result.current[0]).toMatchObject({
-                definition: plugin.address,
+                definition: addressDefinition(
+                    plugin.address,
+                    expect.anything(),
+                ),
                 description:
                     'app.shared.daoPluginInfo.pluginVersionInfo (name=Token Voting,release=1,build=4)',
             });

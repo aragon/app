@@ -185,6 +185,25 @@ describe('<AddWorkspaceDialog /> component', () => {
         expect(closeMock).not.toHaveBeenCalled();
     });
 
+    it('refuses a file over the size limit before reading it, and shows an error', async () => {
+        const file = buildFile('{}');
+        Object.defineProperty(file, 'size', { value: 1_000_001 });
+        const textSpy = jest.spyOn(file, 'text');
+        render(createTestComponent());
+
+        await userEvent.click(getImportOption());
+        await userEvent.upload(getFileInput(), file);
+
+        expect(
+            await screen.findByText(
+                'app.workspace.addWorkspaceDialog.importError',
+            ),
+        ).toBeInTheDocument();
+        expect(textSpy).not.toHaveBeenCalled();
+        expect(importWorkspaceSpy).not.toHaveBeenCalled();
+        expect(closeMock).not.toHaveBeenCalled();
+    });
+
     it('closes on cancel', async () => {
         render(createTestComponent());
 

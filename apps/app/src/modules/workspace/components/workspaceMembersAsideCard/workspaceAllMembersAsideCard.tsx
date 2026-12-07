@@ -40,6 +40,8 @@ export const WorkspaceAllMembersAsideCard: React.FC<
 > = (props) => {
     const { activeOption, accounts, pageSize } = props;
 
+    const optionText = activeOption?.label ?? '';
+
     const { t } = useTranslations();
 
     // Unfiltered first page of the list: it carries the total count and the partial flag. Shares its key with the
@@ -78,8 +80,9 @@ export const WorkspaceAllMembersAsideCard: React.FC<
     ];
 
     const cardTitle =
-        activeOption?.label ??
-        t('app.workspace.workspaceMembersAsideCard.allMembers');
+        activeOption == null
+            ? t('app.workspace.workspaceMembersAsideCard.allMembers')
+            : optionText;
 
     return (
         <Page.AsideCard title={cardTitle}>

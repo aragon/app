@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     DateFormat,
@@ -123,31 +124,24 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
                 {/* Plugin address */}
                 <DefinitionList.Item
                     description={`${contractName} v${policy.release}.${policy.build}`}
-                    link={{
-                        href: pluginLink,
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t('app.settings.daoPolicyDetailsInfo.pluginAddress')}
                 >
-                    {policy.address}
+                    <AddressOutput address={policy.address} href={pluginLink} />
                 </DefinitionList.Item>
 
                 {/* Target */}
                 {policy.daoAddress && (
                     <DefinitionList.Item
                         description={targetName}
-                        link={{
-                            href: buildEntityUrl({
-                                type: ChainEntityType.ADDRESS,
-                                id: policy.daoAddress,
-                            }),
-                            isExternal: true,
-                            isOnchainEntity: true,
-                        }}
                         term={t('app.settings.daoPolicyDetailsInfo.target')}
                     >
-                        {policy.daoAddress}
+                        <AddressOutput
+                            address={policy.daoAddress}
+                            href={buildEntityUrl({
+                                type: ChainEntityType.ADDRESS,
+                                id: policy.daoAddress,
+                            })}
+                        />
                     </DefinitionList.Item>
                 )}
 

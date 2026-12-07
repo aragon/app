@@ -53,16 +53,21 @@ export const GovernanceBodyInfo: React.FC<IGovernanceBodyInfoProps> = (
         <div className="flex w-full flex-col items-start gap-tight">
             <div className="flex w-full items-center justify-between">
                 <p className="flex items-center gap-related--fixed-8 type-title-item text-surface-primary">
-                    {address != null ? (
-                        <AddressOutput address={address} label={bodyName} />
-                    ) : (
-                        bodyName
-                    )}
+                    {/* A named body shows its name and its address only: resolving that address would repeat a name.
+                     * An unnamed one shows its address, named by the address book. */}
+                    {bodyName ??
+                        (address != null && (
+                            <AddressOutput address={address} />
+                        ))}
                     {logoSrc && <Avatar size="sm" src={logoSrc} />}
                 </p>
-                {address && name != null && name !== '' && (
+                {address != null && bodyName != null && (
                     <p className="type-supporting--row-value text-surface-secondary">
-                        <AddressOutput address={address} />
+                        <AddressOutput
+                            address={address}
+                            mode="address"
+                            name={bodyName}
+                        />
                     </p>
                 )}
             </div>

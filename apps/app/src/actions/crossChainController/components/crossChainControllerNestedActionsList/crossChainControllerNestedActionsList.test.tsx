@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { AddressOutput, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { encodeFunctionData } from 'viem';
@@ -10,6 +10,10 @@ import {
     generateProposalActionUpdateMetadata,
     generateProposalActionUpdatePluginMetadata,
 } from '@/modules/governance/testUtils';
+import {
+    AddressBookWrapper,
+    expectSigningAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import {
     CrossChainControllerNestedActionsList,
@@ -120,6 +124,27 @@ describe('<CrossChainControllerNestedActionsList /> component', () => {
             undefined,
         );
         expect(screen.getByText('action-view')).toBeInTheDocument();
+    });
+
+    it('shows the addresses of an action with their name, and the full address in the popover', async () => {
+        const action = generateAction({ type: 'Transfer', data: '0x' });
+        getDaoIndependentViewSpy.mockReturnValue({
+            actionType: 'Transfer',
+            componentDetails: () => <AddressOutput address={action.to} />,
+            isDaoIndependent: true,
+        });
+
+        render(
+            <AddressBookWrapper names={{ [action.to]: 'Treasury' }}>
+                {createTestComponent({
+                    rawTuple: [{ to: action.to, value: '0', data: '0x' }],
+                    rawActions: [action],
+                })}
+            </AddressBookWrapper>,
+        );
+        await userEvent.click(screen.getAllByRole('button')[0]);
+
+        await expectSigningAddress('Treasury', action.to);
     });
 
     describe('DAO-dependent view integration', () => {

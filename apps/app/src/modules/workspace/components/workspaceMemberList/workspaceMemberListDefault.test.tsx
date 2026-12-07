@@ -1,13 +1,17 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import * as NextNavigation from 'next/navigation';
-import * as ensModule from '@/modules/ens';
 import {
     type IDaoPlugin,
     Network,
     PluginInterfaceType,
 } from '@/shared/api/daoService';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
 import {
     generateDaoPlugin,
@@ -75,8 +79,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
         workspaceQueryService,
         'useWorkspaceMemberList',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
     const buildEntityUrlMock = jest.fn(
         ({ type, id }: { type: string; id?: string }) =>
@@ -120,14 +122,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
     beforeEach(() => {
         mockSearchParams('ws=demo');
         mockMembers([]);
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useDaoChainSpy.mockReturnValue({
             buildEntityUrl: buildEntityUrlMock,
         } as unknown as ReturnType<typeof useDaoChainHook.useDaoChain>);
@@ -136,8 +130,6 @@ describe('<WorkspaceMemberListDefault /> component', () => {
     afterEach(() => {
         useSearchParamsSpy.mockReset();
         useWorkspaceMemberListSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useDaoChainSpy.mockReset();
         buildEntityUrlMock.mockClear();
     });
@@ -741,23 +733,73 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
     // Resolved through the ENS module, not read off the endpoint, so a member reads the same here and on the account
     // members page — the Aragon registry suffix included.
-    it('displays the ENS name resolved for the member', () => {
-        useEnsNameSpy.mockReturnValue({
-            data: 'member.eth',
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
+    it('displays the name the address book gives the member, not the stale ENS of the API', () => {
         mockMembers([
             generateWorkspaceMember({
                 address: memberAddress,
                 ens: 'stale.eth',
             }),
         ]);
-        render(createTestComponent());
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(memberAddress, 0),
+                            [{ label: 'member.eth', source: 'ens' as const }],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent()}
+            </AddressResolutionProvider>,
+        );
 
-        expect(useEnsNameSpy).toHaveBeenCalledWith(memberAddress, {
-            stripAragonRegistrySuffix: true,
-        });
         expect(screen.getByText('member.eth')).toBeInTheDocument();
+        expect(screen.queryByText('stale.eth')).not.toBeInTheDocument();
+    });
+
+    it('names each member on its own network: a name saved for another network carries a warning', () => {
+        mockMembers([
+            generateWorkspaceMember({
+                network: Network.POLYGON_MAINNET,
+                address: memberAddress,
+            }),
+            generateWorkspaceMember({
+                network: Network.ETHEREUM_SEPOLIA,
+                address: memberAddress,
+            }),
+        ]);
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(
+                                memberAddress,
+                                networkDefinitions[Network.POLYGON_MAINNET].id,
+                            ),
+                            [
+                                {
+                                    label: 'Polygon signer',
+                                    source: 'workspace' as const,
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent()}
+            </AddressResolutionProvider>,
+        );
+
+        // Both rows find the name by address; only the Sepolia row warns that it was saved for another network.
+        expect(screen.getAllByText('Polygon signer')).toHaveLength(2);
+        expect(
+            screen.getAllByRole('img', {
+                name: /saved for another network/,
+            }),
+        ).toHaveLength(1);
     });
 
     it('warns that the list is incomplete when an account could not be read', () => {

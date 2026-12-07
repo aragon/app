@@ -2,6 +2,7 @@
 
 import {
     ActionSimulation,
+    AddressOutput,
     AlertCard,
     CardCollapsible,
     ChainEntityType,
@@ -16,7 +17,6 @@ import {
     useGukModulesContext,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEnsName } from '@/modules/ens';
 import { ProposalExecutionStatus } from '@/modules/governance/components/proposalExecutionStatus';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
 import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
@@ -148,8 +148,6 @@ export const DaoProposalDetailsPageClient: React.FC<
         isError: hasSimulationFailed,
         error: simulateProposalError,
     } = useSimulateProposal();
-
-    const { data: creatorEnsName } = useEnsName(proposal?.creator.address);
 
     // Dates are formatted in the viewer's timezone while the server renders in UTC —
     // render them only after mount to avoid a hydration mismatch.
@@ -428,21 +426,16 @@ export const DaoProposalDetailsPageClient: React.FC<
                                     {proposalSlug.toUpperCase()}
                                 </p>
                             </DefinitionList.Item>
+                            {/* The address alone: the item shows it through the widget, which names it. */}
                             <DefinitionList.Item
-                                copyValue={
-                                    creatorEnsName != null
-                                        ? creator.address
-                                        : undefined
-                                }
-                                link={{
-                                    href: creatorLink,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.governance.daoProposalDetailsPage.aside.details.creator',
                                 )}
                             >
-                                {creatorEnsName ?? creator.address}
+                                <AddressOutput
+                                    address={creator.address}
+                                    href={creatorLink}
+                                />
                             </DefinitionList.Item>
                             <DefinitionList.Item
                                 link={{

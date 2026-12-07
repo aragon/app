@@ -28,10 +28,6 @@ export type IMemberDataListItemProps = IDataListItemProps & {
      */
     tokenAmount?: number | string;
     /**
-     * ENS name of the user.
-     */
-    ensName?: string;
-    /**
      * 0x address of the user.
      */
     address: string;
@@ -55,7 +51,6 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
         delegationCount,
         tokenAmount,
         avatarSrc,
-        ensName,
         address,
         tokenSymbol,
         hideLabelTokenVoting,
@@ -75,8 +70,6 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
     const isCurrentUser =
         hasMounted && isConnected && address && addressUtils.isAddressEqual(currentUserAddress, address);
 
-    const resolvedUserHandle = ensName != null && ensName.length > 0 ? ensName : addressUtils.truncateAddress(address);
-
     const showDelegationOrTokenInformation = delegationCount != null || tokenAmount != null;
 
     const formattedDelegationCount = formatterUtils.formatNumber(delegationCount, {
@@ -93,20 +86,14 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
             {...otherProps}
         >
             <div className="mb-tight flex w-full items-center justify-between">
-                <MemberAvatar
-                    address={address}
-                    avatarSrc={avatarSrc}
-                    ensName={ensName}
-                    responsiveSize={{ md: 'md' }}
-                    size="sm"
-                />
+                <MemberAvatar address={address} avatarSrc={avatarSrc} responsiveSize={{ md: 'md' }} size="sm" />
                 {isDelegate && !isCurrentUser && (
                     <Tag label={copy.memberDataListItemStructure.yourDelegate} variant="info" />
                 )}
                 {isCurrentUser && <Tag label={copy.memberDataListItemStructure.you} variant="neutral" />}
             </div>
             <Heading as="h2" className="inline-block w-full truncate" typeClassName="type-title-item--entity-list">
-                <AddressOutput address={address} className="truncate" label={resolvedUserHandle} />
+                <AddressOutput address={address} className="truncate" />
             </Heading>
             {showDelegationOrTokenInformation && (
                 <div className="flex flex-col gap-y-related--fixed-8">

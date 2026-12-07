@@ -7,6 +7,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import { useEffect } from 'react';
+import * as useCurrentWorkspaceModule from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
@@ -34,6 +35,7 @@ import { WorkspaceQueuedTransactionList } from '../../components/workspaceQueued
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import * as useWorkspaceAccountOptionsHook from '../../hooks/useWorkspaceAccountOptions';
 import * as useWorkspaceCreateTransactionActionHook from '../../hooks/useWorkspaceCreateTransactionAction';
+import { generateWorkspace } from '../../testUtils';
 import {
     type IWorkspaceSafeDashboardPageClientProps,
     WorkspaceSafeDashboardPageClient,
@@ -114,11 +116,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: {
-            name: 'Grants Safe',
-            description: 'Pays the grants',
-            avatar: 'ipfs://safe-avatar',
-        },
     };
 
     const mockActiveOption = () => {
@@ -126,6 +123,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
             {
                 id: accountId,
                 label: 'Grants Safe',
+                hasName: true,
                 account: safeAccount,
                 isAllAccounts: false,
                 isExternal: false,
@@ -445,6 +443,22 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
     });
 
     it('previews the assets of the Safe without pagination, with deposit next to the heading and a link to its assets page', async () => {
+        // The avatar your workspace keeps for the Safe goes with the deposit.
+        const useCurrentWorkspaceSpy = jest
+            .spyOn(useCurrentWorkspaceModule, 'useCurrentWorkspace')
+            .mockReturnValue(
+                generateWorkspace({
+                    aliases: [
+                        {
+                            address,
+                            network: Network.ETHEREUM_SEPOLIA,
+                            name: 'Grants Safe',
+                            avatar: 'ipfs://safe-avatar',
+                            updatedAt: 1,
+                        },
+                    ],
+                }),
+            );
         render(createTestComponent());
 
         expect(assetListMock).toHaveBeenCalledWith(
@@ -473,6 +487,7 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
                 avatar: ipfsUtils.cidToSrc('ipfs://safe-avatar'),
             },
         });
+        useCurrentWorkspaceSpy.mockRestore();
     });
 
     it('moves deposit into the empty state of the assets and hides their link when there are none', () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import safeWallet from '@/assets/images/safeWallet.png';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { useDepositAction } from '@/modules/finance/hooks/useDepositAction';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -12,6 +13,7 @@ import { WorkspaceAssetsAsideCard } from '../../components/workspaceAssetsAsideC
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 
 export interface IWorkspaceAssetsPageClientProps {
     /**
@@ -62,6 +64,12 @@ export const WorkspaceAssetsPageClient: React.FC<
         : activeOption?.account;
     // The registry stores no avatar for a DAO account, so it comes from the DAO, cached app-wide.
     const { daos } = useWorkspaceDaos(account == null ? [] : [account]);
+    // A Safe's avatar is the one your workspace keeps for it.
+    const safeAvatar = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        account?.address,
+        account?.network,
+    )?.avatar;
     const assetsEmptyState = useDepositAction(
         account == null
             ? undefined
@@ -72,8 +80,7 @@ export const WorkspaceAssetsPageClient: React.FC<
                   avatar:
                       account.type === WorkspaceAccountType.DAO
                           ? ipfsUtils.cidToSrc(daos[account.id]?.avatar)
-                          : (ipfsUtils.cidToSrc(account.metadata?.avatar) ??
-                            safeWallet.src),
+                          : (ipfsUtils.cidToSrc(safeAvatar) ?? safeWallet.src),
               },
         { isStacked: true },
     )?.emptyState;
