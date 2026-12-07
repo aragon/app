@@ -1,4 +1,8 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -40,6 +44,47 @@ describe('<GaugeVoterVoteDialogItem /> component', () => {
         render(createTestComponent({ gaugeName: null }));
         expect(screen.queryByText('Test Gauge')).not.toBeInTheDocument();
         expect(screen.getByText('0x1234…7890')).toBeInTheDocument();
+    });
+
+    describe('with the gauge in the address book', () => {
+        // The address book knows the gauge by its name, so resolving its address would repeat that name.
+        const renderWithGaugeName = (gaugeName: string | null) =>
+            render(
+                <AddressResolutionProvider
+                    entries={
+                        new Map([
+                            [
+                                addressEntryKey(
+                                    '0x1234567890123456789012345678901234567890',
+                                    0,
+                                ),
+                                [{ label: 'My Gauge', source: 'dao' as const }],
+                            ],
+                        ])
+                    }
+                >
+                    {createTestComponent({ gaugeName })}
+                </AddressResolutionProvider>,
+            );
+
+        it('shows a named gauge once, its short address under it', () => {
+            renderWithGaugeName('My Gauge');
+
+            expect(screen.getAllByText('My Gauge')).toHaveLength(1);
+            expect(screen.getByText('0x1234…7890')).toBeInTheDocument();
+        });
+
+        it.each(['', '  '])(
+            'shows a gauge named "%s" by its address, named by the address book',
+            (gaugeName) => {
+                renderWithGaugeName(gaugeName);
+
+                expect(screen.getAllByText('My Gauge')).toHaveLength(1);
+                expect(
+                    screen.queryByText('0x1234…7890'),
+                ).not.toBeInTheDocument();
+            },
+        );
     });
 
     it.each([

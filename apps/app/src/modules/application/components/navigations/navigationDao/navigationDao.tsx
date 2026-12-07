@@ -48,6 +48,8 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
     const { dao, withSidebar, className, containerClasses, ...otherProps } =
         props;
     const daoDisplayName = daoUtils.getDaoDisplayName(dao);
+    // A named DAO shows its name above its short address; an unnamed one shows its address, named by the address book.
+    const hasDaoName = dao.name != null && dao.name.trim() !== '';
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -133,6 +135,8 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                     className="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"
                     href={addressLink}
                     isExternal={true}
+                    mode={hasDaoName ? 'address' : 'auto'}
+                    name={hasDaoName ? daoDisplayName : undefined}
                 />
             </div>
         </>

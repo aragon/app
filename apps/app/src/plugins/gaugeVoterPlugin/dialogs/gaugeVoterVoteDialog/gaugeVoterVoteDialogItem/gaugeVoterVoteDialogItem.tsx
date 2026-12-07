@@ -70,6 +70,8 @@ export const GaugeVoterVoteDialogItem: React.FC<
     } = props;
 
     const displayGaugeName = gaugeName ?? gaugeAddress;
+    // A blank name counts as none.
+    const ownName = gaugeName?.trim() || undefined;
     const avatarFallback = (
         <span className="flex size-full items-center justify-center bg-accent-solid text-accent-inverse">
             {displayGaugeName.slice(0, 2).toUpperCase()}
@@ -98,14 +100,19 @@ export const GaugeVoterVoteDialogItem: React.FC<
                         src={gaugeAvatar}
                     />
                 )}
-                {/* The gauge's own name, then its address: its name in the address book and the full address. */}
+                {/* A named gauge shows its name, then its short address; an unnamed one shows its address, named by the
+                 * address book. */}
                 <div className="flex min-w-0 flex-1 flex-col gap-tight">
-                    {gaugeName != null && (
+                    {ownName != null && (
                         <span className="truncate type-title-item--document-default text-surface-primary">
-                            {gaugeName}
+                            {ownName}
                         </span>
                     )}
-                    <AddressOutput address={gaugeAddress} />
+                    <AddressOutput
+                        address={gaugeAddress}
+                        mode={ownName != null ? 'address' : 'auto'}
+                        name={ownName}
+                    />
                 </div>
             </div>
             <div className="flex flex-col gap-related md:flex-row md:items-center md:self-end">
