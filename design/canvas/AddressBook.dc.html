@@ -77,7 +77,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"signingAddresses":{"editor":"enum","options":["main","branch"],"default":"main"},"addressUnderline":{"editor":"enum","options":["all","namesOnly"],"default":"all"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"signingAddresses":{"editor":"enum","options":["main","branch"],"default":"main"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -263,7 +263,6 @@ class Component extends DCLogic {
       if (q.get('contactRow')) s.contactRowQuery = q.get('contactRow');
       if (q.get('sourceMarks')) s.sourceMarksQuery = q.get('sourceMarks');
       if (q.get('signingAddresses')) s.signingQuery = q.get('signingAddresses');
-      if (q.get('addressUnderline')) s.underlineQuery = q.get('addressUnderline');
       return s;
     } catch (e) { return {}; }
   }
@@ -286,39 +285,10 @@ class Component extends DCLogic {
       else document.documentElement.removeAttribute('data-ab-popover');
     } catch (e) {}
   }
-  // Tweak addressUnderline (also ?addressUnderline=): all (default: the kit as it is, every address has the dotted underline) |
-  // namesOnly (DESIGN PROPOSAL: only a name standing in for an address keeps the underline; an address shown as hex, short or full,
-  // has none. The card still opens on hover and tap). The kit puts the underline on [data-address-trigger] whatever it shows, so the
-  // prototype marks the triggers whose text is hex (data-ab-hex) and proto.css drops their underline under
-  // <html data-ab-underline="names">. In the kit this would be the trigger's own class, chosen by what it renders.
-  markUnderline() {
-    try {
-      const on = (this.state.underlineQuery || this.props.addressUnderline || 'all') === 'namesOnly';
-      if (on) document.documentElement.setAttribute('data-ab-underline', 'names');
-      else document.documentElement.removeAttribute('data-ab-underline');
-      if (on && !this.hexObserver) {
-        const HEX = /^0x[0-9a-fA-F]{4,}((…|\.\.\.)[0-9a-fA-F]{4})?$/;
-        const mark = () => {
-          this.hexFrame = 0;
-          document.querySelectorAll('[data-address-trigger]').forEach((el) => {
-            const hex = HEX.test((el.textContent || '').trim());
-            if (hex !== el.hasAttribute('data-ab-hex')) { if (hex) el.setAttribute('data-ab-hex', ''); else el.removeAttribute('data-ab-hex'); }
-          });
-        };
-        this.hexObserver = new MutationObserver(() => { if (!this.hexFrame) this.hexFrame = requestAnimationFrame(mark); });
-        this.hexObserver.observe(document.body, { subtree: true, childList: true, characterData: true });
-        mark();
-      }
-      if (!on && this.hexObserver) { this.hexObserver.disconnect(); this.hexObserver = null; }
-    } catch (e) {}
-  }
-  componentDidMount() { this.markLayout(); this.markUnderline(); }
-  componentWillUnmount() {
-    try { document.documentElement.removeAttribute('data-ab-popover'); document.documentElement.removeAttribute('data-ab-underline'); if (this.hexObserver) this.hexObserver.disconnect(); } catch (e) {}
-  }
+  componentDidMount() { this.markLayout(); }
+  componentWillUnmount() { try { document.documentElement.removeAttribute('data-ab-popover'); } catch (e) {} }
   componentDidUpdate(prev) {
     this.markLayout();
-    this.markUnderline();
     if (prev.entries !== this.props.entries && this.props.entries) {
       const kind = this.props.entries;
       this.setState({ kind, aliases: presetAliases(kind) });
