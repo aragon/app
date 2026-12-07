@@ -335,6 +335,7 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
                 name: 'My account',
                 description: '',
                 avatar: undefined,
+                resources: [],
                 owners: [address],
                 threshold: 1,
                 onCreated: expect.any(Function),
@@ -348,6 +349,7 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
         params.onCreated({
             network: Network.ETHEREUM_SEPOLIA,
             address: safeAddress,
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
         expect(onCreated).toHaveBeenCalledWith({
             id: workspaceUtils.buildAccountId({
@@ -357,7 +359,10 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
             type: WorkspaceAccountType.SAFE,
             address: safeAddress,
             network: Network.ETHEREUM_SEPOLIA,
-            metadata: { name: 'My account' },
+            metadata: {
+                name: 'My account',
+                metadataUri: 'ipfs://QmSafeMetadata',
+            },
         });
         expect(close).toHaveBeenCalledWith('WORKSPACE_CREATE_ACCOUNT');
     });
@@ -590,6 +595,7 @@ describe('buildCreateAccountRequest util', () => {
             network: form.network,
             name: form.name,
             avatar,
+            resources: form.resources,
             owners: form.members.map(({ address }) => address),
             threshold: form.threshold,
         });
@@ -600,6 +606,7 @@ describe('buildCreateAccountRequest util', () => {
             network: form.network,
             address,
             avatarUri: 'ipfs://QmSafeLogo',
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
         expect(onCreated).toHaveBeenCalledWith({
             id: workspaceUtils.buildAccountId({
@@ -614,6 +621,7 @@ describe('buildCreateAccountRequest util', () => {
                 description: form.description,
                 links: form.resources,
                 avatar: 'ipfs://QmSafeLogo',
+                metadataUri: 'ipfs://QmSafeMetadata',
             },
         });
     });
@@ -623,7 +631,7 @@ describe('buildCreateAccountRequest util', () => {
         ['aragon.org?from=app#docs', 'https://aragon.org?from=app#docs'],
         ['http://aragon.org', 'http://aragon.org'],
     ])(
-        'saves %s as a Safe link that survives export and import',
+        'saves %s as a Safe link that survives export and import, with the metadata URI',
         async (url, savedUrl) => {
             const onCreated = jest.fn<void, [IWorkspaceAccount]>();
             const request = buildCreateAccountRequest(
@@ -640,6 +648,7 @@ describe('buildCreateAccountRequest util', () => {
             request.params.onCreated({
                 network: form.network,
                 address: '0x1F01e6fe406295c9fe42189A2ef999636a04132a',
+                metadataUri: 'ipfs://QmSafeMetadata',
             });
             const [account] = onCreated.mock.calls[0];
             const created = await workspaceService.createWorkspace({

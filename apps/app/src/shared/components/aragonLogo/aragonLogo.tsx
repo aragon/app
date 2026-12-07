@@ -3,15 +3,19 @@ import type { ComponentProps } from 'react';
 import { AragonLogoIcon } from './aragonLogoIcon';
 import { AragonLogoWithText } from './aragonLogoWithText';
 
-export type LogoVariant = 'primary' | 'white';
-export type LogoSize = 'sm' | 'md' | 'lg';
+export type LogoVariant = 'primary' | 'white' | 'inherit';
+export type LogoSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface IAragonLogoProps extends ComponentProps<'div'> {
     /**
-     * Logo color variant
+     * Logo color variant, `inherit` taking the text colour of its parent.
      * @default 'primary'
      */
     variant?: LogoVariant;
+    /**
+     * Classes of the eagle of the full logo, to colour it apart from the wordmark.
+     */
+    eagleClassName?: string;
     /**
      * Logo size
      * @default 'md'
@@ -27,12 +31,14 @@ export interface IAragonLogoProps extends ComponentProps<'div'> {
     responsiveIconOnly?: boolean;
 }
 
-const logoVariantClassNames: Record<LogoVariant, string> = {
+const logoVariantClassNames: Record<LogoVariant, string | undefined> = {
     primary: 'icon-brand-primary',
     white: 'icon-accent-inverse',
+    inherit: undefined,
 };
 
 const logoSizeClassNames: Record<LogoSize, string> = {
+    xs: 'h-4',
     sm: 'h-6',
     md: 'h-8',
     lg: 'h-10',
@@ -43,6 +49,7 @@ export const AragonLogo: React.FC<IAragonLogoProps> = (props) => {
         variant = 'primary',
         size = 'md',
         iconOnly,
+        eagleClassName,
         className,
         responsiveIconOnly,
         ...otherProps
@@ -57,7 +64,11 @@ export const AragonLogo: React.FC<IAragonLogoProps> = (props) => {
     if (!responsiveIconOnly) {
         return (
             <div className={containerClasses} {...otherProps}>
-                {iconOnly ? <AragonLogoIcon /> : <AragonLogoWithText />}
+                {iconOnly ? (
+                    <AragonLogoIcon />
+                ) : (
+                    <AragonLogoWithText eagleClassName={eagleClassName} />
+                )}
             </div>
         );
     }
@@ -70,7 +81,7 @@ export const AragonLogo: React.FC<IAragonLogoProps> = (props) => {
             </div>
             {/* Hide on mobile, show on larger screens */}
             <div className="hidden h-full w-auto md:block">
-                <AragonLogoWithText />
+                <AragonLogoWithText eagleClassName={eagleClassName} />
             </div>
         </div>
     );

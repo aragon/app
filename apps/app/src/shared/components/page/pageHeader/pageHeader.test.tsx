@@ -53,4 +53,16 @@ describe('<Page.Header /> component', () => {
         render(createTestComponent({ avatar }));
         expect(screen.getByText(avatar)).toBeInTheDocument();
     });
+
+    it('keeps the 400px avatar column empty and hidden when reserveAvatarSpace is set without an avatar', () => {
+        render(createTestComponent({ reserveAvatarSpace: true }));
+        expect(screen.getByRole('banner')).toContainHTML(
+            '<div aria-hidden="true" class="invisible hidden w-[400px] shrink-0 lg:block"></div>',
+        );
+    });
+
+    it('renders no avatar column without an avatar or reserveAvatarSpace', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('banner').innerHTML).not.toContain('w-[400px]');
+    });
 });

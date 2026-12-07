@@ -2,6 +2,7 @@ import type * as GovUiKit from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { Translations } from '@/shared/utils/translationsUtils';
+import * as connectWalletWatcherModule from '../connectWalletWatcher';
 import * as desyncWatcherModule from '../desyncWatcher';
 import { type IProvidersProps, Providers } from './providers';
 
@@ -51,15 +52,23 @@ jest.mock('@tanstack/react-query', () => ({
 
 describe('<Providers /> component', () => {
     const desyncWatcherSpy = jest.spyOn(desyncWatcherModule, 'DesyncWatcher');
+    const connectWalletWatcherSpy = jest.spyOn(
+        connectWalletWatcherModule,
+        'ConnectWalletWatcher',
+    );
 
     beforeEach(() => {
         desyncWatcherSpy.mockImplementation(() => (
             <div data-testid="desync-watcher-mock" />
         ));
+        connectWalletWatcherSpy.mockImplementation(() => (
+            <div data-testid="connect-wallet-watcher-mock" />
+        ));
     });
 
     afterEach(() => {
         desyncWatcherSpy.mockReset();
+        connectWalletWatcherSpy.mockReset();
     });
 
     const createTestComponent = (props?: Partial<IProvidersProps>) => {
@@ -108,5 +117,12 @@ describe('<Providers /> component', () => {
     it('mounts the desync watcher', () => {
         render(createTestComponent());
         expect(screen.getByTestId('desync-watcher-mock')).toBeInTheDocument();
+    });
+
+    it('mounts the connect wallet watcher', () => {
+        render(createTestComponent());
+        expect(
+            screen.getByTestId('connect-wallet-watcher-mock'),
+        ).toBeInTheDocument();
     });
 });

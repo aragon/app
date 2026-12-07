@@ -1,45 +1,85 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    CardEmptyState,
+    GukModulesProvider,
+    type IDataListContainerState,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
-import { SafePendingTransactionList } from '@/modules/safe/components/safePendingTransactionList';
+import { useEffect } from 'react';
+import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import {
+    generateDialogContext,
+    generateReactQueryInfiniteResultSuccess,
     generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
     generateSafeInfoResponse,
 } from '@/shared/testUtils';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import * as workspaceQueryService from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceAssetListResponse,
+    WorkspaceCoverageSource,
+    WorkspaceCoverageStatus,
+} from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
 import { WorkspaceAssetList } from '../../components/workspaceAssetList';
-import { WorkspaceMemberList } from '../../components/workspaceMemberList';
+import { WorkspaceQueuedTransactionList } from '../../components/workspaceQueuedTransactionList';
 import { WorkspaceSafeAsideCard } from '../../components/workspaceSafeAsideCard';
 import * as useWorkspaceAccountOptionsHook from '../../hooks/useWorkspaceAccountOptions';
+import * as useWorkspaceCreateTransactionActionHook from '../../hooks/useWorkspaceCreateTransactionAction';
 import {
     type IWorkspaceSafeDashboardPageClientProps,
     WorkspaceSafeDashboardPageClient,
 } from './workspaceSafeDashboardPageClient';
 
-jest.mock('@/modules/safe/components/safePendingTransactionList', () => ({
-    SafePendingTransactionList: jest.fn(() => (
-        <div data-testid="pending-list-mock" />
-    )),
-}));
+interface IMockListProps {
+    emptyState?: IDataListContainerState;
+    onItemsCountChange?: (itemsCount?: number) => void;
+}
 
-jest.mock('../../components/workspaceMemberList', () => ({
-    WorkspaceMemberList: jest.fn(() => <div data-testid="member-list-mock" />),
+// The lists are tested on their own; here they report the number of items set by the test and, without any, render
+// the empty state they are given, as the data list does.
+const mockItemsCounts: { queued?: number; assets?: number } = {};
+
+const MockList: React.FC<IMockListProps & { itemsCount?: number }> = (
+    props,
+) => {
+    const { emptyState, onItemsCountChange, itemsCount } = props;
+
+    useEffect(() => {
+        onItemsCountChange?.(itemsCount);
+    }, [onItemsCountChange, itemsCount]);
+
+    return itemsCount === 0 && emptyState != null ? (
+        <CardEmptyState
+            objectIllustration={{ object: 'ERROR' }}
+            {...emptyState}
+        />
+    ) : null;
+};
+
+jest.mock('../../components/workspaceQueuedTransactionList', () => ({
+    WorkspaceQueuedTransactionList: jest.fn((props: IMockListProps) => (
+        <MockList {...props} itemsCount={mockItemsCounts.queued} />
+    )),
 }));
 
 jest.mock('../../components/workspaceAssetList', () => ({
-    WorkspaceAssetList: jest.fn(() => <div data-testid="asset-list-mock" />),
+    ...jest.requireActual<object>('../../components/workspaceAssetList'),
+    WorkspaceAssetList: jest.fn((props: IMockListProps) => (
+        <MockList {...props} itemsCount={mockItemsCounts.assets} />
+    )),
 }));
 
 jest.mock('../../components/workspaceSafeAsideCard', () => ({
-    WorkspaceSafeAsideCard: jest.fn(() => (
-        <div data-testid="aside-card-mock" />
-    )),
+    WorkspaceSafeAsideCard: jest.fn(() => null),
 }));
 
 describe('<WorkspaceSafeDashboardPageClient /> component', () => {
@@ -51,22 +91,37 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         useWorkspaceAccountOptionsHook,
         'useWorkspaceAccountOptions',
     );
-    const pendingListMock = SafePendingTransactionList as jest.Mock;
-    const memberListMock = WorkspaceMemberList as jest.Mock;
-    const assetListMock = WorkspaceAssetList as jest.Mock;
+    const useWorkspaceAssetListSpy = jest.spyOn(
+        workspaceQueryService,
+        'useWorkspaceAssetList',
+    );
+    const useWorkspaceCreateTransactionActionSpy = jest.spyOn(
+        useWorkspaceCreateTransactionActionHook,
+        'useWorkspaceCreateTransactionAction',
+    );
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+
+    const queuedListMock =
+        WorkspaceQueuedTransactionList as unknown as jest.Mock;
+    const assetListMock = WorkspaceAssetList as unknown as jest.Mock;
     const asideCardMock = WorkspaceSafeAsideCard as jest.Mock;
+
+    const open = jest.fn();
+    const createTransactionUrl = `/account/${Network.ETHEREUM_SEPOLIA}/${address}/create/transaction?ws=demo&scope=${accountId}`;
 
     const safeAccount: IWorkspaceAccount = {
         id: accountId,
         type: WorkspaceAccountType.SAFE,
         address,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe', description: 'Pays the grants' },
+        metadata: {
+            name: 'Grants Safe',
+            description: 'Pays the grants',
+            avatar: 'ipfs://safe-avatar',
+        },
     };
 
-    const mockActiveOption = (
-        option?: Partial<useWorkspaceAccountOptionsHook.IWorkspaceAccountOption>,
-    ) => {
+    const mockActiveOption = () => {
         const activeOption: useWorkspaceAccountOptionsHook.IWorkspaceAccountOption =
             {
                 id: accountId,
@@ -74,7 +129,6 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
                 account: safeAccount,
                 isAllAccounts: false,
                 isExternal: false,
-                ...option,
             };
 
         useWorkspaceAccountOptionsSpy.mockReturnValue({
@@ -98,6 +152,34 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
             isPending: true,
         });
 
+    const mockAssetsPage = (page?: Partial<IWorkspaceAssetListResponse>) => {
+        const response: IWorkspaceAssetListResponse = {
+            data: [],
+            metadata: {
+                page: 1,
+                pageSize: 3,
+                totalPages: 1,
+                totalRecords: 4,
+                totalAmountUsd: '633820',
+            },
+            coverage: [
+                {
+                    account: { network: Network.ETHEREUM_SEPOLIA, address },
+                    resource: 'assets',
+                    source: WorkspaceCoverageSource.SAFE,
+                    status: WorkspaceCoverageStatus.AVAILABLE,
+                },
+            ],
+            partial: false,
+            ...page,
+        };
+        useWorkspaceAssetListSpy.mockReturnValue(
+            generateReactQueryInfiniteResultSuccess({
+                data: { pages: [response], pageParams: [] },
+            }),
+        );
+    };
+
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
 
     beforeEach(() => {
@@ -106,7 +188,10 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
                 `ws=demo&scope=${accountId}`,
             ) as unknown as ReturnType<typeof NextNavigation.useSearchParams>,
         );
+        mockItemsCounts.queued = 2;
+        mockItemsCounts.assets = 4;
         mockActiveOption();
+        mockAssetsPage();
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateSafeInfoResponse({
@@ -118,16 +203,24 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
                 }),
             }),
         );
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue({
+            label: 'New transaction',
+            href: createTransactionUrl,
+        });
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
     });
 
     afterEach(() => {
         useSearchParamsSpy.mockReset();
         useSafeInfoSpy.mockReset();
         useWorkspaceAccountOptionsSpy.mockReset();
-        pendingListMock.mockClear();
-        memberListMock.mockClear();
+        useWorkspaceAssetListSpy.mockReset();
+        useWorkspaceCreateTransactionActionSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        queuedListMock.mockClear();
         assetListMock.mockClear();
         asideCardMock.mockClear();
+        open.mockReset();
     });
 
     const createTestComponent = (
@@ -146,24 +239,87 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
     };
 
-    it('renders the header with the name of the account and the threshold, owners and nonce of the Safe', () => {
+    it('renders the header with the name of the account and the balance, threshold and nonce of the Safe', () => {
         render(createTestComponent());
 
         expect(
             screen.getByRole('heading', { level: 1, name: 'Grants Safe' }),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/workspaceSafeDashboardPage\.stats\.threshold/),
+            screen.getByText(/workspaceSafeDashboardPage\.stats\.balance$/),
         ).toBeInTheDocument();
-        expect(screen.getByText('2')).toBeInTheDocument();
+        expect(screen.getByText('$633.82K')).toBeInTheDocument();
         expect(
-            screen.getByText(/workspaceSafeDashboardPage\.stats\.owners/),
+            screen.getByText(/workspaceSafeDashboardPage\.stats\.threshold$/),
         ).toBeInTheDocument();
-        expect(screen.getByText('3')).toBeInTheDocument();
         expect(
-            screen.getByText(/workspaceSafeDashboardPage\.stats\.nonce/),
+            screen.getByText(
+                'app.safe.safeSettings.thresholdOfOwners (threshold=2,total=3)',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/workspaceSafeDashboardPage\.stats\.nonce$/),
         ).toBeInTheDocument();
         expect(screen.getByText('12')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceSafeDashboardPage\.stats\.owners$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('reads the balance from the first page of the asset list it renders', () => {
+        render(createTestComponent());
+
+        expect(useWorkspaceAssetListSpy).toHaveBeenCalledWith(
+            {
+                body: {
+                    accounts: [{ network: Network.ETHEREUM_SEPOLIA, address }],
+                    pagination: { pageSize: 3 },
+                },
+            },
+            { enabled: true },
+        );
+    });
+
+    // The backend does not read every Safe yet: an empty answer from a source that does not cover the Safe is no zero.
+    it('shows a dash as balance while the assets of the Safe cannot be read', () => {
+        mockAssetsPage({
+            metadata: {
+                page: 1,
+                pageSize: 3,
+                totalPages: 0,
+                totalRecords: 0,
+                totalAmountUsd: '0',
+            },
+            coverage: [
+                {
+                    account: { network: Network.ETHEREUM_SEPOLIA, address },
+                    resource: 'assets',
+                    source: WorkspaceCoverageSource.INDEX,
+                    status: WorkspaceCoverageStatus.UNVERIFIED,
+                },
+            ],
+        });
+        render(createTestComponent());
+
+        expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+        expect(screen.queryByText('$0')).not.toBeInTheDocument();
+        expect(screen.getAllByText('-')).toHaveLength(1);
+    });
+
+    it('shows dashes for the stats not read yet', () => {
+        useSafeInfoSpy.mockReturnValue(
+            generateReactQueryResultLoading() as ReturnType<
+                typeof safeServiceApi.useSafeInfo
+            >,
+        );
+        useWorkspaceAssetListSpy.mockReturnValue(
+            generateReactQueryResultLoading() as unknown as ReturnType<
+                typeof workspaceQueryService.useWorkspaceAssetList
+            >,
+        );
+        render(createTestComponent());
+
+        expect(screen.getAllByText('-')).toHaveLength(3);
     });
 
     it('titles the page by the truncated address while no option resolves the account', () => {
@@ -175,93 +331,165 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('renders the pending transactions of the Safe with its live configuration', () => {
+    it('renders the queued transactions, then the assets, with no members section', () => {
         render(createTestComponent());
 
-        expect(
-            screen.getByText(
-                /workspaceSafeDashboardPage\.main\.pending\.title/,
-            ),
-        ).toBeInTheDocument();
-        expect(pendingListMock).toHaveBeenCalledWith(
-            {
-                network: Network.ETHEREUM_SEPOLIA,
-                address,
-                currentNonce: '12',
-                safeVersion: '1.4.1',
-                threshold: 2,
-            },
-            undefined,
-        );
-    });
-
-    it('hands the pending transactions no configuration while the Safe is read', () => {
-        useSafeInfoSpy.mockReturnValue(
-            generateReactQueryResultLoading() as ReturnType<
-                typeof safeServiceApi.useSafeInfo
-            >,
-        );
-        render(createTestComponent());
-
-        expect(pendingListMock).toHaveBeenCalledWith(
+        const headings = screen
+            .getAllByRole('heading', { level: 2 })
+            .map((heading) => heading.textContent);
+        expect(headings).toEqual([
+            expect.stringMatching(/main\.queued\.title$/),
+            expect.stringMatching(/main\.assets\.title$/),
+        ]);
+        expect(queuedListMock).toHaveBeenCalledWith(
             expect.objectContaining({
-                currentNonce: undefined,
-                safeVersion: undefined,
-                threshold: undefined,
+                accounts: [safeAccount],
+                pageSize: 3,
+                isPending: false,
             }),
             undefined,
         );
     });
 
-    it('says the pending transactions are unavailable on a network the Safe service does not cover', () => {
+    it('links the queued transactions to the transactions page of the scope, the rest of the queue being listed there', () => {
+        mockItemsCounts.assets = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByRole('link', { name: /page\.viewAll$/ }),
+        ).toHaveAttribute('href', `/transactions?ws=demo&scope=${accountId}`);
+    });
+
+    it('hides the link of the queued transactions when nothing is queued', () => {
+        mockItemsCounts.queued = 0;
+        mockItemsCounts.assets = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.queryByRole('link', { name: /page\.viewAll$/ }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('creates a transaction from the account in scope with the shared action', () => {
+        render(createTestComponent());
+
+        expect(useWorkspaceCreateTransactionActionSpy).toHaveBeenCalledWith({
+            accounts: [safeAccount],
+            selectedAccount: safeAccount,
+        });
+    });
+
+    it('renders the new transaction button next to the heading when something is queued', () => {
+        render(createTestComponent());
+
+        expect(
+            screen.getByRole('link', { name: 'New transaction' }),
+        ).toHaveAttribute('href', createTransactionUrl);
+        expect(
+            screen.queryByText(/main\.queued\.emptyState\.heading$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('moves the new transaction button into the empty state when nothing is queued', () => {
+        mockItemsCounts.queued = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(/main\.queued\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/main\.queued\.emptyState\.description$/),
+        ).toBeInTheDocument();
+        // One button, the one of the empty state.
+        expect(
+            screen.getAllByRole('link', { name: 'New transaction' }),
+        ).toHaveLength(1);
+    });
+
+    it('offers no new transaction button to a wallet that cannot create one', () => {
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue(undefined);
+        render(createTestComponent());
+
+        expect(
+            screen.queryByRole('link', { name: 'New transaction' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('leaves only the heading in the empty state of the queue for a wallet that cannot create a transaction', () => {
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue(undefined);
+        mockItemsCounts.queued = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(/main\.queued\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/main\.queued\.emptyState\.description$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says the queued transactions are unavailable on a network the Safe service does not cover', () => {
         render(createTestComponent({ network: Network.CITREA_MAINNET }));
 
         expect(
             screen.getByText(
-                /workspaceSafeDashboardPage\.main\.pending\.unavailable(?!Heading)/,
+                /workspaceSafeDashboardPage\.main\.queued\.unavailable(?!Heading)/,
             ),
         ).toBeInTheDocument();
-        expect(pendingListMock).not.toHaveBeenCalled();
+        expect(queuedListMock).not.toHaveBeenCalled();
         expect(useSafeInfoSpy).toHaveBeenCalledWith(expect.anything(), {
             enabled: false,
         });
         // The rest of the dashboard reads the workspace endpoints, which do not depend on the Safe service.
-        expect(screen.getByTestId('member-list-mock')).toBeInTheDocument();
-        expect(screen.getByTestId('asset-list-mock')).toBeInTheDocument();
+        expect(assetListMock).toHaveBeenCalled();
     });
 
-    it('previews the owners of the Safe without pagination, linking to the members of the scope', () => {
-        render(createTestComponent());
-
-        expect(memberListMock).toHaveBeenCalledWith(
-            {
-                accounts: [safeAccount],
-                pageSize: 6,
-                hidePagination: true,
-                isPending: false,
-            },
-            undefined,
-        );
-        expect(
-            screen.getByRole('link', { name: /viewAllMembers/ }),
-        ).toHaveAttribute('href', `/members?ws=demo&scope=${accountId}`);
-    });
-
-    it('previews the assets of the Safe without pagination, linking to the assets of the scope', () => {
+    it('previews the assets of the Safe without pagination, with deposit next to the heading and a link to its assets page', async () => {
         render(createTestComponent());
 
         expect(assetListMock).toHaveBeenCalledWith(
-            {
+            expect.objectContaining({
                 accounts: [{ network: Network.ETHEREUM_SEPOLIA, address }],
                 pageSize: 3,
                 isPending: false,
                 hidePagination: true,
-            },
+            }),
             undefined,
         );
         expect(
-            screen.getByRole('link', { name: /viewAllAssets/ }),
-        ).toHaveAttribute('href', `/assets?ws=demo&scope=${accountId}`);
+            screen
+                .getAllByRole('link', { name: /page\.viewAll$/ })
+                .map((link) => link.getAttribute('href')),
+        ).toContain(`/assets?ws=demo&scope=${accountId}`);
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /useDepositAction\.label$/ }),
+        );
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: {
+                network: Network.ETHEREUM_SEPOLIA,
+                address,
+                name: 'Grants Safe',
+                avatar: ipfsUtils.cidToSrc('ipfs://safe-avatar'),
+            },
+        });
+    });
+
+    it('moves deposit into the empty state of the assets and hides their link when there are none', () => {
+        mockItemsCounts.assets = 0;
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(/useDepositAction\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getAllByRole('button', { name: /useDepositAction\.label$/ }),
+        ).toHaveLength(1);
+        expect(
+            screen
+                .getAllByRole('link', { name: /page\.viewAll$/ })
+                .map((link) => link.getAttribute('href')),
+        ).not.toContain(`/assets?ws=demo&scope=${accountId}`);
     });
 
     it('renders the Safe aside card of the account without stats, which the header states', () => {
@@ -278,16 +506,5 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         render(createTestComponent());
 
         expect(asideCardMock).not.toHaveBeenCalled();
-    });
-
-    // The owner preview must not flash "no members" while an account the workspace does not hold is being placed.
-    it('keeps the member preview loading while the account is not resolved', () => {
-        mockUnresolvedOption();
-        render(createTestComponent());
-
-        expect(memberListMock).toHaveBeenLastCalledWith(
-            expect.objectContaining({ accounts: [], isPending: true }),
-            undefined,
-        );
     });
 });

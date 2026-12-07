@@ -16,7 +16,7 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="app-page app-page--sidebar">
   <div class="app-shell">
-    <dc-import name="DaoNav" active="{{active}}" wallet="{{wallet}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" hint-size="256px,900px"></dc-import>
+    <dc-import name="DaoNav" active="{{active}}" wallet="{{wallet}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-disconnect="{{disconnect}}" hint-size="256px,900px"></dc-import>
 
     <div class="app-column">
       <div class="dao-slot">
@@ -52,6 +52,7 @@
         </sc-if>
       </div>
 
+      <dc-import name="ContentFooter" hint-size="100%,80px"></dc-import>
       <div class="app-launcher">
         <button type="button" aria-label="Ask Aragon">
           <x-import component-from-global-scope="GovUiKit.Icon" icon="FEEDBACK" size="md"></x-import>
@@ -60,7 +61,6 @@
       </div>
     </div>
   </div>
-  <dc-import name="Footer" with-sidebar="{{yes}}" hint-size="100%,65px"></dc-import>
 </div>
 <sc-if value="{{dialog.connect}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletConnect" on-close="{{closeDialog}}" on-pick="{{pickWallet}}" hint-size="1px,1px"></dc-import>

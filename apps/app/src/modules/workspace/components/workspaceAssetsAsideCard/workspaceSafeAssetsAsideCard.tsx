@@ -2,8 +2,8 @@
 
 import type { IWorkspaceAssetListMetadata } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
+import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { WorkspaceSafeAsideCard } from '../workspaceSafeAsideCard';
-import { useWorkspaceAssetStats } from './useWorkspaceAssetStats';
 
 export interface IWorkspaceSafeAssetsAsideCardProps {
     /**
@@ -28,7 +28,7 @@ export const WorkspaceSafeAssetsAsideCard: React.FC<
 > = (props) => {
     const { account, label, metadata } = props;
 
-    const stats = useWorkspaceAssetStats(metadata);
+    const { stats } = useWorkspaceAssetStats(metadata);
 
     return (
         <WorkspaceSafeAsideCard account={account} stats={stats} title={label} />

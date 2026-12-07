@@ -26,6 +26,10 @@ export interface IWorkspaceTodoListProps {
      * Keeps the list in its loading state while the accounts are still being resolved.
      */
     isPending?: boolean;
+    /**
+     * Whether the list is scoped to a single account rather than to every account of the workspace.
+     */
+    isSingleAccount?: boolean;
 }
 
 /**
@@ -33,12 +37,12 @@ export interface IWorkspaceTodoListProps {
  * on, then the Safe transactions it can still sign. Its states are the ones of `useWorkspaceTodoListData`.
  */
 export const WorkspaceTodoList: React.FC<IWorkspaceTodoListProps> = (props) => {
-    const { accounts, pageSize, isPending } = props;
+    const { accounts, pageSize, isPending, isSingleAccount } = props;
 
     const { t } = useTranslations();
 
     const { todoList, state, emptyState, errorState, partialMessage } =
-        useWorkspaceTodoListData({ accounts, isPending });
+        useWorkspaceTodoListData({ accounts, isPending, isSingleAccount });
 
     return (
         <DataListRoot

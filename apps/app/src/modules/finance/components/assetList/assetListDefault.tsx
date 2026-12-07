@@ -6,8 +6,9 @@ import {
     DataListFilter,
     DataListPagination,
     DataListRoot,
+    type IDataListContainerState,
 } from '@aragon/gov-ui-kit';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import type {
     IAsset,
     IGetAssetListParams,
@@ -44,11 +45,26 @@ export interface IAssetListDefaultProps<
      * Children of the component.
      */
     children?: ReactNode;
+    /**
+     * Empty state replacing the default one of the list.
+     */
+    emptyState?: IDataListContainerState;
+    /**
+     * Callback called with the total number of assets of the list, undefined while it is not known.
+     */
+    onItemsCountChange?: (itemsCount?: number) => void;
 }
 
 export const AssetListDefault: React.FC<IAssetListDefaultProps> = (props) => {
-    const { initialParams, hidePagination, hasSearch, children, onAssetClick } =
-        props;
+    const {
+        initialParams,
+        hidePagination,
+        hasSearch,
+        children,
+        onAssetClick,
+        emptyState: emptyStateProp,
+        onItemsCountChange,
+    } = props;
     const [searchValue, setSearchValue] = useState<string>();
 
     const { t } = useTranslations();
@@ -62,6 +78,10 @@ export const AssetListDefault: React.FC<IAssetListDefaultProps> = (props) => {
         emptyState,
         assetList,
     } = useAssetListData(initialParams);
+
+    useEffect(() => {
+        onItemsCountChange?.(itemsCount);
+    }, [itemsCount, onItemsCountChange]);
 
     const filteredAssets = useMemo(() => {
         if (!(hasSearch && searchValue)) {
@@ -92,7 +112,7 @@ export const AssetListDefault: React.FC<IAssetListDefaultProps> = (props) => {
                 />
             ) : null}
             <DataListContainer
-                emptyState={emptyState}
+                emptyState={emptyStateProp ?? emptyState}
                 errorState={errorState}
                 SkeletonElement={AssetDataListItem.Skeleton}
             >

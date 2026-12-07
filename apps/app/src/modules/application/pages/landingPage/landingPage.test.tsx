@@ -1,10 +1,10 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
-import * as AppKit from '@reown/appkit/react';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import * as connectWalletHook from '@/modules/application/hooks/useConnectWallet';
 import * as walletAccountHook from '@/modules/application/hooks/useWalletAccount';
 import * as walletConnectedHook from '@/modules/application/hooks/useWalletConnected';
 import {
@@ -17,10 +17,13 @@ import { LandingPage } from './landingPage';
 describe('<LandingPage /> component', () => {
     const push = jest.fn();
     const replace = jest.fn();
-    const openWeb3Modal = jest.fn();
+    const connect = jest.fn();
     const prefetch = jest.fn();
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
-    const useAppKitSpy = jest.spyOn(AppKit, 'useAppKit');
+    const useConnectWalletSpy = jest.spyOn(
+        connectWalletHook,
+        'useConnectWallet',
+    );
     const walletConnectedSpy = jest.spyOn(
         walletConnectedHook,
         'useWalletConnected',
@@ -37,10 +40,7 @@ describe('<LandingPage /> component', () => {
             replace,
             prefetch,
         } as unknown as AppRouterInstance);
-        useAppKitSpy.mockReturnValue({
-            open: openWeb3Modal,
-            close: jest.fn(),
-        });
+        useConnectWalletSpy.mockReturnValue({ connect });
         walletConnectedSpy.mockReturnValue(false);
         walletAccountSpy.mockReturnValue({
             address: undefined,
@@ -54,10 +54,10 @@ describe('<LandingPage /> component', () => {
     afterEach(() => {
         push.mockReset();
         replace.mockReset();
-        openWeb3Modal.mockReset();
+        connect.mockReset();
         prefetch.mockReset();
         useRouterSpy.mockReset();
-        useAppKitSpy.mockReset();
+        useConnectWalletSpy.mockReset();
         walletConnectedSpy.mockReset();
         walletAccountSpy.mockReset();
         activateSessionRegistrySpy.mockReset();
@@ -165,6 +165,6 @@ describe('<LandingPage /> component', () => {
             }),
         );
 
-        expect(openWeb3Modal).toHaveBeenCalledWith({ view: 'Connect' });
+        expect(connect).toHaveBeenCalledWith();
     });
 });

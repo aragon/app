@@ -3,9 +3,9 @@
 import { Heading } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { Suspense } from 'react';
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
+import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import { useFeaturedDaos } from '@/shared/api/cmsService';
 import { Carousel } from '@/shared/components/carousel';
 import { Container } from '@/shared/components/container';
@@ -37,7 +37,6 @@ export const ExploreDaosPageClient: React.FC<IExploreDaosPageClientProps> = (
     const { t } = useTranslations();
     const { open } = useDialogContext();
     const { data: featuredDaos } = useFeaturedDaos();
-    const router = useRouter();
     const { isEnabled } = useFeatureFlags();
 
     return (
@@ -169,7 +168,9 @@ export const ExploreDaosPageClient: React.FC<IExploreDaosPageClientProps> = (
                                             'app.explore.exploreDaosPage.createWorkspace.actionLabel',
                                         ),
                                         onClick: () => {
-                                            router.push('/create/workspace');
+                                            open(
+                                                WorkspaceDialogId.ADD_WORKSPACE,
+                                            );
                                         },
                                     }}
                                     textSize="smaller"

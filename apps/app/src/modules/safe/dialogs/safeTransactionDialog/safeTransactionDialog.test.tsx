@@ -17,12 +17,14 @@ import {
     SafeServiceError,
     SafeServiceErrorCode,
 } from '@/shared/api/safeService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
+import { SafeDialogId } from '../../constants/safeDialogId';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
 import {
     SafeExecutionPendingError,
@@ -419,6 +421,40 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(protocolKit.signTypedData).not.toHaveBeenCalled();
         expect(confirmSafeTransactionSpy).not.toHaveBeenCalled();
     });
+
+    it.each(['onSuccess', 'onError'] as const)(
+        'opens again with its params once the wallet modal is done (%s)',
+        async (outcome) => {
+            const checkWalletConnection = jest.fn();
+            useConnectedWalletGuardSpy.mockReturnValue({
+                result: false,
+                check: checkWalletConnection,
+            });
+            const open = jest.fn();
+            const useDialogContextSpy = jest
+                .spyOn(dialogProvider, 'useDialogContext')
+                .mockReturnValue({
+                    open,
+                    close: jest.fn(),
+                    updateOptions: jest.fn(),
+                } as unknown as ReturnType<
+                    typeof dialogProvider.useDialogContext
+                >);
+            const onSafeStateChange = jest.fn();
+            mockSafe({});
+            render(createTestComponent({ onSafeStateChange }));
+
+            await userEvent.click(await confirmReview('confirm'));
+            expect(open).not.toHaveBeenCalled();
+
+            checkWalletConnection.mock.calls[0][0][outcome]();
+
+            expect(open).toHaveBeenCalledWith(SafeDialogId.TRANSACTION, {
+                params: { network, safeAddress, safeTxHash, onSafeStateChange },
+            });
+            useDialogContextSpy.mockRestore();
+        },
+    );
 
     it('returns to the approval after a signature rejected in the wallet, so it can be retried', async () => {
         mockSafe({});

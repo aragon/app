@@ -7,7 +7,6 @@ import {
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
-import { safeAppAccountUrl } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { Page } from '@/shared/components/page';
 import { type IStatCardProps, StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -47,11 +46,10 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
     const { t } = useTranslations();
 
     const { buildEntityUrl } = useDaoChain({ network });
-    // The Safe app, as on the Safe account page and a Safe body's settings: it is where the account is worked with,
-    // while the explorer only renders the address. Networks with no Safe app fall back to the explorer.
-    const addressLink =
-        safeAppAccountUrl({ network, address }) ??
-        buildEntityUrl({ type: ChainEntityType.ADDRESS, id: address });
+    const addressLink = buildEntityUrl({
+        type: ChainEntityType.ADDRESS,
+        id: address,
+    });
 
     const octavLink = `https://pro.octav.fi/?addresses=${address}`;
 

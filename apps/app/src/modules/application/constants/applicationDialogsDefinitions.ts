@@ -9,7 +9,6 @@ import { AragonProfileRenameTransactionDialog } from '../dialogs/aragonProfileRe
 import { AragonProfileSetPrimaryEnsTransactionDialog } from '../dialogs/aragonProfileSetPrimaryEnsTransactionDialog';
 import { AragonProfileSubdomainRegisterTransactionDialog } from '../dialogs/aragonProfileSubdomainRegisterTransactionDialog';
 import { AragonProfileUpdateTransactionDialog } from '../dialogs/aragonProfileUpdateTransactionDialog';
-import { ConnectWalletDialog } from '../dialogs/connectWalletDialog';
 import { RetryTransactionAlertDialog } from '../dialogs/retryTransactionAlertDialog';
 import { UserDialog } from '../dialogs/userDialog';
 import { ApplicationDialogId } from './applicationDialogId';
@@ -18,13 +17,6 @@ export const applicationDialogsDefinitions: Record<
     ApplicationDialogId,
     IDialogComponentDefinitions
 > = {
-    [ApplicationDialogId.CONNECT_WALLET]: {
-        Component: ConnectWalletDialog,
-        hiddenTitle: 'app.application.connectWalletDialog.a11y.title',
-        hiddenDescription:
-            'app.application.connectWalletDialog.a11y.description',
-        useFocusTrap: false,
-    },
     [ApplicationDialogId.USER]: {
         Component: UserDialog,
         hiddenTitle: 'app.application.userDialog.a11y.title',

@@ -4,16 +4,17 @@ import type { ReactNode } from 'react';
 import type { TransactionReceipt } from 'viem';
 import safeWallet from '@/assets/images/safeWallet.png';
 import { Network } from '@/shared/api/daoService';
-import * as IpfsMutations from '@/shared/api/ipfsService/mutations';
 import {
     type ITransactionDialogProps,
     TransactionDialog,
 } from '@/shared/components/transactionDialog';
+import * as usePinMetadataModule from '@/shared/hooks/usePinMetadata';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { safeDeploymentUtils } from '../../utils/safeDeploymentUtils';
 import {
     type ISafeDeployTransactionDialogParams,
     SafeDeployTransactionDialog,
+    SafeDeployTransactionStep,
 } from './safeDeployTransactionDialog';
 
 jest.mock('@/assets/images/safeWallet.png', () => ({
@@ -36,9 +37,22 @@ describe('<SafeDeployTransactionDialog /> component', () => {
     );
     const getSafeAddressSpy = jest.spyOn(safeDeploymentUtils, 'getSafeAddress');
     const logErrorSpy = jest.spyOn(monitoringUtils, 'logError');
-    const usePinFileSpy = jest.spyOn(IpfsMutations, 'usePinFile');
-    const pinFile = jest.fn();
+    const usePinMetadataSpy = jest.spyOn(
+        usePinMetadataModule,
+        'usePinMetadata',
+    );
+    const pinMetadata = jest.fn();
     const imageSpies: jest.SpyInstance[] = [];
+
+    const mockPinning = (
+        result?: Partial<usePinMetadataModule.IUsePinMetadataResult>,
+    ) =>
+        usePinMetadataSpy.mockReturnValue({
+            pinMetadata,
+            status: 'success',
+            metadataCid: 'QmSafeMetadata',
+            ...result,
+        });
 
     const wallet = '0x0000000000000000000000000000000000000011';
     const safeAddress = '0x3c66f458e159c671e908E51fABf869556c488a82';
@@ -57,10 +71,7 @@ describe('<SafeDeployTransactionDialog /> component', () => {
                 .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
                 .mockReturnValue(1),
         );
-        pinFile.mockResolvedValue({ IpfsHash: 'QmSafeLogo' });
-        usePinFileSpy.mockReturnValue({
-            mutateAsync: pinFile,
-        } as unknown as ReturnType<typeof IpfsMutations.usePinFile>);
+        mockPinning();
         buildDeploymentSpy.mockResolvedValue({
             address: safeAddress,
             transaction,
@@ -72,8 +83,8 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         buildDeploymentSpy.mockReset();
         getSafeAddressSpy.mockReset();
         logErrorSpy.mockReset();
-        pinFile.mockReset();
-        usePinFileSpy.mockReset();
+        pinMetadata.mockReset();
+        usePinMetadataSpy.mockReset();
         imageSpies.forEach((spy) => spy.mockRestore());
         imageSpies.length = 0;
         (TransactionDialog as unknown as jest.Mock).mockClear();
@@ -84,6 +95,7 @@ describe('<SafeDeployTransactionDialog /> component', () => {
     ): ISafeDeployTransactionDialogParams => ({
         network: Network.ETHEREUM_SEPOLIA,
         name: 'Treasury',
+        resources: [],
         owners: [wallet, '0x0000000000000000000000000000000000000012'],
         threshold: 2,
         onCreated: jest.fn(),
@@ -192,52 +204,84 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         );
     });
 
-    it('pins an uploaded logo before preparing the deployment', async () => {
+    it('pins the details of the Safe as a first, automatic step', () => {
+        mockPinning({ status: 'pending', metadataCid: undefined });
+        renderDialog();
+
+        expect(lastDialogProps()?.customSteps).toEqual([
+            {
+                id: SafeDeployTransactionStep.PIN_METADATA,
+                order: 0,
+                meta: {
+                    label: 'app.createDao.publishDaoDialog.step.PIN_METADATA.label',
+                    errorLabel:
+                        'app.createDao.publishDaoDialog.step.PIN_METADATA.errorLabel',
+                    state: 'pending',
+                    action: pinMetadata,
+                    auto: true,
+                },
+            },
+        ]);
+        expect(lastDialogProps()?.stepper.activeStep).toBe(
+            SafeDeployTransactionStep.PIN_METADATA,
+        );
+    });
+
+    it('pins the name, description, links and logo as the metadata of an Aragon account', () => {
         const file = new File(['image'], 'logo.png', { type: 'image/png' });
-        const params = buildParams({
-            avatar: { file, url: 'blob:logo-preview' },
+        const resources = [{ name: 'Site', url: 'https://aragon.org' }];
+        renderDialog(
+            buildParams({
+                description: 'Main treasury',
+                resources,
+                avatar: { file, url: 'blob:logo-preview' },
+            }),
+        );
+
+        const { buildMetadata, avatarFile } =
+            usePinMetadataSpy.mock.lastCall![0];
+        expect(avatarFile).toBe(file);
+        expect(buildMetadata('QmSafeLogo')).toEqual({
+            name: 'Treasury',
+            description: 'Main treasury',
+            links: resources,
+            avatar: 'ipfs://QmSafeLogo',
         });
-        renderDialog(params);
         expect(screen.getByRole('img', { name: 'avatar' })).toHaveAttribute(
             'src',
             'blob:logo-preview',
         );
-        await act(() => lastDialogProps()!.prepareTransaction());
-        expect(pinFile).toHaveBeenCalledWith({ body: file });
-        expect(buildDeploymentSpy).toHaveBeenCalledTimes(1);
-        const receipt = {
-            transactionHash: '0x1234',
-        } as unknown as TransactionReceipt;
-        await confirmTransaction(receipt);
-        act(() => {
-            lastDialogProps()!.successLink?.onClick?.(receipt);
-        });
-        expect(params.onCreated).toHaveBeenCalledWith({
-            network: params.network,
-            address: safeAddress,
-            avatarUri: 'ipfs://QmSafeLogo',
+    });
+
+    it('pins the same metadata, without a logo, when none was uploaded', () => {
+        renderDialog();
+
+        const { buildMetadata, avatarFile } =
+            usePinMetadataSpy.mock.lastCall![0];
+        expect(avatarFile).toBeUndefined();
+        expect(buildMetadata()).toEqual({
+            name: 'Treasury',
+            description: '',
+            links: [],
+            avatar: undefined,
         });
     });
 
-    it('does not prepare a deployment if the logo cannot be pinned', async () => {
-        pinFile.mockRejectedValueOnce(new Error('Pin failed'));
-        const params = buildParams({
-            avatar: { file: new File(['image'], 'logo.png') },
-        });
-        renderDialog(params);
+    it('does not prepare a deployment before the metadata is pinned', async () => {
+        mockPinning({ status: 'error', metadataCid: undefined });
+        renderDialog();
+
         await expect(
             act(() => lastDialogProps()!.prepareTransaction()),
-        ).rejects.toThrow('Pin failed');
+        ).rejects.toThrow();
         expect(buildDeploymentSpy).not.toHaveBeenCalled();
-        expect(params.onCreated).not.toHaveBeenCalled();
     });
 
-    it('reuses a pinned logo when deployment preparation is retried', async () => {
-        const file = new File(['image'], 'logo.png');
-        pinFile.mockResolvedValueOnce({ IpfsHash: 'QmSafeLogo' });
-        pinFile.mockRejectedValueOnce(new Error('Pin service unavailable'));
+    it('pins nothing again when the deployment preparation is retried', async () => {
         buildDeploymentSpy.mockRejectedValueOnce(new Error('RPC unavailable'));
-        renderDialog(buildParams({ avatar: { file } }));
+        renderDialog(
+            buildParams({ avatar: { file: new File(['image'], 'logo.png') } }),
+        );
 
         await act(async () => {
             await expect(
@@ -245,34 +289,34 @@ describe('<SafeDeployTransactionDialog /> component', () => {
             ).rejects.toThrow('RPC unavailable');
         });
         const prepared = await act(() =>
-            lastDialogProps()!
-                .prepareTransaction()
-                .catch(() => undefined),
-        );
-
-        expect(prepared).toEqual(transaction);
-        expect(pinFile).toHaveBeenCalledTimes(1);
-        expect(buildDeploymentSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('retries the upload when the first pin fails', async () => {
-        const file = new File(['image'], 'logo.png');
-        pinFile.mockRejectedValueOnce(new Error('Pin service unavailable'));
-        renderDialog(buildParams({ avatar: { file } }));
-
-        await act(async () => {
-            await expect(
-                lastDialogProps()!.prepareTransaction(),
-            ).rejects.toThrow('Pin service unavailable');
-        });
-        expect(buildDeploymentSpy).not.toHaveBeenCalled();
-        const prepared = await act(() =>
             lastDialogProps()!.prepareTransaction(),
         );
 
         expect(prepared).toEqual(transaction);
-        expect(pinFile).toHaveBeenCalledTimes(2);
-        expect(buildDeploymentSpy).toHaveBeenCalledTimes(1);
+        expect(pinMetadata).not.toHaveBeenCalled();
+        expect(buildDeploymentSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('hands back the pinned metadata and logo with the deployed Safe', async () => {
+        mockPinning({ avatarCid: 'QmSafeLogo' });
+        const params = buildParams({
+            avatar: { file: new File(['image'], 'logo.png') },
+        });
+        renderDialog(params);
+        const receipt = {
+            transactionHash: '0x1234',
+        } as unknown as TransactionReceipt;
+        await confirmTransaction(receipt);
+        act(() => {
+            lastDialogProps()!.successLink?.onClick?.(receipt);
+        });
+
+        expect(params.onCreated).toHaveBeenCalledWith({
+            network: params.network,
+            address: safeAddress,
+            metadataUri: 'ipfs://QmSafeMetadata',
+            avatarUri: 'ipfs://QmSafeLogo',
+        });
     });
 
     it('shows the address the Safe will get once the transaction is prepared', async () => {
@@ -285,13 +329,14 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         expect(screen.getByText(shortAddress)).toBeInTheDocument();
     });
 
-    it('shows the Safe deploy title and finishes in three steps', () => {
+    // Pin, prepare, sign and confirm: no transaction type, so no indexing step.
+    it('shows the Safe deploy title and finishes in four steps', () => {
         renderDialog();
         expect(lastDialogProps()?.title).toBe(
             'app.safe.safeDeployTransactionDialog.title',
         );
         expect(lastDialogProps()?.transactionType).toBeUndefined();
-        expect(lastDialogProps()?.customSteps).toBeUndefined();
+        expect(lastDialogProps()?.customSteps).toHaveLength(1);
         expect(lastDialogProps()?.dialogId).toBe('deploy');
         expect(lastDialogProps()?.preventCloseWhileBusy).toBe(true);
     });
@@ -313,6 +358,7 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         expect(params.onCreated).toHaveBeenCalledWith({
             network: params.network,
             address: safeAddress,
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
     });
 
@@ -378,6 +424,7 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         expect(params.onCreated).toHaveBeenCalledWith({
             network: params.network,
             address: safeAddress,
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
     });
 

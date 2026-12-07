@@ -6,11 +6,27 @@ import {
     DataListContainer,
     DataListPagination,
     DataListRoot,
+    type IDataListContainerState,
 } from '@aragon/gov-ui-kit';
+import { useEffect } from 'react';
 import { AssetList } from '@/modules/finance/components/assetList';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import type { IWorkspaceAccountRef } from '../../api/workspaceQueryService';
+import type {
+    IGetWorkspaceAssetListParams,
+    IWorkspaceAccountRef,
+} from '../../api/workspaceQueryService';
 import { useWorkspaceAssetListData } from '../../hooks/useWorkspaceAssetListData';
+
+/**
+ * Parameters of the list's query. Exposed so other components can read the list's first page, and the totals it
+ * carries, under the same query key, which adds no request of their own.
+ */
+export const buildWorkspaceAssetListParams = (
+    accounts: IWorkspaceAccountRef[],
+    pageSize: number,
+): IGetWorkspaceAssetListParams => ({
+    body: { accounts, pagination: { pageSize } },
+});
 
 export interface IWorkspaceAssetListProps {
     /**
@@ -29,6 +45,15 @@ export interface IWorkspaceAssetListProps {
      * Hides the pagination of the list, e.g. on a dashboard that previews the list and links to its page.
      */
     hidePagination?: boolean;
+    /**
+     * Empty state replacing the default one of the list, also while the totals are unknown (an account could not be
+     * read, or an `unverified` account returned no row); the warning about unread accounts still shows above it.
+     */
+    emptyState?: IDataListContainerState;
+    /**
+     * Callback called with the total number of assets of the list, undefined while it is not known.
+     */
+    onItemsCountChange?: (itemsCount?: number) => void;
 }
 
 /**
@@ -38,7 +63,14 @@ export interface IWorkspaceAssetListProps {
 export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
     props,
 ) => {
-    const { accounts, pageSize, isPending, hidePagination } = props;
+    const {
+        accounts,
+        pageSize,
+        isPending,
+        hidePagination,
+        emptyState: emptyStateProp,
+        onItemsCountChange,
+    } = props;
 
     const { t } = useTranslations();
 
@@ -53,9 +85,13 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
         emptyState,
         errorState,
     } = useWorkspaceAssetListData(
-        { body: { accounts, pagination: { pageSize } } },
+        buildWorkspaceAssetListParams(accounts, pageSize),
         { enabled: accounts.length > 0, isSingleAccount },
     );
+
+    useEffect(() => {
+        onItemsCountChange?.(itemsCount);
+    }, [itemsCount, onItemsCountChange]);
 
     // A selection with no account keeps the query disabled, and a disabled query reads as pending, which would
     // otherwise leave the list loading forever instead of showing its empty state.
@@ -96,7 +132,7 @@ export const WorkspaceAssetList: React.FC<IWorkspaceAssetListProps> = (
                 state={listState()}
             >
                 <DataListContainer
-                    emptyState={emptyState}
+                    emptyState={emptyStateProp ?? emptyState}
                     errorState={errorState}
                     SkeletonElement={AssetDataListItem.Skeleton}
                 >

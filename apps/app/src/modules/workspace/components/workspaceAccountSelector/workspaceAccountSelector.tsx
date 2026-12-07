@@ -13,20 +13,29 @@ import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
 import safeWallet from '@/assets/images/safeWallet.png';
+import {
+    navigationMenuClassNames,
+    navigationMenuTriggerClassNames,
+} from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import {
     type IWorkspaceAccount,
     useWorkspace,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import {
+    type IWorkspaceAccountOption,
+    useWorkspaceAccountOptions,
+} from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
+import { WorkspaceMenuItem } from '../workspaceMenuItem';
 
 export interface IWorkspaceAccountSelectorProps {
     /**
@@ -169,20 +178,47 @@ export const WorkspaceAccountSelector: React.FC<
                 src={ipfsUtils.cidToSrc(workspace?.avatar)}
             />
         );
-    const activeOptionAddress =
-        activeOption?.account == null
+    // All accounts counts the accounts of the workspace. An account shows its address, or its network when the address
+    // already stands in for its name, so every choice takes two lines.
+    const getOptionDescription = (option: IWorkspaceAccountOption) => {
+        if (option.isAllAccounts) {
+            return workspace == null
+                ? undefined
+                : t(
+                      workspaceUtils.getAccountCountKey(
+                          workspace.accounts.length,
+                      ),
+                      { count: workspace.accounts.length },
+                  );
+        }
+
+        if (option.account == null) {
+            return;
+        }
+
+        const address = addressUtils.truncateAddress(option.account.address);
+
+        return address === option.label
+            ? networkDefinitions[option.account.network].name
+            : address;
+    };
+
+    // The button shows the second line of an account only: "All accounts" stands alone there.
+    const activeAccountDescription =
+        activeOption == null || activeOption.isAllAccounts
             ? undefined
-            : addressUtils.truncateAddress(activeOption.account.address);
+            : getOptionDescription(activeOption);
 
     return (
         <Dropdown.Container
             align="start"
             constrainContentWidth={false}
+            contentClassNames={navigationMenuClassNames}
             customTrigger={
                 <button
                     className={classNames(
-                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar trigger
-                        'group flex min-h-row w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 pr-control-md text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active',
+                        navigationMenuTriggerClassNames,
+                        'min-h-row pr-control-md shadow-surface-sm',
                         className,
                     )}
                     type="button"
@@ -206,12 +242,11 @@ export const WorkspaceAccountSelector: React.FC<
                         <span className="truncate type-control--tall-line text-surface-primary">
                             {activeOption?.label}
                         </span>
-                        {activeOptionAddress != null &&
-                            activeOptionAddress !== activeOption?.label && (
-                                <span className="truncate type-supporting--compact-detail">
-                                    {activeOptionAddress}
-                                </span>
-                            )}
+                        {activeAccountDescription != null && (
+                            <span className="truncate type-supporting--compact-detail">
+                                {activeAccountDescription}
+                            </span>
+                        )}
                     </span>
                     <Icon
                         aria-hidden={true}
@@ -223,71 +258,45 @@ export const WorkspaceAccountSelector: React.FC<
             }
         >
             {optionLinks.map(({ option, url }) => (
-                <Dropdown.Item
+                <WorkspaceMenuItem
+                    avatar={
+                        option.isAllAccounts ? (
+                            renderAllAccountsAvatar('sm')
+                        ) : (
+                            // An unresolved external account shows its label's initials, unbadged.
+                            <WorkspaceAccountAvatar
+                                avatar={getAccountAvatar(option.account)}
+                                name={option.label}
+                                network={option.account?.network}
+                                size="sm"
+                                type={
+                                    option.account?.type ??
+                                    WorkspaceAccountType.DAO
+                                }
+                            />
+                        )
+                    }
+                    description={getOptionDescription(option)}
                     href={url}
                     key={option.id}
+                    label={option.label}
                     selected={option.id === activeOption?.id}
-                >
-                    {/* Dropdown.Item renders its children inside a paragraph, therefore only phrasing content is
-                     * allowed here. */}
-                    <span className="flex min-w-0 items-center gap-nav-related--fixed-12">
-                        <span className="flex w-11 shrink-0 items-center">
-                            {option.isAllAccounts ? (
-                                renderAllAccountsAvatar('sm')
-                            ) : (
-                                // An unresolved external account shows its label's initials, unbadged.
-                                <WorkspaceAccountAvatar
-                                    avatar={getAccountAvatar(option.account)}
-                                    name={option.label}
-                                    network={option.account?.network}
-                                    size="sm"
-                                    type={
-                                        option.account?.type ??
-                                        WorkspaceAccountType.DAO
-                                    }
-                                />
-                            )}
-                        </span>
-                        <span className="flex min-w-0 flex-col">
-                            <span className="truncate">{option.label}</span>
-                            {option.account != null &&
-                                option.label !==
-                                    addressUtils.truncateAddress(
-                                        option.account.address,
-                                    ) && (
-                                    <span className="truncate type-supporting--compact-detail text-surface-secondary">
-                                        {addressUtils.truncateAddress(
-                                            option.account.address,
-                                        )}
-                                    </span>
-                                )}
-                        </span>
-                        {option.isExternal && (
+                    trailing={
+                        option.isExternal && (
                             <span className="shrink-0 type-supporting--compact-detail text-surface-secondary">
                                 {t(
                                     'app.workspace.workspaceAccountSelector.notInWorkspace',
                                 )}
                             </span>
-                        )}
-                    </span>
-                </Dropdown.Item>
+                        )
+                    }
+                />
             ))}
-            <Dropdown.Item onSelect={handleAddAccounts}>
-                {/* biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar trigger */}
-                <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex w-11 shrink-0 items-center">
-                        <Icon
-                            aria-hidden={true}
-                            className="icon-surface-secondary"
-                            icon={IconType.PLUS}
-                            size="md"
-                        />
-                    </span>
-                    <span className="truncate">
-                        {t('app.workspace.workspaceAccountSelector.addAccount')}
-                    </span>
-                </span>
-            </Dropdown.Item>
+            <WorkspaceMenuItem
+                icon={IconType.PLUS}
+                label={t('app.workspace.workspaceAccountSelector.addAccount')}
+                onSelect={handleAddAccounts}
+            />
         </Dropdown.Container>
     );
 };
