@@ -245,6 +245,8 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
     const headerSource = headerSourceOf(title, texts);
+    // The full address links to its explorer page on its network, when the app can build one.
+    const explorerUrl = network == null ? undefined : popover.buildExplorerUrl?.(checksumAddress, network);
     // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
     const rowKeyOf = (name: IAddressTitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
@@ -338,7 +340,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     })}
                 </span>
             )}
-            <PopoverValue copyLabel={texts.copyAddress} value={checksumAddress} />
+            <PopoverValue copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />
         </>
     );
 };

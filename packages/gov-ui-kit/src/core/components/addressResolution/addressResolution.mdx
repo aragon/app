@@ -41,6 +41,8 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   beside it.
 - **`renderAvatar(address, chainId)`**: the avatar of the address left of its popover title, drawn by the app (the
   kit's core has none of its own). No avatar without it.
+- **`buildExplorerUrl(address, chainId)`**: links the full address in the popover to its block explorer page on the
+  network of the address, drawn by the app (the kit's core has no chain data). No link without it, or with no network.
 - **`canEdit(address)`**: returning false hides the button for that address (an address that stands for no address or
   for any).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all

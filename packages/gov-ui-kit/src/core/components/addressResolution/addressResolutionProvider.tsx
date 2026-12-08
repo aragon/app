@@ -16,11 +16,17 @@ export type AddressEditHandler = (address: string, chainId?: number) => void;
  */
 export type AddressAvatarRenderer = (address: string, chainId?: number) => ReactNode;
 
-// What the app adds to every address popover: its avatar and its edit button.
+/**
+ * The block explorer page of an address on a network, or nothing when the network has no explorer.
+ */
+export type AddressExplorerUrlBuilder = (address: string, chainId: number) => string | undefined;
+
+// What the app adds to every address popover: its avatar, its edit button and the explorer link of its full address.
 export const AddressPopoverContext = createContext<{
     onEdit?: AddressEditHandler;
     canEdit?: (address: string) => boolean;
     renderAvatar?: AddressAvatarRenderer;
+    buildExplorerUrl?: AddressExplorerUrlBuilder;
 }>({});
 
 export interface IAddressResolutionProviderProps {
@@ -51,6 +57,11 @@ export interface IAddressResolutionProviderProps {
      * it itself (its core has no avatar of an address). No avatar by default.
      */
     renderAvatar?: AddressAvatarRenderer;
+    /**
+     * Links the full address in the popover to its block explorer page on the network of the address. The kit cannot
+     * build it itself (its core has no chain data). No link by default, or when the network is not known.
+     */
+    buildExplorerUrl?: AddressExplorerUrlBuilder;
     children: ReactNode;
 }
 
@@ -58,8 +69,11 @@ export interface IAddressResolutionProviderProps {
  * Gives the widgets below it the names of addresses. The nearest provider wins. The app owns the data, the kit renders it.
  */
 export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps> = (props) => {
-    const { entries, resolve, onEdit, canEdit, renderAvatar, children } = props;
-    const popover = useMemo(() => ({ onEdit, canEdit, renderAvatar }), [onEdit, canEdit, renderAvatar]);
+    const { entries, resolve, onEdit, canEdit, renderAvatar, buildExplorerUrl, children } = props;
+    const popover = useMemo(
+        () => ({ onEdit, canEdit, renderAvatar, buildExplorerUrl }),
+        [onEdit, canEdit, renderAvatar, buildExplorerUrl],
+    );
 
     const [store] = useState(() => new AddressResolutionStore(entries, resolve));
 

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { clipboardUtils } from '../../utils';
@@ -26,6 +26,29 @@ describe('<AddressOutput /> component', () => {
     it('renders as valid phrasing content inside a paragraph', () => {
         const { container } = render(<p>{createTestComponent()}</p>);
         expect(container.querySelector('p div')).toBeNull();
+    });
+
+    it('keeps clicks inside the popover from reaching the clickable container of the address', async () => {
+        const user = userEvent.setup();
+        const handleRowClick = jest.fn();
+        const copy = jest.spyOn(clipboardUtils, 'copy').mockResolvedValue();
+        render(
+            // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/useSemanticElements: test-only wrapper simulating a clickable row
+            <div onClick={handleRowClick} role="button" tabIndex={0}>
+                <InteractiveAncestorContext.Provider value={true}>
+                    {createTestComponent()}
+                </InteractiveAncestorContext.Provider>
+            </div>,
+        );
+
+        await user.hover(screen.getByText('0xd8da…6045'));
+        const popover = await screen.findByRole('tooltip');
+        await user.click(within(popover).getByText(checksumAddress));
+        await user.click(within(popover).getByRole('button', { name: 'Copy address' }));
+
+        expect(copy).toHaveBeenCalledWith(checksumAddress);
+        expect(handleRowClick).not.toHaveBeenCalled();
+        copy.mockRestore();
     });
 
     it('defaults to a passive trigger inside an interactive ancestor context', () => {

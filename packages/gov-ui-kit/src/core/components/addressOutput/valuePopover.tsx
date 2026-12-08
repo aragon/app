@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import {
+    type MouseEvent as ReactMouseEvent,
     type ReactNode,
     type PointerEvent as ReactPointerEvent,
     useCallback,
@@ -62,15 +63,30 @@ const PopoverCopy: React.FC<{ value: string; label: string }> = ({ value, label 
 
 /**
  * The full value on one line, as it is, in 12px, with its copy button: it closes every popover. It never wraps; a
- * narrower screen scrolls it sideways.
+ * narrower screen scrolls it sideways. With `href`, the value links there, in a new tab (its explorer page).
  */
-export const PopoverValue: React.FC<{ value: string; copyLabel: string }> = ({ value, copyLabel }) => (
+export const PopoverValue: React.FC<{ value: string; copyLabel: string; href?: string }> = ({
+    value,
+    copyLabel,
+    href,
+}) => (
     <span className="flex items-center gap-tight--fixed-6">
         <span
             // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
             className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
         >
-            {value}
+            {href == null ? (
+                value
+            ) : (
+                <a
+                    className="rounded-sm text-link-default ring-accent-focus focus-ring hover:text-link-hover"
+                    href={href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                >
+                    {value}
+                </a>
+            )}
         </span>
         <PopoverCopy label={copyLabel} value={value} />
     </span>
@@ -190,8 +206,17 @@ export const ValuePopover: React.FC<IValuePopoverProps> = (props) => {
         };
     }, [isOpen, close]);
 
+    // The popover is drawn in a portal, but React bubbles its events through the component tree: a click inside it
+    // would reach the click handlers around the address (a list row, an accordion header). It stops here.
+    const stopClick = (event: ReactMouseEvent) => event.stopPropagation();
+
     const popoverContent = (
-        <span className="flex w-full min-w-0 flex-col gap-related text-left" data-address-popover={true}>
+        // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: not an interaction, it only keeps clicks inside the popover from bubbling out
+        <span
+            className="flex w-full min-w-0 flex-col gap-related text-left"
+            data-address-popover={true}
+            onClick={stopClick}
+        >
             {content(close)}
         </span>
     );

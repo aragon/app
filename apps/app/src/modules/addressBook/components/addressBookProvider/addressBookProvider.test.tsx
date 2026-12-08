@@ -25,6 +25,7 @@ import {
 } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as featureFlagsProvider from '@/shared/components/featureFlagsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
     generateDaoPlugin,
@@ -162,6 +163,28 @@ describe('<AddressBookProvider /> component', () => {
         renderProvider();
 
         expect(await screen.findByText('Treasury')).toBeInTheDocument();
+    });
+
+    it("links the full address in the popover to the explorer of the page's network", async () => {
+        useParamsSpy.mockReturnValue({
+            workspaceId: 'current',
+            network: Network.BASE_MAINNET,
+        });
+        getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+        renderProvider();
+
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const popover = await screen.findByRole('tooltip');
+        expect(
+            within(popover).getByRole('link', { name: address }),
+        ).toHaveAttribute(
+            'href',
+            `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${address}`,
+        );
     });
 
     it('shows the short address while there are no names', async () => {

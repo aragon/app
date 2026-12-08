@@ -29,6 +29,7 @@ describe('<AddressOutput /> address resolution', () => {
             entryChainId?: number;
             onEdit?: () => void;
             renderAvatar?: (address: string, chainId?: number) => ReactNode;
+            buildExplorerUrl?: (address: string, chainId: number) => string | undefined;
             chainId?: number;
             wrap?: (node: ReactNode) => ReactNode;
         },
@@ -37,6 +38,7 @@ describe('<AddressOutput /> address resolution', () => {
 
         return render(
             <AddressResolutionProvider
+                buildExplorerUrl={options?.buildExplorerUrl}
                 entries={entriesOf(options?.entry, options?.entryChainId)}
                 onEdit={options?.onEdit}
                 renderAvatar={options?.renderAvatar}
@@ -482,6 +484,28 @@ describe('<AddressOutput /> address resolution', () => {
         setup({ name: '0xDAO' });
         expect(screen.getByText('0xDAO')).toBeInTheDocument();
         expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
+    });
+
+    it('links the full address to its explorer page on its network, beside the copy button', async () => {
+        const user = userEvent.setup();
+        const buildExplorerUrl = (value: string, chainId: number) =>
+            `https://explorer-${chainId}.test/address/${value}`;
+        const { unmount } = setup(undefined, { entry: own, buildExplorerUrl, chainId: 8453 });
+        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
+        let popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByRole('link', { name: checksum })).toHaveAttribute(
+            'href',
+            `https://explorer-8453.test/address/${checksum}`,
+        );
+        expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
+        unmount();
+
+        // With no network known, nothing to link to.
+        setup(undefined, { entry: own, buildExplorerUrl });
+        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
+        popover = await screen.findByRole('tooltip');
+        expect(within(popover).queryByRole('link')).not.toBeInTheDocument();
+        expect(within(popover).getByText(checksum)).toBeInTheDocument();
     });
 
     describe('edit button', () => {

@@ -14,6 +14,7 @@ export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './add
 export {
     type AddressAvatarRenderer,
     type AddressEditHandler,
+    type AddressExplorerUrlBuilder,
     AddressResolutionProvider,
     type AddressResolver,
     type IAddressResolutionProviderProps,
