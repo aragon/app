@@ -1,3 +1,10 @@
-import { WorkspaceCreateProcessPage } from '@/modules/workspace/pages/workspaceCreateProcessPage';
+import {
+    type IWorkspaceCreatePageProps,
+    WorkspaceCreatePage,
+} from '@/modules/workspace/pages/workspaceCreatePage';
 
-export default WorkspaceCreateProcessPage;
+const Page = (props: Omit<IWorkspaceCreatePageProps, 'wizard'>) => (
+    <WorkspaceCreatePage {...props} wizard="process" />
+);
+
+export default Page;

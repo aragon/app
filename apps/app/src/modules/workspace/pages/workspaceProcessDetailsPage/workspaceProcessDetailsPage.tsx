@@ -8,7 +8,6 @@ import type {
     IPageSearchParams,
     IWorkspaceAccountProcessPageParams,
 } from '@/shared/types';
-import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
@@ -40,18 +39,9 @@ export const WorkspaceProcessDetailsPage: React.FC<
     }
 
     const { network, address, slug } = await params;
-    const accountType = await workspaceAccountInfoUtils.resolveAccountType(
+    await workspaceAccountInfoUtils.resolveDaoAccount(
         workspaceAccountInfoUtils.getAccountId({ network, address }),
     );
-
-    switch (accountType) {
-        case WorkspaceAccountType.SAFE:
-            return notFound();
-        case WorkspaceAccountType.DAO:
-            break;
-        default:
-            return accountType satisfies never;
-    }
 
     return (
         <DaoProcessDetailsPage

@@ -79,7 +79,7 @@ interface IWorkspaceSectionScopes {
  * - proposals — the aggregated scope and a DAO account: a Safe has no proposals, and will not.
  * - permissions — a DAO account alone.
  * - settings — a DAO or a Safe account, not the aggregated scope. Its process and policy pages are DAO-only, which
- *   their pages check themselves: they sit under a dynamic segment, not a static one a subsection could name.
+ *   their pages check themselves (`workspaceAccountInfoUtils.resolveDaoAccount`).
  * - create — a DAO or a Safe account, not the aggregated scope; each wizard under it names its type.
  */
 const workspaceSectionScopes = {

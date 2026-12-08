@@ -42,13 +42,7 @@ export const VoteProposalListItem: React.FC<IVoteProposalListItemProps> = (
     // A vote on a proposal links where the proposal lives: its DAO, or the account that owns it, e.g. a linked
     // account. A parent proposal carries no DAO of its own: it belongs to the DAO of the list, as on the DAO pages.
     const getParentProposalUrl = () =>
-        dao == null
-            ? undefined
-            : workspaceUrlUtils.getDaoAccountUrl(
-                  route,
-                  dao,
-                  `proposals/${slug}`,
-              );
+        workspaceUrlUtils.getDaoAccountUrl(route, dao, `proposals/${slug}`);
     const proposalHref =
         vote.parentProposal == null && vote.proposal != null
             ? proposalUrlUtils.getProposalUrl(route, vote.proposal, dao, slug)

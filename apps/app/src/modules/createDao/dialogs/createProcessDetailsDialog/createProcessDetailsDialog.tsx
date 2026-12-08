@@ -90,7 +90,7 @@ export const CreateProcessDetailsDialog: React.FC<
             steps={steps}
             title={t('app.createDao.createProcessDetailsDialog.title')}
             wizardLink={
-                pluginAddress && dao
+                pluginAddress
                     ? workspaceUrlUtils.getDaoAccountUrl(
                           route,
                           dao,

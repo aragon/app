@@ -39,6 +39,23 @@ describe('workspaceUrl utils', () => {
                 `/account/${Network.ETHEREUM_MAINNET}/${address}/create/0x1/proposal?ws=abc&scope=${scope}&returnTo=%2Fproposals`,
             );
         });
+
+        it('returns undefined without an account, e.g. while the DAO loads', () => {
+            expect(
+                workspaceUrlUtils.getDaoAccountUrl(
+                    workspaceRoute,
+                    undefined,
+                    'settings',
+                ),
+            ).toBeUndefined();
+            expect(
+                workspaceUrlUtils.getDaoAccountUrl(
+                    daoRoute,
+                    undefined,
+                    'settings',
+                ),
+            ).toBeUndefined();
+        });
     });
 
     describe('getMemberUrl', () => {

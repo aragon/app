@@ -8,7 +8,6 @@ import type {
     IPageSearchParams,
     IWorkspaceAccountPolicyPageParams,
 } from '@/shared/types';
-import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
@@ -40,18 +39,9 @@ export const WorkspacePolicyDetailsPage: React.FC<
     }
 
     const { network, address, id } = await params;
-    const accountType = await workspaceAccountInfoUtils.resolveAccountType(
+    await workspaceAccountInfoUtils.resolveDaoAccount(
         workspaceAccountInfoUtils.getAccountId({ network, address }),
     );
-
-    switch (accountType) {
-        case WorkspaceAccountType.SAFE:
-            return notFound();
-        case WorkspaceAccountType.DAO:
-            break;
-        default:
-            return accountType satisfies never;
-    }
 
     return (
         <DaoPolicyDetailsPage

@@ -1,3 +1,10 @@
-import { LayoutWizardCreateWorkspaceProcess } from '@/modules/workspace/components/layoutWizardCreateWorkspaceProcess';
+import {
+    type ILayoutWizardCreateWorkspaceProps,
+    LayoutWizardCreateWorkspace,
+} from '@/modules/workspace/components/layoutWizardCreateWorkspace';
 
-export default LayoutWizardCreateWorkspaceProcess;
+const Layout = (props: Omit<ILayoutWizardCreateWorkspaceProps, 'wizard'>) => (
+    <LayoutWizardCreateWorkspace {...props} wizard="process" />
+);
+
+export default Layout;

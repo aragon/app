@@ -10,7 +10,6 @@ import {
     type IWorkspaceAccountRef,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
-import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
@@ -63,7 +62,7 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
 /**
  * `/account/{network}/{address}/members/{memberAddress}`: details of one member of one account.
  *
- * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it is a 404 before the member
+ * Goes through `workspaceAccountInfoUtils.resolveDaoAccount`: a Safe has no member page, so it is a 404 before the member
  * lookup, as any account page an account type does not have is (ADR Q1). A member the DAO does not have is a stale
  * link rather than a wrong page, so it redirects to `/members`, keeping `ws` and `scope`, i.e. the members of the
  * scope the reader is on.
@@ -94,18 +93,8 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
         workspaceParams,
     );
 
-    const accountType =
-        await workspaceAccountInfoUtils.resolveAccountType(accountId);
-
-    switch (accountType) {
-        case WorkspaceAccountType.SAFE:
-            // An account page the account type does not have, like a Safe's proposal (`WorkspaceSectionGuard`).
-            return notFound();
-        case WorkspaceAccountType.DAO:
-            break;
-        default:
-            return accountType satisfies never;
-    }
+    // A Safe has no member page: a 404, like any account page its type does not have.
+    await workspaceAccountInfoUtils.resolveDaoAccount(accountId);
 
     const bodyParam = memberSearchParams.members;
     const linkedBodyId = typeof bodyParam === 'string' ? bodyParam : undefined;

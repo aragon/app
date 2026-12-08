@@ -9,6 +9,7 @@ import {
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDaoPolicy,
@@ -63,6 +64,8 @@ export const DaoPolicyDetailsPageClient: React.FC<
         (p) => p.address.toLowerCase() === address.toLowerCase(),
     );
 
+    const accountBreadcrumb = useWorkspaceAccountBreadcrumb({ dao });
+
     if (!policy || !dao) {
         return null;
     }
@@ -71,15 +74,9 @@ export const DaoPolicyDetailsPageClient: React.FC<
     const policyKey = policy.policyKey?.toUpperCase();
 
     const pageBreadcrumbs = [
+        ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
-            href:
-                dao == null
-                    ? undefined
-                    : workspaceUrlUtils.getDaoAccountUrl(
-                          route,
-                          dao,
-                          'settings',
-                      ),
+            href: workspaceUrlUtils.getDaoAccountUrl(route, dao, 'settings'),
             label: t(
                 'app.settings.daoPolicyDetailsPage.header.breadcrumb.settings',
             ),
@@ -213,15 +210,11 @@ const SubRouterCard: React.FC<ISubRouterCardProps> = (props) => {
     const policyName = daoPolicyDetailsClientUtils.getPolicyName(policy, t);
     const policyKey = policy.policyKey?.toUpperCase();
 
-    // The policy page of the DAO, or of the workspace account inside a workspace.
-    const href =
-        dao == null
-            ? undefined
-            : workspaceUrlUtils.getDaoAccountUrl(
-                  route,
-                  dao,
-                  `settings/automations/${policy.address}`,
-              );
+    const href = workspaceUrlUtils.getDaoAccountUrl(
+        route,
+        dao,
+        `settings/automations/${policy.address}`,
+    );
 
     return (
         <DataList.Item

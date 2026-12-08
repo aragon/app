@@ -1,3 +1,10 @@
-import { LayoutWizardCreateWorkspacePolicy } from '@/modules/workspace/components/layoutWizardCreateWorkspacePolicy';
+import {
+    type ILayoutWizardCreateWorkspaceProps,
+    LayoutWizardCreateWorkspace,
+} from '@/modules/workspace/components/layoutWizardCreateWorkspace';
 
-export default LayoutWizardCreateWorkspacePolicy;
+const Layout = (props: Omit<ILayoutWizardCreateWorkspaceProps, 'wizard'>) => (
+    <LayoutWizardCreateWorkspace {...props} wizard="policy" />
+);
+
+export default Layout;

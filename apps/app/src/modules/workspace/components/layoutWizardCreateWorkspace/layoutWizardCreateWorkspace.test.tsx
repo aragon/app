@@ -1,9 +1,11 @@
 import { notFound } from 'next/navigation-server';
 import type { ReactElement } from 'react';
+import { LayoutWizardCreatePolicy } from '@/modules/capitalFlow/components/layoutWizardCreatePolicy';
+import { LayoutWizardCreateProcess } from '@/modules/createDao/components/layoutWizardCreateProcess';
 import {
-    type ILayoutWizardCreateProcessProps,
-    LayoutWizardCreateProcess,
-} from '@/modules/createDao/components/layoutWizardCreateProcess';
+    type ILayoutWizardCreateProposalProps,
+    LayoutWizardCreateProposal,
+} from '@/modules/governance/components/layoutWizardCreateProposal';
 import { Network } from '@/shared/api/daoService';
 import { featureFlags } from '@/shared/featureFlags';
 import { WorkspaceAccountType } from '../../api/workspaceService';
@@ -13,9 +15,10 @@ import {
     WorkspaceSectionGuard,
 } from '../workspaceSectionGuard';
 import {
-    type ILayoutWizardCreateWorkspaceProcessProps,
-    LayoutWizardCreateWorkspaceProcess,
-} from './layoutWizardCreateWorkspaceProcess';
+    type ILayoutWizardCreateWorkspaceProps,
+    LayoutWizardCreateWorkspace,
+    type WorkspaceCreateWizard,
+} from './layoutWizardCreateWorkspace';
 
 jest.mock('next/navigation-server', () => ({
     notFound: jest.fn(() => {
@@ -23,7 +26,7 @@ jest.mock('next/navigation-server', () => ({
     }),
 }));
 
-describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
+describe('<LayoutWizardCreateWorkspace /> component', () => {
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
     const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
     const resolveAccountTypeSpy = jest.spyOn(
@@ -31,8 +34,9 @@ describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
         'resolveAccountType',
     );
 
+    const network = Network.ETHEREUM_SEPOLIA;
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
-    const accountId = `${Network.ETHEREUM_SEPOLIA}-${address}`;
+    const accountId = `${network}-${address}`;
     const pluginAddress = '0x9fc3dc011b461664c835f2527fffb1169b3c213e';
 
     beforeEach(() => {
@@ -46,24 +50,21 @@ describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
     });
 
     const createTestComponent = async (
-        props?: Partial<ILayoutWizardCreateWorkspaceProcessProps>,
+        props?: Partial<ILayoutWizardCreateWorkspaceProps>,
     ) => {
-        const completeProps: ILayoutWizardCreateWorkspaceProcessProps = {
-            params: Promise.resolve({
-                network: Network.ETHEREUM_SEPOLIA,
-                address,
-                pluginAddress,
-            }),
+        const completeProps: ILayoutWizardCreateWorkspaceProps = {
+            wizard: 'proposal',
+            params: Promise.resolve({ network, address, pluginAddress }),
             children: <div data-testid="page-mock" />,
             ...props,
         };
 
         // The layout is an async server component, so it is awaited and its element inspected rather than rendered.
-        const guard = (await LayoutWizardCreateWorkspaceProcess(
+        const guard = (await LayoutWizardCreateWorkspace(
             completeProps,
         )) as ReactElement<IWorkspaceSectionGuardProps>;
         const layout = guard.props
-            .children as ReactElement<ILayoutWizardCreateProcessProps>;
+            .children as ReactElement<ILayoutWizardCreateProposalProps>;
 
         return { guard, layout };
     };
@@ -72,22 +73,58 @@ describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
     const runGuard = async (guard: ReactElement<IWorkspaceSectionGuardProps>) =>
         await WorkspaceSectionGuard(guard.props);
 
-    it('wraps the DAO layout in the guard of the create/{pluginAddress}/process subsection', async () => {
-        const { guard, layout } = await createTestComponent();
+    const settingsExit = `/account/${network}/${address}/settings?scope=${accountId}`;
 
-        expect(guard.type).toBe(WorkspaceSectionGuard);
-        expect(guard.props).toEqual(
-            expect.objectContaining({
-                accountId,
-                section: 'create',
-                subsection: 'process',
-            }),
-        );
-        expect(layout.type).toBe(LayoutWizardCreateProcess);
-    });
+    // The DAO layout replaces the page with its error state when the DAO read fails, so the guard must run before it.
+    it.each<{
+        wizard: WorkspaceCreateWizard;
+        Layout: unknown;
+        exitPath: string;
+    }>([
+        {
+            wizard: 'proposal',
+            Layout: LayoutWizardCreateProposal,
+            exitPath: `/proposals?scope=${accountId}`,
+        },
+        {
+            wizard: 'process',
+            Layout: LayoutWizardCreateProcess,
+            exitPath: settingsExit,
+        },
+        {
+            wizard: 'policy',
+            Layout: LayoutWizardCreatePolicy,
+            exitPath: settingsExit,
+        },
+    ])(
+        'wraps the DAO $wizard layout in the guard of its subsection, exiting to where it is started from',
+        async ({ wizard, Layout, exitPath }) => {
+            const { guard, layout } = await createTestComponent({ wizard });
+
+            expect(guard.type).toBe(WorkspaceSectionGuard);
+            expect(guard.props).toEqual(
+                expect.objectContaining({
+                    accountId,
+                    section: 'create',
+                    subsection: wizard,
+                }),
+            );
+            expect(layout.type).toBe(Layout);
+            expect(layout.props.exitPath).toEqual(exitPath);
+        },
+    );
 
     it('renders the 404 page for a Safe', async () => {
         resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.SAFE);
+        const { guard } = await createTestComponent();
+
+        await expect(runGuard(guard)).rejects.toThrow(
+            'NEXT_HTTP_ERROR_FALLBACK;404',
+        );
+    });
+
+    it('renders the 404 page for an address that is neither a DAO nor a Safe', async () => {
+        resolveAccountTypeSpy.mockImplementation(() => notFound());
         const { guard } = await createTestComponent();
 
         await expect(runGuard(guard)).rejects.toThrow(
@@ -106,24 +143,10 @@ describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
         const { layout } = await createTestComponent();
 
         await expect(layout.props.params).resolves.toEqual({
-            network: Network.ETHEREUM_SEPOLIA,
+            network,
             addressOrEns: address,
             pluginAddress,
         });
-    });
-
-    it('exits the wizard to the settings of the account, scoped to it', async () => {
-        const { layout } = await createTestComponent({
-            params: Promise.resolve({
-                network: Network.ETHEREUM_SEPOLIA,
-                address: address.toLowerCase(),
-                pluginAddress,
-            }),
-        });
-
-        expect(layout.props.exitPath).toEqual(
-            `/account/${Network.ETHEREUM_SEPOLIA}/${address}/settings?scope=${accountId}`,
-        );
     });
 
     it('renders the page inside the wizard layout', async () => {
@@ -135,14 +158,15 @@ describe('<LayoutWizardCreateWorkspaceProcess /> component', () => {
 
     it.each([
         { network: 'unknown-network' as Network, address },
-        { network: Network.ETHEREUM_SEPOLIA, address: 'not-an-address' },
+        { network, address: '0x123' },
+        { network, address: 'not-an-address' },
     ])(
         'renders the 404 page for the account $network/$address',
-        async ({ network, address: accountAddress }) => {
+        async ({ network: accountNetwork, address: accountAddress }) => {
             await expect(
                 createTestComponent({
                     params: Promise.resolve({
-                        network,
+                        network: accountNetwork,
                         address: accountAddress,
                         pluginAddress,
                     }),

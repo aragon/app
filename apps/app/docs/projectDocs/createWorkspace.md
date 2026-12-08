@@ -217,7 +217,7 @@ src/app/(workspace)/          route group: every page with the workspace navigat
 │  └─ [...segments]/page.tsx  WorkspaceSectionNotFoundPage
 └─ workspace/[workspaceId]/settings/page.tsx   WorkspaceAdminPage
 src/app/(wizard)/account/[network]/[address]/create/
-├─ [pluginAddress]/proposal/{layout,page}.tsx   LayoutWizardCreateWorkspaceProposal, WorkspaceCreateProposalPage
+├─ [pluginAddress]/{proposal,process,policy}/{layout,page}.tsx   LayoutWizardCreateWorkspace, WorkspaceCreatePage (`wizard` prop)
 ├─ execute/{layout,page}.tsx                    LayoutWizardCreateWorkspaceExecute, WorkspaceCreateExecutePage
 └─ transaction/{layout,page}.tsx                LayoutWizardCreateWorkspaceTransaction, WorkspaceCreateTransactionPage
 ```
@@ -683,9 +683,9 @@ table says what a Safe gets; `workspaceSectionScopes` decides whether it gets th
 | `/overview?scope={safe}` | the Safe overview (balance, threshold, nonce, queued transactions, assets) | page `switch` |
 | `/members?scope={safe}` | its owners, settings in the aside | page `switch` |
 | `/proposals?scope={safe}` | redirect to `/overview?scope={safe}` | `resolveSectionScope` |
-| `/account/{network}/{safe}/members/{address}` | 404, as every account page a Safe lacks | page `switch` |
+| `/account/{network}/{safe}/members/{address}`, `…/settings/{slug}`, `…/settings/automations/{id}` | 404, as every account page a Safe lacks | `resolveDaoAccount` |
 | `/account/{network}/{safe}/settings` | read-only account and governance details | page `switch` |
-| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal` | 404 | `WorkspaceSectionGuard` |
+| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal`, `…/create/{plugin}/process`, `…/create/{plugin}/policy` | 404 | `WorkspaceSectionGuard` |
 | `/account/{network}/{safe}/create/transaction` | the Safe transaction wizard (a DAO 404s here) | `WorkspaceSectionGuard` |
 
 - **A Safe is an account option on every section.** Where it lacks the section, the option links to `/overview`; a
@@ -703,7 +703,7 @@ An account page goes through these steps on the server, then the client:
 | 1 | `LayoutWorkspaceAccount` | `notFound()` for a malformed path account (`isValidAccountId`: invalid network or address), before any request |
 | 2 | `LayoutWorkspaceAccount` → `resolveAccountType` | one `POST query/accounts` lookup, read as below, in parallel with the DAO read; a DAO whose DAO read fails throws |
 | 3 | `WorkspaceSectionGuard` | proposal details, permissions, wizards: 404 when the type lacks the page |
-| 4 | page `switch` | member details, settings: Safe branch or DAO branch, exhaustive (`satisfies never`) |
+| 4 | page | settings: Safe branch or DAO branch, exhaustive (`satisfies never`); member, process and policy details: `resolveDaoAccount` 404s a Safe |
 
 A section page resolves its `scope` through the same cached lookup (`resolveSectionScope`), with redirects in place
 of the 404s (see Account scope); `/overview` and `/members` then switch on the type, and the client re-resolves an
@@ -1277,7 +1277,7 @@ hourly Safe API budget — and the backend caches only a resolved Safe, never a 
 New (tests and `index.ts` barrels left out):
 
 ```
-src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateProposalPageParams.ts}
+src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateWizardPageParams.ts}
 
 src/modules/workspace/
 ├── api/workspaceQueryService/          # the whole POST /v2/workspaces/query/* surface

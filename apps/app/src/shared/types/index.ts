@@ -11,7 +11,5 @@ export type { IWorkspaceAccountPageParams } from './workspaceAccountPageParams';
 export type { IWorkspaceAccountPolicyPageParams } from './workspaceAccountPolicyPageParams';
 export type { IWorkspaceAccountProcessPageParams } from './workspaceAccountProcessPageParams';
 export type { IWorkspaceAccountProposalPageParams } from './workspaceAccountProposalPageParams';
-export type { IWorkspaceCreatePolicyPageParams } from './workspaceCreatePolicyPageParams';
-export type { IWorkspaceCreateProcessPageParams } from './workspaceCreateProcessPageParams';
-export type { IWorkspaceCreateProposalPageParams } from './workspaceCreateProposalPageParams';
+export type { IWorkspaceCreateWizardPageParams } from './workspaceCreateWizardPageParams';
 export type { IWorkspacePageParams } from './workspacePageParams';

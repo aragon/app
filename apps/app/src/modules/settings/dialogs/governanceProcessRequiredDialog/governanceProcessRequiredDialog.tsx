@@ -49,15 +49,11 @@ export const GovernanceProcessRequiredDialog: React.FC<
     const { close } = useDialogContext();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
-    // The wizard of the DAO, or of the workspace account when the dialog was opened inside a workspace.
-    const createProcessUrl =
-        dao == null
-            ? undefined
-            : workspaceUrlUtils.getDaoAccountUrl(
-                  route,
-                  dao,
-                  `create/${plugin.address}/process`,
-              );
+    const createProcessUrl = workspaceUrlUtils.getDaoAccountUrl(
+        route,
+        dao,
+        `create/${plugin.address}/process`,
+    );
 
     const handlePermissionGuardSuccess = useCallback(() => {
         router.push(createProcessUrl!);

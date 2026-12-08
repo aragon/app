@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import * as useProposalListDataModule from '@/modules/governance/hooks/useProposalListData';
+import * as useWorkspaceAccountBreadcrumbModule from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -39,6 +40,10 @@ describe('<DaoProcessDetailsPageClient /> component', () => {
         'pluginToProcessFormData',
     );
     const pageHeaderSpy = jest.spyOn(Page, 'Header');
+    const useWorkspaceAccountBreadcrumbSpy = jest.spyOn(
+        useWorkspaceAccountBreadcrumbModule,
+        'useWorkspaceAccountBreadcrumb',
+    );
     const pageContentSpy = jest.spyOn(Page, 'Content');
 
     const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
@@ -74,6 +79,7 @@ describe('<DaoProcessDetailsPageClient /> component', () => {
             >,
         );
         pageHeaderSpy.mockReturnValue(<div>page-header</div>);
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
         pageContentSpy.mockReturnValue(null);
     });
 
@@ -85,6 +91,7 @@ describe('<DaoProcessDetailsPageClient /> component', () => {
         useSlotSingleFunctionSpy.mockReset();
         pluginToProcessFormDataSpy.mockReset();
         pageHeaderSpy.mockReset();
+        useWorkspaceAccountBreadcrumbSpy.mockReset();
         pageContentSpy.mockReset();
     });
 
@@ -171,6 +178,18 @@ describe('<DaoProcessDetailsPageClient /> component', () => {
 
         expect(getSettingsBreadcrumb()?.href).toEqual(
             `/account/${network}/${daoAddress}/settings?ws=abc&scope=scope-id`,
+        );
+    });
+
+    it('leads the breadcrumb with the account of the process on All accounts', () => {
+        const accountBreadcrumb = { label: 'Treasury', href: '/overview' };
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
+        render(createTestComponent({ kind: 'workspace', ws: 'abc' }));
+
+        const breadcrumbs = pageHeaderSpy.mock.calls.at(-1)?.[0].breadcrumbs;
+        expect(breadcrumbs?.[0]).toEqual(accountBreadcrumb);
+        expect(breadcrumbs?.[1]?.href).toEqual(
+            `/account/${network}/${daoAddress}/settings?ws=abc`,
         );
     });
 });

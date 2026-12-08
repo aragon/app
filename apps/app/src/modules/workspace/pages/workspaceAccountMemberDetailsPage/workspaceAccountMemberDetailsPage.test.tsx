@@ -324,7 +324,6 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
                 }),
             ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 
-            expect(notFoundMock).toHaveBeenCalled();
             expect(redirectMock).not.toHaveBeenCalled();
             expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
         });

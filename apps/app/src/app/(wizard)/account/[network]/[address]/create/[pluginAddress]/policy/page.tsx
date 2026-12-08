@@ -1,3 +1,10 @@
-import { WorkspaceCreatePolicyPage } from '@/modules/workspace/pages/workspaceCreatePolicyPage';
+import {
+    type IWorkspaceCreatePageProps,
+    WorkspaceCreatePage,
+} from '@/modules/workspace/pages/workspaceCreatePage';
 
-export default WorkspaceCreatePolicyPage;
+const Page = (props: Omit<IWorkspaceCreatePageProps, 'wizard'>) => (
+    <WorkspaceCreatePage {...props} wizard="policy" />
+);
+
+export default Page;

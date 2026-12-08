@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as useWorkspaceAccountBreadcrumbModule from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import * as daoService from '@/shared/api/daoService';
 import {
     type IDaoPolicy,
@@ -26,6 +27,10 @@ describe('<DaoPolicyDetailsPageClient /> component', () => {
     const useDaoChainSpy = jest.spyOn(useDaoChainModule, 'useDaoChain');
     const useDaoPoliciesSpy = jest.spyOn(daoService, 'useDaoPolicies');
     const pageHeaderSpy = jest.spyOn(Page, 'Header');
+    const useWorkspaceAccountBreadcrumbSpy = jest.spyOn(
+        useWorkspaceAccountBreadcrumbModule,
+        'useWorkspaceAccountBreadcrumb',
+    );
     const daoPolicyDetailsInfoSpy = jest.spyOn(
         daoPolicyDetailsInfoModule,
         'DaoPolicyDetailsInfo',
@@ -85,6 +90,7 @@ describe('<DaoPolicyDetailsPageClient /> component', () => {
             generateReactQueryResultSuccess({ data: [policy, subRouter] }),
         );
         pageHeaderSpy.mockReturnValue(<div>page-header</div>);
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
         daoPolicyDetailsInfoSpy.mockReturnValue(<div>policy-info</div>);
         getPolicyNameSpy.mockReturnValue('Router');
         getPolicySettingsForCardSpy.mockReturnValue([]);
@@ -95,6 +101,7 @@ describe('<DaoPolicyDetailsPageClient /> component', () => {
         useDaoSpy.mockReset();
         useDaoPoliciesSpy.mockReset();
         pageHeaderSpy.mockReset();
+        useWorkspaceAccountBreadcrumbSpy.mockReset();
         daoPolicyDetailsInfoSpy.mockReset();
         getPolicyNameSpy.mockReset();
         getPolicySettingsForCardSpy.mockReset();
@@ -139,6 +146,18 @@ describe('<DaoPolicyDetailsPageClient /> component', () => {
         expect(screen.getByRole('link')).toHaveAttribute(
             'href',
             `${workspaceBase}/settings/automations/${subRouter.address}?ws=abc&scope=scope-id`,
+        );
+    });
+
+    it('leads the breadcrumb with the account of the policy on All accounts', () => {
+        const accountBreadcrumb = { label: 'Treasury', href: '/overview' };
+        useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
+        render(createTestComponent({ kind: 'workspace', ws: 'abc' }));
+
+        const breadcrumbs = pageHeaderSpy.mock.calls.at(-1)?.[0].breadcrumbs;
+        expect(breadcrumbs?.[0]).toEqual(accountBreadcrumb);
+        expect(breadcrumbs?.[1]?.href).toEqual(
+            `/account/${network}/${daoAddress}/settings?ws=abc`,
         );
     });
 });

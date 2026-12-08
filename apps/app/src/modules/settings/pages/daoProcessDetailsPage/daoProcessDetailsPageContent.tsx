@@ -22,6 +22,7 @@ import type {
     IPermissionCheckGuardParams,
     IPermissionCheckGuardResult,
 } from '@/modules/governance/types';
+import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -65,6 +66,7 @@ export const DaoProcessDetailsPageContent: React.FC<
 
     const { t } = useTranslations();
     const route = useDaoRoute();
+    const accountBreadcrumb = useWorkspaceAccountBreadcrumb({ dao });
 
     const pluginFormData = daoProcessDetailsClientUtils.pluginToProcessFormData(
         plugin,
@@ -80,6 +82,7 @@ export const DaoProcessDetailsPageContent: React.FC<
     });
 
     const pageBreadcrumbs = [
+        ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
             href: workspaceUrlUtils.getDaoAccountUrl(route, dao, 'settings'),
             label: t(

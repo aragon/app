@@ -64,11 +64,8 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
     const daoParams = { urlParams: { id: daoId } };
     const { data: dao } = useDao(daoParams);
 
-    // A page of the DAO, or of the workspace account inside a workspace.
     const getAccountPageUrl = (path: string) =>
-        dao == null
-            ? undefined
-            : workspaceUrlUtils.getDaoAccountUrl(route, dao, path);
+        workspaceUrlUtils.getDaoAccountUrl(route, dao, path);
 
     const processPlugins = useDaoPlugins({
         daoId,

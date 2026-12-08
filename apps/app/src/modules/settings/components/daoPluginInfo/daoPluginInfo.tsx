@@ -30,15 +30,11 @@ export const DaoPluginInfo: React.FC<IDaoPlugInfoProps> = (props) => {
 
     const pluginInfo = useDaoPluginInfo({ daoId, address: plugin.address });
 
-    // The process page of the DAO, or of the workspace account inside a workspace.
-    const processLink =
-        dao == null
-            ? undefined
-            : workspaceUrlUtils.getDaoAccountUrl(
-                  route,
-                  dao,
-                  `settings/${plugin.slug}`,
-              );
+    const processLink = workspaceUrlUtils.getDaoAccountUrl(
+        route,
+        dao,
+        `settings/${plugin.slug}`,
+    );
 
     const hasLinkedAccounts = (dao?.linkedAccounts?.length ?? 0) > 0;
 

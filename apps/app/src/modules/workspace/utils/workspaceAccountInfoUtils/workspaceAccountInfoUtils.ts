@@ -10,7 +10,7 @@ import {
     type IWorkspaceAccountInfo,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
-import type { WorkspaceAccountType } from '../../api/workspaceService';
+import { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { type WorkspaceSection, workspaceUrlUtils } from '../workspaceUrlUtils';
 import { workspaceUtils } from '../workspaceUtils';
@@ -133,6 +133,26 @@ class WorkspaceAccountInfoUtils {
         }
 
         return accountType;
+    };
+
+    /**
+     * Fails the route with `notFound()` unless the account of an account-scoped route is a DAO: for the account pages
+     * a DAO alone has (member, process and policy details), which sit where `WorkspaceSectionGuard` cannot tell the
+     * types apart. Read like `resolveAccountType`, so it also 404s an unknown address and throws when the lookup cannot
+     * place the account.
+     * @param accountId - ID of the account on the route, `{network}-{address}`.
+     */
+    resolveDaoAccount = async (accountId: string): Promise<void> => {
+        const accountType = await this.resolveAccountType(accountId);
+
+        switch (accountType) {
+            case WorkspaceAccountType.SAFE:
+                return notFound();
+            case WorkspaceAccountType.DAO:
+                return;
+            default:
+                return accountType satisfies never;
+        }
     };
 
     /**

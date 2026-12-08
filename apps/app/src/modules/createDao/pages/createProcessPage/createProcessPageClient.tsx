@@ -77,15 +77,11 @@ export const CreateProcessPageClient: React.FC<
 
         return (
             <Page.Error
-                actionLink={
-                    dao == null
-                        ? undefined
-                        : workspaceUrlUtils.getDaoAccountUrl(
-                              route,
-                              dao,
-                              'settings',
-                          )
-                }
+                actionLink={workspaceUrlUtils.getDaoAccountUrl(
+                    route,
+                    dao,
+                    'settings',
+                )}
                 error={errorUtils.serialize(pluginNotFoundError)}
                 errorNamespace="app.createDao.createProcessPage.error"
             />
