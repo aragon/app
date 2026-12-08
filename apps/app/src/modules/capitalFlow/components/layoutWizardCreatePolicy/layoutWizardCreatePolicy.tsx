@@ -66,6 +66,7 @@ export const LayoutWizardCreatePolicy: React.FC<
         <LayoutWizard
             exitPath={
                 (exitPath ??
+                    // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, the default exit of the DAO wizard; the workspace passes its own
                     `/dao/${network}/${addressOrEns}/settings`) as Route
             }
             name="app.capitalFlow.layoutWizardCreatePolicy.name"

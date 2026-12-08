@@ -106,6 +106,7 @@ export const DaoTransactionsPageClient: React.FC<
                     label: t(
                         'app.finance.daoTransactionsPage.main.newTransaction',
                     ),
+                    // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO transactions page
                     href: daoUtils.getDaoUrl(dao, 'create/execute'),
                     hidden: !hasPermission,
                 }}

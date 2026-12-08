@@ -192,7 +192,7 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
             : undefined;
     // The report names the proposal by plugin and ID only, so it is linked under the DAO the report names.
     const blockerProposalUrl =
-        blockerProposalSlug != null && blockerDao != null
+        blockerProposalSlug != null
             ? workspaceUrlUtils.getDaoAccountUrl(
                   route,
                   blockerDao,
