@@ -39,7 +39,7 @@ export const BannerDao: React.FC<IBannerDaoProps> = (props) => {
     const handleBannerActionClick = () => {
         invariant(adminPlugin != null, 'BannerDao: admin plugin is expected.');
         const params: ICreateProcessDetailsDialogParams = {
-            daoUrl,
+            dao,
             pluginAddress: adminPlugin.address as Hex,
         };
         open(CreateDaoDialogId.CREATE_PROCESS_DETAILS, { params });

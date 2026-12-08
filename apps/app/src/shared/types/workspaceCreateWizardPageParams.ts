@@ -1,9 +1,9 @@
 import type { IWorkspaceAccountPageParams } from './workspaceAccountPageParams';
 
-export interface IWorkspaceCreateProposalPageParams
+export interface IWorkspaceCreateWizardPageParams
     extends IWorkspaceAccountPageParams {
     /**
-     * Address of the plugin to create the proposal for.
+     * Address of the plugin the wizard creates its proposal with.
      */
     pluginAddress: string;
 }

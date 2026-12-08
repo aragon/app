@@ -70,6 +70,31 @@ export interface IWorkspaceMemberUrlOptions {
 }
 
 /**
+ * Account a DAO or workspace account page belongs to: the DAO page takes its ENS name when it has one.
+ */
+export type WorkspaceDaoAccount = IWorkspaceNetworkAddress &
+    Partial<Pick<IDao, 'ens'>>;
+
+/**
+ * Builds an entity or wizard page under the account that owns it: a `string` for a given account, undefined without
+ * one, e.g. while the DAO loads.
+ */
+export interface IGetDaoAccountUrl {
+    (
+        route: DaoRoute,
+        account: WorkspaceDaoAccount,
+        path: string,
+        query?: WorkspaceUrlQuery,
+    ): string;
+    (
+        route: DaoRoute,
+        account: WorkspaceDaoAccount | undefined,
+        path: string,
+        query?: WorkspaceUrlQuery,
+    ): string | undefined;
+}
+
+/**
  * Builds every internal workspace URL (ADR `docs/projectDocs/workspaceRoutingV2.md`).
  *
  * The workspace and the account selection live on the query, so every link has to carry them on, or a click drops
@@ -77,16 +102,30 @@ export interface IWorkspaceMemberUrlOptions {
  * normalise either value, so a link changes the selection only where it means to.
  */
 class WorkspaceUrlUtils {
-    /** Resolves an entity or wizard page using the account that owns the destination. */
-    getDaoAccountUrl = (
+    /**
+     * URL of an entity or wizard page under the account that owns it: the account page on a workspace route, the DAO
+     * page on a DAO route. Cast to `IGetDaoAccountUrl`, whose overloads return a string when an account is given,
+     * which both branches guarantee.
+     * @param route - Route the link is built on.
+     * @param account - Account the page belongs to; undefined while it loads, which links nowhere.
+     * @param path - Path below the account, e.g. `settings`.
+     * @param query - Other query parameters of the page, carried on a workspace route only.
+     * @returns The page URL, undefined without an account.
+     */
+    getDaoAccountUrl: IGetDaoAccountUrl = ((
         route: DaoRoute,
-        account: IWorkspaceNetworkAddress & Partial<Pick<IDao, 'ens'>>,
+        account: WorkspaceDaoAccount | undefined,
         path: string,
         query?: WorkspaceUrlQuery,
-    ): string =>
-        route.kind === 'workspace'
+    ): string | undefined => {
+        if (account == null) {
+            return undefined;
+        }
+
+        return route.kind === 'workspace'
             ? this.getAccountUrl(account, path, route, query)
-            : daoUtils.getDaoUrl(account, path)!;
+            : daoUtils.getDaoUrl(account, path);
+    }) as IGetDaoAccountUrl;
 
     /**
      * URL of the page of a member of an account.

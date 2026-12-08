@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useProposalPermissionCheckGuard } from '@/modules/governance/hooks/useProposalPermissionCheckGuard';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -9,6 +10,7 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { errorUtils } from '@/shared/utils/errorUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
@@ -38,6 +40,7 @@ export const CreateProcessPageClient: React.FC<
     const { daoId, pluginAddress } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { open } = useDialogContext();
 
     // Undefined when the DAO is not loaded or the plugin address is unknown (e.g. a stale
@@ -74,7 +77,11 @@ export const CreateProcessPageClient: React.FC<
 
         return (
             <Page.Error
-                actionLink={daoUtils.getDaoUrl(dao, 'settings')}
+                actionLink={workspaceUrlUtils.getDaoAccountUrl(
+                    route,
+                    dao,
+                    'settings',
+                )}
                 error={errorUtils.serialize(pluginNotFoundError)}
                 errorNamespace="app.createDao.createProcessPage.error"
             />

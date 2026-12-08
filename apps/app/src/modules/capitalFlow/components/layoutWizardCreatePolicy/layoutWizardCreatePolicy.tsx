@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import { unstable_rethrow } from 'next/navigation-server';
+import type { ReactNode } from 'react';
 import { LayoutWizard } from '@/modules/application/components/layouts/layoutWizard';
 import { daoOptions, type Network } from '@/shared/api/daoService';
 import { PluginType } from '@/shared/types';
@@ -17,12 +18,20 @@ export interface ILayoutWizardCreatePolicyProps {
      * URL parameters of the create policy page.
      */
     params: Promise<ICreatePolicyPageParams>;
+    /**
+     * Where the wizard exits to. Defaults to the settings of the DAO; a workspace passes the settings of its account.
+     */
+    exitPath?: string;
+    /**
+     * Children of the layout.
+     */
+    children?: ReactNode;
 }
 
 export const LayoutWizardCreatePolicy: React.FC<
     ILayoutWizardCreatePolicyProps
 > = async (props) => {
-    const { params } = props;
+    const { params, exitPath, ...otherProps } = props;
     const { addressOrEns, network, pluginAddress } = await params;
 
     const queryClient = new QueryClient();
@@ -55,10 +64,14 @@ export const LayoutWizardCreatePolicy: React.FC<
 
     return (
         <LayoutWizard
-            exitPath={`/dao/${network}/${addressOrEns}/settings` as Route}
+            exitPath={
+                (exitPath ??
+                    `/dao/${network}/${addressOrEns}/settings`) as Route
+            }
             name="app.capitalFlow.layoutWizardCreatePolicy.name"
+            params={params}
             targetDaoAddress={targetDaoAddress}
-            {...props}
+            {...otherProps}
         />
     );
 };

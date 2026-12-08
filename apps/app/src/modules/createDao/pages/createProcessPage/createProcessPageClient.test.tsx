@@ -2,8 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as proposalPermissionGuard from '@/modules/governance/hooks/useProposalPermissionCheckGuard';
 import * as daoService from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPlugins from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDialogContext,
@@ -120,9 +122,14 @@ describe('<CreateProcessPageClient /> component', () => {
         targetAddress: daoAddress,
     };
 
-    const renderPage = () =>
+    const renderPage = (route: DaoRoute = { kind: 'dao' }) =>
         render(
-            <CreateProcessPageClient daoId={daoId} pluginAddress="0xPlugin" />,
+            <DaoRouteContext.Provider value={route}>
+                <CreateProcessPageClient
+                    daoId={daoId}
+                    pluginAddress="0xPlugin"
+                />
+            </DaoRouteContext.Provider>,
         );
 
     it('tracks governance-designer wizard start on render, with the DAO as private props', async () => {
@@ -173,5 +180,38 @@ describe('<CreateProcessPageClient /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(screen.queryByTestId('submit')).not.toBeInTheDocument();
+    });
+    describe('not-found link back to the settings', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+
+        beforeEach(() => {
+            useDaoPluginsSpy.mockReturnValue([]);
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: daoAddress.toLowerCase(),
+                        network: Network.ETHEREUM_MAINNET,
+                    }),
+                }),
+            );
+        });
+
+        it('links to the settings of the DAO on a DAO route', () => {
+            renderPage();
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/dao/${Network.ETHEREUM_MAINNET}/${daoAddress.toLowerCase()}/settings`,
+            );
+        });
+
+        it('links to the settings of the workspace account inside a workspace', () => {
+            renderPage({ kind: 'workspace', ws: 'abc', scope: 'scope-id' });
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/settings?ws=abc&scope=scope-id`,
+            );
+        });
     });
 });
