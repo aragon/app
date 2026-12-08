@@ -53,7 +53,9 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). The text form gives
   `undefined` for an address with no name it can show.
 - **`useFallbackName(address, chainId, fallback)`**: a name to pass to `AddressOutput` only when nothing else names
-  the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word).
+  the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word). On an action card
+  (`SmartContractFunctionDataListItem`), a verified contract name is a label for the contract's type, shown as text
+  beside its short address (`mode="address"`, no `name`), not the address's name.
 - **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
   (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
   `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,

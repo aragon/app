@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { polygon } from 'viem/chains';
 import { AddressNetworkProvider, AddressResolutionProvider, addressEntryKey } from '../../../../../core';
@@ -35,6 +35,18 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(screen.getByText(functionSelector)).toBeInTheDocument();
     });
 
+    it('shows the selector right after the function name, dimmed', () => {
+        render(createTestComponent({ functionName: 'grant', functionSelector: '0xd68bad2c' }));
+        const selector = screen.getByText('0xd68bad2c');
+        expect(selector).toHaveClass('text-surface-tertiary');
+        expect(selector.parentElement).toHaveTextContent(/^grant0xd68bad2c$/);
+    });
+
+    it('shows the hidden characters of a contract name as codes', () => {
+        render(createTestComponent({ contractName: 'Tre\u200Basury' }));
+        expect(screen.getByText('Tre‹U+200B›asury')).toBeInTheDocument();
+    });
+
     it('renders a not-verified label for function name and contract name when smart contract is not verified', () => {
         render(createTestComponent());
         expect(
@@ -61,21 +73,7 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(screen.getByText(contractName)).toBeInTheDocument();
     });
 
-    it('shows the contract name as the name of its address, with the same-name check of any name', () => {
-        const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
-        const yours = '0x1111111111111111111111111111111111111111';
-        render(
-            <AddressResolutionProvider
-                entries={new Map([[addressEntryKey(yours, 0), [{ label: 'Treasury', source: 'workspace' as const }]]])}
-            >
-                {createTestComponent({ contractAddress, contractName: 'Treasury' })}
-            </AddressResolutionProvider>,
-        );
-        expect(screen.getAllByText('Treasury')).toHaveLength(1);
-        expect(screen.getByRole('img', { name: /You saved this name for a different address/ })).toBeInTheDocument();
-    });
-
-    it('shows the contract name only when nothing else names the address: a DAO contract is "DAO"', () => {
+    it('shows the contract name beside the short address, the resolved name titling its popover', async () => {
         const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
         render(
             <AddressResolutionProvider
@@ -86,8 +84,21 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
                 {createTestComponent({ contractAddress, contractName: 'DAO' })}
             </AddressResolutionProvider>,
         );
-        expect(screen.getByText('Test DAO')).toBeInTheDocument();
-        expect(screen.queryByText('DAO')).not.toBeInTheDocument();
+        expect(screen.getByText('DAO')).toBeInTheDocument();
+        expect(screen.queryByText('Test DAO')).not.toBeInTheDocument();
+
+        await userEvent.hover(screen.getByRole('link', { name: '0xF26a…690F' }));
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Test DAO')).toBeInTheDocument();
+    });
+
+    it('shows an unverified contract as such beside its short address', () => {
+        const contractAddress = '0xF26a23f3E7B88e93A16970B74Ae6599d2993690F';
+        render(createTestComponent({ contractAddress }));
+        expect(
+            screen.getByText(modulesCopy.smartContractFunctionDataListItemStructure.notVerified.contract),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: '0xF26a…690F' })).toBeInTheDocument();
     });
 
     it('renders the truncated address of the contract address as link', () => {
