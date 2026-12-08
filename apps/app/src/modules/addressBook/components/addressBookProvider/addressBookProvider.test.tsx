@@ -165,7 +165,7 @@ describe('<AddressBookProvider /> component', () => {
         expect(await screen.findByText('Treasury')).toBeInTheDocument();
     });
 
-    it("links the full address in the popover to the explorer of the page's network", async () => {
+    it("opens the explorer page of the address on the page's network from the popover", async () => {
         useParamsSpy.mockReturnValue({
             workspaceId: 'current',
             network: Network.BASE_MAINNET,
@@ -180,7 +180,9 @@ describe('<AddressBookProvider /> component', () => {
         );
         const popover = await screen.findByRole('tooltip');
         expect(
-            within(popover).getByRole('link', { name: address }),
+            within(popover).getByRole('link', {
+                name: 'Open in block explorer',
+            }),
         ).toHaveAttribute(
             'href',
             `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${address}`,

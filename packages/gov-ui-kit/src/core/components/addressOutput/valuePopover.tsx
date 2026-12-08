@@ -31,12 +31,37 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
 }) => (
     <bdi
         className={classNames(
-            'min-w-0 type-title-item--unstepped type-strong break-words',
+            'min-w-0 type-title-item--unstepped break-words',
             isPlaceholder ? 'text-surface-secondary' : 'text-surface-primary',
         )}
     >
         {children}
     </bdi>
+);
+
+/**
+ * The inside of a popover: the names of the value (title, warnings, other names), a divider, then the full value, in
+ * its `ValueBox`. Without names, the full value alone. The divider reaches nearer the edge than the content.
+ */
+export const PopoverLayout: React.FC<{ names?: ReactNode; value: ReactNode }> = ({ names, value }) => (
+    <>
+        {names != null && (
+            <>
+                <span className="flex flex-col gap-related px-related--fixed-12 pt-related--fixed-12 pb-tight--fixed-6">
+                    {names}
+                </span>
+                <hr className="border-surface-default" />
+            </>
+        )}
+        <span
+            className={classNames(
+                'px-related--fixed-12 pb-related--fixed-12',
+                names == null ? 'pt-related--fixed-12' : 'pt-tight--fixed-6',
+            )}
+        >
+            {value}
+        </span>
+    </>
 );
 
 /**
@@ -159,11 +184,7 @@ export const ValuePopover: React.FC<IValuePopoverProps> = (props) => {
 
     const popoverContent = (
         // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: not an interaction, it only keeps clicks inside the popover from bubbling out
-        <span
-            className="flex w-full min-w-0 flex-col gap-related text-left"
-            data-address-popover={true}
-            onClick={stopClick}
-        >
+        <span className="flex w-full min-w-0 flex-col text-left" data-address-popover={true} onClick={stopClick}>
             {content(close)}
         </span>
     );

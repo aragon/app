@@ -166,7 +166,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:609`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:614`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -1828,7 +1828,7 @@ Shows a full address or hash on one line in a grey box, with its copy button and
 
 **References**
 
-- `kit:src/core/components/addressOutput/valueBox.tsx:44`
+- `kit:src/core/components/addressOutput/valueBox.tsx:45`
 - `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "0a264395dd079c149c569406e6d493e80c2d039277343f406d8e462276a9aa06",
+            "sha256": "406b62f4123833ae44a0a248dc3a6978c0a89fa35f96f43c8630a15a7011226a",
             "totalRecords": 434,
             "entryCount": 152,
             "uiEntryCount": 145,
@@ -303,7 +303,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:609",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:614",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3755,7 +3755,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/valueBox.tsx:44",
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:45",
                 "stories": [
                     "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
                 ]

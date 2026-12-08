@@ -24,7 +24,7 @@ type Story = StoryObj<typeof ValueBox>;
 export const Default: Story = {};
 
 /**
- * With `href`, the value links to that page in a new tab, such as its block explorer page.
+ * With `href`, a button after the box opens that page in a new tab, such as its block explorer page.
  */
 export const Linked: Story = { args: { href: `https://etherscan.io/address/${address}` } };
 

@@ -58,6 +58,7 @@ export const coreCopy = {
         nameThisAddress: 'Name this address',
         rename: 'Rename',
         copyAddress: 'Copy address',
+        openInExplorer: 'Open in block explorer',
         copied: 'Copied',
     },
 };

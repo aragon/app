@@ -37,7 +37,11 @@ describe('<HashOutput /> component', () => {
         expect(link).toHaveAttribute('href', href);
         expect(link).toHaveTextContent(short);
         await user.hover(link);
-        expect(await screen.findByRole('tooltip')).toHaveTextContent(hash);
+        const popover = await screen.findByRole('tooltip');
+        expect(popover).toHaveTextContent(hash);
+        // The link is its own button after the full value, which is plain text.
+        expect(within(popover).getByRole('link', { name: 'Open in block explorer' })).toHaveAttribute('href', href);
+        expect(within(popover).getByText(hash).closest('a')).toBeNull();
     });
 
     it.each([

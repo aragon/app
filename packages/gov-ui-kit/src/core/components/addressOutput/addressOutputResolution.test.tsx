@@ -68,7 +68,8 @@ describe('<AddressOutput /> address resolution', () => {
         // The source, without a label; a name saved for all networks says nothing about networks.
         expect(within(popover).getByText('Your workspace')).toBeInTheDocument();
         expect(within(popover).queryByText(/Name from|Saved for|All networks/)).not.toBeInTheDocument();
-        expect(within(popover).queryByRole('separator')).not.toBeInTheDocument();
+        // A divider separates the names from the address.
+        expect(within(popover).getByRole('separator')).toBeInTheDocument();
     });
 
     it('popover lists the other names below the title, best first, each with its scope, and the address last', async () => {
@@ -486,21 +487,27 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
     });
 
-    it('links the full address to its explorer page on its network, beside the copy button', async () => {
+    it('opens the explorer page of the address on its network from its own button, between the address and copy', async () => {
         const user = userEvent.setup();
         const buildExplorerUrl = (value: string, chainId: number) =>
             `https://explorer-${chainId}.test/address/${value}`;
         const { unmount } = setup(undefined, { entry: own, buildExplorerUrl, chainId: 8453 });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         let popover = await screen.findByRole('tooltip');
-        const link = within(popover).getByRole('link', { name: checksum });
+        const link = within(popover).getByRole('link', { name: 'Open in block explorer' });
         expect(link).toHaveAttribute('href', `https://explorer-8453.test/address/${checksum}`);
+        expect(link).toHaveAttribute('target', '_blank');
         // A tooltip says where it points.
         expect(link).toHaveAttribute('title', `https://explorer-8453.test/address/${checksum}`);
-        expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
+        // The address itself is plain text, not a link.
+        expect(within(popover).getByText(checksum).closest('a')).toBeNull();
+        const copyButton = within(popover).getByRole('button', { name: 'Copy address' });
+        const address = within(popover).getByText(checksum);
+        expect(address.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(link.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         unmount();
 
-        // With no network known, nothing to link to.
+        // With no network known, nothing to link to: no link button.
         setup(undefined, { entry: own, buildExplorerUrl });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         popover = await screen.findByRole('tooltip');
@@ -582,6 +589,8 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
             expect(within(popover).getByText(checksum)).toBeInTheDocument();
             expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            // No names, so no divider above the address.
+            expect(within(popover).queryByRole('separator')).not.toBeInTheDocument();
         });
 
         it('goes away with the popover', async () => {

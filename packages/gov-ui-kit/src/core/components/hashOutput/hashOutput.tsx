@@ -4,7 +4,7 @@ import { addressUtils } from '../../utils';
 import { AddressDisplayBoundaryContext } from '../addressOutput/addressDisplayBoundary';
 import { InteractiveAncestorContext } from '../addressOutput/interactiveAncestorContext';
 import { ValueBox } from '../addressOutput/valueBox';
-import { FullValue, PopoverTitle, ValuePopover } from '../addressOutput/valuePopover';
+import { FullValue, PopoverLayout, PopoverTitle, ValuePopover } from '../addressOutput/valuePopover';
 import { useGukCoreContext } from '../gukCoreProvider';
 import { Link } from '../link';
 
@@ -58,12 +58,12 @@ export const HashOutput: React.FC<IHashOutputProps> = (props) => {
         <span className={rootClassName}>
             <ValuePopover
                 content={() => (
-                    <>
-                        <span className="px-inset-tight">
-                            <PopoverTitle isPlaceholder={true}>{title}</PopoverTitle>
-                        </span>
-                        <ValueBox copyLabel={copy.clipboard.copy} value={value} />
-                    </>
+                    <PopoverLayout
+                        names={<PopoverTitle isPlaceholder={true}>{title}</PopoverTitle>}
+                        value={
+                            <ValueBox copyLabel={copy.clipboard.copy} href={isLink ? href : undefined} value={value} />
+                        }
+                    />
                 )}
                 hasInteractiveAncestor={hasInteractiveAncestor}
                 isLink={isLink}

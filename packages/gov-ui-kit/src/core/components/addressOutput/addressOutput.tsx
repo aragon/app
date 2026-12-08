@@ -18,7 +18,7 @@ import { AddressChip } from './addressChip';
 import { AddressDisplayBoundaryContext } from './addressDisplayBoundary';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
 import { ValueBox } from './valueBox';
-import { FullValue, PopoverTitle, ValuePopover } from './valuePopover';
+import { FullValue, PopoverLayout, PopoverTitle, ValuePopover } from './valuePopover';
 
 export interface IAddressOutputProps {
     /**
@@ -266,23 +266,22 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
         onEdit?.(checksumAddress, network);
     };
 
-    return (
+    // The names: the header (an unnamed address has none, unless the pencil titles it with a placeholder), the
+    // warnings and the other names.
+    const hasNames = title != null || onEdit != null || warnings.length > 0 || otherRows.length > 0;
+    const namesBlock = (
         <>
             {/* An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder
                 titles it instead. */}
             {(title != null || onEdit != null) && (
-                // No padding on the right: the edit button lines up with the copy button of the full address below.
-                <span className="flex items-center gap-related pl-inset-tight">
+                <span className="flex items-center gap-related">
                     {popover.renderAvatar?.(checksumAddress, network)}
-                    <span className="flex min-w-0 grow flex-col gap-tight--fixed-2">
+                    <span className="flex min-w-0 grow flex-col gap-tight">
                         <PopoverTitle isPlaceholder={title == null}>
                             {title?.label ?? texts.unnamedAddress}
                         </PopoverTitle>
                         {headerSource != null && (
-                            <bdi
-                                // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                                className="truncate text-xs text-surface-secondary"
-                            >
+                            <bdi className="truncate type-body-compact--unstepped text-surface-secondary">
                                 {headerSource}
                             </bdi>
                         )}
@@ -306,7 +305,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                 <span
                     className={classNames(
                         // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                        'flex items-center gap-tight--fixed-6 px-inset-tight text-xs text-warning-primary',
+                        'flex items-center gap-tight--fixed-6 text-xs text-warning-primary',
                         { 'mt-related--fixed-8': index === 0 },
                     )}
                     key={warning}
@@ -317,7 +316,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
             ))}
             {/* The other names of the address, best first, each with its scope on the right: one block. */}
             {otherRows.length > 0 && (
-                <span className="flex flex-col gap-tight px-inset-tight">
+                <span className="flex flex-col gap-tight">
                     {otherRows.map(({ key, name }) => {
                         // The network of a row shows only when it differs from the title's, the address's own for a
                         // title saved for all networks.
@@ -342,8 +341,14 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     })}
                 </span>
             )}
-            <ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />
         </>
+    );
+
+    return (
+        <PopoverLayout
+            names={hasNames ? namesBlock : undefined}
+            value={<ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />}
+        />
     );
 };
 

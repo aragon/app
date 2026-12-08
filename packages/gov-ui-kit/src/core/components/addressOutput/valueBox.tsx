@@ -31,37 +31,42 @@ export interface IValueBoxProps {
      */
     copyLabel: string;
     /**
-     * Page the value links to, in a new tab, such as its block explorer page. The value keeps its colour; the pointer and
-     * a tooltip with the page show it is a link.
+     * Page of the value, such as its block explorer page: a button after the box opens it in a new tab. No button
+     * without it.
      */
     href?: string;
 }
 
 /**
- * A full value on one line, as it is, in 12px on a grey box, with its copy button. It never wraps; a narrower screen
- * scrolls it sideways. The popover of an address or a hash ends with it; use it to show a fixed address in full.
+ * A full value on one line, as plain text, in 12px on a grey box, then the button to its page and its copy button. It
+ * never wraps; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it to show
+ * a fixed address in full.
  */
-export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) => (
-    <span className="flex items-center gap-tight--fixed-6">
-        <span
-            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-            className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
-        >
-            {href == null ? (
-                value
-            ) : (
-                // In the colour of the value, not of a link: the pointer and the page it opens, on hover, say it is one.
-                <a
-                    className="cursor-pointer rounded-sm ring-accent-focus focus-ring"
+export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) => {
+    const { copy } = useGukCoreContext();
+
+    return (
+        <span className="flex items-center gap-tight--fixed-8">
+            <span
+                // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
+            >
+                {value}
+            </span>
+            {href != null && (
+                <Button
+                    aria-label={copy.addressOutput.openInExplorer}
+                    className="shrink-0"
                     href={href}
+                    iconLeft={IconType.LINK_EXTERNAL}
                     rel="noopener noreferrer"
+                    size="sm"
                     target="_blank"
                     title={href}
-                >
-                    {value}
-                </a>
+                    variant="tertiary"
+                />
             )}
+            <CopyButton label={copyLabel} value={value} />
         </span>
-        <CopyButton label={copyLabel} value={value} />
-    </span>
-);
+    );
+};
