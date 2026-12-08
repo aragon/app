@@ -4,7 +4,7 @@ import {
     ProposalStatus,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
@@ -63,7 +63,8 @@ describe('<SppProposalListItem /> component', () => {
     it('links the row to the DAO proposal URL in the legacy view', () => {
         render(createTestComponent());
 
-        const expectedHref = proposalUtils.getProposalUrl(
+        const expectedHref = proposalUrlUtils.getProposalUrl(
+            { kind: 'dao' },
             generateSppProposal(),
             defaultDao,
         );

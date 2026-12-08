@@ -1,6 +1,5 @@
 // The `next/navigation` alias points to the client-hooks wrapper, which cannot re-export server functions.
 import { notFound, redirect } from 'next/navigation-original';
-import { voteListFilterParam } from '@/modules/governance/components/voteList/voteListConstants';
 import { DaoMemberDetailsPage } from '@/modules/governance/pages/daoMemberDetailsPage/daoMemberDetailsPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type {
@@ -55,8 +54,8 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
      */
     params: Promise<IWorkspaceAccountMemberPageParams>;
     /**
-     * Search parameters of the page: the workspace selection, carried on a redirect, and `voteListFilterParam`, the
-     * body the reader was linked through.
+     * Search parameters of the page: the workspace selection, carried on a redirect, and `members`, the body the
+     * reader was linked through, as on the DAO member page.
      */
     searchParams?: Promise<IPageSearchParams>;
 }
@@ -108,7 +107,7 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
             return accountType satisfies never;
     }
 
-    const bodyParam = memberSearchParams[voteListFilterParam];
+    const bodyParam = memberSearchParams.members;
     const linkedBodyId = typeof bodyParam === 'string' ? bodyParam : undefined;
 
     // Only asked when the URL leaves the body open; the redirect below goes with it.

@@ -10,6 +10,7 @@ import * as governanceService from '@/modules/governance/api/governanceService';
 import * as useMemberListData from '@/modules/governance/hooks/useMemberListData';
 import { generateMember } from '@/modules/governance/testUtils';
 import * as daoService from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -73,6 +74,7 @@ describe('<DaoMemberListDefault /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoMemberListDefaultProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoMemberListDefaultProps = {
             initialParams: {
@@ -98,7 +100,9 @@ describe('<DaoMemberListDefault /> component', () => {
         return (
             <GukModulesProvider>
                 <AddressResolutionProvider entries={entries}>
-                    <DaoMemberListDefault {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <DaoMemberListDefault {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </AddressResolutionProvider>
             </GukModulesProvider>
         );
@@ -128,6 +132,59 @@ describe('<DaoMemberListDefault /> component', () => {
         expect(screen.getByText(members[0].address)).toBeInTheDocument();
         expect(screen.getByText(resolvedEns)).toBeInTheDocument();
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    describe('member links', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const memberAddress = '0x00C51Fad10462780e488B54D413aD92B28b88204';
+        const network = daoService.Network.ETHEREUM_MAINNET;
+
+        beforeEach(() => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: daoAddress.toLowerCase(),
+                        network,
+                    }),
+                }),
+            );
+            useMemberListDataSpy.mockReturnValue({
+                memberList: [generateMember({ address: memberAddress })],
+                onLoadMore: jest.fn(),
+                state: 'idle',
+                pageSize: 10,
+                itemsCount: 1,
+                emptyState: { heading: '', description: '' },
+                errorState: { heading: '', description: '' },
+            });
+        });
+
+        it('links a member to the DAO member page on the body of the list on a DAO route', () => {
+            render(createTestComponent({ memberSourceId: 'body-tab' }));
+
+            expect(screen.getByRole('link').getAttribute('href')).toBe(
+                `/dao/${network}/${daoAddress.toLowerCase()}/members/${memberAddress}?members=body-tab`,
+            );
+        });
+
+        it('links a member to the workspace member page on the body of the list inside a workspace', () => {
+            render(
+                createTestComponent(
+                    { memberSourceId: 'body-tab' },
+                    { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+                ),
+            );
+
+            expect(screen.getByRole('link').getAttribute('href')).toBe(
+                `/account/${network}/${daoAddress}/members/${memberAddress}?ws=abc&scope=scope-id&members=body-tab`,
+            );
+        });
+
+        it('renders no member link when a click handler takes over', () => {
+            render(createTestComponent({ onMemberClick: jest.fn() }));
+
+            expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        });
     });
 
     it('does not render the data-list pagination when hidePagination is set to true', () => {

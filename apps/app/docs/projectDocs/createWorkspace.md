@@ -655,12 +655,12 @@ It carries the `workspaces` flag gate of its own. Next resolves metadata indepen
 `notFound()` does not stop it: without the gate a probe of the URL would read the proposal and the DAO from the
 backend for a feature that does not exist yet, and could title the 404 document with a real proposal.
 
-Both proposals lists link into it. `workspaceProposalListDefault` builds
-``workspaceUrlUtils.getAccountUrl({ network, address }, `proposals/${slug}`, { ws, scope })`` per row and passes it as
-the `href` of `DaoProposalListDefaultItem` / `SppProposalListItem`, which default to `proposalUtils.getProposalUrl`
-so the DAO pages are unaffected. The account comes from the proposal's own DAO, while `ws` and `scope` stay as the
-list has them: a proposal opened from "All accounts" keeps "All accounts" selected. A proposal whose plugin cannot be
-resolved has no slug, so it gets no href and the row renders unlinked.
+Both proposals lists link into it. The rows (`DaoProposalListDefaultItem`, `SppProposalListItem`) build their `href`
+with `proposalUrlUtils.getProposalUrl(route, proposal, dao, slug)`: on a workspace route it is
+`/account/{network}/{address}/proposals/{slug}`, on a DAO route the DAO proposal page. The account comes from the
+proposal's own DAO, while `ws` and `scope` stay as the list has them: a proposal opened from "All accounts" keeps "All
+accounts" selected. A proposal whose plugin cannot be resolved has no slug, so it gets no href and the row renders
+unlinked.
 
 ### Safe support by route
 

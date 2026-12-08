@@ -26,13 +26,13 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import EfpLogo from '../../../../assets/images/efp-logo.svg';
 import { type IMember, useMember } from '../../api/governanceService';
 import { DaoProposalList } from '../../components/daoProposalList';
 import { DelegationSection } from '../../components/delegationSection';
 import { VoteList } from '../../components/voteList';
+import { daoMembersPageFilterParam } from '../daoMembersPage';
 
 export interface IDaoMemberDetailsPageClientProps {
     /**
@@ -203,13 +203,14 @@ export const DaoMemberDetailsPageClient: React.FC<
     });
 
     // The members of the workspace selection inside a workspace, of the DAO on the member's body otherwise.
-    const membersUrl =
-        route.kind === 'workspace'
-            ? workspaceUrlUtils.getSectionUrl('members', route)
-            : daoUtils.withMemberTab(
-                  daoUtils.getDaoUrl(dao, 'members'),
-                  memberSourceId,
-              );
+    const membersUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'members',
+        dao,
+        route.kind === 'dao'
+            ? { [daoMembersPageFilterParam]: memberSourceId }
+            : undefined,
+    );
     const pageBreadcrumbs = [
         ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {

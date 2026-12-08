@@ -22,6 +22,51 @@ describe('proposal URL utilities', () => {
             ).toBe(`/account/${network}/${linkedAddress}/proposals/SPP-1`);
         });
 
+        it('links a proposal of the DAO under its ENS name on a DAO route', () => {
+            const daoProposal = generateProposal({
+                network,
+                daoAddress: address,
+            });
+
+            expect(
+                proposalUrlUtils.getProposalUrl(
+                    { kind: 'dao' },
+                    daoProposal,
+                    dao,
+                    'SPP-1',
+                ),
+            ).toBe(`/dao/${network}/example.eth/proposals/SPP-1`);
+        });
+
+        it('links a proposal of a linked account under that account on a DAO route', () => {
+            expect(
+                proposalUrlUtils.getProposalUrl(
+                    { kind: 'dao' },
+                    proposal,
+                    dao,
+                    'SPP-1',
+                ),
+            ).toBe(`/dao/${network}/${linkedAddress}/proposals/SPP-1`);
+        });
+
+        it('treats the same address on another network as another account', () => {
+            const otherNetworkProposal = generateProposal({
+                network: Network.ETHEREUM_SEPOLIA,
+                daoAddress: address,
+            });
+
+            expect(
+                proposalUrlUtils.getProposalUrl(
+                    { kind: 'dao' },
+                    otherNetworkProposal,
+                    dao,
+                    'SPP-1',
+                ),
+            ).toBe(
+                `/dao/${Network.ETHEREUM_SEPOLIA}/${address}/proposals/SPP-1`,
+            );
+        });
+
         it('returns no workspace link when the proposal slug is unknown', () => {
             expect(
                 proposalUrlUtils.getProposalUrl(

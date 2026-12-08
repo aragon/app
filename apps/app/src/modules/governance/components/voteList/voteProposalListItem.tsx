@@ -6,6 +6,7 @@ import type { IVote } from '@/modules/governance/api/governanceService';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
+import { proposalUrlUtils } from '../../utils/proposalUrlUtils';
 import { proposalUtils } from '../../utils/proposalUtils';
 
 export interface IVoteProposalListItemProps {
@@ -38,29 +39,20 @@ export const VoteProposalListItem: React.FC<IVoteProposalListItemProps> = (
         return null;
     }
 
-    // A parent proposal carries no DAO of its own: it belongs to the DAO of the list, as on the DAO pages.
-    const getWorkspaceProposalUrl = () => {
-        const account =
-            vote.parentProposal == null && vote.proposal != null
-                ? {
-                      network: vote.proposal.network,
-                      address: vote.proposal.daoAddress,
-                  }
-                : dao;
-
-        return account == null
+    // A vote on a proposal links where the proposal lives: its DAO, or the account that owns it, e.g. a linked
+    // account. A parent proposal carries no DAO of its own: it belongs to the DAO of the list, as on the DAO pages.
+    const getParentProposalUrl = () =>
+        dao == null
             ? undefined
             : workspaceUrlUtils.getDaoAccountUrl(
                   route,
-                  account,
+                  dao,
                   `proposals/${slug}`,
               );
-    };
-
     const proposalHref =
-        route.kind === 'workspace'
-            ? getWorkspaceProposalUrl()
-            : proposalUtils.getProposalUrl(proposal, dao);
+        vote.parentProposal == null && vote.proposal != null
+            ? proposalUrlUtils.getProposalUrl(route, vote.proposal, dao, slug)
+            : getParentProposalUrl();
 
     return (
         <VoteProposalDataListItem.Structure

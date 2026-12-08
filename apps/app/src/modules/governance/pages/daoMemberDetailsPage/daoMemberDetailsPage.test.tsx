@@ -283,7 +283,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
             );
         });
 
-        it('redirects a non-checksummed address to the workspace member page inside a workspace, the body as vote', async () => {
+        it('redirects a non-checksummed address to the workspace member page inside a workspace, keeping the body', async () => {
             const element = await createTestComponent({
                 params: Promise.resolve(lowercaseParams),
                 searchParams: Promise.resolve({ members: 'body-id' }),
@@ -291,7 +291,7 @@ describe('<DaoMemberDetailsPage /> component', () => {
             });
 
             expect(getRedirectUrl(element)).toEqual(
-                `/account/${Network.ETHEREUM_MAINNET}/${accountAddress}/members/${memberAddress}?ws=workspace-id&scope=scope-id&vote=body-id`,
+                `/account/${Network.ETHEREUM_MAINNET}/${accountAddress}/members/${memberAddress}?ws=workspace-id&scope=scope-id&members=body-id`,
             );
         });
 

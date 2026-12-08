@@ -2,9 +2,10 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import { useConnectedWalletGuard } from '@/modules/application/hooks/useConnectedWalletGuard';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useDaoExecutePermission } from '@/shared/hooks/useDaoExecutePermission';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 
 export interface IUseExecutePermissionCheckGuardParams {
     /**
@@ -32,6 +33,7 @@ export const useExecutePermissionCheckGuard = (
     const { daoId, exitPath } = params;
 
     const router = useRouter();
+    const route = useDaoRoute();
     const returnTo = useWizardReturnTo();
     const { data: dao } = useDao({ urlParams: { id: daoId } });
     const { hasPermission, isLoading } = useDaoExecutePermission({ dao });
@@ -42,13 +44,16 @@ export const useExecutePermissionCheckGuard = (
         }
 
         if (!hasPermission) {
+            // The transactions of the workspace selection inside a workspace, of the DAO otherwise.
             const transactionsUrl =
-                returnTo ?? exitPath ?? daoUtils.getDaoUrl(dao, 'transactions');
+                returnTo ??
+                exitPath ??
+                workspaceUrlUtils.getDaoSectionUrl(route, 'transactions', dao);
             if (transactionsUrl != null) {
                 router.replace(transactionsUrl);
             }
         }
-    }, [dao, exitPath, hasPermission, isLoading, returnTo, router]);
+    }, [dao, exitPath, hasPermission, isLoading, returnTo, route, router]);
 
     const { check: checkWalletConnected } = useConnectedWalletGuard({
         onSuccess: checkPermission,

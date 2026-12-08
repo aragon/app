@@ -69,7 +69,7 @@ describe('workspaceUrl utils', () => {
             );
         });
 
-        it('returns the workspace member page with a checksummed member and the body as vote on a workspace route', () => {
+        it('returns the workspace member page with a checksummed member and the body as members on a workspace route', () => {
             expect(
                 workspaceUrlUtils.getMemberUrl(
                     workspaceRoute,
@@ -78,7 +78,7 @@ describe('workspaceUrl utils', () => {
                     { body: 'body-id' },
                 ),
             ).toEqual(
-                `/account/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?ws=abc&scope=${scope}&vote=body-id`,
+                `/account/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?ws=abc&scope=${scope}&members=body-id`,
             );
         });
 
@@ -142,6 +142,33 @@ describe('workspaceUrl utils', () => {
             expect(
                 workspaceUrlUtils.getDaoSectionUrl(daoRoute, 'proposals'),
             ).toBeUndefined();
+        });
+    });
+
+    describe('getDaoOverviewUrl', () => {
+        it('returns the dashboard of the DAO, under its ENS name, on a DAO route', () => {
+            expect(
+                workspaceUrlUtils.getDaoOverviewUrl(daoRoute, {
+                    ...account,
+                    ens: 'kestrel.dao.eth',
+                }),
+            ).toEqual(
+                `/dao/${Network.ETHEREUM_MAINNET}/kestrel.dao.eth/dashboard`,
+            );
+        });
+
+        it('returns the overview scoped to the DAO itself on a workspace route, keeping the workspace', () => {
+            const otherScope = `${Network.ETHEREUM_SEPOLIA}-0x0000000000000000000000000000000000000001`;
+
+            expect(
+                workspaceUrlUtils.getDaoOverviewUrl(
+                    { kind: 'workspace', ws: 'abc', scope: otherScope },
+                    {
+                        network: Network.ETHEREUM_MAINNET,
+                        address: lowercaseAddress,
+                    },
+                ),
+            ).toEqual(`/overview?ws=abc&scope=${scope}`);
         });
     });
 

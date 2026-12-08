@@ -9,6 +9,7 @@ import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { Carousel } from '@/shared/components/carousel';
 import { Container } from '@/shared/components/container';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import type { IDaoPageHeaderProps } from '@/shared/utils/daoUtils';
 import BackgroundImage from '../../assets/xmaquina_bg.jpg';
 import DroidImage from '../../assets/xmaquina_droid.webp';
@@ -26,8 +27,9 @@ export const XmaquinaPageHeader: React.FC<IXmaquinaPageHeaderProps> = (
     const userName = useResolveAddressText(address);
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
-    const actions = useMemo(() => getActions(dao), [dao]);
+    const actions = useMemo(() => getActions(dao, route), [dao, route]);
 
     return (
         <header

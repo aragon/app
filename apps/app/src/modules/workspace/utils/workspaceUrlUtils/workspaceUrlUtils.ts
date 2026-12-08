@@ -91,9 +91,9 @@ class WorkspaceUrlUtils {
     /**
      * URL of the page of a member of an account.
      *
-     * The body the membership is read under travels the way each page reads it: `members` on the DAO page
-     * (`daoUtils.withMemberTab`), `vote` on the workspace page, which hands it to the DAO page. Either takes the tab ID
-     * of the body (`daoUtils.getPluginTabId`) or its plain address.
+     * The body the membership is read under travels as `members` on both routes (`daoUtils.withMemberTab` on the DAO
+     * page; the workspace page hands it to the DAO page), as the tab ID of the body (`daoUtils.getPluginTabId`) or its
+     * plain address. It is kept apart from `vote`, the tab of the member page's vote list, which opens on the same body.
      * @param route - Route the link is built on.
      * @param account - Account the member belongs to; on a workspace route its address must be valid, as it is
      * checksummed.
@@ -120,7 +120,7 @@ class WorkspaceUrlUtils {
                   account,
                   `members/${getAddress(address)}`,
                   route,
-                  { vote: body },
+                  { members: body },
               )
             : undefined;
     };
@@ -150,6 +150,25 @@ class WorkspaceUrlUtils {
 
         return daoUrl == null ? undefined : this.buildUrl(daoUrl, {}, query);
     };
+
+    /**
+     * URL of the overview of a given DAO: its dashboard on a DAO route; inside a workspace, the overview scoped to that
+     * DAO, keeping the workspace. Unlike `getDaoSectionUrl`, which keeps the current scope, it opens the DAO itself, so
+     * a DAO the workspace does not hold opens as an external account, which the banner offers to add (ADR, "Scope").
+     * @param route - Route the link is built on.
+     * @param dao - DAO to open; on a workspace route its address must be valid, as it is checksummed.
+     * @returns The DAO overview URL.
+     */
+    getDaoOverviewUrl = (
+        route: DaoRoute,
+        dao: IWorkspaceNetworkAddress & Partial<Pick<IDao, 'ens'>>,
+    ): string =>
+        route.kind === 'workspace'
+            ? this.getSectionUrl('overview', {
+                  ws: route.ws,
+                  scope: this.buildScope(dao),
+              })
+            : daoUtils.getDaoUrl(dao, 'dashboard')!;
 
     /**
      * Route of a workspace page rendered on the server, which cannot read the route of the client.
