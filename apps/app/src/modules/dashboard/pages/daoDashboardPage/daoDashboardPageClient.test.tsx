@@ -12,6 +12,7 @@ import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
 import * as useDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoMetrics,
@@ -19,14 +20,13 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { DashboardOnboarded } from '../../components/dashboardOnboarded';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
 } from './daoDashboardPageClient';
 
 jest.mock('../../components/dashboardOnboarded', () => ({
-    DashboardOnboarded: jest.fn(() => <p>dashboard-onboarded</p>),
+    DashboardOnboarded: () => <p>dashboard-onboarded</p>,
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
@@ -81,6 +81,7 @@ describe('<DaoDashboardPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoDashboardPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoDashboardPageClientProps = {
             daoId: 'dao-id',
@@ -91,7 +92,9 @@ describe('<DaoDashboardPageClient /> component', () => {
         return (
             <GukModulesProvider>
                 <FeatureFlagsProvider>
-                    <DaoDashboardPageClient {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <DaoDashboardPageClient {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </FeatureFlagsProvider>
             </GukModulesProvider>
         );
@@ -114,6 +117,32 @@ describe('<DaoDashboardPageClient /> component', () => {
         ).toHaveAttribute(
             'href',
             '/dao/ethereum-mainnet/somedao.dao.eth/permissions',
+        );
+    });
+
+    it('links the permissions to the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: /daoDashboardPage.aside.details.permissions/,
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/permissions?ws=abc&scope=scope-id`,
         );
     });
 
@@ -182,16 +211,6 @@ describe('<DaoDashboardPageClient /> component', () => {
     it('renders the sections of an onboarded DAO', () => {
         render(createTestComponent());
         expect(screen.getByText('dashboard-onboarded')).toBeInTheDocument();
-    });
-
-    it('hands the sections the workspace selection of the page', () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-        render(createTestComponent({ workspaceParams }));
-
-        expect(DashboardOnboarded).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-            undefined,
-        );
     });
 
     it('renders the dao information', () => {

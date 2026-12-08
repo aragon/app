@@ -4,7 +4,6 @@ import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IPageSearchParams } from '@/shared/types';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
-import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceAccountOverviewPage } from '../workspaceAccountOverviewPage/workspaceAccountOverviewPage';
 import { WorkspaceDetailsPageClient } from './workspaceDetailsPageClient';
 
@@ -39,14 +38,7 @@ export const WorkspaceDetailsPage: React.FC<
     );
 
     if (scopeAccount != null) {
-        return (
-            <WorkspaceAccountOverviewPage
-                account={scopeAccount}
-                workspaceParams={workspaceUrlUtils.getUrlParams(
-                    pageSearchParams,
-                )}
-            />
-        );
+        return <WorkspaceAccountOverviewPage account={scopeAccount} />;
     }
 
     return (

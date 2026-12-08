@@ -25,6 +25,7 @@ import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
@@ -128,6 +129,11 @@ export const WorkspaceExternalAccountBanner: React.FC<
               );
 
     const handleAdded = async (target: IWorkspace) => {
+        workspaceAnalyticsUtils.trackAccountAdded(
+            account,
+            'external',
+            target.id,
+        );
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspaceList(),
@@ -147,11 +153,13 @@ export const WorkspaceExternalAccountBanner: React.FC<
         }
     };
 
-    const addToWorkspace = (targetId: string) =>
+    const addToWorkspace = (targetId: string) => {
+        workspaceAnalyticsUtils.trackAccountAddStart('external', 1);
         addWorkspaceAccount(
             { urlParams: { id: targetId }, body: { account } },
             { onSuccess: handleAdded },
         );
+    };
 
     const handleAddToCurrent = () => addToWorkspace(workspaceId);
 

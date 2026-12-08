@@ -1,9 +1,11 @@
 import { QueryClient } from '@tanstack/react-query';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { daoOverridesOptions } from '@/shared/api/cmsService';
 import { daoService } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { RedirectToUrl } from '@/shared/components/redirectToUrl';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { daoVisibilityUtils } from '@/shared/utils/daoVisibilityUtils';
@@ -16,13 +18,24 @@ export interface IDaoProcessDetailsPageProps {
      * DAO member page parameters.
      */
     params: Promise<IDaoProcessDetailsPageParams>;
+    /**
+     * Route of the page, a workspace route when the page is one of a workspace account. A server page cannot read the
+     * route of the client, so the workspace page passes it.
+     */
+    route?: DaoRoute;
 }
 
 export const DaoProcessDetailsPage: React.FC<
     IDaoProcessDetailsPageProps
 > = async (props) => {
-    const { params } = props;
+    const { params, route = { kind: 'dao' } } = props;
     const { slug, addressOrEns, network } = await params;
+    // The settings of the account the process belongs to, inside the workspace when the page runs in one.
+    const settingsUrl = workspaceUrlUtils.getDaoAccountUrl(
+        route,
+        { network, address: addressOrEns },
+        'settings',
+    );
 
     const daoId = await daoUtils.resolveDaoId({ addressOrEns, network });
     const dao = await daoService.getDao({ urlParams: { id: daoId } });
@@ -45,7 +58,6 @@ export const DaoProcessDetailsPage: React.FC<
     );
 
     if (plugins.length === 0 && allMatchingPlugins.length > 0) {
-        const settingsUrl = `/dao/${network}/${addressOrEns}/settings`;
         return <RedirectToUrl url={settingsUrl} />;
     }
 
@@ -57,11 +69,9 @@ export const DaoProcessDetailsPage: React.FC<
         );
         const parsedError = errorUtils.serialize(error);
         const errorNamespace = 'app.settings.daoProcessDetailsPage.error';
-        const actionLink = `/dao/${network}/${addressOrEns}/settings`;
-
         return (
             <Page.Error
-                actionLink={actionLink}
+                actionLink={settingsUrl}
                 error={parsedError}
                 errorNamespace={errorNamespace}
             />

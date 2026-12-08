@@ -1,10 +1,12 @@
 import { renderHook } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import { createElement, type PropsWithChildren } from 'react';
 import * as daoService from '@/shared/api/daoService';
 import { type IDaoPlugin, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -55,7 +57,7 @@ describe('useCreateProposalAction hook', () => {
         useRouterSpy.mockReturnValue({ push } as unknown as AppRouterInstance);
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         usePermissionCheckGuardSpy.mockReturnValue({ check, result: false });
-        usePathnameSpy.mockReturnValue('/overview');
+        usePathnameSpy.mockReturnValue('/dao/mainnet/example/dashboard');
         useSearchParamsSpy.mockReturnValue(
             new URLSearchParams('ws=abc&scope=s') as unknown as ReturnType<
                 typeof NextNavigation.useSearchParams
@@ -77,14 +79,17 @@ describe('useCreateProposalAction hook', () => {
 
     const renderCreateProposalAction = (
         params?: Partial<IUseCreateProposalActionParams>,
+        wrapper?: React.ComponentType<PropsWithChildren>,
     ) =>
-        renderHook(() =>
-            useCreateProposalAction({
-                daoId: 'dao-id',
-                activePlugin: pluginTab,
-                plugins: [pluginTab],
-                ...params,
-            }),
+        renderHook(
+            () =>
+                useCreateProposalAction({
+                    daoId: 'dao-id',
+                    activePlugin: pluginTab,
+                    plugins: [pluginTab],
+                    ...params,
+                }),
+            { wrapper },
         );
 
     it('guards the proposal creation with the permission check of the selected process', () => {
@@ -112,6 +117,7 @@ describe('useCreateProposalAction hook', () => {
 
     it('opens the create-proposal page inside the workspace, returning to the current page, when given a workspace selection', () => {
         usePermissionCheckGuardSpy.mockReturnValue({ check, result: true });
+        usePathnameSpy.mockReturnValue('/overview');
         const daoAddress = '0x1234567890123456789012345678901234567890';
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
@@ -121,9 +127,15 @@ describe('useCreateProposalAction hook', () => {
                 }),
             }),
         );
-        const { result } = renderCreateProposalAction({
-            workspaceParams: { ws: 'abc', scope: 's' },
-        });
+        const { result } = renderCreateProposalAction(
+            undefined,
+            ({ children }) =>
+                createElement(
+                    DaoRouteContext.Provider,
+                    { value: { kind: 'workspace', ws: 'abc', scope: 's' } },
+                    children,
+                ),
+        );
 
         const returnTo = encodeURIComponent('/overview?ws=abc&scope=s');
         const workspaceUrl = `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/create/0xPlugin/proposal?ws=abc&scope=s&returnTo=${returnTo}`;

@@ -1,18 +1,22 @@
 import { invariant } from '@aragon/gov-ui-kit';
 import type { Hex } from 'viem';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
+import type { IDao } from '@/shared/api/daoService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWizardDetailsDialogStep,
     WizardDetailsDialog,
 } from '@/shared/components/wizardDetailsDialog';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useHelpCenterLink } from '@/shared/hooks/useHelpCenterLink';
 
 export interface ICreateProcessDetailsDialogParams {
     /**
-     * URL of the DAO to create the governance process for.
+     * DAO to create the governance process for. The wizard link is built on the route the dialog was opened on: the
+     * wizard of the DAO, or of the workspace account inside a workspace.
      */
-    daoUrl?: string;
+    dao?: Pick<IDao, 'network' | 'address'> & Partial<Pick<IDao, 'ens'>>;
     /**
      * Plugin address used to create a proposal for adding a new process.
      */
@@ -36,9 +40,10 @@ export const CreateProcessDetailsDialog: React.FC<
         location.params != null,
         'CreateProcessDetailsDialog: required parameters must be set.',
     );
-    const { daoUrl, pluginAddress, onActionClick } = location.params;
+    const { dao, pluginAddress, onActionClick } = location.params;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     // Staged governance processes on the help center, the SPP page of the developer portal while
     // the help center is off.
@@ -85,8 +90,12 @@ export const CreateProcessDetailsDialog: React.FC<
             steps={steps}
             title={t('app.createDao.createProcessDetailsDialog.title')}
             wizardLink={
-                pluginAddress && daoUrl
-                    ? `${daoUrl}/create/${pluginAddress}/process`
+                pluginAddress
+                    ? workspaceUrlUtils.getDaoAccountUrl(
+                          route,
+                          dao,
+                          `create/${pluginAddress}/process`,
+                      )
                     : undefined
             }
         />

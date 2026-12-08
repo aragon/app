@@ -17,6 +17,7 @@ import {
     TransactionDialog,
 } from '@/shared/components/transactionDialog';
 import * as useDaoPlugins from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import * as useSlotSingleFunction from '@/shared/hooks/useSlotSingleFunction';
 import {
     generateDao,
@@ -97,8 +98,10 @@ describe('<PublishProposalDialog /> component', () => {
         },
     });
 
+    // The route the dialog was opened on, which `DialogRoot` provides to it.
     const createTestComponent = (
         props?: Partial<IPublishProposalDialogProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IPublishProposalDialogProps = {
             location: { id: 'test' },
@@ -107,7 +110,9 @@ describe('<PublishProposalDialog /> component', () => {
 
         return (
             <GukModulesProvider>
-                <PublishProposalDialog {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <PublishProposalDialog {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -143,6 +148,46 @@ describe('<PublishProposalDialog /> component', () => {
         );
     });
 
+    const mainDaoAddress = '0x0000000000000000000000000000000000000001';
+    const linkedDaoAddress = '0x0000000000000000000000000000000000000002';
+
+    it.each([
+        { plugin: 'of the DAO', daoAddress: undefined, target: mainDaoAddress },
+        {
+            plugin: 'of a linked account',
+            daoAddress: linkedDaoAddress,
+            target: linkedDaoAddress,
+        },
+    ])(
+        'passes the DAO the proposal is created in as analytics private props, for a plugin $plugin',
+        ({ daoAddress, target }) => {
+            const network = DaoService.Network.ETHEREUM_MAINNET;
+            const dao = generateDao({ network, address: mainDaoAddress });
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({ data: dao }),
+            );
+            const location = generateDialogLocation({
+                daoId: `${network}-${mainDaoAddress}`,
+                plugin: generateDaoPlugin({ daoAddress }),
+            });
+            render(createTestComponent({ location }));
+
+            expect(TransactionDialog).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    analytics: {
+                        flow: 'create_proposal',
+                        transactionTypeEvent: 'governance_proposal_create',
+                        privateProps: {
+                            targetNetwork: network,
+                            targetAddress: target,
+                        },
+                    },
+                }),
+                undefined,
+            );
+        },
+    );
+
     it('falls back to the proposals of the DAO while indexing, or to the given indexing fallback URL', () => {
         const dao = generateDao({ address: '0xabc' });
         useDaoSpy.mockReturnValue(
@@ -172,7 +217,8 @@ describe('<PublishProposalDialog /> component', () => {
         const network = DaoService.Network.ETHEREUM_MAINNET;
         const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
         const linkedAddress = '0x9fC3dc011b461664c835F2527fffb1169b3C213e';
-        const workspaceParams = {
+        const route = {
+            kind: 'workspace' as const,
             ws: 'workspace-id',
             scope: `${network}-${daoAddress}`,
         };
@@ -203,8 +249,8 @@ describe('<PublishProposalDialog /> component', () => {
         });
 
         it('links to the new proposal on its account page inside a workspace, keeping the selection', () => {
-            const location = generateDialogLocation({ workspaceParams });
-            render(createTestComponent({ location }));
+            const location = generateDialogLocation();
+            render(createTestComponent({ location }, route));
             expect(getSuccessHref('abc')).toEqual(
                 `/account/${network}/${daoAddress}/proposals/ABC?ws=workspace-id&scope=${network}-${daoAddress}`,
             );
@@ -214,11 +260,8 @@ describe('<PublishProposalDialog /> component', () => {
             const plugin = generateDaoPlugin({
                 daoAddress: linkedAddress.toLowerCase(),
             });
-            const location = generateDialogLocation({
-                workspaceParams,
-                plugin,
-            });
-            render(createTestComponent({ location }));
+            const location = generateDialogLocation({ plugin });
+            render(createTestComponent({ location }, route));
             expect(getSuccessHref('abc')).toEqual(
                 `/account/${network}/${linkedAddress}/proposals/ABC?ws=workspace-id&scope=${network}-${daoAddress}`,
             );
@@ -226,11 +269,8 @@ describe('<PublishProposalDialog /> component', () => {
 
         it('links to the indexing fallback inside a workspace when the slug is unknown', () => {
             const indexingFallbackUrl = `/proposals?scope=${network}-${daoAddress}`;
-            const location = generateDialogLocation({
-                workspaceParams,
-                indexingFallbackUrl,
-            });
-            render(createTestComponent({ location }));
+            const location = generateDialogLocation({ indexingFallbackUrl });
+            render(createTestComponent({ location }, route));
             expect(getSuccessHref()).toEqual(indexingFallbackUrl);
         });
     });

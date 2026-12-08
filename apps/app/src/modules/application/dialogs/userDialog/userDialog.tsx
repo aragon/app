@@ -5,10 +5,11 @@ import {
     IconType,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { exploreDaoFilterParam } from '@/modules/explore/components/exploreDaos/exploreDaos';
 import { exploreDaosSectionId } from '@/modules/explore/pages/exploreDaosPage';
+import { useWorkspaceMemberUrl } from '@/modules/workspace/hooks/useWorkspaceMemberUrl';
 import {
     type IDialogComponentProps,
     useDialogContext,
@@ -37,11 +38,7 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
     } = useConnectedUser();
 
     const router = useRouter();
-    const { network, addressOrEns } = useParams<{
-        network?: string;
-        addressOrEns?: string;
-    }>();
-
+    const memberProfileHref = useWorkspaceMemberUrl(address);
     const handleMyDaosClick = () => {
         router.push(
             `/?${exploreDaoFilterParam}=member#${exploreDaosSectionId}`,
@@ -61,10 +58,6 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
     }
 
     const hasAragonProfile = ensName != null;
-    const memberProfileHref =
-        network != null && addressOrEns != null
-            ? `/dao/${network}/${addressOrEns}/members/${address}`
-            : undefined;
     const avatar = (
         <MemberAvatar
             address={address}

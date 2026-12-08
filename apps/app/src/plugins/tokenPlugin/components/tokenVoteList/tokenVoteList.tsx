@@ -13,9 +13,10 @@ import type { IGetVoteListParams } from '@/modules/governance/api/governanceServ
 import type { IVoteListProps } from '@/modules/governance/components/voteList';
 import { VoteProposalListItem } from '@/modules/governance/components/voteList';
 import { useVoteListData } from '@/modules/governance/hooks/useVoteListData';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { type ITokenVote, VoteOption } from '../../types';
 
 export interface ITokenVoteListProps extends IVoteListProps {
@@ -46,6 +47,16 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
         voteList,
     } = useVoteListData<ITokenVote>(initialParams);
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    const route = useDaoRoute();
+
+    // The member page of the voter, on the body the votes were cast with: the DAO page on a DAO route, the workspace
+    // one inside a workspace.
+    const getVoterHref = (voter: string) =>
+        dao == null
+            ? undefined
+            : workspaceUrlUtils.getMemberUrl(route, dao, voter, {
+                  body: initialParams.queryParams.pluginAddress,
+              });
 
     return (
         <DataListRoot
@@ -90,7 +101,7 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
                         />
                     ) : (
                         <TokenVoteItem
-                            dao={dao}
+                            href={getVoterHref(vote.member.address)}
                             isVeto={isVeto}
                             key={vote.transactionHash}
                             vote={vote}
@@ -110,17 +121,17 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
  */
 const TokenVoteItem: React.FC<{
     vote: ITokenVote;
-    dao: ReturnType<typeof useDao>['data'];
+    href?: string;
     voteIndicator: VoteIndicator;
     voteIndicatorDescription?: string;
     isVeto?: boolean;
 }> = (props) => {
-    const { vote, dao, voteIndicator, voteIndicatorDescription, isVeto } =
+    const { vote, href, voteIndicator, voteIndicatorDescription, isVeto } =
         props;
 
     return (
         <VoteDataListItem.Structure
-            href={daoUtils.getDaoUrl(dao, `members/${vote.member.address}`)}
+            href={href}
             isVeto={isVeto}
             tokenSymbol={vote.token.symbol}
             voteIndicator={voteIndicator}

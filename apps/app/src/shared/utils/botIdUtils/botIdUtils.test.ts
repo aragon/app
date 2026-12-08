@@ -27,18 +27,18 @@ describe('botId utils', () => {
         logErrorSpy.mockReset();
     });
 
-    describe('shouldReject', () => {
-        it('returns false and counts nothing for a human request', async () => {
+    describe('check', () => {
+        it('returns allowed and counts nothing for a human request', async () => {
             checkBotIdMock.mockResolvedValue({ isBot: false });
             await expect(
-                botIdUtils.shouldReject('rpc', { onError: 'allow' }),
-            ).resolves.toBe(false);
+                botIdUtils.check('rpc', { onError: 'allow' }),
+            ).resolves.toBe('allowed');
             expect(incrementCounterSpy).not.toHaveBeenCalled();
         });
 
         it('runs the basic check level regardless of the project setting', async () => {
             checkBotIdMock.mockResolvedValue({ isBot: false });
-            await botIdUtils.shouldReject('rpc', { onError: 'allow' });
+            await botIdUtils.check('rpc', { onError: 'allow' });
             expect(checkBotIdMock).toHaveBeenCalledWith({
                 advancedOptions: { checkLevel: 'basic' },
             });
@@ -48,13 +48,13 @@ describe('botId utils', () => {
             ['no-challenge', {}],
             ['rejected', { 'x-is-human': '{"b":0,"d":0}' }],
         ])(
-            'returns true and counts a blocked request with the source and the %s stage',
+            'returns rejected and counts a blocked request with the source and the %s stage',
             async (stage, requestHeaders) => {
                 checkBotIdMock.mockResolvedValue({ isBot: true });
                 mockRequestHeaders(requestHeaders);
                 await expect(
-                    botIdUtils.shouldReject('backend', { onError: 'allow' }),
-                ).resolves.toBe(true);
+                    botIdUtils.check('backend', { onError: 'allow' }),
+                ).resolves.toBe('rejected');
                 expect(incrementCounterSpy).toHaveBeenCalledWith(
                     'botid.detection',
                     { source: 'backend', stage, action: 'blocked' },
@@ -62,15 +62,15 @@ describe('botId utils', () => {
             },
         );
 
-        it('lets a request that failed the challenge through when the options allow it, and counts it', async () => {
+        it('returns allowed-automated for a failed challenge the options let through, and counts it', async () => {
             checkBotIdMock.mockResolvedValue({ isBot: true });
             mockRequestHeaders({ 'x-is-human': '{"b":0,"d":0}' });
             await expect(
-                botIdUtils.shouldReject('rpc', {
+                botIdUtils.check('rpc', {
                     onError: 'allow',
                     onFailedChallenge: 'allow',
                 }),
-            ).resolves.toBe(false);
+            ).resolves.toBe('allowed-automated');
             expect(incrementCounterSpy).toHaveBeenCalledWith(
                 'botid.detection',
                 { source: 'rpc', stage: 'rejected', action: 'allowed' },
@@ -80,23 +80,23 @@ describe('botId utils', () => {
         it('rejects a request without the challenge even when a failed challenge is allowed', async () => {
             checkBotIdMock.mockResolvedValue({ isBot: true });
             await expect(
-                botIdUtils.shouldReject('rpc', {
+                botIdUtils.check('rpc', {
                     onError: 'allow',
                     onFailedChallenge: 'allow',
                 }),
-            ).resolves.toBe(true);
+            ).resolves.toBe('rejected');
         });
 
         it.each([
-            ['allow', false],
-            ['reject', true],
+            ['allow', 'allowed'],
+            ['reject', 'rejected'],
         ] as const)(
-            'resolves a failed check with the %s policy and logs the error',
+            'resolves a failed check with the %s policy as %s and logs the error',
             async (onError, expected) => {
                 const error = new Error('BotID classification unavailable');
                 checkBotIdMock.mockRejectedValue(error);
                 await expect(
-                    botIdUtils.shouldReject('rpc', { onError }),
+                    botIdUtils.check('rpc', { onError }),
                 ).resolves.toBe(expected);
                 expect(logErrorSpy).toHaveBeenCalledWith(error, {
                     context: { module: 'botIdUtils', source: 'rpc' },
@@ -104,6 +104,24 @@ describe('botId utils', () => {
                 expect(incrementCounterSpy).not.toHaveBeenCalled();
             },
         );
+    });
+
+    describe('shouldReject', () => {
+        it('returns true for a rejected request only', async () => {
+            const checkSpy = jest.spyOn(botIdUtils, 'check');
+            const options = { onError: 'allow' } as const;
+            checkSpy
+                .mockResolvedValueOnce('rejected')
+                .mockResolvedValueOnce('allowed-automated');
+            await expect(botIdUtils.shouldReject('rpc', options)).resolves.toBe(
+                true,
+            );
+            await expect(botIdUtils.shouldReject('rpc', options)).resolves.toBe(
+                false,
+            );
+            expect(checkSpy).toHaveBeenCalledWith('rpc', options);
+            checkSpy.mockRestore();
+        });
     });
 
     describe('assertHuman', () => {

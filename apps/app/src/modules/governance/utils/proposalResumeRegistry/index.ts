@@ -1,1 +1,4 @@
-export { proposalResumeRegistry } from './proposalResumeRegistry';
+export {
+    type IProposalResumeEntry,
+    proposalResumeRegistry,
+} from './proposalResumeRegistry';

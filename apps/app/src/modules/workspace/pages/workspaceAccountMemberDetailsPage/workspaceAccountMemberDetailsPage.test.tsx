@@ -222,20 +222,22 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
     });
 
     // The rows of the member lists name the body they stood for, which is the whole question the lookup answers. It
-    // rides on the parameter the page already carries for its vote list, so one value picks both.
-    it('hands the member page the workspace selection of the URL', async () => {
+    // rides on `members`, as on the DAO member page, apart from `vote`, the tab of the page's vote list.
+    it('hands the member page the workspace route of the URL', async () => {
         render(
             await createTestComponent({
                 searchParams: Promise.resolve({
                     ws: 'abc',
                     scope,
-                    vote: 'linked-body',
+                    members: 'linked-body',
                 }),
             }),
         );
 
         expect(daoMemberDetailsPageMock).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams: { ws: 'abc', scope } }),
+            expect.objectContaining({
+                route: { kind: 'workspace', ws: 'abc', scope },
+            }),
             undefined,
         );
     });
@@ -244,13 +246,29 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         const linkedBody = '0x3333333333333333333333333333333333333333-slug';
         render(
             await createTestComponent({
-                searchParams: Promise.resolve({ vote: linkedBody }),
+                searchParams: Promise.resolve({ members: linkedBody }),
             }),
         );
 
         expect(getMemberListSpy).not.toHaveBeenCalled();
         await expect(readHandedSearchParams()).resolves.toEqual({
             members: linkedBody,
+        });
+    });
+
+    // The vote list rewrites `vote` when its tab changes, so a reload must not read the membership under that tab.
+    it('ignores the tab of the vote list when picking the body', async () => {
+        render(
+            await createTestComponent({
+                searchParams: Promise.resolve({
+                    vote: '0x3333333333333333333333333333333333333333-slug',
+                }),
+            }),
+        );
+
+        expect(getMemberListSpy).toHaveBeenCalled();
+        await expect(readHandedSearchParams()).resolves.toEqual({
+            members: governanceAddress,
         });
     });
 
@@ -263,7 +281,7 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         render(
             await createTestComponent({
                 searchParams: Promise.resolve({
-                    vote: '0x3333333333333333333333333333333333333333-slug',
+                    members: '0x3333333333333333333333333333333333333333-slug',
                 }),
             }),
         );
@@ -280,7 +298,10 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         render(
             await createTestComponent({
                 searchParams: Promise.resolve({
-                    vote: ['0x3333333333333333333333333333333333333333', '0x4'],
+                    members: [
+                        '0x3333333333333333333333333333333333333333',
+                        '0x4',
+                    ],
                 }),
             }),
         );
@@ -303,7 +324,6 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
                 }),
             ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 
-            expect(notFoundMock).toHaveBeenCalled();
             expect(redirectMock).not.toHaveBeenCalled();
             expect(daoMemberDetailsPageMock).not.toHaveBeenCalled();
         });

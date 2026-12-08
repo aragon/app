@@ -6,7 +6,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { useIndexedProposalStatus } from '@/modules/governance/hooks/useIndexedProposalStatus';
-import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { PluginInterfaceType, useDao } from '@/shared/api/daoService';
 import { usePinJson } from '@/shared/api/ipfsService/mutations';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -19,8 +19,10 @@ import {
     type TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IPublishProposalDialogProps } from './publishProposalDialog.api';
 import { publishProposalDialogUtils } from './publishProposalDialogUtils';
 
@@ -52,17 +54,17 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
         translationNamespace,
         transactionInfo,
         indexingFallbackUrl,
-        workspaceParams,
     } = location.params;
 
     const { title, summary } = proposal;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
     // Where the dialog leads when the new proposal has no page to open: not indexed in time, or no slug yet.
     const proposalsFallbackUrl =
-        indexingFallbackUrl ?? daoUtils.getDaoUrl(dao, 'proposals');
+        indexingFallbackUrl ?? proposalUrlUtils.getProposalsUrl(route, dao);
     const [indexedProposalSlug, setIndexedProposalSlug] = useState<string>();
     const proposalDaoId = daoUtils.resolvePluginDaoId(daoId, plugin, dao);
     const rendersProposalStatusCard =
@@ -129,38 +131,14 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
     // slug resolves in the correct DAO context.
     const getProposalsLink = ({
         slug,
-    }: IBuildTransactionDialogSuccessLinkHref) => {
-        // The slug can be absent if the success link is built before the proposal
-        // slug resolves — fall back to the proposals list instead of crashing.
-        const proposalPath = slug
-            ? `proposals/${slug.toUpperCase()}`
-            : 'proposals';
-
-        // Inside a workspace the proposal opens on the page of the account it lives on, its linked account for a
-        // linked-account plugin, keeping the workspace selection. Without a slug there is no proposal page to open.
-        if (workspaceParams != null && dao != null) {
-            if (!slug) {
-                return proposalsFallbackUrl!;
-            }
-
-            const account = {
-                network: dao.network,
-                address: plugin.daoAddress ?? dao.address,
-            };
-
-            return workspaceUrlUtils.getAccountUrl(
-                account,
-                proposalPath,
-                workspaceParams,
-            );
-        }
-
-        if (daoUtils.isLinkedAccountPlugin(plugin, dao)) {
-            return `/dao/${dao!.network}/${plugin.daoAddress}/${proposalPath}`;
-        }
-
-        return daoUtils.getDaoUrl(dao, proposalPath)!;
-    };
+    }: IBuildTransactionDialogSuccessLinkHref) =>
+        proposalUrlUtils.getPublishedProposalUrl(
+            route,
+            dao,
+            plugin,
+            slug,
+            proposalsFallbackUrl,
+        )!;
 
     const customSteps: ITransactionDialogStep<PublishProposalStep>[] = useMemo(
         () => [
@@ -212,6 +190,9 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             analytics={{
                 flow: 'create_proposal',
                 transactionTypeEvent: 'governance_proposal_create',
+                privateProps: plausibleAnalyticsUtils.getPrivateProps(
+                    daoUtils.parseDaoId(proposalDaoId),
+                ),
             }}
             customSteps={customSteps}
             description={t(`${namespace}.description`)}

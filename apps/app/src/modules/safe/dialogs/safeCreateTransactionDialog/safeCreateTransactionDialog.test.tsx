@@ -31,6 +31,7 @@ import {
     generateSafeInfoResponse,
     generateSafeNextNonceResponse,
 } from '@/shared/testUtils/generators/safeResponse';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import { safeDialogsDefinitions } from '../../constants/safeDialogsDefinitions';
 import {
@@ -815,6 +816,209 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         ).toBeInTheDocument();
         expect(getCreateButton()).toBeEnabled();
         expect(ownerKit.signTypedData).not.toHaveBeenCalled();
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        // Exact props: the Safe and the hash reach the private props only.
+        const props = {
+            network,
+            actionCount: actions.length,
+            simulationStatus: 'not_run',
+        };
+        const simulatedCalls = actions.map(({ to, data, value }) => ({
+            to,
+            data,
+            value,
+        }));
+        const privateProps = {
+            targetNetwork: network,
+            targetAddress: safeAddress,
+            safeTxHash,
+        };
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks the attempt and its success once', async () => {
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_create_start',
+                props,
+                privateProps,
+            );
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                2,
+                'safe_transaction_create_success',
+                props,
+                privateProps,
+            );
+        });
+
+        it('carries the result of a simulation of the calls created through the attempt', async () => {
+            render(
+                createTestComponent({
+                    simulation: { actions: simulatedCalls, status: 'failed' },
+                }),
+            );
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_create_start',
+                { ...props, simulationStatus: 'failed' },
+                privateProps,
+            );
+        });
+
+        it('tracks a signature rejected in the wallet as a failed attempt, and the retry as a new one', async () => {
+            ownerKit.signTypedData.mockRejectedValueOnce(
+                new UserRejectedRequestError(new Error('User rejected.')),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.signatureRejected`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, step: 'sign', status: 'wallet_rejected' },
+                privateProps,
+            );
+
+            await userEvent.click(getCreateButton());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'safe_transaction_create_start',
+                'safe_transaction_create_failed',
+                'safe_transaction_create_start',
+                'safe_transaction_create_success',
+            ]);
+        });
+
+        it('tracks the check a failed attempt stopped at', async () => {
+            ownerKit.getOwners.mockResolvedValue([otherOwner]);
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${signingTranslationKey}.notOwner`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, errorClass: 'Error', step: 'check' },
+                privateProps,
+            );
+        });
+
+        it('tracks a proposal the service refused as failed on submit', async () => {
+            proposeSafeTransactionSpy.mockRejectedValue(
+                new SafeServiceError(
+                    SafeServiceErrorCode.UPSTREAM_ERROR,
+                    'Refused',
+                    422,
+                ),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText('Refused');
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, errorClass: 'Error', step: 'submit' },
+                privateProps,
+            );
+        });
+
+        it('tracks a queue changed since the review as a failed attempt with its status', async () => {
+            render(createTestComponent());
+            const button = await confirmReview();
+            ownerKit.getNonce.mockResolvedValue(7);
+
+            await userEvent.click(button);
+            await screen.findByText(`${translationKey}.queueChanged`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, step: 'check', status: 'queue_changed' },
+                privateProps,
+            );
+        });
+
+        it('tracks a proposal without an answer as a success once the re-check finds it, never as failed', async () => {
+            proposeSafeTransactionSpy.mockRejectedValue(
+                new TypeError('Failed to fetch'),
+            );
+            findTransactionSpy.mockResolvedValue(undefined);
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            const recheck = await screen.findByRole('button', {
+                name: `${translationKey}.actions.recheck`,
+            });
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+
+            findTransactionSpy.mockResolvedValue(
+                generateSafeMultisigTransaction({
+                    safeTxHash,
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                    ],
+                }),
+            );
+            await userEvent.click(recheck);
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'safe_transaction_create_start',
+                'safe_transaction_create_success',
+            ]);
+        });
+
+        it('counts no action for a rejection', async () => {
+            ownerKit.getNonce.mockResolvedValue(4);
+            initReadOnlySpy.mockResolvedValue({
+                ...readOnlyKit,
+                createRejectionTransaction: jest.fn().mockResolvedValue({
+                    data: { ...batchData, nonce: 4 },
+                }),
+            } as unknown as SafeProtocolKit);
+            render(
+                createTestComponent({ actions: undefined, rejectedNonce: '4' }),
+            );
+
+            await userEvent.click(
+                await screen.findByRole('button', { name: 'confirm-review' }),
+            );
+            const button = screen.getByRole('button', {
+                name: `${translationKey}.rejection.actions.create`,
+            });
+            await waitFor(() => expect(button).toBeEnabled());
+            await userEvent.click(button);
+            await screen.findByText(`${translationKey}.rejection.created`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_success',
+                { network, actionCount: 0, simulationStatus: 'not_run' },
+                privateProps,
+            );
+        });
     });
 
     describe('rejection', () => {

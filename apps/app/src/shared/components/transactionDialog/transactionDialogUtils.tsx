@@ -49,6 +49,12 @@ export class TransactionDialogUtils {
             ?.labelKey;
     };
 
+    /**
+     * Class of a transaction error as analytics report it: the error's name only, never its message, or `unknown`.
+     */
+    getErrorClass = (error: unknown): string =>
+        error instanceof Error ? error.name : 'unknown';
+
     monitorTransactionError = (
         error: unknown,
         context?: Record<string, unknown>,

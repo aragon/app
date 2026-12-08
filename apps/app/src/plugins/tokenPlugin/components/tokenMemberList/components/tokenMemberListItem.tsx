@@ -1,9 +1,10 @@
 import type { TokenVotingMemberDTO } from '@aragon/aragon-domain';
 import { MemberDataListItem } from '@aragon/gov-ui-kit';
 import { formatUnits } from 'viem';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import type { ITokenMemberListPluginSettings } from '../tokenMemberListBase';
 
 export interface ITokenMemberListItemProps {
@@ -40,16 +41,23 @@ export const TokenMemberListItem: React.FC<ITokenMemberListItemProps> = (
         tokenDecimals,
     );
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    const route = useDaoRoute();
 
     return (
         <MemberDataListItem.Structure
             address={member.address}
             className="min-w-0"
             delegationCount={member.delegationCount}
-            href={daoUtils.withMemberTab(
-                daoUtils.getDaoUrl(dao, `members/${member.address}`),
-                memberSourceId,
-            )}
+            href={
+                dao == null
+                    ? undefined
+                    : workspaceUrlUtils.getMemberUrl(
+                          route,
+                          dao,
+                          member.address,
+                          { body: memberSourceId },
+                      )
+            }
             isDelegate={isDelegate}
             key={member.address}
             tokenAmount={parsedVotingPower}

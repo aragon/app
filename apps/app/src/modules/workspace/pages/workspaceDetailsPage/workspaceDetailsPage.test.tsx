@@ -100,10 +100,7 @@ describe('<WorkspaceDetailsPage /> component', () => {
 
         expect(screen.getByTestId('account-overview-mock')).toBeInTheDocument();
         expect(accountOverviewMock).toHaveBeenCalledWith(
-            {
-                account: scopeAccount,
-                workspaceParams: { ws: 'abc', scope: accountId },
-            },
+            { account: scopeAccount },
             undefined,
         );
         expect(WorkspaceDetailsPageClient).not.toHaveBeenCalled();

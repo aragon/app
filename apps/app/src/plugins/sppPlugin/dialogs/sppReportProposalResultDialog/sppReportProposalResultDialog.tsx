@@ -6,6 +6,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useRouter } from 'next/navigation';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -16,8 +17,8 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { type ISppProposal, SppProposalType } from '../../types';
 import { sppReportProposalResultDialogUtils } from './sppReportProposalResultDialogUtils';
 
@@ -45,6 +46,7 @@ export const SppReportProposalResultDialog: React.FC<
     const { location } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const router = useRouter();
 
     invariant(
@@ -90,7 +92,12 @@ export const SppReportProposalResultDialog: React.FC<
             )}
             indexingFallbackUrl={
                 slug != null
-                    ? daoUtils.getDaoUrl(dao, `proposals/${slug}`)
+                    ? proposalUrlUtils.getProposalUrl(
+                          route,
+                          proposal,
+                          dao,
+                          slug,
+                      )
                     : undefined
             }
             network={proposal.network}

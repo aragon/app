@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generatePaginatedResponse,
@@ -34,7 +35,10 @@ describe('<DaoList /> component', () => {
         useDaoListByMemberAddressSpy.mockReset();
     });
 
-    const createTestComponent = (props?: Partial<IDaoListProps>) => {
+    const createTestComponent = (
+        props?: Partial<IDaoListProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IDaoListProps = {
             initialParams: {
                 queryParams: { networks: [Network.ETHEREUM_MAINNET] },
@@ -42,7 +46,11 @@ describe('<DaoList /> component', () => {
             ...props,
         };
 
-        return <DaoList {...completeProps} />;
+        return (
+            <DaoRouteContext.Provider value={route}>
+                <DaoList {...completeProps} />
+            </DaoRouteContext.Provider>
+        );
     };
 
     it('renders a list of DAOs using the parameters set on the initialParams prop', () => {
@@ -109,6 +117,52 @@ describe('<DaoList /> component', () => {
         expect(screen.getAllByRole('link')).toHaveLength(daos.length);
         expect(screen.getByText(daos[0].name)).toBeInTheDocument();
         expect(screen.getByText(daos[1].name)).toBeInTheDocument();
+    });
+
+    describe('DAO links', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            id: '1',
+            name: 'DAO 1',
+            network: Network.ETHEREUM_MAINNET,
+            address: address.toLowerCase(),
+            ens: 'kestrel.dao.eth',
+        });
+
+        beforeEach(() => {
+            useDaoListSpy.mockReturnValue(
+                generateReactQueryInfiniteResultSuccess({
+                    data: {
+                        pages: [generatePaginatedResponse({ data: [dao] })],
+                        pageParams: [],
+                    },
+                }),
+            );
+        });
+
+        it('links a DAO to its dashboard on a DAO route', () => {
+            render(createTestComponent());
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/dao/${Network.ETHEREUM_MAINNET}/kestrel.dao.eth/dashboard`,
+            );
+        });
+
+        it('opens a DAO as an account of the workspace inside a workspace', () => {
+            render(
+                createTestComponent(undefined, {
+                    kind: 'workspace',
+                    ws: 'abc',
+                    scope: 'other-scope',
+                }),
+            );
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/overview?ws=abc&scope=${Network.ETHEREUM_MAINNET}-${address}`,
+            );
+        });
     });
 
     it('renders a search input when the showSearch prop is set', () => {

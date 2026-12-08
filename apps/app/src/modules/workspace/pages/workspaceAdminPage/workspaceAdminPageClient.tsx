@@ -12,6 +12,7 @@ import { Page } from '@/shared/components/page';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { useWorkspace, workspaceService } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceEditDetailsDialogParams } from '../../dialogs/workspaceEditDetailsDialog';
@@ -62,6 +63,7 @@ export const WorkspaceAdminPageClient: React.FC<
         link.href = url;
         link.download = `${id}.json`;
         link.click();
+        plausibleAnalyticsUtils.track('workspace_export');
 
         // Revoked later, as some browsers start the download after `click` returns.
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);

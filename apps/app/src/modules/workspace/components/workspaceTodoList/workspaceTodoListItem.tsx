@@ -21,6 +21,7 @@ import {
 } from '../../hooks/useWorkspaceTodoData';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
@@ -177,7 +178,11 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
               );
 
     return (
-        <DataList.Item className="flex items-center py-inset-item" href={href}>
+        <DataList.Item
+            className="flex items-center py-inset-item"
+            href={href}
+            onClick={() => workspaceAnalyticsUtils.trackTodoClick(todo, 'list')}
+        >
             <WorkspaceListItemSummary {...summary} />
         </DataList.Item>
     );

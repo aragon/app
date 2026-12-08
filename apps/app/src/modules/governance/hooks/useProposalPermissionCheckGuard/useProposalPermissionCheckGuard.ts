@@ -1,9 +1,10 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
-import { useDao } from '@/shared/api/daoService';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { type IDao, useDao } from '@/shared/api/daoService';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import { usePermissionCheckGuard } from '../usePermissionCheckGuard';
 
@@ -43,6 +44,7 @@ export const useProposalPermissionCheckGuard = (
     } = params;
 
     const router = useRouter();
+    const route = useDaoRoute();
     const returnTo = useWizardReturnTo();
 
     // The plugin is undefined when the DAO is not loaded yet or the plugin address is
@@ -59,14 +61,30 @@ export const useProposalPermissionCheckGuard = (
     const daoRef = useRef(dao);
     daoRef.current = dao;
 
+    // The tab of the DAO on a DAO route; inside a workspace, the section of the workspace scoped by the carried
+    // selection, or the settings of the account.
+    const getRedirectTabUrl = useCallback(
+        (currentDao?: IDao) =>
+            redirectTab === 'settings'
+                ? workspaceUrlUtils.getDaoAccountUrl(
+                      route,
+                      currentDao,
+                      'settings',
+                  )
+                : workspaceUrlUtils.getDaoSectionUrl(
+                      route,
+                      redirectTab === 'dashboard' ? 'overview' : redirectTab,
+                      currentDao,
+                  ),
+        [route, redirectTab],
+    );
+
     const handlePermissionCheckError = useCallback(
         () =>
             router.push(
-                returnTo ??
-                    exitPath ??
-                    daoUtils.getDaoUrl(daoRef.current, redirectTab)!,
+                returnTo ?? exitPath ?? getRedirectTabUrl(daoRef.current)!,
             ),
-        [router, redirectTab, returnTo, exitPath],
+        [router, returnTo, exitPath, getRedirectTabUrl],
     );
 
     const { check: createProposalGuard, result: canCreateProposal } =

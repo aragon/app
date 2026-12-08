@@ -1022,6 +1022,48 @@ describe('<TransactionDialog /> component', () => {
         );
     });
 
+    it('sends no hash of a previous attempt with the start of a new one', () => {
+        const transaction = { from: '0x123', data: '0x000' };
+        const privateProps = {
+            targetNetwork: Network.ETHEREUM_MAINNET,
+            targetAddress: '0x1234567890123456789012345678901234567890',
+        };
+        usePendingTransactionMock.mockReturnValue({
+            status: PendingTransactionStatus.SUBMITTED,
+            hash: `0x${'b'.repeat(64)}`,
+        });
+        useMutationSpy.mockReturnValue({
+            data: transaction,
+        } as unknown as ReactQuery.UseMutationResult);
+        const updateSteps = jest.fn() as jest.Mock<
+            void,
+            IStepperStep<ITransactionDialogStepMeta>[][]
+        >;
+        const stepper = generateStepperResult<
+            ITransactionDialogStepMeta,
+            string
+        >({ updateSteps });
+
+        render(
+            createTestComponent({
+                analytics: { flow: 'create_proposal', privateProps },
+                stepper,
+                transactionType: TransactionType.PROPOSAL_CREATE,
+                intent: { id: 'intent' },
+            }),
+        );
+
+        const { action: approveStepAction } =
+            updateSteps.mock.calls[0][0][1].meta;
+        act(() => approveStepAction?.({ onError: jest.fn() }));
+
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_start',
+            expect.objectContaining({ attemptKind: 'new' }),
+            privateProps,
+        );
+    });
+
     it('tracks a transaction start when the approve step sends the request', () => {
         const transaction = { from: '0x123', data: '0x000' };
         const network = Network.POLYGON_MAINNET;
@@ -1057,13 +1099,17 @@ describe('<TransactionDialog /> component', () => {
             updateSteps.mock.calls[0][0][1].meta;
         act(() => approveStepAction?.({ onError: jest.fn() }));
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_start', {
-            flow: 'create_proposal',
-            transactionTypeEvent: 'governance_proposal_create',
-            network,
-            chainId: networkDefinitions[network].id,
-            attemptKind: 'new',
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_start',
+            {
+                flow: 'create_proposal',
+                transactionTypeEvent: 'governance_proposal_create',
+                network,
+                chainId: networkDefinitions[network].id,
+                attemptKind: 'new',
+            },
+            undefined,
+        );
     });
 
     it('does not track a transaction start when analytics are not configured', () => {
@@ -1379,14 +1425,18 @@ describe('<TransactionDialog /> component', () => {
             }),
         );
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_failed', {
-            flow: 'create_proposal',
-            transactionTypeEvent: 'governance_proposal_create',
-            network: Network.ETHEREUM_MAINNET,
-            chainId: networkDefinitions[Network.ETHEREUM_MAINNET].id,
-            step: TransactionDialogStep.CONFIRM,
-            errorClass: 'Error',
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_failed',
+            {
+                flow: 'create_proposal',
+                transactionTypeEvent: 'governance_proposal_create',
+                network: Network.ETHEREUM_MAINNET,
+                chainId: networkDefinitions[Network.ETHEREUM_MAINNET].id,
+                step: TransactionDialogStep.CONFIRM,
+                errorClass: 'Error',
+            },
+            undefined,
+        );
     });
 
     it('overrides the approve error label for a known wallet error', () => {
@@ -1678,13 +1728,17 @@ describe('<TransactionDialog /> onIndexed callback', () => {
 
         expect(onIndexed).toHaveBeenCalledTimes(1);
         expect(onIndexed).toHaveBeenCalledWith({ slug: 'abc' });
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_end', {
-            flow: 'create_proposal',
-            transactionTypeEvent: 'governance_proposal_create',
-            chainId: networkDefinitions[Network.ETHEREUM_MAINNET].id,
-            network: Network.ETHEREUM_MAINNET,
-            status: 'indexed',
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_end',
+            {
+                flow: 'create_proposal',
+                transactionTypeEvent: 'governance_proposal_create',
+                chainId: networkDefinitions[Network.ETHEREUM_MAINNET].id,
+                network: Network.ETHEREUM_MAINNET,
+                status: 'indexed',
+            },
+            undefined,
+        );
 
         // React Query polling can replace the status object, and consumers can pass
         // inline callbacks. Neither should trigger the callback a second time.
@@ -1705,6 +1759,53 @@ describe('<TransactionDialog /> onIndexed callback', () => {
         expect(onIndexed).toHaveBeenCalledTimes(1);
         expect(onIndexedNext).not.toHaveBeenCalled();
     });
+
+    it('sends the DAO and the hash of the transaction sent as private props, leaving the props as they are', () => {
+        const daoPrivateProps = {
+            targetNetwork: Network.ETHEREUM_MAINNET,
+            targetAddress: '0x1234567890123456789012345678901234567890',
+        };
+        const transactionHash = `0x${'a'.repeat(64)}`;
+        usePendingTransactionMock.mockReturnValue({
+            status: PendingTransactionStatus.SUBMITTED,
+            hash: transactionHash as Hex,
+        });
+        useTransactionStatusSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: { isProcessed: true, slug: 'abc' },
+            }),
+        );
+
+        render(
+            createTestComponent({
+                analytics: {
+                    flow: 'create_proposal',
+                    transactionTypeEvent: 'governance_proposal_create',
+                    privateProps: daoPrivateProps,
+                },
+            }),
+        );
+
+        const props = {
+            flow: 'create_proposal',
+            transactionTypeEvent: 'governance_proposal_create',
+            network: Network.ETHEREUM_MAINNET,
+            chainId: networkDefinitions[Network.ETHEREUM_MAINNET].id,
+        };
+        const privateProps = { ...daoPrivateProps, transactionHash };
+        expect(trackAnalyticsSpy).toHaveBeenCalledTimes(2);
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_stage',
+            { ...props, status: 'confirmed' },
+            privateProps,
+        );
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_end',
+            { ...props, status: 'indexed' },
+            privateProps,
+        );
+    });
+
     it('adds the shared indexing step to custom completed flows', () => {
         const onIndexed = jest.fn();
         const updateSteps = jest.fn();

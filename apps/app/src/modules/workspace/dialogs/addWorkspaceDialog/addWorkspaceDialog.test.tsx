@@ -5,6 +5,7 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
 import {
     AddWorkspaceDialog,
@@ -202,6 +203,69 @@ describe('<AddWorkspaceDialog /> component', () => {
         expect(textSpy).not.toHaveBeenCalled();
         expect(importWorkspaceSpy).not.toHaveBeenCalled();
         expect(closeMock).not.toHaveBeenCalled();
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks an empty workspace created as new, with its ID as the target workspace', async () => {
+            createWorkspaceSpy.mockResolvedValue(
+                buildWorkspace({ id: 'new-workspace' }),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(
+                screen.getByRole('button', { name: /action\.create$/ }),
+            );
+            await waitFor(() => expect(pushMock).toHaveBeenCalled());
+
+            expect(trackSpy.mock.calls).toEqual([
+                ['workspace_create_start', undefined],
+                [
+                    'workspace_create_success',
+                    { mode: 'new' },
+                    { targetWorkspaceId: 'new-workspace' },
+                ],
+            ]);
+        });
+
+        it('tracks an imported workspace as import, with its ID as the target workspace', async () => {
+            importWorkspaceSpy.mockResolvedValue(buildWorkspace());
+            render(createTestComponent());
+
+            await userEvent.click(getImportOption());
+            await userEvent.upload(getFileInput(), buildFile('{"version":1}'));
+            await waitFor(() => expect(pushMock).toHaveBeenCalled());
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'workspace_create_success',
+                { mode: 'import' },
+                { targetWorkspaceId: 'imported' },
+            );
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+        });
+
+        it('tracks no success when the workspace cannot be created', async () => {
+            createWorkspaceSpy.mockRejectedValue(new Error('storage'));
+            render(createTestComponent());
+
+            await userEvent.click(
+                screen.getByRole('button', { name: /action\.create$/ }),
+            );
+            await screen.findByText(
+                'app.workspace.addWorkspaceDialog.createError',
+            );
+
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+        });
     });
 
     it('closes on cancel', async () => {

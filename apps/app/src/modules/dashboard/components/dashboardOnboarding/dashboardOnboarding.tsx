@@ -7,10 +7,11 @@ import { useWalletConnected } from '@/modules/application/hooks/useWalletConnect
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import type { ICreateProcessDetailsDialogParams } from '@/modules/createDao/dialogs/createProcessDetailsDialog';
 import { daoMembersPageFilterParam } from '@/modules/governance/pages/daoMembersPage';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useAdminStatus } from '@/shared/hooks/useAdminStatus';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { AdminOnboarding } from './adminOnboarding';
 import { NonAdminOnboarding } from './nonAdminOnboarding';
 
@@ -27,6 +28,7 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
     const { dao } = props;
 
     const { open } = useDialogContext();
+    const route = useDaoRoute();
     const { address } = useWalletAccount();
     const isConnected = useWalletConnected();
 
@@ -43,15 +45,13 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
         <AddressOutput address={address} />
     ) : undefined;
 
-    const daoUrl = daoUtils.getDaoUrl(dao)!;
-
     const handleAddGovernance = () => {
         invariant(
             adminPlugin != null,
             'DashboardOnboarding: admin plugin is expected.',
         );
         const params: ICreateProcessDetailsDialogParams = {
-            daoUrl,
+            dao,
             pluginAddress: adminPlugin.address as Hex,
         };
         open(CreateDaoDialogId.CREATE_PROCESS_DETAILS, { params });
@@ -72,7 +72,13 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
         );
     }
 
-    const viewAdminsHref = `${daoUrl}/members?${daoMembersPageFilterParam}=${adminPlugin?.slug ?? ''}`;
+    // Inside a workspace the members are the section of the workspace, scoped to this DAO by the carried selection.
+    const viewAdminsHref = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'members',
+        dao,
+        { [daoMembersPageFilterParam]: adminPlugin?.slug },
+    )!;
 
     return (
         <NonAdminOnboarding

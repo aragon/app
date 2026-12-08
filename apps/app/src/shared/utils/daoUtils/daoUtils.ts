@@ -123,7 +123,7 @@ class DaoUtils {
         supportedInterfaceTypes.has(plugin.interfaceType) &&
         plugin.isSupported !== false;
 
-    getDaoEns = (dao?: IDao): string | undefined =>
+    getDaoEns = (dao?: Partial<Pick<IDao, 'ens'>>): string | undefined =>
         dao?.ens != null && dao.ens !== '' ? dao.ens : undefined;
 
     /**
@@ -423,7 +423,10 @@ class DaoUtils {
         return `${network}-${plugin.daoAddress}`;
     };
 
-    getDaoUrl = (dao?: IDao, path?: string): string | undefined => {
+    getDaoUrl = (
+        dao?: Pick<IDao, 'network' | 'address'> & Partial<Pick<IDao, 'ens'>>,
+        path?: string,
+    ): string | undefined => {
         if (dao == null) {
             return;
         }
@@ -431,6 +434,7 @@ class DaoUtils {
         const { network, address } = dao;
 
         const ensName = this.getDaoEns(dao);
+        // biome-ignore lint/plugin/noLegacyDaoUrl: the legacy URL builder
         const baseUrl = `/dao/${network}/${ensName ?? address}`;
         const fullPath = path != null ? `${baseUrl}/${path}` : baseUrl;
 
