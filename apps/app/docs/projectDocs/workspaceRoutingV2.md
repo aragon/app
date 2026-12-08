@@ -136,7 +136,7 @@ run on both route families, so they never build `/dao/…` URLs directly.
 
 - **Route.** `useDaoRoute()` returns `{ kind: 'dao' }` or `{ kind: 'workspace', ws, scope }`. Pages read it from the
   URL, dialogs keep the route they were opened on, and server pages get it as a `route` prop
-  (`workspaceUrlUtils.getDaoRoute`).
+  (`workspaceUrlUtils.getWorkspaceRoute`).
 - **Helpers.** `workspaceUrlUtils` and `proposalUrlUtils` turn a route into a URL and hold the only legacy branch.
   Account paths mirror the legacy ones, so a workspace page is a thin wrapper around the DAO page
   (`WorkspaceProposalDetailsPage`).

@@ -12,12 +12,12 @@ The legacy `/dao/…` routes are on their way out; every link ends up in the wor
 ## Canon
 
 - `src/shared/hooks/useDaoRoute/` — `DaoRoute`, `readDaoRoute`, `useDaoRoute`, `DaoRouteContext`.
-- `src/modules/workspace/utils/workspaceUrlUtils/workspaceUrlUtils.ts` — `getDaoAccountUrl`, `getDaoSectionUrl`, `getMemberUrl`, `getDaoOverviewUrl`, `getDaoRoute`; `proposalUrlUtils` for proposals.
+- `src/modules/workspace/utils/workspaceUrlUtils/workspaceUrlUtils.ts` — `getDaoAccountUrl`, `getDaoSectionUrl`, `getMemberUrl`, `getDaoOverviewUrl`, `getWorkspaceRoute`; `proposalUrlUtils` for proposals.
 - `src/modules/workspace/pages/workspaceProposalDetailsPage/` (detail page) and `src/modules/workspace/components/layoutWizardCreateWorkspaceProposal/` + `pages/workspaceCreateProposalPage/` (wizard) — the wrapper shapes.
 
 ## What isn't obvious
 
-- **Where the route comes from.** A page: the URL. A dialog: the route captured when it was opened (`DialogProvider` + `DialogRoot`), not the live URL — it can outlive a navigation. A dialog opened later from a callback (an approval, another dialog's button) gets `open(id, { params, route })` with the route of the page that made the callback; an explicit route wins over the inherited one. A server page: the `route` prop its workspace wrapper builds with `getDaoRoute(searchParams)`.
+- **Where the route comes from.** A page: the URL. A dialog: the route captured when it was opened (`DialogProvider` + `DialogRoot`), not the live URL — it can outlive a navigation. A dialog opened later from a callback (an approval, another dialog's button) gets `open(id, { params, route })` with the route of the page that made the callback; an explicit route wins over the inherited one. A server page: the `route` prop its workspace wrapper builds with `getWorkspaceRoute(searchParams)`.
 - **The helpers own the only legacy branch.** Call sites stay route-agnostic; don't branch on `route.kind` to build a `/dao/…` URL. `lint/plugin/noLegacyDaoUrl` flags any other legacy builder; a page still on the legacy routes keeps its link with `biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with <page>`.
 - **Account paths mirror the legacy paths.** A new workspace page is a thin wrapper rendering the DAO page as is, under `(workspace)/account/[network]/[address]/` or, for a wizard, `(wizard)/account/…/create/…` with its layout. Declare a new wizard as a subsection of `create` in `workspaceUtils` (a test checks route folders against the declaration); a DAO-only page under a dynamic segment gates the type itself (`WorkspaceProcessDetailsPage`).
 - **Lists vs. another DAO.** `getDaoSectionUrl` keeps the current scope; `getDaoOverviewUrl` scopes to the DAO it is given (external when the workspace does not hold it).
