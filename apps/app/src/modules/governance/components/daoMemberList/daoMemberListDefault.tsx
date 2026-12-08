@@ -16,6 +16,7 @@ import {
     useMemberExists,
 } from '@/modules/governance/api/governanceService';
 import { useMemberListData } from '@/modules/governance/hooks/useMemberListData';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDaoPlugin,
     type IPluginSettings,
@@ -23,6 +24,7 @@ import {
     useDao,
 } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface IDaoMemberListDefaultProps<
@@ -74,6 +76,7 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
 
     const { t } = useTranslations();
     const { address: connectedAddress } = useWalletAccount();
+    const route = useDaoRoute();
 
     // Always use the parent DAO for the UI context (member URLs, etc.).
     // The parent DAO is server-side prefetched → always a cache hit.
@@ -162,11 +165,16 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
     const processedLayoutClassNames =
         layoutClassNames ?? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
 
+    // The member page of the account the list belongs to, on the body the list is filtered to: the DAO page on a DAO
+    // route, the workspace one inside a workspace.
     const getMemberLink = (member: IMember): string | undefined =>
-        onMemberClick != null
+        onMemberClick != null || dao == null
             ? undefined
-            : daoUtils.withMemberTab(
-                  daoUtils.getDaoUrl(dao, `members/${member.address}`),
+            : workspaceUrlUtils.getMemberUrl(
+                  route,
+                  dao,
+                  member.address,
+                  dao,
                   memberSourceId,
               );
 

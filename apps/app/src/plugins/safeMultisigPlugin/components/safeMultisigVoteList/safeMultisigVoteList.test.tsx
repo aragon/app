@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { getAddress } from 'viem';
 import * as walletAccountApi from '@/modules/application/hooks/useWalletAccount';
 import {
     generateSppProposal,
@@ -7,6 +8,7 @@ import {
 } from '@/plugins/sppPlugin/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import * as useDaoPluginsApi from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDaoPlugin,
     generateFilterComponentPlugin,
@@ -73,6 +75,7 @@ describe('<SafeMultisigVoteList /> component', () => {
 
     const createTestComponent = (
         props?: Partial<ISafeMultisigVoteListProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ISafeMultisigVoteListProps = {
             proposal: generateSppProposal({
@@ -87,7 +90,9 @@ describe('<SafeMultisigVoteList /> component', () => {
 
         return (
             <GukModulesProvider>
-                <SafeMultisigVoteList {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <SafeMultisigVoteList {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -138,6 +143,29 @@ describe('<SafeMultisigVoteList /> component', () => {
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
             `/dao/ethereum-mainnet/${daoAddress}/members/${viewer}?members=${body}-safe`,
+        );
+    });
+
+    it('links a Safe signer to their workspace member profile inside a workspace', () => {
+        const daoAddress = '0x1111111111111111111111111111111111111111';
+        const body = '0x2222222222222222222222222222222222222222';
+
+        render(
+            createTestComponent(
+                {
+                    proposal: generateSppProposal({
+                        network: Network.ETHEREUM_MAINNET,
+                        daoAddress,
+                    }),
+                    body,
+                },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(screen.getAllByRole('link')[0]).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${daoAddress}/members/${getAddress(viewer)}?ws=abc&scope=scope-id&vote=${body}-safe`,
         );
     });
 

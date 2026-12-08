@@ -132,8 +132,8 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     /**
      * URL of the member page of the member on the given account.
      *
-     * The workspace address is checksummed because the DAO member page redirects any other casing to the `/dao/…`
-     * route, which would leave the workspace.
+     * The workspace address is checksummed because the DAO member page redirects any other casing, a needless round
+     * trip.
      *
      * The governance travels on the parameters the member page already carries — the ones its vote list and its
      * proposal list write — rather than on any of its own: membership is body-scoped, so naming the body picks

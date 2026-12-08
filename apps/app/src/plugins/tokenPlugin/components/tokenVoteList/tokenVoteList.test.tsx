@@ -9,6 +9,7 @@ import type { IVote } from '@/modules/governance/api/governanceService';
 import * as useVoteListData from '@/modules/governance/hooks/useVoteListData';
 import { generateProposal } from '@/modules/governance/testUtils';
 import * as daoService from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateAddressInfo,
     generateDao,
@@ -60,7 +61,10 @@ describe('<TokenVoteList /> component', () => {
         useDaoSpy.mockReset();
     });
 
-    const createTestComponent = (props?: Partial<ITokenVoteListProps>) => {
+    const createTestComponent = (
+        props?: Partial<ITokenVoteListProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: ITokenVoteListProps = {
             initialParams: {
                 queryParams: {
@@ -74,7 +78,9 @@ describe('<TokenVoteList /> component', () => {
 
         return (
             <GukModulesProvider>
-                <TokenVoteList {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <TokenVoteList {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -126,8 +132,13 @@ describe('<TokenVoteList /> component', () => {
 
         const links = screen.getAllByRole('link');
         expect(links).toHaveLength(2);
-        expect(links[0].getAttribute('href')).toBe(memberLink);
-        expect(links[1].getAttribute('href')).toBe(memberLink);
+        // The body the votes were cast with travels as the members tab.
+        expect(links[0].getAttribute('href')).toBe(
+            `${memberLink}?members=0x123`,
+        );
+        expect(links[1].getAttribute('href')).toBe(
+            `${memberLink}?members=0x123`,
+        );
 
         expect(
             screen.getByText(
@@ -144,6 +155,45 @@ describe('<TokenVoteList /> component', () => {
         ).toBeInTheDocument();
         expect(screen.getByText('465.32 ABC')).toBeInTheDocument();
         expect(screen.getByText('yes')).toBeInTheDocument();
+    });
+
+    it('links the voters to the workspace member page inside a workspace, on the body the votes were cast with', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const voter = '0x00C51Fad10462780e488B54D413aD92B28b88204';
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    address: daoAddress.toLowerCase(),
+                    network: daoService.Network.ETHEREUM_SEPOLIA,
+                }),
+            }),
+        );
+        useVoteListDataSpy.mockReturnValue({
+            voteList: [
+                generateTokenVote({
+                    member: generateAddressInfo({ address: voter }),
+                    token: generateToken({ symbol: 'ABC', decimals: 18 }),
+                }),
+            ],
+            onLoadMore: jest.fn(),
+            state: 'idle',
+            pageSize: 10,
+            itemsCount: 1,
+            emptyState: { heading: '', description: '' },
+            errorState: { heading: '', description: '' },
+        });
+
+        render(
+            createTestComponent(undefined, {
+                kind: 'workspace',
+                ws: 'abc',
+                scope: 'scope-id',
+            }),
+        );
+
+        expect(screen.getByRole('link').getAttribute('href')).toBe(
+            `/account/${daoService.Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${voter}?ws=abc&scope=scope-id&vote=0x123`,
+        );
     });
 
     it('renders a data list with VoteProposalDataListItem when includeInfo is true', () => {

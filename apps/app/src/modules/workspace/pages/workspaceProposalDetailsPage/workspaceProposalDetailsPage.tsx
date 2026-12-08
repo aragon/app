@@ -32,8 +32,6 @@ export interface IWorkspaceProposalDetailsPageProps {
  *
  * The client part reads the workspace route from the URL (`useDaoRoute`), so its links and breadcrumbs stay inside the
  * workspace. The server part cannot, so the route is passed on for its error link.
- *
- * Still leaving the workspace: the voter links of the plugin vote lists, which wait for the member-link migration.
  */
 export const WorkspaceProposalDetailsPage: React.FC<
     IWorkspaceProposalDetailsPageProps

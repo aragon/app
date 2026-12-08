@@ -10,8 +10,10 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { VoteListFallback } from '@/modules/governance/components/voteList/voteListFallback';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useSafeMultisigBodyState } from '../../hooks/useSafeMultisigBodyState';
@@ -54,6 +56,7 @@ const SafeMultisigProposalVoteList: React.FC<
     const network = proposal.network;
 
     const { address: connectedAddress } = useWalletAccount();
+    const route = useDaoRoute();
 
     const { safeInfo, signers } = useSafeMultisigBodyState({
         network,
@@ -76,12 +79,16 @@ const SafeMultisigProposalVoteList: React.FC<
         includeLinkedAccounts: true,
     })?.at(0);
 
+    // The DAO page on a DAO route, the workspace one inside a workspace.
     const getSignerHref =
         safeBodyPlugin == null
             ? undefined
             : (signer: string) =>
-                  daoUtils.withMemberTab(
-                      `/dao/${safeDaoNetwork}/${safeDaoAddress}/members/${signer}`,
+                  workspaceUrlUtils.getMemberUrl(
+                      route,
+                      { network: safeDaoNetwork, address: safeDaoAddress },
+                      signer,
+                      undefined,
                       safeBodyPlugin.uniqueId,
                   );
 

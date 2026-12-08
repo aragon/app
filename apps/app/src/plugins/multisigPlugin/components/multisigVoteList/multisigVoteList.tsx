@@ -14,9 +14,10 @@ import {
     VoteProposalListItem,
 } from '@/modules/governance/components/voteList';
 import { useVoteListData } from '@/modules/governance/hooks/useVoteListData';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import type { IMultisigVote } from '../../types';
 
 export interface IMultisigVoteListProps extends IVoteListProps {
@@ -41,6 +42,20 @@ export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
         voteList,
     } = useVoteListData<IMultisigVote>(initialParams);
     const { data: dao } = useDao({ urlParams: { id: daoId } });
+    const route = useDaoRoute();
+
+    // The member page of the voter, on the body the votes were cast with: the DAO page on a DAO route, the workspace
+    // one inside a workspace.
+    const getVoterHref = (voter: string) =>
+        dao == null
+            ? undefined
+            : workspaceUrlUtils.getMemberUrl(
+                  route,
+                  dao,
+                  voter,
+                  dao,
+                  initialParams.queryParams.pluginAddress,
+              );
 
     return (
         <DataListRoot
@@ -71,7 +86,7 @@ export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
                         />
                     ) : (
                         <MultisigVoteItem
-                            dao={dao}
+                            href={getVoterHref(vote.member.address)}
                             key={vote.transactionHash}
                             vote={vote}
                             voteIndicator={votingIndicator}
@@ -89,14 +104,14 @@ export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
  */
 const MultisigVoteItem: React.FC<{
     vote: IMultisigVote;
-    dao: ReturnType<typeof useDao>['data'];
+    href?: string;
     voteIndicator: VoteIndicator;
 }> = (props) => {
-    const { vote, dao, voteIndicator } = props;
+    const { vote, href, voteIndicator } = props;
 
     return (
         <VoteDataListItem.Structure
-            href={daoUtils.getDaoUrl(dao, `members/${vote.member.address}`)}
+            href={href}
             voteIndicator={voteIndicator}
             voter={{
                 address: vote.member.address,

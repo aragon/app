@@ -37,11 +37,9 @@ export interface IDaoMembersPageProps {
 export const daoMembersCount = 18;
 
 /**
- * TODO: the rows of `DaoMemberListDefault` still link to `daoUtils.getDaoUrl(dao, 'members/{address}')`, so a reader
- * who reached this page through `WorkspaceAccountMembersPage` is dropped out of the workspace by opening a member.
- * The workspace member URL also carries the body differently (`vote` and `proposals` rather than `members`, see
- * `WorkspaceMemberListDefault`). The no-visible-body redirect below and the fallbacks of `DaoMemberDetailsPage`
- * already stay in the workspace through `route`.
+ * Members of a DAO, rendered as is by `WorkspaceAccountMembersPage` inside a workspace. There the page stays in it: the
+ * member rows read the route of the client (`useDaoRoute`) and link to the workspace member page, and the
+ * no-visible-body redirect below, which runs on the server, gets the route from the workspace page.
  */
 
 export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {

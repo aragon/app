@@ -11,6 +11,7 @@ import {
 } from '@/plugins/tokenPlugin/testUtils';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -36,6 +37,7 @@ describe('<TokenMemberListItem /> component', () => {
 
     const createTestComponent = (
         props?: Partial<ITokenMemberListItemProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ITokenMemberListItemProps = {
             member: generateTokenVotingMember(),
@@ -48,7 +50,9 @@ describe('<TokenMemberListItem /> component', () => {
 
         return (
             <GukModulesProvider>
-                <TokenMemberListItem {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <TokenMemberListItem {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -107,6 +111,31 @@ describe('<TokenMemberListItem /> component', () => {
         ).toBeInTheDocument();
         expect(screen.getByRole('link').getAttribute('href')).toEqual(
             `/dao/${daoNetwork}/${daoAddress}/members/${member.address}?members=safe%2Fbody`,
+        );
+    });
+    it('links the member to the workspace member page inside a workspace, on the body of the list', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const member = generateTokenVotingMember({
+            address: '0x00C51Fad10462780e488B54D413aD92B28b88204',
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    address: daoAddress.toLowerCase(),
+                    network: Network.ETHEREUM_SEPOLIA,
+                }),
+            }),
+        );
+
+        render(
+            createTestComponent(
+                { member, memberSourceId: 'body-tab' },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(screen.getByRole('link').getAttribute('href')).toEqual(
+            `/account/${Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${member.address}?ws=abc&scope=scope-id&vote=body-tab`,
         );
     });
 });
