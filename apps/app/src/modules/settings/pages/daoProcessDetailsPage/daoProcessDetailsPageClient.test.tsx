@@ -11,6 +11,7 @@ import {
     generateDao,
     generateDaoPlugin,
     generateFilterComponentPlugin,
+    generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoProcessDetailsClientUtils } from './daoProcessDetailsClientUtils';
@@ -102,6 +103,54 @@ describe('<DaoProcessDetailsPageClient /> component', () => {
 
     const getSettingsBreadcrumb = () =>
         pageHeaderSpy.mock.calls.at(-1)?.[0].breadcrumbs?.[0];
+
+    it('renders nothing while the DAO is not loaded yet', () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultLoading() as ReturnType<
+                typeof daoService.useDao
+            >,
+        );
+        useDaoPluginsSpy.mockReturnValue([]);
+        const { container } = render(createTestComponent());
+
+        expect(container).toBeEmptyDOMElement();
+        expect(pageHeaderSpy).not.toHaveBeenCalled();
+    });
+
+    it('renders nothing while the process plugin is not resolved yet', () => {
+        useDaoPluginsSpy.mockReturnValue([]);
+        const { container } = render(createTestComponent());
+
+        expect(container).toBeEmptyDOMElement();
+        expect(pageHeaderSpy).not.toHaveBeenCalled();
+    });
+
+    it('creates the form with the values of the plugin once the DAO loads', () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultLoading() as ReturnType<
+                typeof daoService.useDao
+            >,
+        );
+        useDaoPluginsSpy.mockReturnValue([]);
+        const { rerender } = render(createTestComponent());
+        expect(pluginToProcessFormDataSpy).not.toHaveBeenCalled();
+
+        const dao = generateDao({ address: daoAddress, network });
+        const plugin = generateDaoPlugin({ slug: 'multisig' });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({ meta: plugin }),
+        ]);
+        rerender(createTestComponent());
+
+        expect(pluginToProcessFormDataSpy).toHaveBeenCalledWith(
+            plugin,
+            dao.plugins,
+        );
+        expect(pageHeaderSpy).toHaveBeenCalled();
+    });
 
     it('leads the breadcrumb to the settings of the DAO on a DAO route', () => {
         render(createTestComponent());
