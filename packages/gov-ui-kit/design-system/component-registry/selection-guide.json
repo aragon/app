@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "974154e3e277694eea24e59282fb42ccac1e3afaab8378ac2a9abab23be1789c",
-            "totalRecords": 432,
-            "entryCount": 151,
-            "uiEntryCount": 144,
+            "sha256": "121efb32469747e7096943277270d87f3e575a8e79303e04cdd1d7a4b51faad2",
+            "totalRecords": 434,
+            "entryCount": 152,
+            "uiEntryCount": 145,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -303,7 +303,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:607",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:609",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -1882,7 +1882,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:35",
+                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:36",
                 "stories": [
                     "kit:src/core/components/hashOutput/hashOutput.stories.tsx:1"
                 ]
@@ -3735,6 +3735,30 @@
             "references": {
                 "source": "kit:src/core/utils/urlUtils/urlUtils.ts:46",
                 "stories": []
+            }
+        },
+        {
+            "id": "govkit:ValueBox",
+            "kind": "component",
+            "name": "ValueBox",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ValueBox"
+            },
+            "description": "Shows a full address or hash on one line in a grey box, with its copy button and an optional link, as the popover of AddressOutput and HashOutput ends with it.",
+            "useWhen": [
+                "Showing a fixed or resolved address in full, read-only, where the user must see it (a form that saves it)"
+            ],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:44",
+                "stories": [
+                    "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
+                ]
             }
         },
         {

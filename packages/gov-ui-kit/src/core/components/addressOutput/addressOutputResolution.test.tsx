@@ -493,10 +493,10 @@ describe('<AddressOutput /> address resolution', () => {
         const { unmount } = setup(undefined, { entry: own, buildExplorerUrl, chainId: 8453 });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         let popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByRole('link', { name: checksum })).toHaveAttribute(
-            'href',
-            `https://explorer-8453.test/address/${checksum}`,
-        );
+        const link = within(popover).getByRole('link', { name: checksum });
+        expect(link).toHaveAttribute('href', `https://explorer-8453.test/address/${checksum}`);
+        // A tooltip says where it points.
+        expect(link).toHaveAttribute('title', `https://explorer-8453.test/address/${checksum}`);
         expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
         unmount();
 

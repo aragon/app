@@ -5229,6 +5229,7 @@
           "edit": "Edit name"
         },
         "address": "Address",
+        "copyAddress": "Copy address",
         "name": "Name",
         "onNetwork": "This name is for {{network}}, the network of this account.",
         "position": "{{index}} of {{count}}",
@@ -5251,6 +5252,7 @@
         },
         "error": {
           "address": "Enter a valid address.",
+          "ensNotFound": "No address found for this ENS name.",
           "save": "Could not save. Try again."
         },
         "networkHint": {

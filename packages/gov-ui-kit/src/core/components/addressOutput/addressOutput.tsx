@@ -17,7 +17,8 @@ import { StateSkeletonBar } from '../states';
 import { AddressChip } from './addressChip';
 import { AddressDisplayBoundaryContext } from './addressDisplayBoundary';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
-import { FullValue, PopoverTitle, PopoverValue, ValuePopover } from './valuePopover';
+import { ValueBox } from './valueBox';
+import { FullValue, PopoverTitle, ValuePopover } from './valuePopover';
 
 export interface IAddressOutputProps {
     /**
@@ -270,7 +271,8 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
             {/* An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder
                 titles it instead. */}
             {(title != null || onEdit != null) && (
-                <span className="flex items-center gap-related px-inset-tight">
+                // No padding on the right: the edit button lines up with the copy button of the full address below.
+                <span className="flex items-center gap-related pl-inset-tight">
                     {popover.renderAvatar?.(checksumAddress, network)}
                     <span className="flex min-w-0 grow flex-col gap-tight--fixed-2">
                         <PopoverTitle isPlaceholder={title == null}>
@@ -340,7 +342,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     })}
                 </span>
             )}
-            <PopoverValue copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />
+            <ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />
         </>
     );
 };

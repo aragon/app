@@ -166,7 +166,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:607`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:609`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -909,7 +909,7 @@ Displays a value that is not an address, such as a transaction hash, a permissio
 
 **References**
 
-- `kit:src/core/components/hashOutput/hashOutput.tsx:35`
+- `kit:src/core/components/hashOutput/hashOutput.tsx:36`
 - `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading
@@ -1815,6 +1815,21 @@ Renders the executed-by/summary rows of an execution detail; label/address/href/
 
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:7`
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx:1`
+
+### ValueBox
+
+`import { ValueBox } from '@aragon/gov-ui-kit';`
+
+Shows a full address or hash on one line in a grey box, with its copy button and an optional link, as the popover of AddressOutput and HashOutput ends with it.
+
+**Use when**
+
+- Showing a fixed or resolved address in full, read-only, where the user must see it (a form that saves it)
+
+**References**
+
+- `kit:src/core/components/addressOutput/valueBox.tsx:44`
+- `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton
 

@@ -8,11 +8,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useCopy } from '../../hooks';
-import { Button } from '../button';
 import { Clipboard } from '../clipboard';
-import { useGukCoreContext } from '../gukCoreProvider';
-import { IconType } from '../icon';
 import { Link } from '../link';
 import { Tooltip } from '../tooltip';
 
@@ -41,55 +37,6 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
     >
         {children}
     </bdi>
-);
-
-const PopoverCopy: React.FC<{ value: string; label: string }> = ({ value, label }) => {
-    const { isCopied, handleCopy } = useCopy();
-    const { copy } = useGukCoreContext();
-    const shownLabel = isCopied ? copy.addressOutput.copied : label;
-
-    return (
-        <Button
-            aria-label={shownLabel}
-            className="shrink-0"
-            iconLeft={isCopied ? IconType.CHECKMARK : IconType.COPY}
-            onClick={() => void handleCopy(value)}
-            size="sm"
-            title={shownLabel}
-            variant="tertiary"
-        />
-    );
-};
-
-/**
- * The full value on one line, as it is, in 12px, with its copy button: it closes every popover. It never wraps; a
- * narrower screen scrolls it sideways. With `href`, the value links there, in a new tab (its explorer page).
- */
-export const PopoverValue: React.FC<{ value: string; copyLabel: string; href?: string }> = ({
-    value,
-    copyLabel,
-    href,
-}) => (
-    <span className="flex items-center gap-tight--fixed-6">
-        <span
-            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-            className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
-        >
-            {href == null ? (
-                value
-            ) : (
-                <a
-                    className="rounded-sm text-link-default ring-accent-focus focus-ring hover:text-link-hover"
-                    href={href}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                >
-                    {value}
-                </a>
-            )}
-        </span>
-        <PopoverCopy label={copyLabel} value={value} />
-    </span>
 );
 
 /**

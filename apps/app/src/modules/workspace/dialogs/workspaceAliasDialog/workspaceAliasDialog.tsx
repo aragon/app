@@ -1,17 +1,22 @@
 'use client';
 
 import {
+    AddressInput,
     AddressOutput,
     AlertCard,
     AlertInline,
     addressUtils,
     Dialog,
+    ensUtils,
+    type IAddressInputResolvedValue,
     type IInputFileAvatarValue,
+    InputContainer,
     InputText,
     invariant,
     Radio,
     RadioGroup,
     revealUnsafeCharacters,
+    ValueBox,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
@@ -369,12 +374,47 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             label: t(`${namespace}.address`),
             control,
             rules: {
-                validate: (value) =>
-                    addressUtils.isAddress(value) ||
-                    `${namespace}.error.address`,
+                // An ENS name is held until it resolves to its address: one that does not says so.
+                validate: (value) => {
+                    if (addressUtils.isAddress(value)) {
+                        return true;
+                    }
+
+                    return ensUtils.isEnsName(value)
+                        ? `${namespace}.error.ensNotFound`
+                        : `${namespace}.error.address`;
+                },
             },
+            sanitizeOnBlur: false,
         },
     );
+    const {
+        onChange: onAddressChange,
+        value: addressValue,
+        ...addressInputField
+    } = addressField;
+    // What the address field shows: an address or an ENS name. The form holds it until a name resolves, so a
+    // half-typed address reads as invalid, then the resolved address.
+    const [addressInput, setAddressInput] = useState<string | undefined>(
+        addressValue,
+    );
+    const handleAddressChange = (value?: string) => {
+        setAddressInput(value);
+        onAddressChange(value ?? '');
+    };
+    const handleAddressAccept = (resolved?: IAddressInputResolvedValue) => {
+        if (resolved?.address != null) {
+            onAddressChange(resolved.address);
+        }
+    };
+    // A name bound to its account's network says which, with no network to choose.
+    const addressHelpText =
+        fixedNetwork == null
+            ? undefined
+            : t(`${namespace}.onNetwork`, {
+                  network: networkDefinitions[fixedNetwork].name,
+              });
+    const isAddressFixed = isEdit || fixedAddress != null;
 
     const nameField = useFormField<IWorkspaceAliasFormData, 'name'>('name', {
         label: t(`${namespace}.name`),
@@ -516,22 +556,40 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
                     {workspacePicker}
-                    {/* Focus goes to the address when it starts empty, else to the name. */}
-                    <InputText
-                        autoFocus={startAddress === ''}
-                        disabled={isEdit || fixedAddress != null}
-                        // A name bound to its account's network says which, with no network to choose.
-                        helpText={
-                            fixedNetwork == null
-                                ? undefined
-                                : t(`${namespace}.onNetwork`, {
-                                      network:
-                                          networkDefinitions[fixedNetwork].name,
-                                  })
-                        }
-                        placeholder="0x…"
-                        {...addressField}
-                    />
+                    {/* A fixed address shows in full, read-only, with its copy button. A new one takes an address or an
+                     * ENS name; focus goes to it when it starts empty, else to the name. */}
+                    {isAddressFixed ? (
+                        // No label target: the label names a box to read, not a field.
+                        <InputContainer
+                            helpText={addressHelpText}
+                            label={addressInputField.label}
+                            useCustomWrapper={true}
+                        >
+                            <ValueBox
+                                copyLabel={t(`${namespace}.copyAddress`)}
+                                value={addressUtils.getChecksum(startAddress)}
+                            />
+                        </InputContainer>
+                    ) : (
+                        <>
+                            <AddressInput
+                                autoFocus={startAddress === ''}
+                                helpText={addressHelpText}
+                                onAccept={handleAddressAccept}
+                                onChange={handleAddressChange}
+                                value={addressInput}
+                                {...addressInputField}
+                            />
+                            {/* The address that is saved, in full: the field may show an ENS name instead, typed or
+                             * swapped in for the address. */}
+                            {isValidAddress && (
+                                <ValueBox
+                                    copyLabel={t(`${namespace}.copyAddress`)}
+                                    value={addressUtils.getChecksum(address)}
+                                />
+                            )}
+                        </>
+                    )}
                     {fixedNetwork == null && (
                         <NetworkInput
                             allNetworksLabel={t(
