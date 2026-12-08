@@ -7,20 +7,13 @@ import { Network } from '@/shared/api/daoService';
 import * as BlockNavigation from '@/shared/components/blockNavigationContext';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider/dialogProvider';
-import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { testLogger } from '@/test/utils';
-import { GovernanceDialogId } from '../../constants/governanceDialogId';
-import { governanceDialogsDefinitions } from '../../constants/governanceDialogsDefinitions';
 import { ExecuteActionsDialog } from './executeActionsDialog';
 import type {
     IExecuteActionsDialogParams,
@@ -136,24 +129,6 @@ describe('<ExecuteActionsDialog /> component', () => {
         expect(
             screen.getByText(/executeActionsDialog.step.submit.label/),
         ).toBeInTheDocument();
-    });
-
-    it('shows an address in its content with its name, and the full address in the popover', async () => {
-        render(
-            <AddressBookWrapper names={{ [shownAddress]: 'Treasury' }}>
-                <DialogAddressBoundary
-                    definition={
-                        governanceDialogsDefinitions[
-                            GovernanceDialogId.EXECUTE_ACTIONS
-                        ]
-                    }
-                >
-                    {createTestComponent()}
-                </DialogAddressBoundary>
-            </AddressBookWrapper>,
-        );
-
-        await expectSigningAddress('Treasury', shownAddress);
     });
 
     it('auto-prepares the transaction once the DAO is loaded', async () => {

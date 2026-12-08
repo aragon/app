@@ -1,6 +1,6 @@
 'use client';
 
-import { AddressDisplayBoundary, ProposalActions } from '@aragon/gov-ui-kit';
+import { ProposalActions } from '@aragon/gov-ui-kit';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import type { IRawActionTuple } from '@/modules/governance/types';
@@ -44,40 +44,32 @@ export const CrossChainControllerNestedActionsList: React.FC<
         return null;
     }
 
-    // The actions sent to another network are part of what the user decides on: addresses show their name and full
-    // address together.
     return (
-        <AddressDisplayBoundary>
-            <ProposalActions.Root actionsCount={actions.length}>
-                <ProposalActions.Container emptyStateDescription="">
-                    {actions.map((action, index) => {
-                        const functionSelector =
-                            proposalActionUtils.actionToFunctionSelector(
-                                action,
-                            );
+        <ProposalActions.Root actionsCount={actions.length}>
+            <ProposalActions.Container emptyStateDescription="">
+                {actions.map((action, index) => {
+                    const functionSelector =
+                        proposalActionUtils.actionToFunctionSelector(action);
 
-                        const customActionView =
-                            actionViewRegistry.getDaoIndependentView(
-                                action.type,
-                                functionSelector,
-                            );
-
-                        return (
-                            <ProposalActions.Item<IProposalActionData>
-                                action={action as IProposalActionData}
-                                actionFunctionSelector={functionSelector}
-                                CustomComponent={
-                                    customActionView?.componentDetails
-                                }
-                                chainId={chainId}
-                                // biome-ignore lint/suspicious/noArrayIndexKey: actions have no id and are never reordered
-                                key={index}
-                                readOnly={true}
-                            />
+                    const customActionView =
+                        actionViewRegistry.getDaoIndependentView(
+                            action.type,
+                            functionSelector,
                         );
-                    })}
-                </ProposalActions.Container>
-            </ProposalActions.Root>
-        </AddressDisplayBoundary>
+
+                    return (
+                        <ProposalActions.Item<IProposalActionData>
+                            action={action as IProposalActionData}
+                            actionFunctionSelector={functionSelector}
+                            CustomComponent={customActionView?.componentDetails}
+                            chainId={chainId}
+                            // biome-ignore lint/suspicious/noArrayIndexKey: actions have no id and are never reordered
+                            key={index}
+                            readOnly={true}
+                        />
+                    );
+                })}
+            </ProposalActions.Container>
+        </ProposalActions.Root>
     );
 };

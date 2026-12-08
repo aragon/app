@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { SigningLayout } from '../../test/utils';
 import { clipboardUtils } from '../../utils';
 import {
     AddressNetworkProvider,
@@ -10,7 +9,6 @@ import {
     type IAddressEntry,
 } from '../addressResolution';
 import { Tag } from '../tag';
-import { AddressDisplayBoundary } from './addressDisplayBoundary';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 describe('<AddressOutput /> address resolution', () => {
@@ -819,20 +817,6 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
         });
-
-        it('shows the full address alone with the signing layout', () => {
-            setup({ mode: 'address' }, { entry: own, wrap: (node) => <SigningLayout>{node}</SigningLayout> });
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-            expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
-        });
-    });
-
-    it('shows addresses under AddressDisplayBoundary as anywhere else while its layout is off', async () => {
-        const user = userEvent.setup();
-        setup(undefined, { entry: own, wrap: (node) => <AddressDisplayBoundary>{node}</AddressDisplayBoundary> });
-        expect(screen.queryByText(checksum)).not.toBeInTheDocument();
-        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        expect(await screen.findByRole('tooltip')).toHaveTextContent(checksum);
     });
 
     it('shows your saved name over a given name, and lists the given name in the popover, plainly', async () => {
@@ -848,150 +832,5 @@ describe('<AddressOutput /> address resolution', () => {
     it('lets a name of yours saved for another network leave the given name first', () => {
         setup({ name: 'PluginSetupProcessor' }, { entry: own, entryChainId: 137, chainId: 1 });
         expect(screen.getByText('PluginSetupProcessor')).toBeInTheDocument();
-    });
-
-    describe('<AddressDisplayBoundary />', () => {
-        const inBoundary = (props?: Partial<IAddressOutputProps>, entry?: IAddressEntry) =>
-            setup(props, {
-                entry,
-                onEdit: jest.fn(),
-                wrap: (node) => <SigningLayout>{node}</SigningLayout>,
-            });
-
-        it('writes each warning as a line of text under the name', () => {
-            inBoundary(undefined, { label: '0xDAO', source: 'workspace' });
-            expect(screen.getByText('This name starts with 0x. Check the address below.')).toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-        });
-
-        it('does not show an ENS name that looks like an address, and says so', () => {
-            inBoundary(undefined, { label: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.eth', source: 'ens' });
-            expect(
-                screen.getByText('This address has an ENS name that looks like an address. It is not shown.'),
-            ).toBeInTheDocument();
-            expect(screen.queryByText(/eb48\.eth/)).not.toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-        });
-
-        it('says a name saved for another network may be a different contract here', () => {
-            render(
-                <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Polygon' }, 137)}>
-                    <AddressNetworkProvider chainId={1}>
-                        <SigningLayout>
-                            <AddressOutput address={address} />
-                        </SigningLayout>
-                    </AddressNetworkProvider>
-                </AddressResolutionProvider>,
-            );
-            expect(screen.getByText('Treasury')).toBeInTheDocument();
-            expect(screen.getByText('Saved for Polygon. May be a different contract here.')).toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-        });
-
-        it('shows the label and the full address together, with no popover and no edit button', async () => {
-            const user = userEvent.setup();
-            inBoundary(undefined, own);
-            expect(screen.getByText('Treasury')).toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: /show address|Name this address/ })).not.toBeInTheDocument();
-            await user.hover(screen.getByText('Treasury'));
-            expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-        });
-
-        it('shows a saved name and the entity name on one line, the entity name after it, each with a hidden prefix', () => {
-            inBoundary({ name: 'PluginSetupProcessor' }, own);
-            const saved = screen.getByText('Treasury');
-            const entity = screen.getByText('PluginSetupProcessor');
-            expect(saved.compareDocumentPosition(entity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-            expect(saved.parentElement).toHaveTextContent(
-                /^Your workspace: Treasury·, Also known as: PluginSetupProcessor$/,
-            );
-            expect(entity.closest('.text-surface-tertiary')).not.toBeNull();
-        });
-
-        it('says where the name comes from to a screen reader', () => {
-            inBoundary({ name: 'PluginSetupProcessor' }, { label: 'vitalik.eth', source: 'ens' });
-            expect(screen.getByText('vitalik.eth').parentElement).toHaveTextContent(
-                /^ENS: vitalik\.eth·, Also known as: PluginSetupProcessor$/,
-            );
-        });
-
-        it('keeps the skeleton while the name loads, also with a label', () => {
-            render(
-                <AddressResolutionProvider resolve={() => new Promise(() => undefined)}>
-                    <SigningLayout>
-                        <AddressOutput address={address} name="PluginSetupProcessor" />
-                    </SigningLayout>
-                </AddressResolutionProvider>,
-            );
-            expect(screen.queryByText('PluginSetupProcessor')).not.toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-        });
-
-        it('shows the label with the line that says a name looking like an address is hidden', () => {
-            inBoundary(
-                { name: 'PluginSetupProcessor' },
-                { label: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.eth', source: 'ens' },
-            );
-            expect(screen.getByText('PluginSetupProcessor')).toBeInTheDocument();
-            expect(
-                screen.getByText('This address has an ENS name that looks like an address. It is not shown.'),
-            ).toBeInTheDocument();
-            expect(screen.queryByText('This name looks like an address. Check the address.')).not.toBeInTheDocument();
-            expect(screen.queryByText(/eb48\.eth/)).not.toBeInTheDocument();
-        });
-
-        it('shows the name once when the saved name and the entity name match, ignoring case', () => {
-            inBoundary({ name: 'treasury' }, own);
-            expect(screen.getAllByText(/treasury/i)).toHaveLength(1);
-            expect(screen.queryByText(/Also known as/)).not.toBeInTheDocument();
-        });
-
-        it('never shows the entity name as the name: with no name it stays muted and marked as an entity name', () => {
-            inBoundary({ name: 'Treasury' });
-            const entity = screen.getByText('Treasury');
-            expect(entity.closest('.text-surface-tertiary')).not.toBeNull();
-            expect(entity.parentElement).toHaveTextContent(/^Also known as: Treasury$/);
-        });
-
-        it('lets a linked full address wrap, never cut', () => {
-            inBoundary({ href: 'https://explorer.test/address' }, own);
-            // The kit's Link truncates its text by default; here both its box and its text box must wrap instead.
-            // jsdom applies no CSS, so the wrapping class is what can be checked.
-            const fullAddress = screen.getByText(checksum);
-            expect(fullAddress.parentElement).toHaveClass('whitespace-normal!');
-            expect(screen.getByRole('link', { name: new RegExp(checksum) })).toHaveClass('whitespace-normal!');
-        });
-
-        it('keeps the link on the full address', () => {
-            inBoundary({ href: 'https://explorer.test/address', isExternal: true }, own);
-            expect(screen.getByText('Treasury')).toBeInTheDocument();
-            expect(screen.getByRole('link', { name: new RegExp(checksum) })).toHaveAttribute(
-                'href',
-                'https://explorer.test/address',
-            );
-        });
-
-        it('shows the full address alone without a name, with no line for the name', () => {
-            const { container } = inBoundary();
-            expect(container).toHaveTextContent(new RegExp(`^${checksum}$`));
-            expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-        });
-
-        it('shows an unsafe name on line 1 after its warning, its hidden characters visible', () => {
-            inBoundary(undefined, { label: 'Trea\u200Bsury', source: 'workspace' });
-            expect(
-                screen.getByRole('img', { name: 'This name may not be safe. Check the address.' }),
-            ).toBeInTheDocument();
-            expect(screen.getByText('Trea‹U+200B›sury')).toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-        });
-
-        it('keeps the chip on the name line and the copy button, ignoring the text prop', () => {
-            inBoundary({ text: true }, { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' });
-            expect(screen.getByTestId('address-chip')).toBeInTheDocument();
-            expect(screen.getByText(checksum)).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-        });
     });
 });

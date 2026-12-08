@@ -17,10 +17,6 @@ import { smartContractService } from '@/modules/governance/api/smartContractServ
 import { Network } from '@/shared/api/daoService';
 import { generateSafeTransaction } from '@/shared/testUtils';
 import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
-import {
     safeMultiSendAbi,
     safeTransactionEnvelopeUtils,
 } from '../../utils/safeTransactionEnvelopeUtils';
@@ -207,19 +203,6 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.operation.call',
             ),
         ).toBeInTheDocument();
-    });
-
-    it('shows the Safe and each call target with their name, and the full address in the popover', async () => {
-        render(
-            <AddressBookWrapper
-                names={{ [safeAddress]: 'Treasury Safe', [target]: 'Payroll' }}
-            >
-                {createTestComponent()}
-            </AddressBookWrapper>,
-        );
-
-        await expectSigningAddress('Treasury Safe', safeAddress);
-        await expectSigningAddress('Payroll', target);
     });
 
     it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {

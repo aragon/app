@@ -32,7 +32,6 @@ export const governanceDialogsDefinitions: Record<
     },
     [GovernanceDialogId.EXECUTE_ACTIONS]: {
         Component: ExecuteActionsDialog,
-        addressDisplayBoundary: true,
         requiresWallet: true,
     },
     [GovernanceDialogId.EXECUTE]: {
@@ -70,7 +69,6 @@ export const governanceDialogsDefinitions: Record<
     },
     [GovernanceDialogId.DELEGATE_STATEMENT_FORM]: {
         Component: DelegateStatementDialog,
-        addressDisplayBoundary: true,
         size: 'lg',
     },
     [GovernanceDialogId.DELEGATE_STATEMENT_TRANSACTION]: {

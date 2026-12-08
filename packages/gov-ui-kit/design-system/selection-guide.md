@@ -68,16 +68,6 @@ Renders a proposal-action simulation summary (status, total actions, last-simula
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.tsx:16`
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.stories.tsx:1`
 
-### AddressDisplayBoundary
-
-`import { AddressDisplayBoundary } from '@aragon/gov-ui-kit';`
-
-
-
-**References**
-
-- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:21`
-
 ### AddressInput
 
 `import { AddressInput } from '@aragon/gov-ui-kit';`
@@ -160,13 +150,12 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
 - There is no inline copy button: copy is in the popover
-- The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
 - With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:614`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:483`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -905,11 +894,10 @@ Displays a value that is not an address, such as a transaction hash, a permissio
 
 - Never resolves a name: for an address use AddressOutput
 - A truthy href links the short form; the popover then opens on hover
-- The layout of AddressDisplayBoundary is turned off for now: under it the value shows as anywhere else
 
 **References**
 
-- `kit:src/core/components/hashOutput/hashOutput.tsx:36`
+- `kit:src/core/components/hashOutput/hashOutput.tsx:34`
 - `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading

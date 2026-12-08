@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    AddressDisplayBoundary,
-    AddressInput,
-    AddressOutput,
-    addressUtils,
-} from '@aragon/gov-ui-kit';
+import { AddressInput, AddressOutput, addressUtils } from '@aragon/gov-ui-kit';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { Hex } from 'viem';
@@ -129,9 +124,7 @@ export const LockToVoteSetupMembership: React.FC<
                     {...importTokenAddressField}
                 />
                 {isTokenCheckCardVisible && (
-                    // The token the body will use is what the user decides on: a decision surface, so it mounts
-                    // AddressDisplayBoundary.
-                    <AddressDisplayBoundary>
+                    <>
                         <AddressOutput address={importTokenAddress} />
                         <TransactionStatus.Container steps={steps}>
                             {steps.map((step) => (
@@ -141,7 +134,7 @@ export const LockToVoteSetupMembership: React.FC<
                                 />
                             ))}
                         </TransactionStatus.Container>
-                    </AddressDisplayBoundary>
+                    </>
                 )}
             </div>
         </div>

@@ -11,7 +11,6 @@ import { Button } from '../button';
 import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
 import { Tag } from '../tag';
-import { AddressDisplayBoundary } from './addressDisplayBoundary';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 const meta: Meta<typeof AddressOutput> = {
@@ -208,12 +207,11 @@ const Resolved: React.FC<{
     chainId?: number;
     entryChainId?: number;
     onEdit?: boolean;
-    boundary?: boolean;
     text?: boolean;
     mode?: IAddressOutputProps['mode'];
     name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
-}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, mode, name, resolve }) => {
+}> = ({ entry, chainId, entryChainId, onEdit, text, mode, name, resolve }) => {
     const output = <AddressOutput address={address} mode={mode} name={name} text={text} />;
 
     return (
@@ -225,9 +223,7 @@ const Resolved: React.FC<{
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>
-                <div className="flex min-h-32 w-80 items-start pt-2">
-                    {boundary ? <AddressDisplayBoundary>{output}</AddressDisplayBoundary> : output}
-                </div>
+                <div className="flex min-h-32 w-80 items-start pt-2">{output}</div>
             </AddressNetworkProvider>
         </AddressResolutionProvider>
     );
@@ -400,24 +396,6 @@ export const TextMode: Story = {
                 text={true}
             />
             <Resolved text={true} />
-        </div>
-    ),
-};
-
-/**
- * A decision surface. Its layout is off for now, so the addresses show as anywhere else.
- */
-export const DecisionSurface: Story = {
-    render: () => (
-        <div className="flex flex-col gap-4">
-            <Resolved
-                boundary={true}
-                entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
-            />
-            <Resolved boundary={true} />
-            <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} name="PluginSetupProcessor" />
-            <Resolved boundary={true} entry={{ label: 'Vault 0x123456', source: 'workspace' }} />
-            <Resolved boundary={true} resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />
         </div>
     ),
 };

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    AddressDisplayBoundary,
     type IProposalAction as IGukProposalAction,
     ProposalActions,
 } from '@aragon/gov-ui-kit';
@@ -40,10 +39,8 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
         actionViewRegistry.getViewBySelector(fnSelector) ??
         actionViewRegistry.getViewByActionType(action.type);
 
-    // An action is what the user votes on, approves or executes: a decision surface, so it mounts
-    // AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
+        <>
             {customActionView ? (
                 <ProposalActions.Item<IProposalActionData>
                     action={{ ...action, daoId } as IProposalActionData}
@@ -60,6 +57,6 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
                     index={index}
                 />
             )}
-        </AddressDisplayBoundary>
+        </>
     );
 };

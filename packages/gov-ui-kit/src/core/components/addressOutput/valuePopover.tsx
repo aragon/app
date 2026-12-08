@@ -8,8 +8,6 @@ import {
     useRef,
     useState,
 } from 'react';
-import { Clipboard } from '../clipboard';
-import { Link } from '../link';
 import { Tooltip } from '../tooltip';
 
 // The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
@@ -63,33 +61,6 @@ export const PopoverLayout: React.FC<{ names?: ReactNode; value: ReactNode }> = 
         </span>
     </>
 );
-
-/**
- * The full value where the user signs: no popover, its copy button beside it, and the link it has anywhere else.
- */
-export const FullValue: React.FC<{ value: string; href?: string; isExternal?: boolean }> = (props) => {
-    const { value, href, isExternal = true } = props;
-    const isLink = href != null && href.length > 0;
-    const text = <span className="type-body-compact--component-note type-mono break-all">{value}</span>;
-
-    return (
-        <Clipboard copyValue={value} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
-            {isLink ? (
-                // The full value is never cut where the user signs: the link's box and text wrap instead of truncating.
-                <Link
-                    className="min-w-0 whitespace-normal!"
-                    href={href}
-                    isExternal={isExternal}
-                    textClassName="whitespace-normal!"
-                >
-                    {text}
-                </Link>
-            ) : (
-                text
-            )}
-        </Clipboard>
-    );
-};
 
 export interface IValuePopoverProps {
     // The card, given the function that closes the popover for an action inside it.

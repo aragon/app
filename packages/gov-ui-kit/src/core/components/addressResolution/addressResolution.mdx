@@ -61,10 +61,6 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word). On an action card
   (`SmartContractFunctionDataListItem`), a verified contract name is a label for the contract's type, shown as text
   beside its short address (`mode="address"`, no `name`), not the address's name.
-- **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
-  (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
-  `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,
-  with no popover and no edit button, and each warning as a line of text under them.
 - **`name` on `AddressOutput`**: the name the caller knows for the address, such as a token symbol or a contract name.
   It comes first unless you have a saved name for the address here (this network or all networks): that name shows,
   and `name` is listed in the popover. Otherwise it shows inline and titles the popover. A name that reads

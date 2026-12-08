@@ -14,7 +14,6 @@ import {
 } from '../dialogProvider';
 import { ErrorFeedback } from '../errorFeedback';
 import { useTranslations } from '../translationsProvider';
-import { DialogAddressBoundary } from './dialogAddressBoundary';
 
 export interface IDialogRootProps extends IGukDialogRootProps {
     /**
@@ -69,7 +68,6 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
                     hiddenTitle,
                     hiddenDescription,
                     requiresWallet,
-                    addressDisplayBoundary,
                     ...otherDialogProps
                 } = dialogDefinition;
 
@@ -139,11 +137,7 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
                         {...otherDialogProps}
                     >
                         <ErrorBoundary fallback={errorFallback}>
-                            <DialogAddressBoundary
-                                definition={{ addressDisplayBoundary }}
-                            >
-                                <ActiveDialogComponent location={location} />
-                            </DialogAddressBoundary>
+                            <ActiveDialogComponent location={location} />
                         </ErrorBoundary>
                     </DialogWrapper>
                 );

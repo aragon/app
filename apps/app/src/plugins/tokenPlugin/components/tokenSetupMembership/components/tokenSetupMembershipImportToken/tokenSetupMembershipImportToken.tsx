@@ -1,5 +1,4 @@
 import {
-    AddressDisplayBoundary,
     AddressInput,
     AddressOutput,
     AlertCard,
@@ -183,9 +182,7 @@ export const TokenSetupMembershipImportToken: React.FC<
                     {...importTokenAddressField}
                 />
                 {isTokenCheckCardVisible && (
-                    // The token the body will use is what the user decides on: a decision surface, so it mounts
-                    // AddressDisplayBoundary.
-                    <AddressDisplayBoundary>
+                    <>
                         <AddressOutput address={importTokenAddress} />
                         <TransactionStatus.Container steps={steps}>
                             {steps.map((step) => (
@@ -195,7 +192,7 @@ export const TokenSetupMembershipImportToken: React.FC<
                                 />
                             ))}
                         </TransactionStatus.Container>
-                    </AddressDisplayBoundary>
+                    </>
                 )}
             </div>
             {displayAlert && (

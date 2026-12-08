@@ -13,12 +13,10 @@ import { useGukCoreContext } from '../gukCoreProvider';
 import { HashOutput } from '../hashOutput';
 import { Icon, IconType } from '../icon';
 import { Link } from '../link';
-import { StateSkeletonBar } from '../states';
 import { AddressChip } from './addressChip';
-import { AddressDisplayBoundaryContext } from './addressDisplayBoundary';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
 import { ValueBox } from './valueBox';
-import { FullValue, PopoverLayout, PopoverTitle, ValuePopover } from './valuePopover';
+import { PopoverLayout, PopoverTitle, ValuePopover } from './valuePopover';
 
 export interface IAddressOutputProps {
     /**
@@ -150,17 +148,6 @@ const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['address
 // The icon before a warning text: an item of its own, centred on the text block next to it, whatever its lines.
 const WarningLineIcon: React.FC = () => <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />;
 
-// A warning where the user signs: text with its icon, on the warning colour, so it stands out from the name.
-const SigningWarning: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <span
-        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-        className="flex items-center gap-tight--fixed-6 rounded-md bg-warning-subtle px-inset-tight--fixed-6 py-inset-tight text-xs text-warning-primary"
-    >
-        <WarningLineIcon />
-        <span className="min-w-0 grow">{children}</span>
-    </span>
-);
-
 // A name that looks like an address loses its start, never its end: the domain (`.eth`) always shows.
 const EndKeptName: React.FC<{ name: string; ref: React.Ref<HTMLElement> }> = ({ name, ref }) => {
     const dot = name.lastIndexOf('.');
@@ -196,11 +183,6 @@ const NameScope: React.FC<{ name: IResolvedName; texts: CoreCopy['addressOutput'
         <bdi>{sourceText[name.source]}</bdi>
     );
 };
-
-// The muted mark after a name the entity chose for itself, where the user signs. Elsewhere the name shows alone.
-const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ texts }) => (
-    <span className="shrink-0 text-surface-secondary">{texts.selfReported}</span>
-);
 
 // Where the title of a popover comes from, under it: the workspace, ENS, or the entity itself (the own name of a DAO, a
 // plugin or an account, or a name the caller gives). None for a placeholder.
@@ -494,125 +476,11 @@ const AddressOutputInline: React.FC<IAddressOutputProps> = (props) => {
 };
 
 /**
- * Decision surface: the full address with its copy button, then the name on the line below when there is one.
- */
-const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
-    const { address, chainId, href, isExternal = true, mode = 'auto', className } = props;
-    const { copy: copyTexts } = useGukCoreContext();
-    const texts = copyTexts.addressOutput;
-    const resolved = useNames(mode === 'address' ? undefined : address, chainId, props.name, 'first');
-    // A given name that is none of the resolved names: the entity's own name.
-    const { givenName } = resolved;
-    const addressLine = <FullValue href={href} isExternal={isExternal} value={addressUtils.getChecksum(address)} />;
-
-    // The caller shows the entity's own name: the full address is all there is to add.
-    if (mode === 'address') {
-        return <span className={classNames('inline-flex max-w-full min-w-0', className)}>{addressLine}</span>;
-    }
-
-    // Where the user signs, the entity's own name never takes the place of a name: it is chosen by whoever deployed the
-    // contract, so it always shows muted and marked, after the resolved name when there is one. A resolved name that
-    // looks like an address is not shown, and a line says so.
-    const [name] = resolved.names;
-    const isResolvedNameHidden = name?.warnings.includes('address-like-name') ?? false;
-    const resolvedName = isResolvedNameHidden ? undefined : name?.label;
-    const entityName =
-        givenName != null && givenName.label.toLowerCase() !== resolvedName?.toLowerCase()
-            ? givenName.label
-            : undefined;
-    // A hidden name has its own line, below, so its warning is not repeated.
-    const warnings = [
-        ...new Set([
-            ...(isResolvedNameHidden ? [] : (name?.warnings ?? [])),
-            ...(entityName == null ? [] : (givenName?.warnings ?? [])),
-        ]),
-    ];
-    const chipName = resolvedName != null && name?.source === 'other-workspace' ? name.sourceLabel : undefined;
-    // Where the name comes from, said to a screen reader before it when an entity name follows.
-    const sourceText = {
-        workspace: name?.sourceLabel || texts.sourceWorkspace,
-        dao: texts.sourceDao,
-        ens: texts.sourceEns,
-    };
-
-    // With no label to show instead, the line saying the name is hidden takes the place of the name.
-    const isNameHidden = isResolvedNameHidden && givenName == null;
-
-    // No name, no line: nothing says the address has none. While the name loads, a label waits too, so nothing moves.
-    let nameLine: React.ReactNode;
-    if (resolved.isLoading) {
-        nameLine = <StateSkeletonBar size="lg" width={96} />;
-    } else if (isNameHidden) {
-        // A name that looks like an address is not shown where you sign: it could pass for the address itself.
-        nameLine = <SigningWarning>{texts.addressLikeNameOnSigning}</SigningWarning>;
-    } else if (resolvedName != null || entityName != null) {
-        nameLine = (
-            <>
-                <WarningIcons texts={texts} warnings={warnings} />
-                {chipName != null && (
-                    <>
-                        <span className="sr-only">{texts.sourceOtherWorkspace(chipName)}, </span>
-                        <AddressChip name={chipName} />
-                    </>
-                )}
-                {resolvedName != null && entityName != null && name != null && name.source !== 'other-workspace' && (
-                    <span className="sr-only">{sourceText[name.source]}: </span>
-                )}
-                {resolvedName != null && <bdi className="truncate">{resolvedName}</bdi>}
-                {resolvedName != null && name?.isSelfReported && <SelfReportedMark texts={texts} />}
-                {entityName != null && (
-                    <span className="flex min-w-0 shrink items-center gap-x-tight text-surface-tertiary">
-                        {resolvedName != null && <span aria-hidden={true}>·</span>}
-                        <span className="sr-only">
-                            {resolvedName != null && ', '}
-                            {texts.alsoKnownAs}:{' '}
-                        </span>
-                        <bdi className="truncate">{entityName}</bdi>
-                    </span>
-                )}
-            </>
-        );
-    }
-
-    // Where the user signs, every warning is a line of text, not only an icon.
-    const warningLines = isNameHidden
-        ? []
-        : [
-              ...(isResolvedNameHidden
-                  ? [<SigningWarning key="hidden-name">{texts.addressLikeNameOnSigning}</SigningWarning>]
-                  : []),
-              ...sortWarnings(warnings).map((warning) => (
-                  <SigningWarning key={warning}>
-                      {warning === 'other-network'
-                          ? texts.otherNetworkOnSigning(name?.networkLabel ?? texts.unknownNetwork(name?.chainId ?? ''))
-                          : texts[warningTextKey[warning]]}
-                  </SigningWarning>
-              )),
-          ];
-
-    return (
-        <span className={classNames('inline-flex max-w-full min-w-0 flex-col gap-y-tight--fixed-2', className)}>
-            {addressLine}
-            {isNameHidden || nameLine == null ? (
-                nameLine
-            ) : (
-                <span className="flex h-6 min-w-0 items-center gap-x-tight">{nameLine}</span>
-            )}
-            {warningLines}
-        </span>
-    );
-};
-
-/**
- * Shows an address, named from the `AddressResolutionProvider`. With the layout of `AddressDisplayBoundary` on (it is
- * off for now), it shows the full address and its copy button, with the name below it when there is one: there it uses
- * only `name`, `chainId`, `href`, `isExternal` and `mode`, and ignores `popover`, `text`,
- * `showCompleteAddress` and `hasInteractiveAncestor`. A value that is not an address shows through `HashOutput`, with a
- * warning for developers: it keeps `href`, `popover` and `hasInteractiveAncestor`, and its link always opens in a new
- * tab.
+ * Shows an address, named from the `AddressResolutionProvider`. A value that is not an address shows through
+ * `HashOutput`, with a warning for developers: it keeps `href`, `popover` and `hasInteractiveAncestor`, and its link
+ * always opens in a new tab.
  */
 export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
-    const isDecisionSurface = useContext(AddressDisplayBoundaryContext);
     const inheritedInteractiveAncestor = useContext(InteractiveAncestorContext);
 
     // A value that is not an address has no name: it shows as a hash, so bad data never breaks the page. It keeps the
@@ -630,5 +498,5 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
         );
     }
 
-    return isDecisionSurface ? <AddressOutputBoundary {...props} /> : <AddressOutputInline {...props} />;
+    return <AddressOutputInline {...props} />;
 };

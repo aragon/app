@@ -110,9 +110,4 @@ export interface IDialogComponentDefinitions<
      * left orphaned on the stack once its parent closes.
      */
     requiresWallet?: boolean;
-    /**
-     * Marks a dialog where the user decides what to sign, vote, approve or execute: DialogRoot renders it inside the
-     * kit's `AddressDisplayBoundary`.
-     */
-    addressDisplayBoundary?: boolean;
 }

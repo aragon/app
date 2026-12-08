@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "406b62f4123833ae44a0a248dc3a6978c0a89fa35f96f43c8630a15a7011226a",
-            "totalRecords": 434,
-            "entryCount": 152,
-            "uiEntryCount": 145,
+            "sha256": "46c292b3753bad06f921f9bed408004941f3dce7f0529c32e4ace82b9fc78509",
+            "totalRecords": 432,
+            "entryCount": 151,
+            "uiEntryCount": 144,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -155,26 +155,6 @@
             }
         },
         {
-            "id": "govkit:AddressDisplayBoundary",
-            "kind": "component",
-            "name": "AddressDisplayBoundary",
-            "import": {
-                "package": "@aragon/gov-ui-kit",
-                "name": "AddressDisplayBoundary"
-            },
-            "description": null,
-            "useWhen": [],
-            "alternatives": [],
-            "keyProps": [],
-            "usageNotes": [],
-            "constraints": [],
-            "composition": [],
-            "references": {
-                "source": "kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:21",
-                "stories": []
-            }
-        },
-        {
             "id": "govkit:AddressInput",
             "kind": "component",
             "name": "AddressInput",
@@ -297,13 +277,12 @@
                 "A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies",
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                 "There is no inline copy button: copy is in the popover",
-                "The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else",
                 "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
                 "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:614",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:483",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -1877,12 +1856,11 @@
             "usageNotes": [],
             "constraints": [
                 "Never resolves a name: for an address use AddressOutput",
-                "A truthy href links the short form; the popover then opens on hover",
-                "The layout of AddressDisplayBoundary is turned off for now: under it the value shows as anywhere else"
+                "A truthy href links the short form; the popover then opens on hover"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:36",
+                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:34",
                 "stories": [
                     "kit:src/core/components/hashOutput/hashOutput.stories.tsx:1"
                 ]

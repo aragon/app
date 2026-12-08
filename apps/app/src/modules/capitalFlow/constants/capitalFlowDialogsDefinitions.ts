@@ -34,12 +34,10 @@ export const capitalFlowDialogsDefinitions: Record<
     },
     [CapitalFlowDialogId.DISPATCH]: {
         Component: DispatchDialog,
-        addressDisplayBoundary: true,
         size: 'lg',
     },
     [CapitalFlowDialogId.DISPATCH_SIMULATION]: {
         Component: DispatchSimulationDialog,
-        addressDisplayBoundary: true,
         size: 'lg',
     },
     [CapitalFlowDialogId.DISPATCH_TRANSACTION]: {

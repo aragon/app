@@ -23,7 +23,6 @@ export const gaugeVoterPluginDialogsDefinitions: Record<
     },
     [GaugeVoterPluginDialogId.VOTE_GAUGES]: {
         Component: GaugeVoterVoteDialog,
-        addressDisplayBoundary: true,
         size: 'xl',
         hiddenDescription:
             'plugins.gaugeVoter.gaugeVoterVoteDialog.a11y.description',
@@ -42,7 +41,6 @@ export const gaugeVoterPluginDialogsDefinitions: Record<
     },
     [GaugeVoterPluginDialogId.EXIT_QUEUE_WITHDRAW_FEE]: {
         Component: GaugeVoterExitQueueWithdrawDialog,
-        addressDisplayBoundary: true,
     },
     [GaugeVoterPluginDialogId.EXIT_QUEUE_WITHDRAW_TRANSACTION]: {
         Component: GaugeVoterExitQueueWithdrawTransactionDialog,
