@@ -239,7 +239,7 @@ const resolveEns = () => Promise.resolve([{ label: 'treasury.eth', source: 'ens'
 
 /**
  * An address with several names: the first one titles the popover, the others follow with their scope. Hovering loads
- * the ENS name too. A name a DAO chose for itself has the scope "Self-reported name".
+ * the ENS name too. The own name of a DAO reads "from OSx metadata".
  */
 export const SeveralNames: Story = {
     render: () => (
@@ -251,7 +251,7 @@ export const SeveralNames: Story = {
                         [
                             { label: 'Treasury', source: 'workspace', sourceLabel: 'Mine' },
                             { label: 'Ops vault', source: 'other-workspace', sourceLabel: 'Ops' },
-                            { label: 'Lido DAO', source: 'dao', isSelfReported: true },
+                            { label: 'Lido DAO', source: 'dao' },
                         ],
                     ],
                 ])
@@ -266,10 +266,10 @@ export const SeveralNames: Story = {
 };
 
 /**
- * A name a DAO chose for itself shows alone, and its popover reads "Self-reported name".
+ * The own name of a DAO shows alone, and its popover reads "from OSx metadata".
  */
-export const SelfReported: Story = {
-    render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao', isSelfReported: true }} />,
+export const OsxMetadata: Story = {
+    render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao' }} />,
 };
 
 /**

@@ -2,4 +2,4 @@
 '@aragon/gov-ui-kit': patch
 ---
 
-The address and hash popovers: the title in regular weight, the source line in 14px, a divider between the names and the full value, and the full value as plain text. `ValueBox` with `href` shows an external-link button after the box, then the copy button, both like the edit button; without `href` there is no link button.
+The address and hash popovers: the title in regular weight, the source line in 14px, a divider under the header, the other names below it (the name in bold, its source muted), and the full value as plain text. `ValueBox` shows its copy button, then, with `href`, an external-link button, both like the edit button; without `href` there is no link button.

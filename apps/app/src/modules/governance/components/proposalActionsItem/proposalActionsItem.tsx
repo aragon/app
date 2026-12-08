@@ -39,24 +39,20 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
         actionViewRegistry.getViewBySelector(fnSelector) ??
         actionViewRegistry.getViewByActionType(action.type);
 
-    return (
-        <>
-            {customActionView ? (
-                <ProposalActions.Item<IProposalActionData>
-                    action={{ ...action, daoId } as IProposalActionData}
-                    actionFunctionSelector={fnSelector}
-                    CustomComponent={customActionView.componentDetails}
-                    chainId={chainId}
-                    index={index}
-                />
-            ) : (
-                <ProposalActions.Item
-                    action={action}
-                    actionFunctionSelector={fnSelector}
-                    chainId={chainId}
-                    index={index}
-                />
-            )}
-        </>
+    return customActionView ? (
+        <ProposalActions.Item<IProposalActionData>
+            action={{ ...action, daoId } as IProposalActionData}
+            actionFunctionSelector={fnSelector}
+            CustomComponent={customActionView.componentDetails}
+            chainId={chainId}
+            index={index}
+        />
+    ) : (
+        <ProposalActions.Item
+            action={action}
+            actionFunctionSelector={fnSelector}
+            chainId={chainId}
+            index={index}
+        />
     );
 };

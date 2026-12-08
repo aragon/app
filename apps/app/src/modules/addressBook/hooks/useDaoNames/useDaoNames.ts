@@ -52,8 +52,7 @@ const useRouteDao = (network?: string, addressOrEns?: string) => {
  * Names of the DAOs and plugins the app has loaded, for the DAO tier of the address book: the route's DAO and its
  * plugins, and, on a page of a workspace, the DAO accounts of that workspace. The route DAO comes from the cache, with no
  * request. The accounts go through the same query as the account lists: on a page that shows no account
- * list, that is one request, cached for five minutes. A name is self-reported unless its address is an account of the
- * current workspace; a plugin name always is. The route DAO waits for the workspaces, so it never shows marked first.
+ * list, that is one request, cached for five minutes.
  * @param workspaces The workspaces, undefined while they load.
  * @param workspaceId The workspace of the page, if any.
  */
@@ -89,17 +88,11 @@ export const useDaoNames = (
     return useMemo(() => {
         const names: IEntityName[] = [];
 
-        if (dao != null && workspaces != null) {
-            const isAccount = (current?.accounts ?? []).some(
-                (account) =>
-                    account.network === dao.network &&
-                    account.address.toLowerCase() === dao.address.toLowerCase(),
-            );
+        if (dao != null) {
             names.push({
                 address: dao.address,
                 network: dao.network,
                 name: dao.name,
-                isSelfReported: !isAccount,
             });
             // A Safe plugin has no name of its own, only its short address.
             for (const plugin of dao.plugins) {
@@ -108,7 +101,6 @@ export const useDaoNames = (
                         address: plugin.address,
                         network: dao.network,
                         name: daoUtils.getPluginName(plugin),
-                        isSelfReported: true,
                     });
                 }
             }
@@ -120,11 +112,10 @@ export const useDaoNames = (
                     address: info.address,
                     network: info.network,
                     name: info.name,
-                    isSelfReported: false,
                 });
             }
         }
 
         return names;
-    }, [dao, workspaces, current, accountInfos]);
+    }, [dao, accountInfos]);
 };

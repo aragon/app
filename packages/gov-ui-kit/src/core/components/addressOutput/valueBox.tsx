@@ -31,14 +31,14 @@ export interface IValueBoxProps {
      */
     copyLabel: string;
     /**
-     * Page of the value, such as its block explorer page: a button after the box opens it in a new tab. No button
+     * Page of the value, such as its block explorer page: a button after the copy button opens it in a new tab. No button
      * without it.
      */
     href?: string;
 }
 
 /**
- * A full value on one line, as plain text, in 12px on a grey box, then the button to its page and its copy button. It
+ * A full value on one line, as plain text, in 12px on a grey box, then its copy button and the button to its page. It
  * never wraps; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it to show
  * a fixed address in full.
  */
@@ -53,6 +53,7 @@ export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) =
             >
                 {value}
             </span>
+            <CopyButton label={copyLabel} value={value} />
             {href != null && (
                 <Button
                     aria-label={copy.addressOutput.openInExplorer}
@@ -66,7 +67,6 @@ export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) =
                     variant="tertiary"
                 />
             )}
-            <CopyButton label={copyLabel} value={value} />
         </span>
     );
 };

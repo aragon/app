@@ -578,11 +578,6 @@ describe('address resolution', () => {
             expect(result.current).toEqual({ isLoading: false });
         });
 
-        it('carries the self-reported mark of a name', () => {
-            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
-            expect(hook(a, { entries }).result.current).toMatchObject({ label: 'Lido DAO', isSelfReported: true });
-        });
-
         it('treats a blank name as no name', () => {
             const { result } = hook(a, { entries: entriesOf([a, 0, own('   ')]) });
             expect(result.current).toEqual({ isLoading: false });
@@ -837,7 +832,7 @@ describe('address resolution', () => {
             expect(texts(entriesOf([a, 0, own('Ops')]), 'Lido DAO')).toEqual(['Ops']);
             // With no name of yours, the given one shows, read as the resolved name it equals.
             expect(
-                texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]), 'lido dao'),
+                texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]), 'lido dao'),
             ).toEqual(['Lido DAO']);
             expect(texts(new Map(), 'Lido DAO')).toEqual(['Lido DAO']);
             // A given name equal to yours for another address needs a warning plain text cannot show.
@@ -868,10 +863,9 @@ describe('address resolution', () => {
             expect(renderHook(() => useResolveAddressText('You')).result.current).toBe('You');
         });
 
-        it('reads a name the entity chose for itself as the name alone', () => {
-            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
+        it('reads the own name of a DAO as the name alone', () => {
+            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]);
             expect(text(a, entries)).toBe('Lido DAO');
-            expect(text(a, entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]))).toBe('Lido DAO');
         });
 
         it('leaves out a name equal to yours for another address', () => {

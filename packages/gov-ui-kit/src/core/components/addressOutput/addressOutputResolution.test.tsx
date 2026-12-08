@@ -95,8 +95,18 @@ describe('<AddressOutput /> address resolution', () => {
         const text = popover.textContent ?? '';
         expect(text.indexOf('Vault')).toBeLessThan(text.indexOf('My DAO'));
         expect(text.indexOf('My DAO')).toBeLessThan(text.indexOf(checksum));
-        expect(within(popover).getByText('Workspace “Team”')).toBeInTheDocument();
-        expect(within(popover).getByText('DAO')).toBeInTheDocument();
+        expect(within(popover).getByText('in Team')).toBeInTheDocument();
+        expect(within(popover).getByText('from OSx metadata')).toBeInTheDocument();
+        // The divider sits right under the header: the other names come after it, each name then its source.
+        const divider = within(popover).getByRole('separator');
+        const vault = within(popover).getByText('Vault');
+        expect(divider.compareDocumentPosition(vault) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(
+            within(popover)
+                .getByText(/^Treasury$/)
+                .compareDocumentPosition(divider),
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(vault.parentElement).toHaveTextContent(/^Vault in Team$/);
     });
 
     it.each([
@@ -151,23 +161,13 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getAllByText(/^vault$/i)).toHaveLength(1);
     });
 
-    it('shows a self-reported name alone inline, and as a self-reported name in the popover', async () => {
-        const user = userEvent.setup();
-        setup(undefined, { entry: { label: 'Lido DAO', source: 'dao', isSelfReported: true } });
-        expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
-        await user.hover(screen.getByRole('button', { name: 'Lido DAO, show address' }));
-        const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Self-reported name')).toBeInTheDocument();
-    });
-
-    it('says "Self-reported name" under a DAO name that is not marked self-reported too', async () => {
+    it('says "from OSx metadata" under the own name of a DAO, which shows alone inline', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: { label: 'Lido DAO', source: 'dao' } });
-        expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: 'Lido DAO, show address' }));
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Self-reported name')).toBeInTheDocument();
-        expect(within(popover).queryByText('DAO')).not.toBeInTheDocument();
+        expect(within(popover).getByText('from OSx metadata')).toBeInTheDocument();
+        expect(within(popover).queryByText('Self-reported name')).not.toBeInTheDocument();
     });
 
     it('says "Self-reported name" under a name the caller gives', async () => {
@@ -218,7 +218,11 @@ describe('<AddressOutput /> address resolution', () => {
             const trigger = screen.getByRole('button', { name: /^TREASURY, Warning: You saved this name/ });
             await user.hover(trigger);
             const popover = await screen.findByRole('tooltip');
-            expect(within(popover).getByText(/You saved this name for a different address/)).toBeInTheDocument();
+            const warning = within(popover).getByText(/You saved this name for a different address/);
+            // It is about the title, so it stays in the header, above the divider.
+            expect(warning.compareDocumentPosition(within(popover).getByRole('separator'))).toBe(
+                Node.DOCUMENT_POSITION_FOLLOWING,
+            );
         });
 
         it('does not warn when yours is for this address', () => {
@@ -261,12 +265,11 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByText('in Ops')).toBeInTheDocument();
     });
 
-    it('says in the popover that the DAO set a given name the DAO tier knows as self-reported', async () => {
+    it('says "from OSx metadata" for a given name the DAO tier knows', async () => {
         const user = userEvent.setup();
-        setup({ name: 'Council' }, { entry: { label: 'Council', source: 'dao', isSelfReported: true } });
-        expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
+        setup({ name: 'Council' }, { entry: { label: 'Council', source: 'dao' } });
         await user.hover(screen.getByRole('button', { name: 'Council, show address' }));
-        expect(within(await screen.findByRole('tooltip')).getByText('Self-reported name')).toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText('from OSx metadata')).toBeInTheDocument();
     });
 
     it('offers to rename your failing name here, also under a given name', async () => {
@@ -294,7 +297,7 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(await within(popover).findByText('vitalik.eth')).toBeInTheDocument();
-        expect(within(popover).getByText('ENS')).toBeInTheDocument();
+        expect(within(popover).getByText('on ENS')).toBeInTheDocument();
         expect(resolve).toHaveBeenCalledTimes(1);
         // The inline name stays the first one.
         expect(screen.getByRole('button', { name: 'Treasury, show address' })).toBeInTheDocument();
@@ -485,7 +488,7 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
     });
 
-    it('opens the explorer page of the address on its network from its own button, between the address and copy', async () => {
+    it('opens the explorer page of the address on its network from its own button, after the copy button', async () => {
         const user = userEvent.setup();
         const buildExplorerUrl = (value: string, chainId: number) =>
             `https://explorer-${chainId}.test/address/${value}`;
@@ -501,8 +504,8 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByText(checksum).closest('a')).toBeNull();
         const copyButton = within(popover).getByRole('button', { name: 'Copy address' });
         const address = within(popover).getByText(checksum);
-        expect(address.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(link.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(address.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(copyButton.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         unmount();
 
         // With no network known, nothing to link to: no link button.

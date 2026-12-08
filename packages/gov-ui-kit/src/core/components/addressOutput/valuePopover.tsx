@@ -38,26 +38,27 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
 );
 
 /**
- * The inside of a popover: the names of the value (title, warnings, other names), a divider, then the full value, in
- * its `ValueBox`. Without names, the full value alone. The divider reaches nearer the edge than the content.
+ * The inside of a popover: its header (avatar, title, source, edit button), a divider, then the body: the other names
+ * and the full value in its `ValueBox`. Without a header, the body alone. The divider reaches nearer the edge than the
+ * content.
  */
-export const PopoverLayout: React.FC<{ names?: ReactNode; value: ReactNode }> = ({ names, value }) => (
+export const PopoverLayout: React.FC<{ header?: ReactNode; body: ReactNode }> = ({ header, body }) => (
     <>
-        {names != null && (
+        {header != null && (
             <>
-                <span className="flex flex-col gap-related px-related--fixed-12 pt-related--fixed-12 pb-tight--fixed-6">
-                    {names}
+                <span className="flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-tight--fixed-6">
+                    {header}
                 </span>
                 <hr className="border-surface-default" />
             </>
         )}
         <span
             className={classNames(
-                'px-related--fixed-12 pb-related--fixed-12',
-                names == null ? 'pt-related--fixed-12' : 'pt-tight--fixed-6',
+                'flex flex-col gap-related px-related--fixed-12 pb-related--fixed-12',
+                header == null ? 'pt-related--fixed-12' : 'pt-tight--fixed-6',
             )}
         >
-            {value}
+            {body}
         </span>
     </>
 );
