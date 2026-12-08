@@ -43,6 +43,9 @@ body{margin:0}
               <sc-if value="{{row.isLink}}" hint-placeholder-val="{{no}}">
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" link="{{row.link}}" description="{{row.description}}" children="{{row.text}}"></x-import>
               </sc-if>
+              <sc-if value="{{row.isAddress}}" hint-placeholder-val="{{no}}">
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" description="{{row.description}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.text}}" href="{{row.href}}" label="{{row.label}}" is-external="{{yes}}"></x-import></x-import>
+              </sc-if>
               <sc-if value="{{row.isText}}" hint-placeholder-val="{{yes}}">
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" children="{{row.text}}"></x-import>
               </sc-if>
@@ -69,14 +72,14 @@ body{margin:0}
 // (apps/app: modules/createDao/components/createProcessForm/createProcessFormGovernance/fields/governanceBodyField/*,
 // shared/components/governanceBodyInfo, plugins/{token,multisig}Plugin/components/*ProcessBodyField).
 // Props: vm = { id, name, address (truncated; shown right of the name), logo (Safe logo), subtitle ("Multisig v1.3"),
-//   rows: [{ term, kind: 'text'|'tag'|'note'|'link', text, note, variant, link, description }], open (accordion expanded),
+//   rows: [{ term, kind: 'text'|'tag'|'note'|'link'|'address' (address: text = full address, href = explorer link, label = optional name shown instead of the short address, description), text, note, variant, link, description }], open (accordion expanded),
 //   actions (false = read-only), canEdit, onEdit, onRemove }.
 class Component extends DCLogic {
   renderVals() {
     const vm = this.props.vm || {};
     const R = window.React, G = window.GovUiKit;
     const rows = (vm.rows || []).map((r, i, a) => ({ ...r, wrap: i < a.length - 1 ? 'dl-row' : '',
-      isTag: r.kind === 'tag', isNote: r.kind === 'note', isLink: r.kind === 'link', isText: !r.kind || r.kind === 'text' }));
+      isTag: r.kind === 'tag', isNote: r.kind === 'note', isLink: r.kind === 'link', isAddress: r.kind === 'address', isText: !r.kind || r.kind === 'text' }));
     const canEdit = vm.canEdit !== false;
     return { yes: true, no: false, id: vm.id || 'body', name: vm.name || '', hasLogo: !!vm.logo, address: vm.address, hasAddress: !!vm.address,
       subtitle: vm.subtitle, rows, openValue: vm.open ? [vm.id || 'body'] : undefined,

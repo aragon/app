@@ -46,6 +46,7 @@ body{margin:0}
         <div class="setup-body__external">
           <x-import component-from-global-scope="GovUiKit.AddressInput" label="Any address" help-text="Add any address as a body, such as a Safe or Governor" chain-id="{{chainId}}" value="{{external.address}}" on-change="{{external.onAddress}}" on-accept="{{external.onAccept}}" on-blur="{{external.onBlur}}" alert="{{external.alert}}"></x-import>
           <sc-if value="{{external.hasCheck}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{external.address}}"></x-import>
             <dc-import name="TransactionStatus" vm="{{external.check}}" hint-size="100%,120px"></dc-import>
           </sc-if>
         </div>
@@ -122,6 +123,7 @@ body{margin:0}
             <div class="setup-body__import">
               <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" value="{{token.address}}" on-change="{{token.onAddress}}" on-accept="{{token.onAccept}}" on-blur="{{token.onAddressBlur}}" alert="{{token.addressAlert}}"></x-import>
               <sc-if value="{{token.hasChecks}}" hint-placeholder-val="{{no}}">
+                <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{token.address}}"></x-import>
                 <dc-import name="TransactionStatus" vm="{{token.checks}}" hint-size="100%,180px"></dc-import>
               </sc-if>
             </div>
@@ -145,6 +147,7 @@ body{margin:0}
         <div class="setup-body__import">
           <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" value="{{lock.address}}" on-change="{{lock.onAddress}}" on-accept="{{lock.onAccept}}" on-blur="{{lock.onAddressBlur}}" alert="{{lock.addressAlert}}"></x-import>
           <sc-if value="{{lock.hasChecks}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{lock.address}}"></x-import>
             <dc-import name="TransactionStatus" vm="{{lock.checks}}" hint-size="100%,100px"></dc-import>
           </sc-if>
         </div>

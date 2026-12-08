@@ -300,7 +300,7 @@ class Component extends DCLogic {
     const rows = [];
     if (advanced) rows.push({ term: 'Governance type', kind: 'note', text: b.proposalType === 'veto' ? 'Veto' : 'Approval', note: b.proposalType === 'veto' ? 'This body is able to veto the proposal to prevent it from advancing this stage.' : 'This body is able to approve the proposal to advance this stage.' });
     if (b.plugin === 'external') {
-      rows.push({ term: 'Address', kind: 'link', text: b.address, link: { href: 'https://etherscan.io/address/' + b.address, isOnchainEntity: true } });
+      rows.push({ term: 'Address', kind: 'address', text: b.address, href: 'https://etherscan.io/address/' + b.address });
       if (b.isSafe) rows.push({ term: 'Type', kind: 'text', text: 'Safe{Wallet}' });
       return rows;
     }
@@ -316,7 +316,7 @@ class Component extends DCLogic {
     const nm = isTok ? (imp ? (compat ? 'Governance Token' : 'Governance Wrapped Token') : b.token.name) : 'Governance Token';
     const sym = isTok ? (imp ? (compat ? 'GOV' : 'gGOV') : b.token.symbol) : 'GOV';
     const total = isTok && !imp ? b.token.recipients.reduce((a, r) => a + Number(r.amount || 0), 0) : (isTok && !compat ? 0 : 1000000);
-    rows.push({ term: 'Token', kind: 'link', text: addr, link: { href: 'https://etherscan.io/token/' + addr, isOnchainEntity: true }, description: nm && sym ? nm + ' (' + sym + ')' : undefined });
+    rows.push({ term: 'Token', kind: 'address', text: addr, href: 'https://etherscan.io/token/' + addr, label: isTok ? undefined : sym, description: nm && sym ? nm + ' (' + sym + ')' : undefined });
     if (isTok && !imp && b.token.recipients.length > 0) rows.push({ term: 'Members', kind: 'text', text: b.token.recipients.length + ' delegates' });
     if (!isTok) rows.push({ term: 'Members', kind: 'text', text: '0 token holders' });
     if (total > 0) rows.push({ term: 'Supply', kind: 'text', text: total.toLocaleString('en-US') + ' (' + sym + ')' });
@@ -412,17 +412,17 @@ class Component extends DCLogic {
     const chk = this.state.chk.ext;
     const extPending = ADDR.test(f.address) && !ck('ext', f.address);
     vm.external = { address: f.address, alert: A('address'), onAddress: (v) => { set((x) => { x.address = v; x.isSafe = v.toLowerCase() === COUNCIL_SAFE; }); this.startCheck('ext', v); }, onAccept: accept, onBlur: blur('address'),
-      check: f.address ? { title: trunc(f.address), steps: [{ label: extPending ? 'Analyzing address type' : (f.isSafe ? 'Safe contract detected' : 'Address type detected'), state: extPending ? 'pending' : 'success' }] } : null };
+      check: f.address ? { steps: [{ label: extPending ? 'Analyzing address type' : (f.isSafe ? 'Safe contract detected' : 'Address type detected'), state: extPending ? 'pending' : 'success' }] } : null };
     vm.multisig = { members: f.members.map((m, i) => ({ value: m, alert: A('m' + i), ariaLabel: 'Member ' + (i + 1), onChange: (v) => set((x) => { x.members[i] = v; }), onAccept: accept, onBlur: blur('m' + i),
       cannotRemove: f.members.length <= 1, onRemove: () => set((x) => { x.members.splice(i, 1); }) })),
       onAdd: () => set((x) => { x.members.push(''); }), canClear: f.members.length > 1, onClear: () => set((x) => { x.members = ['']; }) };
     const t = f.token;
     const tokChecks = (addr, kind, lockOnly) => {
       if (!addr) return null; const done = ck(kind, addr); const c = checkOf(addr);
-      if (!done) return { title: trunc(addr), steps: lockOnly ? [{ label: 'ERC-20 token standard', state: 'pending' }] : [{ label: 'ERC-20 token standard', state: 'pending' }, { label: 'Governance compatible', state: 'pending' }, { label: 'Delegation compatible', state: 'pending' }] };
-      if (lockOnly) return { title: trunc(addr), steps: [{ label: 'ERC-20 token standard', state: 'success' }] };
-      if (c === 'notErc20') return { title: trunc(addr), steps: [{ label: 'ERC-20 token standard', state: 'error' }, { label: 'Governance compatible', state: 'error' }, { label: 'Delegation compatible', state: 'error' }] };
-      return { title: trunc(addr), steps: [{ label: 'ERC-20 token standard', state: 'success' }, { label: 'Governance compatible', state: c === 'ok' ? 'success' : 'warning' }, { label: 'Delegation compatible', state: c === 'ok' ? 'success' : 'warning' }] };
+      if (!done) return { steps: lockOnly ? [{ label: 'ERC-20 token standard', state: 'pending' }] : [{ label: 'ERC-20 token standard', state: 'pending' }, { label: 'Governance compatible', state: 'pending' }, { label: 'Delegation compatible', state: 'pending' }] };
+      if (lockOnly) return { steps: [{ label: 'ERC-20 token standard', state: 'success' }] };
+      if (c === 'notErc20') return { steps: [{ label: 'ERC-20 token standard', state: 'error' }, { label: 'Governance compatible', state: 'error' }, { label: 'Delegation compatible', state: 'error' }] };
+      return { steps: [{ label: 'ERC-20 token standard', state: 'success' }, { label: 'Governance compatible', state: c === 'ok' ? 'success' : 'warning' }, { label: 'Delegation compatible', state: c === 'ok' ? 'success' : 'warning' }] };
     };
     let importAlert = null;
     if (t.type === 'imported' && ADDR.test(t.address) && ck('tok', t.address)) {

@@ -280,7 +280,7 @@ body{margin:0}
             </div>
             <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
               <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain" children="Ethereum"></x-import></div>
-              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" link="{{aside.addressLink}}" children="{{aside.address}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{aside.address}}" href="{{aside.addressLink.href}}" is-external="{{yes}}"></x-import></x-import>
             </x-import>
             <div class="aside-links">
               <sc-for list="{{aside.links}}" as="l" hint-placeholder-count="3">
@@ -311,7 +311,7 @@ body{margin:0}
             </div>
             <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
               <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain" children="Ethereum"></x-import></div>
-              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" copy-value="{{aside.address}}" link="{{aside.addressLink}}" children="{{aside.address}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{aside.address}}" href="{{aside.addressLink.href}}" is-external="{{yes}}"></x-import></x-import>
             </x-import>
             <div class="aside-octav">
               <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="{{aside.octav}}" target="_blank" class-name="w-full">View on Octav</x-import>
