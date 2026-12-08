@@ -106,15 +106,25 @@ export const useDialogContext = (): IDialogContext => {
 
     // Inside a dialog, the route it was opened on: a dialog it opens in turn inherits it.
     const route = useContext(DaoRouteContext);
-    const scopedValues = useMemo(() => {
-        if (!values || !route) {
-            return values;
-        }
-        // An explicit route wins, e.g. a dialog resumed on the route it was first opened on.
-        const open = (id: string, options?: IDialogLocationOptions) =>
-            values.open(id, { ...options, route: options?.route ?? route });
-        return { ...values, open } satisfies IDialogContext;
-    }, [values, route]);
+    // Keyed on the provider's stable `open` and the dialog's route, not on `values`, which changes with every stack
+    // change: `open` stays as stable as the provider's for the consumers that depend on it.
+    const baseOpen = values?.open;
+    const open = useCallback(
+        (id: string, options?: IDialogLocationOptions) =>
+            baseOpen?.(id, {
+                ...options,
+                // An explicit route wins, e.g. a dialog resumed on the route it was first opened on.
+                route: options?.route ?? route ?? undefined,
+            }),
+        [baseOpen, route],
+    );
+    const scopedValues = useMemo(
+        () =>
+            values == null || route == null
+                ? values
+                : ({ ...values, open } satisfies IDialogContext),
+        [values, route, open],
+    );
 
     if (scopedValues == null) {
         throw new Error(

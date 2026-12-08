@@ -97,6 +97,29 @@ describe('<DialogProvider /> component', () => {
             expect(result.current.locations[0].route).toEqual(parentRoute);
         });
 
+        it('keeps open stable inside a dialog when the stack changes, as callbacks and steps depend on it', () => {
+            const parentRoute: DaoRoute = { kind: 'workspace', ws: 'abc' };
+            const wrapper = ({ children }: { children: ReactNode }) => (
+                <DialogProvider>
+                    <DaoRouteContext.Provider value={parentRoute}>
+                        {children}
+                    </DaoRouteContext.Provider>
+                </DialogProvider>
+            );
+            const { result } = renderHook(() => useDialogContext(), {
+                wrapper,
+            });
+            const initialOpen = result.current.open;
+
+            act(() => result.current.open('child-dialog-id', { stack: true }));
+            act(() =>
+                result.current.updateOptions({ disableOutsideClick: true }),
+            );
+
+            expect(result.current.locations).toHaveLength(1);
+            expect(result.current.open).toBe(initialOpen);
+        });
+
         it('keeps an explicit route over the inherited one, e.g. for a dialog resumed where it was first opened', () => {
             const parentRoute: DaoRoute = { kind: 'workspace', ws: 'abc' };
             const resumedRoute: DaoRoute = { kind: 'workspace', ws: 'other' };
