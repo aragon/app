@@ -2,6 +2,7 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render } from '@testing-library/react';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
 import * as useWalletConnectedModule from '@/modules/application/hooks/useWalletConnected';
+import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
 import type { IUseEnsNameReturn } from '@/modules/ens';
 import * as ensModule from '@/modules/ens';
 import { Network } from '@/shared/api/daoService';
@@ -13,6 +14,7 @@ import {
     generateDaoPlugin,
     generateDialogContext,
 } from '@/shared/testUtils';
+import * as adminOnboardingModule from './adminOnboarding';
 import {
     DashboardOnboarding,
     type IDashboardOnboardingProps,
@@ -37,6 +39,10 @@ describe('<DashboardOnboarding /> component', () => {
     const nonAdminOnboardingSpy = jest.spyOn(
         nonAdminOnboardingModule,
         'NonAdminOnboarding',
+    );
+    const adminOnboardingSpy = jest.spyOn(
+        adminOnboardingModule,
+        'AdminOnboarding',
     );
 
     const adminPlugin = generateDaoPlugin({ slug: 'admin' });
@@ -64,6 +70,7 @@ describe('<DashboardOnboarding /> component', () => {
             adminPlugin,
         });
         nonAdminOnboardingSpy.mockReturnValue(<div>non-admin-onboarding</div>);
+        adminOnboardingSpy.mockReturnValue(<div>admin-onboarding</div>);
     });
 
     afterEach(() => {
@@ -73,6 +80,7 @@ describe('<DashboardOnboarding /> component', () => {
         useDialogContextSpy.mockReset();
         useAdminStatusSpy.mockReset();
         nonAdminOnboardingSpy.mockReset();
+        adminOnboardingSpy.mockReset();
     });
 
     const createTestComponent = (
@@ -114,6 +122,25 @@ describe('<DashboardOnboarding /> component', () => {
                 viewAdminsHref: '/members?ws=abc&scope=scope-id&members=admin',
             }),
             undefined,
+        );
+    });
+    it('opens the create-process details with the DAO and the admin plugin, the dialog building the wizard link', () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useWalletConnectedSpy.mockReturnValue(true);
+        useAdminStatusSpy.mockReturnValue({
+            isAdminMember: true,
+            isLoading: false,
+            adminPlugin,
+        });
+        render(createTestComponent());
+
+        const { onAddGovernance } = adminOnboardingSpy.mock.calls[0][0];
+        onAddGovernance();
+
+        expect(open).toHaveBeenCalledWith(
+            CreateDaoDialogId.CREATE_PROCESS_DETAILS,
+            { params: { dao, pluginAddress: adminPlugin.address } },
         );
     });
 });

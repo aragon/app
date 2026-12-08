@@ -1,0 +1,127 @@
+import { render } from '@testing-library/react';
+import * as useProposalListDataModule from '@/modules/governance/hooks/useProposalListData';
+import * as daoService from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
+import { Page } from '@/shared/components/page';
+import * as useDaoChainModule from '@/shared/hooks/useDaoChain';
+import * as useDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
+import * as useSlotSingleFunctionModule from '@/shared/hooks/useSlotSingleFunction';
+import {
+    generateDao,
+    generateDaoPlugin,
+    generateFilterComponentPlugin,
+    generateReactQueryResultSuccess,
+} from '@/shared/testUtils';
+import { daoProcessDetailsClientUtils } from './daoProcessDetailsClientUtils';
+import {
+    DaoProcessDetailsPageClient,
+    type IDaoProcessDetailsPageClientProps,
+} from './daoProcessDetailsPageClient';
+
+// Covers the breadcrumb only: the page body renders the read-only governance form, the allowed actions and the
+// details aside, each tested on its own, so `Page.Content` is left out here.
+describe('<DaoProcessDetailsPageClient /> component', () => {
+    const useDaoSpy = jest.spyOn(daoService, 'useDao');
+    const useDaoChainSpy = jest.spyOn(useDaoChainModule, 'useDaoChain');
+    const useDaoPluginsSpy = jest.spyOn(useDaoPluginsModule, 'useDaoPlugins');
+    const useProposalListDataSpy = jest.spyOn(
+        useProposalListDataModule,
+        'useProposalListData',
+    );
+    const useSlotSingleFunctionSpy = jest.spyOn(
+        useSlotSingleFunctionModule,
+        'useSlotSingleFunction',
+    );
+    const pluginToProcessFormDataSpy = jest.spyOn(
+        daoProcessDetailsClientUtils,
+        'pluginToProcessFormData',
+    );
+    const pageHeaderSpy = jest.spyOn(Page, 'Header');
+    const pageContentSpy = jest.spyOn(Page, 'Content');
+
+    const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+    const network = Network.ETHEREUM_MAINNET;
+
+    beforeEach(() => {
+        useDaoChainSpy.mockReturnValue({
+            buildEntityUrl: () => undefined,
+        } as unknown as ReturnType<typeof useDaoChainModule.useDaoChain>);
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({
+                    address: daoAddress.toLowerCase(),
+                    network,
+                }),
+            }),
+        );
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({
+                meta: generateDaoPlugin({ slug: 'multisig' }),
+            }),
+        ]);
+        useProposalListDataSpy.mockReturnValue({
+            proposalList: [],
+            itemsCount: 0,
+        } as unknown as ReturnType<
+            typeof useProposalListDataModule.useProposalListData
+        >);
+        useSlotSingleFunctionSpy.mockReturnValue(undefined);
+        pluginToProcessFormDataSpy.mockReturnValue(
+            {} as ReturnType<
+                typeof daoProcessDetailsClientUtils.pluginToProcessFormData
+            >,
+        );
+        pageHeaderSpy.mockReturnValue(<div>page-header</div>);
+        pageContentSpy.mockReturnValue(null);
+    });
+
+    afterEach(() => {
+        useDaoChainSpy.mockReset();
+        useDaoSpy.mockReset();
+        useDaoPluginsSpy.mockReset();
+        useProposalListDataSpy.mockReset();
+        useSlotSingleFunctionSpy.mockReset();
+        pluginToProcessFormDataSpy.mockReset();
+        pageHeaderSpy.mockReset();
+        pageContentSpy.mockReset();
+    });
+
+    const createTestComponent = (route: DaoRoute = { kind: 'dao' }) => {
+        const props: IDaoProcessDetailsPageClientProps = {
+            slug: 'multisig',
+            daoId: 'dao-id',
+        };
+
+        return (
+            <DaoRouteContext.Provider value={route}>
+                <DaoProcessDetailsPageClient {...props} />
+            </DaoRouteContext.Provider>
+        );
+    };
+
+    const getSettingsBreadcrumb = () =>
+        pageHeaderSpy.mock.calls.at(-1)?.[0].breadcrumbs?.[0];
+
+    it('leads the breadcrumb to the settings of the DAO on a DAO route', () => {
+        render(createTestComponent());
+
+        expect(getSettingsBreadcrumb()?.href).toEqual(
+            `/dao/${network}/${daoAddress.toLowerCase()}/settings`,
+        );
+    });
+
+    it('leads the breadcrumb to the settings of the workspace account inside a workspace', () => {
+        render(
+            createTestComponent({
+                kind: 'workspace',
+                ws: 'abc',
+                scope: 'scope-id',
+            }),
+        );
+
+        expect(getSettingsBreadcrumb()?.href).toEqual(
+            `/account/${network}/${daoAddress}/settings?ws=abc&scope=scope-id`,
+        );
+    });
+});

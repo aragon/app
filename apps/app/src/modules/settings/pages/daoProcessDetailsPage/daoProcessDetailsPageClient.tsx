@@ -22,16 +22,17 @@ import type {
     IPermissionCheckGuardParams,
     IPermissionCheckGuardResult,
 } from '@/modules/governance/types';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { proposalCreationEligibilityAnchor } from '@/shared/components/processDataListItem';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { useSlotSingleFunction } from '@/shared/hooks/useSlotSingleFunction';
 import { PluginType } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { DaoProcessAllowedActions } from '../../components/daoProccessAllowedActions';
 import { DaoProcessDetailsInfo } from '../../components/daoProcessDetailsInfo';
 import { daoProcessDetailsClientUtils } from './daoProcessDetailsClientUtils';
@@ -53,6 +54,7 @@ export const DaoProcessDetailsPageClient: React.FC<
     const { slug, daoId } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const daoUrlParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoUrlParams });
@@ -80,7 +82,14 @@ export const DaoProcessDetailsPageClient: React.FC<
 
     const pageBreadcrumbs = [
         {
-            href: daoUtils.getDaoUrl(dao, 'settings'),
+            href:
+                dao == null
+                    ? undefined
+                    : workspaceUrlUtils.getDaoAccountUrl(
+                          route,
+                          dao,
+                          'settings',
+                      ),
             label: t(
                 'app.settings.daoProcessDetailsPage.header.breadcrumb.settings',
             ),

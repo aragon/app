@@ -6,6 +6,7 @@ import { GovernanceDialogId } from '@/modules/governance/constants/governanceDia
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import type { ISelectPluginDialogParams } from '@/modules/governance/dialogs/selectPluginDialog';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { AdminSettingsPanel } from '@/plugins/adminPlugin/components/adminSettingsPanel';
 import {
     type IDaoPlugin,
@@ -23,6 +24,7 @@ import { PolicyDataListItem } from '@/shared/components/policyDataListItem';
 import { ProcessDataListItem } from '@/shared/components/processDataListItem';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { versionComparatorUtils } from '@/shared/utils/versionComparatorUtils';
@@ -57,9 +59,16 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
     const { t } = useTranslations();
     const { open } = useDialogContext();
     const router = useRouter();
+    const route = useDaoRoute();
 
     const daoParams = { urlParams: { id: daoId } };
     const { data: dao } = useDao(daoParams);
+
+    // A page of the DAO, or of the workspace account inside a workspace.
+    const getAccountPageUrl = (path: string) =>
+        dao == null
+            ? undefined
+            : workspaceUrlUtils.getDaoAccountUrl(route, dao, path);
 
     const processPlugins = useDaoPlugins({
         daoId,
@@ -100,9 +109,7 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
     ////////////////
 
     const handleNewProcessPermissionGuardSuccess = (plugin: IDaoPlugin) =>
-        router.push(
-            daoUtils.getDaoUrl(dao, `create/${plugin.address}/process`)!,
-        );
+        router.push(getAccountPageUrl(`create/${plugin.address}/process`)!);
 
     const handleNewProcessPluginSelected = (plugin: IDaoPlugin) => {
         createProposalGuard({
@@ -152,9 +159,7 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
     //////////////
 
     const handleNewPolicyPermissionGuardSuccess = (plugin: IDaoPlugin) =>
-        router.push(
-            daoUtils.getDaoUrl(dao, `create/${plugin.address}/policy`)!,
-        );
+        router.push(getAccountPageUrl(`create/${plugin.address}/policy`)!);
 
     const handleNewPolicyPluginSelected = (plugin: IDaoPlugin) => {
         createProposalGuard({
@@ -228,8 +233,7 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
                         {processPlugins.map((process) => (
                             <ProcessDataListItem
                                 dao={dao}
-                                href={daoUtils.getDaoUrl(
-                                    dao,
+                                href={getAccountPageUrl(
                                     `settings/${process.meta.slug}`,
                                 )}
                                 key={process.uniqueId}
@@ -250,8 +254,7 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
                         {policies.map((policy) => (
                             <PolicyDataListItem
                                 dao={dao}
-                                href={daoUtils.getDaoUrl(
-                                    dao,
+                                href={getAccountPageUrl(
                                     `settings/automations/${policy.address}`,
                                 )}
                                 key={policy.address}

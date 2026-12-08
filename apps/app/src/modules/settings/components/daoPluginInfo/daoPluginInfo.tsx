@@ -5,12 +5,13 @@ import {
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPluginInfo } from '@/shared/hooks/useDaoPluginInfo';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoTargetUtils } from '@/shared/utils/daoTargetUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import type { IDaoPlugInfoProps } from './daoPluginInfo.api';
 import { DaoPluginInfoMetadata } from './daoPluginInfoMetadata';
 
@@ -22,13 +23,22 @@ export const DaoPluginInfo: React.FC<IDaoPlugInfoProps> = (props) => {
     const { data: dao } = useDao({ urlParams: { id: daoId } });
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { buildEntityUrl } = useDaoChain({ network: dao?.network });
 
     const { description, links } = plugin;
 
     const pluginInfo = useDaoPluginInfo({ daoId, address: plugin.address });
 
-    const processLink = daoUtils.getDaoUrl(dao, `settings/${plugin.slug}`);
+    // The process page of the DAO, or of the workspace account inside a workspace.
+    const processLink =
+        dao == null
+            ? undefined
+            : workspaceUrlUtils.getDaoAccountUrl(
+                  route,
+                  dao,
+                  `settings/${plugin.slug}`,
+              );
 
     const hasLinkedAccounts = (dao?.linkedAccounts?.length ?? 0) > 0;
 

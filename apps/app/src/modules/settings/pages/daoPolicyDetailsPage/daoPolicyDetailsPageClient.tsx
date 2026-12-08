@@ -9,6 +9,7 @@ import {
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDaoPolicy,
     type Network,
@@ -19,7 +20,7 @@ import {
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { DaoPluginInfoMetadata } from '../../components/daoPluginInfo/daoPluginInfoMetadata';
 import { DaoPolicyDetailsInfo } from '../../components/daoPolicyDetailsInfo';
 import { daoPolicyDetailsClientUtils } from './daoPolicyDetailsClientUtils';
@@ -41,6 +42,7 @@ export const DaoPolicyDetailsPageClient: React.FC<
     const { address, daoId } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const daoUrlParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoUrlParams });
@@ -70,7 +72,14 @@ export const DaoPolicyDetailsPageClient: React.FC<
 
     const pageBreadcrumbs = [
         {
-            href: daoUtils.getDaoUrl(dao, 'settings'),
+            href:
+                dao == null
+                    ? undefined
+                    : workspaceUrlUtils.getDaoAccountUrl(
+                          route,
+                          dao,
+                          'settings',
+                      ),
             label: t(
                 'app.settings.daoPolicyDetailsPage.header.breadcrumb.settings',
             ),
@@ -200,13 +209,19 @@ const SubRouterCard: React.FC<ISubRouterCardProps> = (props) => {
     const { policy, index, total, dao } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const policyName = daoPolicyDetailsClientUtils.getPolicyName(policy, t);
     const policyKey = policy.policyKey?.toUpperCase();
 
-    const href = daoUtils.getDaoUrl(
-        dao,
-        `settings/automations/${policy.address}`,
-    );
+    // The policy page of the DAO, or of the workspace account inside a workspace.
+    const href =
+        dao == null
+            ? undefined
+            : workspaceUrlUtils.getDaoAccountUrl(
+                  route,
+                  dao,
+                  `settings/automations/${policy.address}`,
+              );
 
     return (
         <DataList.Item

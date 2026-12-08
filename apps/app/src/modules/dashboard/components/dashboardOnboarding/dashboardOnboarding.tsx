@@ -12,7 +12,6 @@ import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useAdminStatus } from '@/shared/hooks/useAdminStatus';
 import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { AdminOnboarding } from './adminOnboarding';
 import { NonAdminOnboarding } from './nonAdminOnboarding';
 
@@ -46,15 +45,13 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
         <AddressOutput address={address} />
     ) : undefined;
 
-    const daoUrl = daoUtils.getDaoUrl(dao)!;
-
     const handleAddGovernance = () => {
         invariant(
             adminPlugin != null,
             'DashboardOnboarding: admin plugin is expected.',
         );
         const params: ICreateProcessDetailsDialogParams = {
-            daoUrl,
+            dao,
             pluginAddress: adminPlugin.address as Hex,
         };
         open(CreateDaoDialogId.CREATE_PROCESS_DETAILS, { params });
