@@ -7,6 +7,7 @@ import { Container } from '@/shared/components/container';
 import { Link } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useApplicationVersion } from '@/shared/hooks/useApplicationVersion';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { ARAGON_WEBSITE_URL, footerLinks } from './footerLinks';
 
 export interface IFooterContentProps extends ComponentProps<'footer'> {}
@@ -61,6 +62,9 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
                         </Link>
                     ))}
                 </div>
+                {analyticsUtils.isStoreEnabled() && (
+                    <p>{t('app.application.footer.analyticsNotice')}</p>
+                )}
                 <p className="ml-auto">
                     {t('app.application.footer.copyright', { year })} ·{' '}
                     {version}

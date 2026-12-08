@@ -32,6 +32,10 @@ describe('<SafeCreateTransactionWizard /> component', () => {
     const safeAddress = '0x0000000000000000000000000000000000000001';
     const network = Network.ETHEREUM_SEPOLIA;
     const actions = [generateProposalAction()];
+    const safePrivateProps = {
+        targetNetwork: network,
+        targetAddress: safeAddress,
+    };
 
     const openMock = jest.fn();
 
@@ -122,6 +126,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
             network,
             target: { type: 'safe', safeAddress },
             formId: safeCreateTransactionWizardId,
+            onSimulated: expect.any(Function),
         });
         expect(stepSpy).toHaveBeenLastCalledWith(
             expect.objectContaining({ nextDropdownItems: dropdownItems }),
@@ -154,12 +159,50 @@ describe('<SafeCreateTransactionWizard /> component', () => {
                 safeAddress,
                 actions,
                 prepareActions: {},
+                simulation: undefined,
                 onCreated,
             },
         });
-        expect(trackSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'safe_create_transaction',
-            actionCount: actions.length,
+        expect(trackSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            { flow: 'safe_create_transaction', actionCount: actions.length },
+            safePrivateProps,
+        );
+    });
+
+    it('gives the wizard events the Safe as private props', () => {
+        render(createTestComponent());
+
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                analytics: {
+                    flow: 'safe_create_transaction',
+                    privateProps: safePrivateProps,
+                },
+            }),
+            undefined,
+        );
+    });
+
+    it('hands the latest simulation to the create dialog', async () => {
+        render(createTestComponent(undefined, actions));
+        const { onSimulated } = useSimulateActionsDropdownSpy.mock.lastCall![0];
+        const first = {
+            actions: [{ to: '0x1', data: '0x' as const, value: '0' }],
+            status: 'failed' as const,
+        };
+        const latest = { ...first, status: 'success' as const };
+        onSimulated?.(first);
+        onSimulated?.(latest);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.submitLabel',
+            }),
+        );
+
+        expect(openMock).toHaveBeenCalledWith(SafeDialogId.CREATE_TRANSACTION, {
+            params: expect.objectContaining({ simulation: latest }),
         });
     });
 });

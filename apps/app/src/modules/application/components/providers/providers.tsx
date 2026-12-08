@@ -23,10 +23,12 @@ import { Link } from '@/shared/components/link';
 import { initTransactionLogging } from '@/shared/components/transactionDialog/transactionLoggingSubscriber';
 import { TranslationsProvider } from '@/shared/components/translationsProvider';
 import type { FeatureFlagSnapshot } from '@/shared/featureFlags';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import type { Translations } from '@/shared/utils/translationsUtils';
 import { ensureAppKit, wagmiConfig } from '../../constants/wagmi';
 import { fetchInterceptorUtils } from '../../utils/fetchInterceptorUtils';
 import { queryClientUtils } from '../../utils/queryClientUtils';
+import { AnalyticsContextSync } from '../analyticsContextSync';
 import { ConnectWalletWatcher } from '../connectWalletWatcher';
 import { DesyncWatcher } from '../desyncWatcher';
 import { SentryUserSync } from '../sentryUserSync';
@@ -111,6 +113,11 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                                 <ConnectWalletWatcher />
                                                 <SentryUserSync />
                                                 {children}
+                                                {/* Only where the events store is on, after the pages, so
+                                                their effects run before the page view is recorded. */}
+                                                {analyticsUtils.isStoreEnabled() && (
+                                                    <AnalyticsContextSync />
+                                                )}
                                                 <DialogRoot
                                                     dialogs={providersDialogs}
                                                 />

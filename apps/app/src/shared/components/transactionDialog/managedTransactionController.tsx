@@ -101,14 +101,8 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         withNetworkSwitch,
     } = useNetworkSwitch({ network });
 
-    const getTransactionAnalyticsProps = useCallback(
-        () => ({
-            ...analyticsRef.current,
-            network,
-            chainId: requiredChainId,
-        }),
-        [network, requiredChainId],
-    );
+    // Hash of the transaction sent, read by the analytics callbacks without changing their identity.
+    const hashRef = useRef<string>(undefined);
 
     const trackTransactionAnalytics = useCallback(
         (
@@ -122,12 +116,25 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
                 return;
             }
 
-            plausibleAnalyticsUtils.track(eventName, {
-                ...getTransactionAnalyticsProps(),
-                ...props,
-            });
+            const { privateProps, ...analyticsProps } = analyticsRef.current;
+            // A start sends a new transaction: a hash known then is the previous attempt's.
+            const transactionHash =
+                eventName === 'transaction_start' ? undefined : hashRef.current;
+
+            plausibleAnalyticsUtils.track(
+                eventName,
+                {
+                    ...analyticsProps,
+                    network,
+                    chainId: requiredChainId,
+                    ...props,
+                },
+                transactionHash == null
+                    ? privateProps
+                    : { ...privateProps, transactionHash },
+            );
         },
-        [getTransactionAnalyticsProps],
+        [network, requiredChainId],
     );
 
     const trackTransactionFailure = useCallback(
@@ -139,7 +146,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
             failedAnalyticsFiredRef.current = true;
             trackTransactionAnalytics('transaction_failed', {
                 step: stepId,
-                errorClass: error instanceof Error ? error.name : 'unknown',
+                errorClass: transactionDialogUtils.getErrorClass(error),
             });
         },
         [trackTransactionAnalytics],
@@ -200,6 +207,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         resend,
         reset,
     } = useManagedTransaction(intentId, transactionMeta, requiredChainId);
+    hashRef.current = hash;
     const {
         data: txReceipt,
         status: waitTxStatus,

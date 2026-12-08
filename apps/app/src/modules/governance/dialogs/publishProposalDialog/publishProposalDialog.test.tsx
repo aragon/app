@@ -143,6 +143,46 @@ describe('<PublishProposalDialog /> component', () => {
         );
     });
 
+    const mainDaoAddress = '0x0000000000000000000000000000000000000001';
+    const linkedDaoAddress = '0x0000000000000000000000000000000000000002';
+
+    it.each([
+        { plugin: 'of the DAO', daoAddress: undefined, target: mainDaoAddress },
+        {
+            plugin: 'of a linked account',
+            daoAddress: linkedDaoAddress,
+            target: linkedDaoAddress,
+        },
+    ])(
+        'passes the DAO the proposal is created in as analytics private props, for a plugin $plugin',
+        ({ daoAddress, target }) => {
+            const network = DaoService.Network.ETHEREUM_MAINNET;
+            const dao = generateDao({ network, address: mainDaoAddress });
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({ data: dao }),
+            );
+            const location = generateDialogLocation({
+                daoId: `${network}-${mainDaoAddress}`,
+                plugin: generateDaoPlugin({ daoAddress }),
+            });
+            render(createTestComponent({ location }));
+
+            expect(TransactionDialog).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    analytics: {
+                        flow: 'create_proposal',
+                        transactionTypeEvent: 'governance_proposal_create',
+                        privateProps: {
+                            targetNetwork: network,
+                            targetAddress: target,
+                        },
+                    },
+                }),
+                undefined,
+            );
+        },
+    );
+
     it('falls back to the proposals of the DAO while indexing, or to the given indexing fallback URL', () => {
         const dao = generateDao({ address: '0xabc' });
         useDaoSpy.mockReturnValue(

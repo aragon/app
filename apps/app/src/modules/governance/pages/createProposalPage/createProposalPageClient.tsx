@@ -130,6 +130,11 @@ export const CreateProposalPageClient: React.FC<
         );
     }
 
+    // The DAO the proposal is created in: the linked account for a plugin of one.
+    const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps(
+        daoUtils.parseDaoId(daoUtils.resolvePluginDaoId(daoId, plugin, dao)),
+    );
+
     const handleFormSubmit = (values: ICreateProposalFormData) => {
         // We are always saving actions on the form so that user doesn't lose them if they navigate around the form.
         const { actions, addActions } = values;
@@ -164,12 +169,16 @@ export const CreateProposalPageClient: React.FC<
 
         const trackWizardSubmit = () => {
             const actionCount = proposal.actions.length;
-            plausibleAnalyticsUtils.track('wizard_submit', {
-                flow: 'create_proposal',
-                actionCount,
-                hasActions: actionCount > 0,
-                pluginInterfaceType: plugin.interfaceType,
-            });
+            plausibleAnalyticsUtils.track(
+                'wizard_submit',
+                {
+                    flow: 'create_proposal',
+                    actionCount,
+                    hasActions: actionCount > 0,
+                    pluginInterfaceType: plugin.interfaceType,
+                },
+                analyticsPrivateProps,
+            );
         };
 
         const openPublishDialog = () => {
@@ -212,6 +221,7 @@ export const CreateProposalPageClient: React.FC<
                 analytics={{
                     flow: 'create_proposal',
                     props: { pluginInterfaceType: plugin.interfaceType },
+                    privateProps: analyticsPrivateProps,
                 }}
                 defaultValues={{ actions: [] }}
                 finalStep={t('app.governance.createProposalPage.finalStep')}

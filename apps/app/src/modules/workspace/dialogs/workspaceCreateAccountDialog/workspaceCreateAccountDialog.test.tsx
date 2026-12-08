@@ -10,6 +10,7 @@ import { multisigPlugin } from '@/plugins/multisigPlugin/constants/multisigPlugi
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspaceAccount,
     type IWorkspaceAccountDetails,
@@ -508,6 +509,19 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
             }),
         );
         expect(close).toHaveBeenCalledWith('WORKSPACE_CREATE_ACCOUNT');
+    });
+
+    it('tracks the start of adding a created account when shown', () => {
+        const trackSpy = jest
+            .spyOn(plausibleAnalyticsUtils, 'track')
+            .mockImplementation(() => undefined);
+        render(createTestComponent());
+
+        expect(trackSpy).toHaveBeenCalledWith('account_add_start', {
+            method: 'create',
+            count: 1,
+        });
+        trackSpy.mockRestore();
     });
 });
 

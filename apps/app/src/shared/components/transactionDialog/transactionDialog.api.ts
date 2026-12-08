@@ -3,6 +3,7 @@ import type { Hex, TransactionReceipt } from 'viem';
 import type { Network } from '@/shared/api/daoService';
 import type { TransactionType } from '@/shared/api/transactionService';
 import type { IUseStepperReturn } from '@/shared/hooks/useStepper';
+import type { IAnalyticsPrivateProps } from '@/shared/utils/analyticsUtils';
 import type { IStepperStep } from '@/shared/utils/stepperUtils';
 import type { ITransactionRequest } from '@/shared/utils/transactionUtils';
 import type {
@@ -81,6 +82,10 @@ export interface ITransactionDialogAnalytics {
      * `transactionType` enum prop, which is intentionally not sent to analytics.
      */
     transactionTypeEvent?: string;
+    /**
+     * Account the transaction is for, sent to the events store only; the dialog adds the transaction hash once sent.
+     */
+    privateProps?: IAnalyticsPrivateProps;
 }
 
 export interface ITransactionDialogProps<

@@ -6,6 +6,7 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -401,5 +402,69 @@ describe('<WorkspaceExternalAccountBanner /> component', () => {
 
         await waitFor(() => expect(getAccountsSpy).toHaveBeenCalled());
         expect(container).toBeEmptyDOMElement();
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it.each([
+            {
+                target: 'the current workspace',
+                add: async () => userEvent.click(await getAddToCurrentButton()),
+                workspaceId: 'current',
+            },
+            {
+                target: 'another workspace',
+                add: addToOtherWorkspace,
+                workspaceId: 'other',
+            },
+        ])(
+            'tracks the account added to $target as external, with that workspace',
+            async ({ add, workspaceId }) => {
+                render(createTestComponent());
+
+                await add();
+                await waitFor(() => expect(trackSpy).toHaveBeenCalledTimes(2));
+
+                expect(trackSpy.mock.calls).toEqual([
+                    ['account_add_start', { method: 'external', count: 1 }],
+                    [
+                        'account_add_success',
+                        {
+                            method: 'external',
+                            accountType: 'dao',
+                            network: Network.ETHEREUM_SEPOLIA,
+                        },
+                        {
+                            targetNetwork: Network.ETHEREUM_SEPOLIA,
+                            targetAddress: externalAddress,
+                            targetWorkspaceId: workspaceId,
+                        },
+                    ],
+                ]);
+            },
+        );
+
+        it('tracks no success when the account cannot be added', async () => {
+            addWorkspaceAccountSpy.mockRejectedValue(new Error('storage'));
+            render(createTestComponent());
+
+            await userEvent.click(await getAddToCurrentButton());
+            await screen.findByText(
+                'app.workspace.workspaceExternalAccountBanner.error',
+            );
+
+            expect(trackSpy.mock.calls).toEqual([
+                ['account_add_start', { method: 'external', count: 1 }],
+            ]);
+        });
     });
 });

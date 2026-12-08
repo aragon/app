@@ -96,21 +96,21 @@ export const WizardRoot = <TFormData extends FieldValues = FieldValues>(
     const activeStep = wizardStepper.activeStep;
     const activeStepIndex = wizardStepper.activeStepIndex;
     const analyticsFlow = analytics?.flow;
-    const analyticsPropsKey = JSON.stringify(analytics?.props ?? null);
+    const analyticsPropsKey = JSON.stringify({
+        props: analytics?.props,
+        privateProps: analytics?.privateProps,
+    });
     const stableAnalytics = useMemo(() => {
         if (analyticsFlow == null) {
             return undefined;
         }
 
-        return {
-            flow: analyticsFlow,
-            props:
-                analyticsPropsKey === 'null'
-                    ? undefined
-                    : (JSON.parse(
-                          analyticsPropsKey,
-                      ) as IWizardAnalytics['props']),
-        };
+        const { props, privateProps } = JSON.parse(analyticsPropsKey) as Pick<
+            IWizardAnalytics,
+            'props' | 'privateProps'
+        >;
+
+        return { flow: analyticsFlow, props, privateProps };
     }, [analyticsFlow, analyticsPropsKey]);
 
     useEffect(() => {
@@ -125,7 +125,11 @@ export const WizardRoot = <TFormData extends FieldValues = FieldValues>(
 
         if (!hasTrackedStartRef.current) {
             hasTrackedStartRef.current = true;
-            plausibleAnalyticsUtils.track('wizard_start', baseProps);
+            plausibleAnalyticsUtils.track(
+                'wizard_start',
+                baseProps,
+                stableAnalytics.privateProps,
+            );
         }
 
         if (previousStepRef.current?.id === activeStep) {
@@ -143,12 +147,16 @@ export const WizardRoot = <TFormData extends FieldValues = FieldValues>(
                     : 'direct';
 
         previousStepRef.current = { id: activeStep, index: activeStepIndex };
-        plausibleAnalyticsUtils.track('wizard_step', {
-            ...baseProps,
-            stepKey: activeStep,
-            stepIndex: activeStepIndex,
-            direction,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_step',
+            {
+                ...baseProps,
+                stepKey: activeStep,
+                stepIndex: activeStepIndex,
+                direction,
+            },
+            stableAnalytics.privateProps,
+        );
     }, [stableAnalytics, activeStep, activeStepIndex]);
 
     // Reset submitted form state to only display validation alerts when user clicks again on "next" button

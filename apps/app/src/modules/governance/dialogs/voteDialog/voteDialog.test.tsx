@@ -5,6 +5,7 @@ import { render } from '@testing-library/react';
 import { act, type ReactNode } from 'react';
 import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAccount';
 import * as DaoService from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import {
     type ITransactionDialogProps,
@@ -117,6 +118,22 @@ describe('<VoteDialog />', () => {
         expect(invalidateQueries.mock.invocationCallOrder[0]).toBeLessThan(
             onIndexed.mock.invocationCallOrder[0],
         );
+    });
+
+    it('passes the DAO of the proposal as analytics private props', () => {
+        const proposal = generateProposal({
+            network: Network.ETHEREUM_SEPOLIA,
+            daoAddress: '0x1234567890123456789012345678901234567890',
+        });
+        render(createTestComponent(generateDialogLocation({ proposal })));
+
+        const { analytics } = (TransactionDialog as jest.Mock).mock
+            .calls[0][0] as ITransactionDialogProps;
+
+        expect(analytics?.privateProps).toEqual({
+            targetNetwork: Network.ETHEREUM_SEPOLIA,
+            targetAddress: proposal.daoAddress,
+        });
     });
 
     it('keeps indexing behavior unchanged when the caller omits the callback', () => {

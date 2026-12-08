@@ -1,0 +1,5 @@
+---
+'@aragon/app': minor
+---
+
+OCC also writes every analytics event, plus page views, wallet connects and returns to an open tab, to our own Postgres through `/api/activity`, with a persistent visitor ID, the country Vercel derives from the IP (the IP itself is not stored), the connected wallet, the workspace and selected account, and the Safe and transaction an event is about. Test and bot traffic is flagged, not dropped, and the footers show a one-line notice about the analytics cookie. Plausible receives the same events as before but never those identifiers; prop values that look like an address or a hash are dropped before they reach it. Its endpoint `/api/analytics` now cuts the page URL and the referrer of every event to origin and path, with addresses and hashes masked and only Plausible's attribution parameters kept from the query. It forwards the event with the client IP and the browser headers Plausible's bot filter reads, no longer the browser's cookies, and Sentry no longer receives request cookies.

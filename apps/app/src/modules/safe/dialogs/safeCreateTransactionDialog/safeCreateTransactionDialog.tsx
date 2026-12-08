@@ -16,13 +16,22 @@ import {
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useNetworkSwitch } from '@/shared/hooks/useNetworkSwitch';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeTransactionReviewContent } from '../../components/safeTransactionReviewContent';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import {
     SafeSignatureSubmission,
     useSafeOwnerSigning,
 } from '../../hooks/useSafeOwnerSigning';
+import {
+    type SafeTransactionAnalyticsStep,
+    useSafeTransactionAnalytics,
+} from '../../hooks/useSafeTransactionAnalytics';
 import { isUserRejectionError } from '../../hooks/useSafeTransactionExecution';
+import {
+    type SafeSimulationStatus,
+    safeAnalyticsUtils,
+} from '../../utils/safeAnalyticsUtils';
 import {
     type SafeProtocolKit,
     safeProtocolKitUtils,
@@ -30,6 +39,8 @@ import {
 import type { ISafeCreateTransactionDialogProps } from './safeCreateTransactionDialog.api';
 
 const translationKey = 'app.safe.safeCreateTransactionDialog';
+
+const analyticsFlow = 'safe_transaction_create';
 
 /**
  * Transaction built from the actions, and the Safe state it was built on.
@@ -83,6 +94,7 @@ export const SafeCreateTransactionDialog: React.FC<
         actions = [],
         prepareActions,
         rejectedNonce,
+        simulation,
         onCreated,
     } = location.params;
 
@@ -108,6 +120,7 @@ export const SafeCreateTransactionDialog: React.FC<
         recheck,
         hasUncertainSignature,
     } = useSafeOwnerSigning({ network, safeAddress });
+    const analytics = useSafeTransactionAnalytics();
 
     const [state, setState] = useState<DialogState>('loading');
     const [prepared, setPrepared] = useState<IPreparedTransaction>();
@@ -120,6 +133,8 @@ export const SafeCreateTransactionDialog: React.FC<
     // The actions are read once: the dialog builds the transaction they describe when it opens, and never again from
     // a changed caller value.
     const actionsRef = useRef({ actions, prepareActions });
+    // Result of the wizard's simulation for the calls the transaction is built from, set once they are prepared.
+    const simulationStatusRef = useRef<SafeSimulationStatus>('not_run');
 
     const fail = useCallback(
         (reason: unknown) => {
@@ -160,6 +175,14 @@ export const SafeCreateTransactionDialog: React.FC<
                     actionsRef.current,
                 ),
             ]);
+
+            if (rejectedNonce == null) {
+                simulationStatusRef.current =
+                    safeAnalyticsUtils.getSimulationStatus(
+                        simulation,
+                        preparedActions,
+                    );
+            }
 
             const nonce = Number(queueNonce);
 
@@ -208,6 +231,7 @@ export const SafeCreateTransactionDialog: React.FC<
             rejectedNonce,
             requiredChainId,
             safeAddress,
+            simulation,
             t,
         ],
     );
@@ -243,6 +267,7 @@ export const SafeCreateTransactionDialog: React.FC<
 
     const finishCreation = useCallback(() => {
         isCreatedRef.current = true;
+        analytics.succeed(analyticsFlow);
 
         const keys = [
             SafeServiceKey.SAFE_INFO,
@@ -255,7 +280,7 @@ export const SafeCreateTransactionDialog: React.FC<
         ).catch(() => undefined);
 
         setState('success');
-    }, [queryClient]);
+    }, [analytics, queryClient]);
 
     /**
      * Builds the transaction again on the Safe's current queue, for the owner to review before signing: a transaction
@@ -288,6 +313,20 @@ export const SafeCreateTransactionDialog: React.FC<
 
         setError(undefined);
         setState('signing');
+        analytics.start(
+            analyticsFlow,
+            {
+                network,
+                actionCount: actionsRef.current.actions.length,
+                simulationStatus: simulationStatusRef.current,
+            },
+            plausibleAnalyticsUtils.getPrivateProps({
+                network,
+                address: safeAddress,
+                safeTxHash: transaction.safeTxHash,
+            }),
+        );
+        let step: SafeTransactionAnalyticsStep = 'check';
 
         try {
             const protocolKit = await getProtocolKit(walletAddress);
@@ -314,6 +353,10 @@ export const SafeCreateTransactionDialog: React.FC<
                     throw new Error(t(`${translationKey}.rejection.nonceUsed`));
                 }
 
+                analytics.fail(analyticsFlow, {
+                    step,
+                    status: 'queue_changed',
+                });
                 await rebuildOnCurrentQueue(
                     expectedNonce,
                     transaction.safeTxHash,
@@ -326,13 +369,16 @@ export const SafeCreateTransactionDialog: React.FC<
                 transaction,
                 expectedSafeTxHash: transaction.safeTxHash,
             });
+            step = 'sign';
             const submission = await signAndSubmit({
                 protocolKit,
                 owner: walletAddress,
                 safeTransaction,
                 safeTxHash: transaction.safeTxHash,
-                submit: (signature) =>
-                    safeTransactionService.proposeSafeTransaction({
+                submit: (signature) => {
+                    step = 'submit';
+
+                    return safeTransactionService.proposeSafeTransaction({
                         urlParams: { network, address: safeAddress },
                         body: {
                             safeTransactionData: safeTransaction.data,
@@ -341,7 +387,8 @@ export const SafeCreateTransactionDialog: React.FC<
                             senderSignature: signature,
                             origin: 'Aragon',
                         },
-                    }),
+                    });
+                },
             });
 
             if (submission === SafeSignatureSubmission.UNCERTAIN) {
@@ -361,8 +408,11 @@ export const SafeCreateTransactionDialog: React.FC<
                 return;
             }
 
+            const isRejected = isUserRejectionError(reason);
+            analytics.failOnError(analyticsFlow, reason, isRejected, { step });
+
             // A signature rejected in the wallet sent nothing, so the dialog goes back to its action.
-            if (isUserRejectionError(reason)) {
+            if (isRejected) {
                 setError(t(`${translationKey}.signatureRejected`));
                 setState('ready');
                 return;
@@ -371,6 +421,7 @@ export const SafeCreateTransactionDialog: React.FC<
             fail(reason);
         }
     }, [
+        analytics,
         assertCanSign,
         buildSafeTransaction,
         fail,

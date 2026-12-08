@@ -62,6 +62,7 @@ describe('<ExecuteActionsDialog /> component', () => {
     const trackAnalyticsSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
 
     const network = Network.ETHEREUM_MAINNET;
+    const daoAddress = '0x0000000000000000000000000000000000000001';
 
     beforeEach(() => {
         useConnectionSpy.mockReturnValue({
@@ -97,8 +98,13 @@ describe('<ExecuteActionsDialog /> component', () => {
         params?: Partial<IExecuteActionsDialogParams>,
     ): IDialogLocation<IExecuteActionsDialogParams> => ({
         id: 'test',
-        params: { daoId: `${network}-0x123`, actions: [], ...params },
+        params: { daoId: `${network}-${daoAddress}`, actions: [], ...params },
     });
+    // The DAO of the dialog, sent with its events apart from their props. No hash: the dialog completes before one.
+    const daoPrivateProps = {
+        targetNetwork: network,
+        targetAddress: daoAddress,
+    };
 
     const createTestComponent = (
         props?: Partial<IExecuteActionsDialogProps>,
@@ -193,21 +199,29 @@ describe('<ExecuteActionsDialog /> component', () => {
             expect.objectContaining(transaction),
             expect.anything(),
         );
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_start', {
-            flow: 'direct_execute_actions',
-            transactionTypeEvent: 'admin_instant_execute',
-            network,
-            chainId: networkDefinitions[network].id,
-            actionCount: 0,
-        });
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_stage', {
-            flow: 'direct_execute_actions',
-            transactionTypeEvent: 'admin_instant_execute',
-            network,
-            chainId: networkDefinitions[network].id,
-            status: 'submitted',
-            actionCount: 0,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_start',
+            {
+                flow: 'direct_execute_actions',
+                transactionTypeEvent: 'admin_instant_execute',
+                network,
+                chainId: networkDefinitions[network].id,
+                actionCount: 0,
+            },
+            daoPrivateProps,
+        );
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_stage',
+            {
+                flow: 'direct_execute_actions',
+                transactionTypeEvent: 'admin_instant_execute',
+                network,
+                chainId: networkDefinitions[network].id,
+                status: 'submitted',
+                actionCount: 0,
+            },
+            daoPrivateProps,
+        );
         expect(
             screen.getByRole('link', {
                 name: /executeActionsDialog.button.success/,
@@ -274,14 +288,18 @@ describe('<ExecuteActionsDialog /> component', () => {
             }),
         ).toBeInTheDocument();
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('transaction_failed', {
-            flow: 'direct_execute_actions',
-            transactionTypeEvent: 'admin_instant_execute',
-            network,
-            chainId: networkDefinitions[network].id,
-            status: 'send_error',
-            actionCount: 0,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'transaction_failed',
+            {
+                flow: 'direct_execute_actions',
+                transactionTypeEvent: 'admin_instant_execute',
+                network,
+                chainId: networkDefinitions[network].id,
+                status: 'send_error',
+                actionCount: 0,
+            },
+            daoPrivateProps,
+        );
     });
 
     it('pins the send to the required chain id of the DAO', () => {

@@ -128,24 +128,33 @@ describe('<WizardRoot /> component', () => {
         );
 
         await waitFor(() =>
-            expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_start', {
+            expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+                'wizard_start',
+                { flow: 'create_dao', network: 'ethereum-mainnet' },
+                undefined,
+            ),
+        );
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_step',
+            {
                 flow: 'create_dao',
                 network: 'ethereum-mainnet',
-            }),
+                stepKey: 'metadata',
+                stepIndex: 0,
+                direction: 'direct',
+            },
+            undefined,
         );
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_step', {
-            flow: 'create_dao',
-            network: 'ethereum-mainnet',
-            stepKey: 'metadata',
-            stepIndex: 0,
-            direction: 'direct',
-        });
     });
 
-    it('tracks wizard step transitions with direction', async () => {
+    it('sends the private props of the wizard with its events, never in their props', async () => {
+        const privateProps = {
+            targetNetwork: 'ethereum-mainnet',
+            targetAddress: '0x1234567890123456789012345678901234567890',
+        };
         render(
             createTestComponent({
-                analytics: { flow: 'create_dao' },
+                analytics: { flow: 'create_proposal', privateProps },
                 children: <NextStepButton />,
                 initialSteps: wizardSteps,
             }),
@@ -153,12 +162,29 @@ describe('<WizardRoot /> component', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_step', {
-            flow: 'create_dao',
-            stepKey: 'network',
-            stepIndex: 1,
-            direction: 'forward',
-        });
+        expect(trackAnalyticsSpy.mock.calls).toEqual([
+            ['wizard_start', { flow: 'create_proposal' }, privateProps],
+            [
+                'wizard_step',
+                {
+                    flow: 'create_proposal',
+                    stepKey: 'metadata',
+                    stepIndex: 0,
+                    direction: 'direct',
+                },
+                privateProps,
+            ],
+            [
+                'wizard_step',
+                {
+                    flow: 'create_proposal',
+                    stepKey: 'network',
+                    stepIndex: 1,
+                    direction: 'forward',
+                },
+                privateProps,
+            ],
+        ]);
     });
 
     it('keeps the wizard analytics context stable when props are recreated with the same values', () => {

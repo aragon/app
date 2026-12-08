@@ -31,6 +31,7 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
@@ -481,6 +482,12 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     ...(kept?.links != null && { links: kept.links }),
                 },
             });
+            plausibleAnalyticsUtils.track(
+                isEdit
+                    ? 'address_book_contact_edit'
+                    : 'address_book_contact_add',
+                { network: network ?? 'all' },
+            );
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.workspace({

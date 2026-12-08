@@ -3,6 +3,7 @@
  */
 import { NextRequest } from 'next/server';
 import { createFeatureFlags } from '@/shared/featureFlags';
+import { visitorIdUtils } from '../visitorIdUtils';
 import { proxyUtils } from './proxyUtils';
 
 jest.mock('@/shared/featureFlags', () => ({
@@ -98,5 +99,24 @@ describe('proxy utils', () => {
 
         expect(response.headers.get('x-middleware-rewrite')).toBeNull();
         expect(createFeatureFlagsMock).not.toHaveBeenCalled();
+    });
+
+    it('sets the visitor id cookie on app responses when the events store is enabled', async () => {
+        process.env.NEXT_PUBLIC_ANALYTICS_EVENTS_ENABLED = 'true';
+        const request = new NextRequest('https://app.example.org/dashboard');
+        const response = await proxyUtils.proxy(request);
+
+        expect(
+            response.cookies.get(visitorIdUtils.getCookieName())?.value,
+        ).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it('does not set the visitor id cookie when the events store is not enabled', async () => {
+        const request = new NextRequest('https://app.example.org/dashboard');
+        const response = await proxyUtils.proxy(request);
+
+        expect(
+            response.cookies.get(visitorIdUtils.getCookieName()),
+        ).toBeUndefined();
     });
 });

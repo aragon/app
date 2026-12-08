@@ -5,6 +5,7 @@ import { userEvent } from '@testing-library/user-event';
 import { queryClientConfig } from '@/modules/application/constants/reactQuery';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { type IWorkspace, workspaceService } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import { WorkspaceAdminAccounts } from './workspaceAdminAccounts';
@@ -217,6 +218,28 @@ describe('<WorkspaceAdminPageClient /> component', () => {
                 urlParams: { id: 'demo' },
             });
             expect(download).toEqual('demo.json');
+        });
+
+        it('tracks the export once it is downloaded', async () => {
+            const trackSpy = jest
+                .spyOn(plausibleAnalyticsUtils, 'track')
+                .mockImplementation(() => undefined);
+            exportWorkspaceSpy.mockResolvedValue('{"version":1}');
+            clickSpy.mockImplementation(() => undefined);
+            await renderWorkspace();
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: 'app.workspace.workspaceAdminPage.storage.export',
+                }),
+            );
+
+            await waitFor(() =>
+                expect(trackSpy).toHaveBeenCalledWith('workspace_export'),
+            );
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+            expect(clickSpy).toHaveBeenCalledTimes(1);
+            trackSpy.mockRestore();
         });
     });
 });

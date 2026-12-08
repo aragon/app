@@ -49,15 +49,17 @@ jest.mock('@/shared/components/wizards/wizardPage', () => {
                 analytics?: {
                     flow: string;
                     props?: Record<string, string | number | boolean>;
+                    privateProps?: Record<string, string>;
                 };
                 children: React.ReactNode;
                 onSubmit: (values: typeof processFormValues) => void;
             }) => {
                 if (analytics != null) {
-                    plausibleAnalyticsUtils.track('wizard_start', {
-                        ...analytics.props,
-                        flow: analytics.flow,
-                    });
+                    plausibleAnalyticsUtils.track(
+                        'wizard_start',
+                        { ...analytics.props, flow: analytics.flow },
+                        analytics.privateProps,
+                    );
                 }
 
                 return (
@@ -111,18 +113,27 @@ describe('<CreateProcessPageClient /> component', () => {
         trackAnalyticsSpy.mockReset();
     });
 
+    const daoAddress = '0x0000000000000000000000000000000000000001';
+    const daoId = `ethereum-mainnet-${daoAddress}`;
+    const daoPrivateProps = {
+        targetNetwork: 'ethereum-mainnet',
+        targetAddress: daoAddress,
+    };
+
     const renderPage = () =>
         render(
-            <CreateProcessPageClient daoId="dao-id" pluginAddress="0xPlugin" />,
+            <CreateProcessPageClient daoId={daoId} pluginAddress="0xPlugin" />,
         );
 
-    it('tracks governance-designer wizard start on render', async () => {
+    it('tracks governance-designer wizard start on render, with the DAO as private props', async () => {
         renderPage();
 
         await waitFor(() =>
-            expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_start', {
-                flow: 'governance_designer',
-            }),
+            expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+                'wizard_start',
+                { flow: 'governance_designer' },
+                daoPrivateProps,
+            ),
         );
     });
 
@@ -133,14 +144,18 @@ describe('<CreateProcessPageClient /> component', () => {
         renderPage();
         await userEvent.click(screen.getByTestId('submit'));
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'governance_designer',
-            setupMode: 'advanced',
-            stageCount: 1,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            {
+                flow: 'governance_designer',
+                setupMode: 'advanced',
+                stageCount: 1,
+            },
+            daoPrivateProps,
+        );
         expect(open).toHaveBeenCalledWith(CreateDaoDialogId.PREPARE_PROCESS, {
             params: {
-                daoId: 'dao-id',
+                daoId,
                 pluginAddress: '0xPlugin',
                 values: processFormValues,
             },

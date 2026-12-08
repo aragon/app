@@ -21,6 +21,7 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IPublishProposalDialogProps } from './publishProposalDialog.api';
 import { publishProposalDialogUtils } from './publishProposalDialogUtils';
 
@@ -212,6 +213,9 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
             analytics={{
                 flow: 'create_proposal',
                 transactionTypeEvent: 'governance_proposal_create',
+                privateProps: plausibleAnalyticsUtils.getPrivateProps(
+                    daoUtils.parseDaoId(proposalDaoId),
+                ),
             }}
             customSteps={customSteps}
             description={t(`${namespace}.description`)}

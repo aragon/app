@@ -6,5 +6,6 @@ export const SimulateActionsDialog = dynamic(() =>
 export type {
     ISimulateActionsDialogParams,
     ISimulateActionsDialogProps,
+    ISimulatedActions,
     SimulateActionsTarget,
 } from './simulateActionsDialog';

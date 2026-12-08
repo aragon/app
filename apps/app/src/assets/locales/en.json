@@ -425,6 +425,7 @@
         "title": "Debug"
       },
       "footer": {
+        "analyticsNotice": "We use a cookie for product analytics.",
         "copyright": "© {{year}} Aragon",
         "governed": "Powered by",
         "link": {
