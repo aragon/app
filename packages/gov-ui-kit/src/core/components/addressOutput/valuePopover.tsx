@@ -39,23 +39,21 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
 
 /**
  * The inside of a popover: its header (avatar, title, source, edit button), a divider, then the body: the other names
- * and the full value in its `ValueBox`. Without a header, the body alone. The divider reaches nearer the edge than the
- * content.
+ * and the full value in its `ValueBox`. Without a header, the body alone. The divider is as wide as the content, with
+ * 16px above and below it.
  */
 export const PopoverLayout: React.FC<{ header?: ReactNode; body: ReactNode }> = ({ header, body }) => (
     <>
         {header != null && (
             <>
-                <span className="flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-tight--fixed-6">
-                    {header}
-                </span>
-                <hr className="border-surface-default" />
+                <span className="flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-group">{header}</span>
+                <hr className="mx-related--fixed-12 border-surface-default" />
             </>
         )}
         <span
             className={classNames(
                 'flex flex-col gap-related px-related--fixed-12 pb-related--fixed-12',
-                header == null ? 'pt-related--fixed-12' : 'pt-tight--fixed-6',
+                header == null ? 'pt-related--fixed-12' : 'pt-group',
             )}
         >
             {body}
