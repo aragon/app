@@ -264,37 +264,38 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
         </span>
     );
 
-    const body = (
-        <>
-            {/* The other names of the address, best first, each on its own line: the name, then where it comes from. */}
-            {otherRows.length > 0 && (
-                <span className="flex flex-col gap-related--fixed-8 type-body-compact--unstepped">
-                    {otherRows.map(({ key, name }) => {
-                        // The network of a row shows only when it differs from the title's, the address's own for a
-                        // title saved for all networks.
-                        const otherNetworkText =
-                            name.chainId === (title?.chainId || network) ? undefined : networkTextOf(name, texts);
-                        const sourceText = [sourceTextOf(name, texts), otherNetworkText]
-                            .filter((text) => text != null)
-                            .join(' · ');
+    // The other names of the address, best first, each on its own line: the name, then where it comes from.
+    const otherNames = otherRows.length > 0 && (
+        <span className="flex flex-col gap-related--fixed-8 type-body-compact--unstepped">
+            {otherRows.map(({ key, name }) => {
+                // The network of a row shows only when it differs from the title's, the address's own for a
+                // title saved for all networks.
+                const otherNetworkText =
+                    name.chainId === (title?.chainId || network) ? undefined : networkTextOf(name, texts);
+                const sourceText = [sourceTextOf(name, texts), otherNetworkText]
+                    .filter((text) => text != null)
+                    .join(' · ');
 
-                        return (
-                            <span className="flex min-w-0 items-center gap-x-tight" key={key}>
-                                <WarningIcons texts={texts} warnings={name.warnings} />
-                                <bdi className="truncate">
-                                    <bdi className="type-strong text-surface-primary">{name.label}</bdi>{' '}
-                                    <bdi className="text-surface-secondary">{sourceText}</bdi>
-                                </bdi>
-                            </span>
-                        );
-                    })}
-                </span>
-            )}
-            <ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />
-        </>
+                return (
+                    <span className="flex min-w-0 items-center gap-x-tight" key={key}>
+                        <WarningIcons texts={texts} warnings={name.warnings} />
+                        <bdi className="truncate">
+                            <bdi className="type-strong text-surface-primary">{name.label}</bdi>{' '}
+                            <bdi className="text-surface-secondary">{sourceText}</bdi>
+                        </bdi>
+                    </span>
+                );
+            })}
+        </span>
     );
 
-    return <PopoverLayout body={body} header={header === false ? undefined : header} />;
+    return (
+        <PopoverLayout
+            header={header === false ? undefined : header}
+            names={otherNames === false ? undefined : otherNames}
+            value={<ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />}
+        />
+    );
 };
 
 /**

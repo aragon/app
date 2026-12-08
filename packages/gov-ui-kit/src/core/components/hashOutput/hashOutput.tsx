@@ -48,10 +48,10 @@ export const HashOutput: React.FC<IHashOutputProps> = (props) => {
             <ValuePopover
                 content={() => (
                     <PopoverLayout
-                        body={
+                        header={<PopoverTitle isPlaceholder={true}>{title}</PopoverTitle>}
+                        value={
                             <ValueBox copyLabel={copy.clipboard.copy} href={isLink ? href : undefined} value={value} />
                         }
-                        header={<PopoverTitle isPlaceholder={true}>{title}</PopoverTitle>}
                     />
                 )}
                 hasInteractiveAncestor={hasInteractiveAncestor}

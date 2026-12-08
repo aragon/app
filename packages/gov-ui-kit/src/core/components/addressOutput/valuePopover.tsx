@@ -10,9 +10,11 @@ import {
 } from 'react';
 import { Tooltip } from '../tooltip';
 
-// The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
+// The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included. It
+// is as wide as its full value with the buttons beside it (see `PopoverLayout`), capped by the room on screen, where the
+// value scrolls.
 const popoverClassName = classNames(
-    'w-102 !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    'w-max !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
     '!break-normal !text-surface-primary !shadow-surface-sm [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
@@ -37,29 +39,46 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
     </bdi>
 );
 
+// Adds nothing to the width of the popover: the block takes the width the full value sets, and its text wraps or
+// truncates inside it.
+const noIntrinsicWidth = '[contain:inline-size]';
+
 /**
- * The inside of a popover: its header (avatar, title, source, edit button), a divider, then the body: the other names
- * and the full value in its `ValueBox`. Without a header, the body alone. The divider is as wide as the content, with
- * 16px above and below it.
+ * The inside of a popover: its header (avatar, title, source, edit button), a divider, then the other names and the full
+ * value in its `ValueBox`. Without a header, the names and the value alone. The divider is as wide as the content, with
+ * 16px above and below it. The popover is as wide as the full value with its buttons: the header and the names never
+ * widen it.
  */
-export const PopoverLayout: React.FC<{ header?: ReactNode; body: ReactNode }> = ({ header, body }) => (
-    <>
-        {header != null && (
-            <>
-                <span className="flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-group">{header}</span>
-                <hr className="mx-related--fixed-12 border-surface-default" />
-            </>
-        )}
-        <span
-            className={classNames(
-                'flex flex-col gap-related px-related--fixed-12 pb-related--fixed-12',
-                header == null ? 'pt-related--fixed-12' : 'pt-group',
+export const PopoverLayout: React.FC<{ header?: ReactNode; names?: ReactNode; value: ReactNode }> = (props) => {
+    const { header, names, value } = props;
+
+    return (
+        <>
+            {header != null && (
+                <>
+                    <span
+                        className={classNames(
+                            'flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-group',
+                            noIntrinsicWidth,
+                        )}
+                    >
+                        {header}
+                    </span>
+                    <hr className="mx-related--fixed-12 border-surface-default" />
+                </>
             )}
-        >
-            {body}
-        </span>
-    </>
-);
+            <span
+                className={classNames(
+                    'flex flex-col gap-related px-related--fixed-12 pb-related--fixed-12',
+                    header == null ? 'pt-related--fixed-12' : 'pt-group',
+                )}
+            >
+                {names != null && <span className={noIntrinsicWidth}>{names}</span>}
+                {value}
+            </span>
+        </>
+    );
+};
 
 export interface IValuePopoverProps {
     // The card, given the function that closes the popover for an action inside it.
