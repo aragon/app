@@ -126,8 +126,24 @@ workspace and "All accounts". All internal links are built through one helper so
   never adds the default `ws`.
 - A scope change keeps the pathname. Anything that resets on a pathname change (the mobile navigation dialog, error
   boundaries, dialogs) also has to react to `scope`, and page state such as tabs and filters is keyed by it.
-- Links inside shared DAO pages and wizards still build `/dao/…` URLs and leave the workspace. That is
-  [APP-1451](https://linear.app/aragon/issue/APP-1451), not part of this change.
+- Shared DAO pages and wizards render inside the workspace as they are, so they build links on the route they run
+  on ([Links](#links), [APP-1451](https://linear.app/aragon/issue/APP-1451)).
+
+## Links
+
+The `/dao/…` routes are being phased out. Until then (and while the `workspaces` flag can be off), shared components
+run on both route families, so they never build `/dao/…` URLs directly.
+
+- **Route.** `useDaoRoute()` returns `{ kind: 'dao' }` or `{ kind: 'workspace', ws, scope }`. Pages read it from the
+  URL, dialogs keep the route they were opened on, and server pages get it as a `route` prop
+  (`workspaceUrlUtils.getDaoRoute`).
+- **Helpers.** `workspaceUrlUtils` and `proposalUrlUtils` turn a route into a URL and hold the only legacy branch.
+  Account paths mirror the legacy ones, so a workspace page is a thin wrapper around the DAO page
+  (`WorkspaceProposalDetailsPage`).
+- **Lint.** `lint/plugin/noLegacyDaoUrl` flags direct `/dao/…` URLs. Pages not yet migrated suppress it with
+  `legacy route, migrates with <page>`, so `grep noLegacyDaoUrl` lists the backlog.
+
+Details (dialogs, server pages, tests): `skills/shared/rules/dao-route-links/SKILL.md`.
 
 ## Open questions
 

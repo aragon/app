@@ -63,6 +63,7 @@ export const DaoProposalsPageClient: React.FC<IDaoProposalsPageClientProps> = (
 
         return (
             <Page.Error
+                // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO proposals page
                 actionLink={daoUtils.getDaoUrl(dao, 'dashboard')}
                 error={errorUtils.serialize(noProcessError)}
                 errorNamespace="app.governance.daoProposalsPage.error"

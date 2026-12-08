@@ -92,6 +92,29 @@
             ]
         },
         {
+            // Links to the legacy DAO routes leave the workspace: shared components build them on the route through the
+            // route-aware helpers (docs/projectDocs/workspaceRoutingV2.md, "Links"). The legacy builder and the helpers
+            // that branch on the route are the one place the legacy URLs live, so they are left out; any other use is
+            // ignored on its line with the page it migrates with, so the backlog stays greppable.
+            "includes": [
+                "src/**",
+                "!**/*.test.ts",
+                "!**/*.test.tsx",
+                "!**/*.stories.tsx",
+                "!src/test/**",
+                "!src/__mocks__/**",
+                "!src/shared/testUtils/**",
+                "!src/shared/utils/daoUtils/daoUtils.ts",
+                "!src/modules/workspace/utils/workspaceUrlUtils/workspaceUrlUtils.ts"
+            ],
+            "plugins": [
+                {
+                    "path": "./biome-plugins/noLegacyDaoUrl.grit",
+                    "resolutionKind": "config"
+                }
+            ]
+        },
+        {
             // Biome reads tsconfig path aliases shaped like package names (@e2e/*, @aragon/gov-ui-kit-original) as packages.
             "includes": [
                 "e2e/**",

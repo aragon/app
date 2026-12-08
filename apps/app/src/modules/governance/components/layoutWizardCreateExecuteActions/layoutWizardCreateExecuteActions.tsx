@@ -37,6 +37,7 @@ export const LayoutWizardCreateExecuteActions: React.FC<
 
     const queryClient = new QueryClient();
     const transactionsPageUrl =
+        // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, the default exit of the DAO wizard; the workspace passes its own
         exitPath ?? `/dao/${network}/${addressOrEns}/transactions/`;
 
     let dao: IDao;
