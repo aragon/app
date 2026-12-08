@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "69bca77c5d5ca8c2683142453efb63953764d608",
+            "commit": "b8d891b1bb44e25c3bd273a79675ec323fc7e911",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -3673,7 +3673,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "2d675085a4f4fc9549adcd063b7d3bedbc70b57a1a0c946f33c71d5d94a8e5e3"
+                "sha256": "47094ffcc6ed7891dd4cdf9307adc11f0e606247438b4e5c0b6e7fc6aa3fabe0"
             },
             "props": [],
             "stories": [],
@@ -5667,15 +5667,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
-                "line": 83,
-                "sha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                "line": 25,
+                "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
-                    "line": 11,
-                    "sha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                    "line": 5,
+                    "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
                 }
             ],
             "stories": [
@@ -5691,12 +5691,13 @@
                     "repository": "kit",
                     "path": "src/modules/components/dao/daoAvatar/daoAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "ab72b0cb739e0ecc53b23984d4b3c07ffd5b15802ea66636476461baad704480"
+                    "sha256": "c8fb66a5889daa4ce35681a861e598f29569a142148800427731fc745fc18528"
                 }
             ],
             "docs": [],
             "usageNotes": [
                 "Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.",
+                "The initials take the text size of the avatar, so two letters fit inside it at every size.",
                 "The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words."
             ],
             "intent": {
@@ -5752,21 +5753,21 @@
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
                     },
                     {
                         "repository": "kit",
@@ -13443,8 +13444,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
-                "line": 11,
-                "sha256": "56cb176b769786c73c743b7399d8564134d1349524876be769fb8472bad184c6"
+                "line": 5,
+                "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
             },
             "props": [],
             "stories": [
@@ -13460,7 +13461,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/dao/daoAvatar/daoAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "ab72b0cb739e0ecc53b23984d4b3c07ffd5b15802ea66636476461baad704480"
+                    "sha256": "c8fb66a5889daa4ce35681a861e598f29569a142148800427731fc745fc18528"
                 }
             ],
             "docs": [],

@@ -531,6 +531,7 @@ Avatar specialized for a DAO (name + image with fallback).
 **Usage notes**
 
 - Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.
+- The initials take the text size of the avatar, so two letters fit inside it at every size.
 - The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words.
 
 **Use when**
@@ -539,7 +540,7 @@ Avatar specialized for a DAO (name + image with fallback).
 
 **References**
 
-- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83`
+- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:25`
 - `kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1`
 
 ### DaoDataListItem.Skeleton

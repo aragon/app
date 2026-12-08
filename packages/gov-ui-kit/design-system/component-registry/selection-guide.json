@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "46c292b3753bad06f921f9bed408004941f3dce7f0529c32e4ace82b9fc78509",
+            "sha256": "c3851597c3abcd573b35f17d91ee8baba671a8b4156ca60e7bccf91902b37adc",
             "totalRecords": 432,
             "entryCount": 151,
             "uiEntryCount": 144,
@@ -959,12 +959,13 @@
             "keyProps": [],
             "usageNotes": [
                 "Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.",
+                "The initials take the text size of the avatar, so two letters fit inside it at every size.",
                 "The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83",
+                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:25",
                 "stories": [
                     "kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1"
                 ]

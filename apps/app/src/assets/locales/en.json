@@ -5065,7 +5065,7 @@
           "export": "Export workspace"
         },
         "addressBook": {
-          "title": "Address book ({{count}})",
+          "title": "Address book",
           "localNote": "Names are saved in this browser only. They are not shared with other devices or people.",
           "add": "Add address",
           "search": "Search by name or address",
