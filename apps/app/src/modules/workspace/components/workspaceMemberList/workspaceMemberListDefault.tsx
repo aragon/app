@@ -11,7 +11,6 @@ import {
     MemberDataListItem,
 } from '@aragon/gov-ui-kit';
 import { daoProposalListFilterParam } from '@/modules/governance/components/daoProposalList';
-import { voteListFilterParam } from '@/modules/governance/components/voteList';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -135,11 +134,10 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
      * The workspace address is checksummed because the DAO member page redirects any other casing, a needless round
      * trip.
      *
-     * The governance travels on the parameters the member page already carries — the ones its vote list and its
-     * proposal list write — rather than on any of its own: membership is body-scoped, so naming the body picks
-     * both the body the page reports and the body its voting activity opens on, and naming the process the body
-     * acts through opens its proposals on the same governance. A row that could not name one leaves that parameter
-     * off, and the page resolves it as it did before.
+     * The governance travels on the parameters the member page reads: membership is body-scoped, so `members` names
+     * the body the page reports, which its voting activity then opens on, and the proposals filter names the process
+     * the body acts through, so its proposals open on the same governance. A row that could not name one leaves that
+     * parameter off, and the page resolves it as it did before.
      */
     const getMemberPageUrl = (accountId: string) =>
         workspaceUrlUtils.getAccountUrl(
@@ -147,7 +145,7 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
             `members/${addressUtils.getChecksum(member.address)}`,
             { ws, scope },
             {
-                [voteListFilterParam]: bodyId,
+                members: bodyId,
                 [daoProposalListFilterParam]: processId,
             },
         );

@@ -135,7 +135,7 @@ describe('<TokenMemberListItem /> component', () => {
         );
 
         expect(screen.getByRole('link').getAttribute('href')).toEqual(
-            `/account/${Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${member.address}?ws=abc&scope=scope-id&vote=body-tab`,
+            `/account/${Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${member.address}?ws=abc&scope=scope-id&members=body-tab`,
         );
     });
 });

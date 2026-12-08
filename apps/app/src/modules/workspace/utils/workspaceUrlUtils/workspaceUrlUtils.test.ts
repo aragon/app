@@ -69,7 +69,7 @@ describe('workspaceUrl utils', () => {
             );
         });
 
-        it('returns the workspace member page with a checksummed member and the body as vote on a workspace route', () => {
+        it('returns the workspace member page with a checksummed member and the body as members on a workspace route', () => {
             expect(
                 workspaceUrlUtils.getMemberUrl(
                     workspaceRoute,
@@ -78,7 +78,7 @@ describe('workspaceUrl utils', () => {
                     { body: 'body-id' },
                 ),
             ).toEqual(
-                `/account/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?ws=abc&scope=${scope}&vote=body-id`,
+                `/account/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?ws=abc&scope=${scope}&members=body-id`,
             );
         });
 

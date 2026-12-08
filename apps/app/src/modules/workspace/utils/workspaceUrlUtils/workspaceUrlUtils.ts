@@ -91,9 +91,9 @@ class WorkspaceUrlUtils {
     /**
      * URL of the page of a member of an account.
      *
-     * The body the membership is read under travels the way each page reads it: `members` on the DAO page
-     * (`daoUtils.withMemberTab`), `vote` on the workspace page, which hands it to the DAO page. Either takes the tab ID
-     * of the body (`daoUtils.getPluginTabId`) or its plain address.
+     * The body the membership is read under travels as `members` on both routes (`daoUtils.withMemberTab` on the DAO
+     * page; the workspace page hands it to the DAO page), as the tab ID of the body (`daoUtils.getPluginTabId`) or its
+     * plain address. It is kept apart from `vote`, the tab of the member page's vote list, which opens on the same body.
      * @param route - Route the link is built on.
      * @param account - Account the member belongs to; on a workspace route its address must be valid, as it is
      * checksummed.
@@ -120,7 +120,7 @@ class WorkspaceUrlUtils {
                   account,
                   `members/${getAddress(address)}`,
                   route,
-                  { vote: body },
+                  { members: body },
               )
             : undefined;
     };

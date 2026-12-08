@@ -165,7 +165,7 @@ describe('<SafeMultisigVoteList /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `/account/ethereum-mainnet/${daoAddress}/members/${getAddress(viewer)}?ws=abc&scope=scope-id&vote=${body}-safe`,
+            `/account/ethereum-mainnet/${daoAddress}/members/${getAddress(viewer)}?ws=abc&scope=scope-id&members=${body}-safe`,
         );
     });
 

@@ -176,7 +176,7 @@ describe('<DaoMemberListDefault /> component', () => {
             );
 
             expect(screen.getByRole('link').getAttribute('href')).toBe(
-                `/account/${network}/${daoAddress}/members/${memberAddress}?ws=abc&scope=scope-id&vote=body-tab`,
+                `/account/${network}/${daoAddress}/members/${memberAddress}?ws=abc&scope=scope-id&members=body-tab`,
             );
         });
 

@@ -39,7 +39,7 @@ export interface IDaoMemberDetailsPageProps {
 /**
  * Inside a workspace (`route` a workspace route) the fallbacks stay in it: the invalid-address error and the missing-body
  * redirect lead to the members of the scope, and a non-checksummed address redirects to the workspace member page,
- * the body carried as `vote` as the workspace member links carry it.
+ * keeping the body as `members`.
  */
 export const DaoMemberDetailsPage: React.FC<
     IDaoMemberDetailsPageProps

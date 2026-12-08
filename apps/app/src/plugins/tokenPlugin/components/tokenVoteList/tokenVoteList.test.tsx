@@ -192,7 +192,7 @@ describe('<TokenVoteList /> component', () => {
         );
 
         expect(screen.getByRole('link').getAttribute('href')).toBe(
-            `/account/${daoService.Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${voter}?ws=abc&scope=scope-id&vote=0x123`,
+            `/account/${daoService.Network.ETHEREUM_SEPOLIA}/${daoAddress}/members/${voter}?ws=abc&scope=scope-id&members=0x123`,
         );
     });
 
