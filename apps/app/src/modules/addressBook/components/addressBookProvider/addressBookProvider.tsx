@@ -3,7 +3,6 @@
 import {
     AddressNetworkProvider,
     AddressResolutionProvider,
-    ChainEntityType,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,7 +20,6 @@ import { workspaceAliasUtils } from '@/modules/workspace/utils/workspaceAliasUti
 import { scopeParam } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
-import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import { useAddressBookEntries } from '../../hooks/useAddressBookEntries';
@@ -30,19 +28,6 @@ import { createAddressResolver } from '../../utils/resolveAddress';
 
 // One resolver for the app: the kit clears what it resolved when the function changes.
 const resolve = createAddressResolver(wagmiConfig);
-
-// The explorer page of an address on a network the app knows, as every explorer link of the app builds it.
-const buildExplorerUrl = (address: string, chainId: number) => {
-    const network = networkUtils.getNetworkByChainId(chainId);
-    const explorerUrl =
-        network == null
-            ? undefined
-            : networkDefinitions[network].blockExplorers?.default.url;
-
-    return explorerUrl == null
-        ? undefined
-        : `${explorerUrl}/${ChainEntityType.ADDRESS}/${address}`;
-};
 
 // The zero address and the permission sentinels stand for no address or for any: never named.
 const canEdit = (address: string) =>
@@ -129,7 +114,7 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
 
     return (
         <AddressResolutionProvider
-            buildExplorerUrl={buildExplorerUrl}
+            buildExplorerUrl={addressBookUtils.getExplorerUrl}
             canEdit={canEdit}
             entries={entries}
             // No workspaces, or none to save in: no edit button.

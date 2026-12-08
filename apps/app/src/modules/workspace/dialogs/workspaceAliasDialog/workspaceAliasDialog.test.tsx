@@ -6,10 +6,9 @@ import {
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as Wagmi from 'wagmi';
-import * as wagmiActions from 'wagmi/actions';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
@@ -27,15 +26,9 @@ import {
     WorkspaceAliasDialog,
 } from './workspaceAliasDialog';
 
-jest.mock('wagmi/actions', () => ({
-    ...jest.requireActual<typeof import('wagmi/actions')>('wagmi/actions'),
-    getBytecode: jest.fn(),
-}));
-
 describe('<WorkspaceAliasDialog /> component', () => {
     const closeSpy = jest.fn();
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
-    const getBytecodeMock = jest.mocked(wagmiActions.getBytecode);
 
     const treasury = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
     const other = '0x1111111111111111111111111111111111111111';
@@ -60,7 +53,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     afterEach(() => {
         useDialogContextSpy.mockReset();
-        getBytecodeMock.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -223,20 +215,10 @@ describe('<WorkspaceAliasDialog /> component', () => {
             ['the settings page, to add', {}, 'address'],
             // The name is prefilled with the saved one, and still focused.
             ['the settings page, to edit', { alias: storedAlias }, 'name'],
-            [
-                'the add-Safe flow',
-                {
-                    address: treasury,
-                    network: Network.BASE_MAINNET,
-                    onClose: jest.fn(),
-                },
-                'name',
-            ],
         ],
     )(
         'focuses the address when it starts empty, else the name, when opened from %s',
         async (_, params, field) => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(createTestComponent(params));
 
             const input =
@@ -248,89 +230,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
             expect(input).toHaveFocus();
         },
     );
-
-    it('hands Cancel to the caller when it goes on from the dialog', async () => {
-        getBytecodeMock.mockResolvedValue(undefined);
-        const onClose = jest.fn();
-        render(createTestComponent({ address: treasury, onClose }));
-
-        await findFixedAddress();
-        await userEvent.click(
-            screen.getByRole('button', {
-                name: /workspaceAliasDialog.action.cancel/,
-            }),
-        );
-
-        expect(onClose).toHaveBeenCalledTimes(1);
-        expect(closeSpy).not.toHaveBeenCalled();
-    });
-
-    it('names a Safe being added on its network only, counted, and hands Save to the caller', async () => {
-        const onClose = jest.fn();
-        render(
-            createTestComponent({
-                address: treasury,
-                network: Network.BASE_MAINNET,
-                position: { index: 1, count: 3 },
-                onClose,
-            }),
-        );
-
-        await findFixedAddress();
-        expect(
-            screen.getByText(/workspaceAliasDialog.position/),
-        ).toHaveTextContent(/index=1.*count=3/);
-        expect(
-            screen.getByText(/workspaceAliasDialog.onNetwork/),
-        ).toBeInTheDocument();
-        expect(
-            screen.queryByRole('button', {
-                name: /workspaceAliasDialog.network/,
-            }),
-        ).not.toBeInTheDocument();
-        await userEvent.type(getNameInput(), 'Ops Safe');
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-        expect(closeSpy).not.toHaveBeenCalled();
-        expect(await readAliases()).toEqual([
-            expect.objectContaining({
-                name: 'Ops Safe',
-                network: Network.BASE_MAINNET,
-            }),
-        ]);
-    });
-
-    it('adds a Safe its own name next to your name for all networks, never moving that one', async () => {
-        await saveAlias(treasury, 'Everywhere');
-        const onClose = jest.fn();
-        render(
-            createTestComponent({
-                address: treasury,
-                network: Network.BASE_MAINNET,
-                onClose,
-            }),
-        );
-
-        await findFixedAddress();
-        expect(
-            screen.getByText(/workspaceAliasDialog.title.add/),
-        ).toBeInTheDocument();
-        expect(getNameInput()).toHaveValue('');
-        await userEvent.type(getNameInput(), 'Ops Safe');
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
-        expect(await readAliases()).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({ name: 'Everywhere', network: null }),
-                expect.objectContaining({
-                    name: 'Ops Safe',
-                    network: Network.BASE_MAINNET,
-                }),
-            ]),
-        );
-    });
 
     it('keeps the stored avatar, description and links of a name it edits, and asks for neither of the last two', async () => {
         const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
@@ -375,7 +274,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
     ])(
         'starts a new name from the first name the address has that is not yours, tidied: "$label"',
         async ({ label, expected }) => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(
                 <AddressResolutionProvider
                     entries={
@@ -402,7 +300,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
     );
 
     it('starts a new name from the verified contract name when nothing else names the address', async () => {
-        getBytecodeMock.mockResolvedValue('0x6080');
         const getAbiSpy = jest
             .spyOn(smartContractService, 'getAbi')
             .mockResolvedValue({
@@ -425,7 +322,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
     });
 
     it('never asks for the contract name of an address another name already names', async () => {
-        getBytecodeMock.mockResolvedValue('0x6080');
         const getAbiSpy = jest.spyOn(smartContractService, 'getAbi');
         render(
             <AddressResolutionProvider
@@ -664,7 +560,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 targets: [],
             },
         });
-        getBytecodeMock.mockResolvedValue(undefined);
         render(
             createTestComponent({ workspaceId: undefined, address: treasury }),
         );
@@ -714,7 +609,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
     });
 
     it('saves into the only workspace without asking which one', async () => {
-        getBytecodeMock.mockResolvedValue(undefined);
         render(
             createTestComponent({ workspaceId: undefined, address: treasury }),
         );
@@ -734,22 +628,19 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     describe('opened from the edit button beside an address', () => {
         const baseChainId = networkDefinitions[Network.BASE_MAINNET].id;
-        const baseName = networkDefinitions[Network.BASE_MAINNET].name;
         const getNetworkButton = () =>
             screen.getByRole('button', {
                 name: /workspaceAliasDialog.network/,
             });
 
         it('fixes the address and starts the name empty', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(createTestComponent({ address: treasury }));
 
             expect(await findFixedAddress()).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('');
         });
 
-        it('switches to All networks for a wallet, and says so', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
+        it('starts on All networks, also on the page of a network, and asks for Address, Name, then Network', async () => {
             render(
                 createTestComponent({
                     address: treasury,
@@ -757,24 +648,21 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 }),
             );
 
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.wallet/,
-                ),
-            ).toBeInTheDocument();
+            await findFixedAddress();
             expect(getNetworkButton()).toHaveTextContent(
                 /addressBook.allNetworks/,
             );
-            expect(getBytecodeMock).toHaveBeenCalledTimes(1);
-            // One read, of this address on the network of the page.
-            expect(getBytecodeMock.mock.calls[0][1]).toEqual({
-                address: treasury,
-                chainId: baseChainId,
-            });
+            const labels = screen
+                .getAllByText(/workspaceAliasDialog\.(address|name|network)$/)
+                .map((label) => label.textContent);
+            expect(labels).toEqual([
+                'app.workspace.workspaceAliasDialog.address',
+                'app.workspace.workspaceAliasDialog.name',
+                'app.workspace.workspaceAliasDialog.network',
+            ]);
         });
 
-        it('keeps the network of the page for a contract', async () => {
-            getBytecodeMock.mockResolvedValue('0x6080');
+        it('opens the fixed address on the explorer of the page network', async () => {
             render(
                 createTestComponent({
                     address: treasury,
@@ -783,127 +671,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
             );
 
             expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.contract/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(baseName);
-        });
-
-        describe('when the check fails', () => {
-            beforeEach(() => jest.useFakeTimers());
-            afterEach(() => jest.useRealTimers());
-
-            const renderAndWait = async (ms: number) => {
-                render(
-                    createTestComponent({
-                        address: treasury,
-                        chainId: baseChainId,
-                    }),
-                );
-                await act(() => jest.advanceTimersByTimeAsync(ms));
-            };
-
-            it('retries twice, then keeps the network of the page and asks to choose', async () => {
-                getBytecodeMock.mockRejectedValue(new Error('rpc down'));
-                await renderAndWait(3000);
-
-                expect(
-                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
-                ).toBeInTheDocument();
-                expect(getBytecodeMock).toHaveBeenCalledTimes(3);
-                expect(getNetworkButton()).toHaveTextContent(baseName);
-            });
-
-            it('recovers from a failed read on its own, with no message', async () => {
-                getBytecodeMock
-                    .mockRejectedValueOnce(new Error('rpc hiccup'))
-                    .mockResolvedValue('0x6080');
-                await renderAndWait(1500);
-
-                expect(
-                    screen.getByText(
-                        /workspaceAliasDialog.networkHint.contract/,
-                    ),
-                ).toBeInTheDocument();
-                expect(
-                    screen.queryByText(
-                        /workspaceAliasDialog.networkHint.failed/,
-                    ),
-                ).not.toBeInTheDocument();
-            });
-
-            it('does not retry a read that hung until the timeout', async () => {
-                getBytecodeMock.mockReturnValue(new Promise(() => undefined));
-                await renderAndWait(12_000);
-
-                expect(
-                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
-                ).toBeInTheDocument();
-                expect(getBytecodeMock).toHaveBeenCalledTimes(1);
-            });
-        });
-
-        it('never changes a network the user picked', async () => {
-            let answer: (code?: string) => void = () => undefined;
-            getBytecodeMock.mockReturnValue(
-                new Promise((resolve) => {
-                    answer = (code) => resolve(code as `0x${string}`);
+                await screen.findByRole('link', {
+                    name: 'Open in block explorer',
                 }),
+            ).toHaveAttribute(
+                'href',
+                `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${addressUtils.getChecksum(treasury)}`,
             );
-            render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
-            );
-
-            await userEvent.click(await screen.findByText(baseName));
-            await userEvent.click(
-                screen.getByRole('menuitem', {
-                    name: networkDefinitions[Network.ETHEREUM_MAINNET].name,
-                }),
-            );
-            answer(undefined);
-
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.wallet/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(
-                networkDefinitions[Network.ETHEREUM_MAINNET].name,
-            );
-        });
-
-        it('starts on the network of an account of the workspace, with no check', async () => {
-            await workspaceService.addWorkspaceAccount({
-                urlParams: { id: workspace.id },
-                body: {
-                    account: {
-                        id: `${Network.POLYGON_MAINNET}-${treasury}`,
-                        type: WorkspaceAccountType.SAFE,
-                        address: treasury,
-                        network: Network.POLYGON_MAINNET,
-                    },
-                },
-            });
-            render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
-            );
-
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.account/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(
-                networkDefinitions[Network.POLYGON_MAINNET].name,
-            );
-            expect(getBytecodeMock).not.toHaveBeenCalled();
         });
 
         it("renames an account's name: the form opens with the alias the account was added with", async () => {
@@ -952,7 +726,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
         });
 
         it('adds a name over a saved one that breaks the rules, as the pencil says, showing its hidden characters', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
             localStorage.setItem(
                 'aragon-workspaces',
                 JSON.stringify({

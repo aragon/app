@@ -23,7 +23,6 @@ import {
 } from '../../api/workspaceService';
 import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
-import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
@@ -85,7 +84,6 @@ export const WorkspaceExternalAccountBanner: React.FC<
         isPending: isUpdating,
         isError,
     } = useAddWorkspaceAccount();
-    const nameSafes = useWorkspaceNameSafes();
 
     // The lookup names a single account, so its only entry is that account.
     const accountInfo = isLookedUp ? accountInfos?.[0] : undefined;
@@ -138,9 +136,6 @@ export const WorkspaceExternalAccountBanner: React.FC<
                 }),
             }),
         ]);
-
-        // A Safe has no name of its own: the user names it now, in the workspace it joined.
-        nameSafes(target.id, [account]);
 
         if (target.id !== workspaceId) {
             router.push(getTargetUrl(target.id));

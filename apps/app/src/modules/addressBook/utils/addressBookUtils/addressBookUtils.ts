@@ -1,5 +1,6 @@
 import {
     addressEntryKey,
+    ChainEntityType,
     type IAddressEntry,
     validateName,
 } from '@aragon/gov-ui-kit';
@@ -39,6 +40,22 @@ class AddressBookUtils {
         return networkUtils.isValidNetwork(network)
             ? networkDefinitions[network].id
             : undefined;
+    };
+
+    /**
+     * The explorer page of an address on a network the app knows, as every explorer link of the app builds it.
+     * Undefined for a network with no explorer, or one the app does not know.
+     */
+    getExplorerUrl = (address: string, chainId: number): string | undefined => {
+        const network = networkUtils.getNetworkByChainId(chainId);
+        const explorerUrl =
+            network == null
+                ? undefined
+                : networkDefinitions[network].blockExplorers?.default.url;
+
+        return explorerUrl == null
+            ? undefined
+            : `${explorerUrl}/${ChainEntityType.ADDRESS}/${address}`;
     };
 
     /**

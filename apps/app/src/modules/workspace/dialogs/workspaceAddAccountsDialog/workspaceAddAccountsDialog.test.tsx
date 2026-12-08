@@ -15,7 +15,6 @@ import {
 import * as workspaceAccountSelectModule from '../../components/workspaceAccountSelect';
 import * as useWorkspaceAccountSuggestionsModule from '../../hooks/useWorkspaceAccountSuggestions';
 import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
-import * as useWorkspaceNameSafesModule from '../../hooks/useWorkspaceNameSafes';
 import {
     type IWorkspaceAddAccountsDialogProps,
     WorkspaceAddAccountsDialog,
@@ -62,11 +61,6 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         'useWorkspaceCreateAccountDialog',
     );
     const openCreateAccountMock = jest.fn();
-    const useWorkspaceNameSafesSpy = jest.spyOn(
-        useWorkspaceNameSafesModule,
-        'useWorkspaceNameSafes',
-    );
-    const nameSafesMock = jest.fn();
     const updateOptionsSpy = jest.fn();
     const mockIncomplete = (isIncomplete: boolean) =>
         useSuggestionsSpy.mockReturnValue({
@@ -83,7 +77,6 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         mockWallet('0x5dcD623bf6E792bfBDbf8d643f6478153df4A8D2');
         mockIncomplete(false);
         useCreateAccountDialogSpy.mockReturnValue(openCreateAccountMock);
-        useWorkspaceNameSafesSpy.mockReturnValue(nameSafesMock);
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({
                 close: closeSpy,
@@ -121,8 +114,6 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         useSuggestionsSpy.mockReset();
         useCreateAccountDialogSpy.mockReset();
         openCreateAccountMock.mockReset();
-        useWorkspaceNameSafesSpy.mockReset();
-        nameSafesMock.mockReset();
         updateOptionsSpy.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
@@ -335,96 +326,19 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         ]);
     });
 
-    it('hands the added accounts to the name flow, leaving out a Safe created and named here', async () => {
-        const created = {
-            ...buildAccount('0x2546BcD3c84621e976D8185a91A922aE77ECEc30'),
-            type: WorkspaceAccountType.SAFE,
-        };
+    it('closes once the accounts are added, opening no naming dialog for the Safes', async () => {
+        const openSpy = jest.fn();
+        useDialogContextSpy.mockReturnValue(
+            generateDialogContext({ open: openSpy, close: closeSpy }),
+        );
         render(createTestComponent());
 
-        await userEvent.click(await screen.findByText('pick one'));
-        await userEvent.click(
-            screen.getByRole('button', {
-                name: 'app.workspace.workspaceAddAccountsDialog.action.createAccount',
-            }),
-        );
-        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
-        act(() => onCreated(created, { name: 'Ops Safe' }));
+        await userEvent.click(await screen.findByText('pick two'));
         await userEvent.click(getAddButton());
 
         await waitFor(() =>
-            expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]),
+            expect(closeSpy).toHaveBeenCalledWith('WORKSPACE_ADD_ACCOUNTS'),
         );
-    });
-
-    it('names the accounts added before a later one failed when the dialog is closed', async () => {
-        addWorkspaceAccountSpy
-            .mockResolvedValueOnce(workspace)
-            .mockRejectedValueOnce(new Error('storage'));
-        render(createTestComponent());
-
-        await userEvent.click(await screen.findByText('pick two'));
-        await userEvent.click(getAddButton());
-        await screen.findByText(
-            'app.workspace.workspaceAddAccountsDialog.error',
-        );
-        expect(nameSafesMock).not.toHaveBeenCalled();
-        // The header's close button, which has no accessible name of its own.
-        await userEvent.click(
-            screen.getByTestId('CLOSE').closest('button') as HTMLElement,
-        );
-
-        expect(nameSafesMock).toHaveBeenCalledTimes(1);
-        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [first]);
-    });
-
-    it('names nothing when Escape or a click outside closes the dialog after a partial failure', async () => {
-        addWorkspaceAccountSpy
-            .mockResolvedValueOnce(workspace)
-            .mockRejectedValueOnce(new Error('storage'));
-        render(createTestComponent());
-
-        await userEvent.click(await screen.findByText('pick two'));
-        await userEvent.click(getAddButton());
-        await screen.findByText(
-            'app.workspace.workspaceAddAccountsDialog.error',
-        );
-
-        // The dialog sets no close of its own: Escape and an outside click use the plain close, which names nothing.
-        expect(updateOptionsSpy).not.toHaveBeenCalled();
-        expect(nameSafesMock).not.toHaveBeenCalled();
-    });
-
-    it('names every account added over a retry, once', async () => {
-        addWorkspaceAccountSpy
-            .mockResolvedValueOnce(workspace)
-            .mockRejectedValueOnce(new Error('storage'));
-        render(createTestComponent());
-
-        await userEvent.click(await screen.findByText('pick two'));
-        await userEvent.click(getAddButton());
-        await screen.findByText(
-            'app.workspace.workspaceAddAccountsDialog.error',
-        );
-        await userEvent.click(getAddButton());
-
-        await waitFor(() => expect(nameSafesMock).toHaveBeenCalledTimes(1));
-        expect(nameSafesMock).toHaveBeenCalledWith(workspace.id, [
-            first,
-            second,
-        ]);
-    });
-
-    it('names nothing when the accounts cannot be added', async () => {
-        addWorkspaceAccountSpy.mockRejectedValueOnce(new Error('storage'));
-        render(createTestComponent());
-
-        await userEvent.click(await screen.findByText('pick one'));
-        await userEvent.click(getAddButton());
-
-        await screen.findByText(
-            'app.workspace.workspaceAddAccountsDialog.error',
-        );
-        expect(nameSafesMock).not.toHaveBeenCalled();
+        expect(openSpy).not.toHaveBeenCalled();
     });
 });

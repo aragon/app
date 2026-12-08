@@ -8,7 +8,7 @@ import {
     revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import {
     type IDialogComponentProps,
@@ -28,7 +28,6 @@ import {
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
-import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAddAccountsDialogParams {
@@ -78,20 +77,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const [isAdding, setIsAdding] = useState(false);
     const [hasError, setHasError] = useState(false);
 
-    const nameSafes = useWorkspaceNameSafes();
-    // Every account added here, over all attempts: once the dialog closes by its own buttons (✕ or a successful add),
-    // the Safes among them that were not created here are named, even those added before a later one failed. Escape
-    // and a click outside only close it.
-    const addedRef = useRef<IWorkspaceAccount[]>([]);
-    const handleClose = () => {
-        close(location.id);
-        nameSafes(
-            workspaceId,
-            addedRef.current.filter(
-                (account) => createdDetails[account.id] == null,
-            ),
-        );
-    };
+    const handleClose = () => close(location.id);
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
@@ -131,7 +117,6 @@ export const WorkspaceAddAccountsDialog: React.FC<
                     urlParams: { id: workspaceId },
                     body: { account, details: createdDetails[account.id] },
                 });
-                addedRef.current.push(account);
                 // Leaves the selection once held, so a retry after a failure counts and adds only the rest.
                 setSelected((current) =>
                     current.filter(

@@ -19,7 +19,6 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import {
-    type IAddWorkspaceAccountsParams,
     type IWorkspace,
     type IWorkspaceAccount,
     type IWorkspaceAccountDetails,
@@ -32,7 +31,6 @@ import {
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
-import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
@@ -114,7 +112,6 @@ export const WorkspaceGettingStarted: React.FC<
     };
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
-    const nameSafes = useWorkspaceNameSafes();
     const handleCreateAccount = () =>
         openCreateAccount({
             onCreated: (account, details) => {
@@ -135,10 +132,7 @@ export const WorkspaceGettingStarted: React.FC<
             },
         });
 
-    const handleSuccess = async (
-        workspace: IWorkspace,
-        { body: { accounts } }: IAddWorkspaceAccountsParams,
-    ) => {
+    const handleSuccess = async (workspace: IWorkspace) => {
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspace({
@@ -150,17 +144,10 @@ export const WorkspaceGettingStarted: React.FC<
             }),
         ]);
         workspaceOnboardingUtils.markOnboardingDone();
-        // The Safes not created here are named first: the greeting on arrival would replace their dialog.
-        nameSafes(
-            workspace.id,
-            accounts.filter((account) => createdDetails[account.id] == null),
-            () => {
-                // The workspace layout greets the user on arrival.
-                workspaceWelcomeUtils.markPendingWelcome();
-                // The default workspace, which a URL without `ws` opens.
-                router.replace(workspaceUrlUtils.getSectionUrl('overview'));
-            },
-        );
+        // The workspace layout greets the user on arrival.
+        workspaceWelcomeUtils.markPendingWelcome();
+        // The default workspace, which a URL without `ws` opens.
+        router.replace(workspaceUrlUtils.getSectionUrl('overview'));
     };
 
     // A ref, as a second click can land before the pending state renders.
