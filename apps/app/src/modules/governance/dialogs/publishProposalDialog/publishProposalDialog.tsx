@@ -59,7 +59,6 @@ export const PublishProposalDialog: React.FC<IPublishProposalDialogProps> = (
     const { title, summary } = proposal;
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });

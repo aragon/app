@@ -351,7 +351,6 @@ export const SafeProposalTransactionDialog: React.FC<
     } = location.params;
     const network = proposal.network;
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
     const { close } = useDialogContext();
     const { data: dao } = useDao({ urlParams: { id: daoId } });

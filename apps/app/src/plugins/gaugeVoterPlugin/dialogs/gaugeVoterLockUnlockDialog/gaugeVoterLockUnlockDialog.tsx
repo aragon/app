@@ -107,7 +107,6 @@ export const GaugeVoterLockUnlockDialog: React.FC<
     } = location.params;
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
     const router = useRouter();
 

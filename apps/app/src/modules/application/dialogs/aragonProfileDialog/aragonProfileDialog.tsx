@@ -97,7 +97,6 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
     const { address } = useWalletAccount();
 
     const router = useRouter();
-    // On the route the dialog was opened on: it stays on that account and in that workspace.
     const memberHref = useWorkspaceMemberUrl(address);
     const { data: ensName } = useEnsName(address);
     const { data: ensAvatar } = useEnsAvatar(ensName);

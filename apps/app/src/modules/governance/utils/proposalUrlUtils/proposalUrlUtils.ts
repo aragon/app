@@ -47,7 +47,7 @@ class ProposalUrlUtils {
             route,
             { network: proposal.network, address: proposal.daoAddress },
             memberAddress,
-            dao,
+            { legacyAccount: dao },
         );
     getProposalsUrl = (route: DaoRoute, dao?: IDao) =>
         workspaceUrlUtils.getDaoSectionUrl(route, 'proposals', dao);

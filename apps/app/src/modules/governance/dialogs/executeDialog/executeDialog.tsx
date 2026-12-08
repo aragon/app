@@ -57,7 +57,6 @@ export const ExecuteDialog: React.FC<IExecuteDialogProps> = (props) => {
     invariant(address != null, 'ExecuteDialog: user must be connected.');
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
 
     const { proposal, status, daoId } = location.params;

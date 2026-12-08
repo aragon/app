@@ -73,8 +73,7 @@ export const DaoMemberDetailsPage: React.FC<
             route,
             { network, address: addressOrEns },
             address,
-            undefined,
-            bodyPluginId,
+            { body: bodyPluginId },
         )!;
         return <RedirectToUrl url={canonicalUrl} />;
     }

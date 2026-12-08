@@ -85,7 +85,6 @@ export const VoteDialog: React.FC<IVoteDialogProps> = (props) => {
     const { location } = props;
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
     const router = useRouter();
 

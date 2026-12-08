@@ -52,7 +52,14 @@ class WorkspaceTodoUtils {
     ): string =>
         slug == null
             ? workspaceUrlUtils.getSectionUrl('proposals', params)
-            : workspaceUrlUtils.getProposalUrl(todo.proposal, slug, params);
+            : workspaceUrlUtils.getAccountUrl(
+                  {
+                      network: todo.proposal.network,
+                      address: todo.proposal.daoAddress,
+                  },
+                  `proposals/${slug}`,
+                  params,
+              );
 
     /**
      * Signatures a Safe transaction needs to execute. The threshold read from the Safe wins over the one the queue

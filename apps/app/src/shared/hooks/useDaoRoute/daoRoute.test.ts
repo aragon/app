@@ -59,4 +59,12 @@ describe('readDaoRoute', () => {
             ),
         ).toEqual({ kind: 'workspace', ws: 'path-id', scope: 'scope-id' });
     });
+
+    it('keeps an empty selection value as the URL has it, like the server pages do', () => {
+        expect(readDaoRoute('/overview', search('ws=&scope='))).toEqual({
+            kind: 'workspace',
+            ws: '',
+            scope: '',
+        });
+    });
 });

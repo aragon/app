@@ -92,7 +92,6 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
     const { name: networkName } = networkDefinitions[network];
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
 
     const stepper = useStepper<

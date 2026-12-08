@@ -43,7 +43,7 @@ export const WorkspaceMembersPage: React.FC<
         return (
             <WorkspaceAccountMembersPage
                 account={scopeAccount}
-                route={workspaceUrlUtils.getDaoRoute(pageSearchParams)}
+                route={workspaceUrlUtils.getWorkspaceRoute(pageSearchParams)}
             />
         );
     }

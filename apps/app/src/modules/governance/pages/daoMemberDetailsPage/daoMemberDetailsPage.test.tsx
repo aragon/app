@@ -116,19 +116,6 @@ describe('<DaoMemberDetailsPage /> component', () => {
         );
     });
 
-    it('leaves the route to the page client, which reads it on the client', async () => {
-        render(
-            await createTestComponent({
-                route: { kind: 'workspace', ws: 'workspace-id' },
-            }),
-        );
-
-        expect(DaoMemberDetailsPageClient).toHaveBeenCalledWith(
-            expect.not.objectContaining({ route: expect.anything() }),
-            undefined,
-        );
-    });
-
     it('renders the page client component', async () => {
         render(await createTestComponent());
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();

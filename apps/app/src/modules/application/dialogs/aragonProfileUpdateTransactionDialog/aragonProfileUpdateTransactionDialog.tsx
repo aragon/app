@@ -60,7 +60,6 @@ export const AragonProfileUpdateTransactionDialog: React.FC<
     const { t } = useTranslations();
     const { close } = useDialogContext();
     const queryClient = useQueryClient();
-    // On the route the dialog was opened on: it stays on that account and in that workspace.
     const profileHref = useWorkspaceMemberUrl(address);
 
     const stepper = useStepper<

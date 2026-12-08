@@ -56,7 +56,6 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
     const { daoId, actions, prepareActions, successUrl } = location.params;
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
     const { close } = useDialogContext();
     const { setIsBlocked } = useBlockNavigationContext();

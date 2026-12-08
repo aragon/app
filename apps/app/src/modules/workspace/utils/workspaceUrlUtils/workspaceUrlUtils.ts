@@ -1,6 +1,5 @@
 // biome-ignore lint/style/noRestrictedImports: getMemberUrl also runs on server pages (member details redirect), where the gov-ui-kit client shim breaks; called with { strict: false } below.
 import { getAddress, isAddress } from 'viem';
-import type { IProposal } from '@/modules/governance/api/governanceService';
 import type { IDao, IDaoPlugin, Network } from '@/shared/api/daoService';
 import {
     type DaoRoute,
@@ -57,6 +56,20 @@ export interface IWorkspaceUrlParams {
 export type WorkspaceUrlQuery = Record<string, string | undefined>;
 
 /**
+ * Options of a member URL.
+ */
+export interface IWorkspaceMemberUrlOptions {
+    /**
+     * Account for the DAO page, e.g. the DAO with its ENS name; defaults to the account of the member.
+     */
+    legacyAccount?: Parameters<typeof daoUtils.getDaoUrl>[0];
+    /**
+     * Body to read the membership under, if known.
+     */
+    body?: string;
+}
+
+/**
  * Builds every internal workspace URL (ADR `docs/projectDocs/workspaceRoutingV2.md`).
  *
  * The workspace and the account selection live on the query, so every link has to carry them on, or a click drops
@@ -85,17 +98,17 @@ class WorkspaceUrlUtils {
      * @param account - Account the member belongs to; on a workspace route its address must be valid, as it is
      * checksummed.
      * @param address - Address of the member; a workspace route links nowhere for an invalid one.
-     * @param legacyAccount - Account for the DAO page, e.g. the DAO with its ENS name; defaults to `account`.
-     * @param body - Body to read the membership under, if known.
+     * @param options - Account for the DAO page and body to read the membership under.
      * @returns The member URL, undefined when there is none to link to.
      */
     getMemberUrl = (
         route: DaoRoute,
         account: IWorkspaceNetworkAddress,
         address: string,
-        legacyAccount: Parameters<typeof daoUtils.getDaoUrl>[0] = account,
-        body?: string,
+        options: IWorkspaceMemberUrlOptions = {},
     ): string | undefined => {
+        const { legacyAccount = account, body } = options;
+
         if (route.kind === 'dao') {
             return daoUtils.withMemberTab(
                 daoUtils.getDaoUrl(legacyAccount, `members/${address}`),
@@ -143,7 +156,7 @@ class WorkspaceUrlUtils {
      * @param searchParams - Search parameters of the page.
      * @returns The workspace route, with the selection of the page.
      */
-    getDaoRoute = (searchParams: IPageSearchParams): DaoRoute => ({
+    getWorkspaceRoute = (searchParams: IPageSearchParams): DaoRoute => ({
         kind: 'workspace',
         ...this.getUrlParams(searchParams),
     });
@@ -182,24 +195,6 @@ class WorkspaceUrlUtils {
 
         return this.buildUrl(pathname, params, query);
     };
-
-    /**
-     * URL of the page of a proposal, under the account the proposal belongs to: the DAO, or its linked account.
-     * @param proposal - Network and address of the DAO the proposal belongs to.
-     * @param slug - Slug of the proposal, as `proposalUtils.getProposalSlug` builds it.
-     * @param params - Workspace selection to carry.
-     * @returns The proposal URL, e.g. `/account/{network}/{checksumAddress}/proposals/{slug}?ws=…&scope=…`.
-     */
-    getProposalUrl = (
-        proposal: Pick<IProposal, 'network' | 'daoAddress'>,
-        slug: string,
-        params?: IWorkspaceUrlParams,
-    ): string =>
-        this.getAccountUrl(
-            { network: proposal.network, address: proposal.daoAddress },
-            `proposals/${slug}`,
-            params,
-        );
 
     /**
      * Value of the proposals filter parameter naming a process on the workspace proposals page. The network is part

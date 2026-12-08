@@ -38,7 +38,6 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
     } = useConnectedUser();
 
     const router = useRouter();
-    // On the route the dialog was opened on: it stays on that account and in that workspace.
     const memberProfileHref = useWorkspaceMemberUrl(address);
     const handleMyDaosClick = () => {
         router.push(

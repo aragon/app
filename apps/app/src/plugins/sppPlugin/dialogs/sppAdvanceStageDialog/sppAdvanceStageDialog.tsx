@@ -52,7 +52,6 @@ export const SppAdvanceStageDialog: React.FC<ISppAdvanceStageDialogProps> = (
     const { proposal, daoId } = location.params;
 
     const { t } = useTranslations();
-    // The route the dialog was opened on, which its links keep.
     const route = useDaoRoute();
     const router = useRouter();
     const { data: dao } = useDao({ urlParams: { id: daoId } });

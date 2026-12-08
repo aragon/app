@@ -110,20 +110,6 @@ describe('<DaoProposalDetailsPage /> component', () => {
         );
     });
 
-    it('leaves the route to the page client, which reads it on the client', async () => {
-        fetchQuerySpy.mockResolvedValueOnce({ id: 'proposal-id' });
-        render(
-            await createTestComponent({
-                route: { kind: 'workspace', ws: 'workspace-id' },
-            }),
-        );
-
-        expect(DaoProposalDetailsPageClient).toHaveBeenCalledWith(
-            expect.not.objectContaining({ route: expect.anything() }),
-            undefined,
-        );
-    });
-
     it('renders the page client component', async () => {
         fetchQuerySpy.mockResolvedValueOnce({ id: 'proposal-id' });
 

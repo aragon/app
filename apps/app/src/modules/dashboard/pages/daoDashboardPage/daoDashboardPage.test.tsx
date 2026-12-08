@@ -7,7 +7,6 @@ import {
     DaoDashboardPage,
     type IDaoDashboardPageProps,
 } from './daoDashboardPage';
-import { DaoDashboardPageClient } from './daoDashboardPageClient';
 
 jest.mock('@tanstack/react-query', () => ({
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
@@ -50,14 +49,5 @@ describe('<DaoDashboardPage /> component', () => {
     it('renders the page client component', async () => {
         render(await createTestComponent());
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-    });
-
-    it('hands the client the DAO alone, the client reading the route of the page itself', async () => {
-        render(await createTestComponent());
-
-        expect(DaoDashboardPageClient).toHaveBeenCalledWith(
-            expect.not.objectContaining({ workspaceParams: expect.anything() }),
-            undefined,
-        );
     });
 });

@@ -70,7 +70,7 @@ export const readDaoRoute = (
 
     return {
         kind: 'workspace',
-        ws: (base === 'workspace' && second) || search.get('ws') || undefined,
+        ws: (base === 'workspace' && second) || (search.get('ws') ?? undefined),
         scope: search.get('scope') ?? undefined,
         ...(account != null && { account }),
     };

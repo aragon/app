@@ -49,7 +49,9 @@ export const WorkspaceProposalDetailsPage: React.FC<
         network,
         address,
     });
-    const route = workspaceUrlUtils.getDaoRoute((await searchParams) ?? {});
+    const route = workspaceUrlUtils.getWorkspaceRoute(
+        (await searchParams) ?? {},
+    );
 
     return (
         <WorkspaceSectionGuard accountId={accountId} section="proposals">

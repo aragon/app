@@ -52,8 +52,7 @@ describe('workspaceUrl utils', () => {
             );
             expect(
                 workspaceUrlUtils.getMemberUrl(daoRoute, account, member, {
-                    ...account,
-                    ens: 'kestrel.dao.eth',
+                    legacyAccount: { ...account, ens: 'kestrel.dao.eth' },
                 }),
             ).toEqual(
                 `/dao/${Network.ETHEREUM_MAINNET}/kestrel.dao.eth/members/${member}`,
@@ -62,13 +61,9 @@ describe('workspaceUrl utils', () => {
 
         it('carries the body as the members tab on a DAO route', () => {
             expect(
-                workspaceUrlUtils.getMemberUrl(
-                    daoRoute,
-                    account,
-                    member,
-                    undefined,
-                    'body-id',
-                ),
+                workspaceUrlUtils.getMemberUrl(daoRoute, account, member, {
+                    body: 'body-id',
+                }),
             ).toEqual(
                 `/dao/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?members=body-id`,
             );
@@ -80,8 +75,7 @@ describe('workspaceUrl utils', () => {
                     workspaceRoute,
                     account,
                     member.toLowerCase(),
-                    undefined,
-                    'body-id',
+                    { body: 'body-id' },
                 ),
             ).toEqual(
                 `/account/${Network.ETHEREUM_MAINNET}/${address}/members/${member}?ws=abc&scope=${scope}&vote=body-id`,
@@ -151,15 +145,19 @@ describe('workspaceUrl utils', () => {
         });
     });
 
-    describe('getDaoRoute', () => {
+    describe('getWorkspaceRoute', () => {
         it('returns a workspace route with the selection of the search parameters', () => {
             expect(
-                workspaceUrlUtils.getDaoRoute({ ws: 'abc', scope, other: 'x' }),
+                workspaceUrlUtils.getWorkspaceRoute({
+                    ws: 'abc',
+                    scope,
+                    other: 'x',
+                }),
             ).toEqual({ kind: 'workspace', ws: 'abc', scope });
         });
 
         it('returns a workspace route without selection when the URL carries none', () => {
-            expect(workspaceUrlUtils.getDaoRoute({})).toEqual({
+            expect(workspaceUrlUtils.getWorkspaceRoute({})).toEqual({
                 kind: 'workspace',
                 ws: undefined,
                 scope: undefined,
@@ -226,24 +224,6 @@ describe('workspaceUrl utils', () => {
                 }),
             ).toEqual(
                 `/account/${Network.ETHEREUM_MAINNET}/${address}/settings?ws=abc`,
-            );
-        });
-    });
-
-    describe('getProposalUrl', () => {
-        it('returns the proposal page under the account of the proposal, carrying the selection', () => {
-            const proposal = {
-                network: Network.ETHEREUM_MAINNET,
-                daoAddress: lowercaseAddress,
-            };
-
-            expect(
-                workspaceUrlUtils.getProposalUrl(proposal, 'PROP-1', {
-                    ws: 'abc',
-                    scope,
-                }),
-            ).toEqual(
-                `/account/${Network.ETHEREUM_MAINNET}/${address}/proposals/PROP-1?ws=abc&scope=${scope}`,
             );
         });
     });
