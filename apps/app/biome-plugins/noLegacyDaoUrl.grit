@@ -10,7 +10,9 @@ or {
     `daoUtils.getDaoUrl($args)`,
     `daoUtils.withMemberTab($args)`,
     JsTemplateExpression() as $template where { $template <: r"(?s)`/dao/.*" },
-    JsStringLiteralExpression() as $string where { $string <: r"(?s)['\"]/dao/.*" },
+    JsStringLiteralExpression() as $string where {
+        $string <: r"(?s)['\"]/dao/.*"
+    },
     JsxString() as $jsxString where { $jsxString <: r"(?s)['\"]/dao/.*" }
 } as $node where {
     register_diagnostic(span=$node, message="Legacy DAO URL: it leaves the workspace when the page runs inside one. Build the link on the route instead: `useDaoRoute()` (or the `route` prop of a server page) with `workspaceUrlUtils` (`getDaoAccountUrl`, `getDaoSectionUrl`, `getMemberUrl`, `getDaoOverviewUrl`) or `proposalUrlUtils`. For a page still on the legacy routes, put `biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with <page>` on the line above.", severity="error")
