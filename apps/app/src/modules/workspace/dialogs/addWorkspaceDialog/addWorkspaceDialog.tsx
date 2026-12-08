@@ -11,8 +11,10 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWorkspace,
+    isWorkspaceNameTaken,
     useCreateWorkspace,
     useImportWorkspace,
+    workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
@@ -25,7 +27,8 @@ enum AddWorkspaceOption {
 }
 
 /**
- * Name of an empty workspace. Stored data the user can rename, so not translated.
+ * Name of an empty workspace, numbered when it is taken ("New workspace 2"). Stored data the user can rename, so not
+ * translated.
  */
 const emptyWorkspaceName = 'New workspace';
 
@@ -65,6 +68,7 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
         mutate: importWorkspace,
         isPending: isImporting,
         isError: isImportError,
+        error: importError,
         reset: resetImport,
     } = useImportWorkspace({ onSuccess: openWorkspace });
 
@@ -77,7 +81,7 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
     const handleCreateWorkspace = () =>
         createWorkspace({
             body: {
-                name: emptyWorkspaceName,
+                name: workspaceService.getFreeWorkspaceName(emptyWorkspaceName),
                 description: '',
                 avatar: null,
                 links: [],
@@ -98,6 +102,10 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
     };
 
     const isImport = option === AddWorkspaceOption.IMPORT;
+    const importErrorKey = isWorkspaceNameTaken(importError)
+        ? 'importNameTaken'
+        : 'importError';
+    const errorKey = `app.workspace.addWorkspaceDialog.${isImportError ? importErrorKey : 'createError'}`;
 
     return (
         <>
@@ -127,14 +135,7 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
                     />
                 </RadioGroup>
                 {(isCreateError || isImportError) && (
-                    <AlertInline
-                        message={t(
-                            isImportError
-                                ? 'app.workspace.addWorkspaceDialog.importError'
-                                : 'app.workspace.addWorkspaceDialog.createError',
-                        )}
-                        variant="critical"
-                    />
+                    <AlertInline message={t(errorKey)} variant="critical" />
                 )}
                 <input
                     accept="application/json,.json"

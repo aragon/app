@@ -12,6 +12,7 @@ export {
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';
 export {
+    type AddressAvatarRenderer,
     type AddressEditHandler,
     AddressResolutionProvider,
     type AddressResolver,

@@ -35,10 +35,13 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   reject when the lookup fails: the last answer stays, and the address is asked again when it is next shown after a
   minute. A timeout counts as a failure. While the first lookup of an address runs, it is loading, up to the 10 second
   limit if the RPC hangs; names saved for another network wait for it.
-- **`onEdit`**: turns on the pencil beside the title of every address popover: "Rename" when you have a name for the
-  address (your workspace) on this network or on all networks, else "Name this address". The pencil goes away with the
-  popover (`popover={false}`). An unnamed address is titled "Unnamed address", with the pencil beside it.
-- **`canEdit(address)`**: returning false hides the pencil for that address (an address that stands for no address or
+- **`onEdit`**: turns on the button on the right of every address popover header: the pen, "Rename", when you have a
+  name for the address (your workspace) on this network or on all networks, else the plus, "Name this address". The
+  button goes away with the popover (`popover={false}`). An unnamed address is titled "Unnamed address", with the plus
+  beside it.
+- **`renderAvatar(address, chainId)`**: the avatar of the address left of its popover title, drawn by the app (the
+  kit's core has none of its own). No avatar without it.
+- **`canEdit(address)`**: returning false hides the button for that address (an address that stands for no address or
   for any).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
@@ -69,14 +72,15 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 - **`mode="address"` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows
   the short address inline; `name` then only titles the popover, which is the normal one, unless you have a saved
   name for the address. Use it instead of a plain `truncateAddress` text.
-- **The popover**: titled with your saved name, else `name`, else the first name and its source. An unnamed address
-  has no title (the popover opens on its full address), unless `onEdit` is set: then "Unnamed address" titles it,
-  muted (in the secondary text color) so that no name looks like it. Below come the other names, each with its source
-  on the right; one that reads like the title is left out. Opening it asks for the full list. It ends with the full
-  address and the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a
-  transaction hash, a permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover,
-  titled with a muted "Value" ("Transaction" when its link points at `/tx/<value>`) and holding the full value and its
-  copy button. It is never looked up.
+- **The popover**: titled with your saved name, else `name`, else the first name. Under the title, muted, its source:
+  "in" and the workspace name, "on ENS", or "Self-reported name" for the own name of a DAO, a plugin or an account
+  (source `dao`) and for `name`; no network. An unnamed address has no title (the popover opens on its full address),
+  unless `onEdit` is set: then "Unnamed address" titles it, muted (in the secondary text color) so that no name looks
+  like it. Below come the other names, each with its source on the right; one that reads like the title is left out.
+  Opening it asks for the full list. It ends with the full address and the only copy button: `AddressOutput` has no
+  inline one. A value that is not an address, such as a transaction hash, a permission id or a 32-byte value, takes
+  `HashOutput`: its short form, with the same popover, titled with a muted "Value" ("Transaction" when its link points
+  at `/tx/<value>`) and holding the full value and its copy button. It is never looked up.
 
 Every name, whatever its source, is checked before it is shown. A name that holds hidden or invisible-by-default
 characters still shows, with a warning first and each unsafe character written as its code, such as `‹U+200B›`

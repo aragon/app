@@ -11,9 +11,16 @@ export const AddressResolutionContext = createContext<AddressResolutionStore | n
  */
 export type AddressEditHandler = (address: string, chainId?: number) => void;
 
-export const AddressEditContext = createContext<{
+/**
+ * Draws the avatar of an address, left of the title of its popover.
+ */
+export type AddressAvatarRenderer = (address: string, chainId?: number) => ReactNode;
+
+// What the app adds to every address popover: its avatar and its edit button.
+export const AddressPopoverContext = createContext<{
     onEdit?: AddressEditHandler;
     canEdit?: (address: string) => boolean;
+    renderAvatar?: AddressAvatarRenderer;
 }>({});
 
 export interface IAddressResolutionProviderProps {
@@ -39,6 +46,11 @@ export interface IAddressResolutionProviderProps {
      * address that stands for no address or for any). Every address by default.
      */
     canEdit?: (address: string) => boolean;
+    /**
+     * Draws the avatar of an address left of its popover title, with the address and its network. The kit cannot draw
+     * it itself (its core has no avatar of an address). No avatar by default.
+     */
+    renderAvatar?: AddressAvatarRenderer;
     children: ReactNode;
 }
 
@@ -46,8 +58,8 @@ export interface IAddressResolutionProviderProps {
  * Gives the widgets below it the names of addresses. The nearest provider wins. The app owns the data, the kit renders it.
  */
 export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps> = (props) => {
-    const { entries, resolve, onEdit, canEdit, children } = props;
-    const edit = useMemo(() => ({ onEdit, canEdit }), [onEdit, canEdit]);
+    const { entries, resolve, onEdit, canEdit, renderAvatar, children } = props;
+    const popover = useMemo(() => ({ onEdit, canEdit, renderAvatar }), [onEdit, canEdit, renderAvatar]);
 
     const [store] = useState(() => new AddressResolutionStore(entries, resolve));
 
@@ -57,7 +69,7 @@ export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps
 
     return (
         <AddressResolutionContext.Provider value={store}>
-            <AddressEditContext.Provider value={edit}>{children}</AddressEditContext.Provider>
+            <AddressPopoverContext.Provider value={popover}>{children}</AddressPopoverContext.Provider>
         </AddressResolutionContext.Provider>
     );
 };

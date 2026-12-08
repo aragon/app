@@ -50,6 +50,8 @@ export const coreCopy = {
         sourceDaoSelfReported: 'Self-reported name',
         selfReported: '(self-reported)',
         sourceEns: 'ENS',
+        inWorkspace: (name: string) => `in ${name}`,
+        onEns: 'on ENS',
         alsoKnownAs: 'Also known as',
         showAddress: (parts: string[]) => `${parts.join(', ')}, show address`,
         unnamedAddress: 'Unnamed address',

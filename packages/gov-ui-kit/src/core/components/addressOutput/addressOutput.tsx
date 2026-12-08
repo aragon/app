@@ -4,7 +4,7 @@ import type { CoreCopy } from '../../assets';
 import { addressUtils } from '../../utils';
 import { formatAddressText, formatShortAddress, warnNotAnAddress } from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
-import { AddressEditContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
+import { AddressPopoverContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
 import type { IResolvedName } from '../addressResolution/addressResolutionStore';
 import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from '../addressResolution/addressTitle';
 import { useResolveAddress } from '../addressResolution/useResolveAddress';
@@ -201,6 +201,28 @@ const SelfReportedMark: React.FC<{ texts: CoreCopy['addressOutput'] }> = ({ text
     <span className="shrink-0 text-surface-secondary">{texts.selfReported}</span>
 );
 
+// Where the title of a popover comes from, under it: the workspace, ENS, or the entity itself (the own name of a DAO, a
+// plugin or an account, or a name the caller gives). None for a placeholder.
+const headerSourceOf = (title: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) => {
+    if (title == null) {
+        return undefined;
+    }
+
+    if (!isResolvedName(title)) {
+        return texts.sourceDaoSelfReported;
+    }
+
+    const headerSource = {
+        // The name of the workspace, or the generic text when it has none.
+        workspace: title.sourceLabel ? texts.inWorkspace(title.sourceLabel) : texts.sourceWorkspace,
+        'other-workspace': texts.inWorkspace(title.sourceLabel ?? ''),
+        dao: texts.sourceDaoSelfReported,
+        ens: texts.onEns,
+    };
+
+    return headerSource[title.source];
+};
+
 // A name saved for one network says which; one for all networks says nothing.
 const networkTextOf = (name: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) =>
     name?.chainId != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
@@ -209,20 +231,20 @@ interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' |
     close: () => void;
 }
 
-// The popover of an address: its title with its scope and warnings, every other name with its scope, then the full
-// address. Opening it asks for the full list, so names hidden behind the first one load.
+// The popover of an address: its avatar, title, source and edit button, the warnings, every other name with its scope,
+// then the full address. Opening it asks for the full list, so names hidden behind the first one load.
 const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const { address, chainId, name: givenText, close } = props;
-    const edit = useContext(AddressEditContext);
+    const popover = useContext(AddressPopoverContext);
     // No edit button for an address the app says cannot be named.
-    const onEdit = edit.canEdit?.(address) === false ? undefined : edit.onEdit;
+    const onEdit = popover.canEdit?.(address) === false ? undefined : popover.onEdit;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
     const { names, title, givenName, ownName, network } = useNames(address, chainId, givenText, 'full');
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
-    const networkText = networkTextOf(title, texts);
+    const headerSource = headerSourceOf(title, texts);
     // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
     const rowKeyOf = (name: IAddressTitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
@@ -246,41 +268,32 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
             {/* An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder
                 titles it instead. */}
             {(title != null || onEdit != null) && (
-                <span className="flex flex-col gap-tight--fixed-2 px-inset-tight">
-                    <span className="flex items-center justify-between gap-related">
+                <span className="flex items-center gap-related px-inset-tight">
+                    {popover.renderAvatar?.(checksumAddress, network)}
+                    <span className="flex min-w-0 grow flex-col gap-tight--fixed-2">
                         <PopoverTitle isPlaceholder={title == null}>
                             {title?.label ?? texts.unnamedAddress}
                         </PopoverTitle>
-                        {(networkText != null || onEdit != null) && (
-                            <span className="flex shrink-0 items-center gap-related">
-                                {networkText != null && (
-                                    <span
-                                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                                        className="text-xs text-surface-secondary"
-                                    >
-                                        {networkText}
-                                    </span>
-                                )}
-                                {onEdit != null && (
-                                    <Button
-                                        aria-label={editText}
-                                        iconLeft={IconType.PEN}
-                                        onClick={handleEdit}
-                                        size="sm"
-                                        title={editText}
-                                        variant="tertiary"
-                                    />
-                                )}
-                            </span>
+                        {headerSource != null && (
+                            <bdi
+                                // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                                className="truncate text-xs text-surface-secondary"
+                            >
+                                {headerSource}
+                            </bdi>
                         )}
                     </span>
-                    {isResolvedName(title) && (
-                        <span
-                            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                            className="flex items-center gap-tight--fixed-6 text-xs text-surface-secondary"
-                        >
-                            <NameScope name={title} texts={texts} />
-                        </span>
+                    {/* The pen renames your name for the address here; the plus names it. */}
+                    {onEdit != null && (
+                        <Button
+                            aria-label={editText}
+                            className="shrink-0"
+                            iconLeft={ownName == null ? IconType.PLUS : IconType.PEN}
+                            onClick={handleEdit}
+                            size="sm"
+                            title={editText}
+                            variant="tertiary"
+                        />
                     )}
                 </span>
             )}

@@ -1,4 +1,4 @@
-import { AddressOutput } from '@aragon/gov-ui-kit';
+import { AddressOutput, useResolveAddress } from '@aragon/gov-ui-kit';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -31,7 +31,16 @@ import {
     generateDialogContext,
     ReactQueryWrapper,
 } from '@/shared/testUtils';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { AddressBookProvider } from './addressBookProvider';
+
+// The avatar looks ENS up through wagmi: it stands in here, with the source the provider gives it.
+jest.mock('@aragon/gov-ui-kit', () => ({
+    ...jest.requireActual<object>('@aragon/gov-ui-kit'),
+    MemberAvatar: (props: { avatarSrc?: string }) => (
+        <span data-src={props.avatarSrc} data-testid="member-avatar-mock" />
+    ),
+}));
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
 jest.mock('../../utils/resolveAddress', () => ({
@@ -113,8 +122,39 @@ describe('<AddressBookProvider /> component', () => {
         );
 
         expect(
-            within(await screen.findByRole('tooltip')).getByText('Mine'),
+            within(await screen.findByRole('tooltip')).getByText('in Mine'),
         ).toBeInTheDocument();
+    });
+
+    it('shows the avatar you saved for the address in its popover, else leaves it to ENS and the blockie', async () => {
+        const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        const saved = workspace('Treasury');
+        saved.aliases = [{ ...saved.aliases![0], avatar }];
+        getWorkspaceListSpy.mockResolvedValue([saved]);
+        const { unmount } = renderProvider();
+
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const popover = await screen.findByRole('tooltip');
+        expect(
+            within(popover).getByTestId('member-avatar-mock').dataset.src,
+        ).toEqual(ipfsUtils.cidToSrc(avatar));
+        unmount();
+
+        getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+        renderProvider();
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const unsaved = await screen.findByRole('tooltip');
+        expect(
+            within(unsaved).getByTestId('member-avatar-mock').dataset.src,
+        ).toBeUndefined();
     });
 
     it('shows the names of the workspaces in the kit widgets, with no label passed', async () => {
@@ -156,7 +196,7 @@ describe('<AddressBookProvider /> component', () => {
         );
 
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Mine')).toBeInTheDocument();
+        expect(within(popover).getByText('in Mine')).toBeInTheDocument();
         expect(
             within(popover).queryByRole('button', {
                 name: /^(Rename|Name this address)$/,
@@ -387,6 +427,23 @@ describe('<AddressBookProvider /> component', () => {
             ],
         });
 
+        // Whether the app marks the DAO name of an address self-reported: the popover header reads "Self-reported name"
+        // for every DAO name, so the mark is read from the names the kit is given.
+        const SelfReportedProbe: React.FC<{ address: string }> = ({
+            address,
+        }) => {
+            const { names } = useResolveAddress(address);
+            const daoName = names.find((name) => name.source === 'dao');
+
+            return (
+                <span data-testid={`self-reported-${address}`}>
+                    {daoName == null
+                        ? ''
+                        : String(daoName.isSelfReported === true)}
+                </span>
+            );
+        };
+
         const renderAddresses = (queryClient: QueryClient) =>
             render(
                 <ReactQueryWrapper client={queryClient}>
@@ -394,6 +451,8 @@ describe('<AddressBookProvider /> component', () => {
                         <AddressOutput address={daoAddress} />
                         <AddressOutput address={pluginAddress} />
                         <AddressOutput address={safeAddress} />
+                        <SelfReportedProbe address={daoAddress} />
+                        <SelfReportedProbe address={pluginAddress} />
                     </AddressBookProvider>
                 </ReactQueryWrapper>,
             );
@@ -403,21 +462,11 @@ describe('<AddressBookProvider /> component', () => {
             getAccountsSpy.mockReset();
         });
 
-        // A name the DAO chose for itself shows alone: its popover says who set it.
-        const isSelfReported = async (name: string) => {
-            await userEvent.hover(
-                screen.getByRole('button', { name: `${name}, show address` }),
-            );
-            // The popover of this name, as one opened before may still close.
-            const popover = await waitFor(() => {
-                const match = screen
-                    .getAllByRole('tooltip')
-                    .find((tooltip) => within(tooltip).queryByText(name));
-                expect(match).toBeDefined();
-                return match as HTMLElement;
-            });
+        const isSelfReported = async (address: string) => {
+            const probe = screen.getByTestId(`self-reported-${address}`);
+            await waitFor(() => expect(probe).not.toHaveTextContent(/^$/));
 
-            return within(popover).queryByText('Self-reported name') != null;
+            return probe.textContent === 'true';
         };
 
         it.each([
@@ -449,8 +498,8 @@ describe('<AddressBookProvider /> component', () => {
                 expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
                 expect(screen.getByText('Council')).toBeInTheDocument();
                 // Both chose their names: the DAO is no account of the workspace, a plugin never is.
-                expect(await isSelfReported('Lido DAO')).toBe(true);
-                expect(await isSelfReported('Council')).toBe(true);
+                expect(await isSelfReported(daoAddress)).toBe(true);
+                expect(await isSelfReported(pluginAddress)).toBe(true);
                 // A Safe plugin has no name of its own.
                 expect(screen.getByText('0x3333…3333')).toBeInTheDocument();
                 expect(getDaoSpy).not.toHaveBeenCalled();
@@ -545,7 +594,7 @@ describe('<AddressBookProvider /> component', () => {
             renderAddresses(queryClient);
 
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(true);
+            expect(await isSelfReported(daoAddress)).toBe(true);
         });
 
         it('does not name another DAO in the cache', async () => {
@@ -599,7 +648,7 @@ describe('<AddressBookProvider /> component', () => {
             renderAddresses(new QueryClient());
 
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(false);
+            expect(await isSelfReported(daoAddress)).toBe(false);
             expect(getAccountsSpy).toHaveBeenCalledTimes(1);
             usePathnameSpy.mockRestore();
         });
@@ -627,8 +676,8 @@ describe('<AddressBookProvider /> component', () => {
 
             // The route DAO shows once the workspace is loaded: only the plugin is marked.
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(false);
-            expect(await isSelfReported('Council')).toBe(true);
+            expect(await isSelfReported(daoAddress)).toBe(false);
+            expect(await isSelfReported(pluginAddress)).toBe(true);
         });
 
         it('looks no accounts up for a workspace the route does not name', async () => {

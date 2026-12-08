@@ -3,6 +3,7 @@
 import {
     AddressNetworkProvider,
     AddressResolutionProvider,
+    MemberAvatar,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -15,9 +16,12 @@ import {
 } from '@/modules/workspace/api/workspaceService';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import type { IWorkspaceAliasDialogParams } from '@/modules/workspace/dialogs/workspaceAliasDialog';
+import { workspaceAliasUtils } from '@/modules/workspace/utils/workspaceAliasUtils';
 import { scopeParam } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import { networkUtils } from '@/shared/utils/networkUtils';
 import { useAddressBookEntries } from '../../hooks/useAddressBookEntries';
 import { addressBookUtils } from '../../utils/addressBookUtils';
 import { createAddressResolver } from '../../utils/resolveAddress';
@@ -37,7 +41,7 @@ export interface IAddressBookProviderProps {
  * Feeds the kit with the names of the workspaces, so every widget that shows an address
  * shows its name. ENS names resolve on mainnet for the addresses with no saved name. With the `workspaces` flag on,
  * the pencil of every address popover opens the dialog that names or renames the address; with it off, the popovers
- * show the names but no pencil. The network of the page (a DAO, an account, or the
+ * show the names but no pencil. Every popover shows the avatar of its address. The network of the page (a DAO, an account, or the
  * account the page is scoped to) is the default network of every address below, so its widgets and hooks need no chain id; a
  * screen that lists accounts of several networks passes one per account.
  */
@@ -85,6 +89,29 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
         [open, pageWorkspaceId],
     );
 
+    // The avatar left of a popover title: the one you saved for the address here, else its ENS avatar, else its blockie.
+    const renderAvatar = useCallback(
+        (address: string, avatarChainId?: number) => {
+            const savedAvatar = workspaceAliasUtils.find(
+                workspace?.aliases,
+                address,
+                avatarChainId == null
+                    ? undefined
+                    : networkUtils.getNetworkByChainId(avatarChainId),
+            )?.avatar;
+
+            return (
+                <MemberAvatar
+                    address={address}
+                    avatarSrc={ipfsUtils.cidToSrc(savedAvatar)}
+                    className="shrink-0"
+                    size="md"
+                />
+            );
+        },
+        [workspace],
+    );
+
     return (
         <AddressResolutionProvider
             canEdit={canEdit}
@@ -95,6 +122,7 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
                     ? handleEdit
                     : undefined
             }
+            renderAvatar={renderAvatar}
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>

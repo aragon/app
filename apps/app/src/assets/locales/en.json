@@ -4650,6 +4650,7 @@
           "cancel": "Cancel"
         },
         "importError": "This file is not a valid workspace export.",
+        "importNameTaken": "You already have a workspace with the name of this one. Rename yours, then import the file again.",
         "createError": "Unable to create the workspace. Try again."
       },
       "createWorkspaceForm": {
@@ -5087,7 +5088,8 @@
         },
         "error": {
           "title": "Unable to save the details",
-          "description": "Your changes were not saved. Try again."
+          "description": "Your changes were not saved. Try again.",
+          "nameTaken": "You already have a workspace with this name."
         }
       },
       "workspaceAccountSelect": {

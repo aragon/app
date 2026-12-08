@@ -166,7 +166,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:592`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:605`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -177,7 +177,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:48`
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:60`
 
 ### AlertCard
 

@@ -28,6 +28,7 @@ describe('<AddressOutput /> address resolution', () => {
             // Network the entry is saved for, all networks by default.
             entryChainId?: number;
             onEdit?: () => void;
+            renderAvatar?: (address: string, chainId?: number) => ReactNode;
             chainId?: number;
             wrap?: (node: ReactNode) => ReactNode;
         },
@@ -38,6 +39,7 @@ describe('<AddressOutput /> address resolution', () => {
             <AddressResolutionProvider
                 entries={entriesOf(options?.entry, options?.entryChainId)}
                 onEdit={options?.onEdit}
+                renderAvatar={options?.renderAvatar}
             >
                 <AddressNetworkProvider chainId={options?.chainId}>
                     {options?.wrap ? options.wrap(node) : node}
@@ -100,7 +102,7 @@ describe('<AddressOutput /> address resolution', () => {
         ['saved for the same network', 43_114],
         ['saved for all networks, on the network of the address', 0],
         ['given by the caller, on the network of the address', undefined],
-    ])('shows no network on a row of the network of its title %s', async (_, ownChainId) => {
+    ])('shows no network in the header, nor on a row of the network of its title %s', async (_, ownChainId) => {
         const user = userEvent.setup();
         const avalanche = { networkLabel: 'Avalanche' };
         const ownEntry = { ...own, label: 'My DAO name', ...avalanche };
@@ -121,8 +123,7 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'My DAO name, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('Test DAO')).toBeInTheDocument();
-        // Only a title saved for one network shows it.
-        expect(within(popover).queryAllByText('Avalanche')).toHaveLength(ownChainId ? 1 : 0);
+        expect(within(popover).queryByText('Avalanche')).not.toBeInTheDocument();
     });
 
     it('hides rows that read like the title or like another row of the same scope, ignoring case', async () => {
@@ -158,12 +159,21 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByText('Self-reported name')).toBeInTheDocument();
     });
 
-    it('shows a DAO name that is not self-reported plainly, with the DAO scope', async () => {
+    it('says "Self-reported name" under a DAO name that is not marked self-reported too', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: { label: 'Lido DAO', source: 'dao' } });
         expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: 'Lido DAO, show address' }));
-        expect(within(await screen.findByRole('tooltip')).getByText('DAO')).toBeInTheDocument();
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Self-reported name')).toBeInTheDocument();
+        expect(within(popover).queryByText('DAO')).not.toBeInTheDocument();
+    });
+
+    it('says "Self-reported name" under a name the caller gives', async () => {
+        const user = userEvent.setup();
+        setup({ name: 'PluginSetupProcessor' });
+        await user.hover(screen.getByRole('button', { name: 'PluginSetupProcessor, show address' }));
+        expect(within(await screen.findByRole('tooltip')).getByText('Self-reported name')).toBeInTheDocument();
     });
 
     it('shows a given name inline with no lookup, and lists every resolved name under it in the popover', async () => {
@@ -247,7 +257,7 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'Workspace “Ops”, treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('treasury')).toBeInTheDocument();
-        expect(within(popover).getByText('Workspace “Ops”')).toBeInTheDocument();
+        expect(within(popover).getByText('in Ops')).toBeInTheDocument();
     });
 
     it('says in the popover that the DAO set a given name the DAO tier knows as self-reported', async () => {
@@ -308,7 +318,7 @@ describe('<AddressOutput /> address resolution', () => {
         setup(undefined, { entry: { label: 'vitalik.eth', source: 'ens' } });
         await user.hover(screen.getByRole('button', { name: 'vitalik.eth, show address' }));
 
-        expect(within(await screen.findByRole('tooltip')).getByText('ENS')).toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText('on ENS')).toBeInTheDocument();
     });
 
     it('popover of a raw address holds only the address and its copy button', async () => {
@@ -323,18 +333,7 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
 
-    it('popover shows the network of a bound name', async () => {
-        const user = userEvent.setup();
-        render(
-            <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Base' }, 8453)}>
-                <AddressOutput address={address} chainId={8453} />
-            </AddressResolutionProvider>,
-        );
-        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        expect(within(await screen.findByRole('tooltip')).getByText('Base')).toBeInTheDocument();
-    });
-
-    it('popover shows the network as plain text, never as a chip, even off the network of the page', async () => {
+    it('shows no network in the header of a name bound to one, even off the network of the page', async () => {
         const user = userEvent.setup();
         render(
             <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Base' }, 8453)}>
@@ -344,12 +343,10 @@ describe('<AddressOutput /> address resolution', () => {
             </AddressResolutionProvider>,
         );
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Base')).toBeInTheDocument();
-        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).queryByText('Base')).not.toBeInTheDocument();
     });
 
-    it('shows a name saved for another network with its warning, and its network in the popover', async () => {
+    it('shows a name saved for another network with its warning, in the popover too', async () => {
         const user = userEvent.setup();
         const warning = 'This name was saved for another network. The same address can be a different contract here.';
         render(
@@ -363,23 +360,21 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.getByRole('img', { name: warning })).toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: `Treasury, Warning: ${warning}, show address` }));
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Polygon')).toBeInTheDocument();
         expect(within(popover).getByText(warning)).toBeInTheDocument();
     });
 
-    it('popover names the current workspace in plain text and another workspace in a chip', async () => {
+    it('names the workspace of the title in its source line, yours or another, in plain text', async () => {
         const user = userEvent.setup();
-        const { unmount } = setup(undefined, { entry: own });
+        const { unmount } = setup(undefined, { entry: { ...own, sourceLabel: 'Workspace A' } });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        let popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Your workspace')).toBeInTheDocument();
-        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText('in Workspace A')).toBeInTheDocument();
         unmount();
 
         setup(undefined, { entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' } });
         await user.hover(screen.getByRole('button', { name: /Treasury, show address/ }));
-        popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByTestId('address-chip')).toHaveTextContent('Workspace C');
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('in Workspace C')).toBeInTheDocument();
+        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
     });
 
     it('draws a chip with the workspace name for another workspace, cut at 12 code points', () => {
@@ -415,7 +410,7 @@ describe('<AddressOutput /> address resolution', () => {
         const user = userEvent.setup();
         const { unmount } = setup(undefined, { entry: { ...own, sourceLabel: 'Aragon\u200BWorkspace' } });
         await user.hover(screen.getByRole('button', { name: /Treasury.*show address/ }));
-        expect(within(await screen.findByRole('tooltip')).getByText('Aragon‹U+200B›Workspace')).toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText('in Aragon‹U+200B›Workspace')).toBeInTheDocument();
         unmount();
 
         setup(undefined, { entry: { ...own, sourceLabel: '' } });
@@ -423,11 +418,11 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(await screen.findByRole('tooltip')).getByText('Your workspace')).toBeInTheDocument();
     });
 
-    it('quotes a workspace named "Your workspace" in the source text', async () => {
+    it('says "in" before another workspace named "Your workspace", unlike your own unnamed one', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: { label: 'T', source: 'other-workspace', sourceLabel: 'Your workspace' } });
         await user.hover(screen.getByRole('button', { name: /, T, show address$/ }));
-        expect(await screen.findByRole('tooltip')).toHaveTextContent('Workspace “Your workspace”');
+        expect(within(await screen.findByRole('tooltip')).getByText('in Your workspace')).toBeInTheDocument();
     });
 
     it('shows a warning icon before an 0x label and the warning in the popover', async () => {
@@ -494,6 +489,33 @@ describe('<AddressOutput /> address resolution', () => {
             await user.hover(screen.getByRole('button', { name: trigger }));
             return screen.findByRole('tooltip');
         };
+
+        it.each([
+            { kind: 'your name', entry: own, trigger: 'Treasury, show address', label: 'Rename', icon: 'PEN' },
+            {
+                kind: 'an ENS name',
+                entry: { label: 'vitalik.eth', source: 'ens' as const },
+                trigger: 'vitalik.eth, show address',
+                label: 'Name this address',
+                icon: 'PLUS',
+            },
+            { kind: 'no name', entry: undefined, trigger: '0xd8da…6045', label: 'Name this address', icon: 'PLUS' },
+        ])('is the $icon for $kind', async ({ entry, trigger, label, icon }) => {
+            const user = userEvent.setup();
+            setup(undefined, { entry, onEdit: jest.fn() });
+            const popover = await openPopover(user, trigger);
+            const button = within(popover).getByRole('button', { name: label });
+            expect(within(button).getByTestId(icon)).toBeInTheDocument();
+        });
+
+        it('sits beside the avatar the app draws, given the address and its network', async () => {
+            const user = userEvent.setup();
+            const renderAvatar = jest.fn(() => <span data-testid="avatar-mock" />);
+            setup(undefined, { entry: own, renderAvatar, chainId: 8453 });
+            const popover = await openPopover(user, 'Treasury, show address');
+            expect(within(popover).getByTestId('avatar-mock')).toBeInTheDocument();
+            expect(renderAvatar).toHaveBeenCalledWith(checksum, 8453);
+        });
 
         it('sits beside a placeholder title on an unnamed address, and calls onEdit with the address and network', async () => {
             const user = userEvent.setup();

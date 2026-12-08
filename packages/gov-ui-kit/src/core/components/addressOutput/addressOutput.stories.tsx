@@ -6,6 +6,7 @@ import {
     addressEntryKey,
     type IAddressEntry,
 } from '../addressResolution';
+import { Avatar } from '../avatars';
 import { Button } from '../button';
 import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
@@ -219,6 +220,8 @@ const Resolved: React.FC<{
         <AddressResolutionProvider
             entries={withEntry(entry, entryChainId)}
             onEdit={onEdit ? () => undefined : undefined}
+            // The app draws the avatar of the address (its MemberAvatar); here, a plain one stands in.
+            renderAvatar={onEdit ? () => <Avatar size="md" /> : undefined}
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>
@@ -363,13 +366,15 @@ export const InvalidName: Story = {
 
 /**
  * A named address has its name as the popover title; an unnamed one has no title. With `onEdit` set on the provider,
- * every popover has a pencil beside the title ("Name this address" when you have no name for it here), and an unnamed
- * address is titled "Unnamed address".
+ * every popover has a button on the right of its header: the plus ("Name this address") when you have no name for it
+ * here, and an unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
+ * the title.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 
 /**
- * With a name of yours for the address on this network or all networks, the pencil reads "Rename".
+ * With a name of yours for the address on this network or all networks, the button is the pen, "Rename", and the source
+ * line names your workspace.
  */
 export const RenameButton: Story = {
     render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} onEdit={true} />,

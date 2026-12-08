@@ -11,6 +11,7 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWorkspace,
+    isWorkspaceNameTaken,
     useUpdateWorkspaceDetails,
     useWorkspace,
     workspaceServiceKeys,
@@ -94,6 +95,7 @@ const WorkspaceEditDetailsDialogForm: React.FC<
     const {
         handleSubmit,
         control,
+        setError,
         formState: { isSubmitting },
     } = formMethods;
     const currentName = useWatch({ control, name: 'name' });
@@ -106,8 +108,16 @@ const WorkspaceEditDetailsDialogForm: React.FC<
         try {
             await saveDetails(values);
             handleClose();
-        } catch {
-            setHasError(true);
+        } catch (error: unknown) {
+            // Another workspace has the name: said on the name field.
+            if (isWorkspaceNameTaken(error)) {
+                setError('name', {
+                    message:
+                        'app.workspace.workspaceEditDetailsDialog.error.nameTaken',
+                });
+            } else {
+                setHasError(true);
+            }
         }
     };
 

@@ -677,6 +677,8 @@ describe('buildCreateAccountRequest util', () => {
             const exported = await workspaceService.exportWorkspace({
                 urlParams: { id: created.id },
             });
+            // Imported into an empty registry: two workspaces never share a name.
+            localStorage.clear();
             const imported = await workspaceService.importWorkspace(exported);
 
             expect(imported.accounts).toEqual([account]);
