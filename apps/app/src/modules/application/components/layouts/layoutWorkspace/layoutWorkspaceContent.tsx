@@ -77,10 +77,11 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
                 await workspaceService.activateSessionWorkspaceRegistry(
                     JSON.stringify(workspaceDemoFixture),
                 );
-                queryClient.removeQueries({
+                // A reset makes the lists already read above this layout (the address book) read the fixture.
+                void queryClient.resetQueries({
                     queryKey: workspaceServiceKeys.workspaceList(),
                 });
-                queryClient.removeQueries({
+                void queryClient.resetQueries({
                     queryKey: workspaceServiceKeys.workspace({
                         urlParams: { id: workspaceId },
                     }),

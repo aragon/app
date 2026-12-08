@@ -12,7 +12,7 @@ const workspace = {
 
 // The shape `exportWorkspace` writes: the workspace without its ID, under the export version.
 const workspaceExport = {
-    version: 1,
+    version: 3,
     workspace: {
         name: 'E2E Imported Workspace',
         description: '',
@@ -20,6 +20,7 @@ const workspaceExport = {
         links: [],
         accounts: [],
         targets: [],
+        aliases: [],
     },
 };
 
