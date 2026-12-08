@@ -241,21 +241,32 @@ export const SafeCreateTransactionDialog: React.FC<
         };
     }, [fail, hasUncertainSignature, prepare]);
 
-    const finishCreation = useCallback(() => {
-        isCreatedRef.current = true;
+    const finishCreation = useCallback(
+        async (safeTxHash: string) => {
+            isCreatedRef.current = true;
 
-        const keys = [
-            SafeServiceKey.SAFE_INFO,
-            SafeServiceKey.SAFE_PENDING_TRANSACTIONS,
-        ];
-        void Promise.all(
-            keys.map((key) =>
-                queryClient.invalidateQueries({ queryKey: [key] }),
-            ),
-        ).catch(() => undefined);
+            // Let the backend store the proposal so the workspace list shows it. Safe has already accepted it,
+            // so a failed sync still goes to success and the background pull picks the proposal up later.
+            await safeService
+                .syncSafeTransaction({
+                    urlParams: { network, address: safeAddress, safeTxHash },
+                })
+                .catch(() => undefined);
 
-        setState('success');
-    }, [queryClient]);
+            const keys = [
+                SafeServiceKey.SAFE_INFO,
+                SafeServiceKey.SAFE_PENDING_TRANSACTIONS,
+            ];
+            void Promise.all(
+                keys.map((key) =>
+                    queryClient.invalidateQueries({ queryKey: [key] }),
+                ),
+            ).catch(() => undefined);
+
+            setState('success');
+        },
+        [network, queryClient, safeAddress],
+    );
 
     /**
      * Builds the transaction again on the Safe's current queue, for the owner to review before signing: a transaction
@@ -350,7 +361,7 @@ export const SafeCreateTransactionDialog: React.FC<
                 return;
             }
 
-            finishCreation();
+            await finishCreation(transaction.safeTxHash);
         } catch (reason: unknown) {
             // A proposal that may have reached the service stays re-checkable rather than becoming a plain error.
             if (hasUncertainSignature()) {
@@ -391,6 +402,10 @@ export const SafeCreateTransactionDialog: React.FC<
     ]);
 
     const handleRecheckProposal = () => {
+        if (prepared == null) {
+            return;
+        }
+
         setError(undefined);
         setState('signing');
 
@@ -402,7 +417,7 @@ export const SafeCreateTransactionDialog: React.FC<
                     return;
                 }
 
-                finishCreation();
+                return finishCreation(prepared.transaction.safeTxHash);
             })
             .catch((reason: unknown) => {
                 setError(
