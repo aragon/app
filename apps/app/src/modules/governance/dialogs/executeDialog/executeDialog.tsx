@@ -19,6 +19,7 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IProposal } from '../../api/governanceService';
 import { proposalUtils } from '../../utils/proposalUtils';
 import { executeDialogUtils } from './executeDialogUtils';
@@ -90,6 +91,10 @@ export const ExecuteDialog: React.FC<IExecuteDialogProps> = (props) => {
             analytics={{
                 flow: 'proposal_execution',
                 transactionTypeEvent: 'governance_proposal_execute',
+                privateProps: plausibleAnalyticsUtils.getPrivateProps({
+                    network,
+                    address: proposal.daoAddress,
+                }),
             }}
             description={t('app.governance.executeDialog.description')}
             indexingFallbackUrl={daoUtils.getDaoUrl(dao, `proposals/${slug}`)}

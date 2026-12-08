@@ -22,12 +22,17 @@ import {
     PendingTransactionStatus,
     pendingTransactionManager,
 } from '@/shared/utils/pendingTransactionManager';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeTransactionReviewContent } from '../../components/safeTransactionReviewContent';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import {
     SafeSignatureSubmission,
     useSafeOwnerSigning,
 } from '../../hooks/useSafeOwnerSigning';
+import {
+    type SafeTransactionAnalyticsStep,
+    useSafeTransactionAnalytics,
+} from '../../hooks/useSafeTransactionAnalytics';
 import {
     type ISafeExecutionOutcomeReport,
     isUserRejectionError,
@@ -123,6 +128,16 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         recheck,
         hasUncertainSignature,
     } = useSafeOwnerSigning({ network, safeAddress });
+    const analytics = useSafeTransactionAnalytics();
+    const analyticsPrivateProps = useMemo(
+        () =>
+            plausibleAnalyticsUtils.getPrivateProps({
+                network,
+                address: safeAddress,
+                safeTxHash,
+            }),
+        [network, safeAddress, safeTxHash],
+    );
 
     const executionIntentId = useMemo(
         () =>
@@ -326,6 +341,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             }
 
             pendingTransactionManager.clear(executionIntentId);
+            analytics.settleExecution(result);
 
             if (result.result === SafeExecutionResult.EXECUTED) {
                 invalidateSafeQueries();
@@ -341,7 +357,13 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             setError(t(`${translationKey}.${errorKey}`));
             setState('error');
         },
-        [executionIntentId, invalidateSafeQueries, markExecutionPending, t],
+        [
+            analytics,
+            executionIntentId,
+            invalidateSafeQueries,
+            markExecutionPending,
+            t,
+        ],
     );
 
     const handleExecutionError = useCallback(
@@ -364,7 +386,14 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 return;
             }
 
-            if (isUserRejectionError(reason)) {
+            const isRejected = isUserRejectionError(reason);
+            analytics.failOnError(
+                'safe_transaction_execute',
+                reason,
+                isRejected,
+            );
+
+            if (isRejected) {
                 returnToReady('executionRejected');
                 return;
             }
@@ -372,6 +401,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             fail('execute', reason);
         },
         [
+            analytics,
             executionIntentId,
             fail,
             markExecutionPending,
@@ -428,10 +458,19 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             return;
         }
 
+        const analyticsProps = { network };
+
         // Following an execution already sent needs no wallet, so it runs before the wallet is required.
         if (isExecutionPending()) {
             setError(undefined);
             setState('executing');
+
+            // An execution sent before the dialog opened is settled without a start of its own.
+            analytics.resume(
+                'safe_transaction_execute',
+                analyticsProps,
+                analyticsPrivateProps,
+            );
 
             try {
                 await resumeExecution();
@@ -449,6 +488,11 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
 
         setError(undefined);
         setState('executing');
+        analytics.start(
+            'safe_transaction_execute',
+            analyticsProps,
+            analyticsPrivateProps,
+        );
 
         try {
             const {
@@ -515,12 +559,15 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             handleExecutionError(reason);
         }
     }, [
+        analytics,
+        analyticsPrivateProps,
         buildSafeTransaction,
         execute,
         finishExecution,
         handleExecutionError,
         isExecutionPending,
         isReviewGateBlocked,
+        network,
         prepared,
         readSigningContext,
         registerExecutionSubmitted,
@@ -539,6 +586,20 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
 
         setError(undefined);
         setState('signing');
+        // The confirmations of the reviewed transaction, before this one.
+        analytics.start(
+            'safe_transaction_sign',
+            {
+                network,
+                confirmations: safeTransactionUtils.countCurrentOwnerApprovals({
+                    transaction: prepared.transaction,
+                    owners: prepared.safeInfo.owners,
+                }),
+                confirmationsRequired: prepared.safeInfo.threshold,
+            },
+            analyticsPrivateProps,
+        );
+        let step: SafeTransactionAnalyticsStep = 'check';
 
         try {
             const [{ protocolKit, owners, currentNonce, transaction }] =
@@ -567,21 +628,29 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 );
 
             if (hasConfirmed) {
+                analytics.fail('safe_transaction_sign', {
+                    step,
+                    status: 'already_confirmed',
+                });
                 invalidateSafeQueries();
                 setState('success');
                 return;
             }
 
+            step = 'sign';
             const submission = await signAndSubmit({
                 protocolKit,
                 owner: walletAddress,
                 safeTransaction,
                 safeTxHash,
-                submit: (signature) =>
-                    safeTransactionService.confirmSafeTransaction({
+                submit: (signature) => {
+                    step = 'submit';
+
+                    return safeTransactionService.confirmSafeTransaction({
                         urlParams: { network, safeTxHash },
                         body: { signature },
-                    }),
+                    });
+                },
             });
 
             if (submission === SafeSignatureSubmission.UNCERTAIN) {
@@ -590,6 +659,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 return;
             }
 
+            analytics.succeed('safe_transaction_sign');
             invalidateSafeQueries();
             setState('success');
         } catch (reason: unknown) {
@@ -602,7 +672,12 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 return;
             }
 
-            if (isUserRejectionError(reason)) {
+            const isRejected = isUserRejectionError(reason);
+            analytics.failOnError('safe_transaction_sign', reason, isRejected, {
+                step,
+            });
+
+            if (isRejected) {
                 returnToReady('signatureRejected');
                 return;
             }
@@ -610,6 +685,8 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             fail('confirm', reason);
         }
     }, [
+        analytics,
+        analyticsPrivateProps,
         assertCanSign,
         buildSafeTransaction,
         fail,
@@ -638,6 +715,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                     return;
                 }
 
+                analytics.succeed('safe_transaction_sign');
                 invalidateSafeQueries();
                 setState('success');
             })

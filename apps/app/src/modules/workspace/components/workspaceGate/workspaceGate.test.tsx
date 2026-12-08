@@ -3,10 +3,19 @@ import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import { useEffect } from 'react';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
-import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import {
+    generateDialogContext,
+    generateResponse,
+    ReactQueryWrapper,
+} from '@/shared/testUtils';
+import {
+    analyticsUtils,
+    type IAnalyticsActivityBody,
+} from '@/shared/utils/analyticsUtils';
 import {
     type IWorkspaceAccountInfo,
     WorkspaceAccountInfoStatus,
@@ -109,7 +118,13 @@ describe('<WorkspaceGate /> component', () => {
         localStorage.clear();
     });
 
-    const createTestComponent = (props?: Partial<IWorkspaceGateProps>) => {
+    const createQueryClient = () =>
+        new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const createTestComponent = (
+        props?: Partial<IWorkspaceGateProps>,
+        queryClient = createQueryClient(),
+    ) => {
         const completeProps: IWorkspaceGateProps = {
             children: <CurrentWorkspace />,
             ...props,
@@ -117,13 +132,7 @@ describe('<WorkspaceGate /> component', () => {
 
         return (
             <GukModulesProvider>
-                <ReactQueryWrapper
-                    client={
-                        new QueryClient({
-                            defaultOptions: { queries: { retry: false } },
-                        })
-                    }
-                >
+                <ReactQueryWrapper client={queryClient}>
                     <WorkspaceGate {...completeProps} />
                 </ReactQueryWrapper>
             </GukModulesProvider>
@@ -400,5 +409,95 @@ describe('<WorkspaceGate /> component', () => {
             await lookup.catch(() => undefined);
         });
         expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    it('sets the workspace and the scope in the analytics context and clears them on unmount', () => {
+        const setContextSpy = jest
+            .spyOn(analyticsUtils, 'setContext')
+            .mockImplementation(() => undefined);
+        mockSearchParams(`ws=demo&scope=${scope}`);
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        const { unmount } = render(createTestComponent());
+
+        expect(setContextSpy).toHaveBeenCalledWith({
+            workspaceId: 'demo',
+            selectedAccount: scope,
+        });
+
+        unmount();
+        expect(setContextSpy).toHaveBeenLastCalledWith({
+            workspaceId: undefined,
+            selectedAccount: undefined,
+        });
+        setContextSpy.mockRestore();
+    });
+
+    // A wizard opened from a loaded workspace mounts together with its gate and tracks its start on mount.
+    it('sets the analytics context before the page below sends its first events', async () => {
+        const setContextSpy = jest
+            .spyOn(analyticsUtils, 'setContext')
+            .mockImplementation(() => undefined);
+        const contextsOnMount: unknown[] = [];
+        const TrackOnMount: React.FC = () => {
+            useEffect(() => {
+                contextsOnMount.push(setContextSpy.mock.lastCall?.[0]);
+            }, []);
+
+            return null;
+        };
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        const queryClient = createQueryClient();
+        const { unmount } = render(createTestComponent({}, queryClient));
+        expect(await screen.findByText('page of demo')).toBeInTheDocument();
+        unmount();
+
+        render(
+            createTestComponent({ children: <TrackOnMount /> }, queryClient),
+        );
+
+        expect(contextsOnMount).toEqual([
+            { workspaceId: 'demo', selectedAccount: undefined },
+        ]);
+        setContextSpy.mockRestore();
+    });
+
+    it('holds the events while the default workspace resolves and sends them with it', async () => {
+        const originalEnv = process.env;
+        process.env = {
+            ...originalEnv,
+            NEXT_PUBLIC_ANALYTICS_EVENTS_ENABLED: 'true',
+        };
+        const fetchSpy = jest
+            .spyOn(global, 'fetch')
+            .mockResolvedValue(generateResponse());
+        let resolveDefault: (value: {
+            workspace: IWorkspace;
+            isCreated: boolean;
+        }) => void = () => undefined;
+        ensureDefaultWorkspaceSpy.mockReturnValue(
+            new Promise((resolve) => {
+                resolveDefault = resolve;
+            }),
+        );
+        mockSearchParams('');
+        getWorkspaceSpy.mockResolvedValue(buildWorkspace('default'));
+        render(createTestComponent());
+
+        analyticsUtils.trackStoreEvent('page_view');
+        expect(fetchSpy).not.toHaveBeenCalled();
+
+        resolveDefault({
+            workspace: buildWorkspace('default'),
+            isCreated: false,
+        });
+        await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+        const [, options] = fetchSpy.mock.calls[0];
+        expect(
+            (JSON.parse(options?.body as string) as IAnalyticsActivityBody)
+                .context.workspaceId,
+        ).toBe('default');
+
+        fetchSpy.mockRestore();
+        process.env = originalEnv;
     });
 });

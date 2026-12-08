@@ -2,9 +2,10 @@
 
 import { Spinner } from '@aragon/gov-ui-kit';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect } from 'react';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Page } from '@/shared/components/page';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { useWorkspaceAccounts } from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
@@ -125,6 +126,32 @@ export const WorkspaceGate: React.FC<IWorkspaceGateProps> = (props) => {
     // Only what is known without a lookup holds the page back; an unknown scope is dropped under the rendered page.
     const isDroppingParams = isUnknownWs || isMalformedScope;
     const isDroppingScope = isMalformedScope || isUnknownScope;
+
+    // The workspace and a well-formed scope are part of the analytics event context while the gate is mounted.
+    const selectedAccount = scopeAccount != null ? scope : undefined;
+    // Events of the events store wait for the default workspace, unless reading it failed.
+    const isResolvingWorkspace = workspaceId == null && !hasDefaultError;
+
+    // Layout effects run before any passive effect of the commit, so the events the pages below send on mount carry
+    // the context. Events are released in the body, after the context is set, as the cleanup runs before it.
+    useLayoutEffect(() => {
+        analyticsUtils.setContext({ workspaceId, selectedAccount });
+
+        if (isResolvingWorkspace) {
+            analyticsUtils.holdStoreEvents();
+        } else {
+            analyticsUtils.releaseStoreEvents();
+        }
+
+        return () =>
+            analyticsUtils.setContext({
+                workspaceId: undefined,
+                selectedAccount: undefined,
+            });
+    }, [workspaceId, selectedAccount, isResolvingWorkspace]);
+
+    // A gate left while still resolving sends what it held.
+    useLayoutEffect(() => () => analyticsUtils.releaseStoreEvents(), []);
 
     useEffect(() => {
         if (!isUnknownWs && !isDroppingScope) {

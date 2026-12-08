@@ -15,6 +15,10 @@ import {
     useForm,
     useFormContext,
 } from 'react-hook-form';
+import {
+    type IWizardContext,
+    WizardProvider,
+} from '@/shared/components/wizards/wizard';
 import { FormWrapper } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IProposalActionData } from '../../components/createProposalForm';
@@ -62,11 +66,50 @@ describe('useProposalActionsField hook', () => {
         });
 
         expect(result.current.actionsMerged).toHaveLength(2);
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('action_added_batch', {
-            source: 'form',
-            count: 2,
-            actionCategory: 'unknown_native',
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'action_added_batch',
+            { source: 'form', count: 2, actionCategory: 'unknown_native' },
+            undefined,
+        );
+    });
+
+    it('sends the private props of the wizard around with the added actions', () => {
+        const privateProps = {
+            targetNetwork: 'ethereum-mainnet',
+            targetAddress: '0x1234567890123456789012345678901234567890',
+        };
+        const wrapper = ({ children }: { children?: ReactNode }) => (
+            <WizardProvider
+                value={
+                    {
+                        analytics: { flow: 'create_proposal', privateProps },
+                    } as IWizardContext
+                }
+            >
+                <FormWrapper>{children}</FormWrapper>
+            </WizardProvider>
+        );
+        const { result } = renderHook(() => useProposalActionsField(), {
+            wrapper,
         });
+
+        act(() => {
+            result.current.handleAddAction([
+                generateAction({ type: 'withdraw' }),
+            ]);
+        });
+
+        expect(trackAnalyticsSpy.mock.calls).toEqual([
+            [
+                'action_added',
+                {
+                    source: 'form',
+                    actionCategory: 'native_withdraw',
+                    count: undefined,
+                },
+                privateProps,
+            ],
+        ]);
     });
 
     it('tracks a single native withdrawal action', () => {
@@ -80,10 +123,11 @@ describe('useProposalActionsField hook', () => {
             ]);
         });
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('action_added', {
-            source: 'form',
-            actionCategory: 'native_withdraw',
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'action_added',
+            { source: 'form', actionCategory: 'native_withdraw' },
+            undefined,
+        );
     });
     it('removes all actions', () => {
         const { result } = renderHook(() => useProposalActionsField(), {

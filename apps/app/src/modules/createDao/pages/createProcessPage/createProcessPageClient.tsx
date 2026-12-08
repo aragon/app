@@ -81,30 +81,41 @@ export const CreateProcessPageClient: React.FC<
         );
     }
 
+    const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps(
+        daoUtils.parseDaoId(daoId),
+    );
+
     const handleFormSubmit = (values: ICreateProcessFormData) => {
         const dialogParams: IPrepareProcessDialogParams = {
             daoId,
             values,
             pluginAddress,
         };
-        plausibleAnalyticsUtils.track('wizard_submit', {
-            flow: 'governance_designer',
-            setupMode:
-                values.governanceType === GovernanceType.ADVANCED
-                    ? 'advanced'
-                    : 'basic',
-            stageCount:
-                values.governanceType === GovernanceType.ADVANCED
-                    ? values.stages.length
-                    : undefined,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_submit',
+            {
+                flow: 'governance_designer',
+                setupMode:
+                    values.governanceType === GovernanceType.ADVANCED
+                        ? 'advanced'
+                        : 'basic',
+                stageCount:
+                    values.governanceType === GovernanceType.ADVANCED
+                        ? values.stages.length
+                        : undefined,
+            },
+            analyticsPrivateProps,
+        );
         open(CreateDaoDialogId.PREPARE_PROCESS, { params: dialogParams });
     };
 
     return (
         <Page.Main fullWidth={true}>
             <WizardPage.Container
-                analytics={{ flow: 'governance_designer' }}
+                analytics={{
+                    flow: 'governance_designer',
+                    privateProps: analyticsPrivateProps,
+                }}
                 defaultValues={{
                     stages: [],
                     existingProposalCreationConditions: [],

@@ -17,6 +17,7 @@ import {
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     GovernanceServiceKey,
     type IProposal,
@@ -138,6 +139,10 @@ export const VoteDialog: React.FC<IVoteDialogProps> = (props) => {
             analytics={{
                 flow: 'proposal_vote',
                 transactionTypeEvent: 'governance_proposal_vote',
+                privateProps: plausibleAnalyticsUtils.getPrivateProps({
+                    network: proposal.network,
+                    address: proposal.daoAddress,
+                }),
             }}
             description={t('app.governance.voteDialog.description')}
             indexingFallbackUrl={

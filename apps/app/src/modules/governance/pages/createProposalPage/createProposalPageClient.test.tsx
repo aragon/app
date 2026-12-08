@@ -104,8 +104,15 @@ describe('<CreateProposalPageClient /> component', () => {
         expect(screen.getByTestId('steps-mock')).toBeInTheDocument();
     });
 
-    it('tracks create-proposal wizard start once on render', async () => {
-        const daoId = 'test-id';
+    // The plugins below belong to the DAO, not to a linked account.
+    const daoAddress = '0x0000000000000000000000000000000000000001';
+    const daoId = `ethereum-mainnet-${daoAddress}`;
+    const daoPrivateProps = {
+        targetNetwork: 'ethereum-mainnet',
+        targetAddress: daoAddress,
+    };
+
+    it('tracks create-proposal wizard start once on render, with the DAO as private props', async () => {
         const pluginAddress = '0x472839';
         const plugins = [
             generateFilterComponentPlugin({
@@ -118,15 +125,18 @@ describe('<CreateProposalPageClient /> component', () => {
         render(createTestComponent({ daoId, pluginAddress }));
 
         await waitFor(() =>
-            expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_start', {
-                flow: 'create_proposal',
-                pluginInterfaceType: plugins[0].meta.interfaceType,
-            }),
+            expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+                'wizard_start',
+                {
+                    flow: 'create_proposal',
+                    pluginInterfaceType: plugins[0].meta.interfaceType,
+                },
+                daoPrivateProps,
+            ),
         );
     });
 
     it('opens the publish proposal dialog on form submit', async () => {
-        const daoId = 'test-id';
         const pluginAddress = '0x472839';
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
@@ -151,12 +161,16 @@ describe('<CreateProposalPageClient /> component', () => {
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
             params: expectedParams,
         });
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'create_proposal',
-            actionCount: 0,
-            hasActions: false,
-            pluginInterfaceType: plugins[0].meta.interfaceType,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            {
+                flow: 'create_proposal',
+                actionCount: 0,
+                hasActions: false,
+                pluginInterfaceType: plugins[0].meta.interfaceType,
+            },
+            daoPrivateProps,
+        );
     });
 
     it('warns instead of publishing when another proposal creation is already in flight', async () => {
@@ -197,10 +211,9 @@ describe('<CreateProposalPageClient /> component', () => {
             GovernanceDialogId.PUBLISH_PROPOSAL,
             expect.anything(),
         );
-        expect(trackAnalyticsSpy).not.toHaveBeenCalledWith(
-            'wizard_submit',
-            expect.anything(),
-        );
+        expect(
+            trackAnalyticsSpy.mock.calls.map(([event]) => event),
+        ).not.toContain('wizard_submit');
 
         const warnParams = open.mock.calls.find(
             ([id]) => id === GovernanceDialogId.DUPLICATE_PROPOSAL_WARNING,
@@ -215,12 +228,17 @@ describe('<CreateProposalPageClient /> component', () => {
             GovernanceDialogId.PUBLISH_PROPOSAL,
             expect.anything(),
         );
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'create_proposal',
-            actionCount: 0,
-            hasActions: false,
-            pluginInterfaceType: expect.any(String),
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            {
+                flow: 'create_proposal',
+                actionCount: 0,
+                hasActions: false,
+                pluginInterfaceType: expect.any(String),
+            },
+            // The default `test` DAO ID is no account on a known network, so the target is left out.
+            {},
+        );
 
         // "Resume existing transaction" reopens the conflicting proposal's dialog with its params.
         warnParams.onResume();

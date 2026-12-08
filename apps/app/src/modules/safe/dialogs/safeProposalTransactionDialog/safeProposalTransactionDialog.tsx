@@ -19,6 +19,10 @@ import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { GovernanceServiceKey } from '@/modules/governance/api/governanceService';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import {
+    type SafeTransactionAnalyticsStep,
+    useSafeTransactionAnalytics,
+} from '@/modules/safe/hooks/useSafeTransactionAnalytics';
+import {
     type ISafeExecutionOutcomeReport,
     type ISafeRecoveryContext,
     parseSafeRecoveryContext,
@@ -283,6 +287,22 @@ const getSafePlan = (params: {
         ...(canExecute ? (['EXECUTE'] as const) : []),
     ];
 };
+/**
+ * Why a signing attempt needs no signature of the owner, as analytics report it: the owner signed already, the
+ * quorum is there, or the execution carries the owner's approval.
+ */
+const getSignNotNeededStatus = (params: {
+    ownerSigned: boolean;
+    signatureCount: number;
+    confirmationsRequired: number;
+}): string => {
+    if (params.ownerSigned) {
+        return 'already_confirmed';
+    }
+    return params.signatureCount >= params.confirmationsRequired
+        ? 'threshold_reached'
+        : 'executor_approval';
+};
 const applyAuthority = (
     transaction: ISafeMultisigTransaction,
     owners: string[],
@@ -340,6 +360,7 @@ export const SafeProposalTransactionDialog: React.FC<
     const { mutateAsync: proposeTransaction } = useProposeSafeTransaction();
     const { mutateAsync: confirmTransaction } = useConfirmSafeTransaction();
     const { execute, resume } = useSafeTransactionExecution();
+    const analytics = useSafeTransactionAnalytics();
     const stepper = useStepper<
         ITransactionStatusStepMeta,
         SafeStep | TransactionDialogStep
@@ -479,6 +500,9 @@ export const SafeProposalTransactionDialog: React.FC<
               );
 
     const proposalUrl = proposalUtils.getProposalUrl(proposal, dao);
+    // Safe transaction under review, read by `track` without changing its identity.
+    const safeTxHashRef = useRef<string>(undefined);
+    safeTxHashRef.current = prepared?.transaction.safeTxHash;
     const track = useCallback(
         (
             event:
@@ -488,14 +512,35 @@ export const SafeProposalTransactionDialog: React.FC<
                 | 'transaction_failed',
             status?: string,
         ) => {
-            plausibleAnalyticsUtils.track(event, {
-                flow: 'safe_proposal_result',
-                network,
-                status,
-                proposalStage: stage.stageIndex,
-            });
+            plausibleAnalyticsUtils.track(
+                event,
+                {
+                    flow: 'safe_proposal_result',
+                    network,
+                    status,
+                    proposalStage: stage.stageIndex,
+                },
+                plausibleAnalyticsUtils.getPrivateProps({
+                    network,
+                    address: externalAddress,
+                    safeTxHash:
+                        serviceAcceptedHashRef.current ?? safeTxHashRef.current,
+                    transactionHash:
+                        executedHashRef.current ?? submittedHashRef.current,
+                }),
+            );
         },
-        [network, stage.stageIndex],
+        [externalAddress, network, stage.stageIndex],
+    );
+    // The Safe and the transaction under review, sent with the signature and execution events.
+    const getTransactionPrivateProps = useCallback(
+        (safeTxHash: string) =>
+            plausibleAnalyticsUtils.getPrivateProps({
+                network,
+                address: externalAddress,
+                safeTxHash,
+            }),
+        [externalAddress, network],
     );
 
     const fail = useCallback(
@@ -891,6 +936,25 @@ export const SafeProposalTransactionDialog: React.FC<
         setActionStarted(true);
         clearError();
         track('transaction_stage', 'sign');
+        // A signature sent without a definitive answer keeps its attempt open until the service shows it.
+        const continuesUncertain =
+            serviceWriteUncertainRef.current &&
+            analytics.isPending('safe_transaction_sign');
+        if (!continuesUncertain) {
+            // The confirmations of the reviewed transaction, before this one.
+            analytics.start(
+                'safe_transaction_sign',
+                {
+                    network,
+                    confirmations: prepared.transaction.confirmations.length,
+                    confirmationsRequired:
+                        prepared.transaction.confirmationsRequired,
+                },
+                getTransactionPrivateProps(prepared.transaction.safeTxHash),
+            );
+        }
+        let signStep: SafeTransactionAnalyticsStep = 'check';
+        let hasSubmitted = continuesUncertain;
         setWorkingStep('SIGN_SUBMIT');
         setSignSubmitPhase('reconciling');
         try {
@@ -912,19 +976,24 @@ export const SafeProposalTransactionDialog: React.FC<
                     ? prepared
                     : { ...prepared, transaction: exact, isNew: false };
             let context = await buildFreshContext(report);
+            const ownerSigned = context.signatures.some((item) =>
+                addressUtils.isAddressEqual(item.signer, owner),
+            );
             const livePlan = getSafePlan({
                 transaction: context.transaction,
                 owner,
                 signatureCount: context.signatures.length,
-                ownerSigned: context.signatures.some((item) =>
-                    addressUtils.isAddressEqual(item.signer, owner),
-                ),
+                ownerSigned,
                 landsOnCurrentNonce: context.landsOnCurrentNonce,
                 bundleExecution: prepared.bundleExecution,
             });
             const plannedSign = plan?.includes('SIGN_SUBMIT') ?? false;
             const plannedExecute = plan?.includes('EXECUTE') ?? false;
             if (livePlan.includes('SIGN_SUBMIT') && !plannedSign) {
+                analytics.fail('safe_transaction_sign', {
+                    step: signStep,
+                    status: 'plan_changed',
+                });
                 setPlanDiverged(true);
                 fail(
                     'SIGN_SUBMIT',
@@ -934,6 +1003,20 @@ export const SafeProposalTransactionDialog: React.FC<
                 return;
             }
             if (!livePlan.includes('SIGN_SUBMIT')) {
+                // Past the check above, an open attempt's signature is on the service.
+                if (continuesUncertain) {
+                    analytics.succeed('safe_transaction_sign');
+                } else {
+                    analytics.fail('safe_transaction_sign', {
+                        step: signStep,
+                        status: getSignNotNeededStatus({
+                            ownerSigned,
+                            signatureCount: context.signatures.length,
+                            confirmationsRequired:
+                                context.transaction.confirmationsRequired,
+                        }),
+                    });
+                }
                 setSignatureNotNeeded(plannedSign);
                 serviceAcceptedHashRef.current =
                     exact?.safeTxHash ?? context.safeTxHash;
@@ -956,15 +1039,19 @@ export const SafeProposalTransactionDialog: React.FC<
                 if (signature == null) {
                     assertWallet(owner, prepared.walletRevision);
                     setSignSubmitPhase('signing');
+                    signStep = 'sign';
                     signature = await context.protocolKit.signTypedData(
                         context.safeTransaction,
                     );
                     pendingSignatureRef.current = signature;
                     setSignSubmitPhase('submitting');
+                    signStep = 'check';
                     context = await buildFreshContext(report);
                 }
                 assertWallet(owner, prepared.walletRevision);
                 setSignSubmitPhase('submitting');
+                signStep = 'submit';
+                hasSubmitted = true;
                 try {
                     if (context.isNew) {
                         await proposeTransaction({
@@ -1005,6 +1092,15 @@ export const SafeProposalTransactionDialog: React.FC<
             // Acknowledgement is recorded before cache refresh or another wallet action.
             serviceAcceptedHashRef.current = context.safeTxHash;
             serviceWriteUncertainRef.current = false;
+            if (hasSubmitted) {
+                analytics.succeed('safe_transaction_sign');
+            } else {
+                // Accepted by this dialog before without a signature of the owner, so none was made.
+                analytics.fail('safe_transaction_sign', {
+                    step: signStep,
+                    status: 'not_signed',
+                });
+            }
             setPrepared({
                 ...report,
                 transaction: context.transaction,
@@ -1045,24 +1141,34 @@ export const SafeProposalTransactionDialog: React.FC<
                 setIsComplete(true);
             }
         } catch (signError) {
+            const isRejected = isWalletRejection(signError);
+            // A signature the service may have stored keeps its attempt open.
+            if (!serviceWriteUncertainRef.current) {
+                analytics.failOnError(
+                    'safe_transaction_sign',
+                    signError,
+                    isRejected,
+                    { step: signStep },
+                );
+            }
             fail(
                 'SIGN_SUBMIT',
                 signError,
-                isWalletRejection(signError)
-                    ? t(`${translationKey}.walletRejected`)
-                    : undefined,
+                isRejected ? t(`${translationKey}.walletRejected`) : undefined,
             );
         } finally {
             refreshAfterAccepted();
             setWorkingStep(undefined);
         }
     }, [
+        analytics,
         assertWallet,
         buildFreshContext,
         clearError,
         confirmTransaction,
         externalAddress,
         fail,
+        getTransactionPrivateProps,
         plan,
         prepared,
         proposeTransaction,
@@ -1131,6 +1237,7 @@ export const SafeProposalTransactionDialog: React.FC<
     }, [intentId, onExecuted, queryClient, track]);
     const finishExecution = useCallback(
         (result: ISafeExecutionOutcomeReport) => {
+            analytics.settleExecution(result);
             if (result.result === SafeExecutionResult.EXECUTED) {
                 indexedHandoffRef.current = false;
                 executedHashRef.current = result.hash;
@@ -1146,14 +1253,15 @@ export const SafeProposalTransactionDialog: React.FC<
             }
             if (result.result === SafeExecutionResult.EFFECT_MISSING) {
                 pendingTransactionManager.clear(intentId);
-                submittedHashRef.current = undefined;
                 setRecoveryPending(false);
                 setSubmittedHash(undefined);
                 setTerminalFailure(true);
+                // Cleared after `fail`, which reports the hash.
                 fail(
                     'EXECUTE',
                     t(`${translationKey}.executionRecordedNothing`),
                 );
+                submittedHashRef.current = undefined;
                 return;
             }
             if (result.result === SafeExecutionResult.FAILED) {
@@ -1165,7 +1273,6 @@ export const SafeProposalTransactionDialog: React.FC<
                     return;
                 }
                 pendingTransactionManager.clear(intentId);
-                submittedHashRef.current = undefined;
                 setRecoveryPending(false);
                 setSubmittedHash(undefined);
                 if (result.outcome === SafeExecutionOutcome.EXECUTION_FAILURE) {
@@ -1174,12 +1281,14 @@ export const SafeProposalTransactionDialog: React.FC<
                 if (recoveryState.status === 'valid') {
                     setWalletChanged(true);
                 }
+                // Cleared after `fail`, which reports the hash.
                 fail(
                     'EXECUTE',
                     t(
                         `${translationKey}.${result.outcome === SafeExecutionOutcome.EXECUTION_FAILURE ? 'executionInnerFailed' : 'executionReverted'}`,
                     ),
                 );
+                submittedHashRef.current = undefined;
                 return;
             }
             pendingTransactionManager.clear(intentId);
@@ -1197,7 +1306,7 @@ export const SafeProposalTransactionDialog: React.FC<
                 ),
             );
         },
-        [fail, intentId, recoveryState.status, t, track],
+        [analytics, fail, intentId, recoveryState.status, t, track],
     );
     const handleExecute = useCallback(async () => {
         if (prepared == null || (!recoveryPending && reviewGateBlocked)) {
@@ -1207,10 +1316,21 @@ export const SafeProposalTransactionDialog: React.FC<
         clearError();
         track('transaction_stage', 'execute');
         setWorkingStep('EXECUTE');
+        const executePrivateProps = getTransactionPrivateProps(
+            prepared.transaction.safeTxHash,
+        );
+        let hasExecuteAttempt = false;
         let recovery: ISafeRecoveryContext | undefined;
         try {
             const stored = pendingTransactionManager.get(intentId);
             if (stored?.recovery != null) {
+                // An execution sent before the dialog opened is settled without a start of its own.
+                analytics.resume(
+                    'safe_transaction_execute',
+                    { network },
+                    executePrivateProps,
+                );
+                hasExecuteAttempt = true;
                 const context = parseSafeRecoveryContext(stored.recovery);
                 if (
                     context == null ||
@@ -1297,7 +1417,7 @@ export const SafeProposalTransactionDialog: React.FC<
             if (!context.landsOnCurrentNonce) {
                 throw new Error(t(`${translationKey}.nonceNotCurrent`));
             }
-            if (
+            const executorApproval =
                 context.signatures.length <
                     context.transaction.confirmationsRequired &&
                 !context.signatures.some((signature) =>
@@ -1305,12 +1425,19 @@ export const SafeProposalTransactionDialog: React.FC<
                         signature.signer,
                         prepared.ownerAddress,
                     ),
-                )
-            ) {
+                );
+            if (executorApproval) {
                 context.signatures.push(
                     generatePreValidatedSignature(prepared.ownerAddress),
                 );
             }
+            // The owner's approval carried by the execution is reported here: it never reaches the service.
+            analytics.start(
+                'safe_transaction_execute',
+                { network, ...(executorApproval && { executorApproval }) },
+                executePrivateProps,
+            );
+            hasExecuteAttempt = true;
             const executionRecovery = {
                 safeAddress: externalAddress as Hex,
                 chainId: requiredChainId,
@@ -1393,6 +1520,7 @@ export const SafeProposalTransactionDialog: React.FC<
                     );
                 }
             }
+            // A pending execution keeps its attempt open.
             if (pendingTransactionManager.get(intentId)?.recovery != null) {
                 setRecoveryPending(true);
                 fail(
@@ -1403,10 +1531,24 @@ export const SafeProposalTransactionDialog: React.FC<
                     ),
                 );
             } else {
+                // A check failed before the execution was set up.
+                if (!hasExecuteAttempt) {
+                    analytics.start(
+                        'safe_transaction_execute',
+                        { network },
+                        executePrivateProps,
+                    );
+                }
+                const isRejected = isWalletRejection(executionError);
+                analytics.failOnError(
+                    'safe_transaction_execute',
+                    executionError,
+                    isRejected,
+                );
                 fail(
                     'EXECUTE',
                     executionError,
-                    isWalletRejection(executionError)
+                    isRejected
                         ? t(`${translationKey}.executionWalletRejected`)
                         : undefined,
                 );
@@ -1416,6 +1558,7 @@ export const SafeProposalTransactionDialog: React.FC<
             setWorkingStep(undefined);
         }
     }, [
+        analytics,
         assertWallet,
         buildFreshContext,
         clearError,
@@ -1423,8 +1566,10 @@ export const SafeProposalTransactionDialog: React.FC<
         externalAddress,
         fail,
         finishExecution,
+        getTransactionPrivateProps,
         intentId,
         intentScope,
+        network,
         prepared,
         proposal.id,
         proposal.pluginAddress,
@@ -1461,6 +1606,7 @@ export const SafeProposalTransactionDialog: React.FC<
                     );
                 }
                 transaction = exact;
+                analytics.succeed('safe_transaction_sign');
             } catch (reconciliationError) {
                 fail('SIGN_SUBMIT', reconciliationError);
                 return;
@@ -1492,7 +1638,7 @@ export const SafeProposalTransactionDialog: React.FC<
         clearError();
         preparationStartedRef.current = true;
         runPreparation();
-    }, [clearError, fail, prepared, reconcile, runPreparation, t]);
+    }, [analytics, clearError, fail, prepared, reconcile, runPreparation, t]);
 
     const { activeStep, updateActiveStep } = stepper;
     const requiresReview =

@@ -2,6 +2,7 @@ import type * as GovUiKit from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { Translations } from '@/shared/utils/translationsUtils';
+import * as analyticsContextSyncModule from '../analyticsContextSync';
 import * as connectWalletWatcherModule from '../connectWalletWatcher';
 import * as desyncWatcherModule from '../desyncWatcher';
 import { type IProvidersProps, Providers } from './providers';
@@ -59,8 +60,13 @@ describe('<Providers /> component', () => {
         connectWalletWatcherModule,
         'ConnectWalletWatcher',
     );
+    const analyticsContextSyncSpy = jest.spyOn(
+        analyticsContextSyncModule,
+        'AnalyticsContextSync',
+    );
 
     beforeEach(() => {
+        analyticsContextSyncSpy.mockImplementation(() => null);
         desyncWatcherSpy.mockImplementation(() => (
             <div data-testid="desync-watcher-mock" />
         ));
@@ -72,6 +78,7 @@ describe('<Providers /> component', () => {
     afterEach(() => {
         desyncWatcherSpy.mockReset();
         connectWalletWatcherSpy.mockReset();
+        analyticsContextSyncSpy.mockReset();
     });
 
     const createTestComponent = (props?: Partial<IProvidersProps>) => {
