@@ -134,7 +134,7 @@ describe('address resolution', () => {
             expect(seen.every((s) => s === '-:true')).toBe(true);
 
             seen.length = 0;
-            await act(() => finish([{ label: 'vitalik.eth', source: 'ens' }]));
+            await act(async () => finish([{ label: 'vitalik.eth', source: 'ens' }]));
             expect(seen.length).toBeGreaterThanOrEqual(100);
             expect(seen.every((s) => s === 'vitalik.eth:false')).toBe(true);
             expect(resolve).toHaveBeenCalledTimes(1);
@@ -327,7 +327,7 @@ describe('address resolution', () => {
                 jest.advanceTimersByTime(10_000);
             });
             expect(result.current).toEqual({ isLoading: false });
-            await act(() => finish([{ label: 'late.eth', source: 'ens' }]));
+            await act(async () => finish([{ label: 'late.eth', source: 'ens' }]));
             expect(result.current.label).toBeUndefined();
             expect(resolve).toHaveBeenCalledTimes(1);
         });
@@ -505,7 +505,7 @@ describe('address resolution', () => {
             rerender(tree(newResolve));
             await act(async () => undefined);
             expect(out.current).toBe('new.eth');
-            await act(() => finishOld([{ label: 'old.eth', source: 'ens' }]));
+            await act(async () => finishOld([{ label: 'old.eth', source: 'ens' }]));
             expect(out.current).toBe('new.eth');
             expect(newResolve).toHaveBeenCalledTimes(1);
         });
