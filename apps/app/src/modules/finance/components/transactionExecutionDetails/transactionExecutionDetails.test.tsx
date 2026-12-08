@@ -5,6 +5,7 @@ import { TransactionSide } from '@/modules/finance/api/financeService';
 import { generateTransaction } from '@/modules/finance/testUtils';
 import * as useNormalizedProposalActions from '@/modules/governance/hooks/useNormalizedProposalActions';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -58,6 +59,7 @@ describe('<TransactionExecutionDetails /> component', () => {
 
     const createTestComponent = (
         props?: Partial<ITransactionExecutionDetailsProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ITransactionExecutionDetailsProps = {
             dao: generateDao(),
@@ -69,7 +71,9 @@ describe('<TransactionExecutionDetails /> component', () => {
 
         return (
             <GukModulesProvider>
-                <TransactionExecutionDetails {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <TransactionExecutionDetails {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -109,6 +113,29 @@ describe('<TransactionExecutionDetails /> component', () => {
         ).toHaveAttribute(
             'href',
             expect.stringContaining('/proposals/multisig-3'),
+        );
+    });
+
+    it('links the proposal page of the workspace account inside a workspace', () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_SEPOLIA,
+        });
+        mockActions({ proposalSlug: 'multisig-3' });
+
+        render(
+            createTestComponent(
+                { dao },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(
+            screen.getByRole('link', { name: /MULTISIG-3/ }),
+        ).toHaveAttribute(
+            'href',
+            `/account/${Network.ETHEREUM_SEPOLIA}/${address}/proposals/multisig-3?ws=abc&scope=scope-id`,
         );
     });
 

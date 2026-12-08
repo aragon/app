@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { Page } from '@/shared/components/page';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { errorUtils } from '@/shared/utils/errorUtils';
 import { notFoundUtils } from '@/shared/utils/notFoundUtils';
@@ -17,15 +18,16 @@ export interface IDaoProposalDetailsPageProps {
      */
     params: Promise<IDaoProposalPageParams>;
     /**
-     * Workspace selection of the page, set when the page runs inside a workspace.
+     * Route of the page, a workspace route when the page runs inside a workspace. A server page cannot read the route
+     * of the client, so the workspace page passes it.
      */
-    workspaceParams?: IWorkspaceUrlParams;
+    route?: DaoRoute;
 }
 
 export const DaoProposalDetailsPage: React.FC<
     IDaoProposalDetailsPageProps
 > = async (props) => {
-    const { params, workspaceParams } = props;
+    const { params, route = { kind: 'dao' } } = props;
     const { addressOrEns, network, proposalSlug } = await params;
     // Bots constantly probe proposal URLs with unknown or malformed addresses — render
     // the 404 page for those instead of failing the request.
@@ -50,7 +52,10 @@ export const DaoProposalDetailsPage: React.FC<
     } catch (error: unknown) {
         const parsedError = errorUtils.serialize(error);
         const errorNamespace = 'app.governance.daoProposalDetailsPage.error';
-        const actionLink = `/dao/${network}/${addressOrEns}/proposals`;
+        const actionLink =
+            route.kind === 'workspace'
+                ? workspaceUrlUtils.getSectionUrl('proposals', route)
+                : `/dao/${network}/${addressOrEns}/proposals`;
 
         return (
             <Page.Error
@@ -66,7 +71,6 @@ export const DaoProposalDetailsPage: React.FC<
             <DaoProposalDetailsPageClient
                 daoId={daoId}
                 proposalSlug={proposalSlug}
-                workspaceParams={workspaceParams}
             />
         </Page.Container>
     );

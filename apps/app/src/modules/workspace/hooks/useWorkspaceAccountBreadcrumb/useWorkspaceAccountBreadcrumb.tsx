@@ -1,13 +1,11 @@
 import { addressUtils, type IBreadcrumbsLink } from '@aragon/gov-ui-kit';
 import { useContext } from 'react';
 import type { IDao } from '@/shared/api/daoService';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useWorkspace, WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '../../utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { CurrentWorkspaceIdContext } from '../useCurrentWorkspaceId';
 import { useWorkspaceAccountName } from '../useWorkspaceAccountText';
@@ -17,10 +15,6 @@ export interface IUseWorkspaceAccountBreadcrumbParams {
      * DAO of the account the detail page belongs to, undefined while it loads.
      */
     dao?: IDao;
-    /**
-     * Workspace selection of the page, set only when the page runs inside a workspace.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 /**
@@ -39,11 +33,11 @@ export interface IUseWorkspaceAccountBreadcrumbParams {
 export const useWorkspaceAccountBreadcrumb = (
     params: IUseWorkspaceAccountBreadcrumbParams,
 ): IBreadcrumbsLink | undefined => {
-    const { dao, workspaceParams } = params;
+    const { dao } = params;
 
-    const isAllAccounts =
-        workspaceParams != null && workspaceParams.scope == null;
-    const ws = workspaceParams?.ws;
+    const route = useDaoRoute();
+    const isAllAccounts = route.kind === 'workspace' && route.scope == null;
+    const ws = route.kind === 'workspace' ? route.ws : undefined;
 
     // Provided by `WorkspaceGate`, which has already resolved it (`ws`, else the default workspace); null outside it.
     const workspaceId = useContext(CurrentWorkspaceIdContext);

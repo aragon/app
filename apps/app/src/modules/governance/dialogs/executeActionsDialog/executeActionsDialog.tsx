@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 import { useSendTransaction } from 'wagmi';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useBlockNavigationContext } from '@/shared/components/blockNavigationContext';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -15,6 +16,7 @@ import {
     type TransactionStatusState,
 } from '@/shared/components/transactionStatus';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useNetworkSwitch } from '@/shared/hooks/useNetworkSwitch';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
@@ -54,6 +56,7 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
     const { daoId, actions, prepareActions, successUrl } = location.params;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { close } = useDialogContext();
     const { setIsBlocked } = useBlockNavigationContext();
     const { data: dao } = useDao({ urlParams: { id: daoId } });
@@ -254,7 +257,9 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         }))
         .with({ isSubmitted: true }, () => ({
             label: t('app.governance.executeActionsDialog.button.success'),
-            href: successUrl ?? daoUtils.getDaoUrl(dao, 'transactions'),
+            href:
+                successUrl ??
+                workspaceUrlUtils.getDaoSectionUrl(route, 'transactions', dao),
             onClick: () => close(),
         }))
         .with({ prepareFailed: true }, () => ({

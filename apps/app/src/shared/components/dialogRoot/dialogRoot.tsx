@@ -8,6 +8,7 @@ import {
 import { useEffect } from 'react';
 import { ErrorBoundary } from '@/modules/application/components/errorBoundary';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     type IDialogComponentDefinitions,
     useDialogContext,
@@ -139,11 +140,17 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
                         {...otherDialogProps}
                     >
                         <ErrorBoundary fallback={errorFallback}>
-                            <DialogAddressBoundary
-                                definition={{ addressDisplayBoundary }}
+                            <DaoRouteContext.Provider
+                                value={location.route ?? null}
                             >
-                                <ActiveDialogComponent location={location} />
-                            </DialogAddressBoundary>
+                                <DialogAddressBoundary
+                                    definition={{ addressDisplayBoundary }}
+                                >
+                                    <ActiveDialogComponent
+                                        location={location}
+                                    />
+                                </DialogAddressBoundary>
+                            </DaoRouteContext.Provider>
                         </ErrorBoundary>
                     </DialogWrapper>
                 );

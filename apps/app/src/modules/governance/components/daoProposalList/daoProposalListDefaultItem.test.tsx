@@ -91,22 +91,10 @@ describe('<DaoProposalListDefaultItem /> component', () => {
         }),
     };
 
-    it('links the row to the given href', () => {
+    it('links the row to the DAO proposal URL in the legacy view', () => {
         render(
-            createTestComponent({
-                ...linkableProps,
-                href: '/workspace/demo/eth-0xAbc/proposals/MUL-4',
-            }),
+            createTestComponent({ ...linkableProps, proposalSlug: 'MUL-4' }),
         );
-
-        expect(rowLink()).toHaveAttribute(
-            'href',
-            '/workspace/demo/eth-0xAbc/proposals/MUL-4',
-        );
-    });
-
-    it('falls back to the DAO proposal URL when no href is given', () => {
-        render(createTestComponent(linkableProps));
 
         const expectedHref = proposalUtils.getProposalUrl(
             linkableProps.proposal,

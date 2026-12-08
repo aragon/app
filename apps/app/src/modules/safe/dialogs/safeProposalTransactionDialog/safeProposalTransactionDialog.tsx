@@ -17,7 +17,7 @@ import { getBytecode, getConnection, watchConnection } from 'wagmi/actions';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { GovernanceServiceKey } from '@/modules/governance/api/governanceService';
-import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import {
     type SafeTransactionAnalyticsStep,
     useSafeTransactionAnalytics,
@@ -67,6 +67,7 @@ import { transactionDialogUtils } from '@/shared/components/transactionDialog/tr
 import type { ITransactionStatusStepMeta } from '@/shared/components/transactionStatus';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useNetworkSwitch } from '@/shared/hooks/useNetworkSwitch';
 import { useStepper } from '@/shared/hooks/useStepper';
 import { pendingTransactionManager } from '@/shared/utils/pendingTransactionManager';
@@ -350,6 +351,7 @@ export const SafeProposalTransactionDialog: React.FC<
     } = location.params;
     const network = proposal.network;
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { close } = useDialogContext();
     const { data: dao } = useDao({ urlParams: { id: daoId } });
     const queryClient = useQueryClient();
@@ -499,7 +501,7 @@ export const SafeProposalTransactionDialog: React.FC<
                   )}`,
               );
 
-    const proposalUrl = proposalUtils.getProposalUrl(proposal, dao);
+    const proposalUrl = proposalUrlUtils.getProposalUrl(route, proposal, dao);
     // Safe transaction under review, read by `track` without changing its identity.
     const safeTxHashRef = useRef<string>(undefined);
     safeTxHashRef.current = prepared?.transaction.safeTxHash;

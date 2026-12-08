@@ -7,11 +7,13 @@ import {
     Link,
     Tag,
 } from '@aragon/gov-ui-kit';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
@@ -24,6 +26,7 @@ export interface IDaoSettingsInfoProps {
 
 export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
     const { dao } = props;
+    const route = useDaoRoute();
     const { t } = useTranslations();
 
     const daoAvatar = ipfsUtils.cidToSrc(dao.avatar);
@@ -117,7 +120,11 @@ export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
                         'app.settings.daoSettingsInfo.permissionsDescription',
                     )}
                     link={{
-                        href: daoUtils.getDaoUrl(dao, 'permissions'),
+                        href: workspaceUrlUtils.getDaoAccountUrl(
+                            route,
+                            dao,
+                            'permissions',
+                        ),
                         isExternal: false,
                     }}
                     term={t('app.settings.daoSettingsInfo.permissions')}

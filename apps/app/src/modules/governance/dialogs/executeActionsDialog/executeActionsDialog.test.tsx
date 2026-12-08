@@ -9,6 +9,7 @@ import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider/dialogProvider';
 import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateReactQueryResultSuccess,
@@ -28,6 +29,7 @@ import type {
 } from './executeActionsDialog.api';
 
 jest.mock('next/navigation', () => ({
+    ...jest.requireActual('next/navigation'),
     useParams: jest.fn(() => ({})),
 }));
 
@@ -229,7 +231,7 @@ describe('<ExecuteActionsDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('links the success button to the transactions of the DAO by default, or to the given success URL', () => {
+    it('links the success button to the transactions of the DAO by default, to the given success URL, or to the workspace transactions inside a workspace', () => {
         const dao = generateDao({ network, address: '0xabc' });
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: dao }),
@@ -260,10 +262,26 @@ describe('<ExecuteActionsDialog /> component', () => {
         unmount();
 
         const successUrl = '/transactions?scope=ethereum-mainnet-0xabc';
-        render(
+        const { unmount: unmount2 } = render(
             createTestComponent({ location: generateLocation({ successUrl }) }),
         );
         expect(submitAndGetSuccessHref()).toEqual(successUrl);
+        unmount2();
+
+        render(
+            <DaoRouteContext.Provider
+                value={{
+                    kind: 'workspace',
+                    ws: 'workspace-id',
+                    scope: 'scope-id',
+                }}
+            >
+                {createTestComponent()}
+            </DaoRouteContext.Provider>,
+        );
+        expect(submitAndGetSuccessHref()).toEqual(
+            '/transactions?ws=workspace-id&scope=scope-id',
+        );
     });
 
     it('surfaces an error and offers a retry when the wallet rejects the transaction straight away', () => {

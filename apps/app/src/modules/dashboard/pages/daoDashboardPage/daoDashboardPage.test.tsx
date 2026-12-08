@@ -7,7 +7,6 @@ import {
     DaoDashboardPage,
     type IDaoDashboardPageProps,
 } from './daoDashboardPage';
-import { DaoDashboardPageClient } from './daoDashboardPageClient';
 
 jest.mock('@tanstack/react-query', () => ({
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
@@ -50,15 +49,5 @@ describe('<DaoDashboardPage /> component', () => {
     it('renders the page client component', async () => {
         render(await createTestComponent());
         expect(screen.getByTestId('page-client-mock')).toBeInTheDocument();
-    });
-
-    it('hands the client the workspace selection of the page', async () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-        render(await createTestComponent({ workspaceParams }));
-
-        expect(DaoDashboardPageClient).toHaveBeenCalledWith(
-            expect.objectContaining({ daoId: 'test-dao-id', workspaceParams }),
-            undefined,
-        );
     });
 });

@@ -223,7 +223,7 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
 
     // The rows of the member lists name the body they stood for, which is the whole question the lookup answers. It
     // rides on the parameter the page already carries for its vote list, so one value picks both.
-    it('hands the member page the workspace selection of the URL', async () => {
+    it('hands the member page the workspace route of the URL', async () => {
         render(
             await createTestComponent({
                 searchParams: Promise.resolve({
@@ -235,7 +235,9 @@ describe('<WorkspaceAccountMemberDetailsPage /> component', () => {
         );
 
         expect(daoMemberDetailsPageMock).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams: { ws: 'abc', scope } }),
+            expect.objectContaining({
+                route: { kind: 'workspace', ws: 'abc', scope },
+            }),
             undefined,
         );
     });

@@ -6,7 +6,6 @@ import { Page } from '@/shared/components/page';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceDaoBoundary } from '../../components/workspaceDaoBoundary';
 import type { IWorkspaceScopeAccount } from '../../utils/workspaceAccountInfoUtils';
-import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
 import { WorkspaceSafeDashboardPageClient } from './workspaceSafeDashboardPageClient';
 
 export interface IWorkspaceAccountOverviewPageProps {
@@ -14,10 +13,6 @@ export interface IWorkspaceAccountOverviewPageProps {
      * Account in scope, as `workspaceAccountInfoUtils.resolveSectionScope` resolved it.
      */
     account: IWorkspaceScopeAccount;
-    /**
-     * Workspace selection of the page, carried on by the links of the DAO dashboard.
-     */
-    workspaceParams: IWorkspaceUrlParams;
 }
 
 /**
@@ -33,7 +28,7 @@ export interface IWorkspaceAccountOverviewPageProps {
 export const WorkspaceAccountOverviewPage: React.FC<
     IWorkspaceAccountOverviewPageProps
 > = (props) => {
-    const { account, workspaceParams } = props;
+    const { account } = props;
     const { accountId, network, address, type } = account;
 
     switch (type) {
@@ -55,7 +50,6 @@ export const WorkspaceAccountOverviewPage: React.FC<
                             network,
                             addressOrEns: address,
                         })}
-                        workspaceParams={workspaceParams}
                     />
                 </WorkspaceDaoBoundary>
             );

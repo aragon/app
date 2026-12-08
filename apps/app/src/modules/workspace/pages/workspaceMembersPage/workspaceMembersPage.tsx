@@ -4,6 +4,7 @@ import { Page } from '@/shared/components/page';
 import { featureFlags } from '@/shared/featureFlags';
 import type { IPageSearchParams } from '@/shared/types';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceAccountMembersPage } from '../workspaceAccountMembersPage/workspaceAccountMembersPage';
 import { workspaceMembersCount } from './workspaceMembersConstants';
 import { WorkspaceMembersPageClient } from './workspaceMembersPageClient';
@@ -32,13 +33,19 @@ export const WorkspaceMembersPage: React.FC<
         notFound();
     }
 
+    const pageSearchParams = await searchParams;
     const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
         'members',
-        await searchParams,
+        pageSearchParams,
     );
 
     if (scopeAccount != null) {
-        return <WorkspaceAccountMembersPage account={scopeAccount} />;
+        return (
+            <WorkspaceAccountMembersPage
+                account={scopeAccount}
+                route={workspaceUrlUtils.getWorkspaceRoute(pageSearchParams)}
+            />
+        );
     }
 
     return (

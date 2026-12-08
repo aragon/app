@@ -4,6 +4,7 @@ import { AssetDataListItem, invariant } from '@aragon/gov-ui-kit';
 import { useRouter } from 'next/navigation';
 import { formatUnits } from 'viem';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IGaugeVoterPluginSettingsToken } from '@/plugins/gaugeVoterPlugin/types/gaugeVoterPlugin';
 import type { IDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
@@ -14,8 +15,8 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { gaugeVoterLockUnlockDialogUtils } from './gaugeVoterLockUnlockDialogUtils';
 
 type ActionType = 'lock' | 'unlock' | 'withdraw';
@@ -106,6 +107,7 @@ export const GaugeVoterLockUnlockDialog: React.FC<
     } = location.params;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const router = useRouter();
 
     const initialActiveStep = TransactionDialogStep.PREPARE;
@@ -171,7 +173,11 @@ export const GaugeVoterLockUnlockDialog: React.FC<
                 `app.plugins.gaugeVoter.gaugeVoterLockUnlockDialog.${action}.description`,
                 { symbol },
             )}
-            indexingFallbackUrl={daoUtils.getDaoUrl(dao, 'members')}
+            indexingFallbackUrl={workspaceUrlUtils.getDaoSectionUrl(
+                route,
+                'members',
+                dao,
+            )}
             network={dao.network}
             onCancelClick={onClose}
             onSuccess={onSuccess}

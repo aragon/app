@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAccount';
+import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { generateDialogContext } from '@/shared/testUtils';
 import {
     AddressBookWrapper,
@@ -112,6 +114,25 @@ describe('<DialogRoot /> component', () => {
         render(createTestComponent({ dialogs }));
         expect(screen.getByRole('dialog')).toBeInTheDocument();
         expect(screen.getByText(dialogContent)).toBeInTheDocument();
+    });
+
+    it('gives the dialog the route it was opened on through useDaoRoute, not the route of the current URL', () => {
+        const dialogId = 'route-dialog';
+        const route: DaoRoute = {
+            kind: 'workspace',
+            ws: 'abc',
+            account: { network: Network.ETHEREUM_MAINNET, address: '0x123' },
+        };
+        const RouteDialog = () => JSON.stringify(useDaoRoute());
+        useDialogContextSpy.mockReturnValue(
+            generateDialogContext({ locations: [{ id: dialogId, route }] }),
+        );
+        render(
+            createTestComponent({
+                dialogs: { [dialogId]: { Component: RouteDialog } },
+            }),
+        );
+        expect(screen.getByText(JSON.stringify(route))).toBeInTheDocument();
     });
 
     it('keeps the dialog open with an error feedback and closes it on request when the dialog component throws', async () => {
