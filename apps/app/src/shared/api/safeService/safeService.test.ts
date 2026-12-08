@@ -46,6 +46,21 @@ describe('safe service', () => {
         );
     });
 
+    it('rejects instead of throwing when the sync params cannot be built', async () => {
+        const sync = () =>
+            safeService.syncSafeTransaction({
+                urlParams: {
+                    ...urlParams,
+                    address: 'not-an-address',
+                    safeTxHash: `0x${'ab'.repeat(32)}`,
+                },
+            });
+
+        const result = sync();
+        await expect(result).rejects.toThrow();
+        expect(requestSpy).not.toHaveBeenCalled();
+    });
+
     it('getSafeInfo reads the safe from the backend, not the transaction service', async () => {
         const safeInfo = { ...generateSafeInfo(), meta };
         requestSpy.mockResolvedValue(safeInfo);

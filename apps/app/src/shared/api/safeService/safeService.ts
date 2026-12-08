@@ -1,5 +1,4 @@
 import { AragonBackendService } from '../aragonBackendService';
-import type { IRequestUrlParams } from '../httpService';
 import type { ISafeMeta, ISafeMultisigTransaction } from './domain';
 import {
     isSafeInfo,
@@ -20,6 +19,7 @@ import type {
     IGetSafeTransactionHistoryParams,
     ISafeTransactionUrlParams,
     ISafeUrlParams,
+    ISyncSafeTransactionParams,
 } from './safeService.api';
 import { SafeServiceError } from './safeServiceError';
 
@@ -177,10 +177,8 @@ class SafeService extends AragonBackendService {
     };
 
     /** Asks the backend to read a transaction the Safe service just accepted and store it for the workspace list. */
-    syncSafeTransaction = ({
-        urlParams,
-    }: IRequestUrlParams<ISafeTransactionUrlParams>) =>
-        this.request<void>(
+    syncSafeTransaction = async ({ urlParams }: ISyncSafeTransactionParams) => {
+        await this.request<void>(
             this.urls.syncSafeTransaction,
             { urlParams: this.buildTransactionUrlParams(urlParams) },
             {
@@ -188,6 +186,7 @@ class SafeService extends AragonBackendService {
                 signal: AbortSignal.timeout(syncSafeTransactionTimeout),
             },
         );
+    };
 
     /**
      * Resolves the nonce a new transaction must occupy.

@@ -214,6 +214,18 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         onSafeStateChange?.();
     }, [onSafeStateChange, queryClient]);
 
+    // Let the backend store the confirmation so the workspace list shows it. Safe has already accepted it, so a
+    // failed sync still goes to success and the list item's refresh picks the confirmation up later.
+    const finishConfirmation = useCallback(async () => {
+        await safeService
+            .syncSafeTransaction({
+                urlParams: { network, address: safeAddress, safeTxHash },
+            })
+            .catch(() => undefined);
+        invalidateSafeQueries();
+        setState('success');
+    }, [invalidateSafeQueries, network, safeAddress, safeTxHash]);
+
     const getPendingExecution = useCallback(
         () => pendingTransactionManager.get(executionIntentId),
         [executionIntentId],
@@ -567,8 +579,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 );
 
             if (hasConfirmed) {
-                invalidateSafeQueries();
-                setState('success');
+                await finishConfirmation();
                 return;
             }
 
@@ -590,8 +601,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 return;
             }
 
-            invalidateSafeQueries();
-            setState('success');
+            await finishConfirmation();
         } catch (reason: unknown) {
             // A confirmation that may have reached the service stays re-checkable rather than becoming a plain error.
             if (hasUncertainSignature()) {
@@ -613,8 +623,8 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         assertCanSign,
         buildSafeTransaction,
         fail,
+        finishConfirmation,
         hasUncertainSignature,
-        invalidateSafeQueries,
         isReviewGateBlocked,
         network,
         prepared,
@@ -638,8 +648,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                     return;
                 }
 
-                invalidateSafeQueries();
-                setState('success');
+                return finishConfirmation();
             })
             .catch((reason: unknown) => {
                 setError(

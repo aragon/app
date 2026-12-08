@@ -126,6 +126,10 @@ describe('<SafeTransactionDialog /> component', () => {
         safeServiceApi.safeTransactionService,
         'confirmSafeTransaction',
     );
+    const syncSafeTransactionSpy = jest.spyOn(
+        safeServiceApi.safeService,
+        'syncSafeTransaction',
+    );
     const findTransactionSpy = jest.spyOn(
         safeTransactionLookupUtils,
         'findTransaction',
@@ -227,6 +231,7 @@ describe('<SafeTransactionDialog /> component', () => {
             resume: jest.fn(),
         } as never);
         confirmSafeTransactionSpy.mockResolvedValue({});
+        syncSafeTransactionSpy.mockResolvedValue(undefined);
         monitorTransactionErrorSpy.mockImplementation(() => undefined);
     });
 
@@ -235,6 +240,7 @@ describe('<SafeTransactionDialog /> component', () => {
         getSafeInfoSpy.mockReset();
         findTransactionSpy.mockReset();
         confirmSafeTransactionSpy.mockReset();
+        syncSafeTransactionSpy.mockReset();
         localStorage.clear();
     });
 
@@ -313,10 +319,24 @@ describe('<SafeTransactionDialog /> component', () => {
 
     it('signs the reviewed transaction and submits the confirmation to the Safe transaction service', async () => {
         const onSafeStateChange = jest.fn();
+        let finishSync: (() => void) | undefined;
+        syncSafeTransactionSpy.mockReturnValue(
+            new Promise<void>((resolve) => {
+                finishSync = resolve;
+            }),
+        );
         mockSafe({});
         render(createTestComponent({ onSafeStateChange }));
 
         await userEvent.click(await confirmReview('confirm'));
+
+        await waitFor(() =>
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: { network, address: safeAddress, safeTxHash },
+            }),
+        );
+        expect(onSafeStateChange).not.toHaveBeenCalled();
+        finishSync?.();
 
         expect(
             await screen.findByText(`${translationKey}.confirmed`),
@@ -652,6 +672,7 @@ describe('<SafeTransactionDialog /> component', () => {
         confirmSafeTransactionSpy.mockRejectedValue(
             new Error('request timeout'),
         );
+        syncSafeTransactionSpy.mockRejectedValue(new Error('Sync unavailable'));
         render(createTestComponent());
 
         await userEvent.click(await confirmReview('confirm'));
@@ -675,6 +696,7 @@ describe('<SafeTransactionDialog /> component', () => {
         ).toBeInTheDocument();
         expect(protocolKit.signTypedData).toHaveBeenCalledTimes(1);
         expect(confirmSafeTransactionSpy).toHaveBeenCalledTimes(1);
+        expect(syncSafeTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it('follows a broadcast execution with an unknown outcome instead of sending it again', async () => {
