@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import type { Address } from 'viem';
 import { ensAvatarKey, ensTransactionUtils } from '@/modules/ens';
-import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { useWorkspaceMemberUrl } from '@/modules/workspace/hooks/useWorkspaceMemberUrl';
 import { Network } from '@/shared/api/daoService';
 import { usePinFile } from '@/shared/api/ipfsService/mutations';
 import {
@@ -20,7 +20,6 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper/useStepper';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { AragonProfilePreviewCard } from '../../components/aragonProfilePreviewCard';
@@ -61,13 +60,8 @@ export const AragonProfileUpdateTransactionDialog: React.FC<
     const { t } = useTranslations();
     const { close } = useDialogContext();
     const queryClient = useQueryClient();
-    // The route the dialog was opened on: the profile link stays on the account and in the workspace it was opened on.
-    const route = useDaoRoute();
-
-    const profileHref =
-        route.account != null && address != null
-            ? workspaceUrlUtils.getMemberUrl(route, route.account, address)
-            : undefined;
+    // On the route the dialog was opened on: it stays on that account and in that workspace.
+    const profileHref = useWorkspaceMemberUrl(address);
 
     const stepper = useStepper<
         ITransactionDialogStepMeta,

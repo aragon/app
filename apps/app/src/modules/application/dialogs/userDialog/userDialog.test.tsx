@@ -14,6 +14,11 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
 import * as ensModule from '@/modules/ens';
+import * as workspaceQueryServiceModule from '@/modules/workspace/api/workspaceQueryService';
+import {
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+} from '@/modules/workspace/api/workspaceQueryService';
 import { Network } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
@@ -40,6 +45,10 @@ describe('<UserDialog /> component', () => {
     const replace = jest.fn();
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
     const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useWorkspaceAccountsSpy = jest.spyOn(
+        workspaceQueryServiceModule,
+        'useWorkspaceAccounts',
+    );
 
     beforeEach(() => {
         useRouterSpy.mockReturnValue({
@@ -47,6 +56,11 @@ describe('<UserDialog /> component', () => {
         } as unknown as AppRouterInstance);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
         useParamsSpy.mockReturnValue({});
+        useWorkspaceAccountsSpy.mockReturnValue(
+            {} as ReturnType<
+                typeof workspaceQueryServiceModule.useWorkspaceAccounts
+            >,
+        );
         useConnectionSpy.mockReturnValue(
             {} as unknown as wagmi.UseConnectionReturnType,
         );
@@ -73,6 +87,7 @@ describe('<UserDialog /> component', () => {
         replace.mockReset();
         useRouterSpy.mockReset();
         useParamsSpy.mockReset();
+        useWorkspaceAccountsSpy.mockReset();
     });
 
     const featureFlagsSnapshot: FeatureFlagSnapshot[] = [
@@ -123,10 +138,28 @@ describe('<UserDialog /> component', () => {
                 .closest('a')
                 ?.getAttribute('href');
 
+        // The account lookup of the route account, as it answers for a DAO or a Safe.
+        const mockAccountType = (type: WorkspaceAccountInfoType) =>
+            useWorkspaceAccountsSpy.mockReturnValue({
+                data: [
+                    {
+                        network,
+                        address: accountAddress,
+                        type,
+                        status: WorkspaceAccountInfoStatus.AVAILABLE,
+                        indexed: true,
+                        name: 'Account',
+                    },
+                ],
+            } as ReturnType<
+                typeof workspaceQueryServiceModule.useWorkspaceAccounts
+            >);
+
         beforeEach(() => {
             useConnectionSpy.mockReturnValue({
                 address: userAddress,
             } as unknown as wagmi.UseConnectionReturnType);
+            mockAccountType(WorkspaceAccountInfoType.DAO);
         });
 
         // The dialog reads the account from the route it was opened on, as the page it was opened from named it, rather
@@ -176,6 +209,19 @@ describe('<UserDialog /> component', () => {
             expect(getProfileHref()).toEqual(
                 `/account/${network}/${accountAddress}/members/${userAddress}?ws=abc`,
             );
+        });
+
+        it('builds no profile link on a Safe account, which has no member pages', () => {
+            mockAccountType(WorkspaceAccountInfoType.SAFE);
+            renderOnRoute({
+                kind: 'workspace',
+                ws: 'abc',
+                account: { network, address: accountAddress },
+            });
+
+            expect(
+                screen.getByTestId('member-avatar-mock').closest('a'),
+            ).toBeNull();
         });
 
         it('builds no profile link on a page that names no account', () => {

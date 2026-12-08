@@ -23,14 +23,13 @@ import {
     useEnsName,
     useEnsProfileRecords,
 } from '@/modules/ens';
-import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { useWorkspaceMemberUrl } from '@/modules/workspace/hooks/useWorkspaceMemberUrl';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useFormField } from '@/shared/hooks/useFormField';
 import { socialHandleUtils } from '@/shared/utils/socialHandleUtils';
 import { ApplicationDialogId } from '../../constants/applicationDialogId';
@@ -98,8 +97,8 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
     const { address } = useWalletAccount();
 
     const router = useRouter();
-    // The route the dialog was opened on: the member link stays on the account and in the workspace it was opened on.
-    const route = useDaoRoute();
+    // On the route the dialog was opened on: it stays on that account and in that workspace.
+    const memberHref = useWorkspaceMemberUrl(address);
     const { data: ensName } = useEnsName(address);
     const { data: ensAvatar } = useEnsAvatar(ensName);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
@@ -243,10 +242,6 @@ export const AragonProfileDialog: React.FC<IAragonProfileDialogProps> = (
         });
     };
 
-    const memberHref =
-        route.account != null && address != null
-            ? workspaceUrlUtils.getMemberUrl(route, route.account, address)
-            : undefined;
     const handleViewProfile = () => {
         if (memberHref == null) {
             close();
