@@ -54,13 +54,9 @@ export const TokenVoteList: React.FC<ITokenVoteListProps> = (props) => {
     const getVoterHref = (voter: string) =>
         dao == null
             ? undefined
-            : workspaceUrlUtils.getMemberUrl(
-                  route,
-                  dao,
-                  voter,
-                  dao,
-                  initialParams.queryParams.pluginAddress,
-              );
+            : workspaceUrlUtils.getMemberUrl(route, dao, voter, {
+                  body: initialParams.queryParams.pluginAddress,
+              });
 
     return (
         <DataListRoot

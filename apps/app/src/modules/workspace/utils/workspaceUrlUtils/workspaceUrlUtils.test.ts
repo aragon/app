@@ -145,6 +145,33 @@ describe('workspaceUrl utils', () => {
         });
     });
 
+    describe('getDaoOverviewUrl', () => {
+        it('returns the dashboard of the DAO, under its ENS name, on a DAO route', () => {
+            expect(
+                workspaceUrlUtils.getDaoOverviewUrl(daoRoute, {
+                    ...account,
+                    ens: 'kestrel.dao.eth',
+                }),
+            ).toEqual(
+                `/dao/${Network.ETHEREUM_MAINNET}/kestrel.dao.eth/dashboard`,
+            );
+        });
+
+        it('returns the overview scoped to the DAO itself on a workspace route, keeping the workspace', () => {
+            const otherScope = `${Network.ETHEREUM_SEPOLIA}-0x0000000000000000000000000000000000000001`;
+
+            expect(
+                workspaceUrlUtils.getDaoOverviewUrl(
+                    { kind: 'workspace', ws: 'abc', scope: otherScope },
+                    {
+                        network: Network.ETHEREUM_MAINNET,
+                        address: lowercaseAddress,
+                    },
+                ),
+            ).toEqual(`/overview?ws=abc&scope=${scope}`);
+        });
+    });
+
     describe('getWorkspaceRoute', () => {
         it('returns a workspace route with the selection of the search parameters', () => {
             expect(

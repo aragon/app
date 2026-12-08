@@ -152,6 +152,25 @@ class WorkspaceUrlUtils {
     };
 
     /**
+     * URL of the overview of a given DAO: its dashboard on a DAO route; inside a workspace, the overview scoped to that
+     * DAO, keeping the workspace. Unlike `getDaoSectionUrl`, which keeps the current scope, it opens the DAO itself, so
+     * a DAO the workspace does not hold opens as an external account, which the banner offers to add (ADR, "Scope").
+     * @param route - Route the link is built on.
+     * @param dao - DAO to open; on a workspace route its address must be valid, as it is checksummed.
+     * @returns The DAO overview URL.
+     */
+    getDaoOverviewUrl = (
+        route: DaoRoute,
+        dao: IWorkspaceNetworkAddress & Partial<Pick<IDao, 'ens'>>,
+    ): string =>
+        route.kind === 'workspace'
+            ? this.getSectionUrl('overview', {
+                  ws: route.ws,
+                  scope: this.buildScope(dao),
+              })
+            : daoUtils.getDaoUrl(dao, 'dashboard')!;
+
+    /**
      * Route of a workspace page rendered on the server, which cannot read the route of the client.
      * @param searchParams - Search parameters of the page.
      * @returns The workspace route, with the selection of the page.

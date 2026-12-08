@@ -170,15 +170,12 @@ export const PublishDaoDialog: React.FC<IPublishDaoDialogProps> = (props) => {
         const daoAddress = getCreatedDao(receipt);
         const daoEnsName = ens !== '' ? `${ens}.dao.eth` : undefined;
 
-        return route.kind === 'workspace'
-            ? workspaceUrlUtils.getSectionUrl('overview', {
-                  ws: route.ws,
-                  scope: workspaceUrlUtils.buildScope({
-                      network,
-                      address: daoAddress,
-                  }),
-              })
-            : `/dao/${network}/${daoEnsName ?? daoAddress}`;
+        // Inside a workspace the new DAO opens as an account of it, which the banner offers to add.
+        return workspaceUrlUtils.getDaoOverviewUrl(route, {
+            network,
+            address: daoAddress,
+            ens: daoEnsName,
+        });
     };
 
     const successLabel =

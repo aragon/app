@@ -170,13 +170,9 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
     const getMemberLink = (member: IMember): string | undefined =>
         onMemberClick != null || dao == null
             ? undefined
-            : workspaceUrlUtils.getMemberUrl(
-                  route,
-                  dao,
-                  member.address,
-                  dao,
-                  memberSourceId,
-              );
+            : workspaceUrlUtils.getMemberUrl(route, dao, member.address, {
+                  body: memberSourceId,
+              });
 
     return (
         <DataListRoot

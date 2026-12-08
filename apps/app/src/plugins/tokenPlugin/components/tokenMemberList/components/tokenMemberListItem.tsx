@@ -55,8 +55,7 @@ export const TokenMemberListItem: React.FC<ITokenMemberListItemProps> = (
                           route,
                           dao,
                           member.address,
-                          dao,
-                          memberSourceId,
+                          { body: memberSourceId },
                       )
             }
             isDelegate={isDelegate}

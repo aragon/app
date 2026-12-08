@@ -88,8 +88,7 @@ const SafeMultisigProposalVoteList: React.FC<
                       route,
                       { network: safeDaoNetwork, address: safeDaoAddress },
                       signer,
-                      undefined,
-                      safeBodyPlugin.uniqueId,
+                      { body: safeBodyPlugin.uniqueId },
                   );
 
     return (
