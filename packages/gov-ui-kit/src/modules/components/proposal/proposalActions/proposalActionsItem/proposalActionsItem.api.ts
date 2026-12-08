@@ -76,8 +76,8 @@ export interface IProposalActionsItemProps<TAction extends IProposalAction = IPr
      */
     formPrefix?: string;
     /**
-     * If true, skips react-hook-form watching and treats the item as read-only (useful when rendered outside a FormProvider).
-     * @default false
+     * Has no effect: the item always shows the `action` it is given.
+     * @deprecated Will be removed in the next major version.
      */
     readOnly?: boolean;
     /**

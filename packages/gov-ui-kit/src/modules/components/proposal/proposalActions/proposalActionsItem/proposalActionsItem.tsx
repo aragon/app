@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Control, useFormContext, useWatch } from 'react-hook-form';
 import { formatUnits } from 'viem';
 import { mainnet } from 'viem/chains';
 import { useChains } from 'wagmi';
@@ -15,26 +14,6 @@ import {
 } from '../proposalActionsDecoder';
 import { type IProposalAction, ProposalActionTypeNoBasicView } from '../proposalActionsDefinitions';
 import type { IProposalActionsItemProps, ProposalActionsItemViewMode } from './proposalActionsItem.api';
-
-// Safe wrapper around useWatch to avoid throwing when no FormProvider/control is available.
-const useWatchSafe = (control: Control | undefined, name?: string): string | undefined => {
-    try {
-        // biome-ignore lint/correctness/useHookAtTopLevel: intentional try/catch wrapper for optional FormProvider
-        const value = useWatch({ control, name: name ?? '' }) as unknown;
-        if (value == null) {
-            return undefined;
-        }
-        if (typeof value === 'string') {
-            return value;
-        }
-        if (typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean') {
-            return value.toString();
-        }
-        return undefined;
-    } catch {
-        return undefined;
-    }
-};
 
 /**
  * The `<ProposalActions.Item />` component supports multiple view modes depending if a `CustomComponent` is passed to
@@ -54,7 +33,8 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
         actionCount,
         editMode: editModeProp,
         formPrefix,
-        readOnly = false,
+        // Deprecated, unused: kept out of the props passed to the custom component.
+        readOnly: _readOnly,
         chainId = mainnet.id,
         ...web3Props
     } = props;
@@ -138,39 +118,16 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
         }
     };
 
-    // Watch the live form value when available; fall back to the static action prop
-    const watchNameValue = formPrefix ? `${formPrefix}.value` : undefined;
-    const watchNameData = formPrefix ? `${formPrefix}.data` : undefined;
-
-    let formControl: Control | undefined;
-    try {
-        // biome-ignore lint/correctness/useHookAtTopLevel: intentional try/catch wrapper for optional FormProvider
-        const ctx = useFormContext();
-        formControl = ctx.control as Control | undefined;
-    } catch {
-        formControl = undefined;
-    }
-
-    const watchedValue = useWatchSafe(formControl, watchNameValue);
-    const watchedData = useWatchSafe(formControl, watchNameData);
-
-    const hasFormControl = Boolean(
-        !readOnly && formControl != null && (formControl as { control?: unknown }).control != null && formPrefix,
-    );
-
-    const currentValue = hasFormControl && watchNameValue ? (watchedValue ?? action.value) : action.value;
-    const currentData = hasFormControl && watchNameData ? (watchedData ?? action.data) : action.data;
-
     // Display value warning when a transaction is sending value but it's not a native transfer (data !== '0x')
     const parsedValue = (() => {
         try {
-            const normalizedValue = currentValue.trim();
+            const normalizedValue = action.value.trim();
             return normalizedValue === '' ? BigInt(0) : BigInt(normalizedValue);
         } catch {
             return BigInt(0);
         }
     })();
-    const displayValueWarning = parsedValue !== BigInt(0) && currentData.trim() !== '0x';
+    const displayValueWarning = parsedValue !== BigInt(0) && action.data.trim() !== '0x';
     const displayDecodeWarning = isRawCalldataAction && activeViewMode === ProposalActionsDecoderView.RAW;
     const displayHeaderWarning = displayValueWarning || displayDecodeWarning;
 

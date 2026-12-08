@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "121efb32469747e7096943277270d87f3e575a8e79303e04cdd1d7a4b51faad2",
+            "sha256": "0a264395dd079c149c569406e6d493e80c2d039277343f406d8e462276a9aa06",
             "totalRecords": 434,
             "entryCount": 152,
             "uiEntryCount": 145,
@@ -2413,7 +2413,7 @@
             "usageNotes": [
                 "Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.",
                 "Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.",
-                "`editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values."
+                "`editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form."
             ],
             "constraints": [
                 "Root controls expanded state (expandedActions/onExpandedActionsChange) and editMode"
@@ -2424,7 +2424,7 @@
                 "Compound export with members: ProposalActions.Container, ProposalActions.Footer, ProposalActions.Item, ProposalActions.ItemSkeleton, ProposalActions.Root."
             ],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalActions/index.ts:17",
+                "source": "kit:src/modules/components/proposal/proposalActions/index.ts:16",
                 "stories": []
             }
         },
@@ -2488,7 +2488,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:44",
+                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23",
                 "stories": [
                     "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1"
                 ]

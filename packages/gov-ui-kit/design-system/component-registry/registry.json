@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "20a8d286d89ba81fd090343103ae2c95ed91966a",
+            "commit": "b9ee4fd078c453933a0923fa87311ab4630b382e",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -19327,7 +19327,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                 "line": 7,
-                "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
             },
             "props": [],
             "stories": [],
@@ -19372,7 +19372,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                 "line": 22,
-                "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
             },
             "props": [],
             "stories": [],
@@ -19594,7 +19594,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                 "line": 37,
-                "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
             },
             "props": [],
             "stories": [],
@@ -24707,21 +24707,21 @@
                     "source": {
                         "repository": "kit",
                         "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
-                        "line": 44,
-                        "sha256": "2c2018ff168a36e9c3a3949a713990614c3908f7acb8a18cde5972a084bc9390"
+                        "line": 23,
+                        "sha256": "b260621a34c285320da69eb9bcdc349b30a924d74195c79e823e1ef139d6efe8"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                             "line": 1,
-                            "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                            "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
                         },
                         {
                             "repository": "kit",
                             "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                             "line": 37,
-                            "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                            "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
                         }
                     ],
                     "stories": [
@@ -24733,6 +24733,12 @@
                         }
                     ],
                     "tests": [
+                        {
+                            "repository": "kit",
+                            "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.server.test.tsx",
+                            "line": 1,
+                            "sha256": "04327e2f9e96db43345b4ad8ce93944a7e3201354c85fb505042f69a234135ab"
+                        },
                         {
                             "repository": "kit",
                             "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.test.tsx",
@@ -24817,8 +24823,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/index.ts",
-                "line": 17,
-                "sha256": "49153387a5bdb997bc800202602cafe684c52e2366a09681a92a3633732e8b09"
+                "line": 16,
+                "sha256": "3c0ed573f7af97e1d54aa1709453fa71ebe85a6cb3c84e83f82c3cc0a88ff8f7"
             },
             "props": [],
             "stories": [],
@@ -24827,7 +24833,7 @@
             "usageNotes": [
                 "Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.",
                 "Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.",
-                "`editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values."
+                "`editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form."
             ],
             "intent": {
                 "description": "Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/ItemSkeleton/Footer) for reviewing and composing on-chain actions; the kit has no built-in action views, so consumers render an action's basic view through `CustomComponent`.",
@@ -25131,21 +25137,21 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
-                "line": 44,
-                "sha256": "2c2018ff168a36e9c3a3949a713990614c3908f7acb8a18cde5972a084bc9390"
+                "line": 23,
+                "sha256": "b260621a34c285320da69eb9bcdc349b30a924d74195c79e823e1ef139d6efe8"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                     "line": 1,
-                    "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                    "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
                 },
                 {
                     "repository": "kit",
                     "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                     "line": 37,
-                    "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                    "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
                 }
             ],
             "stories": [
@@ -25157,6 +25163,12 @@
                 }
             ],
             "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.server.test.tsx",
+                    "line": 1,
+                    "sha256": "04327e2f9e96db43345b4ad8ce93944a7e3201354c85fb505042f69a234135ab"
+                },
                 {
                     "repository": "kit",
                     "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.test.tsx",
@@ -25194,7 +25206,7 @@
                         "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
                         "status": "changed",
                         "expectedSha256": "b07ebf0de5b00244a9ba9c86821c8d9257b84955e59ff52cb92cc055f270a50d",
-                        "actualSha256": "2c2018ff168a36e9c3a3949a713990614c3908f7acb8a18cde5972a084bc9390"
+                        "actualSha256": "b260621a34c285320da69eb9bcdc349b30a924d74195c79e823e1ef139d6efe8"
                     }
                 ],
                 "review": {
@@ -25303,7 +25315,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
                 "line": 5,
-                "sha256": "74865aa1b9b065d31c5c76d41f70113af8978253525f548145146149d60d64e3"
+                "sha256": "027b1c3b7be8b32a641e7304a3c0d7ee183ca02b8a1f32c01899c975d18a8430"
             },
             "props": [],
             "stories": [],

@@ -1253,7 +1253,7 @@ ProposalActionsItem: individual item element of the ProposalActions compound (Co
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:44`
+- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23`
 - `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1`
 
 ### ProposalActions.ItemSkeleton
@@ -2125,7 +2125,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 - Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.
 - Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.
-- `editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values.
+- `editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form.
 
 **Use when**
 
@@ -2151,7 +2151,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/index.ts:17`
+- `kit:src/modules/components/proposal/proposalActions/index.ts:16`
 
 ### ProposalDataListItem
 
