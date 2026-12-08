@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { notifyManager, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useWorkspaceAccounts } from '@/modules/workspace/api/workspaceQueryService';
@@ -27,8 +27,11 @@ const isRouteDao = (dao: IDao, network: string, addressOrEns: string) =>
  */
 const useRouteDao = (network?: string, addressOrEns?: string) => {
     const queryCache = useQueryClient().getQueryCache();
+    // Batched as React Query notifies its own observers: a cache event fired while a child renders (a query it mounts)
+    // reaches the store after that render, never inside it.
     const subscribe = useCallback(
-        (listener: () => void) => queryCache.subscribe(listener),
+        (listener: () => void) =>
+            queryCache.subscribe(notifyManager.batchCalls(listener)),
         [queryCache],
     );
     const getRouteDao = () =>

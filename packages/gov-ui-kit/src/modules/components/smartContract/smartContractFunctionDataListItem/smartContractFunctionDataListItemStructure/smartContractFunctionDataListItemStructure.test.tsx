@@ -121,6 +121,11 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(link.href).toEqual(`https://polygonscan.com/address/${contractAddress}`);
     });
 
+    it('keeps the chain-id off the DOM', () => {
+        const { container } = render(createTestComponent({ chainId: polygon.id }));
+        expect(container.querySelector('[chainid], [chainId]')).toBeNull();
+    });
+
     it('defaults chain-id to ethereum mainnet when neither the prop nor the page gives one', () => {
         const contractAddress = '0x87D18Ee84e8f4f5709CBf3500179a4C601DA12cE';
         render(createTestComponent({ contractAddress }));

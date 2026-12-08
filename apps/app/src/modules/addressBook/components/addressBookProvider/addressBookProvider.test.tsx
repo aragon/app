@@ -1,8 +1,9 @@
 import { AddressOutput } from '@aragon/gov-ui-kit';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
+import type { ReactNode } from 'react';
 import { zeroAddress } from 'viem';
 import { ANY_ADDR } from '@/modules/settings/constants/permissionSentinels';
 import {
@@ -455,6 +456,45 @@ describe('<AddressBookProvider /> component', () => {
                 expect(getDaoSpy).not.toHaveBeenCalled();
             },
         );
+
+        it('never updates itself while a child that mounts the route DAO query renders', async () => {
+            useParamsSpy.mockReturnValue({
+                network: Network.BASE_MAINNET,
+                addressOrEns: daoAddress,
+            });
+            getWorkspaceListSpy.mockResolvedValue([]);
+            const consoleErrorSpy = jest.spyOn(console, 'error');
+            // As a layout hydrating the DAO does: the query is built with its data while the child renders.
+            const DaoChild = () => {
+                const { data } = useQuery({
+                    ...daoOptions({
+                        urlParams: {
+                            id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                        },
+                    }),
+                    initialData: dao,
+                    // Fresh, as hydrated data is: nothing is fetched.
+                    staleTime: Number.POSITIVE_INFINITY,
+                });
+
+                return <p>{data?.name}</p>;
+            };
+
+            const queryClient = new QueryClient();
+            const renderTree = (child?: ReactNode) => (
+                <ReactQueryWrapper client={queryClient}>
+                    <AddressBookProvider>{child}</AddressBookProvider>
+                </ReactQueryWrapper>
+            );
+            // The child mounts once the provider listens to the cache, as a page does under the root provider.
+            const { rerender } = render(renderTree());
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            rerender(renderTree(<DaoChild />));
+
+            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+            expect(consoleErrorSpy).not.toHaveBeenCalled();
+            consoleErrorSpy.mockRestore();
+        });
 
         it('leaves the route DAO out until the workspaces are loaded, so it never shows marked first', async () => {
             useParamsSpy.mockReturnValue({
