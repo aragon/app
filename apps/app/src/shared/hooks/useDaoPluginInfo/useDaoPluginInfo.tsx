@@ -84,7 +84,13 @@ export const useDaoPluginInfo = (
                           release,
                           build,
                       }),
-            definition: <AddressOutput address={address} href={pluginLink} />,
+            definition: (
+                <AddressOutput
+                    address={address}
+                    href={pluginLink}
+                    mode="address"
+                />
+            ),
         },
         {
             term: t('app.shared.daoPluginInfo.launchedAt'),

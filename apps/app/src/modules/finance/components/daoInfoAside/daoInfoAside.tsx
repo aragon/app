@@ -81,6 +81,7 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                         <AddressOutput
                             address={resolvedAddress}
                             href={pluginAddressLink}
+                            mode="address"
                         />
                     </DefinitionList.Item>
                 </DefinitionList.Container>

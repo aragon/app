@@ -37,7 +37,11 @@ export const AddressBookWrapper: React.FC<IAddressBookWrapperProps> = (
 };
 
 /**
- * Matches a settings definition that shows the address through `AddressOutput`, linked to `href` when given.
+ * Matches a settings definition that shows the address through `AddressOutput`, linked to `href` when given: a row
+ * labelled as an address shows the short address, its names in the popover.
  */
 export const addressDefinition = (address: string, href?: string) =>
-    expect.objectContaining({ type: AddressOutput, props: { address, href } });
+    expect.objectContaining({
+        type: AddressOutput,
+        props: { address, href, mode: 'address' },
+    });

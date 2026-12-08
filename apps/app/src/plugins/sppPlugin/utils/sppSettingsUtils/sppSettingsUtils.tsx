@@ -55,7 +55,13 @@ class SppSettingsUtils {
                 term: t(
                     'app.plugins.spp.sppGovernanceSettings.default.address',
                 ),
-                definition: <AddressOutput address={address} href={url} />,
+                definition: (
+                    <AddressOutput
+                        address={address}
+                        href={url}
+                        mode="address"
+                    />
+                ),
             },
         ];
 

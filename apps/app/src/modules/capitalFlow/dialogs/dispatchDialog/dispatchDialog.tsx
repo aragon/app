@@ -186,6 +186,7 @@ export const DispatchDialog: React.FC<IDispatchDialogProps> = (props) => {
                                 <AddressOutput
                                     address={policy.address}
                                     href={policyAddressLink}
+                                    mode="address"
                                 />
                             </DefinitionList.Item>
                         </DefinitionList.Container>

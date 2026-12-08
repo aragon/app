@@ -147,6 +147,7 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                                     address={address}
                                     chainId={networkDefinitions[network].id}
                                     href={safeHref}
+                                    mode="address"
                                 />
                             </DefinitionList.Item>
                             {description != null && description !== '' && (

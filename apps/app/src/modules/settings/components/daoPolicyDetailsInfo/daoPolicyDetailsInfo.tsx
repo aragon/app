@@ -126,7 +126,11 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
                     description={`${contractName} v${policy.release}.${policy.build}`}
                     term={t('app.settings.daoPolicyDetailsInfo.pluginAddress')}
                 >
-                    <AddressOutput address={policy.address} href={pluginLink} />
+                    <AddressOutput
+                        address={policy.address}
+                        href={pluginLink}
+                        mode="address"
+                    />
                 </DefinitionList.Item>
 
                 {/* Target */}
