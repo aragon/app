@@ -141,6 +141,10 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         safeServiceApi.safeTransactionService,
         'proposeSafeTransaction',
     );
+    const syncSafeTransactionSpy = jest.spyOn(
+        safeServiceApi.safeService,
+        'syncSafeTransaction',
+    );
     const findTransactionSpy = jest.spyOn(
         safeTransactionLookupUtils,
         'findTransaction',
@@ -236,6 +240,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
             t: (key: string) => key,
         } as ReturnType<typeof translationsProvider.useTranslations>);
         proposeSafeTransactionSpy.mockResolvedValue({});
+        syncSafeTransactionSpy.mockResolvedValue(undefined);
         mockSafe();
     });
 
@@ -244,6 +249,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         getSafeInfoSpy.mockReset();
         getSafeNextNonceSpy.mockReset();
         proposeSafeTransactionSpy.mockReset();
+        syncSafeTransactionSpy.mockReset();
         findTransactionSpy.mockReset();
         initReadOnlySpy.mockReset();
         initForOwnerSpy.mockReset();
@@ -417,7 +423,34 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('hands over to the caller once the created transaction is left', async () => {
+    it('waits for the accepted proposal to be synced before showing success', async () => {
+        let finishSync: (() => void) | undefined;
+        syncSafeTransactionSpy.mockReturnValue(
+            new Promise<void>((resolve) => {
+                finishSync = resolve;
+            }),
+        );
+        render(createTestComponent());
+
+        await userEvent.click(await confirmReview());
+
+        await waitFor(() =>
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: { network, address: safeAddress, safeTxHash },
+            }),
+        );
+        expect(
+            screen.queryByText(`${translationKey}.created`),
+        ).not.toBeInTheDocument();
+
+        finishSync?.();
+        expect(
+            await screen.findByText(`${translationKey}.created`),
+        ).toBeInTheDocument();
+    });
+
+    it('hands over to the caller after a successful proposal even when the sync fails', async () => {
+        syncSafeTransactionSpy.mockRejectedValue(new Error('Sync unavailable'));
         const onCreated = jest.fn();
         const close = jest.fn();
         const useDialogContextSpy = jest
@@ -684,6 +717,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
             await screen.findByText(`${translationKey}.created`),
         ).toBeInTheDocument();
         expect(proposeSafeTransactionSpy).toHaveBeenCalledTimes(1);
+        expect(syncSafeTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it('does not take another signature of the owner as proof that the proposal without an answer landed', async () => {
@@ -1039,6 +1073,9 @@ describe('<SafeCreateTransactionDialog /> component', () => {
 
         it('signs the rejection and proposes it as the connected owner', async () => {
             // The Safe executes the rejected nonce next, the usual case.
+            const rejectionHash = `0x${'8'.repeat(64)}`;
+            readOnlyKit.getTransactionHash.mockResolvedValue(rejectionHash);
+            ownerKit.getTransactionHash.mockResolvedValue(rejectionHash);
             ownerKit.getNonce.mockResolvedValue(4);
             render(createTestComponent({ actions: undefined, rejectedNonce }));
 
@@ -1057,13 +1094,20 @@ describe('<SafeCreateTransactionDialog /> component', () => {
                         operation: 0,
                         nonce: 4,
                     }),
-                    safeTxHash,
+                    safeTxHash: rejectionHash,
                     senderAddress: owner,
                     senderSignature: signature,
                     origin: 'Aragon',
                 },
             });
             expect(getSafeNextNonceSpy).not.toHaveBeenCalled();
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: {
+                    network,
+                    address: safeAddress,
+                    safeTxHash: rejectionHash,
+                },
+            });
         });
 
         it('refuses to sign once the Safe has used the rejected nonce, instead of moving the rejection to another one', async () => {

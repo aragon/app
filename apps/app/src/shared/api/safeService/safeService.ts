@@ -19,8 +19,15 @@ import type {
     IGetSafeTransactionHistoryParams,
     ISafeTransactionUrlParams,
     ISafeUrlParams,
+    ISyncSafeTransactionParams,
 } from './safeService.api';
 import { SafeServiceError } from './safeServiceError';
+
+/**
+ * How long the create dialog waits for the backend to store a new proposal. Keep it above the
+ * backend's own 4.5 s limit on the sync, so the backend answers first.
+ */
+const syncSafeTransactionTimeout = 5000;
 
 /**
  * Reads Safe state through Aragon's own backend at `/v2/safe/*`, not from the Safe transaction
@@ -42,6 +49,8 @@ class SafeService extends AragonBackendService {
         safeHistory: '/v2/safe/:network/:address/history',
         safeTransactionActions:
             '/v2/safe/:network/:address/transactions/:safeTxHash/actions',
+        syncSafeTransaction:
+            '/v2/safe/:network/:address/transactions/:safeTxHash/sync',
     };
 
     constructor() {
@@ -165,6 +174,18 @@ class SafeService extends AragonBackendService {
         }
 
         return response;
+    };
+
+    /** Asks the backend to read a transaction the Safe service just accepted and store it for the workspace list. */
+    syncSafeTransaction = async ({ urlParams }: ISyncSafeTransactionParams) => {
+        await this.request<void>(
+            this.urls.syncSafeTransaction,
+            { urlParams: this.buildTransactionUrlParams(urlParams) },
+            {
+                method: 'POST',
+                signal: AbortSignal.timeout(syncSafeTransactionTimeout),
+            },
+        );
     };
 
     /**

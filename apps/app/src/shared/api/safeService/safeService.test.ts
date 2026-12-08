@@ -22,6 +22,45 @@ describe('safe service', () => {
 
     const meta = generateSafeMeta();
 
+    it('syncs the exact hash through a bounded POST to the backend', async () => {
+        const safeTxHash = `0x${'AB'.repeat(32)}`;
+        requestSpy.mockResolvedValue(undefined);
+
+        await safeService.syncSafeTransaction({
+            urlParams: {
+                ...urlParams,
+                address: safeAddress.toLowerCase(),
+                safeTxHash,
+            },
+        });
+
+        expect(requestSpy).toHaveBeenCalledWith(
+            '/v2/safe/:network/:address/transactions/:safeTxHash/sync',
+            {
+                urlParams: {
+                    ...urlParams,
+                    safeTxHash: safeTxHash.toLowerCase(),
+                },
+            },
+            { method: 'POST', signal: expect.any(AbortSignal) },
+        );
+    });
+
+    it('rejects instead of throwing when the sync params cannot be built', async () => {
+        const sync = () =>
+            safeService.syncSafeTransaction({
+                urlParams: {
+                    ...urlParams,
+                    address: 'not-an-address',
+                    safeTxHash: `0x${'ab'.repeat(32)}`,
+                },
+            });
+
+        const result = sync();
+        await expect(result).rejects.toThrow();
+        expect(requestSpy).not.toHaveBeenCalled();
+    });
+
     it('getSafeInfo reads the safe from the backend, not the transaction service', async () => {
         const safeInfo = { ...generateSafeInfo(), meta };
         requestSpy.mockResolvedValue(safeInfo);
