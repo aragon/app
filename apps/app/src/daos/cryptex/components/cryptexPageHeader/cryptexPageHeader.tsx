@@ -7,6 +7,7 @@ import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { Carousel } from '@/shared/components/carousel';
 import { Container } from '@/shared/components/container';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import type { IDaoPageHeaderProps } from '@/shared/utils/daoUtils';
 import { getActions } from '../../constants/actions';
 import { CryptexActionItem } from './cryptexActionItem';
@@ -23,7 +24,8 @@ export const CryptexPageHeader: React.FC<ICryptexPageHeaderProps> = (props) => {
     const userName = useResolveAddressText(address);
 
     const { t } = useTranslations();
-    const actions = useMemo(() => getActions(dao), [dao]);
+    const route = useDaoRoute();
+    const actions = useMemo(() => getActions(dao, route), [dao, route]);
 
     const orbitHalf = ORBIT_SIZE / 2;
 

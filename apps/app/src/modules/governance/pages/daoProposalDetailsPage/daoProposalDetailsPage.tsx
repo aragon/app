@@ -52,10 +52,14 @@ export const DaoProposalDetailsPage: React.FC<
     } catch (error: unknown) {
         const parsedError = errorUtils.serialize(error);
         const errorNamespace = 'app.governance.daoProposalDetailsPage.error';
-        const actionLink =
-            route.kind === 'workspace'
-                ? workspaceUrlUtils.getSectionUrl('proposals', route)
-                : `/dao/${network}/${addressOrEns}/proposals`;
+        const actionLink = workspaceUrlUtils.getDaoSectionUrl(
+            route,
+            'proposals',
+            {
+                network,
+                address: addressOrEns,
+            },
+        )!;
 
         return (
             <Page.Error

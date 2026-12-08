@@ -52,10 +52,14 @@ export const DaoMemberDetailsPage: React.FC<
 
     if (!isAddress(rawAddress, { strict: false })) {
         const errorNamespace = 'app.governance.daoMemberDetailsPage.error';
-        const actionLink =
-            route.kind === 'workspace'
-                ? workspaceUrlUtils.getSectionUrl('members', route)
-                : `/dao/${network}/${addressOrEns}/members`;
+        const actionLink = workspaceUrlUtils.getDaoSectionUrl(
+            route,
+            'members',
+            {
+                network,
+                address: addressOrEns,
+            },
+        )!;
 
         return (
             <Page.Error
@@ -108,10 +112,11 @@ export const DaoMemberDetailsPage: React.FC<
         ) ?? visibleBodyPlugins[0];
 
     if (bodyPlugin == null) {
-        const membersUrl =
-            route.kind === 'workspace'
-                ? workspaceUrlUtils.getSectionUrl('members', route)
-                : daoUtils.getDaoUrl(dao, 'members')!;
+        const membersUrl = workspaceUrlUtils.getDaoSectionUrl(
+            route,
+            'members',
+            dao,
+        )!;
         return <RedirectToUrl url={membersUrl} />;
     }
 

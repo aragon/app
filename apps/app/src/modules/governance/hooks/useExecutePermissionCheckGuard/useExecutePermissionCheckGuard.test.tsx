@@ -7,6 +7,7 @@ import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnT
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as UseDaoExecutePermission from '@/shared/hooks/useDaoExecutePermission';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateReactQueryResultSuccess,
@@ -100,6 +101,27 @@ describe('useExecutePermissionCheckGuard hook', () => {
 
         expect(mockRouter.replace).toHaveBeenCalledWith(
             `/dao/${daoNetwork}/${daoAddress}/transactions`,
+        );
+    });
+
+    it('redirects to the transactions of the workspace selection inside a workspace', () => {
+        useDaoExecutePermissionSpy.mockReturnValue({
+            hasPermission: false,
+            isLoading: false,
+        });
+
+        renderHook(() => useExecutePermissionCheckGuard({ daoId: 'dao-id' }), {
+            wrapper: ({ children }) => (
+                <DaoRouteContext.Provider
+                    value={{ kind: 'workspace', ws: 'abc', scope: 'scope-id' }}
+                >
+                    {children}
+                </DaoRouteContext.Provider>
+            ),
+        });
+
+        expect(mockRouter.replace).toHaveBeenCalledWith(
+            '/transactions?ws=abc&scope=scope-id',
         );
     });
 

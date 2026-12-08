@@ -117,7 +117,8 @@ describe('<VoteProposalListItem /> component', () => {
 
             expect(screen.getByRole('link')).toHaveAttribute(
                 'href',
-                `/account/${Network.ETHEREUM_SEPOLIA}/${proposalAddress}/proposals/admin-1?ws=abc&scope=scope-id`,
+                // Proposal slugs are canonical in upper case, as `proposalUtils.getProposalSlug` builds them.
+                `/account/${Network.ETHEREUM_SEPOLIA}/${proposalAddress}/proposals/ADMIN-1?ws=abc&scope=scope-id`,
             );
         });
 

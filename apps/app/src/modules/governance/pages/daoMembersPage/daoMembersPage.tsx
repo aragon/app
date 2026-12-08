@@ -87,10 +87,11 @@ export const DaoMembersPage: React.FC<IDaoMembersPageProps> = async (props) => {
     );
 
     if (!plugins.length) {
-        const dashboardUrl =
-            route.kind === 'workspace'
-                ? workspaceUrlUtils.getSectionUrl('overview', route)
-                : daoUtils.getDaoUrl(dao, 'dashboard')!;
+        const dashboardUrl = workspaceUrlUtils.getDaoSectionUrl(
+            route,
+            'overview',
+            dao,
+        )!;
         return <RedirectToUrl url={dashboardUrl} />;
     }
 

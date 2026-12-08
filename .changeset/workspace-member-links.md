@@ -2,4 +2,4 @@
 "@aragon/app": patch
 ---
 
-Keep member and voter links inside the selected workspace, and open a voter's member page on the body the vote was cast with.
+Keep member, voter, Safe-blocker and DAO-header links, and the permission-guard and error-page fallbacks, inside the selected workspace. A voter's member page now opens on the body the vote was cast with.

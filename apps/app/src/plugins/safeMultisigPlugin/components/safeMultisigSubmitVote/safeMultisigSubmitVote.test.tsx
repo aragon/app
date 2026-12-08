@@ -21,6 +21,7 @@ import {
 } from '@/shared/api/daoService';
 import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -165,6 +166,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     const createTestComponent = (
         props?: Partial<ISafeMultisigSubmitVoteProps>,
         queryClient = new QueryClient(),
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ISafeMultisigSubmitVoteProps = {
             daoId: 'dao-id',
@@ -178,7 +180,9 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         return (
             <QueryClientProvider client={queryClient}>
                 <GukModulesProvider queryClient={queryClient}>
-                    <SafeMultisigSubmitVote {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <SafeMultisigSubmitVote {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </GukModulesProvider>
             </QueryClientProvider>
         );
@@ -187,7 +191,8 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     const renderCard = (
         props?: Partial<ISafeMultisigSubmitVoteProps>,
         queryClient?: QueryClient,
-    ) => render(createTestComponent(props, queryClient));
+        route?: DaoRoute,
+    ) => render(createTestComponent(props, queryClient, route));
 
     beforeEach(() => {
         usePermissionCheckGuardSpy.mockReturnValue({
@@ -853,6 +858,58 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         expect(screen.getByRole('link', { name: 'TLT-1' })).toHaveAttribute(
             'href',
             '/dao/ethereum-sepolia/0x0000000000000000000000000000000000000099/proposals/TLT-1',
+        );
+    });
+
+    it('links the proposal occupying the current nonce to its workspace account page inside a workspace', () => {
+        const blockerDaoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const blockerDao = generateDao({
+            id: 'other-dao',
+            address: blockerDaoAddress.toLowerCase(),
+            network: Network.ETHEREUM_SEPOLIA,
+            plugins: [
+                generateDaoPlugin({
+                    address: '0x0000000000000000000000000000000000000077',
+                    interfaceType: PluginInterfaceType.MULTISIG,
+                    slug: 'tlt',
+                }),
+            ],
+        });
+        useDaoSpy.mockReturnValue({
+            data: blockerDao,
+        } as UseQueryResult<IDao, Error>);
+        useSafeBodyStateSpy.mockReturnValue({
+            ...baseState,
+            safeInfo: generateSafeInfo({
+                address: safeAddress,
+                owners: [owner],
+                threshold: 2,
+                nonce: '7',
+            }),
+            pendingReport: createPendingReport({
+                confirmations: [],
+                confirmationsRequired: 2,
+                nonce: '8',
+            }),
+            nonceDistance: 1,
+            nonceBlockerReport: {
+                daoId: 'other-dao',
+                bodyId: '0x0000000000000000000000000000000000000077',
+                proposalId: 1,
+                stageId: 0,
+                resultType: 1,
+            },
+        });
+
+        renderCard(undefined, undefined, {
+            kind: 'workspace',
+            ws: 'abc',
+            scope: 'scope-id',
+        });
+
+        expect(screen.getByRole('link', { name: 'TLT-1' })).toHaveAttribute(
+            'href',
+            `/account/ethereum-sepolia/${blockerDaoAddress}/proposals/TLT-1?ws=abc&scope=scope-id`,
         );
     });
 

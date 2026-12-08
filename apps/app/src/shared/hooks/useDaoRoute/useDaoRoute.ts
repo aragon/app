@@ -1,27 +1,43 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { type DaoRoute, readDaoRoute } from './daoRoute';
 
+/**
+ * Route a dialog was opened on, provided by `DialogRoot` to the dialog it renders. Null outside a dialog.
+ */
 export const DaoRouteContext = createContext<DaoRoute | null>(null);
 
-/** Dialogs inherit their opening route. Other consumers can resolve their current App Router URL. */
+/**
+ * Route the links of a component are built for: inside a dialog, the route the dialog was opened on; anywhere else,
+ * the route of the current URL. The URL route keeps its identity until the URL changes, so it can be a dependency.
+ * @returns The route.
+ */
 export const useDaoRoute = (): DaoRoute => {
-    const route = useContext(DaoRouteContext);
+    const contextRoute = useContext(DaoRouteContext);
     const pathname = usePathname();
-    const search = useSearchParams();
-    if (route != null) {
-        return route;
-    }
+    const searchParams = useSearchParams();
+
     const path = pathname ?? globalThis.location?.pathname;
-    if (path == null) {
+    const search =
+        searchParams?.toString() ?? globalThis.location?.search ?? '';
+
+    const urlRoute = useMemo(
+        () =>
+            path == null
+                ? undefined
+                : readDaoRoute(path, new URLSearchParams(search)),
+        [path, search],
+    );
+
+    const route = contextRoute ?? urlRoute;
+
+    if (route == null) {
         throw new Error(
             'A DAO route requires a route provider or the current pathname.',
         );
     }
-    return readDaoRoute(
-        path,
-        search ?? new URLSearchParams(globalThis.location?.search),
-    );
+
+    return route;
 };

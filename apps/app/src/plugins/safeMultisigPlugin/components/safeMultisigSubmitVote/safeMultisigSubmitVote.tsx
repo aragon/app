@@ -20,6 +20,7 @@ import { SafeDialogId } from '@/modules/safe/constants';
 import type { ISafeProposalTransactionDialogParams } from '@/modules/safe/dialogs/safeProposalTransactionDialog';
 import { SafeTransactionState } from '@/modules/safe/types';
 import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { ISppVotingTerminalBodyVoteDefaultProps } from '@/plugins/sppPlugin/components/sppVotingTerminal/components/sppVotingTerminalBodyVoteDefault';
 import { sppStageUtils } from '@/plugins/sppPlugin/utils/sppStageUtils';
 import {
@@ -32,6 +33,7 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Link } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useSafeMultisigBodyState } from '../../hooks/useSafeMultisigBodyState';
 
 export interface ISafeMultisigSubmitVoteProps
@@ -54,6 +56,7 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
         chainId: networkDefinitions[proposal.network].id,
     });
     const { open } = useDialogContext();
+    const route = useDaoRoute();
     const queryClient = useQueryClient();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [bundleExecution, setBundleExecution] = useState(true);
@@ -187,9 +190,14 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
         nonceBlockerReport != null
             ? proposalUtils.getProposalSlug(blockerReportParams, blockerDao)
             : undefined;
+    // The report names the proposal by plugin and ID only, so it is linked under the DAO the report names.
     const blockerProposalUrl =
-        blockerProposalSlug != null
-            ? proposalUtils.getProposalUrl(blockerReportParams, blockerDao)
+        blockerProposalSlug != null && blockerDao != null
+            ? workspaceUrlUtils.getDaoAccountUrl(
+                  route,
+                  blockerDao,
+                  `proposals/${blockerProposalSlug}`,
+              )
             : undefined;
 
     /**
