@@ -22,9 +22,13 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      */
     breadcrumbsTag?: IBreadcrumbsProps['tag'];
     /**
-     * Title of the page.
+     * Title of the page. An address shows as the address widget, with its name and popover.
      */
     title?: string;
+    /**
+     * The own name of the entity whose address is the title (a DAO's name), given to the address widget as `name`.
+     */
+    titleName?: string;
     /**
      * Description of the page.
      */
@@ -46,6 +50,7 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
 export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
     const {
         title,
+        titleName,
         description,
         stats,
         avatar,
@@ -78,7 +83,10 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                             <Heading as="h1" typeClassName="type-title-page">
                                 {title != null &&
                                 addressUtils.isAddress(title) ? (
-                                    <AddressOutput address={title} />
+                                    <AddressOutput
+                                        address={title}
+                                        name={titleName}
+                                    />
                                 ) : (
                                     title
                                 )}

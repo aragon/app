@@ -6,6 +6,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import translations from '@/assets/locales/en.json';
 import { Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao } from '@/shared/testUtils';
@@ -57,6 +58,22 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
             screen.getByText(/workspaceSelectAccountDialogItem.type.safe/),
         ).toBeInTheDocument();
         expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    });
+
+    it('tags an Aragon account "OSx"', () => {
+        render(
+            createTestComponent({
+                account: { ...account, type: WorkspaceAccountType.DAO },
+            }),
+        );
+
+        expect(
+            screen.getByText(/workspaceSelectAccountDialogItem.type.dao/),
+        ).toBeInTheDocument();
+        expect(
+            translations.app.workspace.workspaceSelectAccountDialogItem.type
+                .dao,
+        ).toBe('OSx');
     });
 
     it('displays the name the accounts API resolved', () => {

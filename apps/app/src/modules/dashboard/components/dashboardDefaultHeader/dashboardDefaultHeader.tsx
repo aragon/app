@@ -49,7 +49,8 @@ export const DashboardDefaultHeader: React.FC<IDashboardDefaultHeaderProps> = (
             description={dao.description}
             reserveAvatarSpace={true}
             stats={stats}
-            title={dao.name?.trim() || dao.address}
+            title={dao.address}
+            titleName={dao.name?.trim() || undefined}
         />
     );
 };

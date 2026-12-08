@@ -4672,7 +4672,7 @@
       },
       "workspaceAccountItem": {
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         },
         "menu": "More",
@@ -4907,7 +4907,7 @@
       "workspaceSelectAccountDialogItem": {
         "notEligible": "Not eligible",
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         }
       },

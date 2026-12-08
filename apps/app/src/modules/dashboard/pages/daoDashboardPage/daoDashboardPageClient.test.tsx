@@ -120,6 +120,7 @@ describe('<DaoDashboardPageClient /> component', () => {
     it('fetches and renders the dao name and description, without its avatar', () => {
         const daoId = 'test-id';
         const dao = generateDao({
+            address: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
             name: 'Dao name',
             description: 'Dao description',
             avatar: 'ipfs://avatar-cid',
