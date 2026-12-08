@@ -831,9 +831,7 @@ describe('address resolution', () => {
             // Your name wins over the given one.
             expect(texts(entriesOf([a, 0, own('Ops')]), 'Lido DAO')).toEqual(['Ops']);
             // With no name of yours, the given one shows, read as the resolved name it equals.
-            expect(
-                texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]), 'lido dao'),
-            ).toEqual(['Lido DAO']);
+            expect(texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]), 'lido dao')).toEqual(['Lido DAO']);
             expect(texts(new Map(), 'Lido DAO')).toEqual(['Lido DAO']);
             // A given name equal to yours for another address needs a warning plain text cannot show.
             expect(texts(entriesOf([b, 0, own('Treasury')]), 'Treasury')).toEqual([undefined]);
