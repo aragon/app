@@ -3,7 +3,12 @@ import type {
     IRequestUrlBodyParams,
     IRequestUrlParams,
 } from '@/shared/api/httpService';
-import type { IWorkspace, IWorkspaceAccount } from './domain';
+import type { IWorkspaceAliasInput } from '../../utils/workspaceAliasUtils';
+import type {
+    IWorkspace,
+    IWorkspaceAccount,
+    IWorkspaceAccountDetails,
+} from './domain';
 
 export interface IGetWorkspaceUrlParams {
     /**
@@ -31,6 +36,10 @@ export interface IAddWorkspaceAccountBody {
      * Account to append to the workspace.
      */
     account: IWorkspaceAccount;
+    /**
+     * Name and details of the account, saved as the alias of its address on its network.
+     */
+    details?: IWorkspaceAccountDetails;
 }
 
 export interface IAddWorkspaceAccountParams
@@ -47,6 +56,10 @@ export interface IAddWorkspaceAccountsBody {
      * Accounts to append to the workspace, in order. An empty list leaves the workspace unchanged.
      */
     accounts: IWorkspaceAccount[];
+    /**
+     * Name and details of the new accounts that have them, by account ID, saved as their aliases.
+     */
+    details?: Record<string, IWorkspaceAccountDetails>;
 }
 
 export interface IAddWorkspaceAccountsParams
@@ -97,6 +110,18 @@ export interface IRemoveWorkspaceAccountParams
         IRemoveWorkspaceAccountBody
     > {}
 
+export interface IUpsertWorkspaceAliasParams
+    extends IRequestUrlBodyParams<
+        IGetWorkspaceUrlParams,
+        IWorkspaceAliasInput
+    > {}
+
+export interface IRemoveWorkspaceAliasParams
+    extends IRequestUrlBodyParams<
+        IGetWorkspaceUrlParams,
+        Pick<IWorkspaceAliasInput, 'address' | 'network'>
+    > {}
+
 /**
  * A single workspace as exported to a file, without its ID so an import is assigned a new one.
  */
@@ -104,7 +129,7 @@ export interface IWorkspaceExport {
     /**
      * Version of the export format.
      */
-    version: 1;
+    version: 3;
     /**
      * The exported workspace.
      */

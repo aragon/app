@@ -1,4 +1,5 @@
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     DefinitionList,
@@ -62,17 +63,15 @@ export const DaoPluginInfo: React.FC<IDaoPlugInfoProps> = (props) => {
                 {hasLinkedAccounts && targetAddress != null && (
                     <DefinitionList.Item
                         description={targetName}
-                        link={{
-                            href: buildEntityUrl({
-                                type: ChainEntityType.ADDRESS,
-                                id: targetAddress,
-                            }),
-                            isExternal: true,
-                            isOnchainEntity: true,
-                        }}
                         term={t('app.settings.daoPolicyDetailsInfo.target')}
                     >
-                        {targetAddress}
+                        <AddressOutput
+                            address={targetAddress}
+                            href={buildEntityUrl({
+                                type: ChainEntityType.ADDRESS,
+                                id: targetAddress,
+                            })}
+                        />
                     </DefinitionList.Item>
                 )}
 

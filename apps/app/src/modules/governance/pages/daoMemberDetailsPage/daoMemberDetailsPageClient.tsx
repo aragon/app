@@ -1,20 +1,16 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     ChainEntityType,
     DateFormat,
     DefinitionList,
     formatterUtils,
     MemberAvatar,
+    useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import { useBlock } from 'wagmi';
-import {
-    ensRecordKeys,
-    useEnsAvatar,
-    useEnsName,
-    useEnsProfileRecords,
-} from '@/modules/ens';
+import { ensRecordKeys, useEnsName, useEnsProfileRecords } from '@/modules/ens';
 import { DaoList } from '@/modules/explore/components/daoList';
 import { useEfpStats } from '@/modules/governance/api/efpService';
 import { EfpCard } from '@/modules/governance/components/efpCard';
@@ -175,10 +171,13 @@ export const DaoMemberDetailsPageClient: React.FC<
     );
 
     const { data: ensName } = useEnsName(address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
+    // The name of the member from the address book (ENS with the Aragon registry suffix stripped). The ENS name above,
+    // given only when its forward record points back to the address, keys the profile records: the address book has none.
+    // Without a name, the breadcrumb shows the short address and the title the full one.
+    const memberName = useResolveAddressText(address);
+    const title = useResolveAddressText(address, undefined, {
+        showCompleteAddress: true,
     });
     const memberLinks = {
         github: ensRecords?.[ensRecordKeys.github],
@@ -205,9 +204,6 @@ export const DaoMemberDetailsPageClient: React.FC<
         },
     };
     const memberData = member ?? fallbackMember;
-
-    const truncatedAddress = addressUtils.truncateAddress(address);
-    const memberName = displayName ?? truncatedAddress;
 
     const addressUrl = buildEntityUrl({
         type: ChainEntityType.ADDRESS,
@@ -264,17 +260,10 @@ export const DaoMemberDetailsPageClient: React.FC<
     return (
         <>
             <Page.Header
-                avatar={
-                    <MemberAvatar
-                        address={address}
-                        avatarSrc={ensAvatar ?? undefined}
-                        ensName={ensName ?? undefined}
-                        size="2xl"
-                    />
-                }
+                avatar={<MemberAvatar address={address} size="2xl" />}
                 breadcrumbs={pageBreadcrumbs}
                 description={ensRecords?.description ?? undefined}
-                title={displayName ?? address}
+                title={title}
             />
             <Page.Content>
                 <Page.Main>
@@ -325,30 +314,15 @@ export const DaoMemberDetailsPageClient: React.FC<
                     >
                         <DefinitionList.Container>
                             <DefinitionList.Item
-                                link={{
-                                    href: addressUrl,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.address',
                                 )}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    href={addressUrl}
+                                />
                             </DefinitionList.Item>
-                            {ensName && addressUrl && (
-                                <DefinitionList.Item
-                                    copyValue={address}
-                                    link={{
-                                        href: addressUrl,
-                                        isOnchainEntity: true,
-                                    }}
-                                    term={t(
-                                        'app.governance.daoMemberDetailsPage.aside.details.ens',
-                                    )}
-                                >
-                                    {ensName}
-                                </DefinitionList.Item>
-                            )}
                             <DefinitionList.Item
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.firstActivity',

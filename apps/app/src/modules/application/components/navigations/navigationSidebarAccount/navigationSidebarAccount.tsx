@@ -1,11 +1,11 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     Button,
-    type ICompositeAddress,
     Icon,
     IconType,
+    type IWalletUser,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -21,7 +21,7 @@ export interface INavigationSidebarAccountProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress;
+    user?: IWalletUser;
     /**
      * Opens the connect-wallet flow while no wallet is connected.
      */
@@ -56,8 +56,6 @@ export const NavigationSidebarAccount: React.FC<
         );
     }
 
-    const truncatedAddress = addressUtils.truncateAddress(user.address);
-
     return (
         <NavigationUserMenu todos={todos}>
             <button
@@ -68,22 +66,29 @@ export const NavigationSidebarAccount: React.FC<
                 type="button"
             >
                 <span className="relative flex shrink-0">
-                    <MemberAvatar
-                        address={user.address}
-                        ensName={user.name}
-                        size="md"
-                    />
+                    <MemberAvatar address={user.address} size="md" />
                     {todos != null && (
                         <NavigationTodoCount count={todos.count} />
                     )}
                 </span>
                 <span className="flex min-w-0 grow flex-col">
                     <span className="truncate type-control--tall-line text-surface-primary">
-                        {user.name ?? truncatedAddress}
+                        {user.name ?? (
+                            <AddressOutput
+                                address={user.address}
+                                hasInteractiveAncestor={true}
+                                popover={false}
+                            />
+                        )}
                     </span>
                     {user.name != null && (
                         <span className="truncate type-supporting--compact-detail text-surface-secondary">
-                            {truncatedAddress}
+                            <AddressOutput
+                                address={user.address}
+                                hasInteractiveAncestor={true}
+                                mode="address"
+                                popover={false}
+                            />
                         </span>
                     )}
                 </span>

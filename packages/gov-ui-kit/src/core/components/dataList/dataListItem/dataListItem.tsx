@@ -46,10 +46,11 @@ export const DataListItem: React.FC<IDataListItemProps> = (props) => {
     // The wrapper is display-contents so children lay out as direct children of the item, keeping consumer
     // flex/grid classes working. Nested interactive elements are raised above the overlay link/button, and the
     // item root isolates them so their stacking stays contained within the row instead of escaping over page chrome
-    // (e.g. a sticky navigation).
+    // (e.g. a sticky navigation). The hover trigger of an address is raised too, so its popover opens in a row, with the
+    // pointer of the row; a click on it does not follow the row.
     const interactiveContent = (
         <div
-            className="pointer-events-none contents [&_[role=button]]:pointer-events-auto [&_[role=button]]:relative [&_[role=button]]:z-10 [&_a]:pointer-events-auto [&_a]:relative [&_a]:z-10 [&_button]:pointer-events-auto [&_button]:relative [&_button]:z-10"
+            className="pointer-events-none contents [&_[data-address-trigger]]:pointer-events-auto [&_[data-address-trigger]]:relative [&_[data-address-trigger]]:z-10 [&_[data-address-trigger]]:cursor-pointer [&_[role=button]]:pointer-events-auto [&_[role=button]]:relative [&_[role=button]]:z-10 [&_a]:pointer-events-auto [&_a]:relative [&_a]:z-10 [&_button]:pointer-events-auto [&_button]:relative [&_button]:z-10"
             id={contentId}
         >
             {children}

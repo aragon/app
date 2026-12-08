@@ -3,7 +3,7 @@ import { addressUtils, ensUtils } from '@aragon/gov-ui-kit';
 import { getAddress, isAddress } from 'viem';
 import { normalize } from 'viem/ens';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
-import type { Network } from '@/shared/api/daoService';
+import type { IDao, Network } from '@/shared/api/daoService';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import {
@@ -371,31 +371,13 @@ class WorkspaceUtils {
     };
 
     /**
-     * Returns the name of an account, or undefined when it has none.
-     *
-     * The metadata is what the workspace owner called this account, so it wins over the indexed DAO name.
-     * @param account - Account as stored on the registry.
-     * @param accountInfo - Account as resolved by the accounts API, undefined while the lookup is pending.
-     * @returns The name of the account, or undefined when neither source has one.
+     * The DAO's own name of an account, given to the address widget and to the account texts: the indexed DAO's,
+     * else the accounts API's. An empty one, which the backend returns for unnamed DAOs, is no name.
      */
-    getAccountName = (
-        account: IWorkspaceAccount,
+    getDaoName = (
         accountInfo?: IWorkspaceAccountInfo,
-    ): string | undefined =>
-        account.metadata?.name ?? accountInfo?.name ?? undefined;
-
-    /**
-     * Returns how an account should be labelled, falling back to its truncated address when it has no name.
-     * @param account - Account as stored on the registry.
-     * @param accountInfo - Account as resolved by the accounts API, undefined while the lookup is pending.
-     * @returns The label of the account.
-     */
-    getAccountLabel = (
-        account: IWorkspaceAccount,
-        accountInfo?: IWorkspaceAccountInfo,
-    ): string =>
-        this.getAccountName(account, accountInfo) ??
-        addressUtils.truncateAddress(account.address);
+        dao?: Pick<IDao, 'name'>,
+    ) => dao?.name || accountInfo?.name || undefined;
 
     /**
      * Finds the account resolved by the API for the given network and address. The API removes duplicates and

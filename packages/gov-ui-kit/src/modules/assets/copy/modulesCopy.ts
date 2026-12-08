@@ -96,6 +96,7 @@ export const modulesCopy = {
     proposalDataListItemStructure: {
         by: 'by',
         creators: 'creators',
+        you: 'You',
     },
     proposalVotingTabs: {
         BREAKDOWN: 'Breakdown',

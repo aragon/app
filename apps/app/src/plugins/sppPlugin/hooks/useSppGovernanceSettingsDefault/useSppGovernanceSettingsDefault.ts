@@ -1,5 +1,4 @@
-import { ChainEntityType } from '@aragon/gov-ui-kit';
-import { useEnsName } from '@/modules/ens';
+import { ChainEntityType, useResolveAddressTexts } from '@aragon/gov-ui-kit';
 import type { IUseGovernanceSettingsParams } from '@/modules/settings/types';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -19,7 +18,9 @@ export const useSppGovernanceSettingsDefault = (
 
     const { buildEntityUrl } = useDaoChain({ network: dao?.network });
 
-    const { data: bodyName } = useEnsName(pluginAddress);
+    // The name row shows only when the address book or ENS names the body with a name plain text can show; the address
+    // row always shows.
+    const [name] = useResolveAddressTexts([{ address: pluginAddress }]);
     const url = buildEntityUrl({
         type: ChainEntityType.ADDRESS,
         id: pluginAddress,
@@ -28,7 +29,7 @@ export const useSppGovernanceSettingsDefault = (
     return sppSettingsUtils.parseDefaultSettings({
         t,
         address: pluginAddress,
-        name: bodyName ?? undefined,
+        name,
         url,
     });
 };

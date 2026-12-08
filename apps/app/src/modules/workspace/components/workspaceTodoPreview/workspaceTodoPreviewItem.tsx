@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    addressUtils,
     Button,
     DateFormat,
     formatterUtils,
@@ -8,9 +9,11 @@ import {
     StateSkeletonCircular,
 } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WorkspaceAccountType } from '../../api/workspaceService';
+import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import {
     type IWorkspaceTodoItem,
     type IWorkspaceTodoProposalItem,
@@ -18,10 +21,10 @@ import {
     WorkspaceTodoType,
 } from '../../hooks/useWorkspaceTodoData';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
 export interface IWorkspaceTodoPreviewItemProps {
@@ -125,11 +128,13 @@ const buildTransactionDisplay = (
     todo: IWorkspaceTodoTransactionItem,
     params: IWorkspaceUrlParams,
     t: TranslationFunction,
+    accountName?: string,
+    accountAvatar?: string,
 ): IWorkspaceTodoPreviewDisplay => {
     const { account, transaction, hasNonceRival } = todo;
 
     const meta = t('app.workspace.workspaceTodoPreview.transaction.meta', {
-        account: workspaceUtils.getAccountLabel(account),
+        account: accountName ?? addressUtils.truncateAddress(account.address),
         count: transaction.confirmations.length,
         required: workspaceTodoUtils.getRequiredSignatures(todo),
     });
@@ -140,8 +145,8 @@ const buildTransactionDisplay = (
     return {
         avatar: (
             <WorkspaceAccountAvatar
-                avatar={account.metadata?.avatar}
-                name={workspaceUtils.getAccountName(account)}
+                avatar={accountAvatar}
+                name={accountName}
                 type={account.type}
             />
         ),
@@ -175,10 +180,25 @@ export const WorkspaceTodoPreviewItem: React.FC<
     const { ws, scope } = useWorkspaceUrlParams();
     const params = { ws, scope };
 
+    const transactionAccount =
+        todo.type === WorkspaceTodoType.PROPOSAL ? undefined : todo.account;
+    const accountName = useWorkspaceAccountName(transactionAccount);
+    const accountAvatar = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        transactionAccount?.address,
+        transactionAccount?.network,
+    )?.avatar;
+
     const { avatar, title, meta, action } =
         todo.type === WorkspaceTodoType.PROPOSAL
             ? buildProposalDisplay(todo, params, t)
-            : buildTransactionDisplay(todo, params, t);
+            : buildTransactionDisplay(
+                  todo,
+                  params,
+                  t,
+                  accountName,
+                  accountAvatar,
+              );
 
     return (
         <div className={rowClassName}>

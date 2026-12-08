@@ -22,6 +22,7 @@ export const WorkspaceTodosPageClient: React.FC<
     // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const { activeOption, scopedAccounts, isPending, isAllAccounts } =
         useWorkspaceAccountOptions();
+    const activeOptionText = activeOption?.label ?? '';
 
     return (
         <Page.Content>
@@ -40,7 +41,7 @@ export const WorkspaceTodosPageClient: React.FC<
                         title={
                             activeOption?.account == null
                                 ? undefined
-                                : activeOption.label
+                                : activeOptionText
                         }
                     />
                 )}

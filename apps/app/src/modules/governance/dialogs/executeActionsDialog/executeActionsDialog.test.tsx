@@ -7,13 +7,20 @@ import { Network } from '@/shared/api/daoService';
 import * as BlockNavigation from '@/shared/components/blockNavigationContext';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider/dialogProvider';
+import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import {
+    AddressBookWrapper,
+    expectSigningAddress,
+} from '@/shared/testUtils/addressBookTestUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { testLogger } from '@/test/utils';
+import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import { governanceDialogsDefinitions } from '../../constants/governanceDialogsDefinitions';
 import { ExecuteActionsDialog } from './executeActionsDialog';
 import type {
     IExecuteActionsDialogParams,
@@ -27,6 +34,20 @@ jest.mock('next/navigation', () => ({
 jest.mock('@tanstack/react-query', () => ({
     __esModule: true,
     ...jest.requireActual<typeof ReactQuery>('@tanstack/react-query'),
+}));
+
+const shownAddress = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+
+// Puts an address in the dialog's content, to check how it shows there.
+jest.mock('@/shared/components/networkSwitchAlert', () => ({
+    NetworkSwitchAlert: () => {
+        const { AddressOutput } =
+            jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+                '@aragon/gov-ui-kit',
+            );
+
+        return <AddressOutput address={shownAddress} />;
+    },
 }));
 
 describe('<ExecuteActionsDialog /> component', () => {
@@ -115,6 +136,24 @@ describe('<ExecuteActionsDialog /> component', () => {
         expect(
             screen.getByText(/executeActionsDialog.step.submit.label/),
         ).toBeInTheDocument();
+    });
+
+    it('shows an address in its content with its name, and the full address in the popover', async () => {
+        render(
+            <AddressBookWrapper names={{ [shownAddress]: 'Treasury' }}>
+                <DialogAddressBoundary
+                    definition={
+                        governanceDialogsDefinitions[
+                            GovernanceDialogId.EXECUTE_ACTIONS
+                        ]
+                    }
+                >
+                    {createTestComponent()}
+                </DialogAddressBoundary>
+            </AddressBookWrapper>,
+        );
+
+        await expectSigningAddress('Treasury', shownAddress);
     });
 
     it('auto-prepares the transaction once the DAO is loaded', async () => {

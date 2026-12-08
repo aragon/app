@@ -19,8 +19,10 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import {
+    type IAddWorkspaceAccountsParams,
     type IWorkspace,
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     useAddWorkspaceAccounts,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
@@ -30,6 +32,7 @@ import {
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
+import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
@@ -64,6 +67,10 @@ export const WorkspaceGettingStarted: React.FC<
     } = useWorkspaceAccountSuggestions(address);
 
     const [selected, setSelected] = useState<IWorkspaceAccount[]>([]);
+    // The name and details of the accounts created here, by account ID: saved as their aliases.
+    const [createdDetails, setCreatedDetails] = useState<
+        Record<string, IWorkspaceAccountDetails>
+    >({});
     const [isAddressViewOpen, setIsAddressViewOpen] = useState(false);
     // An account added by address or created stays listed even unchecked, so the list is no longer empty.
     const [hasKeptAccount, setHasKeptAccount] = useState(false);
@@ -107,10 +114,17 @@ export const WorkspaceGettingStarted: React.FC<
     };
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
+    const nameSafes = useWorkspaceNameSafes();
     const handleCreateAccount = () =>
         openCreateAccount({
-            onCreated: (account) => {
+            onCreated: (account, details) => {
                 setHasKeptAccount(true);
+                if (details != null) {
+                    setCreatedDetails((current) => ({
+                        ...current,
+                        [account.id]: details,
+                    }));
+                }
                 setSelected((current) =>
                     current.some((selected) =>
                         workspaceUtils.isSameNetworkAddress(selected, account),
@@ -121,7 +135,10 @@ export const WorkspaceGettingStarted: React.FC<
             },
         });
 
-    const handleSuccess = async (workspace: IWorkspace) => {
+    const handleSuccess = async (
+        workspace: IWorkspace,
+        { body: { accounts } }: IAddWorkspaceAccountsParams,
+    ) => {
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspace({
@@ -133,10 +150,17 @@ export const WorkspaceGettingStarted: React.FC<
             }),
         ]);
         workspaceOnboardingUtils.markOnboardingDone();
-        // The workspace layout greets the user on arrival.
-        workspaceWelcomeUtils.markPendingWelcome();
-        // The default workspace, which a URL without `ws` opens.
-        router.replace(workspaceUrlUtils.getSectionUrl('overview'));
+        // The Safes not created here are named first: the greeting on arrival would replace their dialog.
+        nameSafes(
+            workspace.id,
+            accounts.filter((account) => createdDetails[account.id] == null),
+            () => {
+                // The workspace layout greets the user on arrival.
+                workspaceWelcomeUtils.markPendingWelcome();
+                // The default workspace, which a URL without `ws` opens.
+                router.replace(workspaceUrlUtils.getSectionUrl('overview'));
+            },
+        );
     };
 
     // A ref, as a second click can land before the pending state renders.
@@ -164,7 +188,7 @@ export const WorkspaceGettingStarted: React.FC<
         isAddingRef.current = true;
         addWorkspaceAccounts({
             urlParams: { id: workspaceId },
-            body: { accounts },
+            body: { accounts, details: createdDetails },
         });
     };
 

@@ -1,18 +1,21 @@
 'use client';
 
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     Collapsible,
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { Page } from '@/shared/components/page';
 import { type IStatCardProps, StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 
 export interface IWorkspaceSafeAsideCardProps {
     /**
@@ -35,13 +38,13 @@ export interface IWorkspaceSafeAsideCardProps {
  * stats, chain, address and Octav link. Each page passes its own stats, so the same card serves the transactions and
  * assets pages.
  *
- * A Safe has no on-chain metadata, so the description is the one stored on the workspace account.
+ * A Safe has no on-chain metadata, so the description is your name's for it.
  */
 export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
     props,
 ) => {
     const { account, title, stats } = props;
-    const { network, address, metadata } = account;
+    const { network, address } = account;
 
     const { t } = useTranslations();
 
@@ -53,7 +56,9 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
 
     const octavLink = `https://pro.octav.fi/?addresses=${address}`;
 
-    const description = metadata?.description?.trim();
+    const description = workspaceAliasUtils
+        .find(useCurrentWorkspace()?.aliases, address, network)
+        ?.description?.trim();
 
     return (
         <Page.AsideCard title={title}>
@@ -85,15 +90,13 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
                     {networkDefinitions[network].name}
                 </DefinitionList.Item>
                 <DefinitionList.Item
-                    copyValue={address}
-                    link={{
-                        href: addressLink,
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t('app.finance.transactionLinkedAccountInfo.address')}
                 >
-                    {address}
+                    <AddressOutput
+                        address={address}
+                        chainId={networkDefinitions[network].id}
+                        href={addressLink}
+                    />
                 </DefinitionList.Item>
             </DefinitionList.Container>
             <div className="flex flex-col items-center gap-y-related pt-group">

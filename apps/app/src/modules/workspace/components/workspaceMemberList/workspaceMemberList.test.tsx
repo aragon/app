@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -251,9 +251,7 @@ describe('<WorkspaceMemberList /> component', () => {
         expect(tabs.map((tab) => tab.textContent)).toEqual([
             'app.workspace.workspaceMemberList.groupTab',
             'app.workspace.workspaceMemberList.pluginTab (dao=Only DAO,plugin=Body)',
-            workspaceUtils.getAccountLabel(
-                buildAccount(safeAddress, WorkspaceAccountType.SAFE),
-            ),
+            addressUtils.truncateAddress(safeAddress),
         ]);
     });
 

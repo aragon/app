@@ -17,7 +17,7 @@ export type IProposalDataListItemStructureProps = IDataListItemProps &
          */
         tag?: string;
         /**
-         * Publisher(s) address (and optional ENS name and profile link)
+         * Publisher(s) address and optional profile link. The address widget names each publisher.
          */
         publisher: IPublisher | IPublisher[];
         /**

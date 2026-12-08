@@ -32,9 +32,14 @@ export const capitalFlowDialogsDefinitions: Record<
         Component: RouterSelectorDialog,
         size: 'lg',
     },
-    [CapitalFlowDialogId.DISPATCH]: { Component: DispatchDialog, size: 'lg' },
+    [CapitalFlowDialogId.DISPATCH]: {
+        Component: DispatchDialog,
+        addressDisplayBoundary: true,
+        size: 'lg',
+    },
     [CapitalFlowDialogId.DISPATCH_SIMULATION]: {
         Component: DispatchSimulationDialog,
+        addressDisplayBoundary: true,
         size: 'lg',
     },
     [CapitalFlowDialogId.DISPATCH_TRANSACTION]: {

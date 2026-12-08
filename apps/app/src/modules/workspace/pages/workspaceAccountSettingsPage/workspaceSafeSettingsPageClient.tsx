@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     addressUtils,
     Card,
     ChainEntityType,
@@ -8,6 +9,7 @@ import {
     DefinitionList,
     type IDefinitionSetting,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { safeSettingsUtils } from '@/modules/safe/utils/safeSettingsUtils';
 import type { Network } from '@/shared/api/daoService';
@@ -16,11 +18,9 @@ import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { useWorkspace } from '../../api/workspaceService';
-import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceSafeSettingsPageClientProps {
     /**
@@ -54,21 +54,9 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
 
     const { t } = useTranslations();
     const { ws } = useWorkspaceUrlParams();
-    const workspaceId = useCurrentWorkspaceId();
-    const { data: workspace } = useWorkspace({
-        urlParams: { id: workspaceId },
-    });
     const { buildEntityUrl } = useDaoChain({ network });
 
     const address = addressUtils.getChecksum(rawAddress);
-    // The page account, which the selector's scope may not be; undefined when the workspace does not hold it.
-    const account = workspace?.accounts.find((workspaceAccount) =>
-        workspaceUtils.isSameNetworkAddress(workspaceAccount, {
-            network,
-            address,
-        }),
-    );
-    const truncatedAddress = addressUtils.truncateAddress(address);
 
     const isSafeServed = safeShortNameFromNetwork(network) != null;
     const { data: safeInfo, isError } = useSafeInfo(
@@ -76,7 +64,9 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
         { enabled: isSafeServed },
     );
 
-    const description = account?.metadata?.description?.trim();
+    const description = workspaceAliasUtils
+        .find(useCurrentWorkspace()?.aliases, address, network)
+        ?.description?.trim();
 
     const buildAddressHref = (contract: string) =>
         buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contract });
@@ -90,7 +80,6 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
 
     const safeRow = safeSettingsUtils.addressRow({
         address,
-        safeName: truncatedAddress,
         safeHref,
         version: safeInfo?.version,
         t,
@@ -149,18 +138,16 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                                 </div>
                             </DefinitionList.Item>
                             <DefinitionList.Item
-                                copyValue={address}
                                 description={t(
                                     `${translationKey}.account.notChangeable`,
                                 )}
-                                link={{
-                                    href: safeHref,
-                                    isExternal: true,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(`${translationKey}.account.address`)}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    chainId={networkDefinitions[network].id}
+                                    href={safeHref}
+                                />
                             </DefinitionList.Item>
                             {description != null && description !== '' && (
                                 <DefinitionList.Item
@@ -240,7 +227,7 @@ const SettingRow: React.FC<ISettingRowProps> = (props) => {
             link={row.link}
             term={row.term}
         >
-            {row.link == null ? (
+            {row.link == null && typeof row.definition === 'string' ? (
                 <p className="text-surface-secondary">{row.definition}</p>
             ) : (
                 row.definition

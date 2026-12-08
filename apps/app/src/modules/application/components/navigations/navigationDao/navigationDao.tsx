@@ -12,7 +12,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
 import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
-import { useEnsName } from '@/modules/ens';
 import { useDaoOverrides } from '@/shared/api/cmsService';
 import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -49,6 +48,8 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
     const { dao, withSidebar, className, containerClasses, ...otherProps } =
         props;
     const daoDisplayName = daoUtils.getDaoDisplayName(dao);
+    // A named DAO shows its name above its short address; an unnamed one shows its address, named by the address book.
+    const hasDaoName = dao.name != null && dao.name.trim() !== '';
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -75,9 +76,6 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
-    });
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
     const effectiveIsConnected = isMounted && isConnected && address != null;
@@ -112,10 +110,8 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
     const handleWalletClick = () =>
         effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
-    const walletUser =
-        isMounted && address != null
-            ? { address, name: displayName ?? undefined }
-            : undefined;
+    // No name: the wallet widgets name the address through the address book (ENS included).
+    const walletUser = isMounted && address != null ? { address } : undefined;
     const daoAvatar = ipfsUtils.cidToSrc(dao.avatar);
 
     const openDialog = () => setIsDialogOpen(true);
@@ -137,9 +133,10 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                 <AddressOutput
                     address={dao.address}
                     className="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"
-                    copy={false}
                     href={addressLink}
                     isExternal={true}
+                    mode={hasDaoName ? 'address' : 'auto'}
+                    name={hasDaoName ? daoDisplayName : undefined}
                 />
             </div>
         </>

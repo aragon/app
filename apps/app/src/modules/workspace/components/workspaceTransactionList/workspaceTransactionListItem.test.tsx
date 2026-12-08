@@ -12,6 +12,7 @@ import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils'
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import {
     generateWorkspaceAccount,
@@ -161,10 +162,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         });
         const account = generateWorkspaceAccount({
             type: WorkspaceAccountType.SAFE,
-            metadata: { name: 'Treasury Safe' },
         });
 
-        render(createTestComponent({ transaction, account }));
+        render(
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
+        );
 
         expect(
             screen.getByRole('button', {
@@ -279,14 +283,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             nonce: '21',
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {
@@ -306,14 +309,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             confirmationsRequired: 2,
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {

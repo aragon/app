@@ -86,9 +86,7 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
             },
         });
 
-    const handleImportWorkspace = async (
-        event: ChangeEvent<HTMLInputElement>,
-    ) => {
+    const handleImportWorkspace = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         event.target.value = '';
 
@@ -96,7 +94,7 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
             return;
         }
 
-        importWorkspace(await file.text());
+        importWorkspace(file);
     };
 
     const isImport = option === AddWorkspaceOption.IMPORT;

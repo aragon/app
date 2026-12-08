@@ -1,4 +1,9 @@
-import { ChainEntityType, DefinitionList, Tag } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    ChainEntityType,
+    DefinitionList,
+    Tag,
+} from '@aragon/gov-ui-kit';
 import type { Network } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
@@ -38,16 +43,14 @@ export const GaugeVoterGaugeDetailsDialogContent: React.FC<
         <div className="flex flex-col gap-y-group">
             <DefinitionList.Container>
                 <DefinitionList.Item
-                    link={{
-                        href: gaugeAddressLink,
-                        isExternal: true,
-                        isOnchainEntity: true,
-                    }}
                     term={t(
                         'app.plugins.gaugeVoter.gaugeVoterGaugeDetailsDialog.content.contract',
                     )}
                 >
-                    {gauge.address}
+                    <AddressOutput
+                        address={gauge.address}
+                        href={gaugeAddressLink}
+                    />
                 </DefinitionList.Item>
                 {gauge.links &&
                     gauge.links.length > 0 &&

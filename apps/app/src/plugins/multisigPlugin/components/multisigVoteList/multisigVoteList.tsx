@@ -8,7 +8,6 @@ import {
     type VoteIndicator,
     VoteProposalDataListItem,
 } from '@aragon/gov-ui-kit';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type { IGetVoteListParams } from '@/modules/governance/api/governanceService';
 import {
     type IVoteListProps,
@@ -86,7 +85,7 @@ export const MultisigVoteList: React.FC<IMultisigVoteListProps> = (props) => {
 };
 
 /**
- * Wrapper for a single vote item that resolves the voter's ENS name.
+ * A single vote item. The kit names the voter through the address book and fetches its avatar by address.
  */
 const MultisigVoteItem: React.FC<{
     vote: IMultisigVote;
@@ -94,8 +93,6 @@ const MultisigVoteItem: React.FC<{
     voteIndicator: VoteIndicator;
 }> = (props) => {
     const { vote, dao, voteIndicator } = props;
-    const { data: ensName } = useEnsName(vote.member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
 
     return (
         <VoteDataListItem.Structure
@@ -103,8 +100,6 @@ const MultisigVoteItem: React.FC<{
             voteIndicator={voteIndicator}
             voter={{
                 address: vote.member.address,
-                avatarSrc: ensAvatar ?? undefined,
-                name: ensName ?? undefined,
             }}
         />
     );

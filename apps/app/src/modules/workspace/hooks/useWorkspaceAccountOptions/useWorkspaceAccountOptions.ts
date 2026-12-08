@@ -11,6 +11,8 @@ import type { WorkspaceAccountState } from '../../constants/workspaceAccountStat
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { useWorkspaceAccountInfos } from '../useWorkspaceAccountInfos';
+import { useWorkspaceAccountNames } from '../useWorkspaceAccountText';
+import { useWorkspaceDaos } from '../useWorkspaceDaos';
 import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
 
 /**
@@ -26,9 +28,14 @@ export interface IWorkspaceAccountOption {
      */
     id: string;
     /**
-     * Label of the option.
+     * Label of the option, as plain text, as the account rows name the account: your name, else the DAO's own, else
+     * what the address book knows, else its short address.
      */
     label: string;
+    /**
+     * Whether the label is a name rather than the short address.
+     */
+    hasName?: boolean;
     /**
      * Account of the option, undefined for the aggregated one.
      */
@@ -155,19 +162,42 @@ export const useWorkspaceAccountOptions =
             },
             { enabled: externalRef != null },
         );
+        // Shared with the selector's avatars, so usually cached already.
+        const { daos } = useWorkspaceDaos(accounts);
+        // Each account's text, by the rule of the account rows: your name, else the DAO's own, else what the address
+        // book knows. The external account last.
+        const accountNames = useWorkspaceAccountNames([
+            ...(accounts ?? []).map((account) => ({
+                ...account,
+                name: workspaceUtils.getDaoName(
+                    workspaceUtils.findAccountInfo(accountInfos, account),
+                    daos[account.id],
+                ),
+            })),
+            ...(externalRef == null
+                ? []
+                : [
+                      {
+                          ...externalRef,
+                          name: workspaceUtils.getDaoName(externalInfos?.[0]),
+                      },
+                  ]),
+        ]);
 
         const options = useMemo<IWorkspaceAccountOption[]>(() => {
-            const accountOptions = (accounts ?? []).map((account) => ({
-                id: account.id,
-                // Same precedence as the workspace overview rows, so an option and its row never disagree.
-                label: workspaceUtils.getAccountLabel(
+            const accountOptions = (accounts ?? []).map((account, index) => {
+                const name = accountNames[index];
+
+                return {
+                    id: account.id,
+                    label:
+                        name ?? addressUtils.truncateAddress(account.address),
+                    hasName: name != null,
                     account,
-                    workspaceUtils.findAccountInfo(accountInfos, account),
-                ),
-                account,
-                isAllAccounts: false,
-                isExternal: false,
-            }));
+                    isAllAccounts: false,
+                    isExternal: false,
+                };
+            });
 
             const allAccountsOption = {
                 id: allAccountsOptionId,
@@ -201,12 +231,14 @@ export const useWorkspaceAccountOptions =
                       }
                     : undefined;
 
+            const externalName = accountNames.at(-1);
             const externalOption = {
                 // The scope as is, so the option names the account being looked at.
                 id: externalScope,
                 label:
-                    externalInfo?.name ??
+                    externalName ??
                     addressUtils.truncateAddress(externalRef.address),
+                hasName: externalName != null,
                 account: externalAccount,
                 isAllAccounts: false,
                 isExternal: true,
@@ -216,11 +248,11 @@ export const useWorkspaceAccountOptions =
             return [allAccountsOption, ...accountOptions, externalOption];
         }, [
             accounts,
-            accountInfos,
             externalScope,
             externalRef,
             externalInfos,
             externalInfosError,
+            accountNames,
             t,
         ]);
 

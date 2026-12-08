@@ -1,5 +1,4 @@
 import * as GovUiKit from '@aragon/gov-ui-kit';
-import { addressUtils } from '@aragon/gov-ui-kit';
 import { renderHook } from '@testing-library/react';
 import * as useSimulateProposalModule from '@/modules/governance/hooks/useSimulateProposal';
 import type { IPermissionCheckGuardResult } from '@/modules/governance/types';
@@ -11,6 +10,7 @@ import {
     generateFilterComponentPlugin,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import {
     generateSppPluginSettings,
@@ -233,11 +233,10 @@ describe('useSppPermissionCheckProposalCreation', () => {
     const buildExpectedSafeGroup = (address: string) => [
         {
             term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.pluginLabelName',
-            definition: addressUtils.truncateAddress(address),
-            link: {
-                href: `https://etherscan.io/address/${address}`,
-                isExternal: true,
-            },
+            definition: addressDefinition(
+                address,
+                `https://etherscan.io/address/${address}`,
+            ),
         },
         {
             term: 'app.plugins.spp.sppExternalPermissionCheckProposalCreation.function',

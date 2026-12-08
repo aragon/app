@@ -69,7 +69,6 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
         <MemberAvatar
             address={address}
             avatarSrc={avatarSrc}
-            ensName={ensName}
             responsiveSize={{ sm: 'xl' }}
             size="lg"
         />
@@ -114,11 +113,12 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                         <p className="type-title-group--profile-card text-surface-primary">
                             {displayName}
                         </p>
+                        {/* The address only: the name above is its ENS name; the popover lists its names. */}
                         <AddressOutput
                             address={address}
                             className="type-supporting--body-size"
                             href={addressLink}
-                            isExternal={true}
+                            mode="address"
                         />
                     </div>
                 ) : (

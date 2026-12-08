@@ -1,4 +1,9 @@
-import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
@@ -94,6 +99,91 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
             expect(screen.getByRole('checkbox')).toHaveAccessibleName(
                 new RegExp(addressUtils.truncateAddress(address)),
             );
+        });
+
+        describe('with an address book naming the address', () => {
+            const chainName = networkDefinitions[Network.ETHEREUM_SEPOLIA].name;
+            const renderWithBook = (
+                props?: Partial<IWorkspaceSelectAccountDialogItemProps>,
+            ) =>
+                render(
+                    <AddressResolutionProvider
+                        entries={
+                            new Map([
+                                [
+                                    addressEntryKey(
+                                        address,
+                                        networkDefinitions[
+                                            Network.ETHEREUM_SEPOLIA
+                                        ].id,
+                                    ),
+                                    [
+                                        {
+                                            label: 'Ops Safe',
+                                            source: 'workspace' as const,
+                                        },
+                                    ],
+                                ],
+                            ])
+                        }
+                    >
+                        {createTestComponent({ isMultiSelect: true, ...props })}
+                    </AddressResolutionProvider>,
+                );
+
+            it("shows your name over the DAO's own, once, with the plain short address", () => {
+                renderWithBook({
+                    accountInfo: {
+                        network: Network.ETHEREUM_SEPOLIA,
+                        address,
+                        type: WorkspaceAccountInfoType.SAFE,
+                        status: WorkspaceAccountInfoStatus.AVAILABLE,
+                        indexed: true,
+                        name: 'Treasury',
+                    },
+                });
+
+                expect(screen.getAllByText('Ops Safe')).toHaveLength(1);
+                expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+                expect(screen.getByRole('checkbox')).toHaveAccessibleName(
+                    `Ops Safe, ${chainName}, ${addressUtils.truncateAddress(address)}`,
+                );
+            });
+
+            it('labels the checkbox by the address alone when the name needs a warning', () => {
+                render(
+                    <AddressResolutionProvider
+                        entries={
+                            new Map([
+                                [
+                                    addressEntryKey(address, 0),
+                                    [
+                                        {
+                                            label: 'Vault 0x123456',
+                                            source: 'workspace' as const,
+                                        },
+                                    ],
+                                ],
+                            ])
+                        }
+                    >
+                        {createTestComponent({ isMultiSelect: true })}
+                    </AddressResolutionProvider>,
+                );
+
+                expect(screen.getByRole('checkbox')).toHaveAccessibleName(
+                    `${addressUtils.truncateAddress(address)}, ${chainName}`,
+                );
+            });
+
+            it('names an unnamed account by the address book, once', () => {
+                renderWithBook();
+
+                expect(screen.getAllByText('Ops Safe')).toHaveLength(1);
+                expect(screen.getByRole('checkbox')).toHaveAccessibleName(
+                    `Ops Safe, ${chainName}, ${addressUtils.truncateAddress(address)}`,
+                );
+            });
         });
 
         it('toggles the selection from the checkbox', async () => {

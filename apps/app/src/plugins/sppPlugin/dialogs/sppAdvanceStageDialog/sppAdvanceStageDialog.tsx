@@ -7,7 +7,6 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import { useEnsName } from '@/modules/ens';
 import { useIndexedProposalStatus } from '@/modules/governance/hooks/useIndexedProposalStatus';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { PluginInterfaceType, useDao } from '@/shared/api/daoService';
@@ -66,8 +65,6 @@ export const SppAdvanceStageDialog: React.FC<ISppAdvanceStageDialogProps> = (
 
     const onSuccessClick = () => router.refresh();
 
-    const { address: creatorAddress } = proposal.creator;
-    const { data: creatorEns } = useEnsName(creatorAddress);
     const slug = proposalUtils.getProposalSlug(proposal, dao);
     const currentProposalStatus = sppProposalUtils.getProposalStatus(proposal);
     const [isIndexed, setIsIndexed] = useState(false);
@@ -127,10 +124,7 @@ export const SppAdvanceStageDialog: React.FC<ISppAdvanceStageDialogProps> = (
             )}
             <ProposalDataListItem.Structure
                 id={slug}
-                publisher={{
-                    address: creatorAddress,
-                    name: creatorEns ?? undefined,
-                }}
+                publisher={{ address: proposal.creator.address }}
                 status={proposalCardStatus}
                 summary={proposal.summary}
                 title={proposal.title}

@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { type IDao, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import {
     type IWorkspace,
@@ -54,7 +55,6 @@ describe('<WorkspaceAdminAccounts /> component', () => {
                 type: WorkspaceAccountType.SAFE,
                 address: safeAddress,
                 network: Network.ETHEREUM_SEPOLIA,
-                metadata: { name: 'Treasury Safe' },
             },
         ],
         targets: [],
@@ -91,8 +91,12 @@ describe('<WorkspaceAdminAccounts /> component', () => {
         </ReactQueryWrapper>
     );
 
-    it('displays one row per account of the workspace', () => {
-        render(createTestComponent());
+    it('displays one row per account of the workspace, named by the address book', () => {
+        render(
+            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
 
         expect(screen.getByText('Treasury Safe')).toBeInTheDocument();
         expect(getMenuButtons()).toHaveLength(2);

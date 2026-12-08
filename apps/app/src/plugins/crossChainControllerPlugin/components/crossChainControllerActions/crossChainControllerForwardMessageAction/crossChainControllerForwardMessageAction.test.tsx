@@ -490,7 +490,7 @@ describe('<CrossChainControllerForwardMessageAction /> component', () => {
         render(createTestComponent());
 
         const controllerLink = screen.getByRole('link', {
-            name: addressUtils.truncateAddress(controllerAddress),
+            name: new RegExp(addressUtils.truncateAddress(controllerAddress)),
         });
         expect(useDaoChainSpy).toHaveBeenCalledWith({ daoId: 'dao-id' });
         expect(buildEntityUrl).toHaveBeenCalledWith({
@@ -498,12 +498,12 @@ describe('<CrossChainControllerForwardMessageAction /> component', () => {
             id: controllerAddress,
         });
         expect(screen.getByRole('alert')).toHaveTextContent(
-            `The controller contract ${addressUtils.truncateAddress(controllerAddress)} pays the fee to send the message. For this proposal execution to succeed, it will need to have enough LINK.`,
+            'The controller contract below pays the fee to send the message. For this proposal execution to succeed, it will need to have enough LINK.',
         );
         expect(controllerLink).toHaveAttribute('href', controllerExplorerUrl);
         expect(controllerLink).toHaveAttribute('target', '_blank');
         expect(controllerLink).toContainElement(
-            screen.getByTestId(IconType.LINK_EXTERNAL),
+            screen.getAllByTestId(IconType.LINK_EXTERNAL)[0],
         );
     });
 

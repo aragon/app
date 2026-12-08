@@ -30,6 +30,7 @@ import {
 import * as workspaceAccountSelectModule from '../../components/workspaceAccountSelect';
 import * as useWorkspaceAccountSuggestionsModule from '../../hooks/useWorkspaceAccountSuggestions';
 import * as useWorkspaceCreateAccountDialogModule from '../../hooks/useWorkspaceCreateAccountDialog';
+import * as useWorkspaceNameSafesModule from '../../hooks/useWorkspaceNameSafes';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceWelcomeUtils } from '../../utils/workspaceWelcomeUtils';
 import { WorkspaceGettingStarted } from './workspaceGettingStarted';
@@ -213,7 +214,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
         );
         expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
             urlParams: { id: workspace.id },
-            body: { accounts: [] },
+            body: { accounts: [], details: {} },
         });
         expect(workspaceOnboardingUtils.isOnboardingPending()).toBe(false);
         expect(workspaceWelcomeUtils.isWelcomePending()).toBe(true);
@@ -231,7 +232,7 @@ describe('<WorkspaceGettingStarted /> component', () => {
         await waitFor(() => expect(replaceMock).toHaveBeenCalled());
         expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
             urlParams: { id: workspace.id },
-            body: { accounts: [first, second] },
+            body: { accounts: [first, second], details: {} },
         });
     });
 
@@ -309,6 +310,67 @@ describe('<WorkspaceGettingStarted /> component', () => {
             undefined,
         );
         expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it('names the accounts not created here in the new workspace, and goes to it only once they are named', async () => {
+        const nameSafesMock = jest.fn();
+        const useWorkspaceNameSafesSpy = jest
+            .spyOn(useWorkspaceNameSafesModule, 'useWorkspaceNameSafes')
+            .mockReturnValue(nameSafesMock);
+        const created = buildAccount(
+            '0x9cE7B2b1F8a1A7d2dF0E43a4f7C2B1a3E5d6C7b8',
+        );
+        render(createTestComponent());
+
+        await userEvent.click(screen.getByText('pick one'));
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.workspace.workspaceGettingStarted.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(nameSafesMock).toHaveBeenCalledWith(
+                workspace.id,
+                [first],
+                expect.any(Function),
+            ),
+        );
+        expect(replaceMock).not.toHaveBeenCalled();
+
+        const [, , onDone] = nameSafesMock.mock.calls[0];
+        act(() => onDone());
+        expect(replaceMock).toHaveBeenCalled();
+        useWorkspaceNameSafesSpy.mockRestore();
+    });
+
+    it('adds an account it created with its name, saved as its alias', async () => {
+        const created = buildAccount(
+            '0x9cE7B2b1F8a1A7d2dF0E43a4f7C2B1a3E5d6C7b8',
+        );
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.workspace.workspaceGettingStarted.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(addWorkspaceAccountsSpy).toHaveBeenCalledWith({
+                urlParams: { id: workspace.id },
+                body: {
+                    accounts: [created],
+                    details: { [created.id]: { name: 'Ops Safe' } },
+                },
+            }),
+        );
     });
 
     it('tells how far the scan of the networks is while suggestions load', () => {

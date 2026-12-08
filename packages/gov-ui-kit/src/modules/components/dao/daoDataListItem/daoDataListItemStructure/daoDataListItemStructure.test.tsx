@@ -34,10 +34,8 @@ describe('<DaoDataListItemStructure /> component', () => {
         render(createTestComponent({ name: 'Patito DAO', address, ens: 'patito.eth', href: '/dao/patito' }));
 
         const row = screen.getByRole('link');
-        const revealButton = screen.getByRole('button', { name: 'patito.eth' });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
+        const revealButton = screen.getByRole('button', { name: 'patito.eth, show address' });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('patito.eth'));
 

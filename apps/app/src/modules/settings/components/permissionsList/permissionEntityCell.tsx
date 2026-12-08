@@ -1,13 +1,9 @@
-import {
-    AddressOutput,
-    Avatar,
-    addressUtils,
-    DaoAvatar,
-    Tag,
-} from '@aragon/gov-ui-kit';
+import { AddressOutput, Avatar, DaoAvatar, Tag } from '@aragon/gov-ui-kit';
 import { PermissionEntityExternalBrandId } from '@/shared/api/daoService';
-import { ANY_ADDR } from '../../constants/permissionSentinels';
-import type { IPermissionEntity } from '../../utils/permissionEntityUtils';
+import {
+    type IPermissionEntity,
+    permissionEntityUtils,
+} from '../../utils/permissionEntityUtils';
 import { MembersAvatarIcon, SafeAccountAvatar } from '../permissionEntityIcons';
 
 interface IPermissionEntityCellProps {
@@ -18,7 +14,12 @@ export const PermissionEntityCell: React.FC<IPermissionEntityCellProps> = ({
     entity,
 }) => (
     <span className="flex min-w-0 items-center gap-related--fixed-8 text-surface-primary">
-        <AddressOutput address={entity.address} label={entity.label} />
+        {/* A named entity shows its name; one that is only an address shows it through the widget. */}
+        {entity.label != null ? (
+            <span className="truncate">{entity.label}</span>
+        ) : (
+            <AddressOutput address={entity.address} />
+        )}
         {entity.type === 'dao' && (
             <DaoAvatar name={entity.label} size="sm" src={entity.avatarSrc} />
         )}
@@ -35,7 +36,8 @@ export const PermissionEntityCell: React.FC<IPermissionEntityCellProps> = ({
                 />
             )}
         {entity.type === 'sentinel' &&
-            (addressUtils.isAddressEqual(entity.address, ANY_ADDR) ? (
+            (permissionEntityUtils.getSentinel(entity.address) ===
+            'anyAddress' ? (
                 <MembersAvatarIcon />
             ) : (
                 <Avatar

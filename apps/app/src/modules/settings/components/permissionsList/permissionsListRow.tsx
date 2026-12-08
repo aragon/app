@@ -39,7 +39,7 @@ export const PermissionsListRow: React.FC<IPermissionsListRowProps> = (
         props;
     const { t } = useTranslations();
     const [activeTab, setActiveTab] = useState<PermissionCardTab>('details');
-    const resolveOptions = { daoPlugins, accounts };
+    const resolveOptions = { daoPlugins, accounts, t };
     const who = permissionEntityUtils.resolvePermissionEntity(row.whoAddress, {
         ...resolveOptions,
         entity: row.who,
@@ -49,6 +49,7 @@ export const PermissionsListRow: React.FC<IPermissionsListRowProps> = (
         {
             ...resolveOptions,
             entity: row.where,
+            role: 'where',
         },
     );
     const permissionName = permissionNameUtils.getPermissionName(
@@ -127,7 +128,21 @@ export const PermissionsListRow: React.FC<IPermissionsListRowProps> = (
                                 {permissionName}
                             </span>
                             <span className="block min-w-0 truncate text-surface-primary">
-                                {conditionLabel}
+                                {hasCondition ? (
+                                    conditionLabel
+                                ) : (
+                                    // A dash to the eye, the words to a screen reader.
+                                    <>
+                                        <span aria-hidden={true}>
+                                            {conditionLabel}
+                                        </span>
+                                        <span className="sr-only">
+                                            {t(
+                                                'app.settings.permissionSentinel.noCondition',
+                                            )}
+                                        </span>
+                                    </>
+                                )}
                             </span>
                         </div>
                     </InteractiveAncestorContext.Provider>

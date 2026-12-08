@@ -1,7 +1,6 @@
 import {
     AddressOutput,
     Avatar,
-    addressUtils,
     Button,
     DataList,
     formatterUtils,
@@ -70,8 +69,9 @@ export const GaugeVoterVoteDialogItem: React.FC<
         onRemove,
     } = props;
 
-    const displayGaugeName =
-        gaugeName ?? addressUtils.truncateAddress(gaugeAddress);
+    const displayGaugeName = gaugeName ?? gaugeAddress;
+    // A blank name counts as none.
+    const ownName = gaugeName?.trim() || undefined;
     const avatarFallback = (
         <span className="flex size-full items-center justify-center bg-accent-solid text-accent-inverse">
             {displayGaugeName.slice(0, 2).toUpperCase()}
@@ -100,17 +100,19 @@ export const GaugeVoterVoteDialogItem: React.FC<
                         src={gaugeAvatar}
                     />
                 )}
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate type-title-item--document-default text-surface-primary">
-                        <AddressOutput
-                            address={gaugeAddress}
-                            copy={false}
-                            label={gaugeName ?? undefined}
-                        />
-                    </span>
-                    <span className="truncate type-supporting--compact-detail text-surface-secondary">
-                        <AddressOutput address={gaugeAddress} copy={false} />
-                    </span>
+                {/* A named gauge shows its name, then its short address; an unnamed one shows its address, named by the
+                 * address book. */}
+                <div className="flex min-w-0 flex-1 flex-col gap-tight">
+                    {ownName != null && (
+                        <span className="truncate type-title-item--document-default text-surface-primary">
+                            {ownName}
+                        </span>
+                    )}
+                    <AddressOutput
+                        address={gaugeAddress}
+                        mode={ownName != null ? 'address' : 'auto'}
+                        name={ownName}
+                    />
                 </div>
             </div>
             <div className="flex flex-col gap-related md:flex-row md:items-center md:self-end">

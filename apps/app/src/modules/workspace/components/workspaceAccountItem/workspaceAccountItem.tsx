@@ -7,6 +7,7 @@ import {
     IconType,
     Tag,
 } from '@aragon/gov-ui-kit';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -15,9 +16,10 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useWorkspaceAccountRowName } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
 
 export interface IWorkspaceAccountItemProps {
@@ -60,37 +62,52 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     const { t } = useTranslations();
 
-    const { type, address, network, metadata } = account;
+    const { type, address, network } = account;
     const isDao = type === WorkspaceAccountType.DAO;
+    const chainId = networkDefinitions[network].id;
 
     const networkName = networkDefinitions[network].name;
-    // An empty name, which the backend returns for unnamed DAOs, falls back to the address like a missing one.
-    const name =
-        dao?.name ||
-        workspaceUtils.getAccountName(account, accountInfo) ||
-        undefined;
-    const avatar = dao?.avatar ?? metadata?.avatar;
+    const { entityName, isNamed, nameText } = useWorkspaceAccountRowName(
+        account,
+        accountInfo,
+        dao,
+    );
+    const alias = workspaceAliasUtils.find(
+        useCurrentWorkspace()?.aliases,
+        address,
+        network,
+    );
+    const avatar = dao?.avatar ?? alias?.avatar;
 
-    // Its reveal trigger is a button, which a link row lifts above its overlay so it can be hovered.
-    const addressOutput = <AddressOutput address={address} copy={false} />;
-
+    // A named account shows its name, with the short address and its popover below. An unnamed one is titled by its
+    // address with the popover; its trigger is a button, which a link row lifts above its overlay so it can be hovered.
     const content = (
         <>
             <WorkspaceAccountAvatar
                 avatar={avatar}
-                name={name}
+                name={nameText}
                 network={network}
                 type={type}
             />
             <div className="flex min-w-0 grow flex-col">
                 <span className="truncate type-title-item--compact-card text-surface-primary">
-                    {name ?? addressOutput}
+                    <AddressOutput
+                        address={address}
+                        chainId={chainId}
+                        name={entityName}
+                        popover={!isNamed}
+                    />
                 </span>
                 <span className="flex gap-phrase truncate type-supporting--compact-meta">
                     <span className="text-surface-primary">{networkName}</span>
-                    {name != null && (
+                    {isNamed && (
                         <span className="min-w-0 text-surface-secondary">
-                            {addressOutput}
+                            <AddressOutput
+                                address={address}
+                                chainId={chainId}
+                                mode="address"
+                                name={entityName}
+                            />
                         </span>
                     )}
                 </span>

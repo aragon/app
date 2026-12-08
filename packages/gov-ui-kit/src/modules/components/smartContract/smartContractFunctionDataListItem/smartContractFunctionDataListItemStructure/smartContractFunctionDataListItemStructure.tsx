@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import { useContext } from 'react';
 import { mainnet } from 'viem/chains';
 import {
     AddressOutput,
@@ -8,8 +9,9 @@ import {
     Icon,
     IconType,
     type IDataListItemProps,
-    LinkBase,
+    useFallbackName,
 } from '../../../../../core';
+import { AddressNetworkContext } from '../../../../../core/components/addressResolution/addressNetworkProvider';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
 import { useGukModulesContext } from '../../../gukModulesProvider';
 
@@ -35,8 +37,8 @@ export type ISmartContractFunctionDataListItemProps = IDataListItemProps & {
      */
     onRemove?: () => void;
     /**
-     * The chain ID of the smart contract.
-     * @default mainnet.id (1)
+     * The chain ID of the smart contract, for its explorer link and its names.
+     * @default the network of the nearest `AddressNetworkProvider`, else mainnet.id (1)
      */
     chainId?: number;
     /**
@@ -58,7 +60,6 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
         functionSelector,
         contractName,
         contractAddress,
-        chainId = mainnet.id,
         className,
         onRemove,
         asChild,
@@ -67,12 +68,15 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     } = props;
 
     const { copy } = useGukModulesContext();
+    // One network for the explorer link and the names: the given one, else the page's.
+    const contextChainId = useContext(AddressNetworkContext);
+    const chainId = props.chainId ?? contextChainId ?? mainnet.id;
+    const name = useFallbackName(contractAddress, chainId, contractName);
     const { buildEntityUrl } = useBlockExplorer({ chainId });
 
     const blockExplorerHref = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contractAddress });
 
     const functionLabel = functionName ?? copy.smartContractFunctionDataListItemStructure.notVerified.function;
-    const contractLabel = contractName ?? copy.smartContractFunctionDataListItemStructure.notVerified.contract;
 
     const hasVerifiedNames = !!functionName && !!contractName;
     const displayWarningFeedback = displayWarning || !hasVerifiedNames;
@@ -85,29 +89,31 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
 
     return (
         <DataList.Item className={classNames(containerClassName, className)} {...otherProps}>
-            <div className="flex flex-col gap-tight--fixed-6">
-                <div className="flex items-center gap-related">
-                    <p className={classNames('type-title-item--picker-row text-surface-primary', functionLabelStyle)}>
-                        {functionLabel}
-                    </p>
+            <div className="flex min-w-0 grow flex-col gap-tight--fixed-6">
+                {/* The function on the left, its selector on the right. */}
+                <div className="flex items-center justify-between gap-related">
+                    <div className="flex min-w-0 items-center gap-related">
+                        <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
+                        {displayWarningFeedback && (
+                            <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        )}
+                    </div>
                     {functionSelector && (
-                        <p className="type-title-item--picker-row text-surface-secondary">{functionSelector}</p>
-                    )}
-                    {displayWarningFeedback && (
-                        <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                        <p className="shrink-0 type-title-item--picker-row text-surface-secondary">
+                            {functionSelector}
+                        </p>
                     )}
                 </div>
-                <LinkBase
-                    className="flex w-fit items-center gap-related--fixed-12"
-                    href={blockExplorerHref}
-                    target="_blank"
-                >
-                    <p className="text-surface-secondary">{contractLabel}</p>
-                    {/* Using solution from https://kizu.dev/nested-links/ to nest anchor tags */}
-                    <object type="unknown">
-                        <AddressOutput address={contractAddress} href={blockExplorerHref} reveal={true} />
-                    </object>
-                </LinkBase>
+                {/* A verified contract's name is chosen by its deployer: it names the address only when nothing else
+                 * does, with the checks of any name. Below md the label sits above the address. */}
+                <div className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12">
+                    {!contractName && (
+                        <p className="text-surface-secondary">
+                            {copy.smartContractFunctionDataListItemStructure.notVerified.contract}
+                        </p>
+                    )}
+                    <AddressOutput address={contractAddress} chainId={chainId} href={blockExplorerHref} name={name} />
+                </div>
             </div>
             {onRemove && (
                 <Dropdown.Container

@@ -1,5 +1,9 @@
+import { getAddress } from 'viem';
+import { ANY_ADDR } from '@/modules/settings/constants/permissionSentinels';
 import { Network } from '@/shared/api/daoService';
+import workspaceDemoFixture from '../../fixtures/workspaceDemo.fixture.json';
 import {
+    type IWorkspace,
     type IWorkspaceAccount,
     WorkspaceAccountType,
     WorkspaceRegistryScope,
@@ -118,6 +122,7 @@ describe('workspace service', () => {
                 links: [],
                 accounts: [],
                 targets: [],
+                aliases: [],
             });
             expect(getStoredWorkspaces()).toEqual({
                 [workspace.id]: workspace,
@@ -255,8 +260,66 @@ describe('workspace service', () => {
             expect(workspace).toEqual({
                 ...created,
                 accounts: [...created.accounts, safeAccount],
+                aliases: [],
             });
             expect(getStoredWorkspaces()).toEqual({ [created.id]: workspace });
+        });
+
+        it('saves the details of the account as the alias of its address, on its network', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+
+            const workspace = await workspaceService.addWorkspaceAccount({
+                urlParams: { id: created.id },
+                body: {
+                    account: safeAccount,
+                    details: {
+                        name: 'Ops Safe',
+                        links: [{ name: 'Site', url: 'https://aragon.org' }],
+                    },
+                },
+            });
+
+            expect(workspace.accounts).toEqual([
+                ...created.accounts,
+                safeAccount,
+            ]);
+            expect(workspace.aliases).toEqual([
+                expect.objectContaining({
+                    address: safeAccount.address,
+                    network: Network.ETHEREUM_SEPOLIA,
+                    name: 'Ops Safe',
+                    links: [{ name: 'Site', url: 'https://aragon.org' }],
+                }),
+            ]);
+        });
+
+        it('drops what a stored account still holds besides its own fields on the next write', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const stored = getStoredWorkspaces();
+            const [account] = created.accounts;
+            localStorage.setItem(
+                workspaceStorageKey,
+                JSON.stringify({
+                    ...stored,
+                    [created.id]: {
+                        ...created,
+                        accounts: [{ ...account, metadata: { name: 'Old' } }],
+                    },
+                }),
+            );
+
+            await workspaceService.addWorkspaceAccount({
+                urlParams: { id: created.id },
+                body: { account: safeAccount },
+            });
+
+            expect(
+                (getStoredWorkspaces()[created.id] as IWorkspace).accounts,
+            ).toEqual([account, safeAccount]);
         });
 
         // The caller passes only the account, so a change stored after it read the workspace is not overwritten.
@@ -329,6 +392,7 @@ describe('workspace service', () => {
             ).rejects.toMatchObject({ status: 404 });
         });
     });
+
     describe('addWorkspaceAccounts', () => {
         const [daoAccount] = buildBody().accounts;
         const safeAccount: IWorkspaceAccount = {
@@ -361,11 +425,67 @@ describe('workspace service', () => {
             expect(workspace).toEqual({
                 ...created,
                 accounts: [daoAccount, safeAccount],
+                aliases: [],
             });
             expect(getStoredWorkspaces()).toEqual({ [created.id]: workspace });
             expect(setItemSpy).toHaveBeenCalledTimes(1);
 
             setItemSpy.mockRestore();
+        });
+
+        it('saves the name and details of each new account as its alias, on its network', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody({ accounts: [] }),
+            });
+
+            const workspace = await workspaceService.addWorkspaceAccounts({
+                urlParams: { id: created.id },
+                body: {
+                    accounts: [safeAccount],
+                    details: {
+                        [safeAccount.id]: {
+                            name: 'Treasury',
+                            description: 'Funds',
+                        },
+                    },
+                },
+            });
+
+            expect(workspace.aliases).toEqual([
+                expect.objectContaining({
+                    address: safeAccount.address,
+                    network: safeAccount.network,
+                    name: 'Treasury',
+                    description: 'Funds',
+                }),
+            ]);
+        });
+
+        it('keeps the alias of an account the workspace already holds', async () => {
+            const created = await workspaceService.addWorkspaceAccounts({
+                urlParams: {
+                    id: (
+                        await workspaceService.createWorkspace({
+                            body: buildBody({ accounts: [] }),
+                        })
+                    ).id,
+                },
+                body: {
+                    accounts: [safeAccount],
+                    details: { [safeAccount.id]: { name: 'Treasury' } },
+                },
+            });
+
+            const workspace = await workspaceService.addWorkspaceAccounts({
+                urlParams: { id: created.id },
+                body: {
+                    accounts: [safeAccount],
+                    details: { [safeAccount.id]: { name: 'Renamed' } },
+                },
+            });
+
+            expect(workspace.aliases).toEqual(created.aliases);
+            expect(workspace.aliases?.[0]?.name).toBe('Treasury');
         });
 
         it('returns the stored workspace without writing when no account is new', async () => {
@@ -482,9 +602,10 @@ describe('workspace service', () => {
             localStorage.clear();
             await workspaceService.importWorkspaceRegistry(exported);
 
+            // The export always carries an address book, empty for a workspace with no names.
             expect(getStoredWorkspaces()).toEqual({
-                [first.id]: first,
-                [second.id]: second,
+                [first.id]: { ...first, aliases: [] },
+                [second.id]: { ...second, aliases: [] },
             });
         });
 
@@ -618,7 +739,7 @@ describe('workspace service', () => {
         const details = {
             name: 'Renamed',
             description: 'New description',
-            avatar: 'ipfs://avatar',
+            avatar: 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv',
             links: [{ name: 'Site', url: 'https://example.org' }],
         };
 
@@ -673,6 +794,26 @@ describe('workspace service', () => {
             expect(getStoredWorkspaces()).toEqual({ [created.id]: workspace });
         });
 
+        it('keeps the alias of a removed account', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            await workspaceService.addWorkspaceAccount({
+                urlParams: { id: created.id },
+                body: { account: safeAccount, details: { name: 'Ops Safe' } },
+            });
+
+            const workspace = await workspaceService.removeWorkspaceAccount({
+                urlParams: { id: created.id },
+                body: { accountId: safeAccount.id },
+            });
+
+            expect(workspace.accounts).toEqual(created.accounts);
+            expect(workspace.aliases).toEqual([
+                expect.objectContaining({ name: 'Ops Safe' }),
+            ]);
+        });
+
         it('leaves the workspace unchanged for an account it does not hold', async () => {
             const created = await workspaceService.createWorkspace({
                 body: buildBody(),
@@ -707,7 +848,10 @@ describe('workspace service', () => {
             });
 
             const { id: _id, ...workspace } = created;
-            expect(JSON.parse(exported)).toEqual({ version: 1, workspace });
+            expect(JSON.parse(exported)).toEqual({
+                version: 3,
+                workspace: { ...workspace, aliases: [] },
+            });
         });
 
         it('rejects with a not-found error for an unknown workspace', async () => {
@@ -751,6 +895,7 @@ describe('workspace service', () => {
 
             expect(imported).toEqual({
                 ...existing,
+                aliases: [],
                 id: expect.stringMatching(uuidPattern),
             });
             expect(imported.id).not.toEqual(existing.id);
@@ -758,70 +903,6 @@ describe('workspace service', () => {
                 [existing.id]: existing,
                 [imported.id]: imported,
             });
-        });
-
-        it('keeps the links of an account metadata', async () => {
-            const [account] = buildBody().accounts;
-            const accountWithLinks: IWorkspaceAccount = {
-                ...account,
-                type: WorkspaceAccountType.SAFE,
-                metadata: {
-                    name: 'Treasury',
-                    links: [{ name: 'Site', url: 'https://aragon.org' }],
-                },
-            };
-
-            const imported = await workspaceService.importWorkspace(
-                JSON.stringify({
-                    version: 1,
-                    workspace: buildBody({ accounts: [accountWithLinks] }),
-                }),
-            );
-
-            expect(imported.accounts).toEqual([accountWithLinks]);
-        });
-
-        it('rejects an account metadata URI that is not a string', async () => {
-            const [account] = buildBody().accounts;
-            const accountWithBadUri = {
-                ...account,
-                metadata: { name: 'Treasury', metadataUri: 42 },
-            };
-
-            await expect(
-                workspaceService.importWorkspace(
-                    JSON.stringify({
-                        version: 1,
-                        workspace: buildBody({
-                            accounts: [
-                                accountWithBadUri as unknown as IWorkspaceAccount,
-                            ],
-                        }),
-                    }),
-                ),
-            ).rejects.toThrow();
-        });
-
-        it('rejects an account metadata link that is not a web URL', async () => {
-            const [account] = buildBody().accounts;
-            const accountWithBadLink = {
-                ...account,
-                metadata: {
-                    name: 'Treasury',
-                    links: [{ name: 'Site', url: 'javascript:alert(1)' }],
-                },
-            };
-
-            await expect(
-                workspaceService.importWorkspace(
-                    JSON.stringify({
-                        version: 1,
-                        workspace: buildBody({
-                            accounts: [accountWithBadLink],
-                        }),
-                    }),
-                ),
-            ).rejects.toThrow();
         });
 
         it('stores the workspace on local storage, leaving the demo registry in place', async () => {
@@ -835,7 +916,7 @@ describe('workspace service', () => {
             );
 
             const imported = await workspaceService.importWorkspace(
-                JSON.stringify({ version: 1, workspace: buildBody() }),
+                JSON.stringify({ version: 3, workspace: buildBody() }),
             );
 
             expect(getStoredWorkspaces()).toEqual({ [imported.id]: imported });
@@ -851,16 +932,71 @@ describe('workspace service', () => {
             ['invalid JSON', '{'],
             [
                 'an unknown version',
-                JSON.stringify({ version: 2, workspace: buildBody() }),
+                JSON.stringify({ version: 4, workspace: buildBody() }),
+            ],
+            [
+                'a version 1 file',
+                JSON.stringify({ version: 1, workspace: buildBody() }),
+            ],
+            [
+                'a version 2 file',
+                JSON.stringify({
+                    version: 2,
+                    workspace: { ...buildBody(), aliases: [] },
+                }),
+            ],
+            [
+                'an account with a metadata key',
+                JSON.stringify({
+                    version: 3,
+                    workspace: buildBody({
+                        accounts: [
+                            {
+                                ...buildBody().accounts[0],
+                                metadata: { name: 'Treasury' },
+                            } as IWorkspaceAccount,
+                        ],
+                    }),
+                }),
+            ],
+            [
+                'an account on a sentinel address',
+                JSON.stringify({
+                    version: 3,
+                    workspace: buildBody({
+                        accounts: [
+                            {
+                                id: `${Network.ETHEREUM_SEPOLIA}-${getAddress(ANY_ADDR)}`,
+                                type: WorkspaceAccountType.SAFE,
+                                address: getAddress(ANY_ADDR),
+                                network: Network.ETHEREUM_SEPOLIA,
+                            },
+                        ],
+                    }),
+                }),
             ],
             [
                 'a workspace registry',
                 JSON.stringify({ first: { ...buildBody(), id: 'first' } }),
             ],
             [
+                'an account whose metadata URI is not a string',
+                JSON.stringify({
+                    version: 3,
+                    workspace: buildBody({
+                        accounts: [
+                            {
+                                ...buildBody().accounts[0],
+                                metadataUri: 42 as unknown as string,
+                            },
+                        ],
+                    }),
+                }),
+            ],
+            [
                 'an invalid account',
                 JSON.stringify({
-                    version: 1,
+                    version: 3,
                     workspace: buildBody({
                         accounts: [
                             {
@@ -882,6 +1018,358 @@ describe('workspace service', () => {
                 workspaceService.importWorkspace(rawExport),
             ).rejects.toThrow();
             expect(getStoredWorkspaces()).toEqual({ [existing.id]: existing });
+        });
+    });
+    describe('address book', () => {
+        const lower = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
+        const checksum = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const wrongChecksum = '0xD8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const alias = (override?: Record<string, unknown>) => ({
+            address: lower,
+            name: 'Treasury',
+            network: null,
+            updatedAt: 1,
+            ...override,
+        });
+        const workspaceFile = (aliases: unknown, version = 3) =>
+            JSON.stringify({
+                version,
+                workspace: {
+                    ...buildBody(),
+                    ...(aliases === undefined ? {} : { aliases }),
+                },
+            });
+        const registryOf = (count: number, aliases: unknown[] = []) =>
+            JSON.stringify(
+                Object.fromEntries(
+                    Array.from({ length: count }, (_, i) => [
+                        `ws-${i}`,
+                        { ...buildBody(), id: `ws-${i}`, aliases },
+                    ]),
+                ),
+            );
+
+        it('saves a name, edits the same address and network, and keeps a bound name apart', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const urlParams = { id };
+            await workspaceService.upsertWorkspaceAlias({
+                urlParams,
+                body: { address: lower, name: 'Treasury', network: null },
+            });
+            await workspaceService.upsertWorkspaceAlias({
+                urlParams,
+                body: { address: checksum, name: 'Vault', network: null },
+            });
+            const workspace = await workspaceService.upsertWorkspaceAlias({
+                urlParams,
+                body: {
+                    address: lower,
+                    name: 'Base Safe',
+                    network: Network.BASE_MAINNET,
+                },
+            });
+
+            expect(workspace.aliases).toHaveLength(2);
+            expect(
+                workspace.aliases?.map((a) => [a.address, a.name, a.network]),
+            ).toEqual([
+                [checksum, 'Vault', null],
+                [checksum, 'Base Safe', Network.BASE_MAINNET],
+            ]);
+        });
+
+        it('removes a name by address and network', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            await workspaceService.upsertWorkspaceAlias({
+                urlParams: { id },
+                body: { address: lower, name: 'Treasury', network: null },
+            });
+            const workspace = await workspaceService.removeWorkspaceAlias({
+                urlParams: { id },
+                body: { address: checksum, network: null },
+            });
+
+            expect(workspace.aliases).toEqual([]);
+        });
+
+        it('rejects a wrong checksum on write and a missing workspace', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            await expect(
+                workspaceService.upsertWorkspaceAlias({
+                    urlParams: { id },
+                    body: {
+                        address: wrongChecksum,
+                        name: 'Treasury',
+                        network: null,
+                    },
+                }),
+            ).rejects.toThrow();
+            await expect(
+                workspaceService.upsertWorkspaceAlias({
+                    urlParams: { id: 'unknown' },
+                    body: { address: lower, name: 'Treasury', network: null },
+                }),
+            ).rejects.toMatchObject({ status: 404 });
+        });
+
+        it('leaves storage unchanged when the write fails', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const before = localStorage.getItem(workspaceStorageKey);
+            const setItem = jest
+                .spyOn(Storage.prototype, 'setItem')
+                .mockImplementation(() => {
+                    throw new Error('QuotaExceededError');
+                });
+
+            await expect(
+                workspaceService.upsertWorkspaceAlias({
+                    urlParams: { id },
+                    body: { address: lower, name: 'Treasury', network: null },
+                }),
+            ).rejects.toMatchObject({ code: 'workspaceStorageError' });
+            setItem.mockRestore();
+
+            expect(localStorage.getItem(workspaceStorageKey)).toBe(before);
+        });
+
+        it('exports version 3 with the names, their network and details, and imports them back', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const details = {
+                description: 'Pays the grants',
+                avatar: 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv',
+                links: [{ name: 'Site', url: 'https://aragon.org' }],
+            };
+            await workspaceService.upsertWorkspaceAlias({
+                urlParams: { id },
+                body: {
+                    address: lower,
+                    name: 'Base Safe',
+                    network: Network.BASE_MAINNET,
+                    ...details,
+                },
+            });
+            const exported = await workspaceService.exportWorkspace({
+                urlParams: { id },
+            });
+            expect(JSON.parse(exported).version).toBe(3);
+
+            const imported = await workspaceService.importWorkspace(exported);
+
+            expect(imported.id).not.toBe(id);
+            expect(imported.aliases).toEqual([
+                expect.objectContaining({
+                    address: checksum,
+                    name: 'Base Safe',
+                    network: Network.BASE_MAINNET,
+                    ...details,
+                }),
+            ]);
+        });
+
+        it('keeps one name of a file that names the same address and network twice', async () => {
+            const imported = await workspaceService.importWorkspace(
+                workspaceFile([alias(), alias({ name: 'Other' })]),
+            );
+            expect(imported.aliases).toEqual([
+                expect.objectContaining({ name: 'Other' }),
+            ]);
+        });
+
+        it.each([
+            ['a name over 128 characters', { name: 'a'.repeat(129) }],
+            ['a control character in its name', { name: 'Team\u0007' }],
+            ['a direction character in its name', { name: 'Team\u202E' }],
+            ['an empty name', { name: '' }],
+            ['a name of spaces only', { name: '   ' }],
+            ['a name that looks like an address', { name: '0xd8dA…6045' }],
+            [
+                'an avatar that is not an IPFS URI',
+                { avatar: 'https://x.org/a.png' },
+            ],
+            [
+                'more than 10 links',
+                {
+                    links: Array.from({ length: 11 }, (_, i) => ({
+                        name: `Site ${i.toString()}`,
+                        url: `https://site${i.toString()}.org`,
+                    })),
+                },
+            ],
+        ])(
+            'refuses a workspace with %s, on import and on every write',
+            async (_name, fields) => {
+                await expect(
+                    workspaceService.importWorkspace(
+                        JSON.stringify({
+                            version: 3,
+                            workspace: buildBody(fields),
+                        }),
+                    ),
+                ).rejects.toThrow();
+                await expect(
+                    workspaceService.createWorkspace({
+                        body: buildBody(fields),
+                    }),
+                ).rejects.toThrow();
+                const { id } = await workspaceService.createWorkspace({
+                    body: buildBody(),
+                });
+                await expect(
+                    workspaceService.updateWorkspaceDetails({
+                        urlParams: { id },
+                        body: { ...buildBody(), ...fields },
+                    }),
+                ).rejects.toThrow();
+            },
+        );
+
+        it('saves the links of a workspace with their protocol, as they are checked', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody({ links: [{ name: 'Site', url: 'site.org' }] }),
+            });
+            expect(created.links).toEqual([
+                { name: 'Site', url: 'https://site.org' },
+            ]);
+        });
+
+        it('loads the demo workspaces within the same bounds', async () => {
+            await expect(
+                workspaceService.activateSessionWorkspaceRegistry(
+                    JSON.stringify(workspaceDemoFixture),
+                ),
+            ).resolves.toBeUndefined();
+        });
+
+        it('loads a stored workspace with no aliases as an empty book', async () => {
+            const { id } = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            expect(
+                (await workspaceService.getWorkspace({ urlParams: { id } }))
+                    .aliases ?? [],
+            ).toEqual([]);
+        });
+
+        it.each([
+            ['an unknown network', [alias({ network: 'nope' })]],
+            ['a wrong checksum', [alias({ address: wrongChecksum })]],
+            ['an unknown key', [alias({ extra: true })]],
+            [
+                'more than 500 aliases',
+                Array.from({ length: 501 }, (_, i) =>
+                    alias({
+                        address: `0x${(i + 0x1_00).toString(16).padStart(40, '0')}`,
+                    }),
+                ),
+            ],
+        ])('rejects a workspace file with %s', async (_name, aliases) => {
+            await expect(
+                workspaceService.importWorkspace(workspaceFile(aliases)),
+            ).rejects.toThrow();
+            expect(localStorage.getItem(workspaceStorageKey)).toBeNull();
+        });
+
+        it('checks a file size of 1 MB before parsing it', async () => {
+            const parse = jest.spyOn(JSON, 'parse');
+            const big = ' '.repeat(1_000_001);
+
+            await expect(workspaceService.importWorkspace(big)).rejects.toThrow(
+                /too large/i,
+            );
+            await expect(
+                workspaceService.importWorkspaceRegistry(big),
+            ).rejects.toThrow(/too large/i);
+            expect(parse).not.toHaveBeenCalled();
+            parse.mockRestore();
+        });
+
+        // jsdom files cannot be read as text: a stand-in with the two members the service uses.
+        const buildFile = (size: number) =>
+            ({
+                size,
+                text: jest.fn().mockResolvedValue('{"version":2}'),
+            }) as unknown as File;
+
+        it('refuses a file over 1 MB before reading it', async () => {
+            const file = buildFile(1_000_001);
+
+            await expect(workspaceService.readImportFile(file)).rejects.toThrow(
+                /too large/i,
+            );
+            expect(file.text).not.toHaveBeenCalled();
+        });
+
+        it('reads a file within the limit', async () => {
+            await expect(
+                workspaceService.readImportFile(buildFile(1_000_000)),
+            ).resolves.toBe('{"version":2}');
+        });
+
+        it('caps the registry at 100 workspaces and 5,000 aliases', async () => {
+            await expect(
+                workspaceService.importWorkspaceRegistry(registryOf(101)),
+            ).rejects.toThrow();
+            const aliases = Array.from({ length: 100 }, (_, i) =>
+                alias({
+                    address: `0x${(i + 0x1_00).toString(16).padStart(40, '0')}`,
+                }),
+            );
+            await expect(
+                workspaceService.importWorkspaceRegistry(
+                    registryOf(51, aliases),
+                ),
+            ).rejects.toThrow();
+            await expect(
+                workspaceService.importWorkspaceRegistry(
+                    registryOf(50, aliases),
+                ),
+            ).resolves.toHaveLength(50);
+        });
+
+        it('caps the time of an imported name at the import time', async () => {
+            const future = Date.now() + 10 ** 9;
+            const imported = await workspaceService.importWorkspace(
+                workspaceFile([alias({ updatedAt: future })]),
+            );
+
+            expect(imported.aliases?.[0].updatedAt).toBeLessThanOrEqual(
+                Date.now(),
+            );
+        });
+
+        it('changes nothing for __proto__ and constructor workspace ids', async () => {
+            const registry = `{"__proto__": ${JSON.stringify({ ...buildBody(), id: '__proto__' })}}`;
+
+            await expect(
+                workspaceService.importWorkspaceRegistry(registry),
+            ).rejects.toThrow();
+            expect(({} as Record<string, unknown>).name).toBeUndefined();
+            expect(localStorage.getItem(workspaceStorageKey)).toBeNull();
+        });
+
+        it('keeps the names of a registry round trip with their network', async () => {
+            const aliases = [alias({ network: Network.BASE_MAINNET })];
+            await workspaceService.importWorkspaceRegistry(
+                registryOf(1, aliases),
+            );
+            const exported = JSON.parse(
+                await workspaceService.exportWorkspaceRegistry(),
+            );
+
+            expect(exported['ws-0'].aliases[0]).toMatchObject({
+                address: checksum,
+                network: Network.BASE_MAINNET,
+            });
         });
     });
 });

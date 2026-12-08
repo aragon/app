@@ -1,4 +1,4 @@
-import { DefinitionList } from '@aragon/gov-ui-kit';
+import { AddressOutput, DefinitionList } from '@aragon/gov-ui-kit';
 import type { IPermissionEntity } from '../../utils/permissionEntityUtils';
 import { PermissionAddressListItem } from './permissionAddressListItem';
 
@@ -28,14 +28,13 @@ export const PermissionEntityListItem: React.FC<
         // Sentinels resolve to a human label whose truncated address is the
         // same string, so a description line would duplicate the primary.
         // Without that label the raw sentinel address is what shows, so it
-        // renders as an address and owns its own copy control.
+        // renders as an address, copied from its popover.
         return (
-            <DefinitionList.Item
-                copyValue={entity.label != null ? entity.address : undefined}
-                link={{ isOnchainEntity: true }}
-                term={term}
-            >
-                {entity.label ?? entity.address}
+            <DefinitionList.Item term={term}>
+                <AddressOutput
+                    address={entity.address}
+                    name={entity.label ?? undefined}
+                />
             </DefinitionList.Item>
         );
     }

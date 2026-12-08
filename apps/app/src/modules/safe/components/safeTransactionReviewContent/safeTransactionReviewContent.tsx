@@ -1,10 +1,10 @@
 'use client';
 
 import {
+    AddressDisplayBoundary,
     AddressOutput,
     AlertCard,
     AlertInline,
-    addressUtils,
     ChainEntityType,
     Collapsible,
     Link as KitLink,
@@ -15,7 +15,7 @@ import {
     getMultiSendDeployments,
 } from '@safe-global/safe-deployments';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { Hex } from 'viem';
 import { usePublicClient, useReadContract } from 'wagmi';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
@@ -369,8 +369,9 @@ export const SafeTransactionReviewContent: React.FC<
         onGateChange?.(isPayloadMisdescribed);
     }, [isPayloadMisdescribed, onGateChange]);
 
+    // The review of what the owner signs is a decision surface: it mounts AddressDisplayBoundary.
     return (
-        <>
+        <AddressDisplayBoundary>
             {intent != null && (
                 <p className="pb-group type-body-compact--transaction-review text-surface-secondary">
                     {intent}
@@ -440,11 +441,9 @@ export const SafeTransactionReviewContent: React.FC<
                 />
             )}
             <dl className="flex flex-col gap-related pt-group">
-                <div className="flex flex-row items-center justify-between gap-group">
-                    <dt className="type-supporting--framework-leading text-surface-secondary">
-                        {t(`${translationKey}.fields.safe`)}
-                    </dt>
-                    <dd className="type-body-compact--transaction-review text-surface-primary">
+                <SafeTransactionReviewRow
+                    label={t(`${translationKey}.fields.safe`)}
+                    value={
                         <AddressOutput
                             address={safeAddress}
                             href={buildEntityUrl({
@@ -453,8 +452,8 @@ export const SafeTransactionReviewContent: React.FC<
                             })}
                             isExternal={true}
                         />
-                    </dd>
-                </div>
+                    }
+                />
                 <SafeTransactionReviewRow
                     label={t(`${translationKey}.fields.network`)}
                     value={networkDefinitions[network].name}
@@ -508,17 +507,21 @@ export const SafeTransactionReviewContent: React.FC<
                             />
                             <SafeTransactionReviewRow
                                 label={t(`${translationKey}.fields.gasToken`)}
-                                value={addressUtils.truncateAddress(
-                                    envelope.gasToken,
-                                )}
+                                value={
+                                    <AddressOutput
+                                        address={envelope.gasToken}
+                                    />
+                                }
                             />
                             <SafeTransactionReviewRow
                                 label={t(
                                     `${translationKey}.fields.refundReceiver`,
                                 )}
-                                value={addressUtils.truncateAddress(
-                                    envelope.refundReceiver,
-                                )}
+                                value={
+                                    <AddressOutput
+                                        address={envelope.refundReceiver}
+                                    />
+                                }
                             />
                         </dl>
                         {/*
@@ -633,12 +636,10 @@ export const SafeTransactionReviewContent: React.FC<
                                         )}
                                     <span className="type-supporting--compact-detail text-surface-secondary">
                                         {t(`${translationKey}.callTarget`, {
-                                            target: addressUtils.truncateAddress(
-                                                call.to,
-                                            ),
                                             value: call.value.toString(),
                                         })}
                                     </span>
+                                    <AddressOutput address={call.to} />
                                     <span className="type-caption--unstepped type-mono break-all text-surface-secondary">
                                         {call.data ?? '0x'}
                                     </span>
@@ -648,13 +649,13 @@ export const SafeTransactionReviewContent: React.FC<
                     </div>
                 </Collapsible>
             </div>
-        </>
+        </AddressDisplayBoundary>
     );
 };
 
 const SafeTransactionReviewRow: React.FC<{
     label: string;
-    value: string;
+    value: ReactNode;
 }> = (props) => {
     const { label, value } = props;
 
@@ -663,7 +664,7 @@ const SafeTransactionReviewRow: React.FC<{
             <dt className="type-supporting--framework-leading text-surface-secondary">
                 {label}
             </dt>
-            <dd className="truncate type-body-compact--transaction-review text-surface-primary">
+            <dd className="min-w-0 text-right type-body-compact--transaction-review text-surface-primary">
                 {value}
             </dd>
         </div>

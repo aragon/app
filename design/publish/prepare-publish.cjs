@@ -15,7 +15,8 @@
 // or this script cannot find them.
 //
 // It refuses (exit code 1) when design/canvas/ has uncommitted changes or HEAD is on no remote branch: the commit it
-// writes into published.json is the base of the canvas's next save (pull-canvas.cjs).
+// writes into published.json is the base of the canvas's next save (pull-canvas.cjs). It also refuses, before writing
+// any file, when an SVG to upload keeps a <style> element it cannot turn into attributes.
 //
 //   node design/publish/prepare-publish.cjs <folder> [canvas name, default: prototypes]
 const crypto = require('node:crypto');
@@ -32,6 +33,7 @@ const {
     pointerFile,
     publishCommit,
 } = require('./paths.cjs');
+const { inlineSvgStyles } = require('./svg-styles.cjs');
 
 const out = process.argv[2];
 if (!out || process.argv.length > 4) {
@@ -72,33 +74,6 @@ for (const [canvasPath, repoPath] of Object.entries(APP_ASSETS)) {
 const sha256 = (file) =>
     crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-// The canvas strips <style> from an uploaded SVG: turn simple class rules (".st0{fill:#213147;}") into attributes.
-const inlineSvgStyles = (svg) => {
-    const rules = {};
-    const withoutStyle = svg.replace(
-        /<style[^>]*>([\s\S]*?)<\/style>/g,
-        (_, css) => {
-            for (const [, name, body] of css.matchAll(
-                /\.([\w-]+)\s*\{([^}]*)\}/g,
-            )) {
-                rules[name] = body
-                    .split(';')
-                    .map((decl) => decl.split(':').map((part) => part.trim()))
-                    .filter(([property, value]) => property && value);
-            }
-            return '';
-        },
-    );
-    return withoutStyle.replace(/class="([\w\s-]+)"/g, (match, names) => {
-        const decls = names.split(/\s+/).flatMap((name) => rules[name] ?? []);
-        return decls.length > 0
-            ? decls
-                  .map(([property, value]) => `${property}="${value}"`)
-                  .join(' ')
-            : match;
-    });
-};
-
 const pending = [];
 const urls = {};
 for (const [canvasPath, source] of Object.entries(files)) {
@@ -111,15 +86,26 @@ for (const [canvasPath, source] of Object.entries(files)) {
         continue;
     }
     pending.push(canvasPath);
+}
+// Every SVG to upload is converted before any file is written, so a refusal leaves no half-filled uploads folder.
+const svgs = {};
+for (const canvasPath of pending.filter((p) => p.endsWith('.svg'))) {
+    try {
+        svgs[canvasPath] = inlineSvgStyles(
+            fs.readFileSync(files[canvasPath], 'utf8'),
+            files[canvasPath],
+        );
+    } catch (error) {
+        die(error.message);
+    }
+}
+for (const canvasPath of pending) {
     const target = path.join(out, 'uploads', canvasPath);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    if (canvasPath.endsWith('.svg')) {
-        fs.writeFileSync(
-            target,
-            inlineSvgStyles(fs.readFileSync(source, 'utf8')),
-        );
+    if (svgs[canvasPath] != null) {
+        fs.writeFileSync(target, svgs[canvasPath]);
     } else {
-        fs.copyFileSync(source, target);
+        fs.copyFileSync(files[canvasPath], target);
     }
 }
 

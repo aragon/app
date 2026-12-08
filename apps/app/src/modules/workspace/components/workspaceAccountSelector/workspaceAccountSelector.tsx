@@ -1,9 +1,9 @@
 'use client';
 
 import {
+    AddressOutput,
     type AvatarSize,
     AvatarStack,
-    addressUtils,
     DaoAvatar,
     Dropdown,
     Icon,
@@ -32,6 +32,7 @@ import {
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
@@ -135,11 +136,15 @@ export const WorkspaceAccountSelector: React.FC<
         return null;
     }
 
-    // A DAO's avatar comes from the indexed DAO (the registry stores none), a Safe's from its metadata.
+    // A DAO's avatar comes from the indexed DAO (the registry stores none), a Safe's from your name for it.
     const getAccountAvatar = (account?: IWorkspaceAccount) =>
         account?.type === WorkspaceAccountType.DAO
             ? daos[account.id]?.avatar
-            : account?.metadata?.avatar;
+            : workspaceAliasUtils.find(
+                  workspace?.aliases,
+                  account?.address,
+                  account?.network,
+              )?.avatar;
 
     // The stack clones kit avatars, so it can't take WorkspaceAccountAvatar and resolves the Safe logo itself.
     const getStackAvatar = (account?: IWorkspaceAccount) => {
@@ -150,12 +155,16 @@ export const WorkspaceAccountSelector: React.FC<
             : src;
     };
 
+    // The account's own name, undefined when unnamed: an avatar then shows no initials of an address.
+    const getName = (option?: IWorkspaceAccountOption) =>
+        option?.hasName ? option.label : undefined;
+
     const accountAvatars = options
         .filter((option) => !option.isAllAccounts && !option.isExternal)
         .map((option) => (
             <DaoAvatar
                 key={option.id}
-                name={option.label}
+                name={getName(option)}
                 src={getStackAvatar(option.account)}
             />
         ));
@@ -178,8 +187,21 @@ export const WorkspaceAccountSelector: React.FC<
                 src={ipfsUtils.cidToSrc(workspace?.avatar)}
             />
         );
-    // All accounts counts the accounts of the workspace. An account shows its address, or its network when the address
-    // already stands in for its name, so every choice takes two lines.
+    // The first line of an option. An unnamed account is shown by its address alone, named by the address book. Inside
+    // a menu button or item, so the address only reveals on hover and has no buttons of its own.
+    const getOptionLabel = (option?: IWorkspaceAccountOption) =>
+        option?.account == null || option.hasName ? (
+            option?.label
+        ) : (
+            <AddressOutput
+                address={option.account.address}
+                chainId={networkDefinitions[option.account.network].id}
+                hasInteractiveAncestor={true}
+            />
+        );
+
+    // The second line. All accounts counts the accounts of the workspace. A named account shows its plain short address
+    // (resolving it would repeat the name), an unnamed one its network, so every choice takes two lines.
     const getOptionDescription = (option: IWorkspaceAccountOption) => {
         if (option.isAllAccounts) {
             return workspace == null
@@ -196,11 +218,17 @@ export const WorkspaceAccountSelector: React.FC<
             return;
         }
 
-        const address = addressUtils.truncateAddress(option.account.address);
-
-        return address === option.label
-            ? networkDefinitions[option.account.network].name
-            : address;
+        return option.hasName ? (
+            <AddressOutput
+                address={option.account.address}
+                chainId={networkDefinitions[option.account.network].id}
+                hasInteractiveAncestor={true}
+                mode="address"
+                name={option.label}
+            />
+        ) : (
+            networkDefinitions[option.account.network].name
+        );
     };
 
     // The button shows the second line of an account only: "All accounts" stands alone there.
@@ -230,7 +258,7 @@ export const WorkspaceAccountSelector: React.FC<
                             // Unbadged, as in the design.
                             <WorkspaceAccountAvatar
                                 avatar={getAccountAvatar(activeOption?.account)}
-                                name={activeOption?.label}
+                                name={getName(activeOption)}
                                 type={
                                     activeOption?.account?.type ??
                                     WorkspaceAccountType.DAO
@@ -240,7 +268,7 @@ export const WorkspaceAccountSelector: React.FC<
                     </span>
                     <span className="flex min-w-0 grow flex-col text-left">
                         <span className="truncate type-control--tall-line text-surface-primary">
-                            {activeOption?.label}
+                            {getOptionLabel(activeOption)}
                         </span>
                         {activeAccountDescription != null && (
                             <span className="truncate type-supporting--compact-detail">
@@ -263,10 +291,10 @@ export const WorkspaceAccountSelector: React.FC<
                         option.isAllAccounts ? (
                             renderAllAccountsAvatar('sm')
                         ) : (
-                            // An unresolved external account shows its label's initials, unbadged.
+                            // An unresolved external account has no network yet, so it shows unbadged.
                             <WorkspaceAccountAvatar
                                 avatar={getAccountAvatar(option.account)}
-                                name={option.label}
+                                name={getName(option)}
                                 network={option.account?.network}
                                 size="sm"
                                 type={
@@ -279,7 +307,7 @@ export const WorkspaceAccountSelector: React.FC<
                     description={getOptionDescription(option)}
                     href={url}
                     key={option.id}
-                    label={option.label}
+                    label={getOptionLabel(option)}
                     selected={option.id === activeOption?.id}
                     trailing={
                         option.isExternal && (

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     AvatarIcon,
     Card,
     ChainEntityType,
@@ -120,39 +121,30 @@ export const DaoPolicyDetailsPageClient: React.FC<
                     >
                         <Card className="px-inset-surface-wide py-inset-surface-flat">
                             <DefinitionList.Container>
-                                {policySettings.map((setting) => {
-                                    const addressLink =
-                                        setting.address != null
-                                            ? getAddressLink(setting.address)
-                                            : undefined;
-
-                                    return (
-                                        <DefinitionList.Item
-                                            copyValue={setting.copyValue}
-                                            description={setting.description}
-                                            key={setting.term}
-                                            link={
-                                                addressLink != null
-                                                    ? {
-                                                          ...setting.link,
-                                                          href:
-                                                              setting.link
-                                                                  ?.href ??
-                                                              addressLink,
-                                                          isExternal:
-                                                              setting.link
-                                                                  ?.isExternal ??
-                                                              true,
-                                                          isOnchainEntity: true,
-                                                      }
-                                                    : setting.link
-                                            }
-                                            term={setting.term}
-                                        >
-                                            {setting.value}
-                                        </DefinitionList.Item>
-                                    );
-                                })}
+                                {policySettings.map((setting) => (
+                                    <DefinitionList.Item
+                                        description={setting.description}
+                                        key={setting.term}
+                                        term={setting.term}
+                                    >
+                                        {setting.address == null ? (
+                                            setting.value
+                                        ) : (
+                                            <AddressOutput
+                                                address={setting.address}
+                                                href={getAddressLink(
+                                                    setting.address,
+                                                )}
+                                                name={
+                                                    setting.value ===
+                                                    setting.address
+                                                        ? undefined
+                                                        : setting.value
+                                                }
+                                            />
+                                        )}
+                                    </DefinitionList.Item>
+                                ))}
                             </DefinitionList.Container>
                         </Card>
                         {isMultiDispatch && subRouterPolicies.length > 0 && (

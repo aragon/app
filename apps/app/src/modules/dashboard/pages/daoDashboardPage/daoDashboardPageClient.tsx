@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     DateFormat,
@@ -142,28 +143,26 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                                 </p>
                             </DefinitionList.Item>
                             <DefinitionList.Item
-                                link={{
-                                    href: daoAddressLink,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.dashboard.daoDashboardPage.aside.details.address',
                                 )}
                             >
-                                {dao.address}
+                                <AddressOutput
+                                    address={dao.address}
+                                    href={daoAddressLink}
+                                />
                             </DefinitionList.Item>
                             {daoEns != null && (
                                 <DefinitionList.Item
-                                    copyValue={dao.address}
-                                    link={{
-                                        href: daoAddressLink,
-                                        isOnchainEntity: true,
-                                    }}
                                     term={t(
                                         'app.dashboard.daoDashboardPage.aside.details.ens',
                                     )}
                                 >
-                                    {daoEns}
+                                    <AddressOutput
+                                        address={dao.address}
+                                        href={daoAddressLink}
+                                        name={daoEns}
+                                    />
                                 </DefinitionList.Item>
                             )}
                             <DefinitionList.Item

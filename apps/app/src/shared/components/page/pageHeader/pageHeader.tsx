@@ -78,10 +78,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                             <Heading as="h1" typeClassName="type-title-page">
                                 {title != null &&
                                 addressUtils.isAddress(title) ? (
-                                    <AddressOutput
-                                        address={title}
-                                        copy={false}
-                                    />
+                                    <AddressOutput address={title} />
                                 ) : (
                                     title
                                 )}
