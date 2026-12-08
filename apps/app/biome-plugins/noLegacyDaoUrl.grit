@@ -1,19 +1,14 @@
-// Links built straight to the legacy DAO routes, `/dao/{network}/{addressOrEns}/…`: `daoUtils.getDaoUrl`,
-// `daoUtils.withMemberTab`, and string or template literals starting with `/dao/`. A link built this way leaves the
-// workspace when the page runs inside one. Shared DAO components build links on the route instead (`useDaoRoute`, or
-// the `route` prop of a server page) through the route-aware helpers, which keep the only legacy branch. The legacy
-// routes are on their way out: each remaining use is a page that has not moved yet, ignored with the page it migrates
-// with. See docs/projectDocs/workspaceRoutingV2.md, "Links".
+// Links built straight to the legacy `/dao/…` routes; see docs/projectDocs/workspaceRoutingV2.md, "Links".
 language js
 
 or {
-    `daoUtils.getDaoUrl($args)`,
-    `daoUtils.withMemberTab($args)`,
+    `daoUtils.getDaoUrl`,
+    `daoUtils.withMemberTab`,
     JsTemplateExpression() as $template where { $template <: r"(?s)`/dao/.*" },
     JsStringLiteralExpression() as $string where {
         $string <: r"(?s)['\"]/dao/.*"
     },
     JsxString() as $jsxString where { $jsxString <: r"(?s)['\"]/dao/.*" }
 } as $node where {
-    register_diagnostic(span=$node, message="Legacy DAO URL: it leaves the workspace when the page runs inside one. Build the link on the route instead: `useDaoRoute()` (or the `route` prop of a server page) with `workspaceUrlUtils` (`getDaoAccountUrl`, `getDaoSectionUrl`, `getMemberUrl`, `getDaoOverviewUrl`) or `proposalUrlUtils`. For a page still on the legacy routes, put `biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with <page>` on the line above.", severity="error")
+    register_diagnostic(span=$node, message="Legacy DAO URL: it leaves the workspace. Build the link on `useDaoRoute()` (or the `route` prop of a server page) with `workspaceUrlUtils` or `proposalUrlUtils`. A page still on the legacy routes: `biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with <page>`.", severity="error")
 }

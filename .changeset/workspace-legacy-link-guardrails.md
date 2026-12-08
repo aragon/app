@@ -2,4 +2,4 @@
 "@aragon/app": patch
 ---
 
-Keep the members link of an existing body in the create-process wizard inside the workspace, and add a lint rule against links built straight to the legacy DAO routes.
+Keep proposal, member, voter, publisher and Safe-blocker links, the process and policy pages and their wizards, and the permission-guard and error-page fallbacks inside the selected workspace.

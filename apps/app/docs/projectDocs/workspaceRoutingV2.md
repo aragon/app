@@ -134,16 +134,14 @@ workspace and "All accounts". All internal links are built through one helper so
 The `/dao/…` routes are being phased out. Until then (and while the `workspaces` flag can be off), shared components
 run on both route families, so they never build `/dao/…` URLs directly.
 
-- **Route.** `useDaoRoute()` returns `{ kind: 'dao' }` or `{ kind: 'workspace', ws, scope }`. Pages read it from the
-  URL, dialogs keep the route they were opened on, and server pages get it as a `route` prop
-  (`workspaceUrlUtils.getWorkspaceRoute`).
+- **Route.** `useDaoRoute()` returns `{ kind: 'dao', account? }` or `{ kind: 'workspace', ws, scope, account? }`,
+  `account` being the account the page's path names. Pages read it from the URL, dialogs keep the route they were
+  opened on, and server pages get it as a `route` prop (`workspaceUrlUtils.getWorkspaceRoute`).
 - **Helpers.** `workspaceUrlUtils` and `proposalUrlUtils` turn a route into a URL and hold the only legacy branch.
   Account paths mirror the legacy ones, so a workspace page is a thin wrapper around the DAO page
   (`WorkspaceProposalDetailsPage`).
 - **Lint.** `lint/plugin/noLegacyDaoUrl` flags direct `/dao/…` URLs. Pages not yet migrated suppress it with
   `legacy route, migrates with <page>`, so `grep noLegacyDaoUrl` lists the backlog.
-
-Details (dialogs, server pages, tests): `skills/shared/rules/dao-route-links/SKILL.md`.
 
 ## Open questions
 

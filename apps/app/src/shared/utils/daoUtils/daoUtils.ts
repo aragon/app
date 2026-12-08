@@ -434,6 +434,7 @@ class DaoUtils {
         const { network, address } = dao;
 
         const ensName = this.getDaoEns(dao);
+        // biome-ignore lint/plugin/noLegacyDaoUrl: the legacy URL builder
         const baseUrl = `/dao/${network}/${ensName ?? address}`;
         const fullPath = path != null ? `${baseUrl}/${path}` : baseUrl;
 
