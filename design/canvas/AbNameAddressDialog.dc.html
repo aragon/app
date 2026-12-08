@@ -34,8 +34,8 @@ body{margin:0}
         <p class="ab-fixed-address__label type-label text-surface-primary">Address</p>
         <span class="flex items-center gap-tight--fixed-6">
           <span class="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary">{{address}}</span>
-          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{fixedCopyIcon}}" class-name="shrink-0" aria-label="Copy address" title="Copy address" on-click="{{fixedCopy}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
         </span>
       </div>
       </sc-if>

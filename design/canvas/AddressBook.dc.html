@@ -68,7 +68,7 @@
   <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{contactCard}}" hint-placeholder-val="{{false}}">
-  <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" suspended="{{dialogOpen}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
+  <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" actions-off="{{cardActionsOff}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
 </sc-if>
 <sc-if value="{{dialog.review}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbSafeReviewDialog" book="{{book}}" tx="{{reviewTx}}" wallet="{{wallet}}" read-only="{{reviewReadOnly}}" on-applied="{{approveTx}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
@@ -345,7 +345,8 @@ class Component extends DCLogic {
     const own = this.state.aliases.filter((x) => same(x.address, address));
     const key = (netById(chainId) || {}).key;
     const alias = own.find((x) => x.network === key) || own.find((x) => x.network == null) || own[0];
-    this.setState({ dialog: 'name', nameCtx: alias ? { mode: 'edit', alias } : { mode: 'add', address: checksum(address), chainId, name: this.ensSuggestion(address) } });
+    // From the card inside the review dialog, the name dialog opens over it and the review comes back when it closes.
+    this.setState({ dialog: 'name', returnTo: this.state.dialog === 'review' ? 'review' : '', nameCtx: alias ? { mode: 'edit', alias } : { mode: 'add', address: checksum(address), chainId, name: this.ensSuggestion(address) } });
   };
   nav = (target) => {
     let t = String(target || 'members');
@@ -376,7 +377,7 @@ class Component extends DCLogic {
     const replaced = [key({ address, network: input.network })];
     if (input.previousNetwork !== undefined) replaced.push(key({ address, network: input.previousNetwork }));
     const others = this.state.aliases.filter((x) => replaced.indexOf(key(x)) < 0);
-    this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: '', nameCtx: null });
+    this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: this.state.returnTo || '', returnTo: '', nameCtx: null });
   };
   removeName = () => {
     const k = this.state.removeKey;
@@ -444,11 +445,11 @@ class Component extends DCLogic {
       // Tweak addressField (also ?addressField=): inputText (the branch: InputText, disabled when the address is fixed) | addressInput
       // (DESIGN PROPOSAL: the kit's AddressInput when typing one, a read-only address line when it is fixed).
       addressField: (s.addressFieldQuery || this.props.addressField || 'addressInput') === 'addressInput' ? 'addressInput' : 'inputText',
-      contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact, dialogOpen: !!s.dialog,
+      contactCard: this.layout() === 'contactCard', cardChainId: 1, editContact: this.editContact, cardActionsOff: s.dialog === 'name' || s.dialog === 'remove',
       wallet: s.wallet, connect: () => this.setState({ dialog: 'connect' }), openUser: () => this.setState({ dialog: 'user' }),
       openAdmin: () => this.nav('admin'),
       dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
-      closeDialog: () => this.setState({ dialog: '', nameCtx: null }),
+      closeDialog: () => this.setState({ dialog: s.dialog === 'name' ? (s.returnTo || '') : '', returnTo: '', nameCtx: null }),
       pickWallet: () => this.setState({ wallet: 'connected', reviewReadOnly: false, dialog: s.reviewId && s.page === 'transactions' ? 'review' : '' }),
       disconnect: () => this.setState({ wallet: '', dialog: '' }),
       nameCtx: s.nameCtx || { mode: 'add' }, saveName: this.saveName,

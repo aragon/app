@@ -15,7 +15,7 @@
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
-<div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="group" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}">
+<div class="ab-card shadow-surface-md" data-design-variant="contactCard" role="group" aria-label="{{ariaLabel}}" style="{{pos}}" onMouseEnter="{{enter}}" onMouseLeave="{{leave}}" onPointerDown="{{keepDialog}}" onMouseDown="{{noFocus}}">
   <x-import component-from-global-scope="AbResolveAddress" address="{{address}}" chain-id="{{chainId}}" on-result="{{onResult}}"></x-import>
   <div class="ab-card__head">
     <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{address}}" size="md" class-name="shrink-0"></x-import>
@@ -45,21 +45,21 @@
   </sc-if>
   <span class="flex items-center gap-tight--fixed-6 ab-card__address-row">
     <span class="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary">{{address}}</span>
-    <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{copyIcon}}" class-name="shrink-0" aria-label="{{copyLabel}}" title="{{copyLabel}}" on-click="{{copy}}"></x-import>
+    <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="LINK_EXTERNAL" href="{{explorer}}" target="_blank" class-name="shrink-0" aria-label="View on block explorer" title="View on block explorer"></x-import>
   </span>
   </div>
 </div>
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"suspended":{"editor":null},"$preview":{"width":600,"height":400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"chainId":{"editor":null},"onEditContact":{"editor":null},"actionsOff":{"editor":null},"$preview":{"width":600,"height":400}}'>
 // PART of AddressBook.dc.html, mounted only with the tweak popoverLayout = "contactCard". DESIGN PROPOSAL, not product: a contact card
 // in place of the kit's address popover (data-design-variant="contactCard" on its root). Styled after the app's user dialog
 // (apps/app/src/modules/application/dialogs/userDialog/userDialog.tsx): avatar with a tertiary icon button (PEN) on the right, the name in
 // the profile-card title style, then the rows. The card always ends with the kit popover's own address row (addressOutput.tsx
 // PopoverAddress + PopoverCopy: the full address in its grey mono box, a tertiary copy button), plus a tertiary LINK_EXTERNAL explorer
-// button before copy, in AddressInput's order. An unnamed address has its short address as the name. Kit components (MemberAvatar xl, Button, AddressOutput, Icon).
+// button after copy (DESIGN CHANGE: explorer on the right). An unnamed address has its short address as the name. Kit components (MemberAvatar xl, Button, AddressOutput, Icon).
 // How it replaces the kit popover without touching the kit: every address stays the kit's AddressOutput, with its own trigger, hover,
 // focus, tap and pin. With the variant on, AddressBook sets <html data-ab-popover="contactCard">, and a proto.css rule hides only the
 // kit's address popover (the Radix wrapper that holds [data-address-popover]); signing surfaces have no popover, so no card either.
@@ -79,6 +79,7 @@
 // Copy (COPY, then CHECKMARK) copies the checksummed address; LINK_EXTERNAL opens it on Etherscan (every route of this flow is Ethereum).
 // Props: book (ensName, aliases, workspace), chainId (the route's network, Ethereum where a route has none: every address here is on
 // Ethereum), onEditContact(address, chainId).
+// actionsOff: no pen or plus (the name dialog is already open: its look-alike warning shows two addresses).
 // The kit's useResolveAddress as a component that reports its result to the card.
 window.AbResolveAddress = (p) => {
   const r = GovUiKit.useResolveAddress(p.address, p.chainId);
@@ -111,8 +112,6 @@ class Component extends DCLogic {
   }
   // The kit's open address popover, and its trigger.
   sync() {
-    // A dialog is open (the name dialog, the review…): no card, so it never sits over the dialog or takes its focus.
-    if (this.props.suspended) { if (this.state.open) { this.hovering = false; this.setState({ open: false }); } return; }
     // The open trigger, and the popover it describes (Radix points the trigger's aria-describedby at its tooltip); a closing popover
     // can still be in the document for its exit animation, so it is never taken for the open one.
     const triggers = document.querySelectorAll('[data-address-trigger][data-state$="open"]');
@@ -193,7 +192,11 @@ class Component extends DCLogic {
       sourceMark: !book.sourceMarks || !r || r.label == null ? { ws: false, ens: false } : r.source === 'ens' ? { ws: false, ens: true } : { ws: true, ens: false, name: r.source === 'other-workspace' ? (r.sourceLabel || '') : workspace },
       open: s.open && !!address, address, chainId, short, name, pos, rows, hasRows: rows.length > 0,
       ariaLabel: 'Contact ' + name,
-      canEditSaved: !!address && saved, canAdd: !!address && !saved,
+      canEditSaved: !!address && saved && !this.props.actionsOff, canAdd: !!address && !saved && !this.props.actionsOff,
+      // The card works the same inside a dialog (the kit popover it replaces does too). A modal dialog treats a press outside it as
+      // "close" and takes focus back: the card keeps its presses to itself and never takes focus, so the dialog stays open.
+      keepDialog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      noFocus: (e) => { if (e && e.preventDefault) e.preventDefault(); },
       edit: () => {
         this.hovering = false;
         this.setState({ open: false });
