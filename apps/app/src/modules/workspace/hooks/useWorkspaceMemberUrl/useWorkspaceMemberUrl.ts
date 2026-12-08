@@ -11,8 +11,9 @@ import { workspaceUtils } from '../../utils/workspaceUtils';
  * the workspace selection.
  *
  * Only a DAO has member pages: on a Safe account `WorkspaceAccountMemberDetailsPage` is a 404. A legacy DAO route
- * always names a DAO; on an account route the account is looked up with the single-account query `WorkspaceGate` and
- * `WorkspaceExternalAccountBanner` read, and there is no URL until the lookup says it is a DAO.
+ * always names a DAO; on an account route the account is looked up with the single-account `/accounts` query, and
+ * there is no URL until the lookup says it is a DAO. For an account the workspace does not hold, `WorkspaceGate` and
+ * `WorkspaceExternalAccountBanner` send the same query, so it is shared; for a held account it is a request of its own.
  * @param address - Address of the member.
  * @returns The member URL, or undefined when the route names no DAO account or no address is given.
  */

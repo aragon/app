@@ -13,7 +13,7 @@ Shared DAO components build links on the route they run on; the decision is in `
 
 - `src/shared/hooks/useDaoRoute/` — `DaoRoute`, `readDaoRoute`, `useDaoRoute`, `DaoRouteContext`.
 - `src/modules/workspace/utils/workspaceUrlUtils/workspaceUrlUtils.ts` — `getDaoAccountUrl`, `getDaoSectionUrl`, `getMemberUrl`, `getDaoOverviewUrl`, `getWorkspaceRoute`; `proposalUrlUtils` for proposals.
-- `src/modules/workspace/pages/workspaceProposalDetailsPage/` (detail page) and `src/modules/workspace/components/layoutWizardCreateWorkspaceProposal/` + `pages/workspaceCreateProposalPage/` (wizard) — the wrapper shapes.
+- `src/modules/workspace/pages/workspaceProposalDetailsPage/` (detail page) and `src/modules/workspace/components/layoutWizardCreateWorkspace/` + `pages/workspaceCreatePage/` (wizards) — the wrapper shapes.
 
 ## What isn't obvious
 

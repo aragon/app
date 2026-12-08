@@ -66,8 +66,7 @@ export const useProposalPermissionCheckGuard = (
     const getRedirectTabUrl = useCallback(
         (currentDao?: IDao) =>
             redirectTab === 'settings'
-                ? currentDao &&
-                  workspaceUrlUtils.getDaoAccountUrl(
+                ? workspaceUrlUtils.getDaoAccountUrl(
                       route,
                       currentDao,
                       'settings',
