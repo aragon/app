@@ -125,3 +125,17 @@ export const useFallbackName = (address: string | undefined, chainId: number | u
 
     return names.length === 0 && !isLoading ? fallback || undefined : undefined;
 };
+
+/**
+ * Whether a name the address does not get from you (a contract's verified name) reads like one of your saved names for
+ * a different address: show the `same-name-as-yours` warning beside it.
+ * @param name The name shown for the address.
+ * @param address The address it names.
+ */
+export const useIsYourNameElsewhere = (name: string | undefined, address: string | undefined) => {
+    const store = useContext(AddressResolutionContext);
+    // Subscribes to the names of the address, so the warning follows when your saved names change.
+    useResolveAddress(address, undefined, { localOnly: true });
+
+    return name != null && address != null && store?.isYourNameForAnotherAddress(name, address) === true;
+};

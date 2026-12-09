@@ -6,6 +6,7 @@ import {
     AlertCard,
     AlertInline,
     addressUtils,
+    ChainEntityType,
     Dialog,
     ensUtils,
     type IAddressInputResolvedValue,
@@ -15,11 +16,12 @@ import {
     Radio,
     RadioGroup,
     revealUnsafeCharacters,
+    useBlockExplorer,
     ValueBox,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
@@ -60,7 +62,7 @@ export interface IWorkspaceAliasDialogParams {
      */
     address?: string;
     /**
-     * Network of the screen the address is on. The Network field starts on it for a contract.
+     * Network of the screen the address is on: the names the address already has there, and its explorer link.
      */
     chainId?: number;
 }
@@ -287,11 +289,36 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         setAddressInput(value);
         onAddressChange(value ?? '');
     };
+    // What the field resolved to, once its lookups settle. A late answer for text the field no longer shows (an ENS
+    // name changed while it was looked up) is dropped; no answer puts the field's own text back, so a stale address
+    // never stays behind a field that reads otherwise.
     const handleAddressAccept = (resolved?: IAddressInputResolvedValue) => {
-        if (resolved?.address != null) {
+        const shown = (addressInput ?? '').trim();
+
+        if (resolved?.address == null) {
+            onAddressChange(shown);
+            return;
+        }
+
+        const isShownAddress =
+            addressUtils.isAddress(shown) &&
+            addressUtils.isAddressEqual(shown, resolved.address);
+        const isShownName =
+            resolved.name != null &&
+            shown.toLowerCase() === resolved.name.toLowerCase();
+
+        if (isShownAddress || isShownName) {
             onAddressChange(resolved.address);
         }
     };
+    // The address input keeps the first callback it is given: it calls this one, which calls the latest handler.
+    const addressAcceptRef = useRef(handleAddressAccept);
+    addressAcceptRef.current = handleAddressAccept;
+    const acceptAddress = useCallback(
+        (resolved?: IAddressInputResolvedValue) =>
+            addressAcceptRef.current(resolved),
+        [],
+    );
     const isAddressFixed = isEdit || fixedAddress != null;
 
     const nameField = useFormField<IWorkspaceAliasFormData, 'name'>('name', {
@@ -373,13 +400,15 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     // The explorer page of the address on the network of the name, else of the screen: none for all networks off a
     // network's screen.
     const explorerChainId = aliasChainId ?? chainId;
+    const { buildEntityUrl } = useBlockExplorer();
     const getExplorerUrl = (value: string) =>
         explorerChainId == null
             ? undefined
-            : addressBookUtils.getExplorerUrl(
-                  addressUtils.getChecksum(value),
-                  explorerChainId,
-              );
+            : buildEntityUrl({
+                  type: ChainEntityType.ADDRESS,
+                  id: addressUtils.getChecksum(value),
+                  chainId: explorerChainId,
+              });
     const nameResult = validateName(name);
     const startsWithHex =
         nameResult.ok && nameResult.warnings.includes('looks-like-address');
@@ -462,7 +491,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         <>
                             <AddressInput
                                 autoFocus={startAddress === ''}
-                                onAccept={handleAddressAccept}
+                                onAccept={acceptAddress}
                                 onChange={handleAddressChange}
                                 value={addressInput}
                                 {...addressInputField}

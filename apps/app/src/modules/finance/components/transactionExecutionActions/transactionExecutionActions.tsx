@@ -128,7 +128,6 @@ export const TransactionExecutionActions: React.FC<
                             CustomComponent={customActionView?.componentDetails}
                             chainId={chainId}
                             key={key}
-                            readOnly={true}
                         />
                     );
                 })}

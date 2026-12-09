@@ -76,11 +76,6 @@ export interface IProposalActionsItemProps<TAction extends IProposalAction = IPr
      */
     formPrefix?: string;
     /**
-     * Has no effect: the item always shows the `action` it is given.
-     * @deprecated Will be removed in the next major version.
-     */
-    readOnly?: boolean;
-    /**
      * Chain ID for the blockchain network.
      * @default mainnet.id
      */

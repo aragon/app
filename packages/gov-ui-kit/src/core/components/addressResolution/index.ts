@@ -24,6 +24,7 @@ export {
     type IAddressItem,
     type IUseResolveAddressOptions,
     useFallbackName,
+    useIsYourNameElsewhere,
     useResolveAddress,
     useResolveAddresses,
 } from './useResolveAddress';

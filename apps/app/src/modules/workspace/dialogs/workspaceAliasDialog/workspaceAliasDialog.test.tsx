@@ -4,9 +4,11 @@ import {
     addressUtils,
     Dialog,
     GukModulesProvider,
+    type IAddressInputProps,
+    type IAddressInputResolvedValue,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as Wagmi from 'wagmi';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
@@ -26,6 +28,27 @@ import {
     type IWorkspaceAliasDialogProps,
     WorkspaceAliasDialog,
 } from './workspaceAliasDialog';
+
+// The address field, swapped for a stub by the tests that type into it and answer its lookup in any order.
+let mockAddressInputStub: ((props: IAddressInputProps) => void) | undefined;
+jest.mock('@aragon/gov-ui-kit', () => {
+    const actual =
+        jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+            '@aragon/gov-ui-kit',
+        );
+    const { forwardRef } = jest.requireActual<typeof import('react')>('react');
+    const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
+        (props, ref) => {
+            if (mockAddressInputStub == null) {
+                return <actual.AddressInput ref={ref} {...props} />;
+            }
+            mockAddressInputStub(props);
+            return <span data-testid="address-input-stub" />;
+        },
+    );
+
+    return { ...actual, AddressInput };
+});
 
 describe('<WorkspaceAliasDialog /> component', () => {
     const closeSpy = jest.fn();
@@ -165,6 +188,61 @@ describe('<WorkspaceAliasDialog /> component', () => {
             }),
         ]);
         useEnsAddressSpy.mockRestore();
+    });
+
+    describe('when the ENS lookup answers late', () => {
+        let field: IAddressInputProps | undefined;
+
+        beforeEach(() => {
+            mockAddressInputStub = (props) => {
+                field = props;
+            };
+        });
+
+        afterEach(() => {
+            mockAddressInputStub = undefined;
+            field = undefined;
+        });
+
+        const type = (value: string) => act(() => field?.onChange?.(value));
+        const answer = (value?: IAddressInputResolvedValue) =>
+            act(() => field?.onAccept?.(value));
+
+        it('drops the answer for a name the field no longer shows', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await type('fooo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+
+            expect(getSaveButton()).toBeDisabled();
+        });
+
+        it('takes the answer for the name the field shows', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+
+            await waitFor(() => expect(getSaveButton()).toBeEnabled());
+        });
+
+        it('clears the address when the field no longer resolves', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+            await waitFor(() => expect(getSaveButton()).toBeEnabled());
+            await answer(undefined);
+
+            await waitFor(() => expect(getSaveButton()).toBeDisabled());
+        });
     });
 
     it('says when an ENS name has no address, and saves nothing', async () => {

@@ -10,6 +10,8 @@ import {
     IconType,
     type IDataListItemProps,
     revealUnsafeCharacters,
+    useGukCoreContext,
+    useIsYourNameElsewhere,
 } from '../../../../../core';
 import { AddressNetworkContext } from '../../../../../core/components/addressResolution/addressNetworkProvider';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
@@ -69,6 +71,9 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     } = props;
 
     const { copy } = useGukModulesContext();
+    const { copy: coreCopy } = useGukCoreContext();
+    // A verified name can read like one of your saved names for another address: it is flagged beside the name.
+    const isYourNameElsewhere = useIsYourNameElsewhere(contractName || undefined, contractAddress);
     // One network for the explorer link and the names: the given one, else the page's.
     const contextChainId = useContext(AddressNetworkContext);
     const chainId = givenChainId ?? contextChainId ?? mainnet.id;
@@ -106,7 +111,19 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                     {/* The deployer chose the contract name: hidden and direction characters show as codes. */}
                     <p className="text-surface-secondary">
                         {contractName ? (
-                            <bdi>{revealUnsafeCharacters(contractName)}</bdi>
+                            <span className="inline-flex items-center gap-x-tight">
+                                {isYourNameElsewhere && (
+                                    <span
+                                        aria-label={coreCopy.addressOutput.sameNameAsYours}
+                                        className="inline-flex shrink-0 text-warning-primary"
+                                        role="img"
+                                        title={coreCopy.addressOutput.sameNameAsYours}
+                                    >
+                                        <Icon icon={IconType.WARNING} size="sm" />
+                                    </span>
+                                )}
+                                <bdi>{revealUnsafeCharacters(contractName)}</bdi>
+                            </span>
                         ) : (
                             copy.smartContractFunctionDataListItemStructure.notVerified.contract
                         )}

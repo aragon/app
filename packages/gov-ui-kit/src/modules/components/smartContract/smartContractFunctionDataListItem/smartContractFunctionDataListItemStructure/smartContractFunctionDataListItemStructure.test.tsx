@@ -29,6 +29,42 @@ describe('<SmartContractFunctionDataListItem.Structure /> component', () => {
         expect(screen.getByText(functionName)).toBeInTheDocument();
     });
 
+    it('warns beside a verified contract name that reads like your saved name for another address', () => {
+        const contractAddress = '0x1234567890abcdef1234567890abcdef12345678';
+        const yours = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const entries = new Map([[addressEntryKey(yours, 0), [{ label: 'Treasury', source: 'workspace' as const }]]]);
+        render(
+            <GukModulesProvider>
+                <AddressResolutionProvider entries={entries}>
+                    <SmartContractFunctionDataListItemStructure
+                        contractAddress={contractAddress}
+                        contractName="Treasury"
+                    />
+                </AddressResolutionProvider>
+            </GukModulesProvider>,
+        );
+        expect(screen.getByText('Treasury')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: /You saved this name for a different address/ })).toBeInTheDocument();
+    });
+
+    it('does not warn when the contract name is your name for this address', () => {
+        const contractAddress = '0x1234567890abcdef1234567890abcdef12345678';
+        const entries = new Map([
+            [addressEntryKey(contractAddress, 0), [{ label: 'Treasury', source: 'workspace' as const }]],
+        ]);
+        render(
+            <GukModulesProvider>
+                <AddressResolutionProvider entries={entries}>
+                    <SmartContractFunctionDataListItemStructure
+                        contractAddress={contractAddress}
+                        contractName="Treasury"
+                    />
+                </AddressResolutionProvider>
+            </GukModulesProvider>,
+        );
+        expect(screen.queryByRole('img', { name: /You saved this name/ })).not.toBeInTheDocument();
+    });
+
     it('renders the function selector when smart contract is verified', () => {
         const functionSelector = '0xFunSelector';
         render(createTestComponent({ functionSelector }));

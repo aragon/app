@@ -33,8 +33,6 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
         actionCount,
         editMode: editModeProp,
         formPrefix,
-        // Deprecated, unused: kept out of the props passed to the custom component.
-        readOnly: _readOnly,
         chainId = mainnet.id,
         ...web3Props
     } = props;

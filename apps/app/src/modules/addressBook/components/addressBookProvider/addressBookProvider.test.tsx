@@ -1,4 +1,4 @@
-import { AddressOutput } from '@aragon/gov-ui-kit';
+import { AddressOutput, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -30,7 +30,6 @@ import {
     generateDao,
     generateDaoPlugin,
     generateDialogContext,
-    ReactQueryWrapper,
 } from '@/shared/testUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { AddressBookProvider } from './addressBookProvider';
@@ -81,11 +80,11 @@ describe('<AddressBookProvider /> component', () => {
 
     const renderProvider = () =>
         render(
-            <ReactQueryWrapper client={new QueryClient()}>
+            <GukModulesProvider queryClient={new QueryClient()}>
                 <AddressBookProvider>
                     <AddressOutput address={address} />
                 </AddressBookProvider>
-            </ReactQueryWrapper>,
+            </GukModulesProvider>,
         );
 
     beforeEach(() => {
@@ -261,11 +260,11 @@ describe('<AddressBookProvider /> component', () => {
                 { ...workspace('Treasury'), aliases: [] },
             ]);
             render(
-                <ReactQueryWrapper client={new QueryClient()}>
+                <GukModulesProvider queryClient={new QueryClient()}>
                     <AddressBookProvider>
                         <AddressOutput address={shown} />
                     </AddressBookProvider>
-                </ReactQueryWrapper>,
+                </GukModulesProvider>,
             );
 
             // The edit button waits for the workspace list: wait for it before looking.
@@ -454,13 +453,13 @@ describe('<AddressBookProvider /> component', () => {
 
         const renderAddresses = (queryClient: QueryClient) =>
             render(
-                <ReactQueryWrapper client={queryClient}>
+                <GukModulesProvider queryClient={queryClient}>
                     <AddressBookProvider>
                         <AddressOutput address={daoAddress} />
                         <AddressOutput address={pluginAddress} />
                         <AddressOutput address={safeAddress} />
                     </AddressBookProvider>
-                </ReactQueryWrapper>,
+                </GukModulesProvider>,
             );
 
         afterEach(() => {
@@ -527,9 +526,9 @@ describe('<AddressBookProvider /> component', () => {
 
             const queryClient = new QueryClient();
             const renderTree = (child?: ReactNode) => (
-                <ReactQueryWrapper client={queryClient}>
+                <GukModulesProvider queryClient={queryClient}>
                     <AddressBookProvider>{child}</AddressBookProvider>
-                </ReactQueryWrapper>
+                </GukModulesProvider>
             );
             // The child mounts once the provider listens to the cache, as a page does under the root provider.
             const { rerender } = render(renderTree());

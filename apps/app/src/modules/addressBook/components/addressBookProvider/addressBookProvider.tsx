@@ -3,7 +3,9 @@
 import {
     AddressNetworkProvider,
     AddressResolutionProvider,
+    ChainEntityType,
     MemberAvatar,
+    useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -77,6 +79,18 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
         return () => window.removeEventListener('storage', handleStorage);
     }, [queryClient]);
 
+    // The explorer page of an address, as every explorer link of the app builds it.
+    const { buildEntityUrl } = useBlockExplorer();
+    const buildExplorerUrl = useCallback(
+        (address: string, explorerChainId: number) =>
+            buildEntityUrl({
+                type: ChainEntityType.ADDRESS,
+                id: address,
+                chainId: explorerChainId,
+            }),
+        [buildEntityUrl],
+    );
+
     const handleEdit = useCallback(
         (address: string, editChainId?: number) => {
             const dialogParams: IWorkspaceAliasDialogParams = {
@@ -114,7 +128,7 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
 
     return (
         <AddressResolutionProvider
-            buildExplorerUrl={addressBookUtils.getExplorerUrl}
+            buildExplorerUrl={buildExplorerUrl}
             canEdit={canEdit}
             entries={entries}
             // No workspaces, or none to save in: no edit button.
