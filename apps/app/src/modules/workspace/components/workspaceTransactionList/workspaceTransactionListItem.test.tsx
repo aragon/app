@@ -615,7 +615,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState();
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -623,7 +623,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     transaction: { ...transaction, confirmations: 2 },
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -639,7 +639,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
             // The Safe sync drops the rival before the execution of the row is indexed.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -648,7 +648,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState('onRejectionSigned');
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -657,12 +657,12 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     nonceRivalsState: '0xdef:1',
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             // The rival leaving the list brings the row back to the state it was awaited from.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -672,7 +672,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             await expandAndChangeSafeState();
 
             act(() => jest.advanceTimersByTime(5 * 60_000));
-            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(24);
+            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(60);
         });
     });
 });
