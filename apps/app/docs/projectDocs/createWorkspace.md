@@ -792,8 +792,8 @@ renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO dashboard othe
 
 The Safe overview is the Safe's own page in the app (there is no standalone Safe page) and mirrors the DAO dashboard:
 
-- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance ·
-  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) · Nonce. The balance is the `totalAmountUsd` of the first
+- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance,
+  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) and Nonce. The balance is the `totalAmountUsd` of the first
   page of the asset list below, read under the list's own query key (`buildWorkspaceAssetListParams`), so it costs no
   request. It reads "-" until it is known (`workspaceCoverageUtils.hasKnownTotals`): while the Safe's assets cannot be
   read, an empty answer from a source that does not cover the Safe (`unverified`) is no "$0". Threshold and nonce
@@ -921,8 +921,8 @@ Neither surface acts in place: a to-do leads to where it is acted on, the propos
 and, for a signature, that transaction among the transactions of the scope. Both keep `ws` and `scope`.
 
 The preview is one card of compact rows (`WorkspaceTodoPreviewItem`), each with the button leading there. A
-proposal row reads "`SLUG · title` / Vote · ends in 5 days" with a primary Vote button; a Safe row reads "Safe
-transaction #nonce / Sign · Treasury · 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
+proposal row reads "`SLUG: title` / Voting ends in 5 days" with a primary Vote button; a Safe row reads "Safe
+transaction #nonce / Treasury, 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
 and, when there are more, "View all" leads to `/todos` (`ws` kept).
 
 The to-dos page (`WorkspaceTodosPage`) is a data list like the other workspace lists (`DataListRoot` /

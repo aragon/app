@@ -62,13 +62,18 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
                         </Link>
                     ))}
                 </div>
-                {analyticsUtils.isStoreEnabled() && (
-                    <p>{t('app.application.footer.analyticsNotice')}</p>
-                )}
-                <p className="ml-auto">
-                    {t('app.application.footer.copyright', { year })} ·{' '}
-                    {version}
-                </p>
+                {/* Plain text stays apart from the links, at the end of the line. */}
+                <div className="ml-auto flex flex-wrap gap-x-nav-group gap-y-nav-tight">
+                    {analyticsUtils.isStoreEnabled() && (
+                        <p>{t('app.application.footer.analyticsNotice')}</p>
+                    )}
+                    <p className="flex gap-x-nav-related--fixed-12">
+                        <span>
+                            {t('app.application.footer.copyright', { year })}
+                        </span>
+                        <span>{version}</span>
+                    </p>
+                </div>
             </Container>
         </footer>
     );

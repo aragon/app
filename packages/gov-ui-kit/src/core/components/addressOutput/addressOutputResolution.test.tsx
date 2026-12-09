@@ -849,7 +849,7 @@ describe('<AddressOutput /> address resolution', () => {
             const entity = screen.getByText('PluginSetupProcessor');
             expect(saved.compareDocumentPosition(entity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
             expect(saved.parentElement).toHaveTextContent(
-                /^Your workspace: Treasury·, Also known as: PluginSetupProcessor$/,
+                /^Your workspace: Treasury, Also known as: PluginSetupProcessor$/,
             );
             expect(entity.closest('.text-surface-tertiary')).not.toBeNull();
         });
@@ -857,7 +857,7 @@ describe('<AddressOutput /> address resolution', () => {
         it('says where the name comes from to a screen reader', () => {
             inBoundary({ name: 'PluginSetupProcessor' }, { label: 'vitalik.eth', source: 'ens' });
             expect(screen.getByText('vitalik.eth').parentElement).toHaveTextContent(
-                /^ENS: vitalik\.eth·, Also known as: PluginSetupProcessor$/,
+                /^ENS: vitalik\.eth, Also known as: PluginSetupProcessor$/,
             );
         });
 

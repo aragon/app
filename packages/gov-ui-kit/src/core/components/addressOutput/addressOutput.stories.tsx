@@ -110,7 +110,7 @@ export const Full: Story = {
 export const AddressMode: Story = {
     render: () => (
         <div className="flex h-20 items-end gap-2 text-sm">
-            <span className="text-neutral-800">Test andr · Avalanche</span>
+            <span className="text-neutral-800">Test andr, Avalanche</span>
             <Resolved entry={{ label: 'treasury.eth', source: 'ens' }} mode="address" name="Test andr" />
         </div>
     ),

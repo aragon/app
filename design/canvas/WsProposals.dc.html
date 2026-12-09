@@ -25,9 +25,9 @@
               <div>
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.all}}" on-select="{{pick.all}}">All proposals</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.meridian}}" on-select="{{pick.meridian}}">Meridian DAO · Meridian Token Voting</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.atlas}}" on-select="{{pick.atlas}}">Atlas Grants Council · Grants Council Multisig</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.northstar}}" on-select="{{pick.northstar}}">Northstar Protocol · Northstar Staged Governance</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.meridian}}" on-select="{{pick.meridian}}">Meridian DAO: Meridian Token Voting</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.atlas}}" on-select="{{pick.atlas}}">Atlas Grants Council: Grants Council Multisig</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.northstar}}" on-select="{{pick.northstar}}">Northstar Protocol: Northstar Staged Governance</x-import>
                 </x-import>
               </div>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
@@ -127,7 +127,7 @@
 // All-accounts proposals (apps/app: modules/workspace/pages/workspaceProposalsPage/workspaceProposalsPageClient.tsx, components
 // workspaceProposalList (PluginFilterComponent, variant "dropdown"), workspaceProposalListDefault, workspaceProposalsAsideCard, workspaceSelectAccountDialog).
 // The 22 proposals of the three DAOs (Meridian token voting, Atlas multisig, Northstar multi-stage), newest first, page size 10, each row tagged with its DAO and
-// opening account:<id>:proposal:<slug>. The filter is the app's: ONE dropdown, "All proposals" plus one entry per process ("<DAO> · <process>"); there is
+// opening account:<id>:proposal:<slug>. The filter is the app's: ONE dropdown, "All proposals" plus one entry per process ("<DAO>: <process>"); there is
 // no status or account filter besides it. A selection narrows the list and the "x of y" count, and swaps the aside to that process (the app's
 // workspaceProcessProposalsAsideCard). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
 // "New proposal" opens the select-account dialog (DAO accounts only; Safes have no proposals); "Next" continues to CreateProposalFlow.dc.html, the only
@@ -166,7 +166,7 @@ class Component extends DCLogic {
       n6: ov.veto6 ? { status: 'VETOED', ctx: undefined, date: now - 1 * day } : { status: 'ACTIVE', ctx: 'Community veto', date: now + 4 * day + hour },
       n4: ov.exec4 ? { status: 'EXECUTED', ctx: undefined, date: now - 4 * day - hour } : { status: 'EXECUTABLE', ctx: undefined, date: now - 4 * day - hour }
     };
-    const LABEL = { all: 'All proposals', meridian: 'Meridian DAO · Meridian Token Voting', atlas: 'Atlas Grants Council · Grants Council Multisig', northstar: 'Northstar Protocol · Northstar Staged Governance' };
+    const LABEL = { all: 'All proposals', meridian: 'Meridian DAO: Meridian Token Voting', atlas: 'Atlas Grants Council: Grants Council Multisig', northstar: 'Northstar Protocol: Northstar Staged Governance' };
     const PROC = {
       meridian: { title: 'Meridian Token Voting (MGP)', text: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.', href: '#nav:account:meridian:process:mgp' },
       atlas: { title: 'Grants Council Multisig (AGC)', text: 'Five elected council members approve grant disbursements. Three approvals are required to execute.', href: '#nav:account:atlas:process:agc' },
