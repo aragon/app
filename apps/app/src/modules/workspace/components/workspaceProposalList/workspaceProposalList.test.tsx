@@ -527,6 +527,11 @@ describe('<WorkspaceProposalList /> component', () => {
             interfaceType: PluginInterfaceType.TOKEN_VOTING,
             isProcess: true,
         });
+        // A plugin belongs to one DAO, so the second DAO's token voting has an address of its own.
+        const secondTokenVoting = generateDaoPlugin({
+            ...tokenVoting,
+            address: '0xSecondTokenVoting',
+        });
         const body = generateDaoPlugin({ address: '0xBody', isBody: true });
         const subPlugin = generateDaoPlugin({
             address: '0xSub',
@@ -560,7 +565,7 @@ describe('<WorkspaceProposalList /> component', () => {
                           address: secondAddress,
                           network,
                           name: 'Second',
-                          plugins: [tokenVoting, hidden, linked],
+                          plugins: [secondTokenVoting, hidden, linked],
                           linkedAccounts: [
                               generateDao({ address: '0xLinkedAccount' }),
                           ],
@@ -599,7 +604,10 @@ describe('<WorkspaceProposalList /> component', () => {
                         { network, address: firstAddress },
                         { network, address: secondAddress },
                     ],
-                    filters: { network, pluginAddress: '0xTokenVoting' },
+                    filters: {
+                        network,
+                        pluginAddress: '0xSecondTokenVoting',
+                    },
                     pagination: { pageSize: 10 },
                 },
             }),

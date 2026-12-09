@@ -6,11 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "1f2d68c27757686819f954ca096c9a6958ec56e0",
+            "commit": "0e7b34b4296d850fd2acde9acc4ef6b60ed8de53",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx"
+                "packages/gov-ui-kit/src/core/components/addressResolution/addressResolution.test.tsx",
+                "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx"
             ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -20895,7 +20894,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                 "line": 18,
-                "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                "sha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
             },
             "props": [],
             "stories": [
@@ -28505,14 +28504,14 @@
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "line": 55,
-                        "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                        "sha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                             "line": 18,
-                            "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                            "sha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                         }
                     ],
                     "stories": [
@@ -28593,21 +28592,21 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                        "actualSha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                        "actualSha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                        "actualSha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                     },
                     {
                         "repository": "kit",
@@ -28733,14 +28732,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                 "line": 55,
-                "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                "sha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                     "line": 18,
-                    "sha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                    "sha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                 }
             ],
             "stories": [
@@ -28789,7 +28788,7 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "2868cf5e886513d4a820f388ce861c6214cf95a76593b99e40dc7004023785d2"
+                        "actualSha256": "067c76bb6d521d79cecb16ced87ce9c6a05126d02ab796c7af742b19c14af28e"
                     }
                 ],
                 "review": {

@@ -2,7 +2,9 @@
 // override what differs (testEnvironment, transforms, setup files, …).
 const baseConfig = {
     testPathIgnorePatterns: ['/node_modules/'],
-    maxWorkers: '70%',
+    // Locally some cores stay free for the editor; a CI runner has nothing else to do, and 70% of
+    // its 4 cores is 2 workers.
+    maxWorkers: process.env.CI ? '100%' : '70%',
 };
 
 // ts-jest transform shared by node-environment workspaces; pass tsconfig overrides when needed.
