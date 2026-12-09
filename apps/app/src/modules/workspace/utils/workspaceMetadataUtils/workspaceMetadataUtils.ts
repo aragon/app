@@ -1,4 +1,3 @@
-import { addressUtils } from '@aragon/gov-ui-kit';
 import type { Metadata } from 'next';
 import { applicationMetadataUtils } from '@/modules/application/utils/applicationMetadataUtils';
 import { governanceMetadataUtils } from '@/modules/governance/utils/governanceMetadataUtils';
@@ -103,7 +102,7 @@ class WorkspaceMetadataUtils {
                 });
             case WorkspaceAccountType.SAFE:
                 return metadataUtils.buildMetadata({
-                    title: `Aragon | Safe ${addressUtils.truncateAddress(address)} on ${networkDefinitions[network].name}`,
+                    title: `Aragon | Safe ${this.shortenAddress(address)} on ${networkDefinitions[network].name}`,
                     description:
                         "View this Safe's balances, transactions and pending signatures in Aragon, alongside your team's other accounts.",
                 });
@@ -116,6 +115,13 @@ class WorkspaceMetadataUtils {
                 });
         }
     };
+
+    /**
+     * Short form of an address, the kit's `0x1234…abcd`. Built here because metadata runs in a Server Component, where
+     * the `@aragon/gov-ui-kit` alias is a 'use client' shim and `addressUtils` cannot be called.
+     */
+    private shortenAddress = (address: string): string =>
+        `${address.slice(0, 6)}…${address.slice(-4)}`;
 
     /**
      * Metadata of one proposal of one account, `/account/{network}/{address}/proposals/{proposalSlug}`.

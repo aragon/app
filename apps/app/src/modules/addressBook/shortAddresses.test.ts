@@ -28,8 +28,6 @@ const shortAddressExceptions = [
     'modules/workspace/dialogs/workspaceSelectAccountDialog/workspaceSelectAccountDialogItem.tsx',
     'modules/workspace/dialogs/workspaceAliasDialog/workspaceAliasDialog.tsx',
     'modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogSourceVault/setupStrategyDialogSourceVault.tsx',
-    // A link preview: the title of a Safe's card, built on the server, which knows no name for the Safe.
-    'modules/workspace/utils/workspaceMetadataUtils/workspaceMetadataUtils.ts',
     // A comparison, not a display: whether a label is only the short address.
     'actions/core/permissionManager/components/permissionEntityItem.tsx',
 ];
