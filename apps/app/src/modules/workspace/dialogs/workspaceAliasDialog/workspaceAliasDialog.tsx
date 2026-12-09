@@ -296,7 +296,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         const shown = (addressInput ?? '').trim();
 
         if (resolved?.address == null) {
-            onAddressChange(shown);
+            // The field also answers on mount: an untouched form is not written to, so it shows no error yet.
+            if (shown !== addressValue) {
+                onAddressChange(shown);
+            }
             return;
         }
 

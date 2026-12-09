@@ -243,6 +243,17 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
             await waitFor(() => expect(getSaveButton()).toBeDisabled());
         });
+
+        it('shows no error when the field answers on mount, before anything is typed', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await answer(undefined);
+            // Time for the form to validate, had it been written to.
+            await act(async () => undefined);
+
+            expect(getSaveButton()).toBeEnabled();
+        });
     });
 
     it('says when an ENS name has no address, and saves nothing', async () => {
