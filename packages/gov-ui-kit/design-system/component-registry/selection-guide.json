@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "995e9c3790b3f4263832a1a87fa0c56eac2c7ddd1b5d3b52875fea3d74130eed",
-            "totalRecords": 430,
+            "sha256": "49096070856a1ea322d1ea2131f5aa4e9d1e7da31453c91211aa0d8bc1568752",
+            "totalRecords": 433,
             "entryCount": 151,
             "uiEntryCount": 144,
             "utilityEntryCount": 7,
@@ -155,26 +155,6 @@
             }
         },
         {
-            "id": "govkit:AddressDisplayBoundary",
-            "kind": "component",
-            "name": "AddressDisplayBoundary",
-            "import": {
-                "package": "@aragon/gov-ui-kit",
-                "name": "AddressDisplayBoundary"
-            },
-            "description": null,
-            "useWhen": [],
-            "alternatives": [],
-            "keyProps": [],
-            "usageNotes": [],
-            "constraints": [],
-            "composition": [],
-            "references": {
-                "source": "kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:21",
-                "stories": []
-            }
-        },
-        {
             "id": "govkit:AddressInput",
             "kind": "component",
             "name": "AddressInput",
@@ -275,7 +255,7 @@
                 "package": "@aragon/gov-ui-kit",
                 "name": "AddressOutput"
             },
-            "description": "Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, lists the other names of the address with their source, then holds the full address and the only copy button. An unnamed address has no title, or, when the provider sets onEdit, a muted \"Unnamed address\" with the pencil. A name a DAO or plugin chose for itself shows alone; its popover scope reads \"Self-reported name\". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
+            "description": "Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, then, below a divider, lists the other names of the address, each with its source muted, and holds the full address with the only copy button, then its explorer button. An unnamed address has no title, or, when the provider sets onEdit, a muted \"Unnamed address\" with the pencil. The own name of a DAO, a plugin or an account shows alone; its popover source reads \"from OSx metadata\". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode=\"address\" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.",
             "useWhen": [
                 "Rendering a wallet/contract address read-only",
                 "Showing an address inside cards, rows or the Wallet component"
@@ -297,13 +277,12 @@
                 "A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies",
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                 "There is no inline copy button: copy is in the popover",
-                "The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else",
                 "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
                 "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:591",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:306",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -325,7 +304,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:48",
+                "source": "kit:src/core/components/addressResolution/addressResolutionProvider.tsx:71",
                 "stories": []
             }
         },
@@ -980,12 +959,13 @@
             "keyProps": [],
             "usageNotes": [
                 "Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.",
+                "The initials take the text size of the avatar, so two letters fit inside it at every size.",
                 "The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83",
+                "source": "kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:25",
                 "stories": [
                     "kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1"
                 ]
@@ -1877,12 +1857,11 @@
             "usageNotes": [],
             "constraints": [
                 "Never resolves a name: for an address use AddressOutput",
-                "A truthy href links the short form; the popover then opens on hover",
-                "The layout of AddressDisplayBoundary is turned off for now: under it the value shows as anywhere else"
+                "A truthy href links the short form; the popover then opens on hover"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:35",
+                "source": "kit:src/core/components/hashOutput/hashOutput.tsx:34",
                 "stories": [
                     "kit:src/core/components/hashOutput/hashOutput.stories.tsx:1"
                 ]
@@ -2413,7 +2392,7 @@
             "usageNotes": [
                 "Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.",
                 "Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.",
-                "`editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values."
+                "`editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form."
             ],
             "constraints": [
                 "Root controls expanded state (expandedActions/onExpandedActionsChange) and editMode"
@@ -2424,7 +2403,7 @@
                 "Compound export with members: ProposalActions.Container, ProposalActions.Footer, ProposalActions.Item, ProposalActions.ItemSkeleton, ProposalActions.Root."
             ],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalActions/index.ts:17",
+                "source": "kit:src/modules/components/proposal/proposalActions/index.ts:16",
                 "stories": []
             }
         },
@@ -2488,7 +2467,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:44",
+                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23",
                 "stories": [
                     "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1"
                 ]
@@ -3142,7 +3121,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:55",
+                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:57",
                 "stories": [
                     "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1"
                 ]
@@ -3738,6 +3717,30 @@
             }
         },
         {
+            "id": "govkit:ValueBox",
+            "kind": "component",
+            "name": "ValueBox",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ValueBox"
+            },
+            "description": "Shows a full address or hash on one line in a grey box, with its copy button, then an optional button to its page, as the popover of AddressOutput and HashOutput ends with it.",
+            "useWhen": [
+                "Showing a fixed or resolved address in full, read-only, where the user must see it (a form that saves it)"
+            ],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:45",
+                "stories": [
+                    "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
+                ]
+            }
+        },
+        {
             "id": "govkit:VoteDataListItem",
             "kind": "compound",
             "name": "VoteDataListItem",
@@ -3919,7 +3922,7 @@
                 "'looks-like-ens'",
                 "'confusing-word'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:56"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:51"
         },
         {
             "name": "AddressSource",
@@ -3940,7 +3943,7 @@
                 "'same-name-as-yours'",
                 "'other-network'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:44"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:39"
         },
         {
             "name": "AlertVariant",

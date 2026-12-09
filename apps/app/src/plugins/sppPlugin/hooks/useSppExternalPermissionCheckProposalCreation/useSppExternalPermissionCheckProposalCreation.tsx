@@ -56,6 +56,7 @@ export const useSppExternalPermissionCheckProposalCreation = (
                         <AddressOutput
                             address={body.address}
                             href={addressLink}
+                            mode="address"
                         />
                     ),
                 },

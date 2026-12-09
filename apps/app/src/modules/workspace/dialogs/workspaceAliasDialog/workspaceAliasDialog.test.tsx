@@ -4,11 +4,14 @@ import {
     addressUtils,
     Dialog,
     GukModulesProvider,
+    type IAddressInputProps,
+    type IAddressInputResolvedValue,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import * as wagmiActions from 'wagmi/actions';
+import * as Wagmi from 'wagmi';
+import { smartContractService } from '@/modules/governance/api/smartContractService';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -26,15 +29,30 @@ import {
     WorkspaceAliasDialog,
 } from './workspaceAliasDialog';
 
-jest.mock('wagmi/actions', () => ({
-    ...jest.requireActual<typeof import('wagmi/actions')>('wagmi/actions'),
-    getBytecode: jest.fn(),
-}));
+// The address field, swapped for a stub by the tests that type into it and answer its lookup in any order.
+let mockAddressInputStub: ((props: IAddressInputProps) => void) | undefined;
+jest.mock('@aragon/gov-ui-kit', () => {
+    const actual =
+        jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+            '@aragon/gov-ui-kit',
+        );
+    const { forwardRef } = jest.requireActual<typeof import('react')>('react');
+    const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
+        (props, ref) => {
+            if (mockAddressInputStub == null) {
+                return <actual.AddressInput ref={ref} {...props} />;
+            }
+            mockAddressInputStub(props);
+            return <span data-testid="address-input-stub" />;
+        },
+    );
+
+    return { ...actual, AddressInput };
+});
 
 describe('<WorkspaceAliasDialog /> component', () => {
     const closeSpy = jest.fn();
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
-    const getBytecodeMock = jest.mocked(wagmiActions.getBytecode);
 
     const treasury = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
     const other = '0x1111111111111111111111111111111111111111';
@@ -59,7 +77,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     afterEach(() => {
         useDialogContextSpy.mockReset();
-        getBytecodeMock.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -100,6 +117,19 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     const getAddressInput = () =>
         screen.findByRole('textbox', { name: /workspaceAliasDialog.address/ });
+    // A fixed address shows read-only, in full, with no field to type in.
+    const findFixedAddress = async () => {
+        const fixed = await screen.findByText(
+            addressUtils.getChecksum(treasury),
+        );
+        expect(
+            screen.queryByRole('textbox', {
+                name: /workspaceAliasDialog.address/,
+            }),
+        ).not.toBeInTheDocument();
+
+        return fixed;
+    };
     const getNameInput = () =>
         screen.getByRole('textbox', { name: /workspaceAliasDialog.name/ });
     const getSaveButton = () =>
@@ -129,6 +159,120 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 network: null,
             }),
         ]);
+    });
+
+    it('takes an ENS name for a new address and saves the address it resolves to', async () => {
+        const useEnsAddressSpy = jest
+            .spyOn(Wagmi, 'useEnsAddress')
+            .mockReturnValue({
+                data: treasury,
+                isFetching: false,
+                isLoading: false,
+            } as unknown as ReturnType<typeof Wagmi.useEnsAddress>);
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), 'treasury.eth');
+        await userEvent.type(getNameInput(), 'Treasury');
+        await waitFor(() => expect(getSaveButton()).toBeEnabled());
+        // The address that is saved shows in full before Save, whatever the field shows.
+        expect(
+            screen.getByText(addressUtils.getChecksum(treasury)),
+        ).toBeInTheDocument();
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(await readAliases()).toEqual([
+            expect.objectContaining({
+                address: addressUtils.getChecksum(treasury),
+                name: 'Treasury',
+            }),
+        ]);
+        useEnsAddressSpy.mockRestore();
+    });
+
+    describe('when the ENS lookup answers late', () => {
+        let field: IAddressInputProps | undefined;
+
+        beforeEach(() => {
+            mockAddressInputStub = (props) => {
+                field = props;
+            };
+        });
+
+        afterEach(() => {
+            mockAddressInputStub = undefined;
+            field = undefined;
+        });
+
+        const type = (value: string) => act(() => field?.onChange?.(value));
+        const answer = (value?: IAddressInputResolvedValue) =>
+            act(() => field?.onAccept?.(value));
+
+        it('drops the answer for a name the field no longer shows', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await type('fooo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+
+            expect(getSaveButton()).toBeDisabled();
+        });
+
+        it('takes the answer for the name the field shows', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+
+            await waitFor(() => expect(getSaveButton()).toBeEnabled());
+        });
+
+        it('clears the address when the field no longer resolves', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await type('foo.eth');
+            await answer({ address: treasury, name: 'foo.eth' });
+            await userEvent.type(getNameInput(), 'Treasury');
+            await waitFor(() => expect(getSaveButton()).toBeEnabled());
+            await answer(undefined);
+
+            await waitFor(() => expect(getSaveButton()).toBeDisabled());
+        });
+
+        it('shows no error when the field answers on mount, before anything is typed', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+
+            await answer(undefined);
+            // Time for the form to validate, had it been written to.
+            await act(async () => undefined);
+
+            expect(getSaveButton()).toBeEnabled();
+        });
+    });
+
+    it('says when an ENS name has no address, and saves nothing', async () => {
+        const useEnsAddressSpy = jest
+            .spyOn(Wagmi, 'useEnsAddress')
+            .mockReturnValue({
+                data: null,
+                isFetching: false,
+                isLoading: false,
+            } as unknown as ReturnType<typeof Wagmi.useEnsAddress>);
+        render(createTestComponent());
+
+        await userEvent.type(await getAddressInput(), 'nobody.eth');
+
+        expect(
+            await screen.findByText(/workspaceAliasDialog.error.ensNotFound/),
+        ).toBeInTheDocument();
+        expect(getSaveButton()).toBeDisabled();
+        useEnsAddressSpy.mockRestore();
     });
 
     it('tidies the spaces of a name instead of refusing it, and saves it tidied', async () => {
@@ -161,111 +305,21 @@ describe('<WorkspaceAliasDialog /> component', () => {
             ['the settings page, to add', {}, 'address'],
             // The name is prefilled with the saved one, and still focused.
             ['the settings page, to edit', { alias: storedAlias }, 'name'],
-            [
-                'the add-Safe flow',
-                {
-                    address: treasury,
-                    network: Network.BASE_MAINNET,
-                    onClose: jest.fn(),
-                },
-                'name',
-            ],
         ],
     )(
         'focuses the address when it starts empty, else the name, when opened from %s',
         async (_, params, field) => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(createTestComponent(params));
 
-            const addressInput = await getAddressInput();
-            expect(
-                field === 'address' ? addressInput : getNameInput(),
-            ).toHaveFocus();
+            const input =
+                field === 'address'
+                    ? await getAddressInput()
+                    : await screen.findByRole('textbox', {
+                          name: /workspaceAliasDialog.name/,
+                      });
+            expect(input).toHaveFocus();
         },
     );
-
-    it('hands Cancel to the caller when it goes on from the dialog', async () => {
-        getBytecodeMock.mockResolvedValue(undefined);
-        const onClose = jest.fn();
-        render(createTestComponent({ address: treasury, onClose }));
-
-        await getAddressInput();
-        await userEvent.click(
-            screen.getByRole('button', {
-                name: /workspaceAliasDialog.action.cancel/,
-            }),
-        );
-
-        expect(onClose).toHaveBeenCalledTimes(1);
-        expect(closeSpy).not.toHaveBeenCalled();
-    });
-
-    it('names a Safe being added on its network only, counted, and hands Save to the caller', async () => {
-        const onClose = jest.fn();
-        render(
-            createTestComponent({
-                address: treasury,
-                network: Network.BASE_MAINNET,
-                position: { index: 1, count: 3 },
-                onClose,
-            }),
-        );
-
-        await getAddressInput();
-        expect(
-            screen.getByText(/workspaceAliasDialog.position/),
-        ).toHaveTextContent(/index=1.*count=3/);
-        expect(
-            screen.getByText(/workspaceAliasDialog.onNetwork/),
-        ).toBeInTheDocument();
-        expect(
-            screen.queryByRole('button', {
-                name: /workspaceAliasDialog.network/,
-            }),
-        ).not.toBeInTheDocument();
-        await userEvent.type(getNameInput(), 'Ops Safe');
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-        expect(closeSpy).not.toHaveBeenCalled();
-        expect(await readAliases()).toEqual([
-            expect.objectContaining({
-                name: 'Ops Safe',
-                network: Network.BASE_MAINNET,
-            }),
-        ]);
-    });
-
-    it('adds a Safe its own name next to your name for all networks, never moving that one', async () => {
-        await saveAlias(treasury, 'Everywhere');
-        const onClose = jest.fn();
-        render(
-            createTestComponent({
-                address: treasury,
-                network: Network.BASE_MAINNET,
-                onClose,
-            }),
-        );
-
-        await getAddressInput();
-        expect(
-            screen.getByText(/workspaceAliasDialog.title.add/),
-        ).toBeInTheDocument();
-        expect(getNameInput()).toHaveValue('');
-        await userEvent.type(getNameInput(), 'Ops Safe');
-        await userEvent.click(getSaveButton());
-
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
-        expect(await readAliases()).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({ name: 'Everywhere', network: null }),
-                expect.objectContaining({
-                    name: 'Ops Safe',
-                    network: Network.BASE_MAINNET,
-                }),
-            ]),
-        );
-    });
 
     it('keeps the stored avatar, description and links of a name it edits, and asks for neither of the last two', async () => {
         const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
@@ -284,8 +338,9 @@ describe('<WorkspaceAliasDialog /> component', () => {
         const [stored] = (await readAliases()) ?? [];
         render(createTestComponent({ alias: stored }));
 
-        await getAddressInput();
-        expect(screen.getAllByRole('textbox')).toHaveLength(2);
+        await findFixedAddress();
+        // Only the name: the address of a saved name is fixed, read-only.
+        expect(screen.getAllByRole('textbox')).toHaveLength(1);
         expect(
             screen.queryByRole('button', { name: /resourcesInput.add/ }),
         ).not.toBeInTheDocument();
@@ -309,7 +364,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
     ])(
         'starts a new name from the first name the address has that is not yours, tidied: "$label"',
         async ({ label, expected }) => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(
                 <AddressResolutionProvider
                     entries={
@@ -334,6 +388,53 @@ describe('<WorkspaceAliasDialog /> component', () => {
             await waitFor(() => expect(getNameInput()).toHaveValue(expected));
         },
     );
+
+    it('starts a new name from the verified contract name when nothing else names the address', async () => {
+        const getAbiSpy = jest
+            .spyOn(smartContractService, 'getAbi')
+            .mockResolvedValue({
+                name: 'PluginSetupProcessor',
+            } as Awaited<ReturnType<typeof smartContractService.getAbi>>);
+        render(
+            createTestComponent({
+                address: treasury,
+                chainId: networkDefinitions[Network.BASE_MAINNET].id,
+            }),
+        );
+
+        await waitFor(() =>
+            expect(getNameInput()).toHaveValue('PluginSetupProcessor'),
+        );
+        expect(getAbiSpy).toHaveBeenCalledWith({
+            urlParams: { network: Network.BASE_MAINNET, address: treasury },
+        });
+        getAbiSpy.mockRestore();
+    });
+
+    it('never asks for the contract name of an address another name already names', async () => {
+        const getAbiSpy = jest.spyOn(smartContractService, 'getAbi');
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(treasury, 0),
+                            [{ label: 'Lido DAO', source: 'dao' as const }],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({
+                    address: treasury,
+                    chainId: networkDefinitions[Network.BASE_MAINNET].id,
+                })}
+            </AddressResolutionProvider>,
+        );
+
+        await waitFor(() => expect(getNameInput()).toHaveValue('Lido DAO'));
+        expect(getAbiSpy).not.toHaveBeenCalled();
+        getAbiSpy.mockRestore();
+    });
 
     it('shows the errors of the name and the address, and disables Save', async () => {
         render(createTestComponent());
@@ -445,9 +546,10 @@ describe('<WorkspaceAliasDialog /> component', () => {
             screen.getByText(/workspaceAliasDialog\.warning\.lookAlikeEntered/),
         ).toBeInTheDocument();
         expect(screen.getByText(treasury)).toBeInTheDocument();
+        // The entered address in full: under the field, and in the warning.
         expect(
-            screen.getByText(addressUtils.getChecksum(lookAlike)),
-        ).toBeInTheDocument();
+            screen.getAllByText(addressUtils.getChecksum(lookAlike)),
+        ).toHaveLength(2);
         expect(getSaveButton()).toBeEnabled();
     });
 
@@ -490,7 +592,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         };
         render(createTestComponent({ alias }));
 
-        expect(await getAddressInput()).toBeDisabled();
+        expect(await findFixedAddress()).toBeInTheDocument();
         expect(
             await screen.findByText(/addressBook.nameError.confusing-word/),
         ).toBeInTheDocument();
@@ -614,7 +716,6 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 targets: [],
             },
         });
-        getBytecodeMock.mockResolvedValue(undefined);
         render(
             createTestComponent({ workspaceId: undefined, address: treasury }),
         );
@@ -657,19 +758,18 @@ describe('<WorkspaceAliasDialog /> component', () => {
             createTestComponent({ workspaceId: undefined, address: treasury }),
         );
 
-        await getAddressInput();
+        await findFixedAddress();
         expect(getNameInput()).toHaveValue('Treasury');
         expect(screen.getByRole('radio', { name: 'Demo' })).toBeChecked();
         expect(screen.getByRole('radio', { name: 'Other' })).not.toBeChecked();
     });
 
     it('saves into the only workspace without asking which one', async () => {
-        getBytecodeMock.mockResolvedValue(undefined);
         render(
             createTestComponent({ workspaceId: undefined, address: treasury }),
         );
 
-        await getAddressInput();
+        await findFixedAddress();
         expect(
             screen.queryByText(/workspaceAliasDialog.workspace/),
         ).not.toBeInTheDocument();
@@ -684,24 +784,19 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     describe('opened from the edit button beside an address', () => {
         const baseChainId = networkDefinitions[Network.BASE_MAINNET].id;
-        const baseName = networkDefinitions[Network.BASE_MAINNET].name;
         const getNetworkButton = () =>
             screen.getByRole('button', {
                 name: /workspaceAliasDialog.network/,
             });
 
         it('fixes the address and starts the name empty', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
             render(createTestComponent({ address: treasury }));
 
-            const addressInput = await getAddressInput();
-            expect(addressInput).toHaveValue(treasury);
-            expect(addressInput).toBeDisabled();
+            expect(await findFixedAddress()).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('');
         });
 
-        it('switches to All networks for a wallet, and says so', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
+        it('starts on All networks, also on the page of a network, and asks for Address, Name, then Network', async () => {
             render(
                 createTestComponent({
                     address: treasury,
@@ -709,24 +804,21 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 }),
             );
 
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.wallet/,
-                ),
-            ).toBeInTheDocument();
+            await findFixedAddress();
             expect(getNetworkButton()).toHaveTextContent(
                 /addressBook.allNetworks/,
             );
-            expect(getBytecodeMock).toHaveBeenCalledTimes(1);
-            // One read, of this address on the network of the page.
-            expect(getBytecodeMock.mock.calls[0][1]).toEqual({
-                address: treasury,
-                chainId: baseChainId,
-            });
+            const labels = screen
+                .getAllByText(/workspaceAliasDialog\.(address|name|network)$/)
+                .map((label) => label.textContent);
+            expect(labels).toEqual([
+                'app.workspace.workspaceAliasDialog.address',
+                'app.workspace.workspaceAliasDialog.name',
+                'app.workspace.workspaceAliasDialog.network',
+            ]);
         });
 
-        it('keeps the network of the page for a contract', async () => {
-            getBytecodeMock.mockResolvedValue('0x6080');
+        it('opens the fixed address on the explorer of the page network', async () => {
             render(
                 createTestComponent({
                     address: treasury,
@@ -735,127 +827,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
             );
 
             expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.contract/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(baseName);
-        });
-
-        describe('when the check fails', () => {
-            beforeEach(() => jest.useFakeTimers());
-            afterEach(() => jest.useRealTimers());
-
-            const renderAndWait = async (ms: number) => {
-                render(
-                    createTestComponent({
-                        address: treasury,
-                        chainId: baseChainId,
-                    }),
-                );
-                await act(() => jest.advanceTimersByTimeAsync(ms));
-            };
-
-            it('retries twice, then keeps the network of the page and asks to choose', async () => {
-                getBytecodeMock.mockRejectedValue(new Error('rpc down'));
-                await renderAndWait(3000);
-
-                expect(
-                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
-                ).toBeInTheDocument();
-                expect(getBytecodeMock).toHaveBeenCalledTimes(3);
-                expect(getNetworkButton()).toHaveTextContent(baseName);
-            });
-
-            it('recovers from a failed read on its own, with no message', async () => {
-                getBytecodeMock
-                    .mockRejectedValueOnce(new Error('rpc hiccup'))
-                    .mockResolvedValue('0x6080');
-                await renderAndWait(1500);
-
-                expect(
-                    screen.getByText(
-                        /workspaceAliasDialog.networkHint.contract/,
-                    ),
-                ).toBeInTheDocument();
-                expect(
-                    screen.queryByText(
-                        /workspaceAliasDialog.networkHint.failed/,
-                    ),
-                ).not.toBeInTheDocument();
-            });
-
-            it('does not retry a read that hung until the timeout', async () => {
-                getBytecodeMock.mockReturnValue(new Promise(() => undefined));
-                await renderAndWait(12_000);
-
-                expect(
-                    screen.getByText(/workspaceAliasDialog.networkHint.failed/),
-                ).toBeInTheDocument();
-                expect(getBytecodeMock).toHaveBeenCalledTimes(1);
-            });
-        });
-
-        it('never changes a network the user picked', async () => {
-            let answer: (code?: string) => void = () => undefined;
-            getBytecodeMock.mockReturnValue(
-                new Promise((resolve) => {
-                    answer = (code) => resolve(code as `0x${string}`);
+                await screen.findByRole('link', {
+                    name: 'Open in block explorer',
                 }),
+            ).toHaveAttribute(
+                'href',
+                `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${addressUtils.getChecksum(treasury)}`,
             );
-            render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
-            );
-
-            await userEvent.click(await screen.findByText(baseName));
-            await userEvent.click(
-                screen.getByRole('menuitem', {
-                    name: networkDefinitions[Network.ETHEREUM_MAINNET].name,
-                }),
-            );
-            answer(undefined);
-
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.wallet/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(
-                networkDefinitions[Network.ETHEREUM_MAINNET].name,
-            );
-        });
-
-        it('starts on the network of an account of the workspace, with no check', async () => {
-            await workspaceService.addWorkspaceAccount({
-                urlParams: { id: workspace.id },
-                body: {
-                    account: {
-                        id: `${Network.POLYGON_MAINNET}-${treasury}`,
-                        type: WorkspaceAccountType.SAFE,
-                        address: treasury,
-                        network: Network.POLYGON_MAINNET,
-                    },
-                },
-            });
-            render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
-            );
-
-            expect(
-                await screen.findByText(
-                    /workspaceAliasDialog.networkHint.account/,
-                ),
-            ).toBeInTheDocument();
-            expect(getNetworkButton()).toHaveTextContent(
-                networkDefinitions[Network.POLYGON_MAINNET].name,
-            );
-            expect(getBytecodeMock).not.toHaveBeenCalled();
         });
 
         it("renames an account's name: the form opens with the alias the account was added with", async () => {
@@ -878,7 +856,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 }),
             );
 
-            expect(await getAddressInput()).toBeDisabled();
+            expect(await findFixedAddress()).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('Ops Safe');
             expect(getNetworkButton()).toHaveTextContent(
                 networkDefinitions[Network.POLYGON_MAINNET].name,
@@ -894,17 +872,16 @@ describe('<WorkspaceAliasDialog /> component', () => {
                     chainId: baseChainId,
                 }),
             );
-            expect(await getAddressInput()).toBeDisabled();
+            expect(await findFixedAddress()).toBeInTheDocument();
             expect(getNameInput()).toHaveValue('Base vault');
             unmount();
 
             render(createTestComponent({ address: treasury, chainId: 1 }));
-            await getAddressInput();
+            await findFixedAddress();
             expect(getNameInput()).toHaveValue('Treasury');
         });
 
         it('adds a name over a saved one that breaks the rules, as the pencil says, showing its hidden characters', async () => {
-            getBytecodeMock.mockResolvedValue(undefined);
             localStorage.setItem(
                 'aragon-workspaces',
                 JSON.stringify({

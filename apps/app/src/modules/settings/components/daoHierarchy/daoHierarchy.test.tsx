@@ -1,8 +1,9 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
 import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { DaoHierarchy, type IDaoHierarchyProps } from './daoHierarchy';
 
 describe('<DaoHierarchy /> component', () => {
@@ -27,7 +28,9 @@ describe('<DaoHierarchy /> component', () => {
         return (
             <GukModulesProvider>
                 <DaoRouteContext.Provider value={route}>
-                    <DaoHierarchy {...completeProps} />
+                    <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                        <DaoHierarchy {...completeProps} />
+                    </AddressBookWrapper>
                 </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
@@ -62,5 +65,25 @@ describe('<DaoHierarchy /> component', () => {
             'href',
             `/account/${Network.ETHEREUM_MAINNET}/${address}/permissions?ws=abc&scope=scope-id`,
         );
+    });
+
+    it('shows the ENS name itself in the ENS row, never your saved name, with its hidden characters shown', () => {
+        render(createTestComponent({ dao: { ...dao, ens: 'my​dao.eth' } }));
+
+        const ens = screen.getByRole('link', { name: /my.*dao\.eth/ });
+        expect(ens).toHaveTextContent('my‹U+200B›dao.eth');
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+    });
+
+    it('shows the short address in the address row when the DAO has no ENS', () => {
+        render(createTestComponent({ dao: { ...dao, ens: null } }));
+
+        // The test DAO's address is stored lowercase: the short address is matched ignoring case.
+        expect(
+            screen.getByText(
+                new RegExp(`^${addressUtils.truncateAddress(address)}$`, 'i'),
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
     });
 });

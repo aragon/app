@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Network } from '@/shared/api/daoService';
@@ -61,11 +61,17 @@ describe('<WorkspaceAdminAddressBook /> component', () => {
         );
     };
 
-    it('lists each name with its full address and its network', () => {
+    it('lists each name with its network and its short address, as the account rows do: no copy button', () => {
         render(createTestComponent([treasury, payroll]));
 
         expect(screen.getByText('Treasury')).toBeInTheDocument();
-        expect(screen.getByText(treasury.address)).toBeInTheDocument();
+        expect(
+            screen.getByText(addressUtils.truncateAddress(treasury.address)),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(treasury.address)).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /copy/i }),
+        ).not.toBeInTheDocument();
         expect(screen.getByText(/addressBook.allNetworks/)).toBeInTheDocument();
         expect(screen.getByText('Payroll')).toBeInTheDocument();
         expect(

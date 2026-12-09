@@ -48,7 +48,7 @@ export interface ISafeContractRowsParams extends ISafeSettingsRowsParams {
 
 // An address row, linked or not, shows the address through the kit widget, which names it and copies it.
 const addressDefinition = (address: string, href?: string) => (
-    <AddressOutput address={address} href={href} />
+    <AddressOutput address={address} href={href} mode="address" />
 );
 
 /**

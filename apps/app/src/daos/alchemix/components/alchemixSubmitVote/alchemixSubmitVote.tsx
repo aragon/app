@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    AddressDisplayBoundary,
     AddressOutput,
     Button,
     Card,
@@ -315,152 +314,145 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
         </div>
     );
 
-    // Voting is a decision surface: it mounts AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
-            <Card className="flex flex-col gap-group p-inset-surface shadow-surface-sm">
-                {delegateeInfo}
-                {hasPosition && !showOptions && (
-                    <div className="flex items-center gap-related border-t border-surface-secondary pt-inset-surface-flat--fixed-16">
-                        <MemberAvatar address={address} size="md" />
-                        <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
-                            <div className="flex items-center gap-related--fixed-8">
-                                <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
-                                    {address != null && (
-                                        <AddressOutput address={address} />
-                                    )}
-                                </p>
-                                <Tag
-                                    label={t(
-                                        'app.daos.alchemix.alchemixSubmitVote.youTag',
-                                    )}
-                                    variant="neutral"
-                                />
-                            </div>
-                            <p className="type-supporting--compact-meta text-surface-secondary">
-                                {positionInfo}
+        <Card className="flex flex-col gap-group p-inset-surface shadow-surface-sm">
+            {delegateeInfo}
+            {hasPosition && !showOptions && (
+                <div className="flex items-center gap-related border-t border-surface-secondary pt-inset-surface-flat--fixed-16">
+                    <MemberAvatar address={address} size="md" />
+                    <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
+                        <div className="flex items-center gap-related--fixed-8">
+                            <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
+                                {address != null && (
+                                    <AddressOutput address={address} />
+                                )}
                             </p>
-                        </div>
-                        {positionOption != null && (
                             <Tag
-                                label={getOptionLabel(positionOption)}
-                                variant={
-                                    optionToTagVariant[
-                                        positionOption.toString()
-                                    ]
-                                }
+                                label={t(
+                                    'app.daos.alchemix.alchemixSubmitVote.youTag',
+                                )}
+                                variant="neutral"
                             />
-                        )}
+                        </div>
+                        <p className="type-supporting--compact-meta text-surface-secondary">
+                            {positionInfo}
+                        </p>
                     </div>
-                )}
-                {!showOptions && !hasPosition && (
+                    {positionOption != null && (
+                        <Tag
+                            label={getOptionLabel(positionOption)}
+                            variant={
+                                optionToTagVariant[positionOption.toString()]
+                            }
+                        />
+                    )}
+                </div>
+            )}
+            {!showOptions && !hasPosition && (
+                <Button
+                    className="w-fit"
+                    disabled={!canSubmit}
+                    onClick={() => setShowOptions(true)}
+                    size="md"
+                    variant="secondary"
+                >
+                    {isPlainVote
+                        ? t('app.plugins.token.tokenSubmitVote.buttons.vote')
+                        : t(
+                              'app.daos.alchemix.alchemixSubmitVote.buttons.override',
+                          )}
+                </Button>
+            )}
+            {!showOptions && hasPosition && (
+                <div className="flex w-full flex-col items-center gap-group md:flex-row">
+                    {latestVoteTxHref != null ? (
+                        <Button
+                            className="w-full md:w-fit"
+                            href={latestVoteTxHref}
+                            iconLeft={IconType.CHECKMARK}
+                            size="md"
+                            target="_blank"
+                            variant="secondary"
+                        >
+                            {t(
+                                'app.plugins.token.tokenSubmitVote.buttons.submitted',
+                            )}
+                        </Button>
+                    ) : (
+                        <Button
+                            className="w-full md:w-fit"
+                            disabled
+                            iconLeft={IconType.CHECKMARK}
+                            size="md"
+                            variant="secondary"
+                        >
+                            {t(
+                                'app.plugins.token.tokenSubmitVote.buttons.submitted',
+                            )}
+                        </Button>
+                    )}
                     <Button
-                        className="w-fit"
+                        className="w-full md:w-fit"
                         disabled={!canSubmit}
                         onClick={() => setShowOptions(true)}
                         size="md"
-                        variant="secondary"
+                        variant="tertiary"
                     >
-                        {isPlainVote
-                            ? t(
-                                  'app.plugins.token.tokenSubmitVote.buttons.vote',
-                              )
-                            : t(
-                                  'app.daos.alchemix.alchemixSubmitVote.buttons.override',
-                              )}
-                    </Button>
-                )}
-                {!showOptions && hasPosition && (
-                    <div className="flex w-full flex-col items-center gap-group md:flex-row">
-                        {latestVoteTxHref != null ? (
-                            <Button
-                                className="w-full md:w-fit"
-                                href={latestVoteTxHref}
-                                iconLeft={IconType.CHECKMARK}
-                                size="md"
-                                target="_blank"
-                                variant="secondary"
-                            >
-                                {t(
-                                    'app.plugins.token.tokenSubmitVote.buttons.submitted',
-                                )}
-                            </Button>
-                        ) : (
-                            <Button
-                                className="w-full md:w-fit"
-                                disabled
-                                iconLeft={IconType.CHECKMARK}
-                                size="md"
-                                variant="secondary"
-                            >
-                                {t(
-                                    'app.plugins.token.tokenSubmitVote.buttons.submitted',
-                                )}
-                            </Button>
+                        {t(
+                            'app.plugins.token.tokenSubmitVote.buttons.change.vote',
                         )}
+                    </Button>
+                </div>
+            )}
+            {showOptions && (
+                <>
+                    <TokenVotingOptions
+                        disabledOptions={disabledOptions}
+                        isVeto={isVeto}
+                        onChange={setSelectedOption}
+                        value={selectedOption}
+                    />
+                    {canVote && canOverride && (
+                        <Switch
+                            checked={alsoVote}
+                            helpText={t(
+                                'app.daos.alchemix.alchemixSubmitVote.alsoVote.description',
+                            )}
+                            inlineLabel={t(
+                                'app.daos.alchemix.alchemixSubmitVote.alsoVote.label',
+                            )}
+                            onCheckedChanged={setAlsoVote}
+                        />
+                    )}
+                    <div className="flex w-full flex-col items-center gap-y-related md:flex-row md:gap-x-group">
                         <Button
                             className="w-full md:w-fit"
-                            disabled={!canSubmit}
-                            onClick={() => setShowOptions(true)}
+                            disabled={!isSelectionValid || !canSubmit}
+                            onClick={openTransactionDialog}
+                            size="md"
+                            variant="primary"
+                        >
+                            {hasPosition
+                                ? t(
+                                      'app.plugins.token.tokenSubmitVote.buttons.change.submit',
+                                  )
+                                : t(
+                                      'app.plugins.token.tokenSubmitVote.buttons.submit',
+                                  )}
+                        </Button>
+                        <Button
+                            className="w-full md:w-fit"
+                            onClick={resetVoteOptions}
                             size="md"
                             variant="tertiary"
                         >
                             {t(
-                                'app.plugins.token.tokenSubmitVote.buttons.change.vote',
+                                'app.plugins.token.tokenSubmitVote.buttons.cancel',
                             )}
                         </Button>
                     </div>
-                )}
-                {showOptions && (
-                    <>
-                        <TokenVotingOptions
-                            disabledOptions={disabledOptions}
-                            isVeto={isVeto}
-                            onChange={setSelectedOption}
-                            value={selectedOption}
-                        />
-                        {canVote && canOverride && (
-                            <Switch
-                                checked={alsoVote}
-                                helpText={t(
-                                    'app.daos.alchemix.alchemixSubmitVote.alsoVote.description',
-                                )}
-                                inlineLabel={t(
-                                    'app.daos.alchemix.alchemixSubmitVote.alsoVote.label',
-                                )}
-                                onCheckedChanged={setAlsoVote}
-                            />
-                        )}
-                        <div className="flex w-full flex-col items-center gap-y-related md:flex-row md:gap-x-group">
-                            <Button
-                                className="w-full md:w-fit"
-                                disabled={!isSelectionValid || !canSubmit}
-                                onClick={openTransactionDialog}
-                                size="md"
-                                variant="primary"
-                            >
-                                {hasPosition
-                                    ? t(
-                                          'app.plugins.token.tokenSubmitVote.buttons.change.submit',
-                                      )
-                                    : t(
-                                          'app.plugins.token.tokenSubmitVote.buttons.submit',
-                                      )}
-                            </Button>
-                            <Button
-                                className="w-full md:w-fit"
-                                onClick={resetVoteOptions}
-                                size="md"
-                                variant="tertiary"
-                            >
-                                {t(
-                                    'app.plugins.token.tokenSubmitVote.buttons.cancel',
-                                )}
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </Card>
-        </AddressDisplayBoundary>
+                </>
+            )}
+        </Card>
     );
 };

@@ -1,8 +1,9 @@
-import { AddressOutput } from '@aragon/gov-ui-kit';
-import { QueryClient } from '@tanstack/react-query';
+import { AddressOutput, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { QueryClient, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
+import type { ReactNode } from 'react';
 import { zeroAddress } from 'viem';
 import { ANY_ADDR } from '@/modules/settings/constants/permissionSentinels';
 import {
@@ -24,13 +25,22 @@ import {
 } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as featureFlagsProvider from '@/shared/components/featureFlagsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
     generateDaoPlugin,
     generateDialogContext,
-    ReactQueryWrapper,
 } from '@/shared/testUtils';
+import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { AddressBookProvider } from './addressBookProvider';
+
+// The avatar looks ENS up through wagmi: it stands in here, with the source the provider gives it.
+jest.mock('@aragon/gov-ui-kit', () => ({
+    ...jest.requireActual<object>('@aragon/gov-ui-kit'),
+    MemberAvatar: (props: { avatarSrc?: string }) => (
+        <span data-src={props.avatarSrc} data-testid="member-avatar-mock" />
+    ),
+}));
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
 jest.mock('../../utils/resolveAddress', () => ({
@@ -70,11 +80,11 @@ describe('<AddressBookProvider /> component', () => {
 
     const renderProvider = () =>
         render(
-            <ReactQueryWrapper client={new QueryClient()}>
+            <GukModulesProvider queryClient={new QueryClient()}>
                 <AddressBookProvider>
                     <AddressOutput address={address} />
                 </AddressBookProvider>
-            </ReactQueryWrapper>,
+            </GukModulesProvider>,
         );
 
     beforeEach(() => {
@@ -112,8 +122,39 @@ describe('<AddressBookProvider /> component', () => {
         );
 
         expect(
-            within(await screen.findByRole('tooltip')).getByText('Mine'),
+            within(await screen.findByRole('tooltip')).getByText('in Mine'),
         ).toBeInTheDocument();
+    });
+
+    it('shows the avatar you saved for the address in its popover, else leaves it to ENS and the blockie', async () => {
+        const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        const saved = workspace('Treasury');
+        saved.aliases = [{ ...saved.aliases![0], avatar }];
+        getWorkspaceListSpy.mockResolvedValue([saved]);
+        const { unmount } = renderProvider();
+
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const popover = await screen.findByRole('tooltip');
+        expect(
+            within(popover).getByTestId('member-avatar-mock').dataset.src,
+        ).toEqual(ipfsUtils.cidToSrc(avatar));
+        unmount();
+
+        getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+        renderProvider();
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const unsaved = await screen.findByRole('tooltip');
+        expect(
+            within(unsaved).getByTestId('member-avatar-mock').dataset.src,
+        ).toBeUndefined();
     });
 
     it('shows the names of the workspaces in the kit widgets, with no label passed', async () => {
@@ -121,6 +162,30 @@ describe('<AddressBookProvider /> component', () => {
         renderProvider();
 
         expect(await screen.findByText('Treasury')).toBeInTheDocument();
+    });
+
+    it("opens the explorer page of the address on the page's network from the popover", async () => {
+        useParamsSpy.mockReturnValue({
+            workspaceId: 'current',
+            network: Network.BASE_MAINNET,
+        });
+        getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+        renderProvider();
+
+        await userEvent.hover(
+            await screen.findByRole('button', {
+                name: 'Treasury, show address',
+            }),
+        );
+        const popover = await screen.findByRole('tooltip');
+        expect(
+            within(popover).getByRole('link', {
+                name: 'Open in block explorer',
+            }),
+        ).toHaveAttribute(
+            'href',
+            `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${address}`,
+        );
     });
 
     it('shows the short address while there are no names', async () => {
@@ -155,7 +220,7 @@ describe('<AddressBookProvider /> component', () => {
         );
 
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Mine')).toBeInTheDocument();
+        expect(within(popover).getByText('in Mine')).toBeInTheDocument();
         expect(
             within(popover).queryByRole('button', {
                 name: /^(Rename|Name this address)$/,
@@ -195,11 +260,11 @@ describe('<AddressBookProvider /> component', () => {
                 { ...workspace('Treasury'), aliases: [] },
             ]);
             render(
-                <ReactQueryWrapper client={new QueryClient()}>
+                <GukModulesProvider queryClient={new QueryClient()}>
                     <AddressBookProvider>
                         <AddressOutput address={shown} />
                     </AddressBookProvider>
-                </ReactQueryWrapper>,
+                </GukModulesProvider>,
             );
 
             // The edit button waits for the workspace list: wait for it before looking.
@@ -388,36 +453,19 @@ describe('<AddressBookProvider /> component', () => {
 
         const renderAddresses = (queryClient: QueryClient) =>
             render(
-                <ReactQueryWrapper client={queryClient}>
+                <GukModulesProvider queryClient={queryClient}>
                     <AddressBookProvider>
                         <AddressOutput address={daoAddress} />
                         <AddressOutput address={pluginAddress} />
                         <AddressOutput address={safeAddress} />
                     </AddressBookProvider>
-                </ReactQueryWrapper>,
+                </GukModulesProvider>,
             );
 
         afterEach(() => {
             getDaoSpy.mockReset();
             getAccountsSpy.mockReset();
         });
-
-        // A name the DAO chose for itself shows alone: its popover says who set it.
-        const isSelfReported = async (name: string) => {
-            await userEvent.hover(
-                screen.getByRole('button', { name: `${name}, show address` }),
-            );
-            // The popover of this name, as one opened before may still close.
-            const popover = await waitFor(() => {
-                const match = screen
-                    .getAllByRole('tooltip')
-                    .find((tooltip) => within(tooltip).queryByText(name));
-                expect(match).toBeDefined();
-                return match as HTMLElement;
-            });
-
-            return within(popover).queryByText('Self-reported name') != null;
-        };
 
         it.each([
             ['address', daoAddress],
@@ -447,45 +495,52 @@ describe('<AddressBookProvider /> component', () => {
 
                 expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
                 expect(screen.getByText('Council')).toBeInTheDocument();
-                // Both chose their names: the DAO is no account of the workspace, a plugin never is.
-                expect(await isSelfReported('Lido DAO')).toBe(true);
-                expect(await isSelfReported('Council')).toBe(true);
                 // A Safe plugin has no name of its own.
                 expect(screen.getByText('0x3333…3333')).toBeInTheDocument();
                 expect(getDaoSpy).not.toHaveBeenCalled();
             },
         );
 
-        it('leaves the route DAO out until the workspaces are loaded, so it never shows marked first', async () => {
+        it('never updates itself while a child that mounts the route DAO query renders', async () => {
             useParamsSpy.mockReturnValue({
                 network: Network.BASE_MAINNET,
                 addressOrEns: daoAddress,
             });
-            let finish: (workspaces: IWorkspace[]) => void = () => undefined;
-            getWorkspaceListSpy.mockReturnValue(
-                new Promise((resolve) => {
-                    finish = resolve;
-                }),
-            );
+            getWorkspaceListSpy.mockResolvedValue([]);
+            const consoleErrorSpy = jest.spyOn(console, 'error');
+            // As a layout hydrating the DAO does: the query is built with its data while the child renders.
+            const DaoChild = () => {
+                const { data } = useQuery({
+                    ...daoOptions({
+                        urlParams: {
+                            id: `${Network.BASE_MAINNET}-${daoAddress}`,
+                        },
+                    }),
+                    initialData: dao,
+                    // Fresh, as hydrated data is: nothing is fetched.
+                    staleTime: Number.POSITIVE_INFINITY,
+                });
+
+                return <p>{data?.name}</p>;
+            };
+
             const queryClient = new QueryClient();
-            queryClient.setQueryData(
-                daoOptions({
-                    urlParams: {
-                        id: `${Network.BASE_MAINNET}-${daoAddress}`,
-                    },
-                }).queryKey,
-                dao,
+            const renderTree = (child?: ReactNode) => (
+                <GukModulesProvider queryClient={queryClient}>
+                    <AddressBookProvider>{child}</AddressBookProvider>
+                </GukModulesProvider>
             );
-            renderAddresses(queryClient);
-
+            // The child mounts once the provider listens to the cache, as a page does under the root provider.
+            const { rerender } = render(renderTree());
             await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
-            expect(screen.queryByText('Lido DAO')).not.toBeInTheDocument();
+            rerender(renderTree(<DaoChild />));
 
-            await act(async () => finish([]));
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
+            expect(consoleErrorSpy).not.toHaveBeenCalled();
+            consoleErrorSpy.mockRestore();
         });
 
-        it('names the route DAO, marked, when the workspaces fail to load', async () => {
+        it('names the route DAO when the workspaces fail to load', async () => {
             useParamsSpy.mockReturnValue({
                 network: Network.BASE_MAINNET,
                 addressOrEns: daoAddress,
@@ -505,7 +560,6 @@ describe('<AddressBookProvider /> component', () => {
             renderAddresses(queryClient);
 
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(true);
         });
 
         it('does not name another DAO in the cache', async () => {
@@ -559,36 +613,8 @@ describe('<AddressBookProvider /> component', () => {
             renderAddresses(new QueryClient());
 
             expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(false);
             expect(getAccountsSpy).toHaveBeenCalledTimes(1);
             usePathnameSpy.mockRestore();
-        });
-
-        it('does not mark the route DAO when it is an account of the workspace of the route', async () => {
-            useParamsSpy.mockReturnValue({
-                workspaceId: 'current',
-                network: Network.BASE_MAINNET,
-                addressOrEns: daoAddress,
-            });
-            getWorkspaceListSpy.mockResolvedValue([
-                { ...workspace('Treasury'), accounts: [daoAccount] },
-            ]);
-            getAccountsSpy.mockResolvedValue([]);
-            const queryClient = new QueryClient();
-            queryClient.setQueryData(
-                daoOptions({
-                    urlParams: {
-                        id: `${Network.BASE_MAINNET}-${daoAddress}`,
-                    },
-                }).queryKey,
-                dao,
-            );
-            renderAddresses(queryClient);
-
-            // The route DAO shows once the workspace is loaded: only the plugin is marked.
-            expect(await screen.findByText('Lido DAO')).toBeInTheDocument();
-            expect(await isSelfReported('Lido DAO')).toBe(false);
-            expect(await isSelfReported('Council')).toBe(true);
         });
 
         it('looks no accounts up for a workspace the route does not name', async () => {

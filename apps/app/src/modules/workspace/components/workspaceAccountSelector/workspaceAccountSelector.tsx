@@ -187,8 +187,8 @@ export const WorkspaceAccountSelector: React.FC<
                 src={ipfsUtils.cidToSrc(workspace?.avatar)}
             />
         );
-    // The first line of an option. An unnamed account is shown by its address alone, named by the address book. Inside
-    // a menu button or item, so the address only reveals on hover and has no buttons of its own.
+    // The first line of an option. An unnamed account is shown by its address alone, named by the address book. Plain
+    // text, with no popover: the selector is a menu, and a popover would open on top of it.
     const getOptionLabel = (option?: IWorkspaceAccountOption) =>
         option?.account == null || option.hasName ? (
             option?.label
@@ -196,7 +196,7 @@ export const WorkspaceAccountSelector: React.FC<
             <AddressOutput
                 address={option.account.address}
                 chainId={networkDefinitions[option.account.network].id}
-                hasInteractiveAncestor={true}
+                popover={false}
             />
         );
 
@@ -222,9 +222,8 @@ export const WorkspaceAccountSelector: React.FC<
             <AddressOutput
                 address={option.account.address}
                 chainId={networkDefinitions[option.account.network].id}
-                hasInteractiveAncestor={true}
                 mode="address"
-                name={option.label}
+                popover={false}
             />
         ) : (
             networkDefinitions[option.account.network].name

@@ -6,11 +6,11 @@ import {
     addressEntryKey,
     type IAddressEntry,
 } from '../addressResolution';
+import { Avatar } from '../avatars';
 import { Button } from '../button';
 import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
 import { Tag } from '../tag';
-import { AddressDisplayBoundary } from './addressDisplayBoundary';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 const meta: Meta<typeof AddressOutput> = {
@@ -207,24 +207,23 @@ const Resolved: React.FC<{
     chainId?: number;
     entryChainId?: number;
     onEdit?: boolean;
-    boundary?: boolean;
     text?: boolean;
     mode?: IAddressOutputProps['mode'];
     name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
-}> = ({ entry, chainId, entryChainId, onEdit, boundary, text, mode, name, resolve }) => {
+}> = ({ entry, chainId, entryChainId, onEdit, text, mode, name, resolve }) => {
     const output = <AddressOutput address={address} mode={mode} name={name} text={text} />;
 
     return (
         <AddressResolutionProvider
             entries={withEntry(entry, entryChainId)}
             onEdit={onEdit ? () => undefined : undefined}
+            // The app draws the avatar of the address (its MemberAvatar); here, a plain one stands in.
+            renderAvatar={onEdit ? () => <Avatar size="md" /> : undefined}
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>
-                <div className="flex min-h-32 w-80 items-start pt-2">
-                    {boundary ? <AddressDisplayBoundary>{output}</AddressDisplayBoundary> : output}
-                </div>
+                <div className="flex min-h-32 w-80 items-start pt-2">{output}</div>
             </AddressNetworkProvider>
         </AddressResolutionProvider>
     );
@@ -240,7 +239,7 @@ const resolveEns = () => Promise.resolve([{ label: 'treasury.eth', source: 'ens'
 
 /**
  * An address with several names: the first one titles the popover, the others follow with their scope. Hovering loads
- * the ENS name too. A name a DAO chose for itself has the scope "Self-reported name".
+ * the ENS name too. The own name of a DAO reads "from OSx metadata".
  */
 export const SeveralNames: Story = {
     render: () => (
@@ -252,7 +251,7 @@ export const SeveralNames: Story = {
                         [
                             { label: 'Treasury', source: 'workspace', sourceLabel: 'Mine' },
                             { label: 'Ops vault', source: 'other-workspace', sourceLabel: 'Ops' },
-                            { label: 'Lido DAO', source: 'dao', isSelfReported: true },
+                            { label: 'Lido DAO', source: 'dao' },
                         ],
                     ],
                 ])
@@ -267,10 +266,10 @@ export const SeveralNames: Story = {
 };
 
 /**
- * A name a DAO chose for itself shows alone, and its popover reads "Self-reported name".
+ * The own name of a DAO shows alone, and its popover reads "from OSx metadata".
  */
-export const SelfReported: Story = {
-    render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao', isSelfReported: true }} />,
+export const OsxMetadata: Story = {
+    render: () => <Resolved entry={{ label: 'Lido DAO', source: 'dao' }} />,
 };
 
 /**
@@ -363,13 +362,15 @@ export const InvalidName: Story = {
 
 /**
  * A named address has its name as the popover title; an unnamed one has no title. With `onEdit` set on the provider,
- * every popover has a pencil beside the title ("Name this address" when you have no name for it here), and an unnamed
- * address is titled "Unnamed address".
+ * every popover has a button on the right of its header: the plus ("Name this address") when you have no name for it
+ * here, and an unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
+ * the title.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 
 /**
- * With a name of yours for the address on this network or all networks, the pencil reads "Rename".
+ * With a name of yours for the address on this network or all networks, the button is the pen, "Rename", and the source
+ * line names your workspace.
  */
 export const RenameButton: Story = {
     render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} onEdit={true} />,
@@ -395,24 +396,6 @@ export const TextMode: Story = {
                 text={true}
             />
             <Resolved text={true} />
-        </div>
-    ),
-};
-
-/**
- * A decision surface. Its layout is off for now, so the addresses show as anywhere else.
- */
-export const DecisionSurface: Story = {
-    render: () => (
-        <div className="flex flex-col gap-4">
-            <Resolved
-                boundary={true}
-                entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
-            />
-            <Resolved boundary={true} />
-            <Resolved boundary={true} entry={{ label: 'Treasury', source: 'workspace' }} name="PluginSetupProcessor" />
-            <Resolved boundary={true} entry={{ label: 'Vault 0x123456', source: 'workspace' }} />
-            <Resolved boundary={true} resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />
         </div>
     ),
 };

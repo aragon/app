@@ -1,21 +1,27 @@
 'use client';
 
 import {
+    AddressInput,
     AddressOutput,
     AlertCard,
     AlertInline,
     addressUtils,
+    ChainEntityType,
     Dialog,
-    type IInputFileAvatarValue,
+    ensUtils,
+    type IAddressInputResolvedValue,
+    InputContainer,
     InputText,
     invariant,
     Radio,
     RadioGroup,
     revealUnsafeCharacters,
+    useBlockExplorer,
+    ValueBox,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
@@ -24,12 +30,10 @@ import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
-import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { NetworkInput } from '@/shared/components/forms/networkInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
@@ -40,10 +44,8 @@ import {
     useWorkspaceList,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
-import { useResolveWorkspaceAvatar } from '../../hooks/useResolveWorkspaceAvatar';
 import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
-import { useAddressKind } from './useAddressKind';
 
 export interface IWorkspaceAliasDialogParams {
     /**
@@ -60,21 +62,9 @@ export interface IWorkspaceAliasDialogParams {
      */
     address?: string;
     /**
-     * Network of the screen the address is on. The Network field starts on it for a contract.
+     * Network of the screen the address is on: the names the address already has there, and its explorer link.
      */
     chainId?: number;
-    /**
-     * Called instead of closing the dialog, saved or not: the caller closes it and goes on (the next Safe to name).
-     */
-    onClose?: () => void;
-    /**
-     * Network the name is bound to, not to be changed: the network of an account just added. It sets `chainId`.
-     */
-    network?: Network;
-    /**
-     * Place of this address among several named one after another, shown as "1 of 3".
-     */
-    position?: { index: number; count: number };
 }
 
 export interface IWorkspaceAliasDialogProps
@@ -84,29 +74,22 @@ interface IWorkspaceAliasFormData {
     address: string;
     name: string;
     network: Network | null;
-    avatar?: IInputFileAvatarValue;
 }
 
 const formId = 'workspaceAliasForm';
 const namespace = 'app.workspace.workspaceAliasDialog';
 
 // Your name for the address in a workspace, as the popover shows it: a name that breaks the rules is not in the address
-// book, so the pencil names the address and the dialog adds a name, replacing it. With a fixed network, only the name
-// saved for exactly that network: an all-networks name is never moved onto one network, a second name is added instead.
+// book, so the pencil names the address and the dialog adds a name, replacing it.
 const findOwnAlias = (
     workspace: IWorkspace | undefined,
     address?: string,
     chainId?: number,
-    fixedNetwork?: Network,
 ) =>
     workspaceAliasUtils.find(
         workspace?.aliases?.filter((stored) => validateName(stored.name).ok),
         address,
-        fixedNetwork ??
-            (chainId == null
-                ? undefined
-                : networkUtils.getNetworkByChainId(chainId)),
-        { exact: fixedNetwork != null },
+        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId),
     );
 
 /**
@@ -126,19 +109,12 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         workspaceId: givenWorkspaceId,
         alias,
         address,
-        onClose,
-        network,
-        position,
+        chainId,
     } = location.params;
-    // A fixed network is the network of the screen too.
-    const chainId =
-        network == null
-            ? location.params.chainId
-            : networkDefinitions[network].id;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
-    const handleClose = onClose ?? (() => close(location.id));
+    const handleClose = () => close(location.id);
     // With several workspaces and none given, the user picks one: nothing is saved where they did not choose.
     const [pickedWorkspaceId, setPickedWorkspaceId] = useState<string>();
     const { data: workspaces } = useWorkspaceList({
@@ -151,7 +127,7 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         workspaces ?? [],
     );
     const renamedWorkspaceId =
-        findOwnAlias(fallbackWorkspace, address, chainId, network) == null
+        findOwnAlias(fallbackWorkspace, address, chainId) == null
             ? undefined
             : fallbackWorkspace?.id;
     const workspaceId =
@@ -209,14 +185,12 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
 
     return (
         <WorkspaceAliasDialogForm
-            alias={alias ?? findOwnAlias(workspace, address, chainId, network)}
+            alias={alias ?? findOwnAlias(workspace, address, chainId)}
             chainId={chainId}
             fixedAddress={address}
-            fixedNetwork={network}
             // A new form for another workspace: its checks and its stored name are that workspace's.
             key={workspace.id}
             onClose={handleClose}
-            position={position}
             workspace={workspace}
             workspacePicker={workspacePicker}
         />
@@ -230,8 +204,6 @@ interface IWorkspaceAliasDialogFormProps {
     fixedAddress?: string;
     chainId?: number;
     workspacePicker?: React.ReactNode;
-    fixedNetwork?: Network;
-    position?: IWorkspaceAliasDialogParams['position'];
 }
 
 const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
@@ -244,14 +216,11 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         fixedAddress,
         chainId,
         workspacePicker,
-        fixedNetwork,
-        position,
     } = props;
 
     const { t } = useTranslations();
     const queryClient = useQueryClient();
     const { mutateAsync: upsertWorkspaceAlias } = useUpsertWorkspaceAlias();
-    const resolveAvatarUri = useResolveWorkspaceAvatar();
     const [error, setError] = useState(false);
 
     const isEdit = alias != null;
@@ -261,20 +230,9 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         ? workspaceAliasUtils.remove(aliases, alias)
         : aliases;
 
-    const contextNetwork =
-        chainId == null ? undefined : networkUtils.getNetworkByChainId(chainId);
-    const findAccount = (value: string) =>
-        workspace.accounts.find((account) =>
-            addressUtils.isAddressEqual(account.address, value),
-        );
     const startAddress = alias?.address ?? fixedAddress ?? '';
-    // Saved name: its network. An account of the workspace: its own network. Else the screen's network, or All
-    // networks on none.
-    const startNetwork =
-        fixedNetwork ??
-        (alias != null
-            ? alias.network
-            : (findAccount(startAddress)?.network ?? contextNetwork ?? null));
+    // A saved name keeps its network; a new one starts on All networks.
+    const startNetwork = alias?.network ?? null;
 
     const formMethods = useForm<IWorkspaceAliasFormData>({
         mode: 'onChange',
@@ -282,19 +240,12 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
             address: startAddress,
             name: alias?.name ?? '',
             network: startNetwork,
-            // A URL with no file: the stored avatar is kept, not pinned again.
-            avatar:
-                alias?.avatar == null
-                    ? undefined
-                    : { url: ipfsUtils.cidToSrc(alias.avatar) },
         },
     });
     const {
         handleSubmit,
         control,
         trigger,
-        getValues,
-        setValue,
         formState: { isSubmitting },
     } = formMethods;
 
@@ -304,78 +255,74 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     });
     const name = workspaceAliasUtils.tidyName(typedName);
 
-    // A network the user picked is never overwritten.
-    const [isNetworkTouched, setIsNetworkTouched] = useState(false);
-    const account = addressUtils.isAddress(address)
-        ? findAccount(address)
-        : undefined;
-    // One read of the address code on the screen's network, while the dialog is open: a wallet is named for all
-    // networks, a contract for this one.
-    const kind = useAddressKind({
-        address,
-        chainId,
-        enabled:
-            !isEdit &&
-            account == null &&
-            contextNetwork != null &&
-            addressUtils.isAddress(address),
-    });
-
-    useEffect(() => {
-        if (isEdit || isNetworkTouched || fixedNetwork != null) {
-            return;
-        }
-
-        const target =
-            account?.network ??
-            (kind === 'wallet' ? null : (contextNetwork ?? null));
-
-        if (getValues('network') !== target) {
-            setValue('network', target);
-        }
-    }, [
-        isEdit,
-        isNetworkTouched,
-        fixedNetwork,
-        account,
-        kind,
-        contextNetwork,
-        getValues,
-        setValue,
-    ]);
-
-    const networkHint = (() => {
-        if (isEdit) {
-            return t(`${namespace}.networkHelp`);
-        }
-
-        if (account != null) {
-            return t(`${namespace}.networkHint.account`, {
-                network: networkDefinitions[account.network].name,
-            });
-        }
-
-        if (contextNetwork == null || !addressUtils.isAddress(address)) {
-            return t(`${namespace}.networkHelp`);
-        }
-
-        return t(`${namespace}.networkHint.${kind}`, {
-            network: networkDefinitions[contextNetwork].name,
-        });
-    })();
-
     const addressField = useFormField<IWorkspaceAliasFormData, 'address'>(
         'address',
         {
             label: t(`${namespace}.address`),
             control,
             rules: {
-                validate: (value) =>
-                    addressUtils.isAddress(value) ||
-                    `${namespace}.error.address`,
+                // An ENS name is held until it resolves to its address: one that does not says so.
+                validate: (value) => {
+                    if (addressUtils.isAddress(value)) {
+                        return true;
+                    }
+
+                    return ensUtils.isEnsName(value)
+                        ? `${namespace}.error.ensNotFound`
+                        : `${namespace}.error.address`;
+                },
             },
+            sanitizeOnBlur: false,
         },
     );
+    const {
+        onChange: onAddressChange,
+        value: addressValue,
+        ...addressInputField
+    } = addressField;
+    // What the address field shows: an address or an ENS name. The form holds it until a name resolves, so a
+    // half-typed address reads as invalid, then the resolved address.
+    const [addressInput, setAddressInput] = useState<string | undefined>(
+        addressValue,
+    );
+    const handleAddressChange = (value?: string) => {
+        setAddressInput(value);
+        onAddressChange(value ?? '');
+    };
+    // What the field resolved to, once its lookups settle. A late answer for text the field no longer shows (an ENS
+    // name changed while it was looked up) is dropped; no answer puts the field's own text back, so a stale address
+    // never stays behind a field that reads otherwise.
+    const handleAddressAccept = (resolved?: IAddressInputResolvedValue) => {
+        const shown = (addressInput ?? '').trim();
+
+        if (resolved?.address == null) {
+            // The field also answers on mount: an untouched form is not written to, so it shows no error yet.
+            if (shown !== addressValue) {
+                onAddressChange(shown);
+            }
+            return;
+        }
+
+        const isShownAddress =
+            addressUtils.isAddress(shown) &&
+            addressUtils.isAddressEqual(shown, resolved.address);
+        const isShownName =
+            resolved.name != null &&
+            shown.toLowerCase() === resolved.name.toLowerCase();
+
+        if (isShownAddress || isShownName) {
+            onAddressChange(resolved.address);
+        }
+    };
+    // The address input keeps the first callback it is given: it calls this one, which calls the latest handler.
+    const addressAcceptRef = useRef(handleAddressAccept);
+    addressAcceptRef.current = handleAddressAccept;
+    const acceptAddress = useCallback(
+        (resolved?: IAddressInputResolvedValue) =>
+            addressAcceptRef.current(resolved),
+        [],
+    );
+    const isAddressFixed = isEdit || fixedAddress != null;
 
     const nameField = useFormField<IWorkspaceAliasFormData, 'name'>('name', {
         label: t(`${namespace}.name`),
@@ -453,6 +400,18 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
               address,
           )
         : undefined;
+    // The explorer page of the address on the network of the name, else of the screen: none for all networks off a
+    // network's screen.
+    const explorerChainId = aliasChainId ?? chainId;
+    const { buildEntityUrl } = useBlockExplorer();
+    const getExplorerUrl = (value: string) =>
+        explorerChainId == null
+            ? undefined
+            : buildEntityUrl({
+                  type: ChainEntityType.ADDRESS,
+                  id: addressUtils.getChecksum(value),
+                  chainId: explorerChainId,
+              });
     const nameResult = validateName(name);
     const startsWithHex =
         nameResult.ok && nameResult.warnings.includes('looks-like-address');
@@ -461,12 +420,10 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         setError(false);
         const { address, name, network } = values;
         // The form does not edit the description and links, and saving replaces the saved name for the address and
-        // network: they come from that name, the edited one or the one replaced.
+        // network: they come from that name, the edited one or the one replaced. So does the avatar.
         const kept = alias ?? replacedAlias;
 
         try {
-            const avatar = await resolveAvatarUri(values.avatar);
-
             await upsertWorkspaceAlias({
                 urlParams: { id: workspace.id },
                 body: {
@@ -475,7 +432,8 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     network,
                     // An edited name moves to its new network: it is not copied.
                     previousNetwork: alias?.network,
-                    ...(avatar != null && { avatar }),
+                    // The form has no avatar: a saved one is kept.
+                    ...(kept?.avatar != null && { avatar: kept.avatar }),
                     ...(kept?.description != null && {
                         description: kept.description,
                     }),
@@ -508,11 +466,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     return (
         <FormProvider {...formMethods}>
             <Dialog.Header
-                description={
-                    position != null && position.count > 1
-                        ? t(`${namespace}.position`, position)
-                        : undefined
-                }
                 onClose={onClose}
                 title={t(`${namespace}.title.${isEdit ? 'edit' : 'add'}`)}
             />
@@ -523,63 +476,39 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
                     {workspacePicker}
-                    {/* Focus goes to the address when it starts empty, else to the name. */}
-                    <InputText
-                        autoFocus={startAddress === ''}
-                        disabled={isEdit || fixedAddress != null}
-                        // A name bound to its account's network says which, with no network to choose.
-                        helpText={
-                            fixedNetwork == null
-                                ? undefined
-                                : t(`${namespace}.onNetwork`, {
-                                      network:
-                                          networkDefinitions[fixedNetwork].name,
-                                  })
-                        }
-                        placeholder="0x…"
-                        {...addressField}
-                    />
-                    {fixedNetwork == null && (
-                        <NetworkInput
-                            allNetworksLabel={t(
-                                'app.workspace.addressBook.allNetworks',
-                            )}
-                            defaultValue={startNetwork}
-                            label={t(`${namespace}.network`)}
-                            name="network"
-                            onValueChange={() => setIsNetworkTouched(true)}
-                        />
-                    )}
-                    {fixedNetwork == null && (
-                        // Announced, so a field the check changes is not changed silently.
-                        <p
-                            aria-live="polite"
-                            className="type-body-compact--component-note text-surface-secondary"
+                    {/* A fixed address shows in full, read-only, with its copy and explorer buttons. A new one takes an address or an
+                     * ENS name; focus goes to it when it starts empty, else to the name. */}
+                    {isAddressFixed ? (
+                        // No label target: the label names a box to read, not a field.
+                        <InputContainer
+                            label={addressInputField.label}
+                            useCustomWrapper={true}
                         >
-                            {networkHint}
-                        </p>
-                    )}
-                    {replacedAlias != null && (
-                        <AlertInline
-                            message={t(`${namespace}.note.replaces`, {
-                                name: revealUnsafeCharacters(
-                                    replacedAlias.name,
-                                ),
-                                network: scopeName(replacedAlias.network),
-                            })}
-                            variant="info"
-                        />
-                    )}
-                    {otherScopeAlias != null && (
-                        <AlertInline
-                            message={t(`${namespace}.note.otherScope`, {
-                                name: revealUnsafeCharacters(
-                                    otherScopeAlias.name,
-                                ),
-                                network: scopeName(otherScopeAlias.network),
-                            })}
-                            variant="info"
-                        />
+                            <ValueBox
+                                copyLabel={t(`${namespace}.copyAddress`)}
+                                href={getExplorerUrl(startAddress)}
+                                value={addressUtils.getChecksum(startAddress)}
+                            />
+                        </InputContainer>
+                    ) : (
+                        <>
+                            <AddressInput
+                                autoFocus={startAddress === ''}
+                                onAccept={acceptAddress}
+                                onChange={handleAddressChange}
+                                value={addressInput}
+                                {...addressInputField}
+                            />
+                            {/* The address that is saved, in full: the field may show an ENS name instead, typed or
+                             * swapped in for the address. */}
+                            {isValidAddress && (
+                                <ValueBox
+                                    copyLabel={t(`${namespace}.copyAddress`)}
+                                    href={getExplorerUrl(address)}
+                                    value={addressUtils.getChecksum(address)}
+                                />
+                            )}
+                        </>
                     )}
                     <InputText autoFocus={startAddress !== ''} {...nameField} />
                     {startsWithHex && (
@@ -650,7 +579,36 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                             </div>
                         </AlertCard>
                     )}
-                    <AvatarInput name="avatar" />
+                    <NetworkInput
+                        allNetworksLabel={t(
+                            'app.workspace.addressBook.allNetworks',
+                        )}
+                        defaultValue={startNetwork}
+                        label={t(`${namespace}.network`)}
+                        name="network"
+                    />
+                    {replacedAlias != null && (
+                        <AlertInline
+                            message={t(`${namespace}.note.replaces`, {
+                                name: revealUnsafeCharacters(
+                                    replacedAlias.name,
+                                ),
+                                network: scopeName(replacedAlias.network),
+                            })}
+                            variant="info"
+                        />
+                    )}
+                    {otherScopeAlias != null && (
+                        <AlertInline
+                            message={t(`${namespace}.note.otherScope`, {
+                                name: revealUnsafeCharacters(
+                                    otherScopeAlias.name,
+                                ),
+                                network: scopeName(otherScopeAlias.network),
+                            })}
+                            variant="info"
+                        />
+                    )}
                     {error && (
                         <AlertCard
                             message={t(`${namespace}.error.save`)}

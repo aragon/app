@@ -315,6 +315,7 @@ export const DaoMemberDetailsPageClient: React.FC<
                                 <AddressOutput
                                     address={address}
                                     href={addressUrl}
+                                    mode="address"
                                 />
                             </DefinitionList.Item>
                             <DefinitionList.Item

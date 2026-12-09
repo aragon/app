@@ -9,10 +9,7 @@ import { generateToken } from '@/modules/finance/testUtils';
 import { generateMultisigActionChangeMembers } from '@/plugins/multisigPlugin/testUtils';
 import { MultisigProposalActionType } from '@/plugins/multisigPlugin/types';
 import { generateTokenActionTokenMint } from '@/plugins/tokenPlugin/testUtils';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IProposalActionChangeSettings,
     ProposalActionType,
@@ -61,19 +58,6 @@ describe('<ProposalActionsItem /> component', () => {
 
     // Metadata actions are matched by type, so they carry no decoded input data and a valid target address.
     const target = { to: '0xa0Ab554dEa45be64F12E3B0085DDC59852eFF9fc' };
-
-    it('shows the addresses of an action with their name, and the full address in the popover', async () => {
-        const action = generateProposalAction(target);
-
-        render(
-            <AddressBookWrapper names={{ [target.to]: 'Treasury' }}>
-                {createTestComponent({ action })}
-            </AddressBookWrapper>,
-        );
-        await userEvent.click(screen.getAllByRole('button')[0]);
-
-        await expectSigningAddress('Treasury', target.to);
-    });
 
     it('renders the registered metadata view for DAO metadata update actions', async () => {
         const action = generateProposalActionUpdateMetadata({

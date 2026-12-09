@@ -1,4 +1,6 @@
 import {
+    AddressResolutionProvider,
+    addressEntryKey,
     CardEmptyState,
     GukModulesProvider,
     type IDataListContainerState,
@@ -12,6 +14,7 @@ import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDialogContext,
     generateReactQueryInfiniteResultSuccess,
@@ -237,12 +240,24 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
         );
     };
 
-    it('renders the header with the name of the account and the balance, threshold and nonce of the Safe', () => {
-        render(createTestComponent());
+    it('renders the header with the account as an address widget and the balance, threshold and nonce of the Safe', () => {
+        const chainId = networkDefinitions[Network.ETHEREUM_SEPOLIA].id;
+        const entries = new Map([
+            [
+                addressEntryKey(address, chainId),
+                [{ label: 'Grants Safe', source: 'workspace' as const }],
+            ],
+        ]);
+        render(
+            <AddressResolutionProvider entries={entries}>
+                {createTestComponent()}
+            </AddressResolutionProvider>,
+        );
 
-        expect(
-            screen.getByRole('heading', { level: 1, name: 'Grants Safe' }),
-        ).toBeInTheDocument();
+        // The title names the account through the address widget, which opens the popover of its address.
+        const title = screen.getByRole('heading', { level: 1 });
+        expect(title).toHaveTextContent('Grants Safe');
+        expect(title.querySelector('[data-address-trigger]')).not.toBeNull();
         expect(
             screen.getByText(/workspaceSafeDashboardPage\.stats\.balance$/),
         ).toBeInTheDocument();

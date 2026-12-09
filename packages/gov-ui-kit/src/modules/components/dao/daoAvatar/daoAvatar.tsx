@@ -1,12 +1,6 @@
 import classNames from 'classnames';
 import type React from 'react';
-import {
-    Avatar,
-    type AvatarSize,
-    type IAvatarProps,
-    type ResponsiveAttributeClassMap,
-    responsiveUtils,
-} from '../../../../core';
+import { Avatar, type AvatarSize, type IAvatarProps } from '../../../../core';
 
 export interface IDaoAvatarProps extends Omit<IAvatarProps, 'fallback'> {
     /**
@@ -20,63 +14,11 @@ export interface IDaoAvatarProps extends Omit<IAvatarProps, 'fallback'> {
     size?: AvatarSize;
 }
 
-// biome-ignore-start lint/plugin/noPrimitiveTypography: the initials follow the avatar size, not a type role
-const responsiveSizeClasses: ResponsiveAttributeClassMap<AvatarSize> = {
-    xs: {
-        default: 'text-xs',
-        sm: 'sm:text-xs',
-        md: 'md:text-xs',
-        lg: 'lg:text-xs',
-        xl: 'xl:text-xs',
-        '2xl': '2xl:text-xs',
-    },
-    sm: {
-        default: 'text-sm',
-        sm: 'sm:text-sm',
-        md: 'md:text-sm',
-        lg: 'lg:text-sm',
-        xl: 'xl:text-sm',
-        '2xl': '2xl:text-sm',
-    },
-    md: {
-        default: 'text-md',
-        sm: 'sm:text-md',
-        md: 'md:text-md',
-        lg: 'lg:text-md',
-        xl: 'xl:text-md',
-        '2xl': '2xl:text-md',
-    },
-    lg: {
-        default: 'text-lg',
-        sm: 'sm:text-lg',
-        md: 'md:text-lg',
-        lg: 'lg:text-lg',
-        xl: 'xl:text-lg',
-        '2xl': '2xl:text-lg',
-    },
-    xl: {
-        default: 'text-xl',
-        sm: 'sm:text-xl',
-        md: 'md:text-xl',
-        lg: 'lg:text-xl',
-        xl: 'xl:text-xl',
-        '2xl': '2xl:text-xl',
-    },
-    '2xl': {
-        default: 'text-2xl',
-        sm: 'sm:text-2xl',
-        md: 'md:text-2xl',
-        lg: 'lg:text-2xl',
-        xl: 'xl:text-2xl',
-        '2xl': '2xl:text-2xl',
-    },
-};
-// biome-ignore-end lint/plugin/noPrimitiveTypography: the initials follow the avatar size, not a type role
-
 /**
  * Usage notes:
  *
  * - Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.
+ * - The initials take the text size of the avatar, so two letters fit inside it at every size.
  * - The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two
  *   characters, and a multi-word name uses the first character of its first two words.
  */
@@ -91,7 +33,6 @@ export const DaoAvatar: React.FC<IDaoAvatarProps> = (props) => {
                     className={classNames(
                         // biome-ignore lint/plugin/noPrimitiveTypography: the initials box is one glyph line, not a type role
                         'flex size-full items-center justify-center rounded-full bg-accent-solid leading-tight text-accent-inverse',
-                        responsiveUtils.generateClassNames(size, responsiveSize, responsiveSizeClasses),
                         className,
                     )}
                 >

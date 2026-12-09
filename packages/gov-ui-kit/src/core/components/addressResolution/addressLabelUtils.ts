@@ -31,11 +31,6 @@ export interface IAddressEntry {
      * Display name of the network, only for a name saved for one network. Text of the app.
      */
     networkLabel?: string;
-    /**
-     * Whether the name is one the entity chose for itself, such as the name a DAO or a plugin was given by its
-     * creator. It shows marked as such. Only for the `dao` source.
-     */
-    isSelfReported?: boolean;
 }
 
 /**

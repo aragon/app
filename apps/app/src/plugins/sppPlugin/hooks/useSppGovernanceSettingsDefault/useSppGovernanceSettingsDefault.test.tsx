@@ -80,7 +80,6 @@ describe('useSppGovernanceSettingsDefault hook', () => {
                         {
                             label: 'Core voting',
                             source: 'dao' as const,
-                            isSelfReported: true,
                         },
                     ],
                 ],

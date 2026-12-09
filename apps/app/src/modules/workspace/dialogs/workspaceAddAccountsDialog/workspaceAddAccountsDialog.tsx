@@ -28,7 +28,6 @@ import {
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
-import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
@@ -79,20 +78,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const [isAdding, setIsAdding] = useState(false);
     const [hasError, setHasError] = useState(false);
 
-    const nameSafes = useWorkspaceNameSafes();
-    // Every account added here, over all attempts: once the dialog closes by its own buttons (✕ or a successful add),
-    // the Safes among them that were not created here are named, even those added before a later one failed. Escape
-    // and a click outside only close it.
-    const addedRef = useRef<IWorkspaceAccount[]>([]);
-    const handleClose = () => {
-        close(location.id);
-        nameSafes(
-            workspaceId,
-            addedRef.current.filter(
-                (account) => createdDetails[account.id] == null,
-            ),
-        );
-    };
+    const handleClose = () => close(location.id);
 
     // The IDs of the accounts created here, whose adding started in the create dialog.
     const createdIdsRef = useRef(new Set<string>());
@@ -140,7 +126,6 @@ export const WorkspaceAddAccountsDialog: React.FC<
                     urlParams: { id: workspaceId },
                     body: { account, details: createdDetails[account.id] },
                 });
-                addedRef.current.push(account);
                 workspaceAnalyticsUtils.trackSelectionAdded(
                     [account],
                     createdIdsRef.current,

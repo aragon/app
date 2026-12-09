@@ -152,6 +152,7 @@ const DecodedRules: React.FC<{ rules: IDaoPermissionCondition['rules'] }> = ({
                                         >
                                             <AddressOutput
                                                 address={rule.conditionAddress}
+                                                mode="address"
                                             />
                                         </DefinitionList.Item>
                                     )}

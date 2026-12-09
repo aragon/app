@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AddressDisplayBoundary } from '../addressOutput';
 import { HashOutput } from './hashOutput';
 
 const meta: Meta<typeof HashOutput> = {
@@ -33,18 +32,6 @@ export const Link: Story = {
         <div className="flex h-20 items-end">
             <HashOutput {...props} />
         </div>
-    ),
-};
-
-/**
- * Where the user signs, the full value shows with its copy button.
- */
-export const DecisionSurface: Story = {
-    args: { value: hash },
-    render: (props) => (
-        <AddressDisplayBoundary>
-            <HashOutput {...props} />
-        </AddressDisplayBoundary>
     ),
 };
 

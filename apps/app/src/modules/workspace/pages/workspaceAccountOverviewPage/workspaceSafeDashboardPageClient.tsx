@@ -166,7 +166,11 @@ export const WorkspaceSafeDashboardPageClient: React.FC<
 
     return (
         <>
-            <Page.Header reserveAvatarSpace={true} stats={stats} title={name} />
+            <Page.Header
+                reserveAvatarSpace={true}
+                stats={stats}
+                title={address}
+            />
             <Page.Content>
                 <Page.Main>
                     <Page.MainSection

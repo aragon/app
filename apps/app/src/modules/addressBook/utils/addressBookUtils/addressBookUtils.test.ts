@@ -284,13 +284,11 @@ describe('addressBookUtils.buildEntries', () => {
                     address: a,
                     network: Network.BASE_MAINNET,
                     name: 'Lido DAO',
-                    isSelfReported: true,
                 },
                 {
                     address: b,
                     network: Network.BASE_MAINNET,
                     name: '  ',
-                    isSelfReported: true,
                 },
             ],
         );
@@ -306,7 +304,6 @@ describe('addressBookUtils.buildEntries', () => {
                 label: 'Lido DAO',
                 source: 'dao',
                 networkLabel: 'Base',
-                isSelfReported: true,
             },
         ]);
         expect(entries.has(addressEntryKey(b, baseId))).toBe(false);

@@ -27,10 +27,6 @@ export interface IResolvedName {
      */
     chainId: number;
     networkLabel?: string;
-    /**
-     * Set when the entity chose the name for itself: show it marked.
-     */
-    isSelfReported?: boolean;
     warnings: AddressWarning[];
 }
 
@@ -88,8 +84,7 @@ const isSameEntry = (a: IAddressEntry, b: IAddressEntry) =>
     (a.label === b.label &&
         a.source === b.source &&
         a.sourceLabel === b.sourceLabel &&
-        a.networkLabel === b.networkLabel &&
-        a.isSelfReported === b.isSelfReported);
+        a.networkLabel === b.networkLabel);
 
 const isSameList = (a: readonly IAddressEntry[] = [], b: readonly IAddressEntry[] = []) =>
     a === b || (a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index] as IAddressEntry)));
@@ -340,7 +335,7 @@ export class AddressResolutionStore {
         (this.cache.get(address)?.entries ?? []).filter(hasName).map((entry) => ({ entry, chainId: 0 }));
 
     private toName = (hit: IHit, address: string, chainId?: number): IResolvedName => {
-        const { label, source, sourceLabel, networkLabel, isSelfReported } = hit.entry;
+        const { label, source, sourceLabel, networkLabel } = hit.entry;
         const checked = checkLabel(hit.entry);
         // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
         const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
@@ -365,7 +360,6 @@ export class AddressResolutionStore {
             // The workspace name is shown whatever happens to the name: nothing in it stays hidden.
             ...(sourceLabel != null && { sourceLabel: revealUnsafeCharacters(sourceLabel) }),
             ...(networkLabel != null && { networkLabel: show(networkLabel) }),
-            ...(isSelfReported === true && { isSelfReported }),
         };
     };
 

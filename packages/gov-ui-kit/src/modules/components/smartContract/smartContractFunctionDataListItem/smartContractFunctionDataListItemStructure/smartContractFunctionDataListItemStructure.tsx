@@ -9,7 +9,9 @@ import {
     Icon,
     IconType,
     type IDataListItemProps,
-    useFallbackName,
+    revealUnsafeCharacters,
+    useGukCoreContext,
+    useIsYourNameElsewhere,
 } from '../../../../../core';
 import { AddressNetworkContext } from '../../../../../core/components/addressResolution/addressNetworkProvider';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
@@ -64,15 +66,17 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
         onRemove,
         asChild,
         displayWarning = false,
-        chainId: chainIdProp,
+        chainId: givenChainId,
         ...otherProps
     } = props;
 
     const { copy } = useGukModulesContext();
+    const { copy: coreCopy } = useGukCoreContext();
+    // A verified name can read like one of your saved names for another address: it is flagged beside the name.
+    const isYourNameElsewhere = useIsYourNameElsewhere(contractName || undefined, contractAddress);
     // One network for the explorer link and the names: the given one, else the page's.
     const contextChainId = useContext(AddressNetworkContext);
-    const chainId = chainIdProp ?? contextChainId ?? mainnet.id;
-    const name = useFallbackName(contractAddress, chainId, contractName);
+    const chainId = givenChainId ?? contextChainId ?? mainnet.id;
     const { buildEntityUrl } = useBlockExplorer({ chainId });
 
     const blockExplorerHref = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: contractAddress });
@@ -91,29 +95,45 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     return (
         <DataList.Item className={classNames(containerClassName, className)} {...otherProps}>
             <div className="flex min-w-0 grow flex-col gap-tight--fixed-6">
-                {/* The function on the left, its selector on the right. */}
-                <div className="flex items-center justify-between gap-related">
-                    <div className="flex min-w-0 items-center gap-related">
-                        <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
-                        {displayWarningFeedback && (
-                            <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
-                        )}
-                    </div>
+                {/* The function, its warning, then its selector, dimmed. */}
+                <div className="flex min-w-0 flex-wrap items-center gap-related">
+                    <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
+                    {displayWarningFeedback && (
+                        <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
+                    )}
                     {functionSelector && (
-                        <p className="shrink-0 type-title-item--picker-row text-surface-secondary">
-                            {functionSelector}
-                        </p>
+                        <p className="type-title-item--picker-row text-surface-tertiary">{functionSelector}</p>
                     )}
                 </div>
-                {/* A verified contract's name is chosen by its deployer: it names the address only when nothing else
-                 * does, with the checks of any name. Below md the label sits above the address. */}
+                {/* The contract's name, then its short address: the contract named by its code, the address by the
+                 * resolver (your name, the DAO's own, ENS), in its popover. Below md the name sits above the address. */}
                 <div className="flex w-fit flex-col items-start gap-tight--fixed-2 md:flex-row md:items-center md:gap-related--fixed-12">
-                    {!contractName && (
-                        <p className="text-surface-secondary">
-                            {copy.smartContractFunctionDataListItemStructure.notVerified.contract}
-                        </p>
-                    )}
-                    <AddressOutput address={contractAddress} chainId={chainId} href={blockExplorerHref} name={name} />
+                    {/* The deployer chose the contract name: hidden and direction characters show as codes. */}
+                    <p className="text-surface-secondary">
+                        {contractName ? (
+                            <span className="inline-flex items-center gap-x-tight">
+                                {isYourNameElsewhere && (
+                                    <span
+                                        aria-label={coreCopy.addressOutput.sameNameAsYours}
+                                        className="inline-flex shrink-0 text-warning-primary"
+                                        role="img"
+                                        title={coreCopy.addressOutput.sameNameAsYours}
+                                    >
+                                        <Icon icon={IconType.WARNING} size="sm" />
+                                    </span>
+                                )}
+                                <bdi>{revealUnsafeCharacters(contractName)}</bdi>
+                            </span>
+                        ) : (
+                            copy.smartContractFunctionDataListItemStructure.notVerified.contract
+                        )}
+                    </p>
+                    <AddressOutput
+                        address={contractAddress}
+                        chainId={chainId}
+                        href={blockExplorerHref}
+                        mode="address"
+                    />
                 </div>
             </div>
             {onRemove && (

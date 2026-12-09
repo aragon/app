@@ -1,5 +1,4 @@
 import {
-    AddressDisplayBoundary,
     AddressInput,
     AddressOutput,
     addressUtils,
@@ -92,35 +91,28 @@ export const SetupBodyDialogExternalAddress: React.FC<
         },
     ];
 
-    // The address the body will have is what the user decides on: a decision surface, so it mounts
-    // AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
-            <div className="flex w-full flex-col gap-related">
-                <AddressInput
-                    chainId={chainId}
-                    helpText={t(
-                        'app.createDao.setupBodyDialog.externalAddress.address.helpText',
-                    )}
-                    onAccept={handleAddressAccept}
-                    onChange={setAddressInput}
-                    value={addressInput}
-                    {...addressField}
-                />
-                {value && (
-                    <>
-                        <AddressOutput address={value} />
-                        <TransactionStatus.Container steps={steps}>
-                            {steps.map((step) => (
-                                <TransactionStatus.Step
-                                    key={step.id}
-                                    {...step}
-                                />
-                            ))}
-                        </TransactionStatus.Container>
-                    </>
+        <div className="flex w-full flex-col gap-related">
+            <AddressInput
+                chainId={chainId}
+                helpText={t(
+                    'app.createDao.setupBodyDialog.externalAddress.address.helpText',
                 )}
-            </div>
-        </AddressDisplayBoundary>
+                onAccept={handleAddressAccept}
+                onChange={setAddressInput}
+                value={addressInput}
+                {...addressField}
+            />
+            {value && (
+                <>
+                    <AddressOutput address={value} />
+                    <TransactionStatus.Container steps={steps}>
+                        {steps.map((step) => (
+                            <TransactionStatus.Step key={step.id} {...step} />
+                        ))}
+                    </TransactionStatus.Container>
+                </>
+            )}
+        </div>
     );
 };

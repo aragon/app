@@ -69,6 +69,7 @@ export const DaoVersionInfo: React.FC<IDaoVersionInfoProps> = (props) => {
                             type: ChainEntityType.ADDRESS,
                             id: plugin.meta.address,
                         })}
+                        mode="address"
                     />
                 </DefinitionList.Item>
             ))}

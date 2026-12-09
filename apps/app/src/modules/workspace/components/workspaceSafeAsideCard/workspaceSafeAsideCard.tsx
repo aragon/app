@@ -96,6 +96,7 @@ export const WorkspaceSafeAsideCard: React.FC<IWorkspaceSafeAsideCardProps> = (
                         address={address}
                         chainId={networkDefinitions[network].id}
                         href={addressLink}
+                        mode="address"
                     />
                 </DefinitionList.Item>
             </DefinitionList.Container>

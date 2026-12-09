@@ -5,6 +5,7 @@ import {
     DefinitionList,
     IconType,
     type IDefinitionListContainerProps,
+    revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -51,17 +52,19 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                 <DefinitionList.Item
                     term={t('app.finance.financeDetailsList.vaultAddress')}
                 >
-                    <AddressOutput address={address} href={daoAddressLink} />
+                    <AddressOutput
+                        address={address}
+                        href={daoAddressLink}
+                        mode="address"
+                    />
                 </DefinitionList.Item>
                 {daoEns && (
                     <DefinitionList.Item
+                        // The ENS name as is: the row above shows the address and its names.
+                        link={{ href: daoAddressLink }}
                         term={t('app.finance.financeDetailsList.vaultEns')}
                     >
-                        <AddressOutput
-                            address={address}
-                            href={daoAddressLink}
-                            name={daoEns}
-                        />
+                        {revealUnsafeCharacters(daoEns)}
                     </DefinitionList.Item>
                 )}
             </DefinitionList.Container>

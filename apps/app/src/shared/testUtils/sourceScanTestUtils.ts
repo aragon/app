@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Helpers of the static tests that scan the app's source for a pattern (ENS reads, short addresses, signing roots).
+ * Helpers of the static tests that scan the app's source for a pattern (ENS reads, short addresses).
  */
 
 // biome-ignore lint/correctness/noGlobalDirnameFilename: Jest runs tests as CommonJS, where `import.meta` does not parse.

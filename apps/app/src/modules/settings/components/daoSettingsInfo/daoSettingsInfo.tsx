@@ -5,6 +5,7 @@ import {
     DaoAvatar,
     DefinitionList,
     Link,
+    revealUnsafeCharacters,
     Tag,
 } from '@aragon/gov-ui-kit';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
@@ -71,7 +72,9 @@ export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
                                 })}
                                 isExternal={true}
                             >
-                                {daoUtils.getDaoEns(dao)}
+                                {revealUnsafeCharacters(
+                                    daoUtils.getDaoEns(dao) ?? '',
+                                )}
                             </Link>
                             <Tag
                                 className="shrink-0"

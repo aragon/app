@@ -3,6 +3,7 @@ export * from './mutations';
 export * from './queries';
 export {
     defaultWorkspaceName,
+    isWorkspaceNameTaken,
     workspaceService,
     workspaceStorageKey,
 } from './workspaceService';
