@@ -1,7 +1,6 @@
 import classNames from 'classnames';
-import { zeroAddress } from 'viem';
 import { mainnet } from 'viem/chains';
-import { Avatar, AvatarIcon, DataList, formatterUtils, IconType, NumberFormat } from '../../../../core';
+import { Avatar, AvatarIcon, addressUtils, DataList, formatterUtils, IconType, NumberFormat } from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import type { ICompositeAddress, IWeb3ComponentProps } from '../../../types';
 import { AssetTransferAddress } from './assetTransferAddress';
@@ -71,7 +70,7 @@ export const AssetTransfer: React.FC<IAssetTransferProps> = (props) => {
     const recipientUrl = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: recipient.address });
 
     // For native transfers we do not want to link to the block explorer
-    const isNativeTransfer = assetAddress === zeroAddress;
+    const isNativeTransfer = addressUtils.isNativeToken(assetAddress);
     const assetUrl = isNativeTransfer ? undefined : buildEntityUrl({ type: ChainEntityType.TOKEN, id: assetAddress });
 
     const formattedTokenValue = formatterUtils.formatNumber(assetAmount, {

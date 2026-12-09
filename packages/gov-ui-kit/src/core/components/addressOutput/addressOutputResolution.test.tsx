@@ -109,34 +109,6 @@ describe('<AddressOutput /> address resolution', () => {
         expect(vault.parentElement).toHaveTextContent(/^Vault in Team$/);
     });
 
-    it.each([
-        ['saved for the same network', 43_114],
-        ['saved for all networks, on the network of the address', 0],
-        ['given by the caller, on the network of the address', undefined],
-    ])('shows no network in the header, nor on a row of the network of its title %s', async (_, ownChainId) => {
-        const user = userEvent.setup();
-        const avalanche = { networkLabel: 'Avalanche' };
-        const ownEntry = { ...own, label: 'My DAO name', ...avalanche };
-        const daoEntry = { label: 'Test DAO', source: 'dao' as const, ...avalanche };
-        const entries = new Map<string, IAddressEntry[]>([[addressEntryKey(address, 43_114), [daoEntry]]]);
-        if (ownChainId != null) {
-            entries.set(addressEntryKey(address, ownChainId), [ownEntry, ...(ownChainId === 0 ? [] : [daoEntry])]);
-        }
-        render(
-            <AddressResolutionProvider entries={entries}>
-                <AddressOutput
-                    address={address}
-                    chainId={43_114}
-                    name={ownChainId == null ? 'My DAO name' : undefined}
-                />
-            </AddressResolutionProvider>,
-        );
-        await user.hover(screen.getByRole('button', { name: 'My DAO name, show address' }));
-        const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText('Test DAO')).toBeInTheDocument();
-        expect(within(popover).queryByText('Avalanche')).not.toBeInTheDocument();
-    });
-
     it('hides rows that read like the title or like another row of the same scope, ignoring case', async () => {
         const user = userEvent.setup();
         const entries = new Map([
@@ -170,11 +142,28 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).queryByText('Self-reported name')).not.toBeInTheDocument();
     });
 
-    it('says "Self-reported name" under a name the caller gives', async () => {
+    it.each([
+        ['token', 'from token metadata'],
+        ['contract', 'from verified contract'],
+        ['ens', 'on ENS'],
+        ['osx', 'from OSx metadata'],
+        ['gauge', 'from gauge metadata'],
+        ['profile', 'from Aragon profile'],
+    ] as const)('says where a name the caller gives comes from: %s', async (source, text) => {
         const user = userEvent.setup();
-        setup({ name: 'PluginSetupProcessor' });
+        setup({ name: { label: 'PluginSetupProcessor', source } });
         await user.hover(screen.getByRole('button', { name: 'PluginSetupProcessor, show address' }));
-        expect(within(await screen.findByRole('tooltip')).getByText('Self-reported name')).toBeInTheDocument();
+        expect(within(await screen.findByRole('tooltip')).getByText(text)).toBeInTheDocument();
+    });
+
+    it('shows no source line under a name the caller gives with no source', async () => {
+        const user = userEvent.setup();
+        setup({ name: { label: 'Anyone' } });
+        await user.hover(screen.getByRole('button', { name: 'Anyone, show address' }));
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Anyone')).toBeInTheDocument();
+        expect(within(popover).queryByText(/^(from|on|in) /)).not.toBeInTheDocument();
+        expect(within(popover).queryByText('Self-reported name')).not.toBeInTheDocument();
     });
 
     it('shows a given name inline with no lookup, and lists every resolved name under it in the popover', async () => {
@@ -183,7 +172,7 @@ describe('<AddressOutput /> address resolution', () => {
         const entries = entriesOf({ label: 'Theirs', source: 'other-workspace', sourceLabel: 'Ops' });
         render(
             <AddressResolutionProvider entries={entries} resolve={resolve}>
-                <AddressOutput address={address} name="Main DAO" />
+                <AddressOutput address={address} name={{ label: 'Main DAO' }} />
             </AddressResolutionProvider>,
         );
         expect(screen.queryByText('Theirs')).not.toBeInTheDocument();
@@ -205,7 +194,7 @@ describe('<AddressOutput /> address resolution', () => {
                         new Map([[addressEntryKey(savedFor, 0), [{ label: 'Treasury', source: 'workspace' as const }]]])
                     }
                 >
-                    <AddressOutput address={address} name={name} />
+                    <AddressOutput address={address} name={name == null ? undefined : { label: name }} />
                 </AddressResolutionProvider>,
             );
 
@@ -233,7 +222,7 @@ describe('<AddressOutput /> address resolution', () => {
         it('warns once you save the name for another address', () => {
             const tree = (entries: Map<string, IAddressEntry[]>) => (
                 <AddressResolutionProvider entries={entries}>
-                    <AddressOutput address={address} name="Treasury" />
+                    <AddressOutput address={address} name={{ label: 'Treasury' }} />
                 </AddressResolutionProvider>
             );
             const { rerender } = render(tree(new Map()));
@@ -248,7 +237,7 @@ describe('<AddressOutput /> address resolution', () => {
         const resolve = jest.fn().mockResolvedValue([{ label: 'vitalik.eth', source: 'ens' }]);
         render(
             <AddressResolutionProvider resolve={resolve}>
-                <AddressOutput address={address} name="Vault 0x1234567" />
+                <AddressOutput address={address} name={{ label: 'Vault 0x1234567' }} />
             </AddressResolutionProvider>,
         );
         expect(await screen.findByText('vitalik.eth')).toBeInTheDocument();
@@ -258,7 +247,10 @@ describe('<AddressOutput /> address resolution', () => {
 
     it('takes a given name that reads like a resolved one as that name, with its scope', async () => {
         const user = userEvent.setup();
-        setup({ name: 'Treasury' }, { entry: { label: 'treasury', source: 'other-workspace', sourceLabel: 'Ops' } });
+        setup(
+            { name: { label: 'Treasury' } },
+            { entry: { label: 'treasury', source: 'other-workspace', sourceLabel: 'Ops' } },
+        );
         await user.hover(screen.getByRole('button', { name: 'Workspace “Ops”, treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('treasury')).toBeInTheDocument();
@@ -267,21 +259,24 @@ describe('<AddressOutput /> address resolution', () => {
 
     it('says "from OSx metadata" for a given name the DAO tier knows', async () => {
         const user = userEvent.setup();
-        setup({ name: 'Council' }, { entry: { label: 'Council', source: 'dao' } });
+        setup({ name: { label: 'Council' } }, { entry: { label: 'Council', source: 'dao' } });
         await user.hover(screen.getByRole('button', { name: 'Council, show address' }));
         expect(within(await screen.findByRole('tooltip')).getByText('from OSx metadata')).toBeInTheDocument();
     });
 
     it('offers to rename your failing name here, also under a given name', async () => {
         const user = userEvent.setup();
-        setup({ name: 'Main DAO' }, { entry: { label: 'bad\u200Bname', source: 'workspace' }, onEdit: jest.fn() });
+        setup(
+            { name: { label: 'Main DAO' } },
+            { entry: { label: 'bad\u200Bname', source: 'workspace' }, onEdit: jest.fn() },
+        );
         await user.hover(screen.getByRole('button', { name: /show address/ }));
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
     });
 
     it('names the trigger of a given name like any other', () => {
-        setup({ name: 'Main DAO' });
+        setup({ name: { label: 'Main DAO' } });
         expect(screen.getByRole('button', { name: 'Main DAO, show address' })).toBeInTheDocument();
     });
 
@@ -337,34 +332,17 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(popover).getByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
 
-    it('shows no network in the header of a name bound to one, even off the network of the page', async () => {
-        const user = userEvent.setup();
+    it('never shows a name saved for another network: the address shows as itself, with no warning', () => {
         render(
-            <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Base' }, 8453)}>
-                <AddressNetworkProvider chainId={1}>
-                    <AddressOutput address={address} chainId={8453} />
-                </AddressNetworkProvider>
-            </AddressResolutionProvider>,
-        );
-        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
-        expect(within(await screen.findByRole('tooltip')).queryByText('Base')).not.toBeInTheDocument();
-    });
-
-    it('shows a name saved for another network with its warning, in the popover too', async () => {
-        const user = userEvent.setup();
-        const warning = 'This name was saved for another network. The same address can be a different contract here.';
-        render(
-            <AddressResolutionProvider entries={entriesOf({ ...own, networkLabel: 'Polygon' }, 137)}>
+            <AddressResolutionProvider entries={entriesOf(own, 137)}>
                 <AddressNetworkProvider chainId={1}>
                     <AddressOutput address={address} />
                 </AddressNetworkProvider>
             </AddressResolutionProvider>,
         );
-        expect(screen.getByText('Treasury')).toBeInTheDocument();
-        expect(screen.getByRole('img', { name: warning })).toBeInTheDocument();
-        await user.hover(screen.getByRole('button', { name: `Treasury, Warning: ${warning}, show address` }));
-        const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByText(warning)).toBeInTheDocument();
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+        expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
+        expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 
     it('names the workspace of the title in its source line, yours or another, in plain text', async () => {
@@ -471,19 +449,19 @@ describe('<AddressOutput /> address resolution', () => {
     });
 
     it('a given name that passes the name checks wins over a resolved name that is not yours', () => {
-        setup({ name: 'USDC' }, { entry: { label: 'vitalik.eth', source: 'ens' } });
+        setup({ name: { label: 'USDC' } }, { entry: { label: 'vitalik.eth', source: 'ens' } });
         expect(screen.getByText('USDC')).toBeInTheDocument();
         expect(screen.queryByText('vitalik.eth')).not.toBeInTheDocument();
     });
 
     it('an override label that fails the name checks is ignored for the resolved name', () => {
-        setup({ name: 'Vault 0x123456' }, { entry: own });
+        setup({ name: { label: 'Vault 0x123456' } }, { entry: own });
         expect(screen.queryByText('Vault 0x123456')).not.toBeInTheDocument();
         expect(screen.getByText('Treasury')).toBeInTheDocument();
     });
 
     it('an override label that starts with 0x shows with the same warning as a saved name', () => {
-        setup({ name: '0xDAO' });
+        setup({ name: { label: '0xDAO' } });
         expect(screen.getByText('0xDAO')).toBeInTheDocument();
         expect(screen.getByRole('img', { name: /starts with 0x/ })).toBeInTheDocument();
     });
@@ -648,9 +626,10 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(popover).queryByRole('button', { name: /Name this address|Rename/ })).not.toBeInTheDocument();
         });
 
-        it('carries the pencil when your name is saved only for another network, to name it for this one', async () => {
+        it('offers to name an address whose only name of yours is for another network: that name is not used here', async () => {
             setup(undefined, { entry: own, chainId: 1, entryChainId: 137, onEdit: jest.fn() });
-            const popover = await hover(/Treasury.*show address/);
+            const popover = await hover('0xd8da…6045');
+            expect(within(popover).queryByText('Treasury')).not.toBeInTheDocument();
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
         });
 
@@ -661,7 +640,7 @@ describe('<AddressOutput /> address resolution', () => {
         });
 
         it('is the given name, with the pencil while the address has no name of yours', async () => {
-            setup({ name: 'Main DAO' }, { onEdit: jest.fn() });
+            setup({ name: { label: 'Main DAO' } }, { onEdit: jest.fn() });
             const popover = await hover('Main DAO, show address');
             expect(within(popover).getByText('Main DAO')).toBeInTheDocument();
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
@@ -770,7 +749,7 @@ describe('<AddressOutput /> address resolution', () => {
             const resolve = jest.fn();
             render(
                 <AddressResolutionProvider entries={entriesOf(own)} onEdit={jest.fn()} resolve={resolve}>
-                    <AddressOutput address={address} mode="address" name="Test andr" />
+                    <AddressOutput address={address} mode="address" name={{ label: 'Test andr' }} />
                 </AddressResolutionProvider>,
             );
             expect(screen.getByText('0xd8da…6045')).toBeInTheDocument();
@@ -781,7 +760,7 @@ describe('<AddressOutput /> address resolution', () => {
 
         it('has the normal popover: the given name as title, the resolved names under it, the address', async () => {
             const user = userEvent.setup();
-            setup({ mode: 'address', name: 'Test andr' }, { entry: own, onEdit: jest.fn() });
+            setup({ mode: 'address', name: { label: 'Test andr' } }, { entry: own, onEdit: jest.fn() });
             await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
             const popover = await screen.findByRole('tooltip');
             expect(within(popover).getByText('Test andr')).toBeInTheDocument();
@@ -791,7 +770,7 @@ describe('<AddressOutput /> address resolution', () => {
 
         it('keeps the short address inline with your name: your name titles the popover, the given name is a row', async () => {
             const user = userEvent.setup();
-            setup({ mode: 'address', name: 'Test andr' }, { entry: own });
+            setup({ mode: 'address', name: { label: 'Test andr' } }, { entry: own });
             expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
             await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
             const popover = await screen.findByRole('tooltip');
@@ -803,7 +782,7 @@ describe('<AddressOutput /> address resolution', () => {
         it('drops a name that fails the checks, with a warning for developers, and titles with the resolved name', async () => {
             const user = userEvent.setup();
             const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-            setup({ mode: 'address', name: 'Vault 0x7654321' }, { entry: own });
+            setup({ mode: 'address', name: { label: 'Vault 0x7654321' } }, { entry: own });
             await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
             const popover = await screen.findByRole('tooltip');
             expect(within(popover).queryByText(/Vault/)).not.toBeInTheDocument();
@@ -824,7 +803,7 @@ describe('<AddressOutput /> address resolution', () => {
 
     it('shows your saved name over a given name, and lists the given name in the popover, plainly', async () => {
         const user = userEvent.setup();
-        setup({ name: 'PluginSetupProcessor' }, { entry: own });
+        setup({ name: { label: 'PluginSetupProcessor' } }, { entry: own });
         expect(screen.queryByText('PluginSetupProcessor')).not.toBeInTheDocument();
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
@@ -833,7 +812,7 @@ describe('<AddressOutput /> address resolution', () => {
     });
 
     it('lets a name of yours saved for another network leave the given name first', () => {
-        setup({ name: 'PluginSetupProcessor' }, { entry: own, entryChainId: 137, chainId: 1 });
+        setup({ name: { label: 'PluginSetupProcessor' } }, { entry: own, entryChainId: 137, chainId: 1 });
         expect(screen.getByText('PluginSetupProcessor')).toBeInTheDocument();
     });
 });

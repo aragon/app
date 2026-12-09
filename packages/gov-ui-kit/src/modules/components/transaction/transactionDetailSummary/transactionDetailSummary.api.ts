@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import type { Hash } from 'viem';
+import type { AddressNameSource } from '../../../../core';
 
 /**
  * Entity that executed the transaction, rendered on the `Executed by` row.
@@ -20,6 +21,11 @@ export interface ITransactionDetailSummaryExecutedBy {
      * Label displayed for the executor (e.g. a process or plugin name). Defaults to the truncated `address`.
      */
     label?: string;
+    /**
+     * Where the label comes from (e.g. `osx` for a process or plugin name), shown after it in the address popover. A
+     * label the app writes itself has none.
+     */
+    source?: AddressNameSource;
     /**
      * Helptext displayed below the label (e.g. the plugin name and version, 'SPP v1.3'). Hidden when not provided.
      */

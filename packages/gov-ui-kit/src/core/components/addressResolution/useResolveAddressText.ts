@@ -18,7 +18,7 @@ export interface IUseResolveAddressTextOptions {
 // A name as plain text, or nothing when it needs a warning: plain text has no room for one.
 const getNameText = (name: IAddressTitle | undefined) => {
     const needsWarning = name?.warnings.some((warning) =>
-        ['invalid-label', 'address-like-name', 'other-network', 'same-name-as-yours'].includes(warning),
+        ['invalid-label', 'address-like-name', 'same-name-as-yours'].includes(warning),
     );
 
     if (name == null || needsWarning) {
@@ -54,7 +54,7 @@ export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (str
                 const { address, chainId, name } = items[index] ?? {};
                 const { title } = getAddressTitle({
                     names: resolved.names,
-                    given: checkGivenName(name, 'useResolveAddressTexts'),
+                    given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
                     address,
                     network: chainId ?? contextChainId,
                     store,

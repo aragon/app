@@ -1,4 +1,4 @@
-import { AddressOutput, DataList, Tag } from '@aragon/gov-ui-kit';
+import { AddressOutput, addressName, DataList, Tag } from '@aragon/gov-ui-kit';
 import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -88,14 +88,14 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
             <AddressOutput
                 address={address}
                 chainId={chainId}
-                name={entityName}
+                name={addressName(entityName, 'osx')}
                 popover={!isNamed}
             />
         ),
         networkName,
         address: isNamed ? address : undefined,
         chainId,
-        name: entityName,
+        name: addressName(entityName, 'osx'),
         menu:
             onRemove == null
                 ? undefined

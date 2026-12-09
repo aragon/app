@@ -1,10 +1,12 @@
-import { checkLabel, warnDroppedOverride } from './addressLabelUtils';
+import { type AddressNameSource, checkLabel, type IAddressName, warnDroppedOverride } from './addressLabelUtils';
 import type { AddressResolutionStore, IResolvedName } from './addressResolutionStore';
 
 /**
- * The name an address shows first: one of its resolved names, or one given by the caller, which has no source.
+ * The name an address shows first: one of its resolved names, or one given by the caller, with the source the caller
+ * gave it (`givenSource`).
  */
-export type IAddressTitle = Pick<IResolvedName, 'label' | 'warnings'> & Partial<IResolvedName>;
+export type IAddressTitle = Pick<IResolvedName, 'label' | 'warnings'> &
+    Partial<IResolvedName> & { givenSource?: AddressNameSource };
 
 export const isResolvedName = (name?: IAddressTitle): name is IResolvedName => name?.source != null;
 
@@ -18,18 +20,18 @@ const isYoursOn = (name: IResolvedName, network?: number) =>
  * A given name passes the checks of a saved name: safe to show, and not looking like an address. One that fails is
  * dropped, with a warning for developers naming the `caller`, so the resolved names show instead.
  */
-export const checkGivenName = (name: string | undefined, caller: string): IAddressTitle | undefined => {
+export const checkGivenName = (name: IAddressName | undefined, caller: string): IAddressTitle | undefined => {
     if (name == null) {
         return undefined;
     }
 
-    const result = checkLabel({ label: name });
+    const result = checkLabel({ label: name.label });
 
     if (!result.ok) {
-        warnDroppedOverride(caller, 'name', name);
+        warnDroppedOverride(caller, 'name', name.label);
     }
 
-    return result.ok ? { label: name, warnings: result.warnings } : undefined;
+    return result.ok ? { label: name.label, warnings: result.warnings, givenSource: name.source } : undefined;
 };
 
 /**

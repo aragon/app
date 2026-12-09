@@ -4536,6 +4536,9 @@
         },
         "title": "Resources"
       },
+      "tokenOutput": {
+        "nativeToken": "Native token"
+      },
       "transactionDialog": {
         "confirmWarning": {
           "title": "Transaction not yet confirmed",

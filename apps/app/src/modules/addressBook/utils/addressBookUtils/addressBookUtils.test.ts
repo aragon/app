@@ -72,7 +72,6 @@ describe('addressBookUtils.buildEntries', () => {
                 label: 'Base Safe',
                 source: 'workspace',
                 sourceLabel: 'Workspace current',
-                networkLabel: 'Base',
             },
         ]);
     });
@@ -298,12 +297,10 @@ describe('addressBookUtils.buildEntries', () => {
                 label: 'Mine',
                 source: 'workspace',
                 sourceLabel: 'Workspace current',
-                networkLabel: 'Base',
             },
             {
                 label: 'Lido DAO',
                 source: 'dao',
-                networkLabel: 'Base',
             },
         ]);
         expect(entries.has(addressEntryKey(b, baseId))).toBe(false);

@@ -20,7 +20,7 @@ describe('<Page.Header /> component', () => {
         render(
             createTestComponent({
                 title: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
-                titleName: 'Treasury DAO',
+                titleName: { label: 'Treasury DAO', source: 'osx' },
             }),
         );
 

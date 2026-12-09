@@ -759,7 +759,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
         expect(screen.queryByText('stale.eth')).not.toBeInTheDocument();
     });
 
-    it('names each member on its own network: a name saved for another network carries a warning', () => {
+    it('names each member on its own network only: a name saved for another network is not used', () => {
         mockMembers([
             generateWorkspaceMember({
                 network: Network.POLYGON_MAINNET,
@@ -793,13 +793,8 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             </AddressResolutionProvider>,
         );
 
-        // Both rows find the name by address; only the Sepolia row warns that it was saved for another network.
-        expect(screen.getAllByText('Polygon signer')).toHaveLength(2);
-        expect(
-            screen.getAllByRole('img', {
-                name: /saved for another network/,
-            }),
-        ).toHaveLength(1);
+        // Only the Polygon row is named; the Sepolia row shows the address.
+        expect(screen.getAllByText('Polygon signer')).toHaveLength(1);
     });
 
     it('warns that the list is incomplete when an account could not be read', () => {

@@ -205,6 +205,13 @@ describe('<AddressInput /> component', () => {
         expect(screen.getByDisplayValue(value)).toBeInTheDocument();
     });
 
+    it('displays the complete address when not focused with showCompleteAddress', () => {
+        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
+        render(createTestComponent({ value, showCompleteAddress: true }));
+        expect(screen.getByDisplayValue(value)).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('0xeefB…251d')).not.toBeInTheDocument();
+    });
+
     it('does not truncate ENS name when input is not focused', async () => {
         const value = 'longensname.eth';
         isAddressMock.mockReturnValue(false);

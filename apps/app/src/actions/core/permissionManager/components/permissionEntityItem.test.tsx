@@ -80,7 +80,7 @@ describe('<PermissionEntityItem /> component', () => {
                 }
             >
                 {createTestComponent({
-                    label: 'Council',
+                    label: { label: 'Council', source: 'osx' },
                     network: Network.ETHEREUM_MAINNET,
                 })}
             </AddressResolutionProvider>,
@@ -96,7 +96,9 @@ describe('<PermissionEntityItem /> component', () => {
     it('shows your saved name inline and the entity name under it in the popover', async () => {
         render(
             <AddressBookWrapper names={{ [address]: 'Treasury' }}>
-                {createTestComponent({ label: 'Token Voting' })}
+                {createTestComponent({
+                    label: { label: 'Token Voting', source: 'osx' },
+                })}
             </AddressBookWrapper>,
         );
 
@@ -106,7 +108,11 @@ describe('<PermissionEntityItem /> component', () => {
     });
 
     it('shows the entity name in place of the short address outside the signing view', () => {
-        render(createTestComponent({ label: 'Token Voting' }));
+        render(
+            createTestComponent({
+                label: { label: 'Token Voting', source: 'osx' },
+            }),
+        );
 
         expect(screen.getByText('Token Voting')).toBeInTheDocument();
         expect(
@@ -117,7 +123,7 @@ describe('<PermissionEntityItem /> component', () => {
     it('omits the help text when the label is only the address again', () => {
         render(
             createTestComponent({
-                label: addressUtils.truncateAddress(address),
+                label: { label: addressUtils.truncateAddress(address) },
             }),
         );
 
@@ -165,7 +171,7 @@ describe('<PermissionEntityItem /> component', () => {
     it('only looks up the contract name when no name resolves and the network is known', () => {
         render(
             createTestComponent({
-                label: 'Token Voting',
+                label: { label: 'Token Voting', source: 'osx' },
                 network: Network.ETHEREUM_MAINNET,
             }),
         );

@@ -62,6 +62,12 @@ export interface IAddressInputProps
      * @default false
      */
     hideControls?: boolean;
+    /**
+     * Shows the address in full when the field is not focused too, wrapping instead of truncating it, for a form where
+     * the address shows nowhere else.
+     * @default false
+     */
+    showCompleteAddress?: boolean;
 }
 
 /**
@@ -86,6 +92,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         onAccept,
         enforceChecksum = true,
         hideControls = false,
+        showCompleteAddress = false,
         wagmiConfig: wagmiConfigProps,
         chainId = mainnet.id,
         ...otherProps
@@ -280,8 +287,8 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         ? { message: copy.addressInput.checksum, variant: 'critical' as const }
         : containerProps.alert;
 
-    // Display the address truncated when not focused. Do NOT truncate ENS.
-    const displayTruncatedAddress = addressUtils.isAddress(value) && !isFocused;
+    // Display the address truncated when not focused, unless it must show in full. Do NOT truncate ENS.
+    const displayTruncatedAddress = !showCompleteAddress && addressUtils.isAddress(value) && !isFocused;
 
     const addressValue = ensAddress ?? (addressUtils.isAddress(value) ? value : undefined);
     const addressUrl = addressValue
@@ -303,7 +310,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                 className={classNames(
                     // min-h-11 is required to prevent placeholder displacement
                     'min-h-11 resize-none px-control-md!',
-                    { 'whitespace-normal': isFocused },
+                    { 'whitespace-normal': isFocused || showCompleteAddress },
                     inputClassName,
                 )}
                 onBlur={handleInputBlur}

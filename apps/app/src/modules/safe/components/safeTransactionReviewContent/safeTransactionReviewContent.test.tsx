@@ -203,6 +203,8 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.operation.call',
             ),
         ).toBeInTheDocument();
+        // The gas token is the native token (the zero address): named as such, with no address.
+        expect(screen.getByText(/tokenOutput.nativeToken/)).toBeInTheDocument();
     });
 
     it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {

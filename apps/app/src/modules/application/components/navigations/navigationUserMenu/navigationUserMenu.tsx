@@ -126,19 +126,21 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                                 className="type-control text-surface-primary"
                                 href={addressLink}
                                 isExternal={true}
+                                popover={false}
                             />
                         ) : (
                             <div className="flex min-w-0 flex-col gap-tight--fixed-2">
                                 <p className="truncate type-control text-surface-primary">
                                     {displayName}
                                 </p>
-                                {/* The address only: the name above is its ENS name; the popover lists its names. */}
+                                {/* The address only: the name above is its ENS name. */}
                                 <AddressOutput
                                     address={address}
                                     className="type-supporting--compact-detail text-surface-secondary"
                                     href={addressLink}
                                     isExternal={true}
                                     mode="address"
+                                    popover={false}
                                 />
                             </div>
                         )}

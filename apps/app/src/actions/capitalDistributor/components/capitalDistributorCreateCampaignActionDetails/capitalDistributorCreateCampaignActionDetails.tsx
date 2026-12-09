@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    AddressOutput,
     Avatar,
     addressUtils,
     ChainEntityType,
@@ -17,6 +16,7 @@ import { formatUnits, type Hex, zeroAddress, zeroHash } from 'viem';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { useDao } from '@/shared/api/daoService';
 import { ResourceLink } from '@/shared/components/resourceLink';
+import { TokenOutput } from '@/shared/components/tokenOutput';
 import {
     type TranslationFunction,
     useTranslations,
@@ -191,10 +191,11 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.assetTerm',
                 )}
             >
-                <AddressOutput
+                <TokenOutput
                     address={payoutTokenAddress}
                     href={payoutTokenLink}
-                    name={tokenSymbol || undefined}
+                    network={dao?.network}
+                    symbol={tokenSymbol}
                 />
             </DefinitionList.Item>
             <DefinitionList.Item

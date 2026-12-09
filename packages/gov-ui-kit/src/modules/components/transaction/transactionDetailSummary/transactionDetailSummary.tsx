@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { AddressOutput, DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
+import { AddressOutput, addressName, DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import { useGukModulesContext } from '../../gukModulesProvider';
 import type { ITransactionDetailSummaryProps } from './transactionDetailSummary.api';
@@ -25,6 +25,7 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
     const {
         address: executorAddress,
         label: executorLabel,
+        source: executorSource,
         helptext: executorHelptext,
         href: executorHref,
     } = executedBy;
@@ -60,7 +61,7 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
                             address={executorAddress}
                             href={executorAddressHref}
                             isExternal={executorHref == null}
-                            name={executorLabel}
+                            name={addressName(executorLabel, executorSource)}
                         />
                     )}
                 </DefinitionList.Item>

@@ -42,6 +42,13 @@ describe('<DaoDataListItemStructure /> component', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(address);
     });
 
+    it('shows the address as plain text, with no popover, when addressPopover is off', () => {
+        const address = '0xc6B61B776367b236648399ACF4A0bc5aDe70708F';
+        render(createTestComponent({ name: 'Safe', address, addressPopover: false }));
+        expect(screen.getByText(addressUtils.truncateAddress(address))).toBeInTheDocument();
+        expect(document.querySelector('[data-address-trigger]')).toBeNull();
+    });
+
     it('does not render the dao ENS name if it is not provided', () => {
         const name = 'a';
         render(createTestComponent({ name }));

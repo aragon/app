@@ -16,7 +16,7 @@ export type AddressResolver = (address: string) => Promise<readonly IAddressEntr
 
 export interface IResolvedName {
     /**
-     * The name. It may fail the checks or come from another network: show it only with its `warnings`, as
+     * The name. It may fail the checks: show it only with its `warnings`, as
      * `AddressOutput` does, or use `useResolveAddressText` for plain text.
      */
     label: string;
@@ -26,7 +26,6 @@ export interface IResolvedName {
      * Network the name was saved for: `0` for all networks.
      */
     chainId: number;
-    networkLabel?: string;
     warnings: AddressWarning[];
 }
 
@@ -80,11 +79,7 @@ const parseKey = (key: string) => {
 };
 
 const isSameEntry = (a: IAddressEntry, b: IAddressEntry) =>
-    a === b ||
-    (a.label === b.label &&
-        a.source === b.source &&
-        a.sourceLabel === b.sourceLabel &&
-        a.networkLabel === b.networkLabel);
+    a === b || (a.label === b.label && a.source === b.source && a.sourceLabel === b.sourceLabel);
 
 const isSameList = (a: readonly IAddressEntry[] = [], b: readonly IAddressEntry[] = []) =>
     a === b || (a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index] as IAddressEntry)));
@@ -160,8 +155,8 @@ export class AddressResolutionStore {
     getVersion = (address: string) => this.versions.get(address) ?? this.unlistenedVersion;
 
     /**
-     * Names of a valid address on a network, best first: every tier for the network, then for all networks, then
-     * your own names saved for another network. Anything else has no name.
+     * Names of a valid address on a network, best first: every tier for the network, then for all networks. A name
+     * saved for another network is never used: the same address can be another contract there.
      * @param full Whether the full list is wanted (a popover, the alias form), not only the first name.
      * @param localOnly Whether the resolver is never asked: the app's names and any answer already held, nothing
      * loading.
@@ -176,10 +171,7 @@ export class AddressResolutionStore {
         const hits = [...this.localHits(address, chainId), ...this.resolvedHits(address)].sort(
             (a, b) => tierOf(a.entry) - tierOf(b.entry),
         );
-        // A name saved for another network comes last, after ENS: while ENS is asked for the first time, it waits.
-        const otherNetworkHits = isLoading ? [] : this.otherNetworkHits(address, chainId);
-
-        const names = [...hits, ...otherNetworkHits].map((hit) => this.toName(hit, address, chainId));
+        const names = hits.map((hit) => this.toName(hit, address));
 
         return { names, isLoading };
     };
@@ -318,24 +310,12 @@ export class AddressResolutionStore {
         );
     };
 
-    // Your own names saved for another network, the lowest chain id first.
-    private otherNetworkHits = (address: string, chainId?: number): IHit[] => {
-        const here = networksHere(chainId);
-
-        return [...(this.byAddress.get(address) ?? [])]
-            .filter(([network]) => !here.includes(network))
-            .sort(([a], [b]) => a - b)
-            .flatMap(([network, entries]) =>
-                entries.filter((entry) => entry.source === 'workspace').map((entry) => ({ entry, chainId: network })),
-            );
-    };
-
     // The resolver's names are for all networks. A stale answer still shows until a new one comes.
     private resolvedHits = (address: string): IHit[] =>
         (this.cache.get(address)?.entries ?? []).filter(hasName).map((entry) => ({ entry, chainId: 0 }));
 
-    private toName = (hit: IHit, address: string, chainId?: number): IResolvedName => {
-        const { label, source, sourceLabel, networkLabel } = hit.entry;
+    private toName = (hit: IHit, address: string): IResolvedName => {
+        const { label, source, sourceLabel } = hit.entry;
         const checked = checkLabel(hit.entry);
         // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
         const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
@@ -346,12 +326,6 @@ export class AddressResolutionStore {
             warnings.push('same-name-as-yours');
         }
 
-        // The same address can be another contract on another network. With no network known there is nothing to
-        // compare with: the name shows as found.
-        if (chainId != null && chainId !== 0 && hit.chainId !== 0 && hit.chainId !== chainId) {
-            warnings.push('other-network');
-        }
-
         return {
             label: show(label),
             source,
@@ -359,7 +333,6 @@ export class AddressResolutionStore {
             warnings,
             // The workspace name is shown whatever happens to the name: nothing in it stays hidden.
             ...(sourceLabel != null && { sourceLabel: revealUnsafeCharacters(sourceLabel) }),
-            ...(networkLabel != null && { networkLabel: show(networkLabel) }),
         };
     };
 

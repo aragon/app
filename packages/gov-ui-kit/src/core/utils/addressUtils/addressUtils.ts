@@ -1,4 +1,4 @@
-import { type Address, getAddress, isAddress, isHash } from 'viem';
+import { type Address, getAddress, isAddress, isHash, zeroAddress } from 'viem';
 
 export interface IIsAddressParams {
     /**
@@ -51,6 +51,13 @@ class AddressUtils {
         this.isAddress(addressOne) &&
         this.isAddress(addressTwo) &&
         addressOne.toLowerCase() === addressTwo.toLowerCase();
+
+    /**
+     * Whether a token address stands for the chain's native token: the zero address. False for any other value,
+     * including one that is not an address.
+     * @param address The token address
+     */
+    isNativeToken = (address?: string): boolean => this.isAddressEqual(address, zeroAddress);
 }
 
 export const addressUtils = new AddressUtils();

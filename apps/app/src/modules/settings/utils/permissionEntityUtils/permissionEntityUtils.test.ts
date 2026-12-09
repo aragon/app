@@ -309,6 +309,31 @@ describe('permissionEntity Utils', () => {
             });
         });
 
+        it.each([
+            ['contract', 'contract'],
+            ['condition', 'contract'],
+            ['externalActor', undefined],
+            ['unknown', undefined],
+        ] as const)(
+            'says a backend label on the %s layer comes from a verified contract only for contracts',
+            (layer, source) => {
+                const result = permissionEntityUtils.resolvePermissionEntity(
+                    unknownAddress,
+                    {
+                        t,
+                        entity: {
+                            address: unknownAddress,
+                            label: 'Some name',
+                            layer,
+                        },
+                    },
+                );
+
+                expect(result.label).toBe('Some name');
+                expect(result.source).toBe(source);
+            },
+        );
+
         // LBL-1 guard: a recognized Safe brand is hoisted above the backend label,
         // the interface type, and the layer fallbacks — in and out of processInternal.
         it.each<ISafeBrandCase>([

@@ -3,6 +3,7 @@
 import {
     AddressOutput,
     AvatarIcon,
+    addressName,
     Card,
     ChainEntityType,
     DataList,
@@ -141,11 +142,15 @@ export const DaoPolicyDetailsPageClient: React.FC<
                                                 href={getAddressLink(
                                                     setting.address,
                                                 )}
+                                                // Only the source row names its address: the DAO's own name.
                                                 name={
                                                     setting.value ===
                                                     setting.address
                                                         ? undefined
-                                                        : setting.value
+                                                        : addressName(
+                                                              setting.value,
+                                                              'osx',
+                                                          )
                                                 }
                                             />
                                         )}

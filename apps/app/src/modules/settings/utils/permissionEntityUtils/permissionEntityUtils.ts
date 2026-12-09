@@ -1,4 +1,4 @@
-import { addressUtils } from '@aragon/gov-ui-kit';
+import { type AddressNameSource, addressUtils } from '@aragon/gov-ui-kit';
 import { zeroAddress } from 'viem';
 import {
     type IDaoPlugin,
@@ -24,6 +24,11 @@ export interface IPermissionEntity {
      * address: it is then shown by the address widget, which names it from the address book.
      */
     label?: string;
+    /**
+     * Where the label comes from: `osx` for the own name of a DAO or a plugin, `contract` for a contract's name. None
+     * for a label the app writes itself (a sentinel's part, a plugin type, "Safe").
+     */
+    source?: AddressNameSource;
     /**
      * Short type tag shown next to plugin entities (e.g. `MULTISIG` / `SPP`).
      */
@@ -194,6 +199,7 @@ class PermissionEntityUtils {
 
             return {
                 label,
+                source: 'osx',
                 tag: meta.interfaceType
                     ? daoUtils
                           .parsePluginInterfaceType(meta.interfaceType)
@@ -214,6 +220,7 @@ class PermissionEntityUtils {
         if (matchedAccount != null) {
             return {
                 label: matchedAccount.name,
+                source: 'osx',
                 address,
                 isSentinel: false,
                 type: 'dao',
@@ -262,6 +269,7 @@ class PermissionEntityUtils {
         if (entity.layer === 'dao') {
             return {
                 label,
+                source: backendLabel == null ? undefined : 'osx',
                 address,
                 isSentinel: false,
                 type: 'dao',
@@ -298,6 +306,7 @@ class PermissionEntityUtils {
 
             return {
                 label: bodyName,
+                source: backendName == null ? undefined : 'osx',
                 // Show a type chip only when the title is a real name — otherwise
                 // the derived title already is the type and the chip is redundant.
                 tag: backendName ? bodyInterfaceType?.toUpperCase() : undefined,
@@ -326,6 +335,14 @@ class PermissionEntityUtils {
 
             return {
                 label: pluginLabel,
+                // A raw interface type is no name: the plugin's own name replaces it when the plugin is known.
+                source: (
+                    backendLabelIsRawType
+                        ? matchedPlugin != null
+                        : backendLabel != null
+                )
+                    ? 'osx'
+                    : undefined,
                 tag,
                 address,
                 isSentinel: false,
@@ -344,6 +361,13 @@ class PermissionEntityUtils {
 
         return {
             label,
+            // Only the contract and condition layers are contracts the backend names; any other layer (an external
+            // actor, an unknown address) may be a wallet, so its label says no source.
+            source:
+                backendLabel != null &&
+                (entity.layer === 'contract' || entity.layer === 'condition')
+                    ? 'contract'
+                    : undefined,
             address,
             isSentinel: false,
             type: 'address',

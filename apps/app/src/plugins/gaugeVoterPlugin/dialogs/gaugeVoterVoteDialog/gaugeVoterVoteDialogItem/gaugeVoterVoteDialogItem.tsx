@@ -1,6 +1,7 @@
 import {
     AddressOutput,
     Avatar,
+    addressName,
     Button,
     DataList,
     formatterUtils,
@@ -111,7 +112,7 @@ export const GaugeVoterVoteDialogItem: React.FC<
                     <AddressOutput
                         address={gaugeAddress}
                         mode={ownName != null ? 'address' : 'auto'}
-                        name={ownName}
+                        name={addressName(ownName, 'gauge')}
                     />
                 </div>
             </div>

@@ -80,6 +80,10 @@ describe('<NavigationUserMenu /> component', () => {
         expect(
             menu.getByText(addressUtils.truncateAddress(address)),
         ).toBeInTheDocument();
+        // The connected wallet opens no popover inside the menu.
+        expect(
+            screen.getByRole('menu').querySelector('[data-address-trigger]'),
+        ).toBeNull();
     });
 
     it('shows the address alone for a wallet without a name', async () => {
@@ -91,6 +95,9 @@ describe('<NavigationUserMenu /> component', () => {
                 addressUtils.truncateAddress(address),
             ),
         ).toHaveLength(1);
+        expect(
+            screen.getByRole('menu').querySelector('[data-address-trigger]'),
+        ).toBeNull();
     });
 
     it('links the To do item to the page of the current scope with the count waiting', async () => {
@@ -175,7 +182,7 @@ describe('<NavigationUserMenu /> component', () => {
             await user.keyboard('{Enter}');
         };
 
-        // The address has no copy button of its own: its copy button is in its popover.
+        // The address is only a link to the explorer: no popover, no copy button.
         it('moves through the explorer link and the menu items with Tab and Shift+Tab', async () => {
             const user = userEvent.setup();
             mockConnectedUser({ profileMode: 'edit' });

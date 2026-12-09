@@ -77,8 +77,29 @@ describe('<ProposalActionsItem /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it.each([
+        ['the zero address', '0x0000000000000000000000000000000000000000', '0x0000…0000'],
+        ['a normal address', '0xC8da4C1d9BB59DD32ac39A925933188b7c66c311', '0xC8da…c311'],
+    ])('titles a value transfer to %s by that address', (_, to, shortAddress) => {
+        const action = generateProposalAction({
+            to,
+            data: '0x',
+            value: '1000000000000000000',
+            inputData: { function: 'transfer', contract: 'Sepolia Ether', parameters: [] },
+        });
+        render(createTestComponent({ action }));
+        expect(screen.getByText('Sepolia Ether')).toBeInTheDocument();
+        expect(screen.getByText(shortAddress)).toBeInTheDocument();
+    });
+
+    it('titles a contract call by its contract address', () => {
+        const action = generateProposalAction({ data: '0x1234' });
+        render(createTestComponent({ action }));
+        expect(screen.getByText('0xC8da…c311')).toBeInTheDocument();
+    });
+
     it('does not render a dropdown when only one view mode is available', async () => {
-        const action = generateProposalAction({ inputData: null });
+        const action = generateProposalAction({ inputData: null, data: '0x1234' });
         render(createTestComponent({ action }));
         await userEvent.click(screen.getByRole('button', { name: /0x/i }));
         expect(

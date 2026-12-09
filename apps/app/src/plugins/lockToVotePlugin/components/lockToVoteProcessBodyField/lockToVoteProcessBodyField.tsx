@@ -2,6 +2,7 @@
 
 import {
     AddressOutput,
+    addressName,
     ChainEntityType,
     DefinitionList,
     formatterUtils,
@@ -183,7 +184,7 @@ export const LockToVoteProcessBodyField = (
                             type: ChainEntityType.TOKEN,
                             id: tokenAddress,
                         })}
-                        name={tokenSymbol || undefined}
+                        name={addressName(tokenSymbol, 'token')}
                     />
                 ) : (
                     `${tokenName} (${tokenSymbol})`
