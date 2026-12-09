@@ -128,7 +128,7 @@ describe('applicationMetadata utils', () => {
             expect(logErrorSpy).toHaveBeenCalledWith(error);
         });
 
-        it('returns undefined OG images when DAO has no avatar', async () => {
+        it('falls back to the default share image when DAO has no avatar', async () => {
             const dao = generateDao({ avatar: undefined });
             getDaoSpy.mockResolvedValue(dao);
 
@@ -140,7 +140,12 @@ describe('applicationMetadata utils', () => {
                     }),
                 },
             );
-            expect(metadata.openGraph?.images).toBeUndefined();
+            expect(metadata.openGraph?.images).toEqual([
+                expect.objectContaining({ url: '/og-share-large.png' }),
+            ]);
+            expect(metadata.twitter).toEqual(
+                expect.objectContaining({ card: 'summary_large_image' }),
+            );
         });
     });
 
