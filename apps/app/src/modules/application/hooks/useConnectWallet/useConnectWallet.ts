@@ -21,6 +21,11 @@ export interface IConnectWalletRequest extends IUseConnectWalletParams {
      * Set once the wallet modal has been seen open for this request: only then does its closing end the request.
      */
     isModalOpened: boolean;
+    /**
+     * The opening of the wallet modal by this request, pending while the modal loads. Not set when the modal was
+     * already open.
+     */
+    modalOpening?: Promise<unknown>;
 }
 
 let pendingRequest: IConnectWalletRequest | undefined;
@@ -31,8 +36,10 @@ let pendingRequest: IConnectWalletRequest | undefined;
  * pending one, so one connection never settles two requests.
  */
 export const connectWalletRequest = {
-    start: (params?: IUseConnectWalletParams) => {
+    start: (params?: IUseConnectWalletParams): IConnectWalletRequest => {
         pendingRequest = { ...params, isModalOpened: false };
+
+        return pendingRequest;
     },
     get: () => pendingRequest,
     clear: () => {
@@ -50,7 +57,7 @@ export const useConnectWallet = () => {
 
     const connect = useCallback(
         (params?: IUseConnectWalletParams) => {
-            connectWalletRequest.start(params);
+            const request = connectWalletRequest.start(params);
 
             // A modal already open keeps its view: reopening it would reset a connection in progress.
             if (modal == null || modal.isOpen()) {
@@ -70,7 +77,7 @@ export const useConnectWallet = () => {
 
             // Forces the Connect view: AppKit may otherwise restore another view when its state is out of sync
             // with the wagmi store.
-            void modal.open({ view: 'Connect' });
+            request.modalOpening = modal.open({ view: 'Connect' });
         },
         [close, network],
     );

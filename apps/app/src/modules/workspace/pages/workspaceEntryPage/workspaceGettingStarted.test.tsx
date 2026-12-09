@@ -17,6 +17,7 @@ import * as useWalletConnectedModule from '@/modules/application/hooks/useWallet
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     WorkspaceAccountSuggestionRole,
     workspaceQueryService,
@@ -711,5 +712,115 @@ describe('<WorkspaceGettingStarted /> component', () => {
             expect.objectContaining({ value: [] }),
             undefined,
         );
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks each account added, then the success with the account count, all with the workspace', async () => {
+            const created = {
+                ...buildAccount('0x9cE7B2b1F8a1A7d2dF0E43a4f7C2B1a3E5d6C7b8'),
+                type: WorkspaceAccountType.SAFE,
+            };
+            render(createTestComponent());
+
+            await userEvent.click(screen.getByText('pick one'));
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: 'app.workspace.workspaceGettingStarted.action.createAccount',
+                }),
+            );
+            const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+            act(() => onCreated(created, { name: 'Ops Safe' }));
+            await userEvent.click(getAddButton());
+            await waitFor(() =>
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'getting_started_success',
+                    { accountCount: 2 },
+                    { targetWorkspaceId: workspace.id },
+                ),
+            );
+
+            // The created account started its adding in the create dialog.
+            expect(trackSpy).toHaveBeenCalledWith('account_add_start', {
+                method: 'existing',
+                count: 1,
+            });
+            expect(trackSpy).toHaveBeenCalledWith(
+                'account_add_success',
+                {
+                    method: 'existing',
+                    accountType: 'dao',
+                    network: Network.ETHEREUM_MAINNET,
+                },
+                {
+                    targetNetwork: Network.ETHEREUM_MAINNET,
+                    targetAddress: first.address,
+                    targetWorkspaceId: workspace.id,
+                },
+            );
+            expect(trackSpy).toHaveBeenCalledWith(
+                'account_add_success',
+                {
+                    method: 'create',
+                    accountType: 'safe',
+                    network: Network.ETHEREUM_MAINNET,
+                },
+                {
+                    targetNetwork: Network.ETHEREUM_MAINNET,
+                    targetAddress: created.address,
+                    targetWorkspaceId: workspace.id,
+                },
+            );
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'getting_started_start',
+                'account_add_start',
+                'account_add_success',
+                'account_add_success',
+                'getting_started_success',
+            ]);
+        });
+
+        it('tracks a success with no account and no adding when added later', async () => {
+            render(createTestComponent());
+
+            await userEvent.click(getLaterButton());
+            await waitFor(() =>
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'getting_started_success',
+                    { accountCount: 0 },
+                    { targetWorkspaceId: workspace.id },
+                ),
+            );
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'getting_started_start',
+                'getting_started_success',
+            ]);
+        });
+
+        it('tracks no success when the accounts cannot be added', async () => {
+            addWorkspaceAccountsSpy.mockRejectedValueOnce(new Error('storage'));
+            render(createTestComponent());
+
+            await userEvent.click(screen.getByText('pick one'));
+            await userEvent.click(getAddButton());
+            await screen.findByText(
+                'app.workspace.workspaceGettingStarted.error',
+            );
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'getting_started_start',
+                'account_add_start',
+            ]);
+        });
     });
 });

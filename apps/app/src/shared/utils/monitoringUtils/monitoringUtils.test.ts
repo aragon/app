@@ -1,3 +1,15 @@
+import {
+    Client,
+    type ClientOptions,
+    type Envelope,
+    type Event,
+    getCurrentScope,
+    type ParameterizedString,
+    requestDataIntegration,
+    setCurrentClient,
+    startSpan,
+    withIsolationScope,
+} from '@sentry/core';
 import { monitoringUtils } from './monitoringUtils';
 
 describe('monitoring utils', () => {
@@ -290,6 +302,145 @@ describe('monitoring utils', () => {
         });
     });
 
+    describe('request data of the events sent', () => {
+        const visitorId = '6f1c2b0e-3a4d-4e5f-8a9b-0c1d2e3f4a5b';
+        const address = '0xe8fd9fe445a037ee07fb98fdd4b146d939140de5';
+        const sent: Event[] = [];
+        let client: TestClient;
+
+        // A client of the SDK running the hooks of the app, whose transport keeps what would be sent.
+        class TestClient extends Client {
+            // Makes the protected constructor of the SDK public.
+            constructor(options: ClientOptions) {
+                super(options);
+            }
+
+            eventFromException(error: unknown): PromiseLike<Event> {
+                return Promise.resolve({
+                    exception: {
+                        values: [{ type: 'Error', value: String(error) }],
+                    },
+                });
+            }
+
+            eventFromMessage(message: ParameterizedString): PromiseLike<Event> {
+                return Promise.resolve({ message: String(message) });
+            }
+        }
+
+        const createRequest = (path: string) => ({
+            url: `https://new.app.aragon.org${path}`,
+            method: 'POST',
+            headers: {
+                cookie: `__Host-app_vid=${visitorId}; wagmi.store=${address}`,
+                'user-agent': 'Mozilla/5.0',
+            },
+            cookies: { '__Host-app_vid': visitorId, 'wagmi.store': address },
+            data: JSON.stringify({ context: { walletAddress: address } }),
+        });
+
+        const withRequest = (path: string, callback: () => void) =>
+            withIsolationScope((scope) => {
+                scope.setSDKProcessingMetadata({
+                    normalizedRequest: createRequest(path),
+                });
+                callback();
+            });
+
+        beforeEach(() => {
+            sent.length = 0;
+            client = new TestClient({
+                ...monitoringUtils.getBaseConfig(),
+                dsn: 'https://key@o1.ingest.sentry.io/1',
+                enabled: true,
+                tracesSampler: undefined,
+                tracesSampleRate: 1,
+                integrations: [requestDataIntegration()],
+                stackParser: () => [],
+                transport: () => ({
+                    send: (envelope: Envelope) => {
+                        for (const [, payload] of envelope[1]) {
+                            sent.push(payload as Event);
+                        }
+                        return Promise.resolve({});
+                    },
+                    flush: () => Promise.resolve(true),
+                }),
+            });
+            setCurrentClient(client);
+            client.init();
+        });
+
+        afterEach(async () => {
+            await client.close();
+            getCurrentScope().setClient(undefined);
+        });
+
+        it('sends no cookie and no body of the events store with an error', async () => {
+            withRequest('/api/activity', () =>
+                monitoringUtils.logError(new Error('insert failed')),
+            );
+            await client.flush();
+
+            expect(sent).toHaveLength(1);
+            expect(sent[0].request?.url).toBe(
+                'https://new.app.aragon.org/api/activity',
+            );
+            expect(sent[0].request?.headers?.['user-agent']).toBe(
+                'Mozilla/5.0',
+            );
+            expect(JSON.stringify(sent)).not.toMatch(
+                new RegExp(`${visitorId}|wagmi|${address}`, 'i'),
+            );
+        });
+
+        it('keeps the body of other requests, without cookies', async () => {
+            withRequest('/api/backend/daos', () =>
+                monitoringUtils.logError(new Error('backend failed')),
+            );
+            await client.flush();
+
+            expect(sent[0].request?.data).toContain(address);
+            expect(JSON.stringify(sent)).not.toMatch(
+                new RegExp(`${visitorId}|wagmi`, 'i'),
+            );
+        });
+
+        it('sends no cookie and no body of the events store with a transaction', async () => {
+            withRequest('/api/activity', () =>
+                startSpan(
+                    {
+                        name: 'POST /api/activity',
+                        forceTransaction: true,
+                        attributes: {
+                            'http.request.header.cookie.__host_app_vid':
+                                visitorId,
+                        },
+                    },
+                    () =>
+                        startSpan(
+                            {
+                                name: 'child',
+                                attributes: {
+                                    'http.response.header.set_cookie.__host_app_vid':
+                                        visitorId,
+                                },
+                            },
+                            () => undefined,
+                        ),
+                ),
+            );
+            await client.flush();
+
+            expect(sent).toHaveLength(1);
+            expect(sent[0].type).toBe('transaction');
+            expect(sent[0].spans).toHaveLength(1);
+            expect(JSON.stringify(sent)).not.toMatch(
+                new RegExp(`${visitorId}|wagmi|${address}`, 'i'),
+            );
+        });
+    });
+
     describe('delivery before the function is suspended', () => {
         const requestContextKey = Symbol.for('@vercel/request-context');
         const host = globalThis as Record<symbol, unknown>;
@@ -354,6 +505,21 @@ describe('monitoring utils', () => {
             const headers = { 'user-agent': 'Blackbox Exporter/0.26.0' };
             expect(sample(headers, 1)).toEqual(0);
         });
+
+        it.each(['/api/analytics', '/api/activity'])(
+            'never records the trace of a request to the analytics sink %s',
+            (path) => {
+                const rate = monitoringUtils.serverTracesSampler({
+                    name: `POST ${path}`,
+                    normalizedRequest: {
+                        url: `https://app.aragon.org${path}`,
+                        headers: { 'sec-fetch-mode': 'cors' },
+                    },
+                    inheritOrSampleWith: () => 1,
+                });
+                expect(rate).toEqual(0);
+            },
+        );
 
         it('records browser requests more often than other requests', () => {
             const browser = sample({ 'sec-fetch-mode': 'navigate' });

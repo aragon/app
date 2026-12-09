@@ -16,12 +16,13 @@ import type {
 } from '@/modules/createDao/dialogs/setupBodyDialog';
 import { BodyType } from '@/modules/createDao/types/enum';
 import { useTokenVotingMembershipData } from '@/modules/governance/hooks/useTokenVotingMembershipData';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPluginInfo } from '@/shared/hooks/useDaoPluginInfo';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { dateUtils } from '@/shared/utils/dateUtils';
 import { DaoTokenVotingMode } from '../../types';
 import type { ITokenSetupGovernanceForm } from '../tokenSetupGovernance';
@@ -62,6 +63,7 @@ export const TokenProcessBodyField = (props: ITokenProcessBodyFieldProps) => {
     const { data: dao } = useDao({ urlParams: daoUrlParams });
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const isExisting = body.type === BodyType.EXISTING;
     const { membership, governance } = body;
@@ -170,7 +172,12 @@ export const TokenProcessBodyField = (props: ITokenProcessBodyFieldProps) => {
                     link={
                         isExisting
                             ? {
-                                  href: daoUtils.getDaoUrl(dao, 'members'),
+                                  // The members of the workspace selection inside a workspace, of the DAO otherwise.
+                                  href: workspaceUrlUtils.getDaoSectionUrl(
+                                      route,
+                                      'members',
+                                      dao,
+                                  ),
                                   isExternal: false,
                               }
                             : undefined

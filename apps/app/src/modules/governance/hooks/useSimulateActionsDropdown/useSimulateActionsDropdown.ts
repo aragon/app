@@ -28,6 +28,10 @@ export interface IUseSimulateActionsDropdownParams {
      * ID of the wizard form to submit when skipping simulation or continuing after it.
      */
     formId: string;
+    /**
+     * Called with the result of each simulation run.
+     */
+    onSimulated?: ISimulateActionsDialogParams['onSimulated'];
 }
 
 /**
@@ -39,7 +43,7 @@ export interface IUseSimulateActionsDropdownParams {
 export const useSimulateActionsDropdown = (
     params: IUseSimulateActionsDropdownParams,
 ): IWizardPageStepDropdownItem[] | undefined => {
-    const { network, target, formId } = params;
+    const { network, target, formId, onSimulated } = params;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
@@ -79,9 +83,19 @@ export const useSimulateActionsDropdown = (
             target,
             actions: processedActions,
             formId,
+            onSimulated,
         };
         open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
-    }, [target, trigger, getValues, prepareActions, network, formId, open]);
+    }, [
+        target,
+        trigger,
+        getValues,
+        prepareActions,
+        network,
+        formId,
+        onSimulated,
+        open,
+    ]);
 
     return useMemo(() => {
         if (watchedActions.length === 0 || !tenderlySupport || target == null) {

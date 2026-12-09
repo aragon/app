@@ -34,12 +34,13 @@ export const BannerDao: React.FC<IBannerDaoProps> = (props) => {
         network: dao.network,
     });
 
+    // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO layout
     const daoUrl = daoUtils.getDaoUrl(dao)!;
 
     const handleBannerActionClick = () => {
         invariant(adminPlugin != null, 'BannerDao: admin plugin is expected.');
         const params: ICreateProcessDetailsDialogParams = {
-            daoUrl,
+            dao,
             pluginAddress: adminPlugin.address as Hex,
         };
         open(CreateDaoDialogId.CREATE_PROCESS_DETAILS, { params });

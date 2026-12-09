@@ -1,5 +1,6 @@
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import type { PrepareProposalActionMap } from '@/modules/governance/dialogs/publishProposalDialog';
+import type { ISimulatedActions } from '@/modules/governance/dialogs/simulateActionsDialog';
 import type { Network } from '@/shared/api/daoService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 
@@ -26,6 +27,11 @@ export interface ISafeCreateTransactionDialogParams {
      * Partial map of action-type and prepare-action functions, as not all actions require an async data preparation.
      */
     prepareActions?: PrepareProposalActionMap;
+    /**
+     * Latest simulation run in the wizard, reported by analytics only when it ran the actions the transaction is built
+     * from.
+     */
+    simulation?: ISimulatedActions;
     /**
      * Called once the transaction is created and the dialog is left, for the caller to move on from the actions it
      * just submitted.

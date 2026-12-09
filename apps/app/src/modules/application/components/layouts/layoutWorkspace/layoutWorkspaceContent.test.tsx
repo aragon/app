@@ -8,6 +8,7 @@ import workspaceDemoFixture from '@/modules/workspace/fixtures/workspaceDemo.fix
 import * as useWorkspaceUrlParamsModule from '@/modules/workspace/hooks/useWorkspaceUrlParams';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { LayoutWorkspaceContent } from './layoutWorkspaceContent';
 
 jest.mock('../../supportChat', () => ({
@@ -100,5 +101,29 @@ describe('<LayoutWorkspaceContent /> component', () => {
                     .map((item) => item.textContent),
             ).toEqual(names),
         );
+    });
+
+    it('holds the events of the events store until the gate of the demo mounts, and sends them when left before', async () => {
+        const holdSpy = jest.spyOn(analyticsUtils, 'holdStoreEvents');
+        const releaseSpy = jest.spyOn(analyticsUtils, 'releaseStoreEvents');
+
+        const { unmount } = render(
+            <ReactQueryWrapper>
+                <LayoutWorkspaceContent />
+            </ReactQueryWrapper>,
+        );
+
+        expect(holdSpy).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId('workspace-gate-mock')).toBeNull();
+        expect(
+            await screen.findByTestId('workspace-gate-mock'),
+        ).toBeInTheDocument();
+        expect(releaseSpy).not.toHaveBeenCalled();
+
+        unmount();
+        expect(releaseSpy).toHaveBeenCalledTimes(1);
+
+        holdSpy.mockRestore();
+        releaseSpy.mockRestore();
     });
 });

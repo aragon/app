@@ -116,22 +116,26 @@ export const DaoProposalListDefault: React.FC<IDaoProposalListDefaultProps> = (
                 layoutClassName="grid grid-cols-1"
                 SkeletonElement={ProposalDataListItem.Skeleton}
             >
-                {proposalList?.map((proposal) => (
-                    <PluginSingleComponent
-                        dao={dao}
-                        Fallback={DaoProposalListDefaultItem}
-                        key={proposal.id}
-                        pluginId={proposal.pluginInterfaceType}
-                        proposal={proposal}
-                        proposalSlug={proposalUtils.getProposalSlug(
-                            proposal,
-                            dao,
-                        )}
-                        slotId={
-                            GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
-                        }
-                    />
-                ))}
+                {proposalList?.map((proposal) => {
+                    const proposalSlug = proposalUtils.getProposalSlug(
+                        proposal,
+                        dao,
+                    );
+
+                    return (
+                        <PluginSingleComponent
+                            dao={dao}
+                            Fallback={DaoProposalListDefaultItem}
+                            key={proposal.id}
+                            pluginId={proposal.pluginInterfaceType}
+                            proposal={proposal}
+                            proposalSlug={proposalSlug}
+                            slotId={
+                                GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
+                            }
+                        />
+                    );
+                })}
             </DataListContainer>
             {!hidePagination && <DataListPagination />}
             {children}

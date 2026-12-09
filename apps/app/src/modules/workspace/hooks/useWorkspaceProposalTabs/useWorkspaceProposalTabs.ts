@@ -11,6 +11,7 @@ import { daoUtils } from '@/shared/utils/daoUtils';
 import { pluginSortUtils } from '@/shared/utils/pluginSortUtils';
 import type { IWorkspaceProposalListFilters } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
+import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { useWorkspacePlugins } from '../useWorkspacePlugins';
 
 export interface IWorkspaceProposalTabProps {
@@ -92,8 +93,10 @@ export const useWorkspaceProposalTabs = (
             const tabs: IWorkspaceProposalTab[] = daoPlugins.map((plugin) => ({
                 accountId,
                 id: plugin.interfaceType,
-                // The network is part of the ID, as the same address is a different plugin on another chain.
-                uniqueId: `${dao.network}-${plugin.address}-${plugin.slug}`,
+                uniqueId: workspaceUrlUtils.getProposalTabId(
+                    dao.network,
+                    plugin,
+                ),
                 label: isSingleAccount
                     ? daoUtils.getPluginName(plugin)
                     : t('app.workspace.workspaceProposalList.pluginTab', {

@@ -8,7 +8,7 @@ import {
     revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import {
     type IDialogComponentProps,
@@ -28,6 +28,7 @@ import {
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAddAccountsDialogParams {
@@ -79,11 +80,15 @@ export const WorkspaceAddAccountsDialog: React.FC<
 
     const handleClose = () => close(location.id);
 
+    // The IDs of the accounts created here, whose adding started in the create dialog.
+    const createdIdsRef = useRef(new Set<string>());
+
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
         openCreateAccount(
             {
                 onCreated: (account, details) => {
+                    createdIdsRef.current.add(account.id);
                     if (details != null) {
                         setCreatedDetails((current) => ({
                             ...current,
@@ -109,6 +114,10 @@ export const WorkspaceAddAccountsDialog: React.FC<
         setIsAdding(true);
         setHasError(false);
         let isAdded = false;
+        workspaceAnalyticsUtils.trackSelectionAddStart(
+            selected,
+            createdIdsRef.current,
+        );
 
         try {
             // One at a time: each write reads the stored workspace, so the accounts add up.
@@ -117,6 +126,11 @@ export const WorkspaceAddAccountsDialog: React.FC<
                     urlParams: { id: workspaceId },
                     body: { account, details: createdDetails[account.id] },
                 });
+                workspaceAnalyticsUtils.trackSelectionAdded(
+                    [account],
+                    createdIdsRef.current,
+                    workspaceId,
+                );
                 // Leaves the selection once held, so a retry after a failure counts and adds only the rest.
                 setSelected((current) =>
                     current.filter(

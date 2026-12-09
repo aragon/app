@@ -16,6 +16,7 @@ import type {
 } from '@/modules/createDao/dialogs/setupBodyDialog';
 import { BodyType } from '@/modules/createDao/types/enum';
 import { useMemberList } from '@/modules/governance/api/governanceService';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type {
     ITokenSetupMembershipForm,
     ITokenSetupMembershipMember,
@@ -24,9 +25,9 @@ import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPluginInfo } from '@/shared/hooks/useDaoPluginInfo';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useTokenTotalSupply } from '@/shared/hooks/useTokenTotalSupply';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { dateUtils } from '@/shared/utils/dateUtils';
 import { DaoLockToVoteVotingMode } from '../../types';
 import { lockToVoteSettingsUtils } from '../../utils/lockToVoteSettingsUtils';
@@ -71,6 +72,7 @@ export const LockToVoteProcessBodyField = (
     const { data: dao } = useDao({ urlParams: daoUrlParams });
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { buildEntityUrl, chainId } = useDaoChain({ network: dao?.network });
 
     const { membership, governance } = body;
@@ -192,7 +194,12 @@ export const LockToVoteProcessBodyField = (
                     link={
                         readOnly
                             ? {
-                                  href: daoUtils.getDaoUrl(dao, 'members'),
+                                  // The members of the workspace selection inside a workspace, of the DAO otherwise.
+                                  href: workspaceUrlUtils.getDaoSectionUrl(
+                                      route,
+                                      'members',
+                                      dao,
+                                  ),
                                   isExternal: false,
                               }
                             : undefined

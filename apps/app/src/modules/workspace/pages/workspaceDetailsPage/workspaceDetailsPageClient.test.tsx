@@ -12,6 +12,7 @@ import {
     generateDialogContext,
     ReactQueryWrapper,
 } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
@@ -354,10 +355,13 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
             useWorkspaceCreateAccountDialogModule,
             'useWorkspaceCreateAccountDialog',
         ).mockReturnValue(openCreateAccount);
+        const workspace = buildWorkspace({ accounts: [] });
         const addWorkspaceAccountSpy = jest
             .spyOn(workspaceService, 'addWorkspaceAccount')
-            .mockResolvedValue(buildWorkspace());
-        const workspace = buildWorkspace({ accounts: [] });
+            .mockResolvedValue(workspace);
+        const trackSpy = jest
+            .spyOn(plausibleAnalyticsUtils, 'track')
+            .mockImplementation(() => undefined);
         renderWorkspace(workspace);
 
         await userEvent.click(
@@ -384,7 +388,24 @@ describe('<WorkspaceDetailsPageClient /> component', () => {
                 body: { account },
             }),
         );
+        await waitFor(() =>
+            expect(trackSpy).toHaveBeenCalledWith(
+                'account_add_success',
+                {
+                    method: 'create',
+                    accountType: 'safe',
+                    network: Network.ETHEREUM_SEPOLIA,
+                },
+                {
+                    targetNetwork: Network.ETHEREUM_SEPOLIA,
+                    targetAddress,
+                    targetWorkspaceId: workspace.id,
+                },
+            ),
+        );
+        expect(trackSpy).toHaveBeenCalledTimes(1);
         addWorkspaceAccountSpy.mockRestore();
+        trackSpy.mockRestore();
     });
 
     it('hides the empty accounts state when the workspace has accounts', async () => {

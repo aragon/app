@@ -6,13 +6,14 @@ import {
     formatterUtils,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { PluginType } from '@/shared/types';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import type { IGetProposalListParams } from '../../api/governanceService';
 import { useProposalListData } from '../../hooks/useProposalListData';
 
@@ -33,6 +34,7 @@ export const ProposalListStats: React.FC<IProposalListStatsProps> = (props) => {
     const daoId = dao.id;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const { proposalList, itemsCount } = useProposalListData(initialParams);
 
@@ -48,7 +50,7 @@ export const ProposalListStats: React.FC<IProposalListStatsProps> = (props) => {
         includeLinkedAccounts: true,
         visibleOnly: true,
     });
-    const buttonUrl = daoUtils.getDaoUrl(dao, 'settings#governance');
+    const buttonUrl = `${workspaceUrlUtils.getDaoAccountUrl(route, dao, 'settings')}#governance`;
 
     // Relative time is computed against "now" (and the viewer's timezone), so the server
     // and client render different text — format only after mount to avoid a hydration

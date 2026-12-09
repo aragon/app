@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
@@ -68,6 +69,47 @@ describe('<WorkspaceRemoveAliasDialog /> component', () => {
             </ReactQueryWrapper>
         );
     };
+
+    it('tracks the removal with the network of the name, after it is removed', async () => {
+        const trackSpy = jest
+            .spyOn(plausibleAnalyticsUtils, 'track')
+            .mockImplementation(() => undefined);
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: /workspaceRemoveAliasDialog.action.remove/,
+            }),
+        );
+
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+        expect(trackSpy).toHaveBeenCalledTimes(1);
+        expect(trackSpy).toHaveBeenCalledWith('address_book_contact_remove', {
+            network: 'all',
+        });
+        trackSpy.mockRestore();
+    });
+
+    it('tracks no removal when it fails', async () => {
+        const trackSpy = jest
+            .spyOn(plausibleAnalyticsUtils, 'track')
+            .mockImplementation(() => undefined);
+        jest.spyOn(
+            workspaceService,
+            'removeWorkspaceAlias',
+        ).mockRejectedValueOnce(new Error('storage error'));
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: /workspaceRemoveAliasDialog.action.remove/,
+            }),
+        );
+
+        await screen.findByText(/workspaceRemoveAliasDialog.error/);
+        expect(trackSpy).not.toHaveBeenCalled();
+        trackSpy.mockRestore();
+    });
 
     it('asks to confirm, then removes the name and closes', async () => {
         render(createTestComponent());

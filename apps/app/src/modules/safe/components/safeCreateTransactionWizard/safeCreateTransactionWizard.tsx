@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import {
     CreateExecuteActionsForm,
@@ -11,7 +11,10 @@ import type {
     PrepareProposalActionFunction,
     PrepareProposalActionMap,
 } from '@/modules/governance/dialogs/publishProposalDialog';
-import type { SimulateActionsTarget } from '@/modules/governance/dialogs/simulateActionsDialog';
+import type {
+    ISimulatedActions,
+    SimulateActionsTarget,
+} from '@/modules/governance/dialogs/simulateActionsDialog';
 import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -55,6 +58,10 @@ interface ISafeCreateTransactionWizardActionsStepProps {
      * Address of the Safe, the account the actions are executed from.
      */
     safeAddress: string;
+    /**
+     * Called with the result of each simulation run.
+     */
+    onSimulated: (simulation: ISimulatedActions) => void;
 }
 
 /**
@@ -63,7 +70,7 @@ interface ISafeCreateTransactionWizardActionsStepProps {
 const SafeCreateTransactionWizardActionsStep: React.FC<
     ISafeCreateTransactionWizardActionsStepProps
 > = (props) => {
-    const { network, safeAddress } = props;
+    const { network, safeAddress, onSimulated } = props;
 
     const { t } = useTranslations();
     const actions = useWatch<
@@ -80,6 +87,7 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
         network,
         target: simulationTarget,
         formId: safeCreateTransactionWizardId,
+        onSimulated,
     });
 
     return (
@@ -134,18 +142,31 @@ export const SafeCreateTransactionWizard: React.FC<
         [prepareActions, addPrepareAction],
     );
 
+    // The latest simulation: the create dialog checks it ran the actions submitted.
+    const simulationRef = useRef<ISimulatedActions>(undefined);
+    const handleSimulated = useCallback((simulation: ISimulatedActions) => {
+        simulationRef.current = simulation;
+    }, []);
+
+    const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps({
+        network,
+        address: safeAddress,
+    });
+
     const handleFormSubmit = (values: IExecuteActionsFormData) => {
         const params: ISafeCreateTransactionDialogParams = {
             network,
             safeAddress,
             actions: values.actions,
             prepareActions,
+            simulation: simulationRef.current,
             onCreated,
         };
-        plausibleAnalyticsUtils.track('wizard_submit', {
-            flow: analyticsFlow,
-            actionCount: values.actions.length,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_submit',
+            { flow: analyticsFlow, actionCount: values.actions.length },
+            analyticsPrivateProps,
+        );
         open(SafeDialogId.CREATE_TRANSACTION, { params });
     };
 
@@ -161,7 +182,10 @@ export const SafeCreateTransactionWizard: React.FC<
     return (
         <Page.Main fullWidth={true}>
             <WizardPage.Container
-                analytics={{ flow: analyticsFlow }}
+                analytics={{
+                    flow: analyticsFlow,
+                    privateProps: analyticsPrivateProps,
+                }}
                 defaultValues={{ actions: [] }}
                 id={safeCreateTransactionWizardId}
                 initialSteps={processedSteps}
@@ -171,6 +195,7 @@ export const SafeCreateTransactionWizard: React.FC<
                 <CreateExecuteActionsForm.Provider value={contextValues}>
                     <SafeCreateTransactionWizardActionsStep
                         network={network}
+                        onSimulated={handleSimulated}
                         safeAddress={safeAddress}
                     />
                 </CreateExecuteActionsForm.Provider>

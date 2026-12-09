@@ -15,6 +15,7 @@ import {
     setUser,
     withServerActionInstrumentation,
 } from '@sentry/nextjs';
+import { activityPath, plausiblePath } from '@/shared/utils/analyticsUtils';
 
 export interface ILogErrorParams {
     /**
@@ -182,6 +183,19 @@ class MonitoringUtils {
      */
     private probeUserAgents = ['Blackbox Exporter'];
 
+    // Paths of the analytics sinks: every page sends to them, so their traces would take a large share of the quota.
+    private untracedPaths = [plausiblePath, activityPath];
+
+    /**
+     * Paths whose request body never reaches Sentry: the server SDK attaches the body of incoming requests whatever
+     * `sendDefaultPii` says, and the events store body holds wallets, addresses and hashes.
+     */
+    private privateBodyPaths = [activityPath];
+
+    // Request headers and span attributes holding cookies: `cookie`, `set-cookie`, `http.request.header.cookie.<name>`.
+    private cookieKeyPattern =
+        /^(http\.(request|response)\.header\.)?(set[-_])?cookie/i;
+
     // Share of traces recorded for browsers: the browser SDK and the server requests carrying Sec-Fetch headers.
     private browserTracesSampleRate = 0.5;
 
@@ -219,6 +233,16 @@ class MonitoringUtils {
         const userAgent = headers['user-agent'] ?? '';
 
         if (this.probeUserAgents.some((probe) => userAgent.includes(probe))) {
+            return 0;
+        }
+
+        // The SDK gives the absolute URL of the request; a path is read as well.
+        const pathname = URL.parse(
+            normalizedRequest?.url ?? '',
+            'http://localhost',
+        )?.pathname;
+
+        if (this.untracedPaths.includes(pathname ?? '')) {
             return 0;
         }
 
@@ -262,12 +286,60 @@ class MonitoringUtils {
             }
         }
 
-        return this.redactSecrets(event);
+        return this.redactSecrets(this.scrubRequestData(event));
     };
 
     // Outgoing-request spans carry the upstream URL, so transactions are scrubbed like errors.
     beforeSendTransaction = (event: TransactionEvent): TransactionEvent =>
-        this.redactSecrets(event);
+        this.redactSecrets(this.scrubRequestData(event));
+
+    /**
+     * Drops the cookies of the request (the visitor id, the connected accounts of `wagmi.store`) from the event and its
+     * spans, and the request body of the `privateBodyPaths`.
+     */
+    private scrubRequestData = <TEvent extends Event>(
+        event: TEvent,
+    ): TEvent => {
+        if (event.request != null) {
+            const {
+                cookies: _cookies,
+                headers,
+                data,
+                ...request
+            } = event.request;
+            const pathname = URL.parse(
+                request.url ?? '',
+                'http://localhost',
+            )?.pathname;
+
+            event.request = {
+                ...request,
+                headers: headers && this.omitCookies(headers),
+                data: this.privateBodyPaths.includes(pathname ?? '')
+                    ? undefined
+                    : data,
+            };
+        }
+
+        const trace = event.contexts?.trace;
+
+        if (trace?.data != null) {
+            trace.data = this.omitCookies(trace.data);
+        }
+
+        for (const span of event.spans ?? []) {
+            span.data = this.omitCookies(span.data);
+        }
+
+        return event;
+    };
+
+    private omitCookies = <TValue>(record: Record<string, TValue>) =>
+        Object.fromEntries(
+            Object.entries(record).filter(
+                ([key]) => !this.cookieKeyPattern.test(key),
+            ),
+        );
 
     /**
      * Replay `beforeErrorSampling` hook, called with the event as sent (after `beforeSend`): only errors without a

@@ -26,6 +26,7 @@ import {
     generateSafeInfoResponse,
     generateSafeNextNonceResponse,
 } from '@/shared/testUtils/generators/safeResponse';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import {
     type SafeProtocolKit,
@@ -134,6 +135,10 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         safeServiceApi.safeTransactionService,
         'proposeSafeTransaction',
     );
+    const syncSafeTransactionSpy = jest.spyOn(
+        safeServiceApi.safeService,
+        'syncSafeTransaction',
+    );
     const findTransactionSpy = jest.spyOn(
         safeTransactionLookupUtils,
         'findTransaction',
@@ -229,6 +234,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
             t: (key: string) => key,
         } as ReturnType<typeof translationsProvider.useTranslations>);
         proposeSafeTransactionSpy.mockResolvedValue({});
+        syncSafeTransactionSpy.mockResolvedValue(undefined);
         mockSafe();
     });
 
@@ -237,6 +243,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         getSafeInfoSpy.mockReset();
         getSafeNextNonceSpy.mockReset();
         proposeSafeTransactionSpy.mockReset();
+        syncSafeTransactionSpy.mockReset();
         findTransactionSpy.mockReset();
         initReadOnlySpy.mockReset();
         initForOwnerSpy.mockReset();
@@ -393,7 +400,34 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('hands over to the caller once the created transaction is left', async () => {
+    it('waits for the accepted proposal to be synced before showing success', async () => {
+        let finishSync: (() => void) | undefined;
+        syncSafeTransactionSpy.mockReturnValue(
+            new Promise<void>((resolve) => {
+                finishSync = resolve;
+            }),
+        );
+        render(createTestComponent());
+
+        await userEvent.click(await confirmReview());
+
+        await waitFor(() =>
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: { network, address: safeAddress, safeTxHash },
+            }),
+        );
+        expect(
+            screen.queryByText(`${translationKey}.created`),
+        ).not.toBeInTheDocument();
+
+        finishSync?.();
+        expect(
+            await screen.findByText(`${translationKey}.created`),
+        ).toBeInTheDocument();
+    });
+
+    it('hands over to the caller after a successful proposal even when the sync fails', async () => {
+        syncSafeTransactionSpy.mockRejectedValue(new Error('Sync unavailable'));
         const onCreated = jest.fn();
         const close = jest.fn();
         const useDialogContextSpy = jest
@@ -660,6 +694,7 @@ describe('<SafeCreateTransactionDialog /> component', () => {
             await screen.findByText(`${translationKey}.created`),
         ).toBeInTheDocument();
         expect(proposeSafeTransactionSpy).toHaveBeenCalledTimes(1);
+        expect(syncSafeTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it('does not take another signature of the owner as proof that the proposal without an answer landed', async () => {
@@ -760,6 +795,209 @@ describe('<SafeCreateTransactionDialog /> component', () => {
         expect(ownerKit.signTypedData).not.toHaveBeenCalled();
     });
 
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        // Exact props: the Safe and the hash reach the private props only.
+        const props = {
+            network,
+            actionCount: actions.length,
+            simulationStatus: 'not_run',
+        };
+        const simulatedCalls = actions.map(({ to, data, value }) => ({
+            to,
+            data,
+            value,
+        }));
+        const privateProps = {
+            targetNetwork: network,
+            targetAddress: safeAddress,
+            safeTxHash,
+        };
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks the attempt and its success once', async () => {
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_create_start',
+                props,
+                privateProps,
+            );
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                2,
+                'safe_transaction_create_success',
+                props,
+                privateProps,
+            );
+        });
+
+        it('carries the result of a simulation of the calls created through the attempt', async () => {
+            render(
+                createTestComponent({
+                    simulation: { actions: simulatedCalls, status: 'failed' },
+                }),
+            );
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_create_start',
+                { ...props, simulationStatus: 'failed' },
+                privateProps,
+            );
+        });
+
+        it('tracks a signature rejected in the wallet as a failed attempt, and the retry as a new one', async () => {
+            ownerKit.signTypedData.mockRejectedValueOnce(
+                new UserRejectedRequestError(new Error('User rejected.')),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${translationKey}.signatureRejected`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, step: 'sign', status: 'wallet_rejected' },
+                privateProps,
+            );
+
+            await userEvent.click(getCreateButton());
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'safe_transaction_create_start',
+                'safe_transaction_create_failed',
+                'safe_transaction_create_start',
+                'safe_transaction_create_success',
+            ]);
+        });
+
+        it('tracks the check a failed attempt stopped at', async () => {
+            ownerKit.getOwners.mockResolvedValue([otherOwner]);
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText(`${signingTranslationKey}.notOwner`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, errorClass: 'Error', step: 'check' },
+                privateProps,
+            );
+        });
+
+        it('tracks a proposal the service refused as failed on submit', async () => {
+            proposeSafeTransactionSpy.mockRejectedValue(
+                new SafeServiceError(
+                    SafeServiceErrorCode.UPSTREAM_ERROR,
+                    'Refused',
+                    422,
+                ),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            await screen.findByText('Refused');
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, errorClass: 'Error', step: 'submit' },
+                privateProps,
+            );
+        });
+
+        it('tracks a queue changed since the review as a failed attempt with its status', async () => {
+            render(createTestComponent());
+            const button = await confirmReview();
+            ownerKit.getNonce.mockResolvedValue(7);
+
+            await userEvent.click(button);
+            await screen.findByText(`${translationKey}.queueChanged`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_failed',
+                { ...props, step: 'check', status: 'queue_changed' },
+                privateProps,
+            );
+        });
+
+        it('tracks a proposal without an answer as a success once the re-check finds it, never as failed', async () => {
+            proposeSafeTransactionSpy.mockRejectedValue(
+                new TypeError('Failed to fetch'),
+            );
+            findTransactionSpy.mockResolvedValue(undefined);
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview());
+            const recheck = await screen.findByRole('button', {
+                name: `${translationKey}.actions.recheck`,
+            });
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+
+            findTransactionSpy.mockResolvedValue(
+                generateSafeMultisigTransaction({
+                    safeTxHash,
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                    ],
+                }),
+            );
+            await userEvent.click(recheck);
+            await screen.findByText(`${translationKey}.created`);
+
+            expect(trackSpy.mock.calls.map(([event]) => event)).toEqual([
+                'safe_transaction_create_start',
+                'safe_transaction_create_success',
+            ]);
+        });
+
+        it('counts no action for a rejection', async () => {
+            ownerKit.getNonce.mockResolvedValue(4);
+            initReadOnlySpy.mockResolvedValue({
+                ...readOnlyKit,
+                createRejectionTransaction: jest.fn().mockResolvedValue({
+                    data: { ...batchData, nonce: 4 },
+                }),
+            } as unknown as SafeProtocolKit);
+            render(
+                createTestComponent({ actions: undefined, rejectedNonce: '4' }),
+            );
+
+            await userEvent.click(
+                await screen.findByRole('button', { name: 'confirm-review' }),
+            );
+            const button = screen.getByRole('button', {
+                name: `${translationKey}.rejection.actions.create`,
+            });
+            await waitFor(() => expect(button).toBeEnabled());
+            await userEvent.click(button);
+            await screen.findByText(`${translationKey}.rejection.created`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_create_success',
+                { network, actionCount: 0, simulationStatus: 'not_run' },
+                privateProps,
+            );
+        });
+    });
+
     describe('rejection', () => {
         const rejectionKey = `${translationKey}.rejection`;
         const rejectedNonce = '4';
@@ -812,6 +1050,9 @@ describe('<SafeCreateTransactionDialog /> component', () => {
 
         it('signs the rejection and proposes it as the connected owner', async () => {
             // The Safe executes the rejected nonce next, the usual case.
+            const rejectionHash = `0x${'8'.repeat(64)}`;
+            readOnlyKit.getTransactionHash.mockResolvedValue(rejectionHash);
+            ownerKit.getTransactionHash.mockResolvedValue(rejectionHash);
             ownerKit.getNonce.mockResolvedValue(4);
             render(createTestComponent({ actions: undefined, rejectedNonce }));
 
@@ -830,13 +1071,20 @@ describe('<SafeCreateTransactionDialog /> component', () => {
                         operation: 0,
                         nonce: 4,
                     }),
-                    safeTxHash,
+                    safeTxHash: rejectionHash,
                     senderAddress: owner,
                     senderSignature: signature,
                     origin: 'Aragon',
                 },
             });
             expect(getSafeNextNonceSpy).not.toHaveBeenCalled();
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: {
+                    network,
+                    address: safeAddress,
+                    safeTxHash: rejectionHash,
+                },
+            });
         });
 
         it('refuses to sign once the Safe has used the rejected nonce, instead of moving the rejection to another one', async () => {

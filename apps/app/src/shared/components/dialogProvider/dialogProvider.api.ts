@@ -3,6 +3,7 @@ import type {
     IDialogRootProps,
 } from '@aragon/gov-ui-kit';
 import type { ComponentType } from 'react';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
 
 // Default properties type for dialog components.
 //biome-ignore lint/suspicious/noExplicitAny: any is used to allow any type of props to be passed to the dialog components.
@@ -15,6 +16,11 @@ export interface IDialogLocationOptions<
      * Parameters to be passed to the dialog to open.
      */
     params?: TParams;
+    /**
+     * Route the dialog is opened on, which the dialog reads through `useDaoRoute` to build its links. Set by the
+     * provider on open: a dialog opened from another dialog inherits its route, any other the one of the current URL.
+     */
+    route?: DaoRoute;
     /**
      * Disables closing the dialog when clicking outside when set to true.
      */

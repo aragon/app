@@ -200,7 +200,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&scope=${daoAccount.id}&vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&scope=${daoAccount.id}&members=${bodyId}`,
         );
     });
 
@@ -230,7 +230,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${bodyId}`,
         );
     });
 
@@ -260,7 +260,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${bodyId}`,
         );
     });
 
@@ -347,7 +347,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${encodeURIComponent(`${safeAddress}-safe-${daoAddress}`)}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${encodeURIComponent(`${safeAddress}-safe-${daoAddress}`)}`,
         );
     });
 
@@ -403,7 +403,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${checksummed}?ws=demo&vote=${bodyId}`,
+            `${accountUrl}/members/${checksummed}?ws=demo&members=${bodyId}`,
         );
     });
 
@@ -449,7 +449,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
 
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${tokenBody.address}-${tokenBody.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${tokenBody.address}-${tokenBody.slug}`,
         );
     });
 
@@ -498,7 +498,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${id}&proposals=${id}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${id}&proposals=${id}`,
         );
     });
 
@@ -525,7 +525,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
         );
     });
 
@@ -557,7 +557,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${stageBody.address}-${stageBody.slug}&proposals=${process.address}-${process.slug}`,
         );
     });
 
@@ -570,7 +570,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             }),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${bodyId}`,
         );
     });
 
@@ -581,7 +581,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(governanceAddress, buildPlugins([body])),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${bodyId}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${bodyId}`,
         );
     });
 
@@ -607,7 +607,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             ),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${id}&proposals=${id}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${id}&proposals=${id}`,
         );
     });
 
@@ -625,7 +625,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(safeBody.address, buildPlugins([safeBody])),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${safeBody.address}-${safeBody.slug}-${daoAddress}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${safeBody.address}-${safeBody.slug}-${daoAddress}`,
         );
     });
 
@@ -651,7 +651,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             }),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${safeBody.address}-${safeBody.slug}-${resolvedDaoAddress}`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${safeBody.address}-${safeBody.slug}-${resolvedDaoAddress}`,
         );
     });
 
@@ -668,7 +668,7 @@ describe('<WorkspaceMemberListDefault /> component', () => {
             renderMemberOfBody(tokenBody.address, buildPlugins([tokenBody])),
         ).toHaveAttribute(
             'href',
-            `${accountUrl}/members/${memberAddress}?ws=demo&vote=${tokenBody.address}-token-voting`,
+            `${accountUrl}/members/${memberAddress}?ws=demo&members=${tokenBody.address}-token-voting`,
         );
     });
 

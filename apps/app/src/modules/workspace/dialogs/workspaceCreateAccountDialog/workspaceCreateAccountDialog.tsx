@@ -37,6 +37,7 @@ import {
     type IWorkspaceAccountDetails,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { useTrackShown } from '../../hooks/useTrackShown';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import {
     type IWorkspaceNetworkAddress,
@@ -348,6 +349,9 @@ export const WorkspaceCreateAccountDialog: React.FC<
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const { address } = useWalletAccount();
+
+    // The created account is added where the dialog was opened from, by method `create`.
+    useTrackShown('account_add_start', { method: 'create', count: 1 });
 
     const defaultValues: Partial<IWorkspaceCreateAccountForm> = {
         // The DAO wizard's default chain.

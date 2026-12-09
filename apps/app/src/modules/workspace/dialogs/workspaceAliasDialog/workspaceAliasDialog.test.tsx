@@ -14,6 +14,7 @@ import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspace,
     type IWorkspaceAlias,
@@ -529,6 +530,72 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 network: Network.POLYGON_MAINNET,
             }),
         ]);
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks a name added for all networks once it is saved', async () => {
+            render(createTestComponent());
+
+            await userEvent.type(await getAddressInput(), treasury);
+            await userEvent.type(getNameInput(), 'Treasury');
+            await userEvent.click(getSaveButton());
+
+            await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+            expect(trackSpy.mock.calls).toEqual([
+                ['address_book_contact_add', { network: 'all' }],
+            ]);
+        });
+
+        it('tracks an edited name with the network it is saved for', async () => {
+            const [alias] =
+                (await saveAlias(treasury, 'Treasury')).aliases ?? [];
+            render(createTestComponent({ alias }));
+
+            await userEvent.click(
+                await screen.findByText(
+                    'app.workspace.addressBook.allNetworks',
+                ),
+            );
+            await userEvent.click(
+                screen.getByRole('menuitem', {
+                    name: networkDefinitions[Network.POLYGON_MAINNET].name,
+                }),
+            );
+            await userEvent.click(getSaveButton());
+
+            await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+            expect(trackSpy.mock.calls).toEqual([
+                [
+                    'address_book_contact_edit',
+                    { network: Network.POLYGON_MAINNET },
+                ],
+            ]);
+        });
+
+        it('tracks nothing when the save fails', async () => {
+            jest.spyOn(
+                workspaceService,
+                'upsertWorkspaceAlias',
+            ).mockRejectedValueOnce(new Error('storage full'));
+            render(createTestComponent());
+
+            await userEvent.type(await getAddressInput(), treasury);
+            await userEvent.type(getNameInput(), 'Treasury');
+            await userEvent.click(getSaveButton());
+
+            await screen.findByText(/workspaceAliasDialog.error.save/);
+            expect(trackSpy).not.toHaveBeenCalled();
+        });
     });
 
     it('keeps the form and says so when the save fails', async () => {

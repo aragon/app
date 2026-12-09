@@ -22,6 +22,7 @@ import {
 } from '../../hooks/useWorkspaceTodoData';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
@@ -73,7 +74,7 @@ interface IWorkspaceTodoPreviewDisplay {
 const rowClassName =
     'flex items-center gap-group border-t px-inset-item py-inset-item--12-16 first:border-t-0 border-surface-secondary';
 
-const metaSeparator = ' · ';
+const metaSeparator = ', ';
 
 const buildProposalDisplay = (
     todo: IWorkspaceTodoProposalItem,
@@ -214,6 +215,9 @@ export const WorkspaceTodoPreviewItem: React.FC<
             <Button
                 className="shrink-0"
                 href={action.href}
+                onClick={() =>
+                    workspaceAnalyticsUtils.trackTodoClick(todo, 'preview')
+                }
                 size="sm"
                 variant={action.variant}
             >

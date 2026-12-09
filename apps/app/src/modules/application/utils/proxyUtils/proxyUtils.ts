@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createFeatureFlags } from '@/shared/featureFlags';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import packageInfo from '../../../../../package.json' with { type: 'json' };
+import { visitorIdUtils } from '../visitorIdUtils';
 
 // The help center, the knowledge-base site (apps/docs), lives in its own deployment and is served
 // under this path while the helpCenter flag is on.
@@ -28,6 +30,10 @@ class ProxyUtils {
             request: { headers: requestHeaders },
         });
         response.headers.set('Content-Security-Policy', cspHeader);
+
+        if (analyticsUtils.isStoreEnabled()) {
+            visitorIdUtils.ensure(request, response);
+        }
 
         return response;
     };

@@ -1,5 +1,6 @@
 import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
@@ -10,6 +11,8 @@ import {
     generateSafeTransaction,
 } from '@/shared/testUtils';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
+import { testLogger } from '@/test/utils';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -38,6 +41,8 @@ describe('<WorkspaceTodoListItem /> component', () => {
     });
 
     const dao = generateDao({
+        network,
+        address: daoAddress,
         name: 'Demo DAO',
         plugins: [
             generateDaoPlugin({
@@ -81,6 +86,7 @@ describe('<WorkspaceTodoListItem /> component', () => {
         account: safeAccount,
         safeInfo: generateSafeInfo({ threshold: 2 }),
         transaction: generateSafeTransaction({
+            safeTxHash: `0x${'1'.repeat(64)}`,
             nonce: '12',
             confirmations: [
                 { owner: '0xOwner', signature: '0x', submissionDate: '' },
@@ -254,6 +260,32 @@ describe('<WorkspaceTodoListItem /> component', () => {
                     todo.transaction.safeTxHash,
                     { ws: 'my-workspace', scope: daoAccountId },
                 ),
+            );
+        });
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+            testLogger.suppressErrors(); // suppress navigation not implemented error
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks a to-do opened from the list', async () => {
+            render(createTestComponent());
+
+            await userEvent.click(screen.getByRole('link'));
+
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+            expect(trackSpy).toHaveBeenCalledWith(
+                'todo_click',
+                { todoType: 'proposal', source: 'list' },
+                { targetNetwork: dao.network, targetAddress: dao.address },
             );
         });
     });

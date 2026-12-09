@@ -19,22 +19,20 @@ import {
     MemberLinksCard,
 } from '@/modules/governance/components/memberLinksCard';
 import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import EfpLogo from '../../../../assets/images/efp-logo.svg';
 import { type IMember, useMember } from '../../api/governanceService';
 import { DaoProposalList } from '../../components/daoProposalList';
 import { DelegationSection } from '../../components/delegationSection';
 import { VoteList } from '../../components/voteList';
+import { daoMembersPageFilterParam } from '../daoMembersPage';
 
 export interface IDaoMemberDetailsPageClientProps {
     /**
@@ -65,11 +63,6 @@ export interface IDaoMemberDetailsPageClientProps {
      * Network of the DAO.
      */
     network?: string;
-    /**
-     * Workspace selection of the page, set when the page runs inside a workspace. The breadcrumbs then lead to the
-     * workspace members instead of the DAO ones.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 const memberProposalsCount = 3;
@@ -87,10 +80,10 @@ export const DaoMemberDetailsPageClient: React.FC<
         network,
         pluginAddress,
         tokenAddress,
-        workspaceParams,
     } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const efpParams = { urlParams: { address } };
     const { data: efpStats } = useEfpStats(efpParams);
@@ -100,7 +93,6 @@ export const DaoMemberDetailsPageClient: React.FC<
 
     const accountBreadcrumb = useWorkspaceAccountBreadcrumb({
         dao,
-        workspaceParams,
     });
 
     const memberUrlParams = { address };
@@ -210,13 +202,15 @@ export const DaoMemberDetailsPageClient: React.FC<
         id: address,
     });
 
-    const membersUrl =
-        workspaceParams == null
-            ? daoUtils.withMemberTab(
-                  daoUtils.getDaoUrl(dao, 'members'),
-                  memberSourceId,
-              )
-            : workspaceUrlUtils.getSectionUrl('members', workspaceParams);
+    // The members of the workspace selection inside a workspace, of the DAO on the member's body otherwise.
+    const membersUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'members',
+        dao,
+        route.kind === 'dao'
+            ? { [daoMembersPageFilterParam]: memberSourceId }
+            : undefined,
+    );
     const pageBreadcrumbs = [
         ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {

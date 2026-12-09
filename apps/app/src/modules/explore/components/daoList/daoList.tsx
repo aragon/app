@@ -10,8 +10,10 @@ import {
     useDebouncedValue,
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { dataListUtils } from '@/shared/utils/dataListUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -45,6 +47,8 @@ export interface IDaoListProps {
 export const DaoList: React.FC<IDaoListProps> = (props) => {
     const { initialParams, memberParams, layoutClassNames, showSearch } = props;
     const { t } = useTranslations();
+    // Inside a workspace a DAO opens as an account of it, external when the workspace does not hold it.
+    const route = useDaoRoute();
 
     invariant(
         initialParams != null || memberParams != null,
@@ -135,7 +139,7 @@ export const DaoList: React.FC<IDaoListProps> = (props) => {
                         address={dao.address}
                         description={dao.description}
                         ens={daoUtils.getDaoEns(dao)}
-                        href={daoUtils.getDaoUrl(dao, 'dashboard')}
+                        href={workspaceUrlUtils.getDaoOverviewUrl(route, dao)}
                         key={dao.id}
                         logoSrc={ipfsUtils.cidToSrc(dao.avatar)}
                         name={daoUtils.getDaoDisplayName(dao)}

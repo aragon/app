@@ -14,6 +14,7 @@ import {
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspaceAlias,
     useRemoveWorkspaceAlias,
@@ -67,6 +68,9 @@ export const WorkspaceRemoveAliasDialog: React.FC<
             await removeWorkspaceAlias({
                 urlParams: { id: workspaceId },
                 body: { address: alias.address, network: alias.network },
+            });
+            plausibleAnalyticsUtils.track('address_book_contact_remove', {
+                network: alias.network ?? 'all',
             });
             await Promise.all([
                 queryClient.invalidateQueries({

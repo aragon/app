@@ -205,6 +205,20 @@ describe('workspace utils', () => {
         );
 
         it.each<{ scope: IWorkspaceSectionScope; expected: boolean }>([
+            { scope: { ...dao, subsection: 'process' }, expected: true },
+            { scope: { ...safe, subsection: 'process' }, expected: false },
+            { scope: { ...dao, subsection: 'policy' }, expected: true },
+            { scope: { ...safe, subsection: 'policy' }, expected: false },
+        ])(
+            'returns $expected for the create/{pluginAddress}/process and /policy wizards on $scope',
+            ({ scope, expected }) => {
+                expect(workspaceUtils.isSectionServed('create', scope)).toBe(
+                    expected,
+                );
+            },
+        );
+
+        it.each<{ scope: IWorkspaceSectionScope; expected: boolean }>([
             { scope: { ...safe, subsection: 'transaction' }, expected: true },
             { scope: { ...dao, subsection: 'transaction' }, expected: false },
             { scope: { ...all, subsection: 'transaction' }, expected: false },
@@ -257,6 +271,8 @@ describe('workspace utils', () => {
         it('returns the routes a section restricts under it', () => {
             expect(workspaceUtils.getSubsections('create')).toEqual([
                 'execute',
+                'policy',
+                'process',
                 'proposal',
                 'transaction',
             ]);

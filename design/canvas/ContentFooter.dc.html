@@ -23,13 +23,16 @@ body{margin:0}
       <a href="https://aragon.org/privacy-policy">Privacy</a>
       <a href="https://aragon.org/terms-and-conditions">Terms</a>
     </nav>
-    <p class="app-cfoot__legal">© 2026 Aragon · v1.46.0</p>
+    <div class="app-cfoot__legal">
+      <p>We use a cookie for product analytics.</p>
+      <p class="app-cfoot__meta"><span>© 2026 Aragon</span><span>v1.46.0</span></p>
+    </div>
   </div>
 </footer>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":80}}'>
 // The Aragon footer at the end of the content column on pages with the sidebar (replaces the sidebar's Aragon block and the
-// page footer). One small grey line: Powered by [Aragon], Support, Privacy, Terms, copyright and version. Text is neutral-500,
+// page footer). One small grey line: Powered by [Aragon], Support, Privacy, Terms; at the end of the line the plain text: the analytics notice (only where the events store is on), copyright and version. Text is neutral-500,
 // neutral-800 on hover (the app's link pattern); the eagle turns primary-400 on hover.
 class Component extends DCLogic {
   renderVals() { return {}; }

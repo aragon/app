@@ -70,6 +70,7 @@ export const LayoutWizardCreateProposal: React.FC<
     let wizardConfig: IWizardConfig = { name: '' };
 
     const proposalsPageUrl =
+        // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, the default exit of the DAO wizard; the workspace passes its own
         exitPath ?? `/dao/${network}/${addressOrEns}/proposals/`;
 
     try {

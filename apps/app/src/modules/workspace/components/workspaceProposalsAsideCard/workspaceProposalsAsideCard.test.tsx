@@ -160,7 +160,7 @@ describe('<WorkspaceProposalsAsideCard /> component', () => {
     });
     // A process tab names one process of one account, so it describes the list better than the scope does.
     it('renders the process card when a process tab is selected, whatever the scope', () => {
-        const tab = buildProcessTab('Demo DAO · Multisig');
+        const tab = buildProcessTab('Demo DAO: Multisig');
         render(
             createTestComponent({
                 activeOption: allAccountsOption,

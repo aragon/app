@@ -47,6 +47,7 @@ export const GaugeVoterGaugesPageClient: React.FC<
 
         return (
             <Page.Error
+                // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the plugin pages, which have no workspace route yet
                 actionLink={daoUtils.getDaoUrl(dao, 'dashboard')}
                 error={errorUtils.serialize(pluginNotFoundError)}
                 errorNamespace="app.plugins.gaugeVoter.gaugeVoterGaugesPage.error"

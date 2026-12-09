@@ -274,7 +274,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     name.chainId === (title?.chainId || network) ? undefined : networkTextOf(name, texts);
                 const sourceText = [sourceTextOf(name, texts), otherNetworkText]
                     .filter((text) => text != null)
-                    .join(' · ');
+                    .join(', ');
 
                 return (
                     <span className="flex min-w-0 items-center gap-x-tight" key={key}>

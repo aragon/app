@@ -217,7 +217,7 @@ src/app/(workspace)/          route group: every page with the workspace navigat
 │  └─ [...segments]/page.tsx  WorkspaceSectionNotFoundPage
 └─ workspace/[workspaceId]/settings/page.tsx   WorkspaceAdminPage
 src/app/(wizard)/account/[network]/[address]/create/
-├─ [pluginAddress]/proposal/{layout,page}.tsx   LayoutWizardCreateWorkspaceProposal, WorkspaceCreateProposalPage
+├─ [pluginAddress]/{proposal,process,policy}/{layout,page}.tsx   LayoutWizardCreateWorkspace, WorkspaceCreatePage (`wizard` prop)
 ├─ execute/{layout,page}.tsx                    LayoutWizardCreateWorkspaceExecute, WorkspaceCreateExecutePage
 └─ transaction/{layout,page}.tsx                LayoutWizardCreateWorkspaceTransaction, WorkspaceCreateTransactionPage
 ```
@@ -655,12 +655,12 @@ It carries the `workspaces` flag gate of its own. Next resolves metadata indepen
 `notFound()` does not stop it: without the gate a probe of the URL would read the proposal and the DAO from the
 backend for a feature that does not exist yet, and could title the 404 document with a real proposal.
 
-Both proposals lists link into it. `workspaceProposalListDefault` builds
-``workspaceUrlUtils.getAccountUrl({ network, address }, `proposals/${slug}`, { ws, scope })`` per row and passes it as
-the `href` of `DaoProposalListDefaultItem` / `SppProposalListItem`, which default to `proposalUtils.getProposalUrl`
-so the DAO pages are unaffected. The account comes from the proposal's own DAO, while `ws` and `scope` stay as the
-list has them: a proposal opened from "All accounts" keeps "All accounts" selected. A proposal whose plugin cannot be
-resolved has no slug, so it gets no href and the row renders unlinked.
+Both proposals lists link into it. The rows (`DaoProposalListDefaultItem`, `SppProposalListItem`) build their `href`
+with `proposalUrlUtils.getProposalUrl(route, proposal, dao, slug)`: on a workspace route it is
+`/account/{network}/{address}/proposals/{slug}`, on a DAO route the DAO proposal page. The account comes from the
+proposal's own DAO, while `ws` and `scope` stay as the list has them: a proposal opened from "All accounts" keeps "All
+accounts" selected. A proposal whose plugin cannot be resolved has no slug, so it gets no href and the row renders
+unlinked.
 
 ### Safe support by route
 
@@ -683,9 +683,9 @@ table says what a Safe gets; `workspaceSectionScopes` decides whether it gets th
 | `/overview?scope={safe}` | the Safe overview (balance, threshold, nonce, queued transactions, assets) | page `switch` |
 | `/members?scope={safe}` | its owners, settings in the aside | page `switch` |
 | `/proposals?scope={safe}` | redirect to `/overview?scope={safe}` | `resolveSectionScope` |
-| `/account/{network}/{safe}/members/{address}` | 404, as every account page a Safe lacks | page `switch` |
+| `/account/{network}/{safe}/members/{address}`, `…/settings/{slug}`, `…/settings/automations/{id}` | 404, as every account page a Safe lacks | `resolveDaoAccount` |
 | `/account/{network}/{safe}/settings` | read-only account and governance details | page `switch` |
-| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal` | 404 | `WorkspaceSectionGuard` |
+| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal`, `…/create/{plugin}/process`, `…/create/{plugin}/policy` | 404 | `WorkspaceSectionGuard` |
 | `/account/{network}/{safe}/create/transaction` | the Safe transaction wizard (a DAO 404s here) | `WorkspaceSectionGuard` |
 
 - **A Safe is an account option on every section.** Where it lacks the section, the option links to `/overview`; a
@@ -703,7 +703,7 @@ An account page goes through these steps on the server, then the client:
 | 1 | `LayoutWorkspaceAccount` | `notFound()` for a malformed path account (`isValidAccountId`: invalid network or address), before any request |
 | 2 | `LayoutWorkspaceAccount` → `resolveAccountType` | one `POST query/accounts` lookup, read as below, in parallel with the DAO read; a DAO whose DAO read fails throws |
 | 3 | `WorkspaceSectionGuard` | proposal details, permissions, wizards: 404 when the type lacks the page |
-| 4 | page `switch` | member details, settings: Safe branch or DAO branch, exhaustive (`satisfies never`) |
+| 4 | page | settings: Safe branch or DAO branch, exhaustive (`satisfies never`); member, process and policy details: `resolveDaoAccount` 404s a Safe |
 
 A section page resolves its `scope` through the same cached lookup (`resolveSectionScope`), with redirects in place
 of the 404s (see Account scope); `/overview` and `/members` then switch on the type, and the client re-resolves an
@@ -792,8 +792,8 @@ renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO dashboard othe
 
 The Safe overview is the Safe's own page in the app (there is no standalone Safe page) and mirrors the DAO dashboard:
 
-- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance ·
-  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) · Nonce. The balance is the `totalAmountUsd` of the first
+- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance,
+  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) and Nonce. The balance is the `totalAmountUsd` of the first
   page of the asset list below, read under the list's own query key (`buildWorkspaceAssetListParams`), so it costs no
   request. It reads "-" until it is known (`workspaceCoverageUtils.hasKnownTotals`): while the Safe's assets cannot be
   read, an empty answer from a source that does not cover the Safe (`unverified`) is no "$0". Threshold and nonce
@@ -921,8 +921,8 @@ Neither surface acts in place: a to-do leads to where it is acted on, the propos
 and, for a signature, that transaction among the transactions of the scope. Both keep `ws` and `scope`.
 
 The preview is one card of compact rows (`WorkspaceTodoPreviewItem`), each with the button leading there. A
-proposal row reads "`SLUG · title` / Vote · ends in 5 days" with a primary Vote button; a Safe row reads "Safe
-transaction #nonce / Sign · Treasury · 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
+proposal row reads "`SLUG: title` / Voting ends in 5 days" with a primary Vote button; a Safe row reads "Safe
+transaction #nonce / Treasury, 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
 and, when there are more, "View all" leads to `/todos` (`ws` kept).
 
 The to-dos page (`WorkspaceTodosPage`) is a data list like the other workspace lists (`DataListRoot` /
@@ -1277,7 +1277,7 @@ hourly Safe API budget — and the backend caches only a resolved Safe, never a 
 New (tests and `index.ts` barrels left out):
 
 ```
-src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateProposalPageParams.ts}
+src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateWizardPageParams.ts}
 
 src/modules/workspace/
 ├── api/workspaceQueryService/          # the whole POST /v2/workspaces/query/* surface

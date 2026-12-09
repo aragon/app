@@ -354,7 +354,7 @@ body{margin:0}
 // Rejections (safeTransactionVoting + workspaceTransactionListItem): "Reject transaction" is shown while the transaction can still run (nonce not below the Safe's
 // current one), never on a rejection; it asks a viewer without a wallet to connect, else opens the rejection dialog (SafeTransactionFlowDialog with its `rejection`
 // prop = the app's SafeCreateTransactionDialog with rejectedNonce). Once signed the button reads "Rejection signed" (disabled), the Breakdown tab says "A rejection of
-// this transaction is queued." with its approvals, and the rejection is its own row (red X icon, same identifier, "Onchain rejection · date", voting card without Reject
+// this transaction is queued." with its approvals, and the rejection is its own row (red X icon, same identifier, "Onchain rejection, date", voting card without Reject
 // nor simulation, then the "Onchain rejection" empty-state card). Rejections are kept in window.__wsSafeRej (the shell owns the approve / execute state but has no
 // rejection state), so they survive leaving the page. A transaction whose nonce the Safe already used (an executed transaction's rejection) shows the superseded text
 // in place of the buttons. Not drawn: the loading skeleton, the load-error card, executing a rejection (the one connected owner is the only signer the prototype
@@ -508,7 +508,7 @@ class Component extends DCLogic {
     const row = this.safeRow(t, 0);
     return Object.assign({}, voteRows, {
       identifier: 'NCS-' + t.nonce,
-      description: 'Onchain rejection · ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+      description: 'Onchain rejection, ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: count >= t.required ? 'Executable' : 'Active',
       progress: (count / owners) * 100, threshold: (t.required / owners) * 100, showStatus: count < t.required,
       progressDescription: { value: count, text: 'of ' + owners + ' members' },

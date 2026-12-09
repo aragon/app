@@ -9,6 +9,7 @@ import {
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspace,
     isWorkspaceNameTaken,
@@ -17,6 +18,7 @@ import {
     workspaceService,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
+import { useTrackShown } from '../../hooks/useTrackShown';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IAddWorkspaceDialogProps extends IDialogComponentProps {}
@@ -45,10 +47,20 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
 
     const [option, setOption] = useState(AddWorkspaceOption.EMPTY);
 
+    useTrackShown('workspace_create_start');
+
     const handleClose = () => close(location.id);
 
     // The new workspace opens on its overview on "All accounts".
-    const openWorkspace = async (workspace: IWorkspace) => {
+    const openWorkspace = async (
+        workspace: IWorkspace,
+        mode: 'new' | 'import',
+    ) => {
+        plausibleAnalyticsUtils.track(
+            'workspace_create_success',
+            { mode },
+            { targetWorkspaceId: workspace.id },
+        );
         await queryClient.invalidateQueries({
             queryKey: workspaceServiceKeys.workspaceList(),
         });
@@ -63,14 +75,18 @@ export const AddWorkspaceDialog: React.FC<IAddWorkspaceDialogProps> = (
         isPending: isCreating,
         isError: isCreateError,
         reset: resetCreate,
-    } = useCreateWorkspace({ onSuccess: openWorkspace });
+    } = useCreateWorkspace({
+        onSuccess: (workspace) => openWorkspace(workspace, 'new'),
+    });
     const {
         mutate: importWorkspace,
         isPending: isImporting,
         isError: isImportError,
         error: importError,
         reset: resetImport,
-    } = useImportWorkspace({ onSuccess: openWorkspace });
+    } = useImportWorkspace({
+        onSuccess: (workspace) => openWorkspace(workspace, 'import'),
+    });
 
     const handleOptionChange = (value: string) => {
         setOption(value as AddWorkspaceOption);
