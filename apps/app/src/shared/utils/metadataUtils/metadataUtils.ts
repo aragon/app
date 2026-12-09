@@ -28,9 +28,22 @@ export interface IBuildMetadataParams {
 class MetadataUtils {
     baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.aragon.org';
 
-    private defaultTitle = 'Governed on Aragon';
-    private defaultDescription =
-        'Explore the organizations using our modular governance stack to secure their onchain governance.';
+    /**
+     * Description of the workspace product: the default of OCC (new.app.aragon.org) and the description of every
+     * workspace card, wherever workspaces are on.
+     */
+    workspaceDescription =
+        "See your balances, transactions, and what's waiting on your signature across your Safes and Aragon DAOs.";
+
+    // OCC, the soft launch of the workspace product, describes that product rather than the DAO explorer.
+    private isOcc = process.env.NEXT_PUBLIC_ENV === 'occ';
+
+    private defaultTitle = this.isOcc
+        ? 'Powered by Aragon'
+        : 'Governed on Aragon';
+    private defaultDescription = this.isOcc
+        ? this.workspaceDescription
+        : 'Explore the organizations using our modular governance stack to secure their onchain governance.';
     private defaultImage = '/og-share-large.png';
     private defaultSiteName = 'Aragon';
 

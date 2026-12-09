@@ -2,8 +2,15 @@ import { metadataUtils } from './metadataUtils';
 
 describe('metadata utils', () => {
     const originalAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const originalEnv = process.env.NEXT_PUBLIC_ENV;
 
     afterEach(() => {
+        if (originalEnv == null) {
+            delete process.env.NEXT_PUBLIC_ENV;
+        } else {
+            process.env.NEXT_PUBLIC_ENV = originalEnv;
+        }
+
         if (originalAppUrl == null) {
             delete process.env.NEXT_PUBLIC_APP_URL;
         } else {
@@ -11,7 +18,13 @@ describe('metadata utils', () => {
         }
     });
 
-    const loadMetadataUtils = (appUrl?: string) => {
+    const loadMetadataUtils = (appUrl?: string, env?: string) => {
+        if (env == null) {
+            delete process.env.NEXT_PUBLIC_ENV;
+        } else {
+            process.env.NEXT_PUBLIC_ENV = env;
+        }
+
         if (appUrl == null) {
             delete process.env.NEXT_PUBLIC_APP_URL;
         } else {
@@ -48,6 +61,43 @@ describe('metadata utils', () => {
         expect(result.authors).toEqual([
             { name: 'Aragon', url: 'https://new.app.aragon.org' },
         ]);
+    });
+
+    it('describes the DAO explorer by default', () => {
+        const result = loadMetadataUtils(
+            undefined,
+            'production',
+        ).getDefaultMetadata();
+
+        expect(result.title).toBe('Governed on Aragon');
+        expect(result.description).toBe(
+            'Explore the organizations using our modular governance stack to secure their onchain governance.',
+        );
+    });
+
+    it('describes the workspace product on OCC', () => {
+        const result = loadMetadataUtils(
+            'https://new.app.aragon.org',
+            'occ',
+        ).getDefaultMetadata();
+        const description =
+            "See your balances, transactions, and what's waiting on your signature across your Safes and Aragon DAOs.";
+
+        expect(result.title).toBe('Powered by Aragon');
+        expect(result.description).toBe(description);
+        expect(result.openGraph).toEqual(
+            expect.objectContaining({
+                title: 'Powered by Aragon',
+                description,
+                siteName: 'Aragon',
+            }),
+        );
+        expect(result.twitter).toEqual(
+            expect.objectContaining({
+                title: 'Powered by Aragon',
+                description,
+            }),
+        );
     });
 
     it('builds metadata with expected structure', () => {
