@@ -208,6 +208,14 @@ describe('activity utils', () => {
     it.each([
         ['the e2e suite sent it', 'allowed', { 'x-aragon-e2e-bypass': '1' }],
         ['BotID let an automated request through', 'allowed-automated', {}],
+        [
+            'headless Chrome sent it',
+            'allowed',
+            {
+                'user-agent':
+                    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36',
+            },
+        ],
     ] as const)(
         'marks the row as automated when %s',
         async (_label, verdict, headers) => {

@@ -2,7 +2,13 @@
 
 import { Spinner } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+    type ReactNode,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 import {
     useWorkspace,
     workspaceService,
@@ -16,6 +22,7 @@ import { useWorkspaceUrlParams } from '@/modules/workspace/hooks/useWorkspaceUrl
 import { workspaceWelcomeUtils } from '@/modules/workspace/utils/workspaceWelcomeUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { ErrorBoundary } from '../../errorBoundary';
 import { NavigationWorkspace } from '../../navigations/navigationWorkspace';
 import { LayoutSidebar } from '../layoutSidebar';
@@ -59,6 +66,19 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     const isRegistryReady =
         workspaceId != null &&
         (!isDemoWorkspace || readyDemoWorkspaceId === workspaceId);
+    const isInstallingDemo = isDemoWorkspace && !isRegistryReady;
+
+    // The gate puts the workspace in the context of analytics events and mounts only once the demo registry is
+    // installed, so the events of the events store wait until then (the page view of the demo's first page) and the
+    // gate releases them. Layout effects run before any passive effect of the commit, so the page view is held too.
+    useLayoutEffect(() => {
+        if (isInstallingDemo) {
+            analyticsUtils.holdStoreEvents();
+        }
+    }, [isInstallingDemo]);
+
+    // A layout left while the demo is still installing sends what it held.
+    useLayoutEffect(() => () => analyticsUtils.releaseStoreEvents(), []);
 
     useEffect(() => {
         if (workspaceId == null || isRegistryReady) {
@@ -135,7 +155,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
 
     // Only the demo waits here, for its session registry; the gate below must not read it before it is installed. An
     // unresolved default workspace goes to the gate, which owns its pending and error states.
-    if (isDemoWorkspace && !isRegistryReady) {
+    if (isInstallingDemo) {
         return (
             <LayoutSidebar navigation={null}>
                 {/* biome-ignore lint/plugin/noPrimitiveSpacing: loading placeholder, 80 px above and below the spinner */}

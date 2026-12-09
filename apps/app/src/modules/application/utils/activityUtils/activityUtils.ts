@@ -69,9 +69,15 @@ ON CONFLICT DO NOTHING`;
 const e2eHeader = 'x-aragon-e2e-bypass';
 
 /**
+ * User agent of headless Chrome, which loads a deployment right after it goes live and passes BotID; its presence marks
+ * the row as automated.
+ */
+const headlessUserAgent = /\bHeadlessChrome\//;
+
+/**
  * Handler of `POST /api/activity`, the events store sink of `analyticsUtils`: validates one event and inserts it as
  * one row. Answers 204 whether or not the row was written, 400 for an invalid payload, 403 for a request BotID
- * refuses. Automated requests BotID lets through and e2e runs are stored with `automated` set. The IP address is never
+ * refuses. Automated requests BotID lets through, e2e runs and headless Chrome are stored with `automated` set. The IP address is never
  * stored, only the country Vercel derives from it.
  */
 class ActivityUtils {
@@ -149,7 +155,9 @@ class ActivityUtils {
         const userAgent = request.headers.get('user-agent');
         const country = request.headers.get('x-vercel-ip-country');
         const isAutomated =
-            verdict === 'allowed-automated' || request.headers.has(e2eHeader);
+            verdict === 'allowed-automated' ||
+            request.headers.has(e2eHeader) ||
+            headlessUserAgent.test(userAgent ?? '');
         const params = [
             event.eventId,
             event.event,
