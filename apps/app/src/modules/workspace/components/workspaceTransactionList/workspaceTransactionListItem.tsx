@@ -79,13 +79,16 @@ export interface IWorkspaceTransactionListItemProps
 
 /**
  * Interval (in milliseconds) at which the transactions are refreshed while a Safe state change has not reached its row.
+ * The backend indexes an execution within seconds, so a short interval shows it soon after. The refreshes read only the
+ * backend store and spend no Safe API budget.
  */
-const safeStateRefreshInterval = 5000;
+const safeStateRefreshInterval = 2000;
 
 /**
- * Number of refreshes after which a Safe state change that never reached its row stops being awaited.
+ * Number of refreshes after which a Safe state change that never reached its row stops being awaited: about two
+ * minutes.
  */
-const safeStateRefreshAttempts = 24;
+const safeStateRefreshAttempts = 60;
 
 /**
  * State of a transaction that a confirmation or an execution changes: the confirmations of a pending Safe transaction,
