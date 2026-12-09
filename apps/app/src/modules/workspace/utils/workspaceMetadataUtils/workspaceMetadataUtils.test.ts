@@ -86,52 +86,11 @@ describe('workspaceMetadataUtils', () => {
     });
 });
 
-describe('workspaceMetadataUtils pages', () => {
-    const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
-
-    beforeEach(() => {
-        isEnabledSpy.mockResolvedValue(true);
-    });
-
-    afterEach(() => {
-        isEnabledSpy.mockReset();
-    });
-
-    it.each([
-        ['overview', 'Aragon | Overview'],
-        ['todos', 'Aragon | To do'],
-        ['proposals', 'Aragon | Proposals'],
-        ['members', 'Aragon | Members'],
-        ['assets', 'Aragon | Assets'],
-        ['transactions', 'Aragon | Transactions'],
-        ['settings', 'Aragon | Settings'],
-    ] as const)(
-        'titles the %s page "%s" and describes the workspace product',
-        async (page, title) => {
-            const metadata =
-                await workspaceMetadataUtils.generatePageMetadata(page);
-
-            expect(metadata.title).toBe(title);
-            expect(metadata.description).toBe(
-                "See your balances, transactions, and what's waiting on your signature across your Safes and Aragon DAOs.",
-            );
-            expect(metadata.openGraph).toEqual(
-                expect.objectContaining({ title, siteName: 'Aragon' }),
-            );
-        },
-    );
-
-    it('builds no card when the workspaces feature is disabled', async () => {
-        isEnabledSpy.mockResolvedValue(false);
-
-        expect(
-            await workspaceMetadataUtils.generatePageMetadata('overview'),
-        ).toEqual({});
-    });
-});
-
-describe('workspaceMetadataUtils accounts', () => {
-    const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+describe('workspaceMetadataUtils pages and accounts', () => {
+    const daoAddress = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+    const safeAddress = '0xD31170518B6F2B19E0e6C29c245907ebE93043c8';
+    const workspaceDescription =
+        "See your balances, transactions, and what's waiting on your signature across your Safes and Aragon DAOs.";
 
     const isEnabledSpy = jest.spyOn(featureFlags, 'isEnabled');
     const resolveAccountSpy = jest.spyOn(
@@ -152,17 +111,21 @@ describe('workspaceMetadataUtils accounts', () => {
         getAccountTypeSpy.mockReturnValue(accountType);
     };
 
-    const generate = () =>
-        workspaceMetadataUtils.generateAccountMetadata({
-            params: Promise.resolve({
-                network: Network.ETHEREUM_MAINNET,
-                address,
-            }),
-        });
+    const scoped = (address: string) => ({
+        searchParams: Promise.resolve({
+            scope: `${Network.ETHEREUM_SEPOLIA}-${address}`,
+        }),
+    });
+
+    const accountParams = (address: string) => ({
+        params: Promise.resolve({ network: Network.ETHEREUM_SEPOLIA, address }),
+    });
 
     beforeEach(() => {
         isEnabledSpy.mockResolvedValue(true);
-        generateDaoMetadataSpy.mockResolvedValue({ title: 'Lido DAO' });
+        generateDaoMetadataSpy.mockResolvedValue({
+            title: 'Lido DAO | Transactions',
+        });
     });
 
     afterEach(() => {
@@ -172,56 +135,137 @@ describe('workspaceMetadataUtils accounts', () => {
         generateDaoMetadataSpy.mockReset();
     });
 
-    it('gives a DAO the DAO card of its /dao pages', async () => {
+    it.each([
+        ['overview', 'Aragon | Overview'],
+        ['todos', 'Aragon | To do'],
+        ['proposals', 'Aragon | Proposals'],
+        ['members', 'Aragon | Members'],
+        ['assets', 'Aragon | Assets'],
+        ['transactions', 'Aragon | Transactions'],
+        ['settings', 'Aragon | Settings'],
+    ] as const)(
+        'titles the %s page "%s" for all accounts, without reading any account',
+        async (page, title) => {
+            const metadata = await workspaceMetadataUtils.createPageMetadata(
+                page,
+            )({ searchParams: Promise.resolve({}) });
+
+            expect(metadata.title).toBe(title);
+            expect(metadata.description).toBe(workspaceDescription);
+            expect(metadata.openGraph).toEqual(
+                expect.objectContaining({ title, siteName: 'Aragon' }),
+            );
+            expect(resolveAccountSpy).not.toHaveBeenCalled();
+        },
+    );
+
+    it('gives a section scoped to a Safe the card of the page alone', async () => {
+        mockAccount(WorkspaceAccountState.SAFE, WorkspaceAccountType.SAFE);
+
+        const metadata = await workspaceMetadataUtils.createPageMetadata(
+            'transactions',
+        )(scoped(safeAddress));
+
+        expect(metadata.title).toBe('Aragon | Transactions');
+        expect(metadata.description).toBe(workspaceDescription);
+        expect(JSON.stringify(metadata)).not.toMatch(/0xD311/i);
+        expect(generateDaoMetadataSpy).not.toHaveBeenCalled();
+    });
+
+    it('gives a section scoped to a DAO the DAO card titled with the page', async () => {
         mockAccount(WorkspaceAccountState.DAO, WorkspaceAccountType.DAO);
 
-        expect(await generate()).toEqual({ title: 'Lido DAO' });
-        await expect(
-            generateDaoMetadataSpy.mock.calls.at(-1)?.[0].params,
-        ).resolves.toEqual({
-            network: Network.ETHEREUM_MAINNET,
-            addressOrEns: address,
+        const metadata = await workspaceMetadataUtils.createPageMetadata(
+            'transactions',
+        )(scoped(daoAddress));
+
+        expect(metadata.title).toBe('Lido DAO | Transactions');
+        const call = generateDaoMetadataSpy.mock.calls.at(-1)?.[0];
+        expect(call?.pageName).toBe('Transactions');
+        await expect(call?.params).resolves.toEqual({
+            network: Network.ETHEREUM_SEPOLIA,
+            addressOrEns: daoAddress,
         });
     });
 
-    it('gives a Safe a card about Aragon, named by its short address and network', async () => {
+    it('ignores a scope that names no account', async () => {
+        const metadata = await workspaceMetadataUtils.createPageMetadata(
+            'assets',
+        )({ searchParams: Promise.resolve({ scope: 'not-an-account' }) });
+
+        expect(metadata.title).toBe('Aragon | Assets');
+        expect(resolveAccountSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['createTransaction', 'Aragon | Create transaction'],
+        ['settings', 'Aragon | Settings'],
+        ['permissions', 'Aragon | Permissions'],
+    ] as const)('titles the %s page of a Safe "%s"', async (page, title) => {
         mockAccount(WorkspaceAccountState.SAFE, WorkspaceAccountType.SAFE);
 
-        const metadata = await generate();
+        const metadata = await workspaceMetadataUtils.createAccountMetadata(
+            page,
+        )(accountParams(safeAddress));
 
-        expect(metadata.title).toBe('Aragon | Safe 0xE8fd…0De5 on Ethereum');
-        expect(metadata.description).toBe(
-            "View this Safe's balances, transactions and pending signatures in Aragon, alongside your team's other accounts.",
-        );
-        expect(metadata.openGraph).toEqual(
-            expect.objectContaining({ siteName: 'Aragon' }),
-        );
-        expect(generateDaoMetadataSpy).not.toHaveBeenCalled();
+        expect(metadata.title).toBe(title);
+        expect(JSON.stringify(metadata)).not.toMatch(/0xD311/i);
     });
+
+    it.each([
+        ['createProposal', 'Create proposal'],
+        ['createPolicy', 'Create policy'],
+        ['createProcess', 'Create process'],
+        ['executeTransaction', 'Execute transaction'],
+    ] as const)(
+        'passes the %s page name to the DAO card of a DAO',
+        async (page, pageName) => {
+            mockAccount(WorkspaceAccountState.DAO, WorkspaceAccountType.DAO);
+
+            await workspaceMetadataUtils.createAccountMetadata(page)(
+                accountParams(daoAddress),
+            );
+
+            expect(generateDaoMetadataSpy.mock.calls.at(-1)?.[0].pageName).toBe(
+                pageName,
+            );
+        },
+    );
 
     it('says the account was not found for an address that is neither a DAO nor a Safe', async () => {
         mockAccount(WorkspaceAccountState.NOT_FOUND);
 
-        const metadata = await generate();
+        const metadata = await workspaceMetadataUtils.createAccountMetadata(
+            'settings',
+        )(accountParams(safeAddress));
 
         expect(metadata.title).toBe('Account not found');
-        expect(metadata.description).toBe(
-            'The requested account could not be found.',
-        );
     });
 
-    it('falls back to the product card when the lookup cannot place the account', async () => {
+    it('falls back to the card of the page when the lookup cannot place the account', async () => {
         mockAccount(WorkspaceAccountState.UNAVAILABLE);
 
-        const metadata = await generate();
+        const metadata = await workspaceMetadataUtils.createAccountMetadata(
+            'settings',
+        )(accountParams(daoAddress));
 
-        expect(metadata.title).toBe('Powered by Aragon');
+        expect(metadata.title).toBe('Aragon | Settings');
+        expect(generateDaoMetadataSpy).not.toHaveBeenCalled();
     });
 
-    it('reads nothing when the workspaces feature is disabled', async () => {
+    it('builds no card when the workspaces feature is disabled', async () => {
         isEnabledSpy.mockResolvedValue(false);
 
-        expect(await generate()).toEqual({});
+        expect(
+            await workspaceMetadataUtils.createPageMetadata('overview')(
+                scoped(daoAddress),
+            ),
+        ).toEqual({});
+        expect(
+            await workspaceMetadataUtils.createAccountMetadata('overview')(
+                accountParams(daoAddress),
+            ),
+        ).toEqual({});
         expect(resolveAccountSpy).not.toHaveBeenCalled();
     });
 });

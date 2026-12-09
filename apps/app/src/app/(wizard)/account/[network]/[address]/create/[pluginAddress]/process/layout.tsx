@@ -8,6 +8,7 @@ const Layout = (props: Omit<ILayoutWizardCreateWorkspaceProps, 'wizard'>) => (
     <LayoutWizardCreateWorkspace {...props} wizard="process" />
 );
 
-export const generateMetadata = workspaceMetadataUtils.generateAccountMetadata;
+export const generateMetadata =
+    workspaceMetadataUtils.createAccountMetadata('createProcess');
 
 export default Layout;

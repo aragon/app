@@ -2,4 +2,4 @@
 "@aragon/app": minor
 ---
 
-Give OCC (new.app.aragon.org) link previews of its own: "Powered by Aragon" with the workspace description by default, "Aragon | {page}" titles on workspace pages, the DAO card on a DAO's account pages, and an Aragon card naming the Safe by its short address and network on a Safe's account pages.
+Give OCC (new.app.aragon.org) link previews of its own: "Powered by Aragon" with the workspace description by default, and workspace pages titled from the general to the specific. A page of a DAO, or a section scoped to one, reads "{DAO name} | {page}" on the DAO's card; a page of a Safe, or of all accounts, reads "Aragon | {page}" and says nothing of the account.

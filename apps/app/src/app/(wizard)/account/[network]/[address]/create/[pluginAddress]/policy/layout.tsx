@@ -8,6 +8,7 @@ const Layout = (props: Omit<ILayoutWizardCreateWorkspaceProps, 'wizard'>) => (
     <LayoutWizardCreateWorkspace {...props} wizard="policy" />
 );
 
-export const generateMetadata = workspaceMetadataUtils.generateAccountMetadata;
+export const generateMetadata =
+    workspaceMetadataUtils.createAccountMetadata('createPolicy');
 
 export default Layout;

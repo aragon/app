@@ -128,6 +128,27 @@ describe('applicationMetadata utils', () => {
             expect(logErrorSpy).toHaveBeenCalledWith(error);
         });
 
+        it('titles the card with the page when a page name is given', async () => {
+            const dao = generateDao({ name: 'Lido DAO' });
+            getDaoSpy.mockResolvedValue(dao);
+
+            const metadata = await applicationMetadataUtils.generateDaoMetadata(
+                {
+                    params: Promise.resolve({
+                        addressOrEns: daoAddress,
+                        network: Network.ETHEREUM_SEPOLIA,
+                    }),
+                    pageName: 'Transactions',
+                },
+            );
+
+            expect(metadata.title).toBe('Lido DAO | Transactions');
+            expect(metadata.openGraph?.title).toBe('Lido DAO | Transactions');
+            expect(metadata.openGraph?.siteName).toBe(
+                'Lido DAO | Governed on Aragon',
+            );
+        });
+
         it('falls back to the default share image when DAO has no avatar', async () => {
             const dao = generateDao({ avatar: undefined });
             getDaoSpy.mockResolvedValue(dao);

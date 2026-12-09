@@ -3,7 +3,7 @@
 import { WorkspaceDetailsPage } from '@/modules/workspace/pages/workspaceDetailsPage/workspaceDetailsPage';
 import { workspaceMetadataUtils } from '@/modules/workspace/utils/workspaceMetadataUtils';
 
-export const generateMetadata = () =>
-    workspaceMetadataUtils.generatePageMetadata('overview');
+export const generateMetadata =
+    workspaceMetadataUtils.createPageMetadata('overview');
 
 export default WorkspaceDetailsPage;
