@@ -123,7 +123,7 @@ const useNames = (
     });
     const network = chainId ?? contextChainId;
 
-    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, network, store }), network };
+    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, store }), network };
 };
 
 // `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.

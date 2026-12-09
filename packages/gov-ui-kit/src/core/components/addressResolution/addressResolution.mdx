@@ -44,8 +44,8 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   network of the address, drawn by the app (the kit's core has no chain data). No link without it, or with no network.
 - **`canEdit(address)`**: returning false hides the button for that address (an address that stands for no address or
   for any).
-- **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
-  networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
+- **`<AddressNetworkProvider chainId />`**: the network of the addresses below. A name saved for one network applies
+  only on that network: with no network known, only names for all networks (`0`) apply.
 - **`useResolveAddress(address, chainId?, { full? })`**: `{ names, isLoading }`, each name with its `label`, `source`,
   `sourceLabel`, `chainId` and `warnings`. With `full`, the resolver is asked even when a name is known.
 - **`useResolveAddressText(address, chainId?)`**: the same name as a string, for places that cannot draw a component

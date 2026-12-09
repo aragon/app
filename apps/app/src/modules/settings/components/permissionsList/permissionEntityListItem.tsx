@@ -13,7 +13,6 @@ export type IPermissionDetailsEntity = Pick<
     'address' | 'isSentinel' | 'detailName'
 > & {
     label?: IPermissionEntity['label'];
-    source?: IPermissionEntity['source'];
 };
 
 interface IPermissionEntityListItemProps {
@@ -37,7 +36,7 @@ export const PermissionEntityListItem: React.FC<
                     name={
                         entity.label == null
                             ? undefined
-                            : { label: entity.label, source: entity.source }
+                            : { label: entity.label }
                     }
                 />
             </DefinitionList.Item>

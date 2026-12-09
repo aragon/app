@@ -1,7 +1,6 @@
 import { useContext, useMemo } from 'react';
 import { addressUtils } from '../../utils';
 import { formatAddressText, formatShortAddress } from './addressLabelUtils';
-import { AddressNetworkContext } from './addressNetworkProvider';
 import { AddressResolutionContext } from './addressResolutionProvider';
 import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from './addressTitle';
 import { type IAddressItem, useResolveAddresses } from './useResolveAddress';
@@ -43,7 +42,6 @@ export interface IAddressTextItem extends IAddressItem {
  */
 export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (string | undefined)[] => {
     const store = useContext(AddressResolutionContext);
-    const contextChainId = useContext(AddressNetworkContext);
     const results = useResolveAddresses(items);
     const names = items.map((item) => item.name).join('|');
 
@@ -51,18 +49,17 @@ export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (str
     return useMemo(
         () =>
             results.map((resolved, index) => {
-                const { address, chainId, name } = items[index] ?? {};
+                const { address, name } = items[index] ?? {};
                 const { title } = getAddressTitle({
                     names: resolved.names,
                     given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
                     address,
-                    network: chainId ?? contextChainId,
                     store,
                 });
 
                 return getNameText(title);
             }),
-        [results, names, contextChainId, store],
+        [results, names, store],
     );
 };
 

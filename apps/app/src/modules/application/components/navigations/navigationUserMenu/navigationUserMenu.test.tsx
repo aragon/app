@@ -86,6 +86,26 @@ describe('<NavigationUserMenu /> component', () => {
         ).toBeNull();
     });
 
+    it.each([
+        ['with a name', 'vitalik.eth'],
+        ['without a name', undefined],
+    ])(
+        'copies the full address of the wallet %s from the button beside it',
+        async (_, displayName) => {
+            const user = userEvent.setup();
+            mockConnectedUser({ displayName });
+            render(createTestComponent());
+            await user.click(screen.getByRole('button', { name: 'trigger' }));
+
+            await user.click(
+                within(screen.getByRole('menu')).getByRole('button', {
+                    name: 'Copy',
+                }),
+            );
+            expect(await navigator.clipboard.readText()).toBe(address);
+        },
+    );
+
     it('shows the address alone for a wallet without a name', async () => {
         render(createTestComponent());
         await openMenu();
@@ -182,7 +202,7 @@ describe('<NavigationUserMenu /> component', () => {
             await user.keyboard('{Enter}');
         };
 
-        // The address is only a link to the explorer: no popover, no copy button.
+        // The address is a link to the explorer with a copy button beside it, and no popover.
         it('moves through the explorer link and the menu items with Tab and Shift+Tab', async () => {
             const user = userEvent.setup();
             mockConnectedUser({ profileMode: 'edit' });
@@ -195,14 +215,17 @@ describe('<NavigationUserMenu /> component', () => {
             const explorerLink = screen.getByRole('link', {
                 name: addressUtils.truncateAddress(address),
             });
+            const copyButton = screen.getByRole('button', { name: 'Copy' });
             expect(profileItem).toHaveFocus();
 
             await user.tab();
             expect(explorerLink).toHaveFocus();
             await user.tab();
+            expect(copyButton).toHaveFocus();
+            await user.tab();
             expect(profileItem).toHaveFocus();
             await user.tab({ shift: true });
-            expect(explorerLink).toHaveFocus();
+            expect(copyButton).toHaveFocus();
         });
 
         it('keeps the arrow keys, Enter and Escape of the menu', async () => {

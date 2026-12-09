@@ -2,6 +2,7 @@ import {
     type IDaoPlugin,
     type IPermissionEntityRef,
     PermissionEntityExternalBrandId,
+    PluginInterfaceType,
 } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
 import { mockTranslations } from '@/test/utils';
@@ -139,6 +140,36 @@ describe('permissionEntity Utils', () => {
             }
             expect(result.address).toEqual(address);
         });
+
+        it.each([
+            ['its own name', 'Core', PluginInterfaceType.MULTISIG, 'osx'],
+            [
+                'a fallback name built by the app',
+                '',
+                PluginInterfaceType.MULTISIG,
+                undefined,
+            ],
+            [
+                'a Safe, named by the app',
+                'Core',
+                PluginInterfaceType.SAFE,
+                undefined,
+            ],
+        ] as const)(
+            'says a plugin name comes from OSx metadata only for %s',
+            (_, name, interfaceType, source) => {
+                const plugin = {
+                    ...daoPlugins[0],
+                    meta: { ...daoPlugins[0].meta, name, interfaceType },
+                };
+                const result = permissionEntityUtils.resolvePermissionEntity(
+                    pluginAddress,
+                    { t, daoPlugins: [plugin] },
+                );
+
+                expect(result.source).toBe(source);
+            },
+        );
 
         it.each([
             [ANY_ADDR, 'who', 'anyone'],
@@ -308,31 +339,6 @@ describe('permissionEntity Utils', () => {
                 layer: 'topLevelPlugin',
             });
         });
-
-        it.each([
-            ['contract', 'contract'],
-            ['condition', 'contract'],
-            ['externalActor', undefined],
-            ['unknown', undefined],
-        ] as const)(
-            'says a backend label on the %s layer comes from a verified contract only for contracts',
-            (layer, source) => {
-                const result = permissionEntityUtils.resolvePermissionEntity(
-                    unknownAddress,
-                    {
-                        t,
-                        entity: {
-                            address: unknownAddress,
-                            label: 'Some name',
-                            layer,
-                        },
-                    },
-                );
-
-                expect(result.label).toBe('Some name');
-                expect(result.source).toBe(source);
-            },
-        );
 
         // LBL-1 guard: a recognized Safe brand is hoisted above the backend label,
         // the interface type, and the layer fallbacks — in and out of processInternal.

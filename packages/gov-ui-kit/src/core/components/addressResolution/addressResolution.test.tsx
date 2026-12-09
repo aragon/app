@@ -711,7 +711,7 @@ describe('address resolution', () => {
             expect(hook(a, { entries: polygonOnly, chainId: 1 }).result.current).not.toHaveProperty('label');
         });
 
-        it('looks for your names saved for another network only when no tier has a name here', () => {
+        it('uses the names of this network, never your names saved for another network', () => {
             const entries = entriesOf(
                 [a, 137, own('Polygon thing')],
                 [a, 1, { label: 'Treasury', source: 'dao' }],
@@ -722,11 +722,11 @@ describe('address resolution', () => {
             expect(hook(b, { entries, chainId: 1 }).result.current).toMatchObject({ label: 'b.eth', warnings: [] });
         });
 
-        it('asks ENS of this network before a name saved for another network, and shows ENS when it answers', async () => {
+        it('asks ENS when only another network has your name, and shows its answer', async () => {
             const entries = entriesOf([a, 137, own('Polygon thing')]);
             const resolve = jest.fn().mockResolvedValue([{ label: 'here.eth', source: 'ens' }]);
             const { result } = hook(a, { entries, resolve, chainId: 1 });
-            // While ENS is asked, the name from another network does not show.
+            // While ENS is asked, no name shows.
             expect(result.current).toMatchObject({ isLoading: true });
             expect(result.current.label).toBeUndefined();
             await act(async () => undefined);
@@ -741,7 +741,7 @@ describe('address resolution', () => {
             expect(result.current).not.toHaveProperty('label');
         });
 
-        it('finds only your own names on another network, not DAOs, other workspaces or ENS', () => {
+        it('never uses a DAO or another workspace name saved for another network', () => {
             const entries = entriesOf([a, 137, { label: 'Some DAO', source: 'dao' }], [b, 137, other('Theirs')]);
             expect(hook(a, { entries, chainId: 1 }).result.current.label).toBeUndefined();
             expect(hook(b, { entries, chainId: 1 }).result.current.label).toBeUndefined();

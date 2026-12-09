@@ -272,17 +272,6 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         }
     }, [queryClient, ensAddress, debouncedValue, isDebouncedValueValidEns, ensNameQueryKey]);
 
-    // Resize textarea element on user input depending on the focus state of the textarea
-    useEffect(() => {
-        if (inputRef.current) {
-            // Needed to trigger a calculation for the new scrollHeight of the textarea
-            inputRef.current.style.height = 'auto';
-
-            const newHeight = `${inputRef.current.scrollHeight.toString()}px`;
-            inputRef.current.style.height = newHeight;
-        }
-    }, []);
-
     const alert = hasChecksumError
         ? { message: copy.addressInput.checksum, variant: 'critical' as const }
         : containerProps.alert;
@@ -296,6 +285,16 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         : undefined;
 
     const processedValue = displayTruncatedAddress ? addressUtils.truncateAddress(value) : value;
+
+    // Fit the textarea to its text whenever the shown text or its wrapping changes, so a full address is never cut.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the height depends on the text and wrapping, read from the DOM.
+    useEffect(() => {
+        if (inputRef.current) {
+            // Needed to trigger a calculation for the new scrollHeight of the textarea
+            inputRef.current.style.height = 'auto';
+            inputRef.current.style.height = `${inputRef.current.scrollHeight.toString()}px`;
+        }
+    }, [processedValue, isFocused]);
 
     const canToggleToAddress = displayMode === 'ens' && ensAddress != null && !isFocused && !isLoading;
     const canToggleToEns = displayMode === 'address' && ensName != null && !isFocused && !isLoading;

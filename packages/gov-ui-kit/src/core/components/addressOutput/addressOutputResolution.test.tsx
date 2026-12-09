@@ -139,7 +139,6 @@ describe('<AddressOutput /> address resolution', () => {
         await user.hover(screen.getByRole('button', { name: 'Lido DAO, show address' }));
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('from OSx metadata')).toBeInTheDocument();
-        expect(within(popover).queryByText('Self-reported name')).not.toBeInTheDocument();
     });
 
     it.each([
@@ -163,7 +162,6 @@ describe('<AddressOutput /> address resolution', () => {
         const popover = await screen.findByRole('tooltip');
         expect(within(popover).getByText('Anyone')).toBeInTheDocument();
         expect(within(popover).queryByText(/^(from|on|in) /)).not.toBeInTheDocument();
-        expect(within(popover).queryByText('Self-reported name')).not.toBeInTheDocument();
     });
 
     it('shows a given name inline with no lookup, and lists every resolved name under it in the popover', async () => {

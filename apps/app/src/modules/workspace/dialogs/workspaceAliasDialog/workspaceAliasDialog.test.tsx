@@ -201,6 +201,34 @@ describe('<WorkspaceAliasDialog /> component', () => {
         useEnsAddressSpy.mockRestore();
     });
 
+    describe('the explorer button of the address field', () => {
+        let field: IAddressInputProps | undefined;
+
+        beforeEach(() => {
+            mockAddressInputStub = (props) => {
+                field = props;
+            };
+        });
+
+        afterEach(() => {
+            mockAddressInputStub = undefined;
+            field = undefined;
+        });
+
+        it("follows the name's network", async () => {
+            const chainId = networkDefinitions[Network.BASE_MAINNET].id;
+            render(createTestComponent({ chainId }));
+            await screen.findByTestId('address-input-stub');
+            expect(field?.chainId).toBe(chainId);
+        });
+
+        it('links nowhere for a name saved for all networks', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+            expect(field?.chainId).toBe(0);
+        });
+    });
+
     describe('when the ENS lookup answers late', () => {
         let field: IAddressInputProps | undefined;
         // The address input calls the first onAccept it was given, as the kit's keeps it in a ref.

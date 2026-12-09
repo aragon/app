@@ -20,7 +20,6 @@ import { usePublicClient, useReadContract } from 'wagmi';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
 import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
-import { TokenOutput } from '@/shared/components/tokenOutput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
@@ -507,9 +506,9 @@ export const SafeTransactionReviewContent: React.FC<
                             <SafeTransactionReviewRow
                                 label={t(`${translationKey}.fields.gasToken`)}
                                 value={
-                                    <TokenOutput
+                                    // The raw address the signer compares with the wallet: the zero address for the native token.
+                                    <AddressOutput
                                         address={envelope.gasToken}
-                                        network={network}
                                     />
                                 }
                             />
