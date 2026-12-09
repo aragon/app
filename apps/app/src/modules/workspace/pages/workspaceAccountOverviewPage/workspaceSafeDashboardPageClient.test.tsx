@@ -1,4 +1,5 @@
 import {
+    AddressNetworkProvider,
     AddressResolutionProvider,
     addressEntryKey,
     CardEmptyState,
@@ -248,9 +249,12 @@ describe('<WorkspaceSafeDashboardPageClient /> component', () => {
                 [{ label: 'Grants Safe', source: 'workspace' as const }],
             ],
         ]);
+        // In the app, the route's network reaches the address output through AddressBookProvider.
         render(
             <AddressResolutionProvider entries={entries}>
-                {createTestComponent()}
+                <AddressNetworkProvider chainId={chainId}>
+                    {createTestComponent()}
+                </AddressNetworkProvider>
             </AddressResolutionProvider>,
         );
 
