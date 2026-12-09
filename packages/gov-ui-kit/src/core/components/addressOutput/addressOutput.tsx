@@ -540,7 +540,6 @@ const AddressOutputBoundary: React.FC<IAddressOutputProps> = (props) => {
                 {resolvedName != null && name?.isSelfReported && <SelfReportedMark texts={texts} />}
                 {entityName != null && (
                     <span className="flex min-w-0 shrink items-center gap-x-tight text-surface-tertiary">
-                        {resolvedName != null && <span aria-hidden={true}>·</span>}
                         <span className="sr-only">
                             {resolvedName != null && ', '}
                             {texts.alsoKnownAs}:{' '}

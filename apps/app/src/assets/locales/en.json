@@ -1549,7 +1549,7 @@
           "buttons": {
             "override": "Override vote"
           },
-          "delegateNotVoted": "Hasn't voted yet · delegated your {{amount}} {{symbol}}",
+          "delegateNotVoted": "Hasn't voted yet with your {{amount}} {{symbol}}",
           "delegateOverridden": "No longer votes with your {{amount}} {{symbol}}",
           "delegateTag": "Your delegate",
           "delegateVoted": "Voted with your {{amount}} {{symbol}}",
@@ -1560,7 +1560,7 @@
             "objectionOnly": "You can only vote No during the objection phase"
           },
           "position": {
-            "overrode": "Voting with {{amount}} {{symbol}} · overrode {{delegate}}",
+            "overrode": "Voting with {{amount}} {{symbol}} instead of {{delegate}}",
             "voted": "Voting with {{amount}} {{symbol}}"
           },
           "youTag": "You"
@@ -4800,7 +4800,7 @@
         },
         "groupTab": "All members",
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceMembersAsideCard": {
         "accounts": "Accounts",
@@ -4825,7 +4825,7 @@
         },
         "item": {
           "receivedAt": "at {{account}}",
-          "rejection": "Onchain rejection · {{date}}",
+          "rejection": "Onchain rejection, {{date}}",
           "sentFrom": "from {{account}}",
           "status": {
             "active": "Active",
@@ -4875,7 +4875,7 @@
           "heading": "Unable to load proposals"
         },
         "groupTab": "All proposals",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceAllProposalsAsideCard": {
         "accounts": "Accounts",
@@ -5006,13 +5006,13 @@
       },
       "workspaceTodoPreview": {
         "proposal": {
-          "title": "{{slug}} · {{title}}",
-          "meta": "Vote · ends {{date}}",
+          "title": "{{slug}}: {{title}}",
+          "meta": "Voting ends {{date}}",
           "action": "Vote"
         },
         "transaction": {
           "title": "Safe transaction #{{nonce}}",
-          "meta": "Sign · {{account}} · {{count}} of {{required}} signatures",
+          "meta": "{{account}}, {{count}} of {{required}} signatures",
           "nonceRival": "nonce conflict",
           "action": "Sign"
         }
