@@ -64,13 +64,14 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
         onRemove,
         asChild,
         displayWarning = false,
+        chainId: chainIdProp,
         ...otherProps
     } = props;
 
     const { copy } = useGukModulesContext();
     // One network for the explorer link and the names: the given one, else the page's.
     const contextChainId = useContext(AddressNetworkContext);
-    const chainId = props.chainId ?? contextChainId ?? mainnet.id;
+    const chainId = chainIdProp ?? contextChainId ?? mainnet.id;
     const name = useFallbackName(contractAddress, chainId, contractName);
     const { buildEntityUrl } = useBlockExplorer({ chainId });
 
