@@ -9,4 +9,12 @@ export interface ISafeActionRemoveOwner extends Omit<IProposalAction, 'type'> {
      * The type of the proposal action.
      */
     type: SafeActionType.REMOVE_OWNER;
+    /**
+     * Address of the owner to remove. Only in create form.
+     */
+    owner?: string;
+    /**
+     * Threshold of the Safe after the action. Only in create form.
+     */
+    threshold?: number;
 }

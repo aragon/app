@@ -3,7 +3,7 @@ import {
     type IProposalActionInputData,
     invariant,
 } from '@aragon/gov-ui-kit';
-import { encodeFunctionData, type Hex } from 'viem';
+import { encodeFunctionData, type Hex, zeroAddress } from 'viem';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     addOwnerWithThresholdAbi,
@@ -11,6 +11,7 @@ import {
     swapOwnerAbi,
 } from '../../constants/safeOwnerManagerAbi';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 
 /**
  * Action read by the Safe owner utils: only its type and its parameters matter.
@@ -53,6 +54,66 @@ class SafeOwnerActionUtils {
         state: ISafeOwnerState,
         actions: ISafeOwnerActionInput[],
     ): ISafeOwnerState => actions.reduce(this.applyOwnerAction, state);
+
+    /**
+     * Returns the owners and threshold the action at the given index starts from: the given state after the Safe owner
+     * actions preceding it.
+     * @param state - Owners and threshold before all the actions.
+     * @param actions - All the actions, in execution order.
+     * @param index - Index of the action.
+     * @returns Owners and threshold before the action.
+     */
+    getStateBefore = (
+        state: ISafeOwnerState,
+        actions: ISafeOwnerActionInput[],
+        index: number,
+    ): ISafeOwnerState =>
+        this.applyOwnerActions(state, actions.slice(0, index));
+
+    /**
+     * Checks whether an address can be added as owner of a Safe, as the Safe contract does.
+     * @param address - Address to add as owner.
+     * @param owners - Owners of the Safe when the address is added.
+     * @param safeAddress - Address of the Safe.
+     * @returns Why the address cannot be added, or undefined when it can.
+     */
+    getNewOwnerError = (
+        address: string | undefined,
+        owners: string[],
+        safeAddress: string,
+    ): SafeNewOwnerError | undefined => {
+        if (
+            address == null ||
+            !addressUtils.isAddress(address, { strict: true })
+        ) {
+            return SafeNewOwnerError.INVALID_ADDRESS;
+        }
+
+        const isReservedAddress = [
+            zeroAddress,
+            safeOwnerListSentinel,
+            safeAddress,
+        ].some((reserved) => addressUtils.isAddressEqual(reserved, address));
+
+        if (isReservedAddress) {
+            return SafeNewOwnerError.RESERVED_ADDRESS;
+        }
+
+        if (this.isOwner(owners, address)) {
+            return SafeNewOwnerError.ALREADY_OWNER;
+        }
+
+        return undefined;
+    };
+
+    /**
+     * Checks whether an address is in the given owners.
+     * @param owners - Owners of the Safe.
+     * @param address - Address to check.
+     * @returns True when the address is an owner.
+     */
+    isOwner = (owners: string[], address?: string): boolean =>
+        owners.some((owner) => addressUtils.isAddressEqual(owner, address));
 
     /**
      * Returns the owner before the given one in the Safe's owner list, or the list sentinel for the first owner.
@@ -195,7 +256,8 @@ class SafeOwnerActionUtils {
     ): Hex | undefined => {
         const value = this.getParameterValue(action, name);
 
-        return typeof value === 'string' && addressUtils.isAddress(value)
+        return typeof value === 'string' &&
+            addressUtils.isAddress(value, { strict: true })
             ? (value as Hex)
             : undefined;
     };

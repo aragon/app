@@ -1,18 +1,22 @@
-import { decodeFunctionData, type Hex } from 'viem';
+import { decodeFunctionData, getAddress, type Hex, zeroAddress } from 'viem';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 import {
     type ISafeOwnerActionInput,
     safeOwnerActionUtils,
 } from './safeOwnerActionUtils';
 
 describe('safeOwnerActionUtils', () => {
-    const ownerA = '0x000000000000000000000000000000000000000A';
-    const ownerB = '0x000000000000000000000000000000000000000b';
-    const ownerC = '0x000000000000000000000000000000000000000C';
-    const ownerD = '0x000000000000000000000000000000000000000d';
-    const ownerE = '0x000000000000000000000000000000000000000E';
+    const ownerA = getAddress('0x000000000000000000000000000000000000000a');
+    const ownerB = getAddress('0x000000000000000000000000000000000000000b');
+    const ownerC = getAddress('0x000000000000000000000000000000000000000c');
+    const ownerD = getAddress('0x000000000000000000000000000000000000000d');
+    const ownerE = getAddress('0x000000000000000000000000000000000000000e');
+    const safeAddress = getAddress(
+        '0x00000000000000000000000000000000000000f1',
+    );
 
     const buildAction = (
         type: string,
@@ -121,6 +125,95 @@ describe('safeOwnerActionUtils', () => {
             );
 
             expect(result).toEqual(initialState);
+        });
+    });
+
+    describe('getStateBefore', () => {
+        it('replays the actions preceding the given index only', () => {
+            const actions = [
+                addOwner(ownerD, 3),
+                removeOwner(ownerA, 2),
+                swapOwner(ownerB, ownerE),
+            ];
+
+            const result = safeOwnerActionUtils.getStateBefore(
+                initialState,
+                actions,
+                2,
+            );
+
+            expect(result).toEqual({
+                owners: [ownerD, ownerB, ownerC],
+                threshold: 2,
+            });
+        });
+    });
+
+    describe('getNewOwnerError', () => {
+        it('accepts an address that is not an owner yet', () => {
+            expect(
+                safeOwnerActionUtils.getNewOwnerError(
+                    ownerD,
+                    initialState.owners,
+                    safeAddress,
+                ),
+            ).toBeUndefined();
+        });
+
+        it.each([undefined, '', 'not-an-address', ownerD.replace('d', 'D')])(
+            'rejects %s as an invalid address',
+            (address) => {
+                expect(
+                    safeOwnerActionUtils.getNewOwnerError(
+                        address,
+                        initialState.owners,
+                        safeAddress,
+                    ),
+                ).toEqual(SafeNewOwnerError.INVALID_ADDRESS);
+            },
+        );
+
+        it.each([zeroAddress, safeOwnerListSentinel, safeAddress])(
+            'rejects the reserved address %s',
+            (address) => {
+                expect(
+                    safeOwnerActionUtils.getNewOwnerError(
+                        address,
+                        initialState.owners,
+                        safeAddress,
+                    ),
+                ).toEqual(SafeNewOwnerError.RESERVED_ADDRESS);
+            },
+        );
+
+        it('rejects an address that is already an owner', () => {
+            expect(
+                safeOwnerActionUtils.getNewOwnerError(
+                    ownerB.toLowerCase(),
+                    initialState.owners,
+                    safeAddress,
+                ),
+            ).toEqual(SafeNewOwnerError.ALREADY_OWNER);
+        });
+    });
+
+    describe('isOwner', () => {
+        it('compares the addresses case-insensitively', () => {
+            expect(
+                safeOwnerActionUtils.isOwner(
+                    initialState.owners,
+                    ownerC.toLowerCase(),
+                ),
+            ).toBe(true);
+        });
+
+        it('returns false for an address that is not an owner or no address', () => {
+            expect(
+                safeOwnerActionUtils.isOwner(initialState.owners, ownerD),
+            ).toBe(false);
+            expect(
+                safeOwnerActionUtils.isOwner(initialState.owners, undefined),
+            ).toBe(false);
         });
     });
 

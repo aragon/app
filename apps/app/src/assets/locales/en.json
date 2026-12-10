@@ -408,6 +408,46 @@
           "removedCount": "-{{count}} members",
           "summary": "Summary"
         }
+      },
+      "safe": {
+        "composer": {
+          "groupName": "Safe",
+          "addOwnerActionName": "Add owner",
+          "removeOwnerActionName": "Remove owner",
+          "swapOwnerActionName": "Swap owner"
+        },
+        "safeAddOwnerActionCreate": {
+          "owner": "New owner"
+        },
+        "safeRemoveOwnerActionCreate": {
+          "owner": "Owner to remove"
+        },
+        "safeSwapOwnerActionCreate": {
+          "oldOwner": "Owner to replace",
+          "newOwner": "New owner"
+        },
+        "safeNewOwnerField": {
+          "placeholder": "ENS or 0x…",
+          "error": {
+            "INVALID_ADDRESS": "Enter a valid address.",
+            "RESERVED_ADDRESS": "This address can't be an owner of the Safe.",
+            "ALREADY_OWNER": "This address is already an owner of the Safe."
+          }
+        },
+        "safeOwnerSelectField": {
+          "error": {
+            "lastOwner": "The Safe's last owner can't be removed."
+          }
+        },
+        "safeThresholdField": {
+          "label": "Threshold",
+          "helpText": "Owner signatures the Safe requires to run a transaction after this change.",
+          "total": "of {{total}} owners"
+        },
+        "safeOwnersStatus": {
+          "loading": "Loading the Safe's owners…",
+          "error": "The Safe's owners could not be loaded."
+        }
       }
     },
     "application": {
