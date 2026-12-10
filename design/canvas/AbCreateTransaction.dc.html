@@ -21,7 +21,7 @@
       <dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
       <div class="wizard-step">
         <x-import component-from-global-scope="AbSigningBoundary">
-        <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" contract="{{contract}}" menu-open="{{menuOpen}}" menu-query="{{menuQuery}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
+        <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" recipient-field="{{recipientField}}" contract="{{contract}}" menu-open="{{menuOpen}}" menu-query="{{menuQuery}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
         </x-import>
         <div class="wizard-step__footer">
           <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
@@ -58,7 +58,7 @@
   <dc-import name="AbSafeReviewDialog" tx="{{tx}}" create="{{yes}}" on-close="{{closeDialog}}" on-done="{{done}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"onNav":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"onNav":{"editor":null},"onCreated":{"editor":null},"recipientField":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: Create transaction for the Northstar Council Safe, from "New transaction" on its Transactions page, so the
 // Transfer action can be tried with the address book's names. The wizard is SafeTransactionFlow.dc.html's (built from main; same app
 // sources: workspaceCreateTransactionPage, layoutWizardCreateWorkspaceTransaction, safeCreateTransactionWizard, safeCreateTransactionDialog),
@@ -78,7 +78,8 @@
 // Transactions page (onNav('transactions'), the app's exitPath); an ENS name typed as recipient resolves through the prototype's mock ENS
 // records (book.ensToAddress: nadia.eth, kofi.eth, …), any other *.eth to a sample address; Done hands the created transaction to
 // onCreated(tx), which queues it on the Safe at nonce 8 and opens the Transactions page.
-// Props: book (AddressBook's book), onNav(target), onCreated(tx).
+// Props: book (AddressBook's book), onNav(target), onCreated(tx), recipientField (AddressBook's tweak: 'picker' for AbAddressInput's picker,
+// '' for the kit's AddressInput).
 window.AbSigningBoundary = window.AbSigningBoundary || ((p) => window.__abSigningAddresses === 'branch' ? React.createElement(GovUiKit.AddressDisplayBoundary, null, p.children) : React.createElement(React.Fragment, null, p.children));
 const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
 const USDC = { symbol: 'USDC', name: 'USD Coin', logo: 'assets/mock/token/usdc.svg', address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', balance: 185000, price: 1, decimals: 6 };
@@ -191,7 +192,7 @@ class Component extends DCLogic {
       : { type: 'Transfer', from: SAFE, to: a.asset.address, value: '0', data: call(a), selector: '0xa9059cbb',
         inputData: { function: 'transfer', contract: a.asset.name, parameters: [{ name: 'to', type: 'address', value: to(a) }, { name: 'value', type: 'uint256', value: units(a).toString() }] } }));
     return {
-      id: 'tx8', nonce: 8, nonceText: '8', tag: '', title: 'Safe transaction', actions,
+      id: 'tx8', nonce: 8, nonceText: '8', tag: '', title: 'Safe transaction', actions, recipients: s.actions.map(to),
       fn: one ? (isEth(s.actions[0]) ? 'Transfer' : 'transfer') : 'multiSend',
       to: one ? (isEth(s.actions[0]) ? to(s.actions[0]) : s.actions[0].asset.address) : '0x9641d764fc13c8B624c04430C7356C1C7C8102e2',
       value: one && isEth(s.actions[0]) ? units(s.actions[0]).toString() : '0',
@@ -220,7 +221,7 @@ class Component extends DCLogic {
     });
     const empty = s.actions.length === 0;
     return {
-      yes: true, no: false, one: 1, onClick: this.click,
+      yes: true, no: false, one: 1, onClick: this.click, recipientField: this.props.recipientField,
       actionsView, contract: s.contract, menuOpen: s.menuOpen, menuQuery: s.menuQuery, actionCallbacks: this.actionCallbacks,
       showAlert, alertTitle: alertKey[e.status], alertText: alertDesc[e.status],
       footerDropdown: !empty, footerDisabled: empty, nextVariant: showAlert ? 'critical' : 'primary',

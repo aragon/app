@@ -89,7 +89,7 @@ body{margin:0}
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"actions":{"editor":null},"menuOpen":{"editor":null},"menuQuery":{"editor":null},"callbacks":{"editor":null},"$preview":{"width":1216,"height":700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"actions":{"editor":null},"menuOpen":{"editor":null},"menuQuery":{"editor":null},"callbacks":{"editor":null},"recipientField":{"editor":null},"$preview":{"width":1216,"height":700}}'>
 // Step body of the create-Safe-transaction wizard, "Add actions" (apps/app: modules/safe/components/safeCreateTransactionWizard ->
 // governance/components/proposalActionsEditor + actionComposer, with no DAO). Adapted from CreateProposalFlowActions: the menu offers "Add contract address"
 // "Transfer" (any asset of the Safe, picked in the asset dialog) and, once a contract is added, its transfer function; that card has the
@@ -105,6 +105,8 @@ body{margin:0}
 //   menuOpen   boolean: the "Action" autocomplete is open (replaces the buttons).   menuQuery: its search text.
 //   callbacks  { openMenu, closeMenu, query(v), pick(kind), openAsset(i), amount(i, v), max(i), recipient(i, v), accept(i, resolved),
 //              blur(i, field), edit(i), remove(i), move(i, dir), removeAll() }.
+//   recipientField  'picker': the Recipient is AbAddressInput's window.AbAddressInputField instead of the kit's AddressInput (props: label,
+//              helpText, value, acceptedAddress, onChange, onAccept, onBlur, alert, variant); AddressBook passes it with its recipientField tweak.
 // The kit's action item reads a react-hook-form context the canvas has none of: PwFormScope provides one. The Transfer form is a
 // React component (the item takes it as a prop) that reads the part's current props through window.__CPA.
 window.PwFormScope = (props) => { const m = ReactHookForm.useForm(); return React.createElement(ReactHookForm.FormProvider, m, props.children); };
@@ -124,7 +126,13 @@ const TransferForm = (() => {
       h('p', null, fiat));
     const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-phrase', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     const addr = a.recipientAddress;
-    const recipient = a.recipientResolved
+    // recipientField (prop): a component that replaces the kit's AddressInput (AddressBook's recipient picker, AbAddressInput).
+    const Field = S.recipientField === 'picker' ? window.AbAddressInputField : null;
+    const recipient = Field
+      ? h(Field, { label: 'Recipient', helpText: 'The address to transfer assets to.', value: a.recipient ?? '', acceptedAddress: addr,
+          onChange: (v) => cb.recipient && cb.recipient(i, v ?? ''), onAccept: (v) => cb.accept && cb.accept(i, v), onBlur: () => cb.blur && cb.blur(i, 'recipient'),
+          alert: err.recipient ? { message: err.recipient, variant: 'critical' } : undefined, variant: err.recipient ? 'critical' : 'default' })
+      : a.recipientResolved
       ? h(K.InputContainer, { id: 'recipientInput', label: 'Recipient', helpText: 'The address to transfer assets to.' },
           h('div', { className: 'ml-related shrink-0' }, h(K.MemberAvatar, { address: addr, chainId: 1 })),
           h('textarea', { className: 'min-h-11 resize-none px-3! size-full rounded-xl bg-transparent py-inset-item-flat caret-surface-secondary outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.edit && cb.edit(i) }),
@@ -148,7 +156,7 @@ class Component extends DCLogic {
     const p = this.props, cb = p.callbacks || {}, h = React.createElement, K = GovUiKit;
     const call = (fn, ...a) => (fn ? fn(...a) : undefined);
     const list = p.actions || [];
-    window.__CPA = { actions: list, cb };
+    window.__CPA = { actions: list, cb, recipientField: p.recipientField };
     const items = list.map((a, i) => {
       const asset = a.asset;
       const isToken = asset && asset.symbol !== 'ETH';

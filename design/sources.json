@@ -83,6 +83,12 @@
                 "apps/app/src/modules/safe/dialogs/safeTransactionReviewDialog/**"
             ]
         },
+        "AbAddressInput": {
+            "sources": [
+                "packages/gov-ui-kit/src/modules/components/addressInput/**",
+                "apps/app/src/modules/finance/components/transferAssetForm/**"
+            ]
+        },
         "AbCreateTransaction": {
             "route": "/workspace/[workspaceId]/[accountId]/create/transaction",
             "sources": [

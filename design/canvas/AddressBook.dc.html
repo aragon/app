@@ -17,7 +17,7 @@
 <x-import component-from-global-scope="GovUiKit.AddressResolutionProvider" entries="{{entries}}" resolve="{{resolve}}" on-edit="{{edit}}">
 <x-import component-from-global-scope="GovUiKit.AddressNetworkProvider" chain-id="{{routeChainId}}">
 <sc-if value="{{show.createTransaction}}" hint-placeholder-val="{{false}}">
-  <dc-import name="AbCreateTransaction" book="{{book}}" on-nav="{{nav}}" on-created="{{createTx}}" hint-size="100%,900px"></dc-import>
+  <dc-import name="AbCreateTransaction" book="{{book}}" recipient-field="{{recipientField}}" on-nav="{{nav}}" on-created="{{createTx}}" hint-size="100%,900px"></dc-import>
 </sc-if>
 <sc-if value="{{notWizard}}" hint-placeholder-val="{{true}}">
 <div class="app-page app-page--sidebar ab-frame">
@@ -72,6 +72,7 @@
 <sc-if value="{{dialog.remove}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbRemoveNameDialog" book="{{book}}" alias="{{removeAlias}}" on-remove="{{removeName}}" on-close="{{closeDialog}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<dc-import name="AbAddressInput" book="{{book}}" hint-size="1px,1px"></dc-import>
 <sc-if value="{{contactCard}}" hint-placeholder-val="{{false}}">
   <dc-import name="AbContactCard" book="{{book}}" chain-id="{{cardChainId}}" actions-off="{{cardActionsOff}}" on-edit-contact="{{editContact}}" hint-size="1px,1px"></dc-import>
 </sc-if>
@@ -82,7 +83,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"signingAddresses":{"editor":"enum","options":["main","branch"],"default":"main"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"entries":{"editor":"enum","options":["populated","empty","warnings"],"default":"populated"},"popoverLayout":{"editor":"enum","options":["kit","contactCard"],"default":"contactCard"},"addressField":{"editor":"enum","options":["inputText","addressInput"],"default":"addressInput"},"contactRow":{"editor":"enum","options":["branch","list"],"default":"list"},"sourceMarks":{"editor":"enum","options":["none","marks"],"default":"none"},"signingAddresses":{"editor":"enum","options":["main","branch"],"default":"main"},"recipientField":{"editor":"enum","options":["kit","picker"],"default":"picker"},"$preview":{"width":1440,"height":900}}'>
 // Address book prototype: the address book of branch f/address-book in the workspace of the Workspace prototype (Meridian Ecosystem,
 // its four accounts and their members). One artboard; the address book lives in `state.aliases`, so a name saved or removed anywhere
 // shows at once on every page, in the popover and in the dialogs.
@@ -113,6 +114,9 @@
 // Try in the name dialog: a name such as "0x team" (warning), "0xAbC123", "AbC1…dEf2", "treasury.eth", "Official ops", "Treasury ops" for
 // another address (same name), a network other than Ethereum (then the address shows "Base" and a warning); in Add address paste
 // 0x865f000000000000000000000000000000ffe089, which starts and ends like Treasury ops (look-alike warning).
+// Tweak `recipientField` (also ?recipientField=): kit (the branch: the Transfer form's Recipient is the kit's AddressInput) | picker
+// (default; DESIGN PROPOSAL v1, AbAddressInput: a searchable list of recents, accounts, contacts and ENS names). Recents start with two
+// recipients and gain the recipients of each transfer created here.
 // Every selectable network of the app's NetworkInput, in networkDefinitions `order` (none is disabled). Robinhood's id is a mock.
 const NETS = [
   { key: 'sepolia', id: 11155111, name: 'Ethereum Sepolia', logo: 'assets/networks/sepolia.svg', tag: 'Testnet' },
@@ -270,6 +274,7 @@ class Component extends DCLogic {
       if (q.get('contactRow')) s.contactRowQuery = q.get('contactRow');
       if (q.get('sourceMarks')) s.sourceMarksQuery = q.get('sourceMarks');
       if (q.get('signingAddresses')) s.signingQuery = q.get('signingAddresses');
+      if (q.get('recipientField')) s.recipientFieldQuery = q.get('recipientField');
       return s;
     } catch (e) { return {}; }
   }
@@ -279,7 +284,8 @@ class Component extends DCLogic {
     const kind = q.entriesQuery || props.entries || 'populated';
     this.state = Object.assign({
       page: 'members', scope: 'all', param: '', wallet: 'connected', dialog: '', nameCtx: null, removeKey: '', reviewId: '',
-      reviewReadOnly: false, kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, created: []
+      reviewReadOnly: false, kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, created: [],
+      recents: [M[3], '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05']
     }, q);
     this.memo = {};
   }
@@ -407,7 +413,10 @@ class Component extends DCLogic {
       ensToAddress: (name) => { const n = String(name || '').toLowerCase(); const hit = Object.keys(ens).find((a) => ens[a] && ens[a].toLowerCase() === n); return hit ? checksum(hit) : ''; },
       suggestName: (address) => this.ensSuggestion(address),
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
-      workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases
+      workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases,
+      // The recipient picker (AbAddressInput): the mock ENS records as a list, this session's recent recipients and their × button.
+      ensRecords: Object.keys(ens).filter((a) => ens[a]).map((a) => ({ address: checksum(a), name: ens[a] })),
+      recents: s.recents, removeRecent: (address) => this.setState((st) => ({ recents: st.recents.filter((a) => !same(a, address)) }))
     };
   }
   renderVals() {
@@ -444,7 +453,8 @@ class Component extends DCLogic {
     });
     const removeAlias = s.aliases.find((x) => x.address.toLowerCase() + ':' + (x.network || '') === s.removeKey) || null;
     return {
-      yes: true, noRows: [], show, notWizard, active, scope: s.scope, param: s.param, nav: this.nav, book, aliases: s.aliases,
+      yes: true, noRows: [], show, notWizard, active,
+      recipientField: (s.recipientFieldQuery || this.props.recipientField || 'picker') === 'picker' ? 'picker' : '', scope: s.scope, param: s.param, nav: this.nav, book, aliases: s.aliases,
       // AddressBookProvider: the entries, the ENS resolver, the edit button, and the route's network (getRouteChainId: a workspace
       // account route has its account's network, Ethereum here; the all-accounts and admin routes have none).
       entries: this.entries(), resolve: this.resolver(), edit: this.editAddress,
@@ -472,7 +482,8 @@ class Component extends DCLogic {
       openCreate: () => this.nav('createTransaction'),
       // The wizard's Done: the new transaction is queued at the next nonce with the creator's signature (the connected owner, index 0);
       // the Transactions page opens on it. A second one replaces the first (the prototype keeps one created transaction).
-      createTx: (tx) => this.setState((st) => ({ created: [tx], signers: Object.assign({}, st.signers, { [tx.id]: [0] }) }), () => this.nav('transactions')),
+      createTx: (tx) => this.setState((st) => ({ created: [tx], signers: Object.assign({}, st.signers, { [tx.id]: [0] }),
+        recents: (tx.recipients || []).concat(st.recents.filter((a) => !(tx.recipients || []).some((r) => same(r, a)))).slice(0, 6) }), () => this.nav('transactions')),
       approveTx: (id) => this.setState((st) => { const cur = st.signers[id] || []; return cur.indexOf(0) >= 0 ? null : { signers: Object.assign({}, st.signers, { [id]: cur.concat([0]) }) }; })
     };
   }

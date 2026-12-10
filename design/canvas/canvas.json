@@ -966,8 +966,16 @@
       "title": "AbAccountDashboard",
       "page": "address-book"
     },
-    "AbAdmin.dc.html": {
+    "AbAddressInput.dc.html": {
       "x": 1180,
+      "y": 1700,
+      "w": 800,
+      "h": 700,
+      "title": "AbAddressInput",
+      "page": "address-book"
+    },
+    "AbAdmin.dc.html": {
+      "x": 2060,
       "y": 1700,
       "w": 1440,
       "h": 1400,
@@ -975,7 +983,7 @@
       "page": "address-book"
     },
     "AbAdminAddressBook.dc.html": {
-      "x": 2700,
+      "x": 3580,
       "y": 1700,
       "w": 900,
       "h": 600,
@@ -983,7 +991,7 @@
       "page": "address-book"
     },
     "AbContactCard.dc.html": {
-      "x": 3680,
+      "x": 4560,
       "y": 1700,
       "w": 600,
       "h": 400,
@@ -991,7 +999,7 @@
       "page": "address-book"
     },
     "AbCreateTransaction.dc.html": {
-      "x": 4360,
+      "x": 5240,
       "y": 1700,
       "w": 1440,
       "h": 900,
@@ -999,7 +1007,7 @@
       "page": "address-book"
     },
     "AbDashboard.dc.html": {
-      "x": 5880,
+      "x": 6760,
       "y": 1700,
       "w": 1100,
       "h": 1100,
@@ -1007,7 +1015,7 @@
       "page": "address-book"
     },
     "AbMember.dc.html": {
-      "x": 7060,
+      "x": 7940,
       "y": 1700,
       "w": 1440,
       "h": 2400,
@@ -1015,15 +1023,15 @@
       "page": "address-book"
     },
     "AbMembers.dc.html": {
-      "x": 8580,
-      "y": 1700,
+      "x": 0,
+      "y": 4220,
       "w": 1100,
       "h": 1100,
       "title": "AbMembers",
       "page": "address-book"
     },
     "AbPermissions.dc.html": {
-      "x": 0,
+      "x": 1180,
       "y": 4220,
       "w": 1440,
       "h": 1100,
@@ -1031,7 +1039,7 @@
       "page": "address-book"
     },
     "AbSafeTransactions.dc.html": {
-      "x": 1520,
+      "x": 2700,
       "y": 4220,
       "w": 1440,
       "h": 1400,
@@ -1039,7 +1047,7 @@
       "page": "address-book"
     },
     "AbNameAddressDialog.dc.html": {
-      "x": 3040,
+      "x": 4220,
       "y": 4220,
       "w": 1440,
       "h": 900,
@@ -1047,7 +1055,7 @@
       "page": "address-book"
     },
     "AbRemoveNameDialog.dc.html": {
-      "x": 4560,
+      "x": 5740,
       "y": 4220,
       "w": 1440,
       "h": 900,
@@ -1055,7 +1063,7 @@
       "page": "address-book"
     },
     "AbSafeReviewDialog.dc.html": {
-      "x": 6080,
+      "x": 7260,
       "y": 4220,
       "w": 1440,
       "h": 900,
@@ -1178,6 +1186,7 @@
     "WrapFlowOnboardDialog.dc.html",
     "WrapFlowTxDialog.dc.html",
     "AbAccountDashboard.dc.html",
+    "AbAddressInput.dc.html",
     "AbAdmin.dc.html",
     "AbAdminAddressBook.dc.html",
     "AbContactCard.dc.html",
