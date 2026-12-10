@@ -3,6 +3,17 @@ import type { FieldErrors } from 'react-hook-form';
 import { formErrorUtils } from './formErrorUtils';
 
 describe('formErrorUtils', () => {
+    describe('normalisePath', () => {
+        it.each([
+            ['actions.[0].amount', 'actions.0.amount'],
+            ['actions[0].amount', 'actions.0.amount'],
+            ['actions.0.amount', 'actions.0.amount'],
+            ['a.[1].b.[22].c', 'a.1.b.22.c'],
+        ])('writes %s as %s', (path, expected) => {
+            expect(formErrorUtils.normalisePath(path)).toBe(expected);
+        });
+    });
+
     describe('getErrorEntries', () => {
         it('returns the path of every field with an error, in nested objects and lists, with its registered element', () => {
             const ref = document.createElement('input');
@@ -24,7 +35,7 @@ describe('formErrorUtils', () => {
             ]);
         });
 
-        it('leaves out the error of a whole list', () => {
+        it('names the error of a whole list <list>.root', () => {
             const errors = {
                 actions: {
                     root: { type: 'minLength', message: '' },
@@ -34,7 +45,7 @@ describe('formErrorUtils', () => {
 
             expect(
                 formErrorUtils.getErrorEntries(errors).map(({ path }) => path),
-            ).toEqual(['actions.0.amount']);
+            ).toEqual(['actions.0.amount', 'actions.root']);
         });
     });
 
@@ -99,6 +110,93 @@ describe('formErrorUtils', () => {
 
             expect(custom).toHaveFocus();
             expect(scrollIntoView.mock.contexts).toEqual([custom]);
+        });
+
+        it('finds the error of a whole list by the element named after the list', () => {
+            document.body.innerHTML = `
+                <form>
+                    <div name="permissionSelectors"><button type="button">Remove</button></div>
+                    <input name="title" />
+                </form>`;
+            const errors = {
+                permissionSelectors: { root: error },
+                title: error,
+            } as unknown as FieldErrors;
+
+            formErrorUtils.focusFirstError(errors);
+
+            expect(screen.getByRole('button')).toHaveFocus();
+            expect(scrollIntoView.mock.contexts).toEqual([
+                document.querySelector('[name="permissionSelectors"]'),
+            ]);
+        });
+
+        it('finds a field by the element useFormField marked with its path', () => {
+            document.body.innerHTML = `
+                <form>
+                    <div data-form-field="actions.0.gauge"><button type="button">Select gauge</button></div>
+                    <input name="title" />
+                </form>`;
+            // react-hook-form keeps a proxy, not the element, as the ref of a `useController` field.
+            const errors = {
+                actions: [{ gauge: { ...error, ref: { focus: jest.fn() } } }],
+                title: error,
+            } as unknown as FieldErrors;
+
+            formErrorUtils.focusFirstError(errors);
+
+            expect(screen.getByRole('button')).toHaveFocus();
+        });
+
+        it('skips a control with no box, such as a hidden file input, for the next shown one', () => {
+            document.body.innerHTML = `
+                <div name="upload">
+                    <input type="file" id="file" />
+                    <button type="button">Upload</button>
+                </div>`;
+            const file = document.getElementById('file');
+            Element.prototype.getClientRects = function (this: Element) {
+                return (this === file ? [] : [{}]) as unknown as DOMRectList;
+            };
+
+            formErrorUtils.focusFirstError({
+                upload: error,
+            } as unknown as FieldErrors);
+
+            expect(screen.getByRole('button')).toHaveFocus();
+        });
+
+        it('focuses a field element set to tabindex -1 itself, not the destructive control inside it', () => {
+            document.body.innerHTML = `
+                <form>
+                    <fieldset name="permissionSelectors" tabindex="-1">
+                        <button type="button">Remove</button>
+                    </fieldset>
+                </form>`;
+
+            formErrorUtils.focusFirstError({
+                permissionSelectors: { root: error },
+            } as unknown as FieldErrors);
+
+            const list = document.querySelector('fieldset');
+            expect(list).toHaveFocus();
+            expect(screen.getByRole('button')).not.toHaveFocus();
+            expect(scrollIntoView.mock.contexts).toEqual([list]);
+        });
+
+        it('finds a field named with a bracketed index, as the action forms name theirs', () => {
+            document.body.innerHTML = `
+                <form>
+                    <div data-form-field="actions.[0].amount"><input id="amount" /></div>
+                    <input name="actions[1].receiver" />
+                </form>`;
+            const errors = {
+                actions: [{ amount: error }, { receiver: error }],
+            } as unknown as FieldErrors;
+
+            formErrorUtils.focusFirstError(errors);
+
+            expect(document.getElementById('amount')).toHaveFocus();
         });
 
         it('ignores a registered element outside the container', () => {

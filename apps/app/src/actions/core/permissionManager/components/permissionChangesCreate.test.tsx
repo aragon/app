@@ -5,6 +5,7 @@ import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
 import { encodeFunctionData, zeroAddress } from 'viem';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { ReactQueryWrapper } from '@/shared/testUtils';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { PermissionChangesCreate } from './permissionChangesCreate';
 
@@ -345,5 +346,33 @@ describe('<PermissionChangesCreate /> component', () => {
         await user.click(screen.getByRole('button', { name: /addChange/ }));
 
         expect(screen.queryByText(/emptyRowsRequired/)).not.toBeInTheDocument();
+    });
+
+    it('scrolls to the empty-rows error and focuses "Add change" when a submit fails on it', async () => {
+        const scrollIntoView = jest.fn();
+        const originalGetClientRects = Element.prototype.getClientRects;
+        Element.prototype.scrollIntoView = scrollIntoView;
+        // jsdom has no layout: every element gets a box.
+        Element.prototype.getClientRects = () => [{}] as unknown as DOMRectList;
+        render(createTestComponent([]));
+
+        await act(async () => {
+            await formMethods?.handleSubmit(
+                () => undefined,
+                (errors) => formErrorUtils.focusFirstError(errors),
+            )();
+        });
+
+        const addChange = screen.getByRole('button', { name: /addChange/ });
+        expect(addChange).toHaveFocus();
+        expect(scrollIntoView.mock.contexts).toEqual([
+            document.querySelector(
+                '[data-form-field="actions.0.inputData.parameters.0.value"]',
+            ),
+        ]);
+        expect(scrollIntoView.mock.contexts[0]).toContainElement(
+            screen.getByText(/emptyRowsRequired/),
+        );
+        Element.prototype.getClientRects = originalGetClientRects;
     });
 });

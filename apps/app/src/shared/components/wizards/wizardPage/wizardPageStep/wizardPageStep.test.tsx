@@ -67,19 +67,12 @@ describe('<WizardPageStep /> component', () => {
         },
     );
 
-    it('renders a validation error when the wizard-footer utility returns error feedback', () => {
+    it('renders no validation alert, the errors showing at their fields', () => {
         useWizardFooterSpy.mockReturnValue({
-            validationStatus: 'required',
             displayValidationError: true,
         } as Wizard.IUseWizardFooterReturn);
         render(createTestComponent());
-        expect(screen.getByRole('alert')).toBeInTheDocument();
-        expect(
-            screen.getByText(/wizardPage.step.error.required.title/),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText(/wizardPage.step.error.required.description/),
-        ).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('renders a back button to go to the previous step when current step is not the first', async () => {

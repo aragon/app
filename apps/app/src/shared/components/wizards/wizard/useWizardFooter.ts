@@ -1,35 +1,13 @@
 import type { ButtonVariant } from '@aragon/gov-ui-kit';
 import { useCallback } from 'react';
-import { type FieldErrors, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { useTranslations } from '../../translationsProvider';
 import { useWizardContext } from './wizardProvider';
 
-const getValidationStatus = (errors: FieldErrors) => {
-    const requiredErrors = Object.keys(errors).filter(
-        (key) => errors[key]?.type === 'required',
-    );
-    const invalidErrors = Object.keys(errors).filter(
-        (key) => errors[key]?.type !== 'required',
-    );
-
-    if (!(requiredErrors.length || invalidErrors.length)) {
-        return 'valid';
-    }
-
-    return requiredErrors.length > 0 && invalidErrors.length > 0
-        ? 'invalid-required'
-        : requiredErrors.length > 0
-          ? 'required'
-          : 'invalid';
-};
-
 export interface IUseWizardFooterReturn {
     /**
-     * String representing the current form validation status.
-     */
-    validationStatus: string;
-    /**
-     * Defines if the form should display a validation error or not.
+     * Whether a submit has found errors that are not fixed yet: the submit button shows them (critical variant). The
+     * errors themselves show at their fields, and a failed submit scrolls to the first.
      */
     displayValidationError: boolean;
     /**
@@ -58,8 +36,8 @@ export const useWizardFooter = (): IUseWizardFooterReturn => {
     const { formState, clearErrors } = useFormContext();
     const { isSubmitted, errors } = formState;
 
-    const validationStatus = getValidationStatus(errors);
-    const displayValidationError = isSubmitted && validationStatus !== 'valid';
+    const displayValidationError =
+        isSubmitted && Object.keys(errors).length > 0;
 
     const submitVariant = displayValidationError
         ? 'critical'
@@ -78,7 +56,6 @@ export const useWizardFooter = (): IUseWizardFooterReturn => {
     }, [clearErrors, previousStep]);
 
     return {
-        validationStatus,
         displayValidationError,
         submitVariant,
         submitLabel: processedSubmitLabel,
