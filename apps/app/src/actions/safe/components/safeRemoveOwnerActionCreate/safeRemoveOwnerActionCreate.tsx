@@ -1,0 +1,96 @@
+'use client';
+
+import {
+    type IProposalActionComponentProps,
+    invariant,
+} from '@aragon/gov-ui-kit';
+import { useWatch } from 'react-hook-form';
+import type { IProposalAction } from '@/modules/governance/api/governanceService';
+import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
+import { useTranslations } from '@/shared/components/translationsProvider';
+import { useSafeOwnerActionInputData } from '../../hooks/useSafeOwnerActionInputData';
+import { useSafeOwnerActionPrepare } from '../../hooks/useSafeOwnerActionPrepare';
+import { useSafeOwnersAtAction } from '../../hooks/useSafeOwnersAtAction';
+import { SafeActionType } from '../../types/enum/safeActionType';
+import {
+    SafeOwnerSelectField,
+    SafeOwnersStatus,
+    SafeThresholdField,
+} from '../safeOwnerActionFields';
+
+export interface ISafeRemoveOwnerActionCreateProps
+    extends IProposalActionComponentProps<
+        IProposalActionData<IProposalAction, unknown>
+    > {}
+
+const translationKey = 'app.actions.safe.safeRemoveOwnerActionCreate';
+
+export const SafeRemoveOwnerActionCreate: React.FC<
+    ISafeRemoveOwnerActionCreateProps
+> = (props) => {
+    const { action, index, chainId } = props;
+
+    invariant(
+        chainId != null,
+        'SafeRemoveOwnerActionCreate: chainId must be set.',
+    );
+
+    const { t } = useTranslations();
+
+    const fieldPrefix = `actions.[${index.toString()}]`;
+    // A Safe only changes its owners from a call to itself: the action targets the Safe it is composed for.
+    const safeAddress = action.to;
+
+    const { stateBefore, isError, getStateBefore } = useSafeOwnersAtAction({
+        index,
+        safeAddress,
+        chainId,
+    });
+
+    const owner = useWatch<Record<string, string | undefined>>({
+        name: `${fieldPrefix}.owner`,
+    });
+    const threshold = useWatch<Record<string, number | undefined>>({
+        name: `${fieldPrefix}.threshold`,
+    });
+
+    useSafeOwnerActionInputData({
+        fieldPrefix,
+        actionType: SafeActionType.REMOVE_OWNER,
+        ownersBefore: stateBefore?.owners,
+        owner,
+        threshold,
+    });
+    useSafeOwnerActionPrepare({
+        actionType: SafeActionType.REMOVE_OWNER,
+        chainId,
+    });
+
+    if (stateBefore == null) {
+        return <SafeOwnersStatus isError={isError} />;
+    }
+
+    const { owners, threshold: thresholdBefore } = stateBefore;
+    const ownersAfter = owners.length - 1;
+
+    return (
+        <div className="flex w-full flex-col gap-section">
+            <SafeOwnerSelectField
+                chainId={chainId}
+                fieldPrefix={fieldPrefix}
+                getStateBefore={getStateBefore}
+                isRemoved={true}
+                label={t(`${translationKey}.owner`)}
+                name="owner"
+                owners={owners}
+            />
+            {ownersAfter > 0 && (
+                <SafeThresholdField
+                    defaultValue={Math.min(thresholdBefore, ownersAfter)}
+                    fieldPrefix={fieldPrefix}
+                    total={ownersAfter}
+                />
+            )}
+        </div>
+    );
+};
