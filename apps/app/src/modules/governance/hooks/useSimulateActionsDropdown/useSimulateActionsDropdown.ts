@@ -5,6 +5,7 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWizardPageStepDropdownItem } from '@/shared/components/wizards/wizardPage';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import type { ICreateProposalFormData } from '../../components/createProposalForm';
 import { useCreateProposalFormContext } from '../../components/createProposalForm/createProposalFormProvider';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
@@ -47,7 +48,7 @@ export const useSimulateActionsDropdown = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
-    const { trigger, getValues } = useFormContext();
+    const { trigger, getValues, formState } = useFormContext();
     const { prepareActions } = useCreateProposalFormContext();
 
     const { tenderlySupport } = networkDefinitions[network];
@@ -61,9 +62,16 @@ export const useSimulateActionsDropdown = (
             return;
         }
 
-        // Prevent running simulation if the form is invalid.
+        // Prevent running simulation if the form is invalid, and show the first error as a submit does. `trigger`
+        // validates without moving the focus.
         const isValid = await trigger();
         if (!isValid) {
+            window.requestAnimationFrame(() =>
+                formErrorUtils.focusFirstError(
+                    formState.errors,
+                    document.getElementById(formId) ?? document,
+                ),
+            );
             return;
         }
 
@@ -90,6 +98,7 @@ export const useSimulateActionsDropdown = (
         target,
         trigger,
         getValues,
+        formState,
         prepareActions,
         network,
         formId,
