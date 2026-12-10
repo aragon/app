@@ -110,4 +110,17 @@ describe('address utils', () => {
             expect(addressUtils.isAddressEqual(undefined, undefined)).toBeFalsy();
         });
     });
+
+    describe('isNativeToken', () => {
+        it('is true for the zero address, the native token', () => {
+            expect(addressUtils.isNativeToken('0x0000000000000000000000000000000000000000')).toBeTruthy();
+        });
+
+        it('is false for any other address, a value that is not an address, or none', () => {
+            expect(addressUtils.isNativeToken('0x6B175474E89094C44Da98b954EedeAC495271d0F')).toBeFalsy();
+            expect(addressUtils.isNativeToken('0x00')).toBeFalsy();
+            expect(addressUtils.isNativeToken('not an address')).toBeFalsy();
+            expect(addressUtils.isNativeToken(undefined)).toBeFalsy();
+        });
+    });
 });

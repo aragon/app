@@ -205,12 +205,8 @@ describe('addressLabelUtils', () => {
             });
         });
 
-        it('fails an entry whose workspace or network text is unsafe', () => {
+        it('fails an entry whose workspace text is unsafe', () => {
             expect(checkLabel({ label: 'A', source: 'other-workspace', sourceLabel: 'W​' })).toEqual({
-                ok: false,
-                isAddressLike: false,
-            });
-            expect(checkLabel({ label: 'A', source: 'workspace', networkLabel: 'N › x' })).toEqual({
                 ok: false,
                 isAddressLike: false,
             });

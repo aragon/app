@@ -62,7 +62,7 @@ describe('<AddressOutput /> component', () => {
     });
 
     it('renders the given label', () => {
-        render(createTestComponent({ name: 'vitalik.eth' }));
+        render(createTestComponent({ name: { label: 'vitalik.eth' } }));
         expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
     });
 
@@ -105,7 +105,7 @@ describe('<AddressOutput /> component', () => {
 
     it('shows the same checksummed address in the popover whatever the label is', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ popover: true, name: 'vitalik.eth' }));
+        render(createTestComponent({ popover: true, name: { label: 'vitalik.eth' } }));
 
         await user.hover(screen.getByRole('button', { name: 'vitalik.eth, show address' }));
 
@@ -148,8 +148,8 @@ describe('<AddressOutput /> component', () => {
 
     it('warns the developer once when an override label fails the checks', () => {
         const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-        render(createTestComponent({ name: 'Vault 0x9876543' }));
-        render(createTestComponent({ name: 'Vault 0x9876543' }));
+        render(createTestComponent({ name: { label: 'Vault 0x9876543' } }));
+        render(createTestComponent({ name: { label: 'Vault 0x9876543' } }));
         expect(warn).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('Vault 0x9876543'));
         warn.mockRestore();
@@ -183,7 +183,7 @@ describe('<AddressOutput /> component', () => {
 
     it('opens the popover on hover with no interactive control when hasInteractiveAncestor is set', async () => {
         const user = userEvent.setup();
-        render(createTestComponent({ hasInteractiveAncestor: true, name: 'vitalik.eth' }));
+        render(createTestComponent({ hasInteractiveAncestor: true, name: { label: 'vitalik.eth' } }));
 
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
         await user.hover(screen.getByText('vitalik.eth'));

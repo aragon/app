@@ -4,6 +4,7 @@ import {
     AddressOutput,
     addressUtils,
     DefinitionList,
+    type IAddressName,
     useFallbackName,
 } from '@aragon/gov-ui-kit';
 import { useSmartContractAbi } from '@/modules/governance/api/smartContractService';
@@ -20,10 +21,10 @@ export interface IPermissionEntityItemProps {
      */
     address: string;
     /**
-     * Resolved name of the address, e.g. the DAO name, a plugin name or a sentinel.
+     * Resolved name of the address, e.g. the DAO name, a plugin name or a sentinel, with where it comes from.
      * Left out when the address resolves to nothing but itself.
      */
-    label?: string;
+    label?: IAddressName;
     /**
      * Block-explorer link for the address.
      */
@@ -46,7 +47,8 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
     const { term, address, label, href, network } = props;
 
     const truncatedAddress = addressUtils.truncateAddress(address);
-    const resolvedLabel = label !== truncatedAddress ? label : undefined;
+    const resolvedLabel =
+        label != null && label.label !== truncatedAddress ? label : undefined;
     const chainId =
         network == null ? undefined : networkDefinitions[network].id;
 
@@ -62,7 +64,12 @@ export const PermissionEntityItem: React.FC<IPermissionEntityItemProps> = (
                 address={address}
                 chainId={chainId}
                 href={href}
-                name={resolvedLabel ?? contractName}
+                name={
+                    resolvedLabel ??
+                    (contractName == null
+                        ? undefined
+                        : { label: contractName, source: 'contract' })
+                }
             />
         </DefinitionList.Item>
     );

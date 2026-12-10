@@ -2,6 +2,7 @@ import type React from 'react';
 import {
     AddressOutput,
     AvatarIcon,
+    addressName,
     addressUtils,
     DataList,
     Heading,
@@ -33,6 +34,12 @@ export type IDaoDataListItemStructureProps = IDataListItemProps & {
      */
     ens?: string;
     /**
+     * Whether the address opens its popover, as `popover` on `AddressOutput`. Turn it off for an address that does not
+     * exist yet, such as one predicted before its deployment.
+     * @default true
+     */
+    addressPopover?: boolean;
+    /**
      * The network on which the DAO operates.
      */
     network?: string;
@@ -43,7 +50,17 @@ export type IDaoDataListItemStructureProps = IDataListItemProps & {
 };
 
 export const DaoDataListItemStructure: React.FC<IDaoDataListItemStructureProps> = (props) => {
-    const { name, logoSrc, description, network, address, ens, isExternal, ...otherProps } = props;
+    const {
+        name,
+        logoSrc,
+        description,
+        network,
+        address,
+        ens,
+        addressPopover = true,
+        isExternal,
+        ...otherProps
+    } = props;
 
     const truncatedAddress = addressUtils.truncateAddress(address);
     const addressLine = ens ?? truncatedAddress;
@@ -60,7 +77,12 @@ export const DaoDataListItemStructure: React.FC<IDaoDataListItemStructureProps> 
                             {address == null ? (
                                 addressLine
                             ) : (
-                                <AddressOutput address={address} className="truncate" name={ens} />
+                                <AddressOutput
+                                    address={address}
+                                    className="truncate"
+                                    name={addressName(ens, 'ens')}
+                                    popover={addressPopover}
+                                />
                             )}
                         </Heading>
                     )}

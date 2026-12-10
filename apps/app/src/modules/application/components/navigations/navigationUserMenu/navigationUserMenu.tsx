@@ -2,6 +2,7 @@
 
 import {
     AddressOutput,
+    Clipboard,
     Dropdown,
     Icon,
     IconType,
@@ -120,26 +121,33 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                             avatarSrc={avatarSrc}
                             size="md"
                         />
+                        {/* No popover here: a copy button beside the address copies it. */}
                         {displayName == null ? (
-                            <AddressOutput
-                                address={address}
-                                className="type-control text-surface-primary"
-                                href={addressLink}
-                                isExternal={true}
-                            />
+                            <Clipboard copyValue={address}>
+                                <AddressOutput
+                                    address={address}
+                                    className="type-control text-surface-primary"
+                                    href={addressLink}
+                                    isExternal={true}
+                                    popover={false}
+                                />
+                            </Clipboard>
                         ) : (
                             <div className="flex min-w-0 flex-col gap-tight--fixed-2">
                                 <p className="truncate type-control text-surface-primary">
                                     {displayName}
                                 </p>
-                                {/* The address only: the name above is its ENS name; the popover lists its names. */}
-                                <AddressOutput
-                                    address={address}
-                                    className="type-supporting--compact-detail text-surface-secondary"
-                                    href={addressLink}
-                                    isExternal={true}
-                                    mode="address"
-                                />
+                                {/* The address only: the name above is its ENS name. */}
+                                <Clipboard copyValue={address}>
+                                    <AddressOutput
+                                        address={address}
+                                        className="type-supporting--compact-detail text-surface-secondary"
+                                        href={addressLink}
+                                        isExternal={true}
+                                        mode="address"
+                                        popover={false}
+                                    />
+                                </Clipboard>
                             </div>
                         )}
                     </div>

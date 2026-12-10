@@ -3,6 +3,7 @@ import { useContext } from 'react';
 import { mainnet } from 'viem/chains';
 import {
     AddressOutput,
+    AddressWarningIcon,
     Button,
     DataList,
     Dropdown,
@@ -113,14 +114,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                         {contractName ? (
                             <span className="inline-flex items-center gap-x-tight">
                                 {isYourNameElsewhere && (
-                                    <span
-                                        aria-label={coreCopy.addressOutput.sameNameAsYours}
-                                        className="inline-flex shrink-0 text-warning-primary"
-                                        role="img"
-                                        title={coreCopy.addressOutput.sameNameAsYours}
-                                    >
-                                        <Icon icon={IconType.WARNING} size="sm" />
-                                    </span>
+                                    <AddressWarningIcon label={coreCopy.addressOutput.sameNameAsYours} />
                                 )}
                                 <bdi>{revealUnsafeCharacters(contractName)}</bdi>
                             </span>

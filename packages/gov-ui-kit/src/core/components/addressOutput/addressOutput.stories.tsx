@@ -83,7 +83,7 @@ export const Default: Story = {
  * The label stays the display only; the popover shows the same checksummed address whatever the label is.
  */
 export const WithLabel: Story = {
-    args: { address, name: 'vitalik.eth' },
+    args: { address, name: { label: 'vitalik.eth' } },
     render: (props) => (
         <div className="flex h-20 items-end">
             <AddressOutput {...props} />
@@ -212,7 +212,9 @@ const Resolved: React.FC<{
     name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
 }> = ({ entry, chainId, entryChainId, onEdit, text, mode, name, resolve }) => {
-    const output = <AddressOutput address={address} mode={mode} name={name} text={text} />;
+    const output = (
+        <AddressOutput address={address} mode={mode} name={name == null ? undefined : { label: name }} text={text} />
+    );
 
     return (
         <AddressResolutionProvider
@@ -280,16 +282,10 @@ export const YourNameFirst: Story = {
 };
 
 /**
- * A name saved for one network shows only on that network, and the popover says so.
+ * A name saved for one network shows only on that network.
  */
 export const NetworkBound: Story = {
-    render: () => (
-        <Resolved
-            chainId={8453}
-            entry={{ label: 'Base Safe', source: 'workspace', networkLabel: 'Base' }}
-            entryChainId={8453}
-        />
-    ),
+    render: () => <Resolved chainId={8453} entry={{ label: 'Base Safe', source: 'workspace' }} entryChainId={8453} />,
 };
 
 /**

@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import { useContext, useId } from 'react';
 import { mainnet } from 'viem/chains';
 import { useEnsName } from 'wagmi';
-import { AddressOutput, addressUtils, InteractiveAncestorContext, StateSkeletonBar } from '../../../core';
+import { AddressOutput, addressName, addressUtils, InteractiveAncestorContext, StateSkeletonBar } from '../../../core';
 import { AddressResolutionContext } from '../../../core/components/addressResolution/addressResolutionProvider';
 import type { ICompositeAddress, IWeb3ComponentProps } from '../../types';
 import { useGukModulesContext } from '../gukModulesProvider';
@@ -82,7 +82,7 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
                         <AddressOutput
                             address={user.address}
                             className="truncate max-md:hidden"
-                            name={user.name ?? ensName ?? undefined}
+                            name={addressName(user.name, 'profile') ?? addressName(ensName, 'ens')}
                             // The connected wallet is yours: its name is given, so there is nothing to reveal or name.
                             popover={false}
                         />

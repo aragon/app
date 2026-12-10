@@ -148,6 +148,17 @@ describe('<WorkspaceAliasDialog /> component', () => {
         render(createTestComponent());
 
         await userEvent.type(await getAddressInput(), treasury);
+        // Leaving the field keeps the whole address in it: the textarea draws its value, never cut to 0xd8dA…6045.
+        await userEvent.click(getNameInput());
+        expect(await getAddressInput()).toHaveValue(
+            addressUtils.getChecksum(treasury),
+        );
+        // A typed address shows once, in the field: no grey box repeats it.
+        expect(
+            screen.queryByText(addressUtils.getChecksum(treasury), {
+                ignore: 'textarea',
+            }),
+        ).not.toBeInTheDocument();
         await userEvent.type(getNameInput(), 'Treasury');
         await userEvent.click(getSaveButton());
 
@@ -174,7 +185,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         await userEvent.type(await getAddressInput(), 'treasury.eth');
         await userEvent.type(getNameInput(), 'Treasury');
         await waitFor(() => expect(getSaveButton()).toBeEnabled());
-        // The address that is saved shows in full before Save, whatever the field shows.
+        // The field shows the ENS name: the address that is saved shows in full under it before Save.
         expect(
             screen.getByText(addressUtils.getChecksum(treasury)),
         ).toBeInTheDocument();
@@ -190,7 +201,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         useEnsAddressSpy.mockRestore();
     });
 
-    describe('when the ENS lookup answers late', () => {
+    describe('the explorer button of the address field', () => {
         let field: IAddressInputProps | undefined;
 
         beforeEach(() => {
@@ -204,9 +215,41 @@ describe('<WorkspaceAliasDialog /> component', () => {
             field = undefined;
         });
 
+        it("follows the name's network", async () => {
+            const chainId = networkDefinitions[Network.BASE_MAINNET].id;
+            render(createTestComponent({ chainId }));
+            await screen.findByTestId('address-input-stub');
+            expect(field?.chainId).toBe(chainId);
+        });
+
+        it('links nowhere for a name saved for all networks', async () => {
+            render(createTestComponent());
+            await screen.findByTestId('address-input-stub');
+            expect(field?.chainId).toBe(0);
+        });
+    });
+
+    describe('when the ENS lookup answers late', () => {
+        let field: IAddressInputProps | undefined;
+        // The address input calls the first onAccept it was given, as the kit's keeps it in a ref.
+        let firstAccept: IAddressInputProps['onAccept'];
+
+        beforeEach(() => {
+            mockAddressInputStub = (props) => {
+                field = props;
+                firstAccept ??= props.onAccept;
+            };
+        });
+
+        afterEach(() => {
+            mockAddressInputStub = undefined;
+            field = undefined;
+            firstAccept = undefined;
+        });
+
         const type = (value: string) => act(() => field?.onChange?.(value));
         const answer = (value?: IAddressInputResolvedValue) =>
-            act(() => field?.onAccept?.(value));
+            act(() => firstAccept?.(value));
 
         it('drops the answer for a name the field no longer shows', async () => {
             render(createTestComponent());
@@ -546,10 +589,12 @@ describe('<WorkspaceAliasDialog /> component', () => {
             screen.getByText(/workspaceAliasDialog\.warning\.lookAlikeEntered/),
         ).toBeInTheDocument();
         expect(screen.getByText(treasury)).toBeInTheDocument();
-        // The entered address in full: under the field, and in the warning.
+        // The entered address in full: in the field, and in the warning.
         expect(
-            screen.getAllByText(addressUtils.getChecksum(lookAlike)),
-        ).toHaveLength(2);
+            screen.getAllByText(addressUtils.getChecksum(lookAlike), {
+                ignore: 'textarea',
+            }),
+        ).toHaveLength(1);
         expect(getSaveButton()).toBeEnabled();
     });
 

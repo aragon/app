@@ -2,6 +2,7 @@ import {
     type IDaoPlugin,
     type IPermissionEntityRef,
     PermissionEntityExternalBrandId,
+    PluginInterfaceType,
 } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
 import { mockTranslations } from '@/test/utils';
@@ -139,6 +140,36 @@ describe('permissionEntity Utils', () => {
             }
             expect(result.address).toEqual(address);
         });
+
+        it.each([
+            ['its own name', 'Core', PluginInterfaceType.MULTISIG, 'osx'],
+            [
+                'a fallback name built by the app',
+                '',
+                PluginInterfaceType.MULTISIG,
+                undefined,
+            ],
+            [
+                'a Safe, named by the app',
+                'Core',
+                PluginInterfaceType.SAFE,
+                undefined,
+            ],
+        ] as const)(
+            'says a plugin name comes from OSx metadata only for %s',
+            (_, name, interfaceType, source) => {
+                const plugin = {
+                    ...daoPlugins[0],
+                    meta: { ...daoPlugins[0].meta, name, interfaceType },
+                };
+                const result = permissionEntityUtils.resolvePermissionEntity(
+                    pluginAddress,
+                    { t, daoPlugins: [plugin] },
+                );
+
+                expect(result.source).toBe(source);
+            },
+        );
 
         it.each([
             [ANY_ADDR, 'who', 'anyone'],

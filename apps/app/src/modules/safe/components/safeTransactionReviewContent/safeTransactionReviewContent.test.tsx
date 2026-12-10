@@ -1,6 +1,6 @@
 import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import {
     concatHex,
     encodeFunctionData,
@@ -203,6 +203,14 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.operation.call',
             ),
         ).toBeInTheDocument();
+        // The gas token shows as the raw zero address, which the signer compares with the wallet.
+        const gasToken = screen.getByText(
+            'app.safe.safeTransactionReviewDialog.fields.gasToken',
+        ).nextElementSibling as HTMLElement;
+        expect(within(gasToken).getByText('0x0000…0000')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/tokenOutput.nativeToken/),
+        ).not.toBeInTheDocument();
     });
 
     it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {

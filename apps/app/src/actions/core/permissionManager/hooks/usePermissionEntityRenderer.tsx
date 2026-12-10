@@ -1,6 +1,6 @@
 'use client';
 
-import { ChainEntityType } from '@aragon/gov-ui-kit';
+import { ChainEntityType, type IAddressName } from '@aragon/gov-ui-kit';
 import {
     type PermissionEntityRole,
     permissionEntityUtils,
@@ -51,6 +51,23 @@ export const usePermissionEntityRenderer = (
     const network =
         chainId != null ? networkUtils.getNetworkByChainId(chainId) : undefined;
 
+    // A condition's name is the app's; an entity's name comes with where it comes from.
+    const getLabel = (
+        address: string,
+        role: Parameters<PermissionEntityRenderer>[2],
+    ): IAddressName | undefined => {
+        const conditionLabel =
+            role === 'condition' ? resolveCondition(address) : undefined;
+
+        if (conditionLabel != null) {
+            return { label: conditionLabel };
+        }
+
+        const { label, source } = resolveEntity(address, role);
+
+        return label == null ? undefined : { label, source };
+    };
+
     return (term, address, role) => (
         <PermissionEntityItem
             address={address}
@@ -63,11 +80,7 @@ export const usePermissionEntityRenderer = (
                       })
                     : undefined
             }
-            label={
-                (role === 'condition'
-                    ? resolveCondition(address)
-                    : undefined) ?? resolveEntity(address, role).label
-            }
+            label={getLabel(address, role)}
             network={network}
             term={term}
         />
