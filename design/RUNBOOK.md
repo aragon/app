@@ -166,12 +166,16 @@ to save, or as Implement step 1 with the canvas owner's OK, and never as a step 
    move the record to where git sees it: `mv design/.runtime/canvases/<name>.json design/canvases/<name>.json`.
 7. Before committing, read `git diff --stat design/canvas` and the diff. If many files change only inside
    `class="…"` (a token or class rename) or only in their formatting, stop: ask the owner whether to drop those
-   files and have the rewrite redone on `main` (One writer per kind of change). Then commit `design/canvas/`, the
-   layout files if they changed, and the record together, as the person; push.
+   files and have the rewrite redone on `main` (One writer per kind of change). Also go through every value the diff
+   adds: a raw colour, or a size that equals a kit role (the canvas's `tokens.css`), is named to the person before the
+   commit, with the role it should take, and they choose whether it is fixed on the canvas first (a save does not
+   change the canvas). Then commit `design/canvas/`, the layout files if they changed, and the record together, as
+   the person; push.
 8. Tell the person, in plain words and frame by frame, what changed on the canvas, as a designer would describe it,
    and ask whether that is what they did. They should never have to list their changes for you. Point out anything
    in the diff that does not look like a deliberate design change (reformatting, class-only rewrites across many
-   files, image addresses, layout churn).
+   files, image addresses, layout churn). List each hard-coded value the change added and why no kit role
+   fits it, or say there are none.
 9. Once they confirm, write two fields into `canvases/<name>.json`, commit as the person and push: `intent`, one or two sentences
    in their words on what the change is for, and `states`, a list of the states that matter, each a short name and
    how to reach it (a tweak, or the clicks). Ask for what the canvas cannot show: the loading, empty and error cases
