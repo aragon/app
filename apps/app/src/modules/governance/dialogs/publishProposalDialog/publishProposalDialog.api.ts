@@ -3,9 +3,25 @@ import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import type { ITransactionInfo } from '@/shared/components/transactionStatus';
 import type { IProposal, IProposalAction } from '../../api/governanceService';
 
+export interface IPrepareProposalActionContext<
+    TAction extends IProposalCreateAction = IProposalCreateAction,
+> {
+    /**
+     * All actions being prepared, in execution order, as they were before any of them was prepared.
+     */
+    actions: TAction[];
+    /**
+     * Index of the action being prepared in `actions`.
+     */
+    index: number;
+}
+
 export type PrepareProposalActionFunction<
     TAction extends IProposalCreateAction = IProposalCreateAction,
-> = (action: TAction) => Promise<string>;
+> = (
+    action: TAction,
+    context: IPrepareProposalActionContext<TAction>,
+) => Promise<string>;
 
 export type PrepareProposalActionMap<
     TAction extends IProposalCreateAction = IProposalCreateAction,

@@ -25,12 +25,12 @@ class ProposalActionPreparationUtils {
     ) => {
         const { actions, prepareActions } = params;
 
-        const prepareActionDataPromises = actions.map(async (action) => {
+        const prepareActionDataPromises = actions.map(async (action, index) => {
             const prepareFunction = action.type
                 ? prepareActions?.[action.type]
                 : undefined;
             const actionData = await (prepareFunction != null
-                ? prepareFunction(action)
+                ? prepareFunction(action, { actions, index })
                 : action.data);
 
             return actionData;
