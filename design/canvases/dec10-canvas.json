@@ -181,5 +181,36 @@
         ]
     },
     "canvasDigest": "341e56d56d21fe9cb60bd1b5a0ec10cc532cd44b52b65ebc98bf336a6b8263bb",
-    "branch": "claude/funny-bohr-n8up97"
+    "branch": "claude/funny-bohr-n8up97",
+    "intent": "One clear place to add actions in the create proposal and create Safe transaction flows, usable by mouse, keyboard or file drop, in place of the empty state and the Action, Connect and Upload buttons. The acceptance criteria are in APP-1598.",
+    "states": [
+        {
+            "name": "No actions",
+            "how": "Create a proposal or Create a Safe transaction, go to the Add actions step: the large dashed Add action area with its help text."
+        },
+        {
+            "name": "Search open",
+            "how": "Click anywhere in the Add action area: it becomes the action search in the same place. Click away or press Escape to go back."
+        },
+        {
+            "name": "Keyboard adding",
+            "how": "With the search open, type to filter: the first match is highlighted. Up and Down move the highlight and scroll the list, Enter adds it, and the search stays open so Enter again adds another."
+        },
+        {
+            "name": "With actions",
+            "how": "Add one action: the area becomes a slim row under the last card, and the three-dot menu with Download all actions as JSON shows below it on the right."
+        },
+        {
+            "name": "File dragged over",
+            "how": "Drag a JSON file over the Add action area: solid outline and the text Drop the file to add its actions. Dropping it, or picking Upload actions as a JSON in the search, adds the file's actions."
+        },
+        {
+            "name": "Not on the canvas: bad file",
+            "how": "A dropped or uploaded file that is not valid JSON or holds no actions. No design yet; the implementer proposes the error handling."
+        },
+        {
+            "name": "Not on the canvas: large file",
+            "how": "No limit on how many actions one file adds. The prototype stops at five per file only to stay small; do not copy that."
+        }
+    ]
 }
