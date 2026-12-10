@@ -1,10 +1,10 @@
 import { invariant } from '@aragon/gov-ui-kit';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
+import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import { useSafeInfo } from '@/shared/api/safeService';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import {
-    type ISafeOwnerActionInput,
     type ISafeOwnerState,
     safeOwnerActionUtils,
 } from '../../utils/safeOwnerActionUtils';
@@ -81,7 +81,7 @@ export const useSafeOwnersAtAction = (
         urlParams: { network, address: safeAddress },
     });
 
-    const actions = useWatch<Record<string, ISafeOwnerActionInput[]>>({
+    const actions = useWatch<Record<string, IProposalAction[]>>({
         name: 'actions',
     });
 

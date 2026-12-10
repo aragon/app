@@ -10,6 +10,8 @@ import {
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
+import type { ISafeActionRemoveOwner } from '../../types/safeActionRemoveOwner';
 import { safeOwnerActionUtils } from '../../utils/safeOwnerActionUtils';
 
 export interface ISafeChangeOwnerActionDetailsProps
@@ -28,8 +30,11 @@ export const SafeChangeOwnerActionDetails: React.FC<
     const { t } = useTranslations();
     const { buildEntityUrl } = useDaoChain({ chainId });
 
+    const typedAction = action as unknown as
+        | ISafeActionAddOwner
+        | ISafeActionRemoveOwner;
     const { owner, threshold } =
-        safeOwnerActionUtils.getActionParameters(action);
+        safeOwnerActionUtils.getActionParameters(typedAction);
 
     return (
         <div className="flex w-full flex-col gap-y-section">

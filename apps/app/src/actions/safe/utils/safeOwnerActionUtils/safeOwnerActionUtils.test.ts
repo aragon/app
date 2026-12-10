@@ -1,13 +1,13 @@
 import { decodeFunctionData, getAddress, type Hex, zeroAddress } from 'viem';
+import type { IProposalAction } from '@/modules/governance/api/governanceService';
+import { generateProposalAction } from '@/modules/governance/testUtils';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
-import {
-    type ISafeOwnerActionInput,
-    safeOwnerActionUtils,
-} from './safeOwnerActionUtils';
+import type { SafeOwnerAction } from '../../types/safeOwnerAction';
+import { safeOwnerActionUtils } from './safeOwnerActionUtils';
 
 describe('safeOwnerActionUtils', () => {
     const ownerA = getAddress('0x000000000000000000000000000000000000000a');
@@ -22,38 +22,39 @@ describe('safeOwnerActionUtils', () => {
     const buildAction = (
         type: string,
         parameters: Record<string, unknown>,
-    ): ISafeOwnerActionInput => ({
-        type,
-        inputData: {
-            function: 'fn',
-            contract: 'Safe',
-            parameters: Object.entries(parameters).map(([name, value]) => ({
-                name,
-                type: name === '_threshold' ? 'uint256' : 'address',
-                value,
-            })),
-        },
-    });
+    ): IProposalAction =>
+        generateProposalAction({
+            type,
+            inputData: {
+                function: 'fn',
+                contract: 'Safe',
+                parameters: Object.entries(parameters).map(([name, value]) => ({
+                    name,
+                    type: name === '_threshold' ? 'uint256' : 'address',
+                    value,
+                })),
+            },
+        });
 
     const addOwner = (owner: unknown, threshold: unknown) =>
         buildAction(SafeActionType.ADD_OWNER, {
             owner,
             _threshold: threshold,
-        });
+        }) as SafeOwnerAction;
 
     const removeOwner = (owner: unknown, threshold: unknown) =>
         buildAction(SafeActionType.REMOVE_OWNER, {
             prevOwner: '',
             owner,
             _threshold: threshold,
-        });
+        }) as SafeOwnerAction;
 
     const swapOwner = (oldOwner: unknown, newOwner: unknown) =>
         buildAction(SafeActionType.SWAP_OWNER, {
             prevOwner: '',
             oldOwner,
             newOwner,
-        });
+        }) as SafeOwnerAction;
 
     const initialState = { owners: [ownerA, ownerB, ownerC], threshold: 2 };
 
@@ -61,7 +62,7 @@ describe('safeOwnerActionUtils', () => {
         decodeFunctionData({ abi: safeOwnerManagerAbi, data });
 
     const replay = (
-        actions: ISafeOwnerActionInput[],
+        actions: IProposalAction[],
         params: { endIndex?: number; skipIncomplete?: boolean } = {},
     ) =>
         safeOwnerActionUtils.replayOwnerActions({
@@ -128,7 +129,10 @@ describe('safeOwnerActionUtils', () => {
 
         it('skips actions with incomplete parameters when asked to', () => {
             const actions = [
-                { type: SafeActionType.ADD_OWNER, inputData: null },
+                generateProposalAction({
+                    type: SafeActionType.ADD_OWNER,
+                    inputData: null,
+                }),
                 addOwner('', 3),
                 addOwner(ownerD, ''),
                 addOwner(ownerD, 0),
@@ -225,7 +229,7 @@ describe('safeOwnerActionUtils', () => {
     });
 
     describe('getOwnerActionError', () => {
-        const getError = (action: ISafeOwnerActionInput) =>
+        const getError = (action: IProposalAction) =>
             safeOwnerActionUtils.getOwnerActionError(
                 action,
                 initialState,
@@ -482,7 +486,8 @@ describe('safeOwnerActionUtils', () => {
         it('throws for an action that is not a Safe owner action', () => {
             expect(() =>
                 safeOwnerActionUtils.encodeOwnerAction(
-                    buildAction('Unknown', {}),
+                    // Not a Safe owner action, despite the type the function takes.
+                    buildAction('Unknown', {}) as unknown as SafeOwnerAction,
                     initialState.owners,
                 ),
             ).toThrow();

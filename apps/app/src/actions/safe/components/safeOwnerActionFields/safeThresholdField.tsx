@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { NumberProgressInput } from '@/shared/components/forms/numberProgressInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
 
 export interface ISafeThresholdFieldProps {
     /**
@@ -39,7 +40,9 @@ export const SafeThresholdField: React.FC<ISafeThresholdFieldProps> = (
     // Last suggestion written to the threshold: the threshold differs from it once the user changes it.
     const suggestedFieldName = `${fieldPrefix}.suggestedThreshold`;
 
-    const threshold = useWatch<Record<string, number | undefined>>({
+    const threshold = useWatch<
+        Record<string, ISafeActionAddOwner['threshold']>
+    >({
         name: fieldName,
     });
 

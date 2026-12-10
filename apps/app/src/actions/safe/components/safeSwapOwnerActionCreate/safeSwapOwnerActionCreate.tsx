@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    type ICompositeAddress,
     type IProposalActionComponentProps,
     invariant,
 } from '@aragon/gov-ui-kit';
@@ -13,6 +12,7 @@ import { useSafeOwnerActionInputData } from '../../hooks/useSafeOwnerActionInput
 import { useSafeOwnerActionPrepare } from '../../hooks/useSafeOwnerActionPrepare';
 import { useSafeOwnersAtAction } from '../../hooks/useSafeOwnersAtAction';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import type { ISafeActionSwapOwner } from '../../types/safeActionSwapOwner';
 import {
     SafeNewOwnerField,
     SafeOwnerSelectField,
@@ -54,12 +54,16 @@ export const SafeSwapOwnerActionCreate: React.FC<
             chainId,
         });
 
-    const oldOwner = useWatch<Record<string, string | undefined>>({
-        name: `${fieldPrefix}.oldOwner`,
-    });
-    const newOwner = useWatch<Record<string, ICompositeAddress | undefined>>({
-        name: `${fieldPrefix}.newOwner`,
-    });
+    const oldOwner = useWatch<Record<string, ISafeActionSwapOwner['oldOwner']>>(
+        {
+            name: `${fieldPrefix}.oldOwner`,
+        },
+    );
+    const newOwner = useWatch<Record<string, ISafeActionSwapOwner['newOwner']>>(
+        {
+            name: `${fieldPrefix}.newOwner`,
+        },
+    );
 
     useSafeOwnerActionInputData({
         fieldPrefix,

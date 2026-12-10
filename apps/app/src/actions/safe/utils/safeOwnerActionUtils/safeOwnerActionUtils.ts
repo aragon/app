@@ -1,9 +1,6 @@
-import {
-    addressUtils,
-    type IProposalActionInputData,
-    invariant,
-} from '@aragon/gov-ui-kit';
+import { addressUtils, invariant } from '@aragon/gov-ui-kit';
 import { encodeFunctionData, type Hex, zeroAddress } from 'viem';
+import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     addOwnerWithThresholdAbi,
@@ -13,20 +10,7 @@ import {
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
-
-/**
- * Action read by the Safe owner utils: only its type and its parameters matter.
- */
-export interface ISafeOwnerActionInput {
-    /**
-     * Type of the action. Only the Safe owner action types are read, any other action is skipped.
-     */
-    type?: string;
-    /**
-     * Function and parameters of the action, read by parameter name.
-     */
-    inputData?: IProposalActionInputData | null;
-}
+import type { SafeOwnerAction } from '../../types/safeOwnerAction';
 
 /**
  * Owners and threshold of a Safe.
@@ -91,7 +75,7 @@ export interface IReplayOwnerActionsParams {
     /**
      * Actions to replay, in execution order.
      */
-    actions: ISafeOwnerActionInput[];
+    actions: Pick<IProposalAction, 'type' | 'inputData'>[];
     /**
      * Address of the Safe the actions run on.
      */
@@ -128,7 +112,14 @@ class SafeOwnerActionUtils {
      * @returns The parameters set and valid.
      */
     getActionParameters = (
-        action: ISafeOwnerActionInput,
+        action: SafeOwnerAction,
+    ): ISafeOwnerActionParameters => this.readParameters(action);
+
+    /**
+     * Reads the Safe owner action parameters of any action, as the replay goes through actions of every type.
+     */
+    private readParameters = (
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
     ): ISafeOwnerActionParameters => ({
         owner: this.getAddressParameter(action, 'owner'),
         threshold: this.getThresholdParameter(action),
@@ -189,7 +180,7 @@ class SafeOwnerActionUtils {
      */
     getStateBefore = (
         state: ISafeOwnerState,
-        actions: ISafeOwnerActionInput[],
+        actions: Pick<IProposalAction, 'type' | 'inputData'>[],
         index: number,
         safeAddress: string,
     ): ISafeOwnerReplay =>
@@ -209,7 +200,7 @@ class SafeOwnerActionUtils {
      * @returns Why the Safe would reject the action, or undefined when it runs it or it is not a Safe owner action.
      */
     getOwnerActionError = (
-        action: ISafeOwnerActionInput,
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
         state: ISafeOwnerState,
         safeAddress: string,
     ): SafeOwnerActionErrorType | undefined => {
@@ -344,10 +335,12 @@ class SafeOwnerActionUtils {
      * @returns The calldata of the action.
      */
     encodeOwnerAction = (
-        action: ISafeOwnerActionInput,
+        action: SafeOwnerAction,
         ownersBefore: string[],
     ): Hex => {
-        switch (action.type) {
+        const { type } = action;
+
+        switch (type) {
             case SafeActionType.ADD_OWNER: {
                 const owner = this.getAddressParameter(action, 'owner');
                 const threshold = this.getThresholdParameter(action);
@@ -391,7 +384,7 @@ class SafeOwnerActionUtils {
             }
             default:
                 throw new Error(
-                    `safeOwnerActionUtils: ${String(action.type)} is not a Safe owner action.`,
+                    `safeOwnerActionUtils: ${String(type)} is not a Safe owner action.`,
                 );
         }
     };
@@ -401,11 +394,11 @@ class SafeOwnerActionUtils {
      */
     private applyOwnerAction = (
         state: ISafeOwnerState,
-        action: ISafeOwnerActionInput,
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
     ): ISafeOwnerState => {
         const { owners } = state;
         const { owner, threshold, oldOwner, newOwner } =
-            this.getActionParameters(action);
+            this.readParameters(action);
 
         switch (action.type) {
             case SafeActionType.ADD_OWNER:
@@ -455,7 +448,7 @@ class SafeOwnerActionUtils {
     };
 
     private getParameterValue = (
-        action: ISafeOwnerActionInput,
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
         name: string,
     ): unknown =>
         action.inputData?.parameters.find(
@@ -463,7 +456,7 @@ class SafeOwnerActionUtils {
         )?.value;
 
     private getAddressParameter = (
-        action: ISafeOwnerActionInput,
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
         name: string,
     ): Hex | undefined => {
         const value = this.getParameterValue(action, name);
@@ -478,7 +471,7 @@ class SafeOwnerActionUtils {
      * Reads the `_threshold` parameter, set as a string by the forms and the decoder, or as a number or bigint.
      */
     private getThresholdParameter = (
-        action: ISafeOwnerActionInput,
+        action: Pick<IProposalAction, 'type' | 'inputData'>,
     ): number | undefined => {
         const value = this.getParameterValue(action, '_threshold');
 

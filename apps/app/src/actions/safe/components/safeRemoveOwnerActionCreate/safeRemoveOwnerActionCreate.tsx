@@ -12,6 +12,7 @@ import { useSafeOwnerActionInputData } from '../../hooks/useSafeOwnerActionInput
 import { useSafeOwnerActionPrepare } from '../../hooks/useSafeOwnerActionPrepare';
 import { useSafeOwnersAtAction } from '../../hooks/useSafeOwnersAtAction';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import type { ISafeActionRemoveOwner } from '../../types/safeActionRemoveOwner';
 import {
     SafeOwnerSelectField,
     SafeOwnersStatus,
@@ -53,10 +54,12 @@ export const SafeRemoveOwnerActionCreate: React.FC<
             chainId,
         });
 
-    const owner = useWatch<Record<string, string | undefined>>({
+    const owner = useWatch<Record<string, ISafeActionRemoveOwner['owner']>>({
         name: `${fieldPrefix}.owner`,
     });
-    const threshold = useWatch<Record<string, number | undefined>>({
+    const threshold = useWatch<
+        Record<string, ISafeActionRemoveOwner['threshold']>
+    >({
         name: `${fieldPrefix}.threshold`,
     });
 

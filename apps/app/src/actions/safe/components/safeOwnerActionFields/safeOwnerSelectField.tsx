@@ -7,6 +7,7 @@ import {
     useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import { useFormField } from '@/shared/hooks/useFormField';
+import type { ISafeActionRemoveOwner } from '../../types/safeActionRemoveOwner';
 import type { ISafeOwnerState } from '../../utils/safeOwnerActionUtils';
 import { safeOwnerActionUtils } from '../../utils/safeOwnerActionUtils';
 
@@ -60,7 +61,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
     } = props;
 
     const { value, onChange, alert } = useFormField<
-        Record<string, string | undefined>,
+        Record<string, ISafeActionRemoveOwner['owner']>,
         string
     >(name, {
         label,

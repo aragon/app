@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    type ICompositeAddress,
     type IProposalActionComponentProps,
     invariant,
 } from '@aragon/gov-ui-kit';
@@ -13,6 +12,7 @@ import { useSafeOwnerActionInputData } from '../../hooks/useSafeOwnerActionInput
 import { useSafeOwnerActionPrepare } from '../../hooks/useSafeOwnerActionPrepare';
 import { useSafeOwnersAtAction } from '../../hooks/useSafeOwnersAtAction';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
 import {
     SafeNewOwnerField,
     SafeOwnersStatus,
@@ -54,10 +54,12 @@ export const SafeAddOwnerActionCreate: React.FC<
             chainId,
         });
 
-    const owner = useWatch<Record<string, ICompositeAddress | undefined>>({
+    const owner = useWatch<Record<string, ISafeActionAddOwner['owner']>>({
         name: `${fieldPrefix}.owner`,
     });
-    const threshold = useWatch<Record<string, number | undefined>>({
+    const threshold = useWatch<
+        Record<string, ISafeActionAddOwner['threshold']>
+    >({
         name: `${fieldPrefix}.threshold`,
     });
 

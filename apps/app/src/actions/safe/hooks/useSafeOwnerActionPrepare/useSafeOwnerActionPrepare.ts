@@ -3,20 +3,15 @@ import type { Hex } from 'viem';
 import { readContracts } from 'wagmi/actions';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
 import { useCreateProposalFormContext } from '@/modules/governance/components/createProposalForm';
-import type {
-    IPrepareProposalActionContext,
-    IProposalCreateAction,
-} from '@/modules/governance/dialogs/publishProposalDialog';
+import type { IPrepareProposalActionContext } from '@/modules/governance/dialogs/publishProposalDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     getOwnersAbi,
     getThresholdAbi,
 } from '../../constants/safeOwnerManagerAbi';
 import type { SafeActionType } from '../../types/enum/safeActionType';
-import {
-    type ISafeOwnerActionInput,
-    safeOwnerActionUtils,
-} from '../../utils/safeOwnerActionUtils';
+import type { SafeOwnerAction } from '../../types/safeOwnerAction';
+import { safeOwnerActionUtils } from '../../utils/safeOwnerActionUtils';
 
 export interface IUseSafeOwnerActionPrepareParams {
     /**
@@ -28,8 +23,6 @@ export interface IUseSafeOwnerActionPrepareParams {
      */
     chainId: number;
 }
-
-type SafeOwnerPrepareAction = IProposalCreateAction & ISafeOwnerActionInput;
 
 /**
  * Registers the function preparing the calldata of a Safe owner action. It reads the owners of the Safe when the
@@ -45,12 +38,12 @@ export const useSafeOwnerActionPrepare = (
     const { t } = useTranslations();
 
     const { addPrepareAction } =
-        useCreateProposalFormContext<SafeOwnerPrepareAction>();
+        useCreateProposalFormContext<SafeOwnerAction>();
 
     const prepareAction = useCallback(
         async (
-            action: SafeOwnerPrepareAction,
-            context: IPrepareProposalActionContext<SafeOwnerPrepareAction>,
+            action: SafeOwnerAction,
+            context: IPrepareProposalActionContext<SafeOwnerAction>,
         ) => {
             const safeAddress = action.to as Hex;
             const [owners, threshold] = await readContracts(wagmiConfig, {

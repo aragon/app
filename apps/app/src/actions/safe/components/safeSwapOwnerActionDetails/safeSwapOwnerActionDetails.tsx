@@ -7,6 +7,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import type { ISafeActionSwapOwner } from '../../types/safeActionSwapOwner';
 import { safeOwnerActionUtils } from '../../utils/safeOwnerActionUtils';
 
 export interface ISafeSwapOwnerActionDetailsProps
@@ -24,8 +25,9 @@ export const SafeSwapOwnerActionDetails: React.FC<
 
     const { t } = useTranslations();
 
+    const typedAction = action as unknown as ISafeActionSwapOwner;
     const { oldOwner, newOwner } =
-        safeOwnerActionUtils.getActionParameters(action);
+        safeOwnerActionUtils.getActionParameters(typedAction);
 
     if (oldOwner == null || newOwner == null) {
         return null;

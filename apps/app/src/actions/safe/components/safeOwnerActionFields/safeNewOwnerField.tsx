@@ -1,9 +1,10 @@
 'use client';
 
-import { AddressInput, type ICompositeAddress } from '@aragon/gov-ui-kit';
+import { AddressInput } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
+import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
 import type { ISafeOwnerState } from '../../utils/safeOwnerActionUtils';
 import { safeOwnerActionUtils } from '../../utils/safeOwnerActionUtils';
 
@@ -50,7 +51,7 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         onChange: onOwnerChange,
         value: owner,
         ...ownerField
-    } = useFormField<Record<string, ICompositeAddress | undefined>, string>(
+    } = useFormField<Record<string, ISafeActionAddOwner['owner']>, string>(
         name,
         {
             label,
