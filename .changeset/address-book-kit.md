@@ -9,7 +9,7 @@ New:
 - `HashOutput` for a value that is not an address, and `ValueBox` for a full address or hash on one line.
 - Hooks `useResolveAddress`, `useResolveAddresses`, `useResolveAddressText`, `useResolveAddressTexts`, `useFallbackName` and `useIsYourNameElsewhere`.
 - Name helpers `addressEntryKey`, `checkLabel`, `normalizeName`, `revealUnsafeCharacters` and `validateName`.
-- `AddressOutput` props `chainId`, `text` and `mode`.
+- `AddressOutput` props `chainId` and `mode`.
 
 Breaking changes:
 

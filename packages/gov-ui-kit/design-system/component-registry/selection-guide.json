@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "7db67d18921e6dcc2a4a48ec6965c687c5736a2fb7eab71aaa9ca867ad184657",
-            "totalRecords": 438,
+            "sha256": "8885de60152a93cc162de20da6a3c9b989797833701b04717a2d202c248fcd49",
+            "totalRecords": 439,
             "entryCount": 152,
             "uiEntryCount": 145,
             "utilityEntryCount": 7,
@@ -282,7 +282,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:292",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:285",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3936,13 +3936,13 @@
                 "'too-long'",
                 "'invalid-characters'",
                 "'extra-spaces'",
-                "'contains-separator'",
+                "'contains-reserved-character'",
                 "'looks-like-address'",
                 "'looks-like-short-address'",
                 "'looks-like-ens'",
                 "'confusing-word'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:66"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:73"
         },
         {
             "name": "AddressNameSource",
@@ -3954,7 +3954,7 @@
                 "'gauge'",
                 "'profile'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:18"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:19"
         },
         {
             "name": "AddressSource",
@@ -3964,7 +3964,7 @@
                 "'dao'",
                 "'ens'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:12"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:13"
         },
         {
             "name": "AddressWarning",
@@ -3974,7 +3974,7 @@
                 "'address-like-name'",
                 "'same-name-as-yours'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:56"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:63"
         },
         {
             "name": "AlertVariant",

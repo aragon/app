@@ -8,7 +8,6 @@ import {
     addressEntryKey,
     type IAddressEntry,
 } from '../addressResolution';
-import { Tag } from '../tag';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 describe('<AddressOutput /> address resolution', () => {
@@ -90,8 +89,9 @@ describe('<AddressOutput /> address resolution', () => {
         );
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
-        // A name that reads like the title adds nothing.
-        expect(within(popover).getAllByText('Treasury')).toHaveLength(1);
+        // Another workspace that reads like the title is evidence, listed under it.
+        expect(within(popover).getAllByText('Treasury')).toHaveLength(2);
+        expect(within(popover).getByText('in Ops')).toBeInTheDocument();
         const text = popover.textContent ?? '';
         expect(text.indexOf('Vault')).toBeLessThan(text.indexOf('My DAO'));
         expect(text.indexOf('My DAO')).toBeLessThan(text.indexOf(checksum));
@@ -103,13 +103,13 @@ describe('<AddressOutput /> address resolution', () => {
         expect(divider.compareDocumentPosition(vault) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(
             within(popover)
-                .getByText(/^Treasury$/)
+                .getAllByText(/^Treasury$/)[0]
                 .compareDocumentPosition(divider),
         ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(vault.parentElement).toHaveTextContent(/^Vault in Team$/);
     });
 
-    it('hides rows that read like the title or like another row of the same scope, ignoring case', async () => {
+    it('hides rows that read like another row of the same scope, ignoring case, and keeps other workspaces', async () => {
         const user = userEvent.setup();
         const entries = new Map([
             [
@@ -129,7 +129,7 @@ describe('<AddressOutput /> address resolution', () => {
         );
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).queryByText('TREASURY')).not.toBeInTheDocument();
+        expect(within(popover).getByText('TREASURY')).toBeInTheDocument();
         expect(within(popover).getAllByText(/^vault$/i)).toHaveLength(1);
     });
 
@@ -243,14 +243,15 @@ describe('<AddressOutput /> address resolution', () => {
         warn.mockRestore();
     });
 
-    it('takes a given name that reads like a resolved one as that name, with its scope', async () => {
+    it('keeps a given name that reads like a name from another workspace as given, and lists that name below', async () => {
         const user = userEvent.setup();
         setup(
             { name: { label: 'Treasury' } },
             { entry: { label: 'treasury', source: 'other-workspace', sourceLabel: 'Ops' } },
         );
-        await user.hover(screen.getByRole('button', { name: 'Workspace “Ops”, treasury, show address' }));
+        await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
         const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Treasury')).toBeInTheDocument();
         expect(within(popover).getByText('treasury')).toBeInTheDocument();
         expect(within(popover).getByText('in Ops')).toBeInTheDocument();
     });
@@ -343,7 +344,7 @@ describe('<AddressOutput /> address resolution', () => {
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 
-    it('names the workspace of the title in its source line, yours or another, in plain text', async () => {
+    it('names your workspace in the source line of the title, and another workspace beside its listed name', async () => {
         const user = userEvent.setup();
         const { unmount } = setup(undefined, { entry: { ...own, sourceLabel: 'Workspace A' } });
         await user.hover(screen.getByRole('button', { name: 'Treasury, show address' }));
@@ -351,39 +352,38 @@ describe('<AddressOutput /> address resolution', () => {
         unmount();
 
         setup(undefined, { entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' } });
-        await user.hover(screen.getByRole('button', { name: /Treasury, show address/ }));
+        await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
         const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Treasury')).toBeInTheDocument();
         expect(within(popover).getByText('in Workspace C')).toBeInTheDocument();
-        expect(within(popover).queryByTestId('address-chip')).not.toBeInTheDocument();
     });
 
-    it('draws a chip with the workspace name for another workspace, cut at 12 code points', () => {
-        setup(undefined, {
-            entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'A very long workspace name' },
+    it('never shows a name from another workspace inline: the short address, and the next name that can be a title', () => {
+        const { unmount } = setup(undefined, {
+            entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' },
         });
-        expect(screen.getByText('A very long …', { exact: false })).toBeInTheDocument();
-        expect(screen.getByText('Workspace “A very long workspace name”,', { exact: false })).toBeInTheDocument();
-    });
+        expect(screen.getByRole('button', { name: '0xd8da…6045' })).toBeInTheDocument();
+        expect(screen.queryByText(/Treasury|Workspace C/)).not.toBeInTheDocument();
+        unmount();
 
-    it('renders a label that looks like a chip as plain text, and keeps the chip apart from the You tag', () => {
-        setup(undefined, { entry: { label: 'Workspace C', source: 'workspace' } });
-        expect(screen.getByText('Workspace C')).toBeInTheDocument();
-        expect(screen.queryByTestId('address-chip')).not.toBeInTheDocument();
-
-        const { container } = render(
-            <>
-                <Tag label="You" />
-                <AddressResolutionProvider
-                    entries={entriesOf({ label: 'x', source: 'other-workspace', sourceLabel: 'You' })}
-                >
-                    <AddressOutput address={address} />
-                </AddressResolutionProvider>
-            </>,
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, 0),
+                            [
+                                { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' },
+                                { label: 'Lido DAO', source: 'dao' },
+                            ] as IAddressEntry[],
+                        ],
+                    ])
+                }
+            >
+                <AddressOutput address={address} />
+            </AddressResolutionProvider>,
         );
-        const tag = screen.getByText('You', { selector: 'span' }).parentElement;
-        const chip = container.querySelector('[data-testid="address-chip"]');
-        expect(chip).not.toBeNull();
-        expect(chip?.className).not.toEqual(tag?.className);
+        expect(screen.getByRole('button', { name: 'Lido DAO, show address' })).toBeInTheDocument();
     });
 
     it('names your own workspace in the source line, with its hidden characters visible, or says "Your workspace"', async () => {
@@ -401,7 +401,7 @@ describe('<AddressOutput /> address resolution', () => {
     it('says "in" before another workspace named "Your workspace", unlike your own unnamed one', async () => {
         const user = userEvent.setup();
         setup(undefined, { entry: { label: 'T', source: 'other-workspace', sourceLabel: 'Your workspace' } });
-        await user.hover(screen.getByRole('button', { name: /, T, show address$/ }));
+        await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
         expect(within(await screen.findByRole('tooltip')).getByText('in Your workspace')).toBeInTheDocument();
     });
 
@@ -610,7 +610,7 @@ describe('<AddressOutput /> address resolution', () => {
             ['a DAO', { label: 'Treasury', source: 'dao' }],
         ] as const)('carries the pencil beside a name from %s, to name it in your workspace', async (_, entry) => {
             setup(undefined, { entry, onEdit: jest.fn() });
-            const popover = await hover(/Treasury.*show address/);
+            const popover = await hover(/Treasury, show address|0xd8da…6045/);
             expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
         });
 
@@ -713,32 +713,6 @@ describe('<AddressOutput /> address resolution', () => {
             const data = { setData: jest.fn() };
             fireEvent.copy(label, { clipboardData: data });
             expect(data.setData).toHaveBeenCalledWith('text/plain', `Treasury (${checksum})`);
-        });
-    });
-
-    describe('text mode', () => {
-        it('shows the label as plain text with a popover trigger, and no copy or edit button', () => {
-            setup({ text: true }, { entry: own, onEdit: jest.fn() });
-            expect(screen.getByRole('button', { name: 'Treasury, show address' })).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: /Name this address/ })).not.toBeInTheDocument();
-        });
-
-        it('uses the text form for another workspace, with no chip', () => {
-            setup(
-                { text: true },
-                { entry: { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' } },
-            );
-            expect(screen.getByText('Workspace C › Treasury')).toBeInTheDocument();
-            expect(screen.queryByTestId('address-chip')).not.toBeInTheDocument();
-        });
-
-        it('keeps the popover on a raw address, so it can be named', async () => {
-            const user = userEvent.setup();
-            setup({ text: true }, { onEdit: jest.fn() });
-            await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
-            const popover = await screen.findByRole('tooltip');
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
         });
     });
 

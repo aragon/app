@@ -1,8 +1,8 @@
 import { useContext, useMemo } from 'react';
 import { addressUtils } from '../../utils';
-import { formatAddressText, formatShortAddress } from './addressLabelUtils';
+import { formatShortAddress } from './addressLabelUtils';
 import { AddressResolutionContext } from './addressResolutionProvider';
-import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from './addressTitle';
+import { checkGivenName, getAddressTitle, type IAddressTitle } from './addressTitle';
 import { type IAddressItem, useResolveAddresses } from './useResolveAddress';
 
 export interface IUseResolveAddressTextOptions {
@@ -24,7 +24,7 @@ const getNameText = (name: IAddressTitle | undefined) => {
         return undefined;
     }
 
-    return isResolvedName(name) ? formatAddressText(name) : name.label;
+    return name.label;
 };
 
 export interface IAddressTextItem extends IAddressItem {
@@ -65,8 +65,7 @@ export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (str
 
 /**
  * The name of an address as a string, for places that cannot draw a component (native select options, chart text, the
- * page title). It is the label, `<workspace> › <label>` for a name from another workspace, or the short address when
- * there is no label, or one that needs a warning.
+ * page title). It is the label, or the short address when there is no label, or one that needs a warning.
  */
 export const useResolveAddressText = (
     address: string | undefined,

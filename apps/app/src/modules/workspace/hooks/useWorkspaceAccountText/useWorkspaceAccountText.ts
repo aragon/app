@@ -1,5 +1,6 @@
 import {
     addressUtils,
+    canBeTitle,
     useResolveAddress,
     useResolveAddressTexts,
 } from '@aragon/gov-ui-kit';
@@ -49,7 +50,7 @@ export const useWorkspaceAccountText = (
 
 /**
  * The name of an account row: the DAO's own name given to the address widget (`entityName`), whether the account has
- * any name (`isNamed`), and the name as the row shows it, in plain text (`nameText`).
+ * a name it can show (`isNamed`; a name from another workspace is not one), and the name as the row shows it, in plain text (`nameText`).
  */
 export const useWorkspaceAccountRowName = (
     account: IAccountRef,
@@ -64,7 +65,7 @@ export const useWorkspaceAccountRowName = (
 
     return {
         entityName,
-        isNamed: entityName != null || names.length > 0,
+        isNamed: entityName != null || names.some(canBeTitle),
         nameText: useWorkspaceAccountName(account, entityName),
     };
 };

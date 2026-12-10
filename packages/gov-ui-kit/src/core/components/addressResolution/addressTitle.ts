@@ -1,4 +1,10 @@
-import { type AddressNameSource, checkLabel, type IAddressName, warnDroppedOverride } from './addressLabelUtils';
+import {
+    type AddressNameSource,
+    canBeTitle,
+    checkLabel,
+    type IAddressName,
+    warnDroppedOverride,
+} from './addressLabelUtils';
 import type { AddressResolutionStore, IResolvedName } from './addressResolutionStore';
 
 /**
@@ -30,9 +36,9 @@ export const checkGivenName = (name: IAddressName | undefined, caller: string): 
 
 /**
  * The one rule for the name an address shows first, in a widget or as text: your own name on this network or all
- * networks, else the given name, else the first resolved name. A given name that reads like a resolved one, ignoring
- * case, is that name, with its source; any other given name stands on its own (`givenName`), checked
- * as a resolved name is (`same-name-as-yours` included).
+ * networks, else the given name, else the first resolved name that can be a title (`canBeTitle`: never a name from
+ * another workspace). A given name that reads like such a resolved name, ignoring case, is that name, with its source;
+ * any other given name stands on its own (`givenName`), checked as a resolved name is (`same-name-as-yours` included).
  */
 export const getAddressTitle = (params: {
     names: IResolvedName[];
@@ -42,7 +48,7 @@ export const getAddressTitle = (params: {
     store?: AddressResolutionStore | null;
 }) => {
     const { names, given, address, store } = params;
-    const match = names.find((name) => name.label.toLowerCase() === given?.label.toLowerCase());
+    const match = names.find((name) => canBeTitle(name) && name.label.toLowerCase() === given?.label.toLowerCase());
     let givenName: IAddressTitle | undefined;
 
     if (given != null && match == null) {
@@ -52,7 +58,7 @@ export const getAddressTitle = (params: {
 
     // The names are already those of this network or of all networks.
     const ownName = names.find((name) => name.source === 'workspace');
-    const title: IAddressTitle | undefined = ownName ?? match ?? givenName ?? names[0];
+    const title: IAddressTitle | undefined = ownName ?? match ?? givenName ?? names.find(canBeTitle);
 
     return { title, givenName, ownName };
 };

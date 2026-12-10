@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { addressUtils } from '../../utils';
+import { canBeTitle } from './addressLabelUtils';
 import { AddressNetworkContext } from './addressNetworkProvider';
 import { AddressResolutionContext } from './addressResolutionProvider';
 import type { IResolvedAddress } from './addressResolutionStore';
@@ -117,13 +118,13 @@ export const useResolveAddress = (
 
 /**
  * A name to show only when nothing else names the address, such as the verified name of a contract (the contract of
- * a DAO is named "DAO", a type word): undefined while the names load or when the address has one. Pass the result as
+ * a DAO is named "DAO", a type word): undefined while the names load or when the address has one it can show. Pass the result as
  * `name` to `AddressOutput`.
  */
 export const useFallbackName = (address: string | undefined, chainId: number | undefined, fallback?: string) => {
     const { names, isLoading } = useResolveAddress(address, chainId);
 
-    return names.length === 0 && !isLoading ? fallback || undefined : undefined;
+    return !names.some(canBeTitle) && !isLoading ? fallback || undefined : undefined;
 };
 
 /**

@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:292`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:285`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
@@ -2522,7 +2522,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressNameError
 
-`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-reserved-character'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
 
 ### AddressNameSource
 

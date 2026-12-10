@@ -6,6 +6,7 @@ export {
     type AddressWarning,
     addressEntryKey,
     addressName,
+    canBeTitle,
     checkLabel,
     type IAddressEntry,
     type IAddressName,

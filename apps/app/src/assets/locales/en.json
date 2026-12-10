@@ -5275,7 +5275,7 @@
           "too-long": "Use 40 characters or fewer.",
           "invalid-characters": "Remove the hidden or special characters from the name.",
           "extra-spaces": "Remove the spaces at the start, at the end or in a row.",
-          "contains-separator": "Remove the › sign from the name.",
+          "contains-reserved-character": "Remove the › sign from the name.",
           "looks-like-address": "This name looks like an address. Choose another name.",
           "looks-like-short-address": "This name looks like a shortened address, such as 0x12…ab34. Choose another name.",
           "looks-like-ens": "This name looks like an ENS name. Remove the dot or add a space.",

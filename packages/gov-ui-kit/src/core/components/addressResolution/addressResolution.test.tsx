@@ -15,7 +15,7 @@ import {
     RESOLVED_FRESH_MS,
     RETRY_AFTER_FAILURE_MS,
 } from './addressResolutionStore';
-import { useResolveAddress } from './useResolveAddress';
+import { useFallbackName, useResolveAddress } from './useResolveAddress';
 import { useResolveAddressText, useResolveAddressTexts } from './useResolveAddressText';
 
 describe('address resolution', () => {
@@ -388,6 +388,15 @@ describe('address resolution', () => {
             await act(async () => undefined);
             expect(resolve).toHaveBeenCalledTimes(1);
             expect(full.result.current.names.map(({ label }) => label)).toEqual(['Treasury', 'a.eth']);
+        });
+
+        it('asks the resolver inline when only another workspace names the address: that name is no title', async () => {
+            const entries = entriesOf([a, 0, other('Treasury')]);
+            const resolve = jest.fn().mockResolvedValue([{ label: 'a.eth', source: 'ens' }]);
+            const inline = list(a, { entries, resolve });
+            await act(async () => undefined);
+            expect(resolve).toHaveBeenCalledTimes(1);
+            expect(inline.result.current.names.map(({ label }) => label)).toEqual(['Treasury', 'a.eth']);
         });
 
         it('reads only the entries of the app with localOnly: no resolver call, nothing loading, nothing held back', async () => {
@@ -810,6 +819,15 @@ describe('address resolution', () => {
             expect([...listeners.keys()]).toEqual([b]);
         });
 
+        it('gives no text for a name only another workspace has, and the given name over one', () => {
+            const texts = (name?: string) =>
+                renderHook(() => useResolveAddressTexts([{ address: a, name }]), {
+                    wrapper: wrapper({ entries: entriesOf([a, 0, other('Treasury')]) }),
+                }).result.current;
+            expect(texts()).toEqual([undefined]);
+            expect(texts('Lido DAO')).toEqual(['Lido DAO']);
+        });
+
         it('returns an empty list for no address', () => {
             expect(renderHook(() => useResolveAddressTexts([]), { wrapper: wrapper({}) }).result.current).toEqual([]);
         });
@@ -829,13 +847,24 @@ describe('address resolution', () => {
         });
     });
 
+    describe('useFallbackName', () => {
+        it('gives the fallback only when no name can show, a name from another workspace included', () => {
+            const fallback = (entries: Entries) =>
+                renderHook(() => useFallbackName(a, undefined, 'DAO'), { wrapper: wrapper({ entries }) }).result
+                    .current;
+            expect(fallback(new Map())).toBe('DAO');
+            expect(fallback(entriesOf([a, 0, other('Treasury')]))).toBe('DAO');
+            expect(fallback(entriesOf([a, 0, own('Treasury')]))).toBeUndefined();
+        });
+    });
+
     describe('useResolveAddressText', () => {
         const text = (address: string, entries: Entries) =>
             renderHook(() => useResolveAddressText(address), { wrapper: wrapper({ entries }) }).result.current;
 
-        it('returns the label, the text form for another workspace, or the short address', () => {
+        it('returns the label, else the short address, also for a name only another workspace has', () => {
             expect(text(a, entriesOf([a, 0, own('Treasury')]))).toBe('Treasury');
-            expect(text(a, entriesOf([a, 0, other('Treasury')]))).toBe('Workspace C › Treasury');
+            expect(text(a, entriesOf([a, 0, other('Treasury')]))).toBe('0xd8da…6045');
             expect(text(a, new Map())).toBe('0xd8da…6045');
             expect(text(a, entriesOf([a, 0, own('Vault 0x123456')]))).toBe('0xd8da…6045');
             expect(text(a, entriesOf([a, 0, other('OxAbC1…dEf2')]))).toBe('0xd8da…6045');

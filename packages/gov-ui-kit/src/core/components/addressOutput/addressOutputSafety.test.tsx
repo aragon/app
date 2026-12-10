@@ -1,5 +1,7 @@
-import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+import { addressUtils } from '../../utils';
 import {
     AddressResolutionProvider,
     addressEntryKey,
@@ -19,18 +21,20 @@ describe('<AddressOutput /> safety', () => {
     const renderWith = (entries: ReadonlyMap<string, readonly IAddressEntry[]>, node: ReactNode) =>
         render(<AddressResolutionProvider entries={entries}>{node}</AddressResolutionProvider>);
 
-    it('the trigger name tells the workspace and the warning of an other-workspace name', () => {
+    it('never shows a name of yours copied by another workspace as the name: it is listed, with its warning', async () => {
+        const user = userEvent.setup();
         const entries = entriesOf(
             [yours, { label: 'Treasury', source: 'workspace' }],
             [attacker, { label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }],
         );
         renderWith(entries, <AddressOutput address={attacker} />);
 
-        const trigger = screen.getByRole('button', {
-            name: /^Workspace “Workspace C”, Treasury, Warning: You saved this name/,
-        });
-        expect(trigger).toHaveAccessibleName(/, show address$/);
-        expect(trigger).not.toHaveAccessibleName('Treasury, show address');
+        expect(screen.queryByText('Treasury')).not.toBeInTheDocument();
+        await user.hover(screen.getByRole('button', { name: addressUtils.truncateAddress(attacker) }));
+        const popover = await screen.findByRole('tooltip');
+        expect(within(popover).getByText('Treasury')).toBeInTheDocument();
+        expect(within(popover).getByText('in Workspace C')).toBeInTheDocument();
+        expect(within(popover).getByRole('img', { name: /You saved this name/ })).toBeInTheDocument();
     });
 
     it.each([
