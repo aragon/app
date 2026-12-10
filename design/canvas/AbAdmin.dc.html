@@ -54,6 +54,7 @@
                 <span class="ab-account__meta"><span class="text-surface-primary">{{a.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.address}}" address-only="{{yes}}" chain-id="{{a.chainId}}" copy="{{no}}"></x-import></span></span>
               </div>
               <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{accountMenu}}" constrain-content-width="{{no}}" size="md">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{a.editName}}">Edit name</x-import>
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove from workspace</x-import>
               </x-import>
             </x-import>
@@ -82,7 +83,7 @@
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"aliases":{"editor":null},"onAdd":{"editor":null},"onEdit":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"aliases":{"editor":null},"onEditName":{"editor":null},"onAdd":{"editor":null},"onEdit":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
 // PART of AddressBook.dc.html: the Workspace admin page (apps/app: modules/workspace/pages/workspaceAdminPage/
 // workspaceAdminPageClient, workspaceAdminAccounts, workspaceAccountItem (admin variant), workspaceAdminAddressBook on branch
 // f/address-book). Sections in the app's order: Details (name with avatar, description), Accounts, Address book (AbAdminAddressBook);
@@ -90,7 +91,9 @@
 // An account row shows its own name, then its network and its short address: the kit's AddressOutput with addressOnly, the account's
 // chainId and copy={false} (workspaceAccountItem: no name lookup, the name is beside it). Edit details, Add account, Remove account and Export are inert here (Workspace.dc.html and
 // CreateWorkspaceFlow.dc.html cover accounts).
-// Props: book, aliases (the workspace's saved names), onAdd(), onEdit(alias), onRemove(alias), passed to the address book section.
+// Props: book, aliases (the workspace's saved names), onAdd(), onEdit(alias), onRemove(alias), passed to the address book section;
+// onEditName(address). DESIGN CHANGE (not in the branch code): the account menu adds Edit name (the name dialog for the account; the
+// saved name becomes the account's name everywhere), above Remove from workspace.
 class Component extends DCLogic {
   renderVals() {
     const book = this.props.book || {};
@@ -103,7 +106,8 @@ class Component extends DCLogic {
         // NetworkBadge: the network logo as the avatar's badge, titled with the network name. Every mock account is on Ethereum; the
         // path stays literal so the publish step finds it.
         const badge = h('img', { src: 'assets/networks/ethereum.svg', alt: net.name, title: net.name, className: 'object-cover' });
-        return Object.assign({}, a, { isDao: a.type === 'dao', isSafe: a.type === 'safe', networkName: net.name, chainId: net.id, badge });
+        return Object.assign({}, a, { name: (book.accountName && book.accountName(a.address)) || a.name, isDao: a.type === 'dao', isSafe: a.type === 'safe', networkName: net.name, chainId: net.id, badge,
+          editName: () => { if (typeof this.props.onEditName === 'function') this.props.onEditName(a.address); } });
       }),
       accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' })
     };

@@ -366,31 +366,24 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-card__row, .ab-card__source { display: flex; align-items: center; gap: 8px; }
 .ab-card__ens { width: 24px; height: 24px; padding: 3px; box-sizing: border-box; flex-shrink: 0; }
 
-/* AbAddressInput: the recipient picker (DESIGN PROPOSAL v1, AddressBook). */
+/* AbAddressInput: the recipient picker (DESIGN PROPOSAL, AddressBook). The menu is app.css's .autocomplete-menu (the app's
+   AutocompleteInput); these only place it (portalled, fixed under the field) and draw what the app's item has no class for. */
 .ab-ai { position: relative; display: flex; flex-direction: column; }
 .ab-ai-demo { padding: 32px; max-width: 640px; }
 .ab-ai__wrapper { align-items: center; }
-.ab-ai__edit, .ab-ai__chip { display: flex; min-height: 44px; width: 100%; align-items: center; gap: var(--guk-space-gap-related--fixed-8); padding: 0 6px 0 var(--guk-space-x-inset-item-flat--fixed-12); }
-.ab-ai__input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; padding: 10px 0; font: inherit; font-size: var(--guk-type-font-size-body--unstepped); color: var(--guk-text-surface-primary); }
-.ab-ai__input::placeholder { color: var(--guk-text-surface-secondary); }
-.ab-ai__chevron, .ab-ai__clear, .ab-ai__remove { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--guk-icon-surface-secondary, var(--guk-text-surface-secondary)); cursor: pointer; }
-.ab-ai__chevron:hover, .ab-ai__clear:hover, .ab-ai__remove:hover { background: var(--guk-bg-surface-transparent-hover); }
-.ab-ai__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-body--unstepped); color: var(--guk-text-surface-primary); }
-.ab-ai__chip-addr { min-width: 0; flex: 1; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
-.ab-ai__mark { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--guk-bg-surface-secondary); color: var(--guk-text-surface-secondary); font-size: 10px; }
-.ab-ai__mark--account { background: var(--guk-bg-success-default, #e6f6ec); color: var(--guk-text-success-primary, #16794a); }
-.ab-ai__mark--contact { background: var(--guk-bg-accent-subtle); color: var(--guk-text-accent-primary, #3164fa); }
-.ab-ai__menu { position: fixed; z-index: 55; box-sizing: border-box; display: flex; flex-direction: column; border: 1px solid var(--guk-border-surface-secondary); border-radius: 16px; background: var(--guk-bg-surface-primary); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12); overflow: hidden; }
-.ab-ai__tabs { display: flex; gap: 20px; margin: 0 16px; border-bottom: 1px solid var(--guk-border-surface-secondary); }
-.ab-ai__tab { margin-bottom: -1px; padding: 12px 2px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); cursor: pointer; }
-.ab-ai__tab--on { border-bottom-color: var(--guk-text-surface-primary); color: var(--guk-text-surface-primary); }
-.ab-ai__scroll { max-height: 340px; overflow-y: auto; padding: 6px 8px 8px; }
-.ab-ai__section-title { margin: 8px 8px 4px; font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); color: var(--guk-text-surface-secondary); }
-.ab-ai__rows { margin: 0; padding: 0; list-style: none; }
-.ab-ai__row { display: flex; min-width: 0; align-items: center; gap: var(--guk-space-gap-related--fixed-8); padding: 8px; border-radius: 12px; cursor: pointer; }
-.ab-ai__row--active { background: var(--guk-bg-surface-transparent-hover); }
-.ab-ai__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-body--unstepped); color: var(--guk-text-surface-primary); }
-.ab-ai__addr { flex-shrink: 0; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
-.ab-ai__remove { width: 28px; height: 28px; margin-left: auto; }
-.ab-ai__hit { border-radius: 3px; background: var(--guk-bg-accent-subtle); color: var(--guk-text-accent-primary); font-weight: 600; }
-.ab-ai__empty { margin: 0; padding: 16px; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
+.ab-ai__input { min-width: 0; }
+.ab-ai__chevron { display: flex; flex-shrink: 0; padding-right: var(--guk-space-x-inset-tight); }
+.ab-ai__menu { position: fixed; right: auto; z-index: 50; }
+.ab-ai__lead { gap: var(--guk-space-gap-related--fixed-8); }
+.ab-ai__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--guk-text-surface-primary); }
+/* autocompleteInputItem active: bg-surface-hover text-surface-hover-label, no mr-7 on the info (the ↵ key takes its place). */
+.ab-ai__item--active { background: var(--guk-bg-surface-hover); color: var(--guk-text-surface-hover-label); }
+.ab-ai__info--active { margin-right: 0; }
+.ab-ai__hit { background: transparent; color: var(--guk-text-surface-primary); font-weight: 600; }
+.ab-ai__empty { margin: 0; padding: var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12) var(--guk-space-y-inset-surface-flat--fixed-16); font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
+.ab-ai__picked { display: flex; width: 100%; min-width: 0; align-items: center; gap: var(--guk-space-gap-related--fixed-8); padding: var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-tight) var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12); }
+.ab-ai__picked-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-body--unstepped); color: var(--guk-text-surface-primary); }
+.ab-ai__picked-address { min-width: 0; flex: 1; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
+/* AbDashboard: an account row (the admin's Card row) that opens the account. */
+.ab-card-row--link { cursor: pointer; }
+.ab-card-row--link:hover { background: var(--guk-bg-surface-hover); }

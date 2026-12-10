@@ -109,7 +109,7 @@ body{margin:0}
 // Not drawn: the workspace picker (every page of this prototype has a workspace in its route) and the save error (saving never fails).
 // Names are compared with the kit's normalizeName (workspaceAliasUtils.findSameName).
 // Props: book (nameErrors, nets, netByKey, netById, accounts, aliases, isContract),
-//   ctx = { mode: 'add' | 'edit', address?, chainId?, alias?, name? }, onSave(input), onClose(). name: a suggested name for add mode
+//   ctx = { mode: 'add' | 'edit', address?, chainId?, alias?, name?, title? }, onSave(input), onClose(). name: a suggested name for add mode
 //   (DESIGN CHANGE: the address's ENS name without its TLD, prefilled; not in the branch code).
 // workspaceAliasDialog compares addresses with the kit's addressUtils.
 const isAddress = (a) => GovUiKit.addressUtils.isAddress(a);
@@ -200,7 +200,8 @@ class Component extends DCLogic {
     const close = () => { if (!s.saving && typeof this.props.onClose === 'function') this.props.onClose(); };
     return {
       yes: true, book: this.props.book,
-      title: c.isEdit ? 'Edit name' : 'Add address',
+      // ctx.title: "Edit name" from an account's menu (AbDashboard, AbAdmin), also when the account has no saved name yet.
+      title: ctx.title || (c.isEdit ? 'Edit name' : 'Add address'),
       address: s.address, addressFixed: c.isEdit || !!ctx.address,
       addressVariant: showAddressError ? 'critical' : 'default', nameVariant: showNameError ? 'critical' : 'default',
       addressAlert: showAddressError ? { message: c.addressError, variant: 'critical' } : undefined,

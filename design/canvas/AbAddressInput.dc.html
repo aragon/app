@@ -21,24 +21,31 @@
 </x-import>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"$preview":{"width":800,"height":700}}'>
-// PART of AddressBook.dc.html. DESIGN PROPOSAL, v1: a recipient picker that replaces the kit's AddressInput (packages/gov-ui-kit:
-// modules/components/addressInput) in the Transfer action of AbCreateTransaction, migrated here so it can be iterated on before it goes
-// back into the kit. It defines window.AbAddressInputField (a React component); AddressBook mounts this part once with its book (kept in
-// window.__abPickerBook, as the Transfer form has no book) and passes recipientField 'picker' down to SafeTransactionFlowActions. On its own frame the part shows the field open with sample
-// data. AddressBook's tweak recipientField switches between kit (the branch: the kit's AddressInput, ENS or 0x…) and picker (this).
-// What it does (references on the canvas: a grouped contacts dropdown, a tabbed Recents / Accounts / Contacts picker, type-to-filter
-// with the match highlighted and counts per tab, a selected recipient shown as its name with a clear button, the contact card on it):
-// - Focus opens the list. Empty query: tabs Recents (the recipients of this session's transfers, newest first, each removable with ×),
-//   Accounts (the workspace's accounts), Contacts (the workspace's saved names, valid ones only).
-// - Typing filters by name, ENS name and address: tabs All (n) / Accounts (n) / Contacts (n); All groups Accounts, Contacts and ENS names
-//   (the prototype's mock ENS records), the matched part highlighted. A full 0x address that no row knows adds "Use this address"; a
-//   *.eth name the records do not know shows "No ENS name found".
-// - Each row: avatar, name, a mark for its source (wallet: an account; person: a contact; ENS logo: an ENS name), the short address.
-//   ↑ ↓ move, Enter picks, Escape closes.
-// - Picked: the field shows avatar, name, source mark and the address as the kit's AddressOutput (addressOnly), so hovering it opens the
-//   contact card; × clears it and reopens the list. onChange(text) then onAccept({ address, name }) as the kit's AddressInput does.
-// Not built: networks (every address here is on Ethereum), pasting with the clipboard button, a contact's "Added by" line.
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"$preview":{"width":800,"height":760}}'>
+// PART of AddressBook.dc.html. DESIGN PROPOSAL, v2: a recipient picker that replaces the kit's AddressInput (packages/gov-ui-kit:
+// modules/components/addressInput) in the Transfer action of AbCreateTransaction, kept here so it can be iterated on before it goes back
+// into the kit. It defines window.AbAddressInputField (a React component); AddressBook mounts this part once with its book (kept in
+// window.__abPickerBook, as the Transfer form has no book) and passes recipientField 'picker' to SafeTransactionFlowActions. On its own
+// frame the part shows the field open with sample data. AddressBook's tweak recipientField: kit (the branch's AddressInput) | picker (this).
+// Built from what exists:
+// - the field is the kit's InputContainer (label, help text, alert, border, focus), with the kit's input classes, Button (chevron, clear),
+//   MemberAvatar and AddressOutput (the picked address, which opens the contact card);
+// - the open list is the app's AutocompleteInput menu, the one of "+ Action" (apps/app shared/components/forms/autocompleteInput:
+//   autocompleteInputMenu, autocompleteInputGroup, autocompleteInputItem, keyboardShortcut), drawn with app.css's transcription of its
+//   classes: the field loses its bottom border and takes shadow-primary-lg, the menu hangs under it, each section is a group header
+//   (name, a rule, an info text, a short rule), the active row has bg-surface-hover and the ↵ key, the footer shows ↑ ↓ Select and ↵.
+//   The only new styles (proto.css .ab-ai*) place the menu (portalled, as the app's FloatingPortal) and draw the avatar in a row, the
+//   highlight of the typed text and the picked recipient's row; all of them use the kit's tokens.
+// Sections (no tabs; each is a group, empty ones are left out):
+// 1. Recent: the last addresses typed or picked in any address field (global, not only this one), first 5; named when a name is known,
+//    otherwise the address alone. The active row can be removed (×).
+// 2. The current workspace's address book (Meridian Ecosystem): its saved names, A–Z.
+// 3+. Each other workspace on this device (Lumen Labs, Northwind; Kiln with entries=warnings): its saved names, A–Z.
+// While typing, every section is filtered by name and address (3+ hex characters), the typed text highlighted, and two more groups can
+// show: ENS (the prototype's mock records matching the text) and Address (a full 0x address no row holds: "Use this address").
+// ↑ ↓ move, Enter picks, Escape closes. Picked: avatar, name and the address (AddressOutput) in the field, × clears and reopens the list.
+// onChange(text) then onAccept({ address, name }), as the kit's AddressInput does.
+// Not built: networks (every address here is on Ethereum), paste and copy buttons, the "Added by" line of a contact.
 (() => {
   const React = window.React, h = React.createElement, K = window.GovUiKit;
   const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
@@ -46,15 +53,19 @@
   const isAddress = (t) => /^0x[0-9a-fA-F]{40}$/.test(t);
   const checksum = (a) => { try { return K.addressUtils.getChecksum(a); } catch (e) { return a; } };
   const valid = (n) => { try { return K.validateName(n).ok; } catch (e) { return true; } };
-  // The directory the picker searches, from AddressBook's book.
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const RECENTS_SHOWN = 5;
+  // The groups the picker lists, from AddressBook's book.
   const directory = (book) => {
     book = book || {};
-    const accounts = (book.accounts || []).map((a) => ({ kind: 'account', address: a.address, name: a.name, avatarSrc: a.avatar }));
-    const contacts = (book.aliases || []).filter((a) => valid(a.name)).map((a) => ({ kind: 'contact', address: a.address, name: a.name }));
-    const ens = (book.ensRecords || []).map((r) => ({ kind: 'ens', address: r.address, name: r.name }));
-    const known = (address) => contacts.find((c) => same(c.address, address)) || accounts.find((c) => same(c.address, address)) || ens.find((c) => same(c.address, address));
-    const recents = (book.recents || []).map((address) => Object.assign({}, known(address) || { kind: 'address', address, name: '' }, { recent: true }));
-    return { accounts, contacts, ens, recents, known };
+    const own = (book.aliases || []).filter((a) => valid(a.name)).map((a) => ({ address: a.address, name: a.name })).sort(byName);
+    const others = (book.otherWorkspaces || []).map((w) => ({ name: w.name, rows: (w.aliases || []).filter((a) => valid(a.name)).map((a) => ({ address: a.address, name: a.name })).sort(byName) }));
+    const ens = (book.ensRecords || []).map((r) => ({ address: r.address, name: r.name }));
+    const accounts = book.accounts || [];
+    // The name a recent address shows: this workspace's, an account's, the ENS name; else none (the address alone).
+    const nameOf = (address) => ((own.find((c) => same(c.address, address)) || accounts.find((c) => same(c.address, address)) || ens.find((c) => same(c.address, address)) || {}).name) || '';
+    const recents = (book.recents || []).slice(0, RECENTS_SHOWN).map((address) => ({ address, name: nameOf(address), recent: true }));
+    return { workspace: book.workspace || 'This workspace', own, others, ens, recents, nameOf };
   };
   const hit = (text, q) => {
     if (!q || !text) return text;
@@ -63,68 +74,55 @@
     return [text.slice(0, i), h('mark', { key: 'm', className: 'ab-ai__hit' }, text.slice(i, i + q.length)), text.slice(i + q.length)];
   };
   // A row matches on its name, or on its address once three or more hex characters are typed (with or without 0x).
-  const matches = (e, q) => {
-    if (!q) return true;
-    if (e.name && e.name.toLowerCase().includes(q)) return true;
-    const qa = q.replace(/^0x/, '');
-    return qa.length >= 3 && /^[0-9a-f]+$/.test(qa) && e.address.toLowerCase().includes(qa);
-  };
-  const Mark = ({ kind, ensLogo }) => kind === 'account'
-    ? h('span', { className: 'ab-ai__mark ab-ai__mark--account', title: 'Account of this workspace' }, h(K.Icon, { icon: 'BLOCKCHAIN_WALLET', size: 'sm' }))
-    : kind === 'contact'
-      ? h('span', { className: 'ab-ai__mark ab-ai__mark--contact', title: 'Contact of this workspace' }, h(K.Icon, { icon: 'PERSON', size: 'sm' }))
-      : kind === 'ens'
-        ? h('span', { className: 'ab-ai__mark', title: 'ENS name' }, ensLogo ? h('img', { src: ensLogo, alt: 'ENS', width: 16, height: 16 }) : 'ENS')
-        : null;
+  const hexOf = (q) => { const qa = q.replace(/^0x/, ''); return qa.length >= 3 && /^[0-9a-f]+$/.test(qa) ? qa : ''; };
+  const matches = (e, q) => !q || (e.name && e.name.toLowerCase().includes(q)) || (!!hexOf(q) && e.address.toLowerCase().includes(hexOf(q)));
+  const addrHit = (address, q) => { const qa = hexOf(q); const t = short(address); return qa && t.toLowerCase().includes(qa) ? hit(t, qa) : t; };
 
   function AbAddressInputField(props) {
     const { label, helpText, placeholder, value, acceptedAddress, onChange, onAccept, onBlur, alert, variant, defaultOpen } = props;
     // The book: a prop, else the one AddressBook gave this part (the Transfer form has no book of its own).
     const book = props.book || window.__abPickerBook;
     const dir = directory(book);
-    const picked = acceptedAddress ? (dir.known(acceptedAddress) || { kind: 'address', address: acceptedAddress, name: '' }) : null;
+    const pickedName = acceptedAddress ? dir.nameOf(acceptedAddress) || (dir.others.flatMap((w) => w.rows).find((r) => same(r.address, acceptedAddress)) || {}).name || '' : '';
     const [open, setOpen] = React.useState(!!defaultOpen);
     const [editing, setEditing] = React.useState(!acceptedAddress);
     const [query, setQuery] = React.useState(acceptedAddress ? '' : value || '');
-    const [tab, setTab] = React.useState(null);
     const [active, setActive] = React.useState(0);
     const inputRef = React.useRef(null);
     const wrapRef = React.useRef(null);
-    // The list is portalled to the body (the action card clips its content) and follows the field while the page scrolls.
+    const q = query.trim().toLowerCase();
+    const typing = q.length > 0;
+    const showChip = !!acceptedAddress && !editing;
+    // The menu is portalled to the body (the action card clips its content, as the app's FloatingPortal avoids) and follows the field.
     const [rect, setRect] = React.useState(null);
     React.useLayoutEffect(() => {
       if (!open) return undefined;
-      const place = () => { const el = wrapRef.current && wrapRef.current.querySelector('.ab-ai__wrapper') || wrapRef.current; if (el) { const r = el.getBoundingClientRect(); setRect({ top: r.bottom + 6, left: r.left, width: r.width }); } };
+      const place = () => { const el = wrapRef.current && wrapRef.current.querySelector('.ab-ai__wrapper'); if (el) { const r = el.getBoundingClientRect(); setRect({ top: r.bottom, left: r.left, width: r.width }); } };
       place();
       window.addEventListener('scroll', place, true); window.addEventListener('resize', place);
       return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
     }, [open, editing]);
-    const q = query.trim().toLowerCase();
-    const typing = q.length > 0;
-    const showChip = !!picked && !editing;
 
-    // Rows per tab.
-    const acc = dir.accounts.filter((e) => matches(e, q));
-    const con = dir.contacts.filter((e) => matches(e, q));
-    const ens = typing ? dir.ens.filter((e) => matches(e, q) && !con.some((c) => same(c.address, e.address)) && !acc.some((c) => same(c.address, e.address))) : [];
-    const extra = [];
-    if (typing && isAddress(query.trim()) && !acc.concat(con, ens).some((e) => same(e.address, query.trim()))) extra.push({ kind: 'address', address: checksum(query.trim()), name: '', use: true });
-    const ensMiss = typing && /\.eth$/i.test(q) && !dir.ens.some((e) => e.name.toLowerCase() === q);
-    const tabs = typing
-      ? [{ id: 'all', label: 'All (' + (acc.length + con.length + ens.length + extra.length) + ')' }, { id: 'accounts', label: 'Accounts (' + acc.length + ')' }, { id: 'contacts', label: 'Contacts (' + con.length + ')' }]
-      : [{ id: 'recents', label: 'Recents' }, { id: 'accounts', label: 'Accounts' }, { id: 'contacts', label: 'Contacts' }];
-    const current = tabs.some((t) => t.id === tab) ? tab : (typing ? 'all' : dir.recents.length ? 'recents' : 'accounts');
-    const sections = current === 'all'
-      ? [{ title: 'Use address', rows: extra }, { title: 'Accounts', rows: acc }, { title: 'Contacts', rows: con }, { title: 'ENS names', rows: ens }].filter((s) => s.rows.length)
-      : [{ title: null, rows: current === 'recents' ? dir.recents : current === 'accounts' ? acc : con }];
-    const flat = sections.flatMap((s) => s.rows);
+    const listed = (address) => dir.recents.concat(dir.own, dir.others.flatMap((w) => w.rows)).some((r) => same(r.address, address));
+    const groups = [
+      { id: 'recent', name: 'Recent', info: 'Any address field', rows: dir.recents.filter((e) => matches(e, q)) },
+      { id: 'own', name: dir.workspace, info: 'This workspace', rows: dir.own.filter((e) => matches(e, q)) }
+    ].concat(dir.others.map((w, k) => ({ id: 'other' + k, name: w.name, info: 'Other workspace', rows: w.rows.filter((e) => matches(e, q)) })));
+    if (typing) {
+      groups.push({ id: 'ens', name: 'ENS', info: 'Primary names', rows: dir.ens.filter((e) => matches(e, q) && !listed(e.address)) });
+      const t = query.trim();
+      if (isAddress(t) && !listed(t)) groups.push({ id: 'address', name: 'Address', info: 'Not saved', rows: [{ address: checksum(t), name: '', use: true }] });
+    }
+    const shown = groups.filter((g) => g.rows.length);
+    const flat = shown.flatMap((g) => g.rows);
     const at = Math.min(active, Math.max(0, flat.length - 1));
+    const ensMiss = typing && /\.eth$/i.test(q) && !dir.ens.some((e) => e.name.toLowerCase() === q);
 
     const pick = (e) => {
-      const text = e.name || e.address;
-      onChange && onChange(text);
-      onAccept && onAccept({ address: checksum(e.address), name: e.kind === 'ens' ? e.name : undefined });
-      setEditing(false); setOpen(false); setQuery(''); setTab(null);
+      onChange && onChange(e.name || e.address);
+      onAccept && onAccept({ address: checksum(e.address), name: /\.eth$/.test(e.name) ? e.name : undefined });
+      book && book.addRecent && book.addRecent(e.address);
+      setEditing(false); setOpen(false); setQuery('');
     };
     const clear = () => {
       onChange && onChange('');
@@ -133,7 +131,7 @@
       setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
     };
     const type = (v) => {
-      setQuery(v); setActive(0); setOpen(true); setTab(null);
+      setQuery(v); setActive(0); setOpen(true);
       onChange && onChange(v);
       const t = v.trim();
       // A typed full address or a known ENS name is accepted as it is typed, as the kit's AddressInput does.
@@ -150,60 +148,68 @@
     };
     const removeRecent = (e, ev) => { ev.preventDefault(); ev.stopPropagation(); book && book.removeRecent && book.removeRecent(e.address); };
 
-    const row = (e, i) => h('li', {
-      key: e.kind + e.address, role: 'option', 'aria-selected': i === at,
-      className: 'ab-ai__row' + (i === at ? ' ab-ai__row--active' : ''),
-      onMouseEnter: () => setActive(i), onMouseDown: (ev) => ev.preventDefault(), onClick: () => pick(e)
-    },
-      h(K.MemberAvatar, { address: e.address, avatarSrc: e.avatarSrc, size: 'md' }),
-      h('span', { className: 'ab-ai__name' }, e.use ? 'Use this address' : e.name ? hit(e.name, q) : hit(short(e.address), q)),
-      h(Mark, { kind: e.kind, ensLogo: book && book.ensLogo }),
-      (e.name || e.use) ? h('span', { className: 'ab-ai__addr' }, e.use ? short(e.address) : hit(short(e.address), q.startsWith('0x') ? q : '')) : null,
-      e.recent ? h('button', { type: 'button', className: 'ab-ai__remove', 'aria-label': 'Remove from recents', onMouseDown: (ev) => ev.preventDefault(), onClick: (ev) => removeRecent(e, ev) }, h(K.Icon, { icon: 'CLOSE', size: 'sm' })) : null);
-
+    // autocompleteInputItem: lead (avatar in place of the icon, name), trail (info, ↵ on the active row).
     let n = 0;
-    const list = h('div', { className: 'ab-ai__menu', role: 'listbox', style: rect ? { top: rect.top, left: rect.left, width: rect.width } : { visibility: 'hidden' }, onMouseDown: (ev) => ev.preventDefault() },
-      h('div', { className: 'ab-ai__tabs', role: 'tablist' }, tabs.map((t) => h('button', {
-        key: t.id, type: 'button', role: 'tab', 'aria-selected': t.id === current,
-        className: 'ab-ai__tab' + (t.id === current ? ' ab-ai__tab--on' : ''), onClick: () => { setTab(t.id); setActive(0); }
-      }, t.label))),
-      flat.length === 0
-        ? h('p', { className: 'ab-ai__empty' }, ensMiss ? 'No ENS name found for “' + query.trim() + '”.' : current === 'recents' ? 'No recent recipients yet.' : current === 'contacts' && !typing ? 'No contacts yet. Name an address to add one.' : 'No matches. Paste a full address or an ENS name.')
-        : h('div', { className: 'ab-ai__scroll' }, sections.map((s) => h('div', { key: s.title || 'one', className: 'ab-ai__section' },
-            s.title ? h('p', { className: 'ab-ai__section-title' }, s.title) : null,
-            h('ul', { className: 'ab-ai__rows' }, s.rows.map((e) => row(e, n++)))))));
+    const item = (e) => {
+      const i = n++, on = i === at;
+      return h('div', {
+        key: e.address + (e.use ? ':use' : ''), role: 'option', 'aria-selected': on,
+        className: 'autocomplete-item' + (on ? ' ab-ai__item--active' : ''),
+        onMouseEnter: () => setActive(i), onMouseDown: (ev) => ev.preventDefault(), onClick: () => pick(e)
+      },
+        h('span', { className: 'autocomplete-item__lead ab-ai__lead' },
+          h(K.MemberAvatar, { address: e.address, size: 'sm' }),
+          h('p', { className: 'autocomplete-item__name ab-ai__name' }, e.use ? 'Use this address' : e.name ? hit(e.name, q) : addrHit(e.address, q))),
+        h('span', { className: 'autocomplete-item__trail' },
+          (e.name || e.use) ? h('span', { className: 'autocomplete-item__info' + (on ? ' ab-ai__info--active' : '') }, e.use ? short(e.address) : addrHit(e.address, q)) : null,
+          e.recent && on ? h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'CLOSE', 'aria-label': 'Remove from recent', onMouseDown: (ev) => ev.preventDefault(), onClick: (ev) => removeRecent(e, ev) }) : null,
+          on ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
+    };
+    // autocompleteInputGroup: name, a rule, info, a short rule.
+    const header = (g) => h('div', { className: 'autocomplete-group__header' },
+      h('p', { className: 'autocomplete-group__name' }, g.name), h('hr', { className: 'autocomplete-group__rule' }),
+      h('p', { className: 'autocomplete-group__info' }, g.info), h('hr', { className: 'autocomplete-group__rule autocomplete-group__rule--end' }));
+    const menu = h('div', { className: 'autocomplete-menu ab-ai__menu', role: 'listbox', style: rect ? { top: rect.top, left: rect.left, width: rect.width } : { visibility: 'hidden' }, onMouseDown: (ev) => ev.preventDefault() },
+      h('div', { className: 'autocomplete-menu__list' },
+        flat.length === 0
+          ? h('p', { className: 'ab-ai__empty' }, ensMiss ? 'No ENS name found for “' + query.trim() + '”.' : typing ? 'No matches. Paste a full address or an ENS name.' : 'No addresses yet.')
+          : shown.map((g) => h('div', { key: g.id, className: 'autocomplete-group' }, header(g), g.rows.map(item)))),
+      h('div', { className: 'autocomplete-menu__footer' },
+        h('div', { className: 'autocomplete-menu__keys' }, h('span', { className: 'keyboard-shortcut' }, '↑'), h('span', { className: 'keyboard-shortcut' }, '↓'), h('p', { className: 'autocomplete-menu__hint' }, 'Select')),
+        h('div', { className: 'autocomplete-menu__keys' }, h('p', { className: 'autocomplete-menu__hint' }, 'Use address'), h('span', { className: 'keyboard-shortcut' }, '↵'))));
 
     const field = showChip
-      ? h('div', { className: 'ab-ai__chip' },
-          h(K.MemberAvatar, { address: picked.address, avatarSrc: picked.avatarSrc, size: 'sm' }),
-          picked.name ? h('span', { className: 'ab-ai__chip-name' }, picked.name) : null,
-          h(Mark, { kind: picked.kind, ensLogo: book && book.ensLogo }),
-          h('span', { className: 'ab-ai__chip-addr' }, h(K.AddressOutput, { address: picked.address, addressOnly: true, copy: false })),
-          h('button', { type: 'button', className: 'ab-ai__clear', 'aria-label': 'Clear recipient', onClick: clear }, h(K.Icon, { icon: 'CLOSE', size: 'md' })))
-      : h('div', { className: 'ab-ai__edit' },
+      ? h('div', { className: 'ab-ai__picked' },
+          h(K.MemberAvatar, { address: acceptedAddress, size: 'sm' }),
+          pickedName ? h('span', { className: 'ab-ai__picked-name' }, pickedName) : null,
+          h('span', { className: 'ab-ai__picked-address' }, h(K.AddressOutput, { address: acceptedAddress, addressOnly: true, copy: false })),
+          h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'CLOSE', 'aria-label': 'Clear recipient', onClick: clear }))
+      : [
           h('input', {
-            ref: inputRef, className: 'ab-ai__input', placeholder: placeholder || 'Search by name, ENS or address…', value: query, autoComplete: 'off', spellCheck: false,
+            key: 'i', ref: inputRef, className: 'size-full rounded-xl bg-transparent px-inset-item-flat py-inset-item-flat caret-surface-secondary outline-hidden ab-ai__input',
+            placeholder: placeholder || 'Search by name, ENS or address', value: query, autoComplete: 'off', spellCheck: false,
             role: 'combobox', 'aria-expanded': open, onFocus: () => setOpen(true), onChange: (ev) => type(ev.target.value), onKeyDown: key,
-            onBlur: () => { setOpen(false); if (picked) setEditing(false); onBlur && onBlur(); }
+            onBlur: () => { setOpen(false); if (acceptedAddress) setEditing(false); onBlur && onBlur(); }
           }),
-          h('button', { type: 'button', className: 'ab-ai__chevron', 'aria-label': open ? 'Close list' : 'Open list', onMouseDown: (ev) => ev.preventDefault(), onClick: () => { setOpen(!open); inputRef.current && inputRef.current.focus(); } },
-            h(K.Icon, { icon: open ? 'CHEVRON_UP' : 'CHEVRON_DOWN', size: 'md' })));
-
+          h('span', { key: 'c', className: 'ab-ai__chevron' }, h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: open ? 'CHEVRON_UP' : 'CHEVRON_DOWN', 'aria-label': open ? 'Close list' : 'Open list', onMouseDown: (ev) => ev.preventDefault(), onClick: () => { setOpen(!open); inputRef.current && inputRef.current.focus(); } }))
+        ];
+    const isOpen = open && !showChip;
     return h('div', { className: 'ab-ai', ref: wrapRef },
-      h(K.InputContainer, { id: 'abRecipientInput', label, helpText, alert, variant: variant || 'default', wrapperClassName: 'ab-ai__wrapper' }, field),
-      open && !showChip ? window.ReactDOM.createPortal(list, document.body) : null);
+      h(K.InputContainer, { id: 'abRecipientInput', label, helpText, alert, variant: variant || 'default',
+        // autocompleteInput: the open field takes border-surface-selected and shadow-primary-lg and loses its bottom border and radius.
+        wrapperClassName: 'ab-ai__wrapper' + (isOpen ? ' border-surface-selected shadow-primary-lg autocomplete__input--open' : '') }, field),
+      isOpen ? window.ReactDOM.createPortal(menu, document.body) : null);
   }
   window.AbAddressInputField = AbAddressInputField;
 })();
-// The part's own frame: the field open on sample data, as it shows on the create-transaction page.
+// The part's own frame: the field open on sample data.
 const DEMO = {
-  accounts: [
-    { address: '0xC8C322384903eE8f11F511b71d0504237886BCde', name: 'Meridian DAO' },
-    { address: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2', name: 'Northstar Council Safe' }
-  ],
+  workspace: 'Meridian Ecosystem',
+  accounts: [{ address: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2', name: 'Northstar Council Safe' }],
   aliases: [{ address: '0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089', name: 'Treasury ops' }, { address: '0xAC6399087027F972e6D2AB830dC9b33CDa035642', name: 'Kofi (grants lead)' }],
+  otherWorkspaces: [{ name: 'Lumen Labs', aliases: [{ address: '0x8AC8D965669201C92279Ef49bE1a5564b908Ee27', name: 'Audit desk' }] }],
   ensRecords: [{ address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth' }, { address: '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', name: 'lenaweber.eth' }],
-  recents: ['0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089', '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05']
+  recents: ['0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089', '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', '0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d']
 };
 class Component extends DCLogic {
   state = { value: '', accepted: undefined };

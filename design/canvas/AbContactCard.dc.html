@@ -27,7 +27,7 @@
       <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PEN" aria-label="Edit contact" title="Edit contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
     </sc-if>
     <sc-if value="{{canAdd}}" hint-placeholder-val="{{false}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PLUS" aria-label="Add contact" title="Add contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="PEN" aria-label="Add contact" title="Add contact" class-name="shrink-0" on-click="{{edit}}"></x-import>
     </sc-if>
   </div>
   <div class="ab-card__body">
@@ -75,11 +75,12 @@
 // "<name> in <other workspace>" for each other workspace (APP_MEMBERS), newest first; "<name> on ENS" (the address's ENS name from useEnsName,
 // BLOCKCHAIN_BLOCKCHAIN), a name bound to one network says which; one row per kit warning, in the kit's copy (WARNING).
 // A saved contact: the PEN icon button "Edit contact" (the dialog in edit mode). Not in your contacts (unnamed, ENS only, another
-// workspace's or an account name): a "+ Contact" button, as in the admin Contacts section (add mode, the address fixed).
+// workspace's or an account name): the same PEN icon button, labelled "Add contact" (add mode, the address fixed). DESIGN CHANGE: the
+// card always shows the pencil, saved or not (it showed PLUS for an address not in your contacts).
 // Copy (COPY, then CHECKMARK) copies the checksummed address; LINK_EXTERNAL opens it on Etherscan (every route of this flow is Ethereum).
 // Props: book (ensName, aliases, workspace), chainId (the route's network, Ethereum where a route has none: every address here is on
 // Ethereum), onEditContact(address, chainId).
-// actionsOff: no pen or plus (the name dialog is already open: its look-alike warning shows two addresses).
+// actionsOff: no pen (the name dialog is already open: its look-alike warning shows two addresses).
 // The kit's useResolveAddress as a component that reports its result to the card.
 window.AbResolveAddress = (p) => {
   const r = GovUiKit.useResolveAddress(p.address, p.chainId);
@@ -172,7 +173,7 @@ class Component extends DCLogic {
     (address && book.otherNames ? book.otherNames(address) : []).forEach((o) => rows.push({ strong: o.name, rest: ' in ' + o.workspace, markWs: marks, wsName: o.workspace }));
     (r ? r.warnings : []).forEach((w) => rows.push({ icon: 'WARNING', strong: '', rest: copy[WARNING_KEY[w]] || '', warning: true }));
     rows.forEach((row) => { row.markWs = !!row.markWs; row.markEns = !!row.markEns; row.warning = !!row.warning; row.cls = 'ab-card__row' + (row.warning ? ' ab-card__row--warning' : ''); });
-    // A name in this workspace (a saved contact, or an account's name) gets the pen; only an address with no name of ours gets the plus.
+    // A name in this workspace (a saved contact, or an account's name) opens Edit contact; any other address opens Add contact (same pen icon).
     const saved = !!address && ((book.aliases || []).some((x) => GovUiKit.addressUtils.isAddressEqual(x.address, address)) || !!(r && r.source === 'known-account'));
     // Placement of the kit tooltip: centred above the trigger, below it when it does not fit, inside the window.
     const vw = window.innerWidth, vh = window.innerHeight;

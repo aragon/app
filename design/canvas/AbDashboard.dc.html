@@ -84,14 +84,17 @@
               </div>
               <div class="ws-account-list">
                 <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
-                  <x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{a.href}}" class-name="flex items-center gap-related px-inset-item py-inset-item--16-24">
+                  <x-import component-from-global-scope="GovUiKit.Card" class-name="ab-card-row ab-card-row--link" on-click="{{a.open}}">
                     <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import></sc-if>
                     <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import></sc-if>
                     <div class="ab-card-row__main">
                       <span class="ab-account__name">{{a.name}}</span>
                       <span class="ab-account__meta"><span class="text-surface-primary">{{a.networkName}}</span><span class="ab-account__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.address}}" address-only="{{yes}}" chain-id="{{a.chainId}}" copy="{{no}}"></x-import></span></span>
                     </div>
-                    <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.tag}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{accountMenu}}" constrain-content-width="{{no}}" size="md">
+                      <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{a.editName}}">Edit name</x-import>
+                      <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove from workspace</x-import>
+                    </x-import>
                   </x-import>
                 </sc-for>
               </div>
@@ -112,7 +115,7 @@
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":"connected"},"onNav":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1100,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"onEditName":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":"connected"},"onNav":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1100,"height":1100}}'>
 // PART of AddressBook.dc.html, code of branch f/address-book: the workspace dashboard of all accounts (apps/app: modules/workspace/pages/
 // workspaceDetailsPage/workspaceDetailsPageClient.tsx; components workspaceTodoPreview(+Item), workspaceAccountItem). Layout and copy as
 // WsOverview.dc.html (built from main): header (name, description, Accounts / Targets stats), To-dos (the wallet's preview, 3 rows,
@@ -128,7 +131,11 @@
 // Workspace.dc.html), then the Safe transactions the wallet has not signed and that still need signatures, by nonce.
 // Links: href="#nav:<target>" and one delegated click handler on the root. Account rows open that account's dashboard
 // (account:<id>:overview); the to-do buttons and "View all" lead to pages this prototype does not draw (the shell ignores them).
-// Props: book (the accounts), txs (the Safe's pending transactions, from the shell), wallet ('connected' | ''), onNav(target), onConnect().
+// Props: book (the accounts), txs (the Safe's pending transactions, from the shell), wallet ('connected' | ''), onNav(target), onConnect(),
+// onEditName(address).
+// DESIGN CHANGE (not in the branch code): an account row is the Workspace admin's row (AbAdmin: Card, avatar with network badge, name,
+// network and address), still opening the account's dashboard on click, with no tag (the branch shows DAO / Safe) and the admin's ⋮ menu: Edit name (the
+// name dialog for the account; the saved name becomes the account's name everywhere) and Remove from workspace (inert here).
 class Component extends DCLogic {
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -168,6 +175,7 @@ class Component extends DCLogic {
       connectButton: { label: 'Connect wallet', iconLeft: 'BLOCKCHAIN_WALLET', onClick: () => { if (typeof this.props.onConnect === 'function') this.props.onConnect(); } },
       disconnected: !connected, empty: connected && all.length === 0, hasTodos: all.length > 0,
       preview: all.slice(0, 3), hasMore: all.length > 3,
+      accountMenu: h(GovUiKit.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' }),
       accountCount: (book.accounts || []).length,
       accounts: (book.accounts || []).map((a) => {
         const net = (book.netByKey && book.netByKey(a.network)) || { name: 'Ethereum', id: 1 };
@@ -175,10 +183,11 @@ class Component extends DCLogic {
         const badge = h('img', { src: 'assets/networks/ethereum.svg', alt: net.name, title: net.name, className: 'object-cover' });
         const isDao = a.type === 'dao';
         return {
-          name: a.name, address: a.address, networkName: net.name, chainId: net.id, badge, avatar: a.avatar, isDao, isSafe: !isDao,
+          name: (book.accountName && book.accountName(a.address)) || a.name, address: a.address, networkName: net.name, chainId: net.id, badge, avatar: a.avatar, isDao, isSafe: !isDao,
           href: '#nav:account:' + a.id + ':overview',
-          // DESIGN CHANGE (the branch reads "DAO"): an Aragon account's tag names its framework, OSx.
-          tag: isDao ? 'OSx' : 'Safe', tagVariant: isDao ? 'primary' : 'neutral'
+          // The row opens the account, unless the click was on its menu (a button, or an item of the portalled menu).
+          open: (e) => { const t = e && e.target; if (t && t.closest && t.closest('button, [role="menuitem"], [role="menu"]')) return; if (typeof this.props.onNav === 'function') this.props.onNav('account:' + a.id + ':overview'); },
+          editName: () => { if (typeof this.props.onEditName === 'function') this.props.onEditName(a.address); }
         };
       })
     };
