@@ -6,8 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "e2aa96c9d3e0f781e9fe0324efbee8d548f923b4",
-            "dirty": [],
+            "commit": "1f63b4d44000f566123a0a6ca79815e4857973a8",
+            "dirty": [
+                "packages/gov-ui-kit/src/core/components/addressResolution/addressTitle.ts"
+            ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
                 "js": [
@@ -1571,15 +1573,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/addressOutput.tsx",
-                "line": 285,
-                "sha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                "line": 283,
+                "sha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.tsx",
                     "line": 26,
-                    "sha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                    "sha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                 }
             ],
             "stories": [
@@ -1587,7 +1589,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                     "line": 1,
-                    "sha256": "3aaad9d6697df668d0dd833ad33736bf16467f2dcc84971409bd16e8fbe0e629"
+                    "sha256": "69e5d4b4d5a34d3a9553369cbf8f77dbcd117b915712821e5226b9b8d7bba2dd"
                 }
             ],
             "tests": [
@@ -1601,7 +1603,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "9996523dfb64860858fdbb663534fe62b3d1b21a6257391c7527095d69bb549a"
+                    "sha256": "921957873b9ab157ded077b44d8cd5226052d131d3b4fb26406c382d4410cc5a"
                 },
                 {
                     "repository": "kit",
@@ -1623,7 +1625,7 @@
                     "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                     "There is no inline copy button: copy is in the popover",
                     "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
-                    "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
+                    "With onEdit on the provider, every popover has the pencil, \"Edit name\", whether you have a name for the address or not; none for an address its canEdit refuses"
                 ],
                 "related": [
                     {
@@ -1696,42 +1698,42 @@
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                        "actualSha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                        "actualSha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                        "actualSha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                        "actualSha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                        "actualSha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                         "status": "changed",
                         "expectedSha256": "73dae7763039c5377b5888ade8338cd7f1c5d83ace6ab1bc88803fb70ec75f16",
-                        "actualSha256": "3aaad9d6697df668d0dd833ad33736bf16467f2dcc84971409bd16e8fbe0e629"
+                        "actualSha256": "69e5d4b4d5a34d3a9553369cbf8f77dbcd117b915712821e5226b9b8d7bba2dd"
                     },
                     {
                         "repository": "kit",
@@ -1764,77 +1766,6 @@
                         "contract": "Builds the explorer link for the displayed address."
                     }
                 ]
-            }
-        },
-        {
-            "id": "govkit:AddressPair",
-            "name": "AddressPair",
-            "kind": "component",
-            "exportNames": [
-                "AddressPair"
-            ],
-            "exports": [
-                {
-                    "entrypoint": ".",
-                    "name": "AddressPair",
-                    "isAlias": false
-                }
-            ],
-            "members": [],
-            "source": {
-                "repository": "kit",
-                "path": "src/modules/components/addressPair/addressPair.tsx",
-                "line": 43,
-                "sha256": "465a73c969d9baa7bc56d56fdff9ecc2fab9fd1af933c83ba2a188dd6077fb73"
-            },
-            "props": [
-                {
-                    "repository": "kit",
-                    "path": "src/modules/components/addressPair/addressPair.tsx",
-                    "line": 9,
-                    "sha256": "465a73c969d9baa7bc56d56fdff9ecc2fab9fd1af933c83ba2a188dd6077fb73"
-                }
-            ],
-            "stories": [
-                {
-                    "repository": "kit",
-                    "path": "src/modules/components/addressPair/addressPair.stories.tsx",
-                    "line": 1,
-                    "sha256": "f31afc95fea4f686d38fa52e1ab945db08fdb8115b9fb4473833f6e312d495d9"
-                }
-            ],
-            "tests": [
-                {
-                    "repository": "kit",
-                    "path": "src/modules/components/addressPair/addressPair.test.tsx",
-                    "line": 1,
-                    "sha256": "669c4711432e37c01028753998af90df291118e7ebd3ebd0d1f3d47d31e1ecc7"
-                }
-            ],
-            "docs": [],
-            "usageNotes": [
-                "Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.",
-                "Captions default to \"From\" and \"To\" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.",
-                "`AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer."
-            ],
-            "intent": {
-                "description": null,
-                "useWhen": [],
-                "constraints": [],
-                "related": [],
-                "ownership": {
-                    "package": "@aragon/gov-ui-kit",
-                    "domain": null,
-                    "maintainer": null
-                },
-                "evidence": [],
-                "evidenceStatus": [],
-                "review": {
-                    "state": "unreviewed",
-                    "by": null,
-                    "at": null
-                },
-                "stale": false
             }
         },
         {
@@ -2946,14 +2877,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
                 "line": 53,
-                "sha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                "sha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
-                    "line": 7,
-                    "sha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                    "line": 8,
+                    "sha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
                 }
             ],
             "stories": [
@@ -2969,15 +2900,14 @@
                     "repository": "kit",
                     "path": "src/modules/components/asset/assetTransfer/assetTransfer.test.tsx",
                     "line": 1,
-                    "sha256": "144c64c62833be65ef4494d540fb9bd5e791083d3698d6af702a91d45415430e"
+                    "sha256": "86623b0eaaa536850459482b6813c58b72aea4fd7122ab982fc60b398a143619"
                 }
             ],
             "docs": [],
             "usageNotes": [
                 "For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.",
                 "The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.",
-                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).",
-                "The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset."
+                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign)."
             ],
             "intent": {
                 "description": "Displays an asset transfer (sender, recipient, amount, symbol, fiat value).",
@@ -3028,21 +2958,21 @@
                         "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
                         "status": "changed",
                         "expectedSha256": "58b695844d70fcae5625152a0d78436d2735b4e8616ad045e4ea62ddcd8323e4",
-                        "actualSha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                        "actualSha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
                         "status": "changed",
                         "expectedSha256": "58b695844d70fcae5625152a0d78436d2735b4e8616ad045e4ea62ddcd8323e4",
-                        "actualSha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                        "actualSha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
                         "status": "changed",
                         "expectedSha256": "58b695844d70fcae5625152a0d78436d2735b4e8616ad045e4ea62ddcd8323e4",
-                        "actualSha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                        "actualSha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
                     },
                     {
                         "repository": "kit",
@@ -5865,7 +5795,7 @@
                 "repository": "kit",
                 "path": "src/core/assets/copy/coreCopy.ts",
                 "line": 6,
-                "sha256": "bbf49f78ec614a16203b3b49505827124e1eda16c0ed1d1748c20e4b71402c97"
+                "sha256": "20ba0481060f20806268320bd782a98da1d907476950507ab12e6ba88fe5e545"
             },
             "props": [],
             "stories": [],
@@ -5909,8 +5839,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/assets/copy/coreCopy.ts",
-                "line": 64,
-                "sha256": "bbf49f78ec614a16203b3b49505827124e1eda16c0ed1d1748c20e4b71402c97"
+                "line": 63,
+                "sha256": "20ba0481060f20806268320bd782a98da1d907476950507ab12e6ba88fe5e545"
             },
             "props": [],
             "stories": [],
@@ -11761,7 +11691,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/addressOutput.tsx",
                 "line": 26,
-                "sha256": "6ca286eae23b67ee39a1945e78b1f9f64331e0e8eff56ef1c9d7e5c25e1b8605"
+                "sha256": "2ffb8b316800bb4487a9f25619f2dcc5bbb54330529b8a575755758f885cf7f8"
             },
             "props": [],
             "stories": [
@@ -11769,7 +11699,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.stories.tsx",
                     "line": 1,
-                    "sha256": "3aaad9d6697df668d0dd833ad33736bf16467f2dcc84971409bd16e8fbe0e629"
+                    "sha256": "69e5d4b4d5a34d3a9553369cbf8f77dbcd117b915712821e5226b9b8d7bba2dd"
                 }
             ],
             "tests": [
@@ -11783,72 +11713,13 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "9996523dfb64860858fdbb663534fe62b3d1b21a6257391c7527095d69bb549a"
+                    "sha256": "921957873b9ab157ded077b44d8cd5226052d131d3b4fb26406c382d4410cc5a"
                 },
                 {
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputSafety.test.tsx",
                     "line": 1,
                     "sha256": "9da291a9b34358687a08181172f893ebee14c1022b97c6d7201fdc19792b470d"
-                }
-            ],
-            "docs": [],
-            "intent": {
-                "description": null,
-                "useWhen": [],
-                "constraints": [],
-                "related": [],
-                "ownership": {
-                    "package": "@aragon/gov-ui-kit",
-                    "domain": null,
-                    "maintainer": null
-                },
-                "evidence": [],
-                "evidenceStatus": [],
-                "review": {
-                    "state": "unreviewed",
-                    "by": null,
-                    "at": null
-                },
-                "stale": false
-            }
-        },
-        {
-            "id": "govkit:IAddressPairProps",
-            "name": "IAddressPairProps",
-            "kind": "non-component",
-            "exportNames": [
-                "IAddressPairProps"
-            ],
-            "exports": [
-                {
-                    "entrypoint": ".",
-                    "name": "IAddressPairProps",
-                    "isAlias": false
-                }
-            ],
-            "members": [],
-            "source": {
-                "repository": "kit",
-                "path": "src/modules/components/addressPair/addressPair.tsx",
-                "line": 9,
-                "sha256": "465a73c969d9baa7bc56d56fdff9ecc2fab9fd1af933c83ba2a188dd6077fb73"
-            },
-            "props": [],
-            "stories": [
-                {
-                    "repository": "kit",
-                    "path": "src/modules/components/addressPair/addressPair.stories.tsx",
-                    "line": 1,
-                    "sha256": "f31afc95fea4f686d38fa52e1ab945db08fdb8115b9fb4473833f6e312d495d9"
-                }
-            ],
-            "tests": [
-                {
-                    "repository": "kit",
-                    "path": "src/modules/components/addressPair/addressPair.test.tsx",
-                    "line": 1,
-                    "sha256": "669c4711432e37c01028753998af90df291118e7ebd3ebd0d1f3d47d31e1ecc7"
                 }
             ],
             "docs": [],
@@ -12261,8 +12132,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/asset/assetTransfer/assetTransfer.tsx",
-                "line": 7,
-                "sha256": "10df3a4e0723ab0cf879458317450a0587730eb0c1f5bbfb248036ea3b33f01c"
+                "line": 8,
+                "sha256": "738277d1954ae3a754aea4e396f386c35c5139659035c165eb3699f319bb899e"
             },
             "props": [],
             "stories": [
@@ -12278,7 +12149,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/asset/assetTransfer/assetTransfer.test.tsx",
                     "line": 1,
-                    "sha256": "144c64c62833be65ef4494d540fb9bd5e791083d3698d6af702a91d45415430e"
+                    "sha256": "86623b0eaaa536850459482b6813c58b72aea4fd7122ab982fc60b398a143619"
                 }
             ],
             "docs": [],
@@ -24439,7 +24310,7 @@
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
                 "line": 6,
-                "sha256": "cc184436ae4fd9984d046c109a6b66d47137f67be766ca1e184e3f30f17a2127"
+                "sha256": "7efc97af73a3e3f8b5baffaaa0c4fc04cc6e6dafe9bd6bd166c47889f35fc644"
             },
             "props": [],
             "stories": [],
@@ -24483,8 +24354,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
-                "line": 206,
-                "sha256": "cc184436ae4fd9984d046c109a6b66d47137f67be766ca1e184e3f30f17a2127"
+                "line": 202,
+                "sha256": "7efc97af73a3e3f8b5baffaaa0c4fc04cc6e6dafe9bd6bd166c47889f35fc644"
             },
             "props": [],
             "stories": [],

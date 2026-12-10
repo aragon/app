@@ -30,7 +30,11 @@ export interface IWorkspaceAccountItemProps {
      */
     dao?: IDao;
     /**
-     * Renders the row with a "Remove from workspace" menu instead of a link when set.
+     * Adds "Edit name" to the row's menu, which opens the name dialog for the account's address and network.
+     */
+    onEditName?: () => void;
+    /**
+     * Adds "Remove from workspace" to the row's menu.
      */
     onRemove?: () => void;
 }
@@ -48,7 +52,7 @@ export interface IWorkspaceAccountItemProps {
 export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
     props,
 ) => {
-    const { account, accountInfo, dao, onRemove } = props;
+    const { account, accountInfo, dao, onEditName, onRemove } = props;
 
     // The account opens as the scope of the workspace being looked at.
     const { ws } = useWorkspaceUrlParams();
@@ -72,9 +76,29 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
     );
     const avatar = dao?.avatar ?? alias?.avatar;
 
+    const menuItems = [
+        ...(onEditName == null
+            ? []
+            : [
+                  {
+                      label: t('app.workspace.workspaceAccountItem.editName'),
+                      onSelect: onEditName,
+                  },
+              ]),
+        ...(onRemove == null
+            ? []
+            : [
+                  {
+                      label: t('app.workspace.workspaceAccountItem.remove'),
+                      onSelect: onRemove,
+                  },
+              ]),
+    ];
+    const hasMenu = menuItems.length > 0;
+
     // A named account shows its name, with the short address and its popover below. An unnamed one is titled by its
     // address with the popover; its trigger is a button, which a link row lifts above its overlay so it can be hovered.
-    // A menu cannot sit inside a link, so a removable row is not one.
+    // A menu cannot sit inside a link, so a row with a menu is not one.
     const rowProps = {
         avatar: (
             <WorkspaceAccountAvatar
@@ -96,23 +120,15 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
         address: isNamed ? address : undefined,
         chainId,
         name: addressName(entityName, 'osx'),
-        menu:
-            onRemove == null
-                ? undefined
-                : {
-                      label: t('app.workspace.workspaceAccountItem.menu'),
-                      items: [
-                          {
-                              label: t(
-                                  'app.workspace.workspaceAccountItem.remove',
-                              ),
-                              onSelect: onRemove,
-                          },
-                      ],
-                  },
+        menu: hasMenu
+            ? {
+                  label: t('app.workspace.workspaceAccountItem.menu'),
+                  items: menuItems,
+              }
+            : undefined,
     };
 
-    if (onRemove != null) {
+    if (hasMenu) {
         return <WorkspaceAddressRow {...rowProps} />;
     }
 
