@@ -369,10 +369,11 @@ class ActionComposerUtils {
             nativeItems,
             excludeActionTypes,
             accountAddress,
+            entryItems = [],
         } = params;
 
         // Show items in the following order:
-        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, transfer)
+        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, the entry items, transfer)
         // 2. CUSTOM ACTIONS: second, show imported custom contracts with its actions, but only contracts which are unique, i.e. there is no collision with some of the native contracts.
         // 3. NATIVE ACTIONS: finally, show native contracts with its actions, but merge them with custom actions if they have the same groupId (i.e. DAO address).
         const completeCustomItems = this.getCustomActionItems({ t, abis }).map(
@@ -396,6 +397,7 @@ class ActionComposerUtils {
 
         const allNonGroupItems = [
             ...nonGroupCustomItems,
+            ...entryItems,
             ...nativeNonGroupItems,
         ];
         const finalCustomItems = this.getFinalCustomItems(
@@ -576,6 +578,8 @@ class ActionComposerUtils {
                 ),
                 icon: IconType.PLUS,
                 alwaysVisible: true,
+                // It opens the dialog that imports the contract.
+                closesMenu: true,
             },
             ...customActionItems.flat(),
         ];

@@ -181,7 +181,7 @@ export async function fillMultisigNativeWithdrawProposal(
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     const addActionBtn = wizardForm.getByRole('button', {
-        name: 'Action',
+        name: 'Add action',
         exact: true,
     });
     await expect(addActionBtn).toBeVisible({

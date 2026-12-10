@@ -8,7 +8,9 @@ jest.mock('../../wizard', () => ({
     useWizardContext: jest.fn(),
     useWizardFooter: jest.fn(),
     Wizard: {
-        Step: (props: Wizard.IWizardStepProps) => <div>{props.children}</div>,
+        Step: (props: Wizard.IWizardStepProps) => (
+            <div className={props.className}>{props.children}</div>
+        ),
     },
 }));
 
@@ -48,6 +50,22 @@ describe('<WizardPageStep /> component', () => {
         ).toBeInTheDocument();
         expect(screen.getByText(description)).toBeInTheDocument();
     });
+
+    it.each([
+        [false, 'gap-layout'],
+        [true, 'gap-section-stepped--24-48'],
+    ])(
+        'puts Back and Next a layout gap under the content, or one section gap with compactFooter=%s',
+        (compactFooter, gap) => {
+            render(createTestComponent({ compactFooter }));
+            const back = screen.getByRole('button', {
+                name: /wizardPage.step.back/,
+            });
+            // The step's own column: the content, then the footer with Back and Next.
+            const step = back.closest('.justify-between.h-full');
+            expect(step).toHaveClass(gap);
+        },
+    );
 
     it('renders a validation error when the wizard-footer utility returns error feedback', () => {
         useWizardFooterSpy.mockReturnValue({

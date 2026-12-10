@@ -89,19 +89,18 @@ describe('<CreateProposalFormActions /> component', () => {
         );
     };
 
-    it('renders an empty state', () => {
+    it('shows the "Add action" zone in place of an empty state with no actions', () => {
         render(createTestComponent());
         // Heading string comes from GovKit so is not available via i18n key
-        const emptyStateHeading = screen.getByText('No actions added');
-        const emptyStateIllustration = screen.getByTestId('SMART_CONTRACT');
-        expect(emptyStateHeading).toBeInTheDocument();
-        expect(emptyStateIllustration).toBeInTheDocument();
+        expect(screen.queryByText('No actions added')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('SMART_CONTRACT')).not.toBeInTheDocument();
+        expect(screen.getByTestId('action-composer-zone')).toBeInTheDocument();
     });
 
     it('renders a button to add an action', () => {
         render(createTestComponent());
         const actionButton = screen.getByRole('button', {
-            name: /governance.actionComposer.addAction.default/,
+            name: 'app.governance.actionComposer.addAction',
         });
         expect(actionButton).toBeInTheDocument();
     });

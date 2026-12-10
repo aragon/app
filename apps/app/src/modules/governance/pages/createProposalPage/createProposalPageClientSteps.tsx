@@ -97,6 +97,7 @@ export const CreateProposalPageClientSteps: React.FC<
                 <CreateProposalForm.Metadata hideAddActions={isActionsFirst} />
             </WizardPage.Step>
             <WizardPage.Step
+                compactFooter={true}
                 description={t(
                     `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.description`,
                 )}

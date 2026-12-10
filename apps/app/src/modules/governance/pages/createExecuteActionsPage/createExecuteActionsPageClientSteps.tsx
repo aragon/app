@@ -53,6 +53,7 @@ export const CreateExecuteActionsPageClientSteps: React.FC<
 
     return (
         <WizardPage.Step
+            compactFooter={true}
             description={t(
                 `app.governance.createExecuteActionsPage.steps.${CreateExecuteActionsWizardStep.ACTIONS}.description`,
             )}

@@ -53,6 +53,11 @@ export interface IAutocompleteInputItem<TMeta = undefined> {
      * Always show the item regardless of current input value when set to true.
      */
     alwaysVisible?: boolean;
+    /**
+     * Closes the menu when the item is selected, even with `keepOpenOnSelect`: for an item that opens something else,
+     * such as a dialog or a file picker.
+     */
+    closesMenu?: boolean;
 }
 
 export interface IAutocompleteInputItemIndex extends IAutocompleteInputItem {
@@ -99,4 +104,22 @@ export interface IAutocompleteInputProps
      * and needs it back on screen when the input mounts again.
      */
     defaultInputValue?: string;
+    /**
+     * Keeps the menu open after an item is selected, with the search cleared, so several items can be added in a row.
+     * An item with `closesMenu` still closes it. Ignores `keepInputOnSelect`.
+     * @default false
+     */
+    keepOpenOnSelect?: boolean;
+    /**
+     * Makes an item active as soon as the menu opens, so Enter works before anything is typed: the first item, or
+     * after a search the first item that matches it (not an item listed with `alwaysVisible`).
+     * @default false
+     */
+    activateFirstMatch?: boolean;
+    /**
+     * Keeps the menu under the input, never flipped above it when there is no room below, so the search opens in
+     * place.
+     * @default false
+     */
+    keepMenuBelow?: boolean;
 }
