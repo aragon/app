@@ -1606,7 +1606,10 @@
 /* ---- Execute actions (CreateExecute*): modules/governance/components/proposalActionsEditor/proposalActionsEditor.tsx,
    actionComposer/actionComposer/actionComposer.tsx ---- */
 /* proposalActionsEditor.tsx: flex flex-col gap-y-10 (edit list, then composer) */
-.actions-editor { display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section-wide); }
+/* Design (not the app's gap-y-10): the "Add action" zone sits at the cards' own gap, as the next slot of the list, and
+   at md+ the editor takes back 40 of the wizard step's 80px before Back / Next, so one 40px gap closes the step. */
+.actions-editor { display: flex; flex-direction: column; row-gap: var(--guk-space-gap-related); }
+@media (min-width: 48rem) { .actions-editor { margin-bottom: -40px; } }
 /* actionComposer.tsx: flex flex-col gap-3 > flex flex-col items-center justify-between gap-3 md:flex-row >
    (flex w-full flex-col gap-y-2 md:flex-row md:gap-x-3) + (flex w-full shrink-0 flex-row items-center justify-end gap-3 md:w-auto) */
 .action-composer { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
@@ -1662,6 +1665,9 @@
 /* autocompleteInputItem.tsx: flex flex-row items-center justify-between gap-4 rounded-lg px-3 py-2 leading-tight
    text-neutral-500 (inactive); lead flex min-w-0 flex-row items-center gap-4; name text-base; info text-sm mr-7 (text-base / text-sm bring their own 24px / 20px line height, leading-tight does not reach them) */
 .autocomplete-item { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 12px; border-radius: 8px; line-height: 1.25; font-weight: 400; color: var(--guk-text-surface-secondary); cursor: pointer; }
+/* isActive: bg-surface-hover text-surface-hover-label, the info loses its mr-7 and the ↵ shortcut shows */
+.autocomplete-item--active { background: var(--guk-bg-surface-hover); color: var(--guk-text-surface-hover-label); }
+.autocomplete-item--active .autocomplete-item__info { margin-right: 0; }
 .autocomplete-item__lead { display: flex; min-width: 0; flex-direction: row; align-items: center; gap: 16px; }
 .autocomplete-item__name { margin: 0; font-size: 16px; line-height: 24px; }
 .autocomplete-item__trail { display: flex; align-items: center; gap: 8px; }
@@ -1669,6 +1675,43 @@
 /* keyboardShortcut.tsx: bg-neutral-0 flex h-[18px] w-5 items-center justify-center rounded-md border border-neutral-100
    text-xs leading-tight text-neutral-800 */
 .keyboard-shortcut { box-sizing: border-box; display: flex; width: 20px; height: 18px; align-items: center; justify-content: center; border: 1px solid var(--guk-border-surface-secondary); border-radius: 6px; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); font-size: 12px; line-height: 1.25; }
+/* ---- "Add action" zone (design, not in the app yet): replaces the "No actions" empty state and the Action / Connect /
+   Upload buttons. Its surface takes the kit's secondary button roles (bg/accent/default-inverse, border/accent/default,
+   hover: bg/accent/hover-inverse + border/accent/hover) with a 1px dashed border; the label inside is the kit's ghost
+   Button, whose hit area is stretched over the whole zone. Clicked, the zone becomes the composer's search
+   (.autocomplete) in the same place, and clicking away brings it back. Large with no actions, a slim row once there are
+   some, with the "more" menu below it on the right. ---- */
+.action-add { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.action-add__more { display: flex; justify-content: flex-end; }
+.action-dropzone {
+    position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px dashed var(--guk-border-accent-default); border-radius: 12px; background: var(--guk-bg-accent-default-inverse);
+    box-shadow: var(--shadow-accent-sm); font-family: var(--font-sans); transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+/* Every state is the kit's secondary button, role for role (button.tsx, variant secondary); only the border style
+   differs (dashed). Hover sits behind @media (hover: hover), exactly as the kit's compiled hover: classes do, so on a
+   device whose primary pointer does not hover the zone shows no hover state, like every kit button there.
+   Hover: bg/accent/hover-inverse, border/accent/hover, shadow-accent-default. Pressed: bg/accent/active-inverse,
+   border/accent/active, no shadow. The ghost label keeps no fill of its own, so the zone reacts as one button. */
+@media (hover: hover) {
+    .action-dropzone:hover { border-color: var(--guk-border-accent-hover); background: var(--guk-bg-accent-hover-inverse); box-shadow: var(--shadow-accent-default); }
+}
+.action-dropzone:active { border-color: var(--guk-border-accent-active); background: var(--guk-bg-accent-active-inverse); box-shadow: none; }
+/* A file dragged over the zone: the one state with a full fill (bg/accent/hover-inverse) and a solid border/accent/active. */
+.action-dropzone--drag, .action-dropzone--drag:hover { border-style: solid; border-color: var(--guk-border-accent-active); background: var(--guk-bg-accent-hover-inverse); box-shadow: var(--shadow-accent-default); }
+.action-dropzone__help--drag { color: var(--guk-text-accent-default); }
+.action-dropzone--lg { min-height: 216px; gap: 4px; padding: 32px 24px; text-align: center; }
+.action-dropzone--sm { min-height: 48px; padding: 3px 16px; }
+.action-dropzone__button { position: static !important; background: transparent !important; }
+.action-dropzone__button::after { content: ""; position: absolute; inset: 0; border-radius: 12px; cursor: pointer; }
+.action-dropzone__help { max-width: 420px; margin: 0; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--guk-text-surface-secondary); }
+.action-dropzone--sm .action-dropzone__help { display: none; }
+/* The open state keeps the closed state's height, so nothing below moves when going back and forth */
+.action-add-open--lg { min-height: 216px; }
+.action-add-open--sm { min-height: 100px; }
+.action-add-open .autocomplete { animation: action-zone-open .16s ease-out; transform-origin: top center; }
+@keyframes action-zone-open { from { opacity: .4; transform: scaleY(.9); } to { opacity: 1; transform: none; } }
+.action-upload-input { display: none; }
 /* actionComposer.tsx renders the composer input (ActionComposerInput > InputText) even while closed, visually hidden
    with !sr-only on its inner wrapper: its outer container stays an empty flex item of the editor, so the editor's
    gap-y-10 still applies below the button row (drawn as this empty block). */

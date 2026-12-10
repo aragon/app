@@ -185,10 +185,10 @@ class Component extends DCLogic {
     openMenu: () => this.setState({ menuOpen: true, menuQuery: '' }),
     closeMenu: () => this.setState({ menuOpen: false }),
     query: (v) => this.setState({ menuQuery: v }),
-    pick: (kind) => this.setState((s) => ({
-      menuOpen: false,
-      actions: kind === 'transfer' ? [...s.actions, { asset: null, amount: '', recipient: '', recipientEdit: false, accepted: null }] : s.actions,
-    })),
+    // Adding an action keeps the menu and its search open, so several can be added in a row; the entries that are not built close it.
+    pick: (kind) => this.setState((s) => (kind === 'transfer'
+      ? { actions: [...s.actions, { asset: null, amount: '', recipient: '', recipientEdit: false, accepted: null }] }
+      : { menuOpen: false })),
     openAsset: (i) => this.setState({ dlg: 'asset', assetIndex: i, assetSearch: '' }),
     amount: (i, v) => this.patchAction(i, { amount: v, amountClear: false }),
     max: (i) => this.patchAction(i, (a) => ({ amount: a.asset ? String(a.asset.balance) : a.amount, amountClear: false })),

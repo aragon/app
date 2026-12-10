@@ -21,7 +21,7 @@ body{margin:0}
 <div class="wizard-step__content">
   <div class="wizard-step__header">
     <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Add actions</x-import>
-    <p class="wizard-step__description">Add actions to govern the DAO, interact with smart contracts, or connect to other applications. They will execute in the order listed on this page.</p>
+    <p class="wizard-step__description">Add actions to the proposal that can be executed only if the proposal passes. They will execute in the order listed on this page.</p>
   </div>
   <div class="actions-editor">
     <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
@@ -33,25 +33,21 @@ body{margin:0}
 </x-import>
     </x-import></x-import>
     </sc-if>
-    <sc-if value="{{noActions}}" hint-placeholder-val="{{yes}}">
-    <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{zero}}" edit-mode="{{yes}}" expanded-actions="{{expanded}}" on-expanded-actions-change="{{noop}}">
-      <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""></x-import>
-    </x-import>
-    </sc-if>
     <sc-if value="{{menuOpen}}" hint-placeholder-val="{{no}}">
+    <div class="action-add-open {{openMod}}">
     <div class="autocomplete">
       <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-focus="{{yes}}" auto-complete="off" wrapper-class-name="shadow-primary-lg border-surface-selected autocomplete__input--open"></x-import>
       <div class="autocomplete-menu" role="listbox">
-        <div class="autocomplete-menu__list">
+        <div class="autocomplete-menu__list" ref="{{listRef}}">
           <sc-for list="{{groups}}" as="group">
           <div class="autocomplete-group">
             <sc-if value="{{group.hasName}}" hint-placeholder-val="{{no}}">
               <div class="autocomplete-group__header"><p class="autocomplete-group__name">{{group.name}}</p><hr class="autocomplete-group__rule"><p class="autocomplete-group__info">{{group.info}}</p><hr class="autocomplete-group__rule autocomplete-group__rule--end"></div>
             </sc-if>
             <sc-for list="{{group.items}}" as="item">
-              <div class="autocomplete-item" role="option" aria-selected="false" onMouseDown="{{item.pick}}">
+              <div class="autocomplete-item {{item.activeClass}}" role="option" aria-selected="{{item.active}}" onMouseDown="{{item.pick}}" onMouseEnter="{{item.hover}}">
                 <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="icon-surface-default"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
-                <span class="autocomplete-item__trail"><sc-if value="{{item.hasInfo}}" hint-placeholder-val="{{no}}"><span class="autocomplete-item__info">{{item.info}}</span></sc-if></span>
+                <span class="autocomplete-item__trail"><sc-if value="{{item.hasInfo}}" hint-placeholder-val="{{no}}"><span class="autocomplete-item__info">{{item.info}}</span></sc-if><sc-if value="{{item.active}}" hint-placeholder-val="{{no}}"><span class="keyboard-shortcut">↵</span></sc-if></span>
               </div>
             </sc-for>
           </div>
@@ -63,28 +59,27 @@ body{margin:0}
         </div>
       </div>
     </div>
+    </div>
     </sc-if>
     <sc-if value="{{menuClosed}}" hint-placeholder-val="{{yes}}">
-    <div class="action-composer">
-      <div class="action-composer__row">
-        <div class="action-composer__buttons">
-          <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openMenu}}">Action</x-import>
-          <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-right="BLOCKCHAIN_WALLETCONNECT">Connect</x-import>
-          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-left="WITHDRAW">Upload</x-import>
-        </div>
-        <div class="action-composer__trailing">
-          <!-- No "Only show allowed actions" switch: the app shows it only when the process has an allowlist (conditional permissions), which Meridian's has not. -->
-          <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{moreTrigger}}" constrain-content-width="{{no}}">
-              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download as JSON</x-import>
-              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{removeAll}}">Remove all actions</x-import>
-            </x-import>
-          </sc-if>
-        </div>
+    <div class="action-add">
+      <div class="action-dropzone {{zoneMod}}" onDragEnter="{{dragOver}}" onDragOver="{{dragOver}}" onDragLeave="{{dragLeave}}" onDrop="{{drop}}">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="ghost" size="md" icon-left="PLUS" class-name="action-dropzone__button" on-click="{{openMenu}}">Add action</x-import>
+        <sc-if value="{{notDragging}}" hint-placeholder-val="{{yes}}"><p class="action-dropzone__help">Transfer assets, interact with smart contracts, connect to other applications, or drop a JSON file of actions here.</p></sc-if>
+        <sc-if value="{{dragging}}" hint-placeholder-val="{{no}}"><p class="action-dropzone__help action-dropzone__help--drag">Drop the file to add its actions.</p></sc-if>
       </div>
+      <!-- No "Only show allowed actions" switch: the app shows it only when the process has an allowlist (conditional permissions), which Meridian's has not. -->
+      <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
+        <div class="action-add__more">
+        <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{moreTrigger}}" constrain-content-width="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download all actions as JSON</x-import>
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{removeAll}}">Remove all actions</x-import>
+        </x-import>
+        </div>
+      </sc-if>
     </div>
-    <div class="action-composer__input" aria-hidden="true"></div>
     </sc-if>
+    <input type="file" accept="application/json,.json" class="action-upload-input" ref="{{fileRef}}" onChange="{{fileChange}}" aria-label="Upload actions from a JSON file" tabindex="-1">
   </div>
 </div>
 </x-import>
@@ -92,13 +87,13 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"actions":{"editor":null},"menuOpen":{"editor":null},"menuQuery":{"editor":null},"callbacks":{"editor":null},"$preview":{"width":1216,"height":700}}'>
 // Step 2 body of the create-proposal wizard, "Add actions" (apps/app: modules/governance/components/createProposalForm/
 // createProposalFormActions, proposalActionsEditor, actionComposer, modules/finance/components/transferAssetForm + assetInput).
-// The .wizard-step__content block: heading, description, the list of actions, then the composer (buttons) or its open menu.
+// The .wizard-step__content block: heading, description, the list of actions, then the "Add action" zone (large and dashed with no actions, a slim row under the list otherwise) or the search it becomes.
 //   <dc-import name="CreateProposalFlowActions" actions="{{actions}}" menu-open="{{no}}" menu-query="" callbacks="{{cb}}" hint-size="100%,500px"></dc-import>
 // Props (no callbacks = a static drawing):
 //   actions    [{ asset, amount, recipient, recipientAddress, recipientResolved, recipientEdit, errors }]: one Transfer each.
 //              asset = { symbol, name, logo, address, balance, price, decimals } | null; amount / recipient: the typed strings;
 //              recipientResolved draws the resolved-ENS card; errors = { asset: bool, amount: msg, recipient: msg } (messages shown in red).
-//   menuOpen   boolean: the "Action" autocomplete is open (replaces the buttons).   menuQuery: its search text.
+//   menuOpen   boolean: the "Add action" zone was clicked and has become the search (autocomplete); clicking away closes it.   menuQuery: its search text.
 //   callbacks  { openMenu, closeMenu, query(v), pick(kind), openAsset(i), amount(i, v), max(i), recipient(i, v), accept(i, resolved),
 //              blur(i, field), edit(i), remove(i), move(i, dir), removeAll() }.
 // The kit's action item reads a react-hook-form context the canvas has none of: PwFormScope provides one. The Transfer form is a
@@ -135,12 +130,26 @@ const TransferForm = (() => {
   };
 })();
 const MENU = [
-  { name: null, items: [{ name: 'Add contract address', icon: 'PLUS', kind: 'contract' }, { name: 'Transfer', icon: 'APP_TRANSACTIONS', kind: 'transfer' }] },
+  { name: null, items: [{ name: 'Add contract address', icon: 'PLUS', kind: 'contract' }, { name: 'WalletConnect', icon: 'BLOCKCHAIN_WALLETCONNECT', kind: 'connect' }, { name: 'Upload actions as a JSON', icon: 'WITHDRAW', kind: 'upload' }, { name: 'Transfer', icon: 'APP_TRANSACTIONS', kind: 'transfer' }] },
   { name: 'DAO', info: '0xc8c3…bcde', items: [{ name: 'Set metadata', icon: 'SETTINGS', info: '0xee57e36f', kind: 'dao-metadata' }] },
   { name: 'Meridian', info: '0xc6cf…9dae', items: [{ name: 'Mint', icon: 'SETTINGS', info: '0x40c10f19', kind: 'mint' }] },
   { name: 'Meridian Token Voting', info: '0xa147…8fda', items: [{ name: 'Update settings', icon: 'SETTINGS', kind: 'settings' }, { name: 'Set metadata', icon: 'SETTINGS', kind: 'plugin-metadata' }] },
 ];
 class Component extends DCLogic {
+  fileRef = React.createRef();
+  listRef = React.createRef();
+  state = { active: null, dragging: false };
+  // Keeps the active item in view inside the list when the arrows move it (never scrolls the page).
+  componentDidUpdate(prev) {
+    if (this.props.menuOpen && !prev.menuOpen && this.state.active != null) this.setState({ active: null });
+    if (!this.scrollToActive) return;
+    this.scrollToActive = false;
+    const list = (this.listRef && this.listRef.current) || document.querySelector('.autocomplete-menu__list');
+    const el = list && list.querySelector('.autocomplete-item--active');
+    if (!el) return;
+    const l = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < l.top) list.scrollTop -= l.top - r.top + 8; else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom + 8;
+  }
   renderVals() {
     const p = this.props, cb = p.callbacks || {}, h = React.createElement, K = GovUiKit;
     const call = (fn, ...a) => (fn ? fn(...a) : undefined);
@@ -165,21 +174,63 @@ class Component extends DCLogic {
       };
     });
     const q = (p.menuQuery || '').trim().toLowerCase();
-    const groups = MENU.map((g) => ({
+    // The three global entries come first ("Add contract address" always, as in the app; Connect and Upload by search), then Transfer,
+    // then the contracts' actions. Adding an action keeps the menu and its search open (Enter three times adds three); Connect closes the menu (the
+    // WalletConnect dialog is not drawn); Upload opens the
+    // browser's file picker for a JSON file, which adds its actions like a drop does.
+    // A JSON file, dropped on the zone or picked through Upload, adds its actions. No decoding here: one empty Transfer per entry
+    // of the file (an array, or { actions: [...] }), at most five, and one if the file cannot be read as that.
+    const addFromFile = (file) => {
+      if (!file) return;
+      const add = (count) => { for (let i = 0; i < count; i++) call(cb.pick, 'transfer'); };
+      const r = new FileReader();
+      r.onload = () => { let c = 1; try { const j = JSON.parse(r.result); c = Array.isArray(j) ? j.length : Array.isArray(j && j.actions) ? j.actions.length : 1; } catch (err) { c = 1; } add(Math.min(Math.max(c, 1), 5)); };
+      r.onerror = () => add(1);
+      r.readAsText(file);
+    };
+    const dragging = !!this.state.dragging;
+    const openFile = () => { const el = (this.fileRef && this.fileRef.current) || document.querySelector('.action-upload-input'); if (el) el.click(); };
+    const matches = (g, it) => it.kind === 'contract' || q === '' || it.name.toLowerCase().includes(q) || (g.name != null && g.name.toLowerCase().includes(q));
+    let n = 0;
+    const groupsRaw = MENU.map((g) => ({
       name: g.name, hasName: g.name != null, info: g.info,
-      items: g.items.filter((it) => g.name == null || q === '' || it.name.toLowerCase().includes(q) || g.name.toLowerCase().includes(q))
-        .map((it) => ({ ...it, hasInfo: !!it.info, pick: (e) => { if (e && e.preventDefault) e.preventDefault(); call(cb.pick, it.kind); } })),
+      items: g.items.filter((it) => matches(g, it))
+        .map((it) => ({ ...it, hasInfo: !!it.info, pick: (e) => {
+          if (e && e.preventDefault) e.preventDefault();
+          if (it.kind === 'upload') { openFile(); call(cb.closeMenu); } else if (it.kind === 'connect') call(cb.closeMenu); else call(cb.pick, it.kind);
+        } })),
     })).filter((g) => g.items.length > 0);
+    // One item is always active: the first result after each search, then whatever the arrows or the pointer reach. Enter adds it.
+    const total = groupsRaw.reduce((t, g) => t + g.items.length, 0);
+    // After a search the first real result is active, not "Add contract address", which is always listed and would take Enter otherwise.
+    const rawFlat = groupsRaw.flatMap((g) => g.items);
+    const firstHit = q === '' ? 0 : Math.max(rawFlat.findIndex((it) => it.name.toLowerCase().includes(q)), 0);
+    const active = this.state.active == null ? firstHit : Math.min(Math.max(this.state.active, 0), Math.max(total - 1, 0));
+    const groups = groupsRaw.map((g) => ({ ...g, items: g.items.map((it) => { const idx = n++; return { ...it, active: idx === active, activeClass: idx === active ? 'autocomplete-item--active' : '', hover: () => { if (this.state.active !== idx) this.setState({ active: idx }); } }; }) }));
+    const flat = groups.flatMap((g) => g.items);
+    const move = (d) => { if (total > 0) { this.scrollToActive = true; this.setState({ active: (active + d + total) % total }); } };
+
     return {
-      yes: true, no: false, one: 1, zero: 0, noActions: list.length === 0, noop: () => {},
+      yes: true, no: false, one: 1, noop: () => {}, fileRef: this.fileRef,
+      zoneMod: (list.length > 0 ? 'action-dropzone--sm' : 'action-dropzone--lg') + (dragging ? ' action-dropzone--drag' : ''), dragging, notDragging: !dragging,
+      dragOver: (e) => { e.preventDefault(); if (!this.state.dragging) this.setState({ dragging: true }); },
+      dragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ dragging: false }); },
+      drop: (e) => { e.preventDefault(); this.setState({ dragging: false }); addFromFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); },
+      fileChange: (e) => { addFromFile(e.target.files && e.target.files[0]); e.target.value = ''; }, openMod: list.length > 0 ? 'action-add-open--sm' : 'action-add-open--lg',
       items, count: list.length, hasActions: list.length > 0,
       expanded: list.map((a, i) => 'action-' + i),
       itemProps: { CustomComponent: TransferForm },
       menuOpen: !!p.menuOpen, menuClosed: !p.menuOpen, query: p.menuQuery ?? '', groups,
       openMenu: () => call(cb.openMenu), removeAll: () => call(cb.removeAll),
-      changeQuery: (e) => call(cb.query, e.target.value),
+      changeQuery: (e) => { this.scrollToActive = true; this.setState({ active: null }); call(cb.query, e.target.value); },
       blurQuery: () => call(cb.closeMenu),
-      keyQuery: (e) => { if (e.key === 'Escape') call(cb.closeMenu); else if (e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); const all = groups.flatMap((g) => g.items); const f = (q && all.find((it) => it.name.toLowerCase().includes(q))) || all[0]; if (f) f.pick(); } },
+      keyQuery: (e) => {
+        if (e.key === 'Escape') call(cb.closeMenu);
+        else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (flat[active]) flat[active].pick(); }
+      },
+      listRef: this.listRef,
       moreTrigger: h(K.Button, { className: 'aspect-square w-fit shrink-0', iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' }),
     };
   }

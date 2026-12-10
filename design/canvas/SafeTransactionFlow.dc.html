@@ -141,8 +141,8 @@ class Component extends DCLogic {
     pick: (kind) => this.setState((s) => (kind === 'contract'
       ? { menuOpen: false, dlg: 'contract' }
       : kind === 'basic-transfer'
-        ? { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: null, locked: false }] }
-        : { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: USDC, locked: true }] })),
+        ? { actions: [...s.actions, { ...NEW_ACTION, asset: null, locked: false }] }
+        : { actions: [...s.actions, { ...NEW_ACTION, asset: USDC, locked: true }] })),
     openAsset: (i) => this.setState({ dlg: 'asset', assetIndex: i, assetSearch: '' }),
     amount: (i, v) => this.patchAction(i, { amount: v }),
     max: (i) => this.patchAction(i, (a) => (a.asset ? { amount: String(a.asset.balance) } : {})),
