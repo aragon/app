@@ -416,8 +416,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
                                 [
                                     {
                                         label,
-                                        source: 'other-workspace' as const,
-                                        sourceLabel: 'Team',
+                                        source: 'dao' as const,
                                     },
                                 ],
                             ],
@@ -431,6 +430,34 @@ describe('<WorkspaceAliasDialog /> component', () => {
             await waitFor(() => expect(getNameInput()).toHaveValue(expected));
         },
     );
+
+    it('never starts a new name from a name only another workspace has', async () => {
+        render(
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(treasury, 0),
+                            [
+                                {
+                                    label: 'Treasury',
+                                    source: 'other-workspace' as const,
+                                    sourceLabel: 'Team',
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {createTestComponent({ address: treasury })}
+            </AddressResolutionProvider>,
+        );
+
+        // The name is listed as evidence, never put in the field.
+        await waitFor(() => expect(getNameInput()).toBeInTheDocument());
+        await act(async () => undefined);
+        expect(getNameInput()).toHaveValue('');
+    });
 
     it('starts a new name from the verified contract name when nothing else names the address', async () => {
         const getAbiSpy = jest

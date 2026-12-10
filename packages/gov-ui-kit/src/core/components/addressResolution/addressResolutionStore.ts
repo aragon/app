@@ -2,6 +2,7 @@ import { addressUtils } from '../../utils';
 import {
     ADDRESS_SOURCE_TIERS,
     type AddressWarning,
+    canBeTitle,
     checkLabel,
     type IAddressEntry,
     normalizeName,
@@ -178,10 +179,12 @@ export class AddressResolutionStore {
 
     /**
      * Whether the resolver has to be asked about this address: it has no fresh answer, and the full list is wanted or
-     * no name is known here (for the network or all networks).
+     * no name that can be a title is known here (for the network or all networks).
      */
     needsResolve = (address: string, chainId?: number, full = false) =>
-        this.resolver != null && !this.isFresh(address) && (full || this.localHits(address, chainId).length === 0);
+        this.resolver != null &&
+        !this.isFresh(address) &&
+        (full || !this.localHits(address, chainId).some((hit) => canBeTitle(hit.entry)));
 
     /**
      * Asks the resolver about the address, with a time limit, unless it has a fresh answer or is already asked. The

@@ -1,13 +1,14 @@
 import { addressUtils } from '../../utils';
 
 /**
- * Separates the workspace name from the label in the text form of a name from another workspace. It is not allowed in
- * any name, so a `›` in that text form always comes from the kit.
+ * Closes the code of an unsafe character written by the kit, such as `‹U+200B›`. It is not allowed in any name, so a
+ * name cannot fake such a code.
  */
-export const ADDRESS_TEXT_SEPARATOR = '›';
+export const RESERVED_CHARACTER = '›';
 
 /**
- * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown.
+ * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown,
+ * except a name from another workspace, which is never shown as the name (see `canBeTitle`).
  */
 export type AddressSource = 'workspace' | 'other-workspace' | 'dao' | 'ens';
 
@@ -37,6 +38,12 @@ export const addressName = (label: string | null | undefined, source?: AddressNa
  * ENS.
  */
 export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = ['workspace', 'other-workspace', 'dao', 'ens'];
+
+/**
+ * Whether a name can be the one an address shows, inline, as text or as the popover title. A name from another
+ * workspace cannot: it is only evidence, listed in the popover with its workspace.
+ */
+export const canBeTitle = (name: { source?: AddressSource }) => name.source !== 'other-workspace';
 
 export interface IAddressEntry {
     /**
@@ -68,7 +75,7 @@ export type AddressNameError =
     | 'too-long'
     | 'invalid-characters'
     | 'extra-spaces'
-    | 'contains-separator'
+    | 'contains-reserved-character'
     | 'looks-like-address'
     | 'looks-like-short-address'
     | 'looks-like-ens'
@@ -82,7 +89,6 @@ export type AddressLikeKind = 'address' | 'prefix';
 
 const MAX_SAFE_LENGTH = 64;
 const MAX_NAME_LENGTH = 40;
-const MAX_SOURCE_LABEL_LENGTH = 12;
 const CONFUSING_WORDS = new Set(['official', 'verified', 'authentic', 'audited', 'trusted', 'legit']);
 
 const codePointLength = (text: string) => Array.from(text).length;
@@ -113,8 +119,8 @@ const isEmojiPart = (text: string, offset: number) => {
     return atOffset.test(text);
 };
 
-// What a name shown with a warning writes as a code: the unsafe characters and the separator, which a name may not fake.
-const charactersToReveal = new RegExp(`${unsafeCharacter.source}|${ADDRESS_TEXT_SEPARATOR}`, 'gu');
+// What a name shown with a warning writes as a code: the unsafe characters and the reserved `›`.
+const charactersToReveal = new RegExp(`${unsafeCharacter.source}|${RESERVED_CHARACTER}`, 'gu');
 
 const toVisibleCode = (character: string) =>
     `‹U+${(character.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}›`;
@@ -124,7 +130,7 @@ const toVisibleCode = (character: string) =>
  * and each mark of a stack of combining marks is written as its code, such as `‹U+200B›`. Emoji stay as they are.
  */
 export const revealUnsafeCharacters = (text: string) =>
-    // The separator first: the codes written next carry one of their own.
+    // The `›` first: the codes written next carry one of their own.
     text
         .replace(charactersToReveal, (character: string, offset: number) =>
             isEmojiPart(text, offset) ? character : toVisibleCode(character),
@@ -217,13 +223,15 @@ export const classifyAddressLike = (text: string): AddressLikeKind | null => {
     return toStandardForm(text).trim().startsWith('0x') ? 'prefix' : null;
 };
 
-const getUnsafeReason = (text: string): 'empty' | 'too-long' | 'contains-separator' | 'invalid-characters' | null => {
+const getUnsafeReason = (
+    text: string,
+): 'empty' | 'too-long' | 'contains-reserved-character' | 'invalid-characters' | null => {
     if (text.trim().length === 0) {
         return 'empty';
     }
 
-    if (text.includes(ADDRESS_TEXT_SEPARATOR)) {
-        return 'contains-separator';
+    if (text.includes(RESERVED_CHARACTER)) {
+        return 'contains-reserved-character';
     }
 
     if (hasUnsafeCharacters(text)) {
@@ -288,26 +296,6 @@ export const warnDroppedOverride = (component: string, prop: string, value: stri
  */
 export const warnNotAnAddress = (value: string) =>
     warnOnce(`AddressOutput: "${value}" is not an address. Show it with HashOutput.`);
-
-/**
- * Cuts the name of a workspace at 12 code points, with an ellipsis.
- */
-export const truncateSourceLabel = (text: string) => {
-    const characters = Array.from(text);
-
-    return characters.length > MAX_SOURCE_LABEL_LENGTH
-        ? `${characters.slice(0, MAX_SOURCE_LABEL_LENGTH).join('')}…`
-        : text;
-};
-
-/**
- * The text form of a name, for places that cannot draw a chip: the label alone, or `<workspace> › <label>` for a name
- * from another workspace.
- */
-export const formatAddressText = (entry: Pick<IAddressEntry, 'label' | 'source' | 'sourceLabel'>) =>
-    entry.source === 'other-workspace' && entry.sourceLabel != null
-        ? `${truncateSourceLabel(entry.sourceLabel)} ${ADDRESS_TEXT_SEPARATOR} ${entry.label}`
-        : entry.label;
 
 /**
  * The truncated address, or the value as is when it is not an address.

@@ -40,7 +40,7 @@ export const SafeMultisigProposalVotingSummary: React.FC<
 
     // A Safe has no name onchain, so the body reads as its address: its address book or ENS name, else the short
     // address, as text with the address one hover away.
-    const displayName = <AddressOutput address={body} text={true} />;
+    const displayName = <AddressOutput address={body} />;
     const stageStatus = sppStageUtils.getStageStatus(proposal, stage);
 
     // Before the stage opens there is nothing to count, and a failed read must not be dressed up as

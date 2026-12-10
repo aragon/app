@@ -16,6 +16,7 @@ import {
     WorkspaceAccountType,
     workspaceService,
 } from '@/modules/workspace/api/workspaceService';
+import { WorkspaceAccountAvatar } from '@/modules/workspace/components/workspaceAccountAvatar';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import {
     daoOptions,
@@ -40,6 +41,12 @@ jest.mock('@aragon/gov-ui-kit', () => ({
     MemberAvatar: (props: { avatarSrc?: string }) => (
         <span data-src={props.avatarSrc} data-testid="member-avatar-mock" />
     ),
+}));
+
+jest.mock('@/modules/workspace/components/workspaceAccountAvatar', () => ({
+    WorkspaceAccountAvatar: jest.fn(() => (
+        <span data-testid="workspace-account-avatar-mock" />
+    )),
 }));
 
 // The ENS resolver is tested alone; here it answers nothing, so no RPC call leaves the test.
@@ -155,6 +162,112 @@ describe('<AddressBookProvider /> component', () => {
         expect(
             within(unsaved).getByTestId('member-avatar-mock').dataset.src,
         ).toBeUndefined();
+    });
+
+    describe('avatars of workspace accounts', () => {
+        const getDaoSpy = jest.spyOn(daoService, 'getDao');
+        const getAccountsSpy = jest.spyOn(workspaceQueryService, 'getAccounts');
+
+        const withAccount = (type: WorkspaceAccountType): IWorkspace => ({
+            ...workspace('Treasury'),
+            accounts: [
+                {
+                    id: `${Network.BASE_MAINNET}-${address}`,
+                    type,
+                    address,
+                    network: Network.BASE_MAINNET,
+                },
+            ],
+        });
+
+        beforeEach(() => {
+            useParamsSpy.mockReturnValue({
+                workspaceId: 'current',
+                network: Network.BASE_MAINNET,
+            });
+            getAccountsSpy.mockResolvedValue([]);
+        });
+
+        afterEach(() => {
+            getDaoSpy.mockReset();
+            getAccountsSpy.mockReset();
+            jest.mocked(WorkspaceAccountAvatar).mockClear();
+        });
+
+        const openTreasuryPopover = async () => {
+            await userEvent.hover(
+                await screen.findByRole('button', {
+                    name: 'Treasury, show address',
+                }),
+            );
+            return screen.findByRole('tooltip');
+        };
+
+        it.each([
+            ['on another network', Network.ETHEREUM_MAINNET, false],
+            ['with no network known', undefined, true],
+        ])(
+            'uses the account avatar of a Safe on Base in a popover %s only when it can be that account',
+            async (_, network, isAccount) => {
+                useParamsSpy.mockReturnValue({
+                    workspaceId: 'current',
+                    network,
+                });
+                getWorkspaceListSpy.mockResolvedValue([
+                    withAccount(WorkspaceAccountType.SAFE),
+                ]);
+                renderProvider();
+
+                const popover = await openTreasuryPopover();
+                expect(
+                    within(popover).queryByTestId(
+                        'workspace-account-avatar-mock',
+                    ) != null,
+                ).toBe(isAccount);
+                expect(
+                    within(popover).queryByTestId('member-avatar-mock') != null,
+                ).toBe(!isAccount);
+                if (isAccount) {
+                    expect(WorkspaceAccountAvatar).toHaveBeenLastCalledWith(
+                        expect.objectContaining({
+                            type: WorkspaceAccountType.SAFE,
+                            avatar: undefined,
+                        }),
+                        undefined,
+                    );
+                }
+            },
+        );
+
+        it('shows the avatar of a DAO account, named for its initials', async () => {
+            const avatar =
+                'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+            getDaoSpy.mockResolvedValue(
+                generateDao({
+                    address,
+                    network: Network.BASE_MAINNET,
+                    name: 'Lido DAO',
+                    avatar,
+                }),
+            );
+            getWorkspaceListSpy.mockResolvedValue([
+                withAccount(WorkspaceAccountType.DAO),
+            ]);
+            renderProvider();
+
+            await openTreasuryPopover();
+            await waitFor(() =>
+                expect(WorkspaceAccountAvatar).toHaveBeenLastCalledWith(
+                    expect.objectContaining({
+                        type: WorkspaceAccountType.DAO,
+                        avatar,
+                        // Your name for the account comes first.
+                        name: 'Treasury',
+                    }),
+                    undefined,
+                ),
+            );
+        });
     });
 
     it('shows the names of the workspaces in the kit widgets, with no label passed', async () => {

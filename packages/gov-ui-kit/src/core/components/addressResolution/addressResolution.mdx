@@ -25,9 +25,10 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   of a DAO, a plugin or an account, reads "from OSx metadata" in the popover.
 - **The list of names.** Every name of an address, best first, by source: your workspace, the accounts of your
   workspace, other workspaces (in the app's order: newest first), DAOs and their plugins (`dao`), ENS. Inside a
-  source, the name for the network comes before the one for all networks. The first name is the title. A name saved
-  for another network is never used, since the same address can be another contract there; with no network known, only
-  names for all networks apply.
+  source, the name for the network comes before the one for all networks. The first name is the title, but a name from
+  another workspace never is (`canBeTitle`): it is only evidence, listed in the popover "in <workspace>". An address
+  whose only names come from other workspaces shows its short address. A name saved for another network is never used,
+  since the same address can be another contract there; with no network known, only names for all networks apply.
 - **`resolve`**: asked for an address with no name here, or when its full list is shown (a popover, the form that
   names it), with a 10 second limit. Keep the function stable: a new one clears what was resolved. Return a list of
   names, empty for none. An answer is kept for 10 minutes; after that it still shows while it is asked again. Throw or
@@ -49,13 +50,13 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 - **`useResolveAddress(address, chainId?, { full? })`**: `{ names, isLoading }`, each name with its `label`, `source`,
   `sourceLabel`, `chainId` and `warnings`. With `full`, the resolver is asked even when a name is known.
 - **`useResolveAddressText(address, chainId?)`**: the same name as a string, for places that cannot draw a component
-  (native select options, chart text, the page title). A name from another workspace reads `workspace › name`. A name that needs a warning (`invalid-label`, `address-like-name`,
+  (native select options, chart text, the page title). A name that needs a warning (`invalid-label`, `address-like-name`,
   `same-name-as-yours`) gives the short address. Read a name as text through it, never a `label`
   alone.
 - **`useResolveAddresses(items)` and `useResolveAddressTexts(items)`**: the same for a list of `{ address, chainId? }`
   at once, with one subscription, for text built for many addresses (tab labels, select options). A text item can take
-  the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). The text form gives
-  `undefined` for an address with no name it can show.
+  the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). `useResolveAddressTexts`
+  gives `undefined` for an address with no name it can show.
 - **`useFallbackName(address, chainId, fallback)`**: a name to pass to `AddressOutput` only when nothing else names
   the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word). On an action card
   (`SmartContractFunctionDataListItem`), a verified contract name is a label for the contract's type, shown as text

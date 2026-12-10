@@ -4,7 +4,6 @@ import {
     AddressNetworkProvider,
     AddressResolutionProvider,
     ChainEntityType,
-    MemberAvatar,
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,15 +17,13 @@ import {
 } from '@/modules/workspace/api/workspaceService';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import type { IWorkspaceAliasDialogParams } from '@/modules/workspace/dialogs/workspaceAliasDialog';
-import { workspaceAliasUtils } from '@/modules/workspace/utils/workspaceAliasUtils';
 import { scopeParam } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import { networkUtils } from '@/shared/utils/networkUtils';
 import { useAddressBookEntries } from '../../hooks/useAddressBookEntries';
 import { addressBookUtils } from '../../utils/addressBookUtils';
 import { createAddressResolver } from '../../utils/resolveAddress';
+import { AddressPopoverAvatar } from '../addressPopoverAvatar';
 
 // One resolver for the app: the kit clears what it resolved when the function changes.
 const resolve = createAddressResolver(wagmiConfig);
@@ -34,6 +31,11 @@ const resolve = createAddressResolver(wagmiConfig);
 // The zero address and the permission sentinels stand for no address or for any: never named.
 const canEdit = (address: string) =>
     !permissionEntityUtils.isUnnameable(address);
+
+// The avatar left of a popover title.
+const renderAvatar = (address: string, chainId?: number) => (
+    <AddressPopoverAvatar address={address} chainId={chainId} />
+);
 
 export interface IAddressBookProviderProps {
     children?: ReactNode;
@@ -101,29 +103,6 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
             open(WorkspaceDialogId.ALIAS, { params: dialogParams });
         },
         [open, pageWorkspaceId],
-    );
-
-    // The avatar left of a popover title: the one you saved for the address here, else its ENS avatar, else its blockie.
-    const renderAvatar = useCallback(
-        (address: string, avatarChainId?: number) => {
-            const savedAvatar = workspaceAliasUtils.find(
-                workspace?.aliases,
-                address,
-                avatarChainId == null
-                    ? undefined
-                    : networkUtils.getNetworkByChainId(avatarChainId),
-            )?.avatar;
-
-            return (
-                <MemberAvatar
-                    address={address}
-                    avatarSrc={ipfsUtils.cidToSrc(savedAvatar)}
-                    className="shrink-0"
-                    size="md"
-                />
-            );
-        },
-        [workspace],
     );
 
     return (
