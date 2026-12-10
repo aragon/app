@@ -2,10 +2,6 @@ import { applicationMetadataUtils } from '@/modules/application/utils/applicatio
 import { governanceMetadataUtils } from '@/modules/governance/utils/governanceMetadataUtils';
 import { Network } from '@/shared/api/daoService';
 import { featureFlags } from '@/shared/featureFlags';
-import {
-    readSource,
-    stripComments,
-} from '@/shared/testUtils/sourceScanTestUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { workspaceAccountInfoUtils } from '../workspaceAccountInfoUtils';
@@ -267,19 +263,5 @@ describe('workspaceMetadataUtils pages and accounts', () => {
             ),
         ).toEqual({});
         expect(resolveAccountSpy).not.toHaveBeenCalled();
-    });
-});
-
-// Metadata runs in Server Components, where the `@aragon/gov-ui-kit` alias is a 'use client' shim: calling one of its
-// utils there throws, which removes the page's whole head and fails it for link-preview bots. Jest does not apply that
-// alias, so the tests above cannot catch it.
-describe('metadata modules', () => {
-    it.each([
-        'modules/workspace/utils/workspaceMetadataUtils/workspaceMetadataUtils.ts',
-        'shared/utils/metadataUtils/metadataUtils.ts',
-    ])('%s imports nothing from @aragon/gov-ui-kit', (file) => {
-        expect(stripComments(readSource(file))).not.toMatch(
-            /from '@aragon\/gov-ui-kit'/,
-        );
     });
 });

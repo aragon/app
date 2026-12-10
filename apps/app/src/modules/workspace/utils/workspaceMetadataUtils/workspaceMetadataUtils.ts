@@ -11,7 +11,7 @@ import { metadataUtils } from '@/shared/utils/metadataUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import { workspaceAccountInfoUtils } from '../workspaceAccountInfoUtils';
-import { scopeParam, type WorkspaceSection } from '../workspaceUrlUtils';
+import { type WorkspaceSection, workspaceUrlUtils } from '../workspaceUrlUtils';
 import { workspaceUtils } from '../workspaceUtils';
 
 export interface IGenerateWorkspaceProposalMetadataParams {
@@ -82,15 +82,10 @@ class WorkspaceMetadataUtils {
                 return {};
             }
 
-            const scopeValue = (await searchParams)?.[scopeParam];
-            // A repeated parameter counts by its first value, as the page reads it.
-            const scope = Array.isArray(scopeValue)
-                ? scopeValue[0]
-                : scopeValue;
-            const account =
-                scope != null
-                    ? workspaceUtils.parseAccountId(scope)
-                    : undefined;
+            const { scope } = workspaceUrlUtils.getUrlParams(
+                (await searchParams) ?? {},
+            );
+            const account = workspaceUrlUtils.parseScope(scope);
 
             return account != null
                 ? this.buildAccountMetadata(account, page)
