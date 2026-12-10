@@ -169,6 +169,28 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - `kit:src/core/components/addressOutput/addressOutput.tsx:592`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
+### AddressPair
+
+`import { AddressPair } from '@aragon/gov-ui-kit';`
+
+Displays two addresses joined by an arrow, each with its avatar, caption and name, linked to the block explorer.
+
+**Usage notes**
+
+- Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.
+- Captions default to "From" and "To" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.
+- `AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer.
+
+**Use when**
+
+- Showing a change from one address to another, such as an owner replaced by another
+- Showing the sender and recipient of a call that moves no asset
+
+**References**
+
+- `kit:src/modules/components/addressPair/addressPair.tsx:43`
+- `kit:src/modules/components/addressPair/addressPair.stories.tsx:1`
+
 ### AddressResolutionProvider
 
 `import { AddressResolutionProvider } from '@aragon/gov-ui-kit';`
@@ -242,6 +264,7 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 - For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.
 - The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.
 - `assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).
+- The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset.
 
 **Use when**
 

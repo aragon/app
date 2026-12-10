@@ -9,6 +9,10 @@ export const modulesCopy = {
         paste: 'Paste',
         checksum: 'Invalid checksum',
     },
+    addressPair: {
+        from: 'From',
+        to: 'To',
+    },
     assetDataListItemStructure: {
         unknown: 'Unknown',
     },
