@@ -1,6 +1,5 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { SigningLayout } from '../../test/utils';
 import {
     AddressResolutionProvider,
     addressEntryKey,
@@ -9,7 +8,7 @@ import {
 } from '../addressResolution';
 import { AddressOutput } from './addressOutput';
 
-// Safety behaviours of AddressOutput: warnings in the trigger and on decision surfaces, same-name matching, copying a label with its address.
+// Safety behaviours of AddressOutput: warnings in the trigger, same-name matching, copying a label with its address.
 describe('<AddressOutput /> safety', () => {
     const attacker = '0xd8da6bf26964af9d7eed9e03e53415d37aa96045';
     const yours = '0x1111111111111111111111111111111111111111';
@@ -70,24 +69,6 @@ describe('<AddressOutput /> safety', () => {
         expect(data.setData).toHaveBeenCalledWith('text/plain', 'Treasur (0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045)');
     });
 
-    it('a decision surface tells every warning, same-name-as-yours first', () => {
-        const entries = entriesOf(
-            [yours, { label: '0xDAO', source: 'workspace' }],
-            [attacker, { label: '0xDAO', source: 'other-workspace', sourceLabel: 'Workspace C' }],
-        );
-        renderWith(
-            entries,
-            <SigningLayout>
-                <AddressOutput address={attacker} />
-            </SigningLayout>,
-        );
-
-        const icons = screen.getAllByRole('img');
-        expect(icons).toHaveLength(2);
-        expect(icons[0]).toHaveAccessibleName(/You saved this name/);
-        expect(icons[1]).toHaveAccessibleName(/starts with 0x/);
-    });
-
     it('a selection across two addresses is left to the browser', () => {
         const other = '0x2222222222222222222222222222222222222222';
         renderWith(
@@ -110,17 +91,5 @@ describe('<AddressOutput /> safety', () => {
         fireEvent.copy(screen.getByText('Treasury'), { clipboardData: data });
 
         expect(data.setData).not.toHaveBeenCalled();
-    });
-
-    it('an override label on a decision surface still shows the full address', () => {
-        renderWith(
-            new Map(),
-            <SigningLayout>
-                <AddressOutput address={attacker} name="vitalik.eth" />
-            </SigningLayout>,
-        );
-
-        expect(screen.getByText('vitalik.eth')).toBeInTheDocument();
-        expect(screen.getByText('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')).toBeInTheDocument();
     });
 });

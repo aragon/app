@@ -1,7 +1,5 @@
 'use client';
 
-import { AddressDisplayBoundary } from '@aragon/gov-ui-kit';
-
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { safeActionComposerUtils } from '@/actions/safe';
@@ -189,30 +187,27 @@ export const SafeCreateTransactionWizard: React.FC<
         [t],
     );
 
-    // It leads to a transaction: a decision surface, so it mounts AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
-            <Page.Main fullWidth={true}>
-                <WizardPage.Container
-                    analytics={{
-                        flow: analyticsFlow,
-                        privateProps: analyticsPrivateProps,
-                    }}
-                    defaultValues={{ actions: [] }}
-                    id={safeCreateTransactionWizardId}
-                    initialSteps={processedSteps}
-                    onSubmit={handleFormSubmit}
-                    submitLabel={t(`${translationKey}.submitLabel`)}
-                >
-                    <CreateExecuteActionsForm.Provider value={contextValues}>
-                        <SafeCreateTransactionWizardActionsStep
-                            network={network}
-                            onSimulated={handleSimulated}
-                            safeAddress={safeAddress}
-                        />
-                    </CreateExecuteActionsForm.Provider>
-                </WizardPage.Container>
-            </Page.Main>
-        </AddressDisplayBoundary>
+        <Page.Main fullWidth={true}>
+            <WizardPage.Container
+                analytics={{
+                    flow: analyticsFlow,
+                    privateProps: analyticsPrivateProps,
+                }}
+                defaultValues={{ actions: [] }}
+                id={safeCreateTransactionWizardId}
+                initialSteps={processedSteps}
+                onSubmit={handleFormSubmit}
+                submitLabel={t(`${translationKey}.submitLabel`)}
+            >
+                <CreateExecuteActionsForm.Provider value={contextValues}>
+                    <SafeCreateTransactionWizardActionsStep
+                        network={network}
+                        onSimulated={handleSimulated}
+                        safeAddress={safeAddress}
+                    />
+                </CreateExecuteActionsForm.Provider>
+            </WizardPage.Container>
+        </Page.Main>
     );
 };

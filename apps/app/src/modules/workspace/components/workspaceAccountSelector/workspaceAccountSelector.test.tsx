@@ -305,6 +305,25 @@ describe('<WorkspaceAccountSelector /> component', () => {
             within(item).getByText(addressUtils.truncateAddress(daoAddress)),
         ).toBeInTheDocument();
         expect(screen.queryByText('demo.eth')).not.toBeInTheDocument();
+        // Plain text: no underlined trigger, so no popover opens on top of the menu.
+        expect(
+            document.querySelector('[data-address-trigger]'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows an unnamed account by its plain address, with no popover', () => {
+        mockAccountOptions({
+            activeOption: { ...daoOption, hasName: false },
+            isAllAccounts: false,
+        });
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(addressUtils.truncateAddress(daoAddress)),
+        ).toBeInTheDocument();
+        expect(
+            document.querySelector('[data-address-trigger]'),
+        ).not.toBeInTheDocument();
     });
 
     it('displays the network under an account labelled by its address', () => {

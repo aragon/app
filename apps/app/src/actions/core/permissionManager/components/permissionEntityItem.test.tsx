@@ -73,7 +73,6 @@ describe('<PermissionEntityItem /> component', () => {
                                 {
                                     label: 'Council',
                                     source: 'dao' as const,
-                                    isSelfReported: true,
                                 },
                             ],
                         ],
@@ -88,7 +87,6 @@ describe('<PermissionEntityItem /> component', () => {
         );
 
         expect(screen.getByText('Council')).toBeInTheDocument();
-        expect(screen.queryByText('(self-reported)')).not.toBeInTheDocument();
         expect(useSmartContractAbiSpy).toHaveBeenCalledWith(
             expect.anything(),
             expect.objectContaining({ enabled: false }),

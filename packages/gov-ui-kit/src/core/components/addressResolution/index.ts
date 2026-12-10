@@ -12,7 +12,9 @@ export {
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';
 export {
+    type AddressAvatarRenderer,
     type AddressEditHandler,
+    type AddressExplorerUrlBuilder,
     AddressResolutionProvider,
     type AddressResolver,
     type IAddressResolutionProviderProps,
@@ -22,6 +24,7 @@ export {
     type IAddressItem,
     type IUseResolveAddressOptions,
     useFallbackName,
+    useIsYourNameElsewhere,
     useResolveAddress,
     useResolveAddresses,
 } from './useResolveAddress';

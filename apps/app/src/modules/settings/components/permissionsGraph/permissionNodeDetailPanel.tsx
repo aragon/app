@@ -116,6 +116,7 @@ export const PermissionNodeDetailPanel: React.FC<
                                 <AddressOutput
                                     address={node.address}
                                     href={explorerUrl}
+                                    mode="address"
                                 />
                             </DefinitionList.Item>
                         )}

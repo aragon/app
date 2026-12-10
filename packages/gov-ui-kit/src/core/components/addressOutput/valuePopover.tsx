@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import {
+    type MouseEvent as ReactMouseEvent,
     type ReactNode,
     type PointerEvent as ReactPointerEvent,
     useCallback,
@@ -7,17 +8,13 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useCopy } from '../../hooks';
-import { Button } from '../button';
-import { Clipboard } from '../clipboard';
-import { useGukCoreContext } from '../gukCoreProvider';
-import { IconType } from '../icon';
-import { Link } from '../link';
 import { Tooltip } from '../tooltip';
 
-// The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included.
+// The tooltip's own look is dark and tight; the popover takes the card of the dropdown instead, its arrow included. It
+// is as wide as its full value with the buttons beside it (see `PopoverLayout`), capped by the room on screen, where the
+// value scrolls.
 const popoverClassName = classNames(
-    'w-102 !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    'w-max !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
     '!break-normal !text-surface-primary !shadow-surface-sm [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
@@ -34,7 +31,7 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
 }) => (
     <bdi
         className={classNames(
-            'min-w-0 type-title-item--unstepped type-strong break-words',
+            'min-w-0 type-title-item--unstepped break-words',
             isPlaceholder ? 'text-surface-secondary' : 'text-surface-primary',
         )}
     >
@@ -42,64 +39,44 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
     </bdi>
 );
 
-const PopoverCopy: React.FC<{ value: string; label: string }> = ({ value, label }) => {
-    const { isCopied, handleCopy } = useCopy();
-    const { copy } = useGukCoreContext();
-    const shownLabel = isCopied ? copy.addressOutput.copied : label;
-
-    return (
-        <Button
-            aria-label={shownLabel}
-            className="shrink-0"
-            iconLeft={isCopied ? IconType.CHECKMARK : IconType.COPY}
-            onClick={() => void handleCopy(value)}
-            size="sm"
-            title={shownLabel}
-            variant="tertiary"
-        />
-    );
-};
+// Adds nothing to the width of the popover: the block takes the width the full value sets, and its text wraps or
+// truncates inside it.
+const noIntrinsicWidth = '[contain:inline-size]';
 
 /**
- * The full value on one line, as it is, in 12px, with its copy button: it closes every popover. It never wraps; a
- * narrower screen scrolls it sideways.
+ * The inside of a popover: its header (avatar, title, source, edit button), a divider, then the other names and the full
+ * value in its `ValueBox`. Without a header, the names and the value alone. The divider is as wide as the content, with
+ * 16px above and below it. The popover is as wide as the full value with its buttons: the header and the names never
+ * widen it.
  */
-export const PopoverValue: React.FC<{ value: string; copyLabel: string }> = ({ value, copyLabel }) => (
-    <span className="flex items-center gap-tight--fixed-6">
-        <span
-            // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-            className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
-        >
-            {value}
-        </span>
-        <PopoverCopy label={copyLabel} value={value} />
-    </span>
-);
-
-/**
- * The full value where the user signs: no popover, its copy button beside it, and the link it has anywhere else.
- */
-export const FullValue: React.FC<{ value: string; href?: string; isExternal?: boolean }> = (props) => {
-    const { value, href, isExternal = true } = props;
-    const isLink = href != null && href.length > 0;
-    const text = <span className="type-body-compact--component-note type-mono break-all">{value}</span>;
+export const PopoverLayout: React.FC<{ header?: ReactNode; names?: ReactNode; value: ReactNode }> = (props) => {
+    const { header, names, value } = props;
 
     return (
-        <Clipboard copyValue={value} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
-            {isLink ? (
-                // The full value is never cut where the user signs: the link's box and text wrap instead of truncating.
-                <Link
-                    className="min-w-0 whitespace-normal!"
-                    href={href}
-                    isExternal={isExternal}
-                    textClassName="whitespace-normal!"
-                >
-                    {text}
-                </Link>
-            ) : (
-                text
+        <>
+            {header != null && (
+                <>
+                    <span
+                        className={classNames(
+                            'flex flex-col px-related--fixed-12 pt-related--fixed-12 pb-group',
+                            noIntrinsicWidth,
+                        )}
+                    >
+                        {header}
+                    </span>
+                    <hr className="mx-related--fixed-12 border-surface-default" />
+                </>
             )}
-        </Clipboard>
+            <span
+                className={classNames(
+                    'flex flex-col gap-related px-related--fixed-12 pb-related--fixed-12',
+                    header == null ? 'pt-related--fixed-12' : 'pt-group',
+                )}
+            >
+                {names != null && <span className={noIntrinsicWidth}>{names}</span>}
+                {value}
+            </span>
+        </>
     );
 };
 
@@ -190,8 +167,13 @@ export const ValuePopover: React.FC<IValuePopoverProps> = (props) => {
         };
     }, [isOpen, close]);
 
+    // The popover is drawn in a portal, but React bubbles its events through the component tree: a click inside it
+    // would reach the click handlers around the address (a list row, an accordion header). It stops here.
+    const stopClick = (event: ReactMouseEvent) => event.stopPropagation();
+
     const popoverContent = (
-        <span className="flex w-full min-w-0 flex-col gap-related text-left" data-address-popover={true}>
+        // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: not an interaction, it only keeps clicks inside the popover from bubbling out
+        <span className="flex w-full min-w-0 flex-col text-left" data-address-popover={true} onClick={stopClick}>
             {content(close)}
         </span>
     );

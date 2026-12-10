@@ -1,6 +1,6 @@
 'use client';
 
-import { AddressDisplayBoundary, Dialog, InputText } from '@aragon/gov-ui-kit';
+import { Dialog, InputText } from '@aragon/gov-ui-kit';
 import { useForm } from 'react-hook-form';
 import { useReadContracts } from 'wagmi';
 import {
@@ -134,9 +134,8 @@ export const AragonProfileClaimSubdomainDialog: React.FC<
     const isSubmitDisabled =
         isNameTaken || isCheckingAvailability || isCheckingRegistration;
 
-    // It leads to a transaction: a decision surface, so it mounts AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
+        <>
             <Dialog.Header
                 onClose={handleCancel}
                 title={t(
@@ -170,6 +169,6 @@ export const AragonProfileClaimSubdomainDialog: React.FC<
                     onClick: handleCancel,
                 }}
             />
-        </AddressDisplayBoundary>
+        </>
     );
 };

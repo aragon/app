@@ -41,6 +41,21 @@ describe('workspace service', () => {
             unknown
         >;
 
+    // The refusal of a name another workspace has.
+    const nameTaken = { code: 'workspaceNameTaken', status: 409 };
+
+    // Renames a stored workspace, so its own export imports next to it: two workspaces never share a name.
+    const renameStored = (id: string) =>
+        workspaceService.updateWorkspaceDetails({
+            urlParams: { id },
+            body: {
+                name: 'Original',
+                description: '',
+                avatar: null,
+                links: [],
+            },
+        });
+
     const uuidPattern =
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -186,16 +201,32 @@ describe('workspace service', () => {
             });
         });
 
-        it('assigns a distinct ID to workspaces of the same name', async () => {
+        it('assigns a distinct ID to each workspace', async () => {
             const first = await workspaceService.createWorkspace({
                 body: buildBody({ name: 'Demo' }),
             });
             const second = await workspaceService.createWorkspace({
-                body: buildBody({ name: 'Demo' }),
+                body: buildBody({ name: 'Demo 2' }),
             });
 
             expect(second.id).not.toEqual(first.id);
         });
+
+        it.each(['Demo', ' demo ', 'DEMO'])(
+            'refuses the name "%s" of another workspace, trimmed and ignoring case',
+            async (name) => {
+                await workspaceService.createWorkspace({
+                    body: buildBody({ name: 'Demo' }),
+                });
+
+                const create = workspaceService.createWorkspace({
+                    body: buildBody({ name }),
+                });
+
+                await expect(create).rejects.toMatchObject(nameTaken);
+                expect(Object.keys(getStoredWorkspaces())).toHaveLength(1);
+            },
+        );
 
         it('keeps the previously created workspaces', async () => {
             const first = await workspaceService.createWorkspace({
@@ -735,6 +766,25 @@ describe('workspace service', () => {
         });
     });
 
+    describe('getFreeWorkspaceName', () => {
+        it('gives the name while it is free, else the first free numbered one, ignoring case', async () => {
+            expect(workspaceService.getFreeWorkspaceName('New workspace')).toBe(
+                'New workspace',
+            );
+
+            await workspaceService.createWorkspace({
+                body: buildBody({ name: 'New workspace' }),
+            });
+            await workspaceService.createWorkspace({
+                body: buildBody({ name: ' NEW WORKSPACE 2 ' }),
+            });
+
+            expect(workspaceService.getFreeWorkspaceName('New workspace')).toBe(
+                'New workspace 3',
+            );
+        });
+    });
+
     describe('updateWorkspaceDetails', () => {
         const details = {
             name: 'Renamed',
@@ -755,6 +805,59 @@ describe('workspace service', () => {
 
             expect(workspace).toEqual({ ...created, ...details });
             expect(getStoredWorkspaces()).toEqual({ [created.id]: workspace });
+        });
+
+        it('refuses the name of another workspace, and keeps its own name, in another case', async () => {
+            const other = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Ops' }),
+            });
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+
+            await expect(
+                workspaceService.updateWorkspaceDetails({
+                    urlParams: { id: created.id },
+                    body: { ...details, name: 'ops' },
+                }),
+            ).rejects.toMatchObject(nameTaken);
+            await expect(
+                workspaceService.updateWorkspaceDetails({
+                    urlParams: { id: other.id },
+                    body: { ...details, name: 'OPS' },
+                }),
+            ).resolves.toMatchObject({ name: 'OPS' });
+        });
+
+        it('saves the other details of a workspace whose name an older registry already holds twice', async () => {
+            const registry = Object.fromEntries(
+                ['a', 'b'].map((id) => [
+                    id,
+                    { ...buildBody({ name: 'New workspace' }), id },
+                ]),
+            );
+            await workspaceService.importWorkspaceRegistry(
+                JSON.stringify(registry),
+            );
+
+            await expect(
+                workspaceService.updateWorkspaceDetails({
+                    urlParams: { id: 'a' },
+                    body: { ...details, name: 'new workspace' },
+                }),
+            ).resolves.toMatchObject({ description: details.description });
+            await expect(
+                workspaceService.updateWorkspaceDetails({
+                    urlParams: { id: 'a' },
+                    body: { ...details, name: 'Ops' },
+                }),
+            ).resolves.toMatchObject({ name: 'Ops' });
+            await expect(
+                workspaceService.updateWorkspaceDetails({
+                    urlParams: { id: 'b' },
+                    body: { ...details, name: 'OPS' },
+                }),
+            ).rejects.toMatchObject(nameTaken);
         });
 
         it('rejects with a not-found error for an unknown workspace', async () => {
@@ -873,6 +976,7 @@ describe('workspace service', () => {
             const exported = await workspaceService.exportWorkspace({
                 urlParams: { id: created.id },
             });
+            await renameStored(created.id);
 
             const imported = await workspaceService.importWorkspace(exported);
 
@@ -890,6 +994,7 @@ describe('workspace service', () => {
             const exported = await workspaceService.exportWorkspace({
                 urlParams: { id: existing.id },
             });
+            const renamed = await renameStored(existing.id);
 
             const imported = await workspaceService.importWorkspace(exported);
 
@@ -900,9 +1005,61 @@ describe('workspace service', () => {
             });
             expect(imported.id).not.toEqual(existing.id);
             expect(getStoredWorkspaces()).toEqual({
-                [existing.id]: existing,
+                [existing.id]: renamed,
                 [imported.id]: imported,
             });
+        });
+
+        it('refuses a workspace whose name looks like one of yours, with a Cyrillic "а"', async () => {
+            const existing = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'M\u0430in' }),
+            });
+            const exported = await workspaceService.exportWorkspace({
+                urlParams: { id: existing.id },
+            });
+            localStorage.clear();
+            const main = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Main' }),
+            });
+
+            await expect(
+                workspaceService.importWorkspace(exported),
+            ).rejects.toMatchObject(nameTaken);
+            expect(Object.keys(getStoredWorkspaces())).toEqual([main.id]);
+        });
+
+        it('refuses a workspace whose name hides a zero-width space, as no valid name holds one', async () => {
+            const main = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Main' }),
+            });
+            const exported = await workspaceService.exportWorkspace({
+                urlParams: { id: main.id },
+            });
+            const lookAlike = exported.replace('"Main"', '"Ma\\u200Bin"');
+            expect(lookAlike).not.toEqual(exported);
+
+            await expect(
+                workspaceService.importWorkspace(lookAlike),
+            ).rejects.toThrow();
+            expect(Object.keys(getStoredWorkspaces())).toEqual([main.id]);
+        });
+
+        it('refuses a workspace whose name one of yours has, ignoring case, and stores nothing', async () => {
+            const existing = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Ops' }),
+            });
+            const exported = await workspaceService.exportWorkspace({
+                urlParams: { id: existing.id },
+            });
+            await workspaceService.updateWorkspaceDetails({
+                urlParams: { id: existing.id },
+                body: { name: 'ops', description: '', avatar: null, links: [] },
+            });
+
+            await expect(
+                workspaceService.importWorkspace(exported),
+            ).rejects.toMatchObject(nameTaken);
+            expect(Object.keys(getStoredWorkspaces())).toEqual([existing.id]);
         });
 
         it('stores the workspace on local storage, leaving the demo registry in place', async () => {
@@ -1162,6 +1319,7 @@ describe('workspace service', () => {
                 urlParams: { id },
             });
             expect(JSON.parse(exported).version).toBe(3);
+            await renameStored(id);
 
             const imported = await workspaceService.importWorkspace(exported);
 

@@ -1596,7 +1596,7 @@
           "buttons": {
             "override": "Override vote"
           },
-          "delegateNotVoted": "Hasn't voted yet · delegated your {{amount}} {{symbol}}",
+          "delegateNotVoted": "Hasn't voted yet with your {{amount}} {{symbol}}",
           "delegateOverridden": "No longer votes with your {{amount}} {{symbol}}",
           "delegateTag": "Your delegate",
           "delegateVoted": "Voted with your {{amount}} {{symbol}}",
@@ -1607,7 +1607,7 @@
             "objectionOnly": "You can only vote No during the objection phase"
           },
           "position": {
-            "overrode": "Voting with {{amount}} {{symbol}} · overrode {{delegate}}",
+            "overrode": "Voting with {{amount}} {{symbol}} instead of {{delegate}}",
             "voted": "Voting with {{amount}} {{symbol}}"
           },
           "youTag": "You"
@@ -4698,6 +4698,7 @@
           "cancel": "Cancel"
         },
         "importError": "This file is not a valid workspace export.",
+        "importNameTaken": "You already have a workspace with the name of this one. Rename yours, then import the file again.",
         "createError": "Unable to create the workspace. Try again."
       },
       "createWorkspaceForm": {
@@ -4719,7 +4720,7 @@
       },
       "workspaceAccountItem": {
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         },
         "menu": "More",
@@ -4847,7 +4848,7 @@
         },
         "groupTab": "All members",
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceMembersAsideCard": {
         "accounts": "Accounts",
@@ -4872,7 +4873,7 @@
         },
         "item": {
           "receivedAt": "at {{account}}",
-          "rejection": "Onchain rejection · {{date}}",
+          "rejection": "Onchain rejection, {{date}}",
           "sentFrom": "from {{account}}",
           "status": {
             "active": "Active",
@@ -4922,7 +4923,7 @@
           "heading": "Unable to load proposals"
         },
         "groupTab": "All proposals",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceAllProposalsAsideCard": {
         "accounts": "Accounts",
@@ -4954,7 +4955,7 @@
       "workspaceSelectAccountDialogItem": {
         "notEligible": "Not eligible",
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         }
       },
@@ -5053,13 +5054,13 @@
       },
       "workspaceTodoPreview": {
         "proposal": {
-          "title": "{{slug}} · {{title}}",
-          "meta": "Vote · ends {{date}}",
+          "title": "{{slug}}: {{title}}",
+          "meta": "Voting ends {{date}}",
           "action": "Vote"
         },
         "transaction": {
           "title": "Safe transaction #{{nonce}}",
-          "meta": "Sign · {{account}} · {{count}} of {{required}} signatures",
+          "meta": "{{account}}, {{count}} of {{required}} signatures",
           "nonceRival": "nonce conflict",
           "action": "Sign"
         }
@@ -5112,7 +5113,7 @@
           "export": "Export workspace"
         },
         "addressBook": {
-          "title": "Address book ({{count}})",
+          "title": "Address book",
           "localNote": "Names are saved in this browser only. They are not shared with other devices or people.",
           "add": "Add address",
           "search": "Search by name or address",
@@ -5135,7 +5136,8 @@
         },
         "error": {
           "title": "Unable to save the details",
-          "description": "Your changes were not saved. Try again."
+          "description": "Your changes were not saved. Try again.",
+          "nameTaken": "You already have a workspace with this name."
         }
       },
       "workspaceAccountSelect": {
@@ -5275,11 +5277,9 @@
           "edit": "Edit name"
         },
         "address": "Address",
+        "copyAddress": "Copy address",
         "name": "Name",
-        "onNetwork": "This name is for {{network}}, the network of this account.",
-        "position": "{{index}} of {{count}}",
         "network": "Network",
-        "networkHelp": "Use All networks for wallets. A contract can differ on each network: choose its network.",
         "action": {
           "save": "Save",
           "cancel": "Cancel"
@@ -5297,14 +5297,8 @@
         },
         "error": {
           "address": "Enter a valid address.",
+          "ensNotFound": "No address found for this ENS name.",
           "save": "Could not save. Try again."
-        },
-        "networkHint": {
-          "account": "This account is on {{network}}.",
-          "pending": "Checking if this is a wallet or a contract…",
-          "wallet": "This looks like a wallet. All networks is usually right.",
-          "contract": "This looks like a contract. A contract can differ on each network, so it is saved for {{network}}.",
-          "failed": "Could not check this address. Choose its network."
         },
         "workspace": "Workspace to save the name in"
       },

@@ -411,7 +411,7 @@ class Component extends DCLogic {
     const row = this.safeRow(t, 0);
     return Object.assign({}, voteRows, {
       identifier: 'NCS-' + t.nonce,
-      description: 'Onchain rejection · ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+      description: 'Onchain rejection, ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: count >= t.required ? 'Executable' : 'Active',
       progress: (count / owners) * 100, threshold: (t.required / owners) * 100, showStatus: count < t.required,
       progressDescription: { value: count, text: 'of ' + owners + ' members' },

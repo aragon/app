@@ -20,10 +20,6 @@ export interface IEntityName {
     address: string;
     network: Network;
     name: string;
-    /**
-     * Whether the entity chose the name for itself, rather than being an account of the current workspace.
-     */
-    isSelfReported: boolean;
 }
 
 class AddressBookUtils {
@@ -113,7 +109,7 @@ class AddressBookUtils {
             });
         }
 
-        for (const { address, network, name, isSelfReported } of entityNames) {
+        for (const { address, network, name } of entityNames) {
             const chainId = this.getChainId(network);
 
             if (chainId != null && name.trim().length > 0) {
@@ -121,7 +117,6 @@ class AddressBookUtils {
                     label: name,
                     source: 'dao',
                     networkLabel: networkDefinitions[network].name,
-                    ...(isSelfReported && { isSelfReported }),
                 });
             }
         }

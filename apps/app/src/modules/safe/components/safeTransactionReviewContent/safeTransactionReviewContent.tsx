@@ -1,7 +1,6 @@
 'use client';
 
 import {
-    AddressDisplayBoundary,
     AddressOutput,
     AlertCard,
     AlertInline,
@@ -369,9 +368,8 @@ export const SafeTransactionReviewContent: React.FC<
         onGateChange?.(isPayloadMisdescribed);
     }, [isPayloadMisdescribed, onGateChange]);
 
-    // The review of what the owner signs is a decision surface: it mounts AddressDisplayBoundary.
     return (
-        <AddressDisplayBoundary>
+        <>
             {intent != null && (
                 <p className="pb-group type-body-compact--transaction-review text-surface-secondary">
                     {intent}
@@ -649,7 +647,7 @@ export const SafeTransactionReviewContent: React.FC<
                     </div>
                 </Collapsible>
             </div>
-        </AddressDisplayBoundary>
+        </>
     );
 };
 

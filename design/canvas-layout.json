@@ -23,15 +23,15 @@
             "artboards": [
                 {
                     "file": "Dao.dc.html",
-                    "title": "Meridian DAO · token voting"
+                    "title": "Meridian DAO: token voting"
                 },
                 {
                     "file": "AtlasDao.dc.html",
-                    "title": "Atlas Grants Council · multisig"
+                    "title": "Atlas Grants Council: multisig"
                 },
                 {
                     "file": "NorthstarDao.dc.html",
-                    "title": "Northstar Protocol · multi-stage"
+                    "title": "Northstar Protocol: multi-stage"
                 }
             ]
         },
@@ -40,7 +40,7 @@
             "artboards": [
                 {
                     "file": "Workspace.dc.html",
-                    "title": "Workspace · three DAOs and a Safe"
+                    "title": "Workspace: three DAOs and a Safe"
                 },
                 {
                     "file": "SafeFlow.dc.html",

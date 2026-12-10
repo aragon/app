@@ -34,6 +34,7 @@ export const LinkedAccountInfo: React.FC<ILinkedAccountInfoProps> = (props) => {
                 <AddressOutput
                     address={plugin.address}
                     href={pluginAddressLink}
+                    mode="address"
                 />
             </DefinitionList.Item>
             {plugin.description && (

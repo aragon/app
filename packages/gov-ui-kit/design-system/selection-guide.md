@@ -68,16 +68,6 @@ Renders a proposal-action simulation summary (status, total actions, last-simula
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.tsx:16`
 - `kit:src/modules/components/action/actionSimulation/actionSimulation.stories.tsx:1`
 
-### AddressDisplayBoundary
-
-`import { AddressDisplayBoundary } from '@aragon/gov-ui-kit';`
-
-
-
-**References**
-
-- `kit:src/core/components/addressOutput/addressDisplayBoundary.tsx:21`
-
 ### AddressInput
 
 `import { AddressInput } from '@aragon/gov-ui-kit';`
@@ -142,7 +132,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, lists the other names of the address with their source, then holds the full address and the only copy button. An unnamed address has no title, or, when the provider sets onEdit, a muted "Unnamed address" with the pencil. A name a DAO or plugin chose for itself shows alone; its popover scope reads "Self-reported name". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
+Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, then, below a divider, lists the other names of the address, each with its source muted, and holds the full address with the only copy button, then its explorer button. An unnamed address has no title, or, when the provider sets onEdit, a muted "Unnamed address" with the pencil. The own name of a DAO, a plugin or an account shows alone; its popover source reads "from OSx metadata". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -160,31 +150,25 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
 - There is no inline copy button: copy is in the popover
-- The layout of AddressDisplayBoundary is turned off for now: under it the address shows as anywhere else
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
 - With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:592`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:306`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair
 
 `import { AddressPair } from '@aragon/gov-ui-kit';`
 
-Displays two addresses joined by an arrow, each with its avatar, caption and name, linked to the block explorer.
+
 
 **Usage notes**
 
 - Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.
 - Captions default to "From" and "To" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.
 - `AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer.
-
-**Use when**
-
-- Showing a change from one address to another, such as an owner replaced by another
-- Showing the sender and recipient of a call that moves no asset
 
 **References**
 
@@ -199,7 +183,7 @@ Displays two addresses joined by an arrow, each with its avatar, caption and nam
 
 **References**
 
-- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:48`
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:71`
 
 ### AlertCard
 
@@ -565,6 +549,7 @@ Avatar specialized for a DAO (name + image with fallback).
 **Usage notes**
 
 - Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.
+- The initials take the text size of the avatar, so two letters fit inside it at every size.
 - The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words.
 
 **Use when**
@@ -573,7 +558,7 @@ Avatar specialized for a DAO (name + image with fallback).
 
 **References**
 
-- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83`
+- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:25`
 - `kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1`
 
 ### DaoDataListItem.Skeleton
@@ -928,11 +913,10 @@ Displays a value that is not an address, such as a transaction hash, a permissio
 
 - Never resolves a name: for an address use AddressOutput
 - A truthy href links the short form; the popover then opens on hover
-- The layout of AddressDisplayBoundary is turned off for now: under it the value shows as anywhere else
 
 **References**
 
-- `kit:src/core/components/hashOutput/hashOutput.tsx:35`
+- `kit:src/core/components/hashOutput/hashOutput.tsx:34`
 - `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading
@@ -1276,7 +1260,7 @@ ProposalActionsItem: individual item element of the ProposalActions compound (Co
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:44`
+- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23`
 - `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1`
 
 ### ProposalActions.ItemSkeleton
@@ -1550,7 +1534,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:55`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:57`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner
@@ -1838,6 +1822,21 @@ Renders the executed-by/summary rows of an execution detail; label/address/href/
 
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:7`
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx:1`
+
+### ValueBox
+
+`import { ValueBox } from '@aragon/gov-ui-kit';`
+
+Shows a full address or hash on one line in a grey box, with its copy button, then an optional button to its page, as the popover of AddressOutput and HashOutput ends with it.
+
+**Use when**
+
+- Showing a fixed or resolved address in full, read-only, where the user must see it (a form that saves it)
+
+**References**
+
+- `kit:src/core/components/addressOutput/valueBox.tsx:45`
+- `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton
 
@@ -2133,7 +2132,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 - Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.
 - Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.
-- `editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values.
+- `editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form.
 
 **Use when**
 
@@ -2159,7 +2158,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/index.ts:17`
+- `kit:src/modules/components/proposal/proposalActions/index.ts:16`
 
 ### ProposalDataListItem
 

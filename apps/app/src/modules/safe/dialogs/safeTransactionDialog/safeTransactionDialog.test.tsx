@@ -19,19 +19,13 @@ import {
 } from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
-import { DialogAddressBoundary } from '@/shared/components/dialogRoot';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
-import { safeDialogsDefinitions } from '../../constants/safeDialogsDefinitions';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
 import {
     SafeExecutionPendingError,
@@ -299,24 +293,6 @@ describe('<SafeTransactionDialog /> component', () => {
                 name: `${translationKey}.actions.confirm`,
             }),
         ).toBeDisabled();
-    });
-
-    it('shows the Safe address with its name, and the full address in the popover', async () => {
-        mockSafe({});
-        render(
-            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
-                <DialogAddressBoundary
-                    definition={
-                        safeDialogsDefinitions[SafeDialogId.TRANSACTION]
-                    }
-                >
-                    {createTestComponent()}
-                </DialogAddressBoundary>
-            </AddressBookWrapper>,
-        );
-
-        await screen.findByRole('button', { name: 'confirm-review' });
-        await expectSigningAddress('Treasury Safe', safeAddress);
     });
 
     it('signs the reviewed transaction and submits the confirmation to the Safe transaction service', async () => {

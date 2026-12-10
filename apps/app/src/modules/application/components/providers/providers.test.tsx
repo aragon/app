@@ -25,7 +25,11 @@ jest.mock('@/shared/components/dialogProvider', () => ({
     DialogProvider: (props: { children: ReactNode }) => (
         <div data-testid="dialog-provider-mock">{props.children}</div>
     ),
-    useDialogContext: () => ({ open: jest.fn() }),
+}));
+
+// It reads wagmi, the feature flags and the dialog context, whose providers are mocked out here.
+jest.mock('@/modules/addressBook/components/addressBookProvider', () => ({
+    AddressBookProvider: (props: { children: ReactNode }) => props.children,
 }));
 
 jest.mock('@/shared/components/dialogRoot', () => ({
@@ -36,8 +40,6 @@ jest.mock('@/shared/components/featureFlagsProvider', () => ({
     FeatureFlagsProvider: (props: { children: ReactNode }) => (
         <div data-testid="feature-flags-provider-mock">{props.children}</div>
     ),
-    // The real provider is mocked out, so the AddressBookProvider it wraps reads the flags from here.
-    useFeatureFlags: () => ({ isEnabled: () => false }),
 }));
 
 jest.mock('@aragon/gov-ui-kit', () => ({

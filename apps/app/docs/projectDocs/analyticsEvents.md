@@ -39,7 +39,7 @@ Every event to the events store carries the context, so the existing `wizard_*` 
 - `workspaceId` and `selectedAccount` (the `scope` URL parameter, `{network}-{address}`): set by `WorkspaceGate` while it is mounted, cleared when it unmounts, so pages outside a workspace have none;
 - `path` (path and query) and `referrer` (`document.referrer`): read when the event happens.
 
-On a workspace page the first events already carry the workspace: `page_view` and the events a page sends as it opens (`wizard_start`, the first `wizard_step`). `WorkspaceGate` sets the workspace before the page below sends anything. On a URL that names no workspace, the default workspace is read first; meanwhile the events store holds the events (`analyticsUtils.holdStoreEvents`) and sends them once the workspace is known, each with its own `eventId`, `clientTime` and `path` and the context of that moment. If the default workspace cannot be read, they are sent without one. Plausible events are never held.
+On a workspace page the first events already carry the workspace: `page_view` and the events a page sends as it opens (`wizard_start`, the first `wizard_step`). `WorkspaceGate` sets the workspace before the page below sends anything. On a URL that names no workspace, the default workspace is read first; meanwhile the events store holds the events (`analyticsUtils.holdStoreEvents`) and sends them once the workspace is known, each with its own `eventId`, `clientTime` and `path` and the context of that moment. If the default workspace cannot be read, they are sent without one. A demo workspace (`ws=aragon-demo`) mounts the gate only once its session registry is installed, so `LayoutWorkspaceContent` holds the events until then and the gate sends them. Plausible events are never held.
 
 On a cold load the wallet reconnects later, so the first `page_view` usually has no wallet; the `wallet_connect` that follows links the visitor to it.
 
@@ -93,7 +93,7 @@ A row is what a browser claimed, not a fact. Anyone can post to `/api/activity`,
 
 ### Automated rows
 
-`automated` is true when the request carries the `x-aragon-e2e-bypass` header of the e2e suite (`e2e/playwright.config.ts`; the smoke suite runs against OCC after every deploy) or when BotID classifies it as automated and lets it through (a failed challenge). These rows are kept so nothing real is lost; leave them out of the metrics with `WHERE NOT automated`.
+`automated` is true when the request carries the `x-aragon-e2e-bypass` header of the e2e suite (`e2e/playwright.config.ts`; the smoke suite runs against OCC after every deploy), when BotID classifies it as automated and lets it through (a failed challenge), or when its user agent is headless Chrome (`HeadlessChrome/`), which loads `/` right after each deploy and passes BotID. These rows are kept so nothing real is lost; leave them out of the metrics with `WHERE NOT automated`.
 
 ### Visitor id
 

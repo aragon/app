@@ -21,9 +21,8 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 
 - **`entries`**: the names of known addresses, keyed by `addressEntryKey(address, chainId)`, which is the lowercase
   address, a colon and the chain id (`0xabc…:8453`). Chain id `0` means all networks; any other id scopes the names to
-  that network. A key holds a list: every name the app has for it. A blank name is ignored. `isSelfReported` marks a
-  `dao` name the entity chose for itself: it shows as the name alone, and its popover scope reads "Name set by the
-  DAO".
+  that network. A key holds a list: every name the app has for it. A blank name is ignored. A `dao` name, the own name
+  of a DAO, a plugin or an account, reads "from OSx metadata" in the popover.
 - **The list of names.** Every name of an address, best first, by source: your workspace, the accounts of your
   workspace, other workspaces (in the app's order: newest first), DAOs and their plugins (`dao`), ENS, then your own
   names saved for another network, the lowest chain id first. Inside a source, the name for the network comes before
@@ -35,10 +34,15 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   reject when the lookup fails: the last answer stays, and the address is asked again when it is next shown after a
   minute. A timeout counts as a failure. While the first lookup of an address runs, it is loading, up to the 10 second
   limit if the RPC hangs; names saved for another network wait for it.
-- **`onEdit`**: turns on the pencil beside the title of every address popover: "Rename" when you have a name for the
-  address (your workspace) on this network or on all networks, else "Name this address". The pencil goes away with the
-  popover (`popover={false}`). An unnamed address is titled "Unnamed address", with the pencil beside it.
-- **`canEdit(address)`**: returning false hides the pencil for that address (an address that stands for no address or
+- **`onEdit`**: turns on the button on the right of every address popover header: the pen, "Rename", when you have a
+  name for the address (your workspace) on this network or on all networks, else the plus, "Name this address". The
+  button goes away with the popover (`popover={false}`). An unnamed address is titled "Unnamed address", with the plus
+  beside it.
+- **`renderAvatar(address, chainId)`**: the avatar of the address left of its popover title, drawn by the app (the
+  kit's core has none of its own). No avatar without it.
+- **`buildExplorerUrl(address, chainId)`**: links the full address in the popover to its block explorer page on the
+  network of the address, drawn by the app (the kit's core has no chain data). No link without it, or with no network.
+- **`canEdit(address)`**: returning false hides the button for that address (an address that stands for no address or
   for any).
 - **`<AddressNetworkProvider chainId />`**: the network of the addresses below. With no network known, a name for all
   networks (`0`) comes first, then the first name found for one network, with no warning: there is nothing to compare.
@@ -53,11 +57,9 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   the `name` the caller knows, read by the rule of `AddressOutput` (your saved name first). The text form gives
   `undefined` for an address with no name it can show.
 - **`useFallbackName(address, chainId, fallback)`**: a name to pass to `AddressOutput` only when nothing else names
-  the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word).
-- **`<AddressDisplayBoundary />`**: marks screens where the user approves or signs. Its layout is turned off for now
-  (one switch in `addressDisplayBoundary.tsx`): the addresses below show as anywhere else. When it is on, every
-  `AddressOutput` below shows the full address with its copy button, then the name on the line below when there is one,
-  with no popover and no edit button, and each warning as a line of text under them.
+  the address, such as a verified contract name (the contract of a DAO is named "DAO", a type word). On an action card
+  (`SmartContractFunctionDataListItem`), a verified contract name is a label for the contract's type, shown as text
+  beside its short address (`mode="address"`, no `name`), not the address's name.
 - **`name` on `AddressOutput`**: the name the caller knows for the address, such as a token symbol or a contract name.
   It comes first unless you have a saved name for the address here (this network or all networks): that name shows,
   and `name` is listed in the popover. Otherwise it shows inline and titles the popover. A name that reads
@@ -67,11 +69,14 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 - **`mode="address"` on `AddressOutput`**: for an address beside an entity's own name (a DAO card, a gauge). It shows
   the short address inline; `name` then only titles the popover, which is the normal one, unless you have a saved
   name for the address. Use it instead of a plain `truncateAddress` text.
-- **The popover**: titled with your saved name, else `name`, else the first name and its source. An unnamed address
-  has no title (the popover opens on its full address), unless `onEdit` is set: then "Unnamed address" titles it,
-  muted (in the secondary text color) so that no name looks like it. Below come the other names, each with its source
-  on the right; one that reads like the title is left out. Opening it asks for the full list. It ends with the full
-  address and the only copy button: `AddressOutput` has no inline one. A value that is not an address, such as a
+- **The popover**: titled with your saved name, else `name`, else the first name. Under the title, muted, its source:
+  "in" and the workspace name, "on ENS", "from OSx metadata" for the own name of a DAO, a plugin or an account (source
+  `dao`), or "Self-reported name" for `name`; no network. An unnamed address has no title (the popover opens on its full
+  address), unless `onEdit` is set: then "Unnamed address" titles it, muted (in the secondary text color) so that no
+  name looks like it. Any warning about the title sits under its source. A divider follows the header. Below it come the
+  other names, each on its own line: the name in bold, then its source muted; one that reads like the title is left out.
+  Opening it asks for the full list. It ends with the full address, its copy button (the only one: `AddressOutput` has
+  no inline one), then its explorer button when the provider builds a link. A value that is not an address, such as a
   transaction hash, a permission id or a 32-byte value, takes `HashOutput`: its short form, with the same popover,
   titled with a muted "Value" ("Transaction" when its link points at `/tx/<value>`) and holding the full value and its
   copy button. It is never looked up.

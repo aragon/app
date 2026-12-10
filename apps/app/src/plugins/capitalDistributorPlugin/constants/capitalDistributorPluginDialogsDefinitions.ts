@@ -9,7 +9,6 @@ export const capitalDistributorPluginDialogsDefinitions: Record<
 > = {
     [CapitalDistributorPluginDialogId.CLAIM]: {
         Component: CapitalDistributorClaimDialog,
-        addressDisplayBoundary: true,
     },
     [CapitalDistributorPluginDialogId.CLAIM_TRANSACTION]: {
         Component: CapitalDistributorClaimTransactionDialog,

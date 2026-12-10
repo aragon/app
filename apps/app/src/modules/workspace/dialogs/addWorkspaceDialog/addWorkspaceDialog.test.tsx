@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
@@ -122,6 +123,26 @@ describe('<AddWorkspaceDialog /> component', () => {
         expect(closeMock).toHaveBeenCalledWith('WORKSPACE_ADD_WORKSPACE');
     });
 
+    it('numbers the name of an empty workspace when "New workspace" is taken', async () => {
+        // Stored through the raw registry import, as createWorkspace is mocked here.
+        await workspaceService.importWorkspaceRegistry(
+            JSON.stringify({
+                a: buildWorkspace({ id: 'a', name: 'New workspace' }),
+                b: buildWorkspace({ id: 'b', name: 'new workspace 2' }),
+            }),
+        );
+        createWorkspaceSpy.mockResolvedValue(buildWorkspace());
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', { name: /action\.create$/ }),
+        );
+
+        expect(createWorkspaceSpy).toHaveBeenLastCalledWith({
+            body: expect.objectContaining({ name: 'New workspace 3' }),
+        });
+    });
+
     it('shows an error and stays open when the workspace cannot be created', async () => {
         createWorkspaceSpy.mockRejectedValue(new Error('storage'));
         render(createTestComponent());
@@ -183,6 +204,23 @@ describe('<AddWorkspaceDialog /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(pushMock).not.toHaveBeenCalled();
+        expect(closeMock).not.toHaveBeenCalled();
+    });
+
+    it('says to rename your workspace when you already have one of the name of the imported one', async () => {
+        importWorkspaceSpy.mockRejectedValue(
+            new AragonBackendServiceError('workspaceNameTaken', 'taken', 409),
+        );
+        render(createTestComponent());
+
+        await userEvent.click(getImportOption());
+        await userEvent.upload(getFileInput(), buildFile('{}'));
+
+        expect(
+            await screen.findByText(
+                'app.workspace.addWorkspaceDialog.importNameTaken',
+            ),
+        ).toBeInTheDocument();
         expect(closeMock).not.toHaveBeenCalled();
     });
 

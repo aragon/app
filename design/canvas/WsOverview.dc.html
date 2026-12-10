@@ -116,7 +116,7 @@
 // All-accounts overview (apps/app: modules/workspace/pages/workspaceDetailsPage/workspaceDetailsPageClient.tsx, components
 // workspaceTodoPreview(+Item), workspaceAccountItem): header, the to-do preview (3 rows, "View all" -> all:todos when more),
 // the accounts list (each row -> account:<id>:overview), Resources aside. 0 targets, so no Targets section (as in the app). Header stats
-// All balances · Accounts (spec: no Targets stat).
+// All balances, Accounts (spec: no Targets stat).
 // To-dos follow the app's rules: ACTIVE proposals the wallet can vote on, then Safe transactions it can sign. Their state is
 // derived from the DAO prototypes' shared state (window.__atlasDao /
 // window.__nspState (what the visitor did on the proposal pages).
@@ -133,10 +133,10 @@ class Component extends DCLogic {
     const rel = (ms) => GovUiKit.formatterUtils.formatDate(ms, { format: GovUiKit.DateFormat.RELATIVE });
     return (Array.isArray(this.props.todoRows) ? this.props.todoRows : []).map((r) => r.isDao ? {
       isDao: true, isSafe: false, account: r.account, avatar: r.avatar, action: 'Vote', variant: 'primary',
-      title: r.identifier + ' · ' + r.title, meta: 'Vote · ends ' + rel(r.end), href: r.href
+      title: r.identifier + ': ' + r.title, meta: 'Voting ends ' + rel(r.end), href: r.href
     } : {
       isDao: false, isSafe: true, account: r.account, avatar: '', action: 'Sign', variant: 'secondary',
-      title: 'Safe transaction #' + r.nonce, meta: 'Sign · Northstar Council Safe · ' + r.description, href: r.href
+      title: 'Safe transaction #' + r.nonce, meta: 'Northstar Council Safe, ' + r.description, href: r.href
     });
   }
   renderVals() {

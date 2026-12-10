@@ -34,7 +34,6 @@ import {
 import { useTrackShown } from '../../hooks/useTrackShown';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
-import { useWorkspaceNameSafes } from '../../hooks/useWorkspaceNameSafes';
 import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
@@ -122,7 +121,6 @@ export const WorkspaceGettingStarted: React.FC<
     const createdIdsRef = useRef(new Set<string>());
 
     const openCreateAccount = useWorkspaceCreateAccountDialog();
-    const nameSafes = useWorkspaceNameSafes();
     const handleCreateAccount = () =>
         openCreateAccount({
             onCreated: (account, details) => {
@@ -169,17 +167,10 @@ export const WorkspaceGettingStarted: React.FC<
             }),
         ]);
         workspaceOnboardingUtils.markOnboardingDone();
-        // The Safes not created here are named first: the greeting on arrival would replace their dialog.
-        nameSafes(
-            workspace.id,
-            accounts.filter((account) => createdDetails[account.id] == null),
-            () => {
-                // The workspace layout greets the user on arrival.
-                workspaceWelcomeUtils.markPendingWelcome();
-                // The default workspace, which a URL without `ws` opens.
-                router.replace(workspaceUrlUtils.getSectionUrl('overview'));
-            },
-        );
+        // The workspace layout greets the user on arrival.
+        workspaceWelcomeUtils.markPendingWelcome();
+        // The default workspace, which a URL without `ws` opens.
+        router.replace(workspaceUrlUtils.getSectionUrl('overview'));
     };
 
     // A ref, as a second click can land before the pending state renders.

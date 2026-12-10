@@ -6,6 +6,7 @@ import {
     Collapsible,
     DaoAvatar,
     DefinitionList,
+    revealUnsafeCharacters,
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
@@ -66,16 +67,16 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                     description={t(
                         'app.settings.daoSettingsInfo.notChangeable',
                     )}
-                    term={t('app.settings.daoSettingsInfo.ens')}
-                >
-                    <AddressOutput
-                        address={dao.address}
-                        href={buildEntityUrl({
+                    // The ENS name as is, its hidden characters shown: a saved name never takes its place.
+                    link={{
+                        href: buildEntityUrl({
                             type: ChainEntityType.ADDRESS,
                             id: dao.address,
-                        })}
-                        name={dao.ens ?? undefined}
-                    />
+                        }),
+                    }}
+                    term={t('app.settings.daoSettingsInfo.ens')}
+                >
+                    {revealUnsafeCharacters(dao.ens ?? '')}
                 </DefinitionList.Item>
             ) : (
                 <DefinitionList.Item
@@ -90,6 +91,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                             type: ChainEntityType.ADDRESS,
                             id: dao.address,
                         })}
+                        mode="address"
                     />
                 </DefinitionList.Item>
             )}

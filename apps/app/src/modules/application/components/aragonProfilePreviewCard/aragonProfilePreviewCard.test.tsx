@@ -1,9 +1,5 @@
-import { AddressDisplayBoundary, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
 import {
     AragonProfilePreviewCard,
     type IAragonProfilePreviewCardProps,
@@ -33,17 +29,5 @@ describe('<AragonProfilePreviewCard /> component', () => {
 
         expect(screen.getByText('alice.aragon.eth')).toBeInTheDocument();
         expect(screen.getByText('0xd8dA…6045')).toBeInTheDocument();
-    });
-
-    it('shows the wallet with its name, and the full address in the popover on the dialogs that sign for it', async () => {
-        render(
-            <AddressBookWrapper names={{ [address]: 'Main wallet' }}>
-                <AddressDisplayBoundary>
-                    {createTestComponent()}
-                </AddressDisplayBoundary>
-            </AddressBookWrapper>,
-        );
-
-        await expectSigningAddress('Main wallet', address);
     });
 });

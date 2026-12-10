@@ -15,7 +15,6 @@ import {
 } from '../dialogProvider';
 import { ErrorFeedback } from '../errorFeedback';
 import { useTranslations } from '../translationsProvider';
-import { DialogAddressBoundary } from './dialogAddressBoundary';
 
 export interface IDialogRootProps extends IGukDialogRootProps {
     /**
@@ -70,7 +69,6 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
                     hiddenTitle,
                     hiddenDescription,
                     requiresWallet,
-                    addressDisplayBoundary,
                     ...otherDialogProps
                 } = dialogDefinition;
 
@@ -143,13 +141,7 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
                             <DaoRouteContext.Provider
                                 value={location.route ?? null}
                             >
-                                <DialogAddressBoundary
-                                    definition={{ addressDisplayBoundary }}
-                                >
-                                    <ActiveDialogComponent
-                                        location={location}
-                                    />
-                                </DialogAddressBoundary>
+                                <ActiveDialogComponent location={location} />
                             </DaoRouteContext.Provider>
                         </ErrorBoundary>
                     </DialogWrapper>

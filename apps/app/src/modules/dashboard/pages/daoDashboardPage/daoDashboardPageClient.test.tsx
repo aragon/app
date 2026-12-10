@@ -19,6 +19,7 @@ import {
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     DaoDashboardPageClient,
@@ -120,6 +121,32 @@ describe('<DaoDashboardPageClient /> component', () => {
         );
     });
 
+    it('shows the DAO address row as the short address, its name only in the popover, and the ENS row as the ENS name', () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const dao = generateDao({
+            address,
+            ens: 'somedao.dao.eth',
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        const addressRow = screen
+            .getByText(/daoDashboardPage.aside.details.address$/)
+            .closest('dl > *, div') as HTMLElement;
+        expect(addressRow).toHaveTextContent(
+            addressUtils.truncateAddress(address),
+        );
+        expect(addressRow).not.toHaveTextContent('Treasury');
+        expect(screen.getByText('somedao.dao.eth')).toBeInTheDocument();
+    });
+
     it('links the permissions to the workspace account inside a workspace', () => {
         const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
         const dao = generateDao({
@@ -149,6 +176,7 @@ describe('<DaoDashboardPageClient /> component', () => {
     it('fetches and renders the dao name and description, without its avatar', () => {
         const daoId = 'test-id';
         const dao = generateDao({
+            address: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
             name: 'Dao name',
             description: 'Dao description',
             avatar: 'ipfs://avatar-cid',

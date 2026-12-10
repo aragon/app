@@ -6,6 +6,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import translations from '@/assets/locales/en.json';
 import { type IDao, Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
@@ -95,6 +96,12 @@ describe('<WorkspaceAccountItem /> component', () => {
         expect(
             screen.getByText(addressUtils.truncateAddress(address)),
         ).toBeInTheDocument();
+    });
+
+    it('tags an Aragon account "OSx"', () => {
+        expect(translations.app.workspace.workspaceAccountItem.type.dao).toBe(
+            'OSx',
+        );
     });
 
     it.each([

@@ -11,9 +11,22 @@ export const AddressResolutionContext = createContext<AddressResolutionStore | n
  */
 export type AddressEditHandler = (address: string, chainId?: number) => void;
 
-export const AddressEditContext = createContext<{
+/**
+ * Draws the avatar of an address, left of the title of its popover.
+ */
+export type AddressAvatarRenderer = (address: string, chainId?: number) => ReactNode;
+
+/**
+ * The block explorer page of an address on a network, or nothing when the network has no explorer.
+ */
+export type AddressExplorerUrlBuilder = (address: string, chainId: number) => string | undefined;
+
+// What the app adds to every address popover: its avatar, its edit button and the explorer link of its full address.
+export const AddressPopoverContext = createContext<{
     onEdit?: AddressEditHandler;
     canEdit?: (address: string) => boolean;
+    renderAvatar?: AddressAvatarRenderer;
+    buildExplorerUrl?: AddressExplorerUrlBuilder;
 }>({});
 
 export interface IAddressResolutionProviderProps {
@@ -39,6 +52,16 @@ export interface IAddressResolutionProviderProps {
      * address that stands for no address or for any). Every address by default.
      */
     canEdit?: (address: string) => boolean;
+    /**
+     * Draws the avatar of an address left of its popover title, with the address and its network. The kit cannot draw
+     * it itself (its core has no avatar of an address). No avatar by default.
+     */
+    renderAvatar?: AddressAvatarRenderer;
+    /**
+     * Links the full address in the popover to its block explorer page on the network of the address. The kit cannot
+     * build it itself (its core has no chain data). No link by default, or when the network is not known.
+     */
+    buildExplorerUrl?: AddressExplorerUrlBuilder;
     children: ReactNode;
 }
 
@@ -46,8 +69,11 @@ export interface IAddressResolutionProviderProps {
  * Gives the widgets below it the names of addresses. The nearest provider wins. The app owns the data, the kit renders it.
  */
 export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps> = (props) => {
-    const { entries, resolve, onEdit, canEdit, children } = props;
-    const edit = useMemo(() => ({ onEdit, canEdit }), [onEdit, canEdit]);
+    const { entries, resolve, onEdit, canEdit, renderAvatar, buildExplorerUrl, children } = props;
+    const popover = useMemo(
+        () => ({ onEdit, canEdit, renderAvatar, buildExplorerUrl }),
+        [onEdit, canEdit, renderAvatar, buildExplorerUrl],
+    );
 
     const [store] = useState(() => new AddressResolutionStore(entries, resolve));
 
@@ -57,7 +83,7 @@ export const AddressResolutionProvider: React.FC<IAddressResolutionProviderProps
 
     return (
         <AddressResolutionContext.Provider value={store}>
-            <AddressEditContext.Provider value={edit}>{children}</AddressEditContext.Provider>
+            <AddressPopoverContext.Provider value={popover}>{children}</AddressPopoverContext.Provider>
         </AddressResolutionContext.Provider>
     );
 };

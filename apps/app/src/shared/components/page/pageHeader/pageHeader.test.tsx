@@ -16,6 +16,19 @@ describe('<Page.Header /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('renders an address title as the address widget, named by titleName, opening its popover', () => {
+        render(
+            createTestComponent({
+                title: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
+                titleName: 'Treasury DAO',
+            }),
+        );
+
+        const heading = screen.getByRole('heading', { level: 1 });
+        expect(heading).toHaveTextContent('Treasury DAO');
+        expect(heading.querySelector('[data-address-trigger]')).not.toBeNull();
+    });
+
     it('renders breadcrumbs when provided', () => {
         const breadcrumbs = [{ label: 'daos', link: '/daos' }];
         render(createTestComponent({ breadcrumbs }));

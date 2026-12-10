@@ -1,12 +1,4 @@
-import {
-    AddressOutput,
-    Button,
-    Card,
-    DataList,
-    Dropdown,
-    IconType,
-    Tag,
-} from '@aragon/gov-ui-kit';
+import { AddressOutput, DataList, Tag } from '@aragon/gov-ui-kit';
 import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -21,6 +13,7 @@ import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
 import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
+import { WorkspaceAddressRow } from '../workspaceAddressRow';
 
 export interface IWorkspaceAccountItemProps {
     /**
@@ -81,65 +74,46 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     // A named account shows its name, with the short address and its popover below. An unnamed one is titled by its
     // address with the popover; its trigger is a button, which a link row lifts above its overlay so it can be hovered.
-    const content = (
-        <>
+    // A menu cannot sit inside a link, so a removable row is not one.
+    const rowProps = {
+        avatar: (
             <WorkspaceAccountAvatar
                 avatar={avatar}
                 name={nameText}
                 network={network}
                 type={type}
             />
-            <div className="flex min-w-0 grow flex-col">
-                <span className="truncate type-title-item--compact-card text-surface-primary">
-                    <AddressOutput
-                        address={address}
-                        chainId={chainId}
-                        name={entityName}
-                        popover={!isNamed}
-                    />
-                </span>
-                <span className="flex gap-phrase truncate type-supporting--compact-meta">
-                    <span className="text-surface-primary">{networkName}</span>
-                    {isNamed && (
-                        <span className="min-w-0 text-surface-secondary">
-                            <AddressOutput
-                                address={address}
-                                chainId={chainId}
-                                mode="address"
-                                name={entityName}
-                            />
-                        </span>
-                    )}
-                </span>
-            </div>
-        </>
-    );
+        ),
+        title: (
+            <AddressOutput
+                address={address}
+                chainId={chainId}
+                name={entityName}
+                popover={!isNamed}
+            />
+        ),
+        networkName,
+        address: isNamed ? address : undefined,
+        chainId,
+        name: entityName,
+        menu:
+            onRemove == null
+                ? undefined
+                : {
+                      label: t('app.workspace.workspaceAccountItem.menu'),
+                      items: [
+                          {
+                              label: t(
+                                  'app.workspace.workspaceAccountItem.remove',
+                              ),
+                              onSelect: onRemove,
+                          },
+                      ],
+                  },
+    };
 
-    // A menu cannot sit inside a link, so a removable row is not one.
     if (onRemove != null) {
-        return (
-            <Card className="flex items-center gap-related p-inset-surface">
-                {content}
-                <Dropdown.Container
-                    constrainContentWidth={false}
-                    customTrigger={
-                        <Button
-                            aria-label={t(
-                                'app.workspace.workspaceAccountItem.menu',
-                            )}
-                            iconLeft={IconType.DOTS_VERTICAL}
-                            size="md"
-                            variant="tertiary"
-                        />
-                    }
-                    size="md"
-                >
-                    <Dropdown.Item onSelect={onRemove}>
-                        {t('app.workspace.workspaceAccountItem.remove')}
-                    </Dropdown.Item>
-                </Dropdown.Container>
-            </Card>
-        );
+        return <WorkspaceAddressRow {...rowProps} />;
     }
 
     return (
@@ -150,7 +124,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
                 scope: account.id,
             })}
         >
-            {content}
+            <WorkspaceAddressRow {...rowProps} />
             <Tag
                 className="shrink-0"
                 label={t(

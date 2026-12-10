@@ -16,10 +16,6 @@ import {
     generateDialogContext,
     generateFilterComponentPlugin,
 } from '@/shared/testUtils';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
 import * as useAlchemixOverrideStatusHook from '../../hooks/useAlchemixOverrideStatus/useAlchemixOverrideStatus';
 import type { IAlchemixVoteOption } from '../../utils/alchemixTransactionUtils';
 import {
@@ -190,37 +186,6 @@ describe('<AlchemixSubmitVote /> component', () => {
                 name: /alchemixSubmitVote.buttons.override/,
             }),
         ).toBeEnabled();
-    });
-
-    it('shows the delegate and the user with their name, and the full address in the popover', async () => {
-        useAlchemixOverrideStatusSpy.mockReturnValue(
-            buildOverrideStatus({
-                userVoteRecord: {
-                    voteOption: VoteOption.NO,
-                    votingPower: BigInt(100),
-                    reduction: BigInt(0),
-                    hasOverridden: true,
-                    votedWithDelegatedVp: false,
-                },
-            }),
-        );
-
-        render(
-            <AddressBookWrapper
-                names={{
-                    [delegatee]: 'Delegate',
-                    [userAddress]: 'Main wallet',
-                }}
-            >
-                {createTestComponent()}
-            </AddressBookWrapper>,
-        );
-
-        await expectSigningAddress('Delegate', delegatee);
-        await expectSigningAddress('Main wallet', userAddress);
-        expect(
-            screen.getByText(/position.overrode.*delegate=Delegate/),
-        ).toBeInTheDocument();
     });
 
     it('renders the vote option of the delegate when they voted', () => {

@@ -1,10 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     buildSafeOwnerFormAction,
     safeOwnerActionTestAddresses,
@@ -58,11 +55,11 @@ describe('<SafeSwapOwnerActionDetails /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the replaced and the new owner with their names and full addresses', async () => {
+    it('shows the replaced and the new owner with their names', async () => {
         render(createTestComponent());
 
-        await expectSigningAddress('Old signer', ownerB);
-        await expectSigningAddress('New signer', ownerD);
+        expect(await screen.findByText('Old signer')).toBeInTheDocument();
+        expect(await screen.findByText('New signer')).toBeInTheDocument();
     });
 
     it('renders nothing when the owners of the action cannot be read', () => {

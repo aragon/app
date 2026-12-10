@@ -1,11 +1,7 @@
 'use client';
 
 import {
-    Button,
-    Card,
     CardEmptyState,
-    Clipboard,
-    Dropdown,
     IconType,
     InputSearch,
     MemberAvatar,
@@ -20,6 +16,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import type { IWorkspace, IWorkspaceAlias } from '../../api/workspaceService';
+import { WorkspaceAddressRow } from '../../components/workspaceAddressRow';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceAliasDialogParams } from '../../dialogs/workspaceAliasDialog';
 import type { IWorkspaceRemoveAliasDialogParams } from '../../dialogs/workspaceRemoveAliasDialog';
@@ -120,7 +117,7 @@ export const WorkspaceAdminAddressBook: React.FC<
             className="gap-related"
             description={t(`${namespace}.localNote`)}
             inset={false}
-            title={t(`${namespace}.title`, { count: aliases.length })}
+            title={t(`${namespace}.title`)}
         >
             {aliases.length > 0 && (
                 <InputSearch
@@ -149,76 +146,53 @@ const WorkspaceAdminAddressBookItem: React.FC<
 
     const { t } = useTranslations();
 
-    // A saved name that breaks the rules shows nowhere else: the row says why, so it can be fixed.
     const nameResult = validateName(name);
     // Its hidden and look-alike characters written as codes, as the address popover shows a failing name.
     const shownName = revealUnsafeCharacters(name);
+    // A network the app no longer knows still shows its row, instead of breaking the list.
+    const isKnownNetwork =
+        network != null && networkDefinitions[network] != null;
     const networkName =
         network == null
             ? t('app.workspace.addressBook.allNetworks')
-            : // A network the app no longer knows still shows its row, instead of breaking the list.
-              (networkDefinitions[network]?.name ??
+            : (networkDefinitions[network]?.name ??
               t('app.workspace.addressBook.unknownNetwork'));
 
     return (
-        <Card className="flex items-center gap-related p-inset-surface">
-            {/* The entry's avatar, else the pattern drawn from its address: an empty source looks nothing up. A name
-             * bound to a network carries its icon, as the account rows do. */}
-            <MemberAvatar
-                address={address}
-                avatarSrc={ipfsUtils.cidToSrc(avatar) ?? ''}
-                badge={
-                    network != null &&
-                    networkDefinitions[network] != null && (
-                        <NetworkBadge network={network} />
-                    )
-                }
-                className="shrink-0"
-                size="md"
-            />
-            <div className="flex min-w-0 grow flex-col gap-tight">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-related gap-y-tight">
-                    <bdi className="truncate type-body--unstepped text-surface-primary">
-                        {shownName}
-                    </bdi>
-                    {/* This is where names are checked, so the address shows in full: it wraps on a narrow screen. */}
-                    <Clipboard copyValue={address} size="sm">
-                        <span className="type-body-compact--component-note type-mono break-all text-surface-secondary">
-                            {address}
-                        </span>
-                    </Clipboard>
-                </div>
-                <p className="type-body-compact--component-note text-surface-secondary">
-                    {networkName}
+        <WorkspaceAddressRow
+            address={address}
+            // The entry's avatar, else the pattern drawn from its address: an empty source looks nothing up. A name
+            // bound to a network carries its icon, as the account rows do.
+            avatar={
+                <MemberAvatar
+                    address={address}
+                    avatarSrc={ipfsUtils.cidToSrc(avatar) ?? ''}
+                    badge={isKnownNetwork && <NetworkBadge network={network} />}
+                    className="shrink-0"
+                    size="md"
+                />
+            }
+            chainId={
+                isKnownNetwork ? networkDefinitions[network].id : undefined
+            }
+            menu={{
+                label: t(`${namespace}.actions`, { name: shownName }),
+                items: [
+                    { label: t(`${namespace}.edit`), onSelect: onEdit },
+                    { label: t(`${namespace}.remove`), onSelect: onRemove },
+                ],
+            }}
+            networkName={networkName}
+            title={<bdi>{shownName}</bdi>}
+        >
+            {/* A saved name that breaks the rules shows nowhere else: the row says why, so it can be fixed. */}
+            {!nameResult.ok && (
+                <p className="type-body-compact--component-note text-critical-primary">
+                    {t(
+                        `app.workspace.addressBook.nameError.${nameResult.reason}`,
+                    )}
                 </p>
-                {!nameResult.ok && (
-                    <p className="type-body-compact--component-note text-critical-primary">
-                        {t(
-                            `app.workspace.addressBook.nameError.${nameResult.reason}`,
-                        )}
-                    </p>
-                )}
-            </div>
-            <Dropdown.Container
-                constrainContentWidth={false}
-                customTrigger={
-                    <Button
-                        aria-label={t(`${namespace}.actions`, {
-                            name: shownName,
-                        })}
-                        iconLeft={IconType.DOTS_VERTICAL}
-                        size="sm"
-                        variant="tertiary"
-                    />
-                }
-            >
-                <Dropdown.Item onSelect={onEdit}>
-                    {t(`${namespace}.edit`)}
-                </Dropdown.Item>
-                <Dropdown.Item onSelect={onRemove}>
-                    {t(`${namespace}.remove`)}
-                </Dropdown.Item>
-            </Dropdown.Container>
-        </Card>
+            )}
+        </WorkspaceAddressRow>
     );
 };

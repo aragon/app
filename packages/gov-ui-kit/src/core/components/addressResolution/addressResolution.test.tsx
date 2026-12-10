@@ -134,7 +134,7 @@ describe('address resolution', () => {
             expect(seen.every((s) => s === '-:true')).toBe(true);
 
             seen.length = 0;
-            await act(() => finish([{ label: 'vitalik.eth', source: 'ens' }]));
+            await act(async () => finish([{ label: 'vitalik.eth', source: 'ens' }]));
             expect(seen.length).toBeGreaterThanOrEqual(100);
             expect(seen.every((s) => s === 'vitalik.eth:false')).toBe(true);
             expect(resolve).toHaveBeenCalledTimes(1);
@@ -327,7 +327,7 @@ describe('address resolution', () => {
                 jest.advanceTimersByTime(10_000);
             });
             expect(result.current).toEqual({ isLoading: false });
-            await act(() => finish([{ label: 'late.eth', source: 'ens' }]));
+            await act(async () => finish([{ label: 'late.eth', source: 'ens' }]));
             expect(result.current.label).toBeUndefined();
             expect(resolve).toHaveBeenCalledTimes(1);
         });
@@ -505,7 +505,7 @@ describe('address resolution', () => {
             rerender(tree(newResolve));
             await act(async () => undefined);
             expect(out.current).toBe('new.eth');
-            await act(() => finishOld([{ label: 'old.eth', source: 'ens' }]));
+            await act(async () => finishOld([{ label: 'old.eth', source: 'ens' }]));
             expect(out.current).toBe('new.eth');
             expect(newResolve).toHaveBeenCalledTimes(1);
         });
@@ -576,11 +576,6 @@ describe('address resolution', () => {
             const { result } = hook(a, { resolve: () => Promise.resolve([{ label: '  ', source: 'ens' }]) });
             await act(async () => undefined);
             expect(result.current).toEqual({ isLoading: false });
-        });
-
-        it('carries the self-reported mark of a name', () => {
-            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
-            expect(hook(a, { entries }).result.current).toMatchObject({ label: 'Lido DAO', isSelfReported: true });
         });
 
         it('treats a blank name as no name', () => {
@@ -836,9 +831,7 @@ describe('address resolution', () => {
             // Your name wins over the given one.
             expect(texts(entriesOf([a, 0, own('Ops')]), 'Lido DAO')).toEqual(['Ops']);
             // With no name of yours, the given one shows, read as the resolved name it equals.
-            expect(
-                texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]), 'lido dao'),
-            ).toEqual(['Lido DAO']);
+            expect(texts(entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]), 'lido dao')).toEqual(['Lido DAO']);
             expect(texts(new Map(), 'Lido DAO')).toEqual(['Lido DAO']);
             // A given name equal to yours for another address needs a warning plain text cannot show.
             expect(texts(entriesOf([b, 0, own('Treasury')]), 'Treasury')).toEqual([undefined]);
@@ -868,10 +861,9 @@ describe('address resolution', () => {
             expect(renderHook(() => useResolveAddressText('You')).result.current).toBe('You');
         });
 
-        it('reads a name the entity chose for itself as the name alone', () => {
-            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao', isSelfReported: true }]);
+        it('reads the own name of a DAO as the name alone', () => {
+            const entries = entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]);
             expect(text(a, entries)).toBe('Lido DAO');
-            expect(text(a, entriesOf([a, 0, { label: 'Lido DAO', source: 'dao' }]))).toBe('Lido DAO');
         });
 
         it('leaves out a name equal to yours for another address', () => {

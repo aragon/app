@@ -1,10 +1,7 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
-import {
-    AddressBookWrapper,
-    expectSigningAddress,
-} from '@/shared/testUtils/addressBookTestUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     buildSafeOwnerFormAction,
     safeOwnerActionTestAddresses,
@@ -40,10 +37,10 @@ describe('<SafeChangeOwnerActionDetails /> component', () => {
         );
     };
 
-    it('shows the added owner with its name and full address', async () => {
+    it('shows the added owner with its name', async () => {
         render(createTestComponent());
 
-        await expectSigningAddress('New signer', ownerD);
+        expect(await screen.findByText('New signer')).toBeInTheDocument();
     });
 
     it('links the owner to the block explorer of the chain', () => {

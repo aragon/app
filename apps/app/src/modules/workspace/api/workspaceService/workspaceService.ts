@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/useAwait: async keeps the service contract of a real backend over the sync storage.
-import { addressUtils, checkLabel } from '@aragon/gov-ui-kit';
+import { addressUtils, checkLabel, normalizeName } from '@aragon/gov-ui-kit';
 import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import type { IResource } from '@/shared/api/daoService';
@@ -38,6 +38,19 @@ const sessionWorkspaceStorageKey = 'aragon-session-workspaces';
  * Name of the default workspace. Stored data the user can rename, so not translated.
  */
 export const defaultWorkspaceName = 'My workspace';
+
+const workspaceNameTakenCode = 'workspaceNameTaken';
+
+// Two workspace names are the same name when they compare equal as the address book compares names: trimmed, ignoring
+// case and look-alike characters.
+const workspaceNameKey = normalizeName;
+
+/**
+ * Whether an error is the refusal of a workspace name another workspace of the registry has.
+ */
+export const isWorkspaceNameTaken = (error: unknown) =>
+    error instanceof AragonBackendServiceError &&
+    error.code === workspaceNameTakenCode;
 
 type WorkspaceRegistry = Record<string, IWorkspace>;
 
@@ -459,6 +472,27 @@ class WorkspaceService {
             return { workspace, isCreated: true };
         };
 
+    /**
+     * The first name no workspace of the registry new workspaces go to has: `base`, else `base 2`, `base 3`, and so on.
+     */
+    getFreeWorkspaceName = (base: string): string => {
+        const workspaces = this.getStoredWorkspaces(
+            this.getStorage(WorkspaceRegistryScope.PERSISTENT),
+        );
+        const taken = new Set(
+            Object.values(workspaces).map((workspace) =>
+                workspaceNameKey(workspace.name),
+            ),
+        );
+        let name = base;
+
+        for (let number = 2; taken.has(workspaceNameKey(name)); number++) {
+            name = `${base} ${number}`;
+        }
+
+        return name;
+    };
+
     createWorkspace = async (
         params: ICreateWorkspaceParams,
     ): Promise<IWorkspace> => {
@@ -467,6 +501,7 @@ class WorkspaceService {
 
         const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
         const workspaces = this.getStoredWorkspaces(target);
+        this.requireFreeName(workspaces, body.name);
         const id = crypto.randomUUID();
         const workspace: IWorkspace = { ...body, id };
 
@@ -576,6 +611,14 @@ class WorkspaceService {
             throw this.buildNotFoundError(id);
         }
 
+        // Checked only when the name changes: an older registry may already hold two workspaces of one name, and saving
+        // a description or an avatar must not fail on it.
+        if (
+            workspaceNameKey(body.name) !==
+            workspaceNameKey(storedWorkspace.name)
+        ) {
+            this.requireFreeName(workspaces, body.name, id);
+        }
         const workspace: IWorkspace = { ...storedWorkspace, ...body, id };
         this.persistWorkspaces({ ...workspaces, [id]: workspace }, target);
 
@@ -678,6 +721,7 @@ class WorkspaceService {
 
         const localStorageTarget = this.getPersistentStorage();
         const workspaces = this.getStoredWorkspaces(localStorageTarget);
+        this.requireFreeName(workspaces, body.name);
         const id = crypto.randomUUID();
         const workspace: IWorkspace = { ...body, id };
 
@@ -726,6 +770,7 @@ class WorkspaceService {
         return file.text();
     };
 
+    // A raw debug tool: it does not refuse workspaces that share a name.
     importWorkspaceRegistry = async (
         rawRegistry: string,
         merge = false,
@@ -920,6 +965,34 @@ class WorkspaceService {
             `Unable to persist the workspace registry (error=${String(error)})`,
             500,
         );
+
+    /**
+     * Two workspaces of a registry never share a name, compared as the address book compares names (look-alikes
+     * count): a name says which workspace an address name comes from. The check of creating, renaming and importing a
+     * workspace.
+     *
+     * @throws {AragonBackendServiceError} `workspaceNameTaken` when another workspace has the name.
+     */
+    private requireFreeName = (
+        workspaces: WorkspaceRegistry,
+        name: string,
+        ownId?: string,
+    ) => {
+        const key = workspaceNameKey(name);
+        const isTaken = Object.values(workspaces).some(
+            (workspace) =>
+                workspace.id !== ownId &&
+                workspaceNameKey(workspace.name) === key,
+        );
+
+        if (isTaken) {
+            throw new AragonBackendServiceError(
+                workspaceNameTakenCode,
+                'Another workspace has this name.',
+                409,
+            );
+        }
+    };
 
     private buildNotFoundError = (id: string) =>
         new AragonBackendServiceError(

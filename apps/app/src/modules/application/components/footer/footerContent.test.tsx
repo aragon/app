@@ -54,13 +54,14 @@ describe('<FooterContent /> component', () => {
         });
     });
 
-    it('renders the copyright with the application version as text', () => {
+    it('renders the copyright and the application version as text', () => {
         jest.setSystemTime(new Date(2026, 2, 1));
         useApplicationVersionSpy.mockReturnValue('v1.44.0');
         render(createTestComponent());
         expect(
-            screen.getByText(/footer.copyright \(year=2026\) · v1.44.0/),
+            screen.getByText('app.application.footer.copyright (year=2026)'),
         ).toBeInTheDocument();
+        expect(screen.getByText('v1.44.0')).toBeInTheDocument();
     });
 
     it('renders the analytics notice when the events store is enabled', () => {

@@ -51,7 +51,11 @@ export const GaugeVoterUpdateGaugeMetadataActionDetails: React.FC<
                     'app.actions.gaugeVoter.gaugeVoterUpdateGaugeMetadataActionDetails.gaugeAddressTerm',
                 )}
             >
-                <AddressOutput address={gaugeAddress} href={gaugeAddressLink} />
+                <AddressOutput
+                    address={gaugeAddress}
+                    href={gaugeAddressLink}
+                    mode="address"
+                />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(

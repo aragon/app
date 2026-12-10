@@ -8,6 +8,7 @@ import {
     DefinitionList,
     formatterUtils,
     IconType,
+    revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
@@ -153,19 +154,18 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                                 <AddressOutput
                                     address={dao.address}
                                     href={daoAddressLink}
+                                    mode="address"
                                 />
                             </DefinitionList.Item>
                             {daoEns != null && (
                                 <DefinitionList.Item
+                                    // The ENS name as is: the row above shows the address and its names.
+                                    link={{ href: daoAddressLink }}
                                     term={t(
                                         'app.dashboard.daoDashboardPage.aside.details.ens',
                                     )}
                                 >
-                                    <AddressOutput
-                                        address={dao.address}
-                                        href={daoAddressLink}
-                                        name={daoEns}
-                                    />
+                                    {revealUnsafeCharacters(daoEns)}
                                 </DefinitionList.Item>
                             )}
                             <DefinitionList.Item

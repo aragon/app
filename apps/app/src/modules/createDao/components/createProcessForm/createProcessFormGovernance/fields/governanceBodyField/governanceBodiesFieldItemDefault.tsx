@@ -55,7 +55,11 @@ export const GovernanceBodiesFieldItemDefault: React.FC<
                     'app.createDao.createProcessForm.governance.bodyField.default.address',
                 )}
             >
-                <AddressOutput address={body.address} href={bodyAddressLink} />
+                <AddressOutput
+                    address={body.address}
+                    href={bodyAddressLink}
+                    mode="address"
+                />
             </DefinitionList.Item>
             {createProcessFormUtils.isBodySafe(body) && (
                 <DefinitionList.Item
