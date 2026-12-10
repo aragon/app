@@ -139,7 +139,7 @@ export const CapitalDistributorCreateCampaignActionCreateForm: React.FC<
         trimOnBlur: true,
     });
 
-    const { alert: merkleTreeInfoAlert } = useFormField<
+    const { alert: merkleTreeInfoAlert, ref: merkleTreeInfoRef } = useFormField<
         ICapitalDistributorCreateCampaignFormData,
         'merkleTreeInfo'
     >('merkleTreeInfo', {
@@ -266,6 +266,8 @@ export const CapitalDistributorCreateCampaignActionCreateForm: React.FC<
                 label={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionCreateForm.jsonUpload.label',
                 )}
+                // The field's element, holding its inline error: a failed submit scrolls here and focuses the upload.
+                ref={merkleTreeInfoRef}
                 useCustomWrapper={true}
             >
                 <div className="flex flex-col gap-related">

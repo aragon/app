@@ -123,6 +123,7 @@ export const CrossChainControllerForwardMessageAction: React.FC<
         value: nestedActions = [],
         alert: nestedActionsAlert,
         label: nestedActionsLabel,
+        ref: nestedActionsRef,
     } = useFormField<
         ICrossChainControllerActionForwardMessage,
         'nestedActions'
@@ -321,6 +322,8 @@ export const CrossChainControllerForwardMessageAction: React.FC<
                 )}
                 id={`${actionFieldName}.nestedActions`}
                 label={nestedActionsLabel}
+                // The field's element, holding its inline error: a failed submit scrolls here and focuses its button.
+                ref={nestedActionsRef}
                 useCustomWrapper={true}
             >
                 {hasNestedActions ? (

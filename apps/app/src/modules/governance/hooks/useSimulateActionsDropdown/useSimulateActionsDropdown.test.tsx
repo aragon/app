@@ -49,6 +49,17 @@ describe('useSimulateActionsDropdown hook', () => {
         prepareActionsSpy.mockReset();
     });
 
+    // `handleSubmit` as react-hook-form runs it: the valid callback, or the invalid one with the errors.
+    const submitWith =
+        (errors?: Record<string, unknown>) =>
+        (
+            onValid: (values: unknown) => unknown,
+            onInvalid?: (errors: unknown) => unknown,
+        ) =>
+        async () => {
+            await (errors == null ? onValid({}) : onInvalid?.(errors));
+        };
+
     const renderTestHook = (
         params?: Partial<IUseSimulateActionsDropdownParams>,
     ) =>
@@ -95,7 +106,9 @@ describe('useSimulateActionsDropdown hook', () => {
         useFormContextSpy.mockReturnValue(
             generateFormContext({
                 getValues: jest.fn().mockReturnValue([action]),
-                trigger: jest.fn().mockResolvedValue(false),
+                handleSubmit: jest.fn(
+                    submitWith({ actions: [] }),
+                ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
             }),
         );
         const { result } = renderTestHook();
@@ -103,7 +116,7 @@ describe('useSimulateActionsDropdown hook', () => {
         expect(open).not.toHaveBeenCalled();
     });
 
-    it('scrolls to and focuses the first error of the wizard form when the form is invalid', async () => {
+    it('scrolls to and focuses the first error of the wizard form, from the errors handleSubmit hands over, when the form is invalid', async () => {
         const errors = { actions: [{ amount: { type: 'required' } }] };
         const form = document.createElement('form');
         form.id = 'wizardId';
@@ -120,10 +133,9 @@ describe('useSimulateActionsDropdown hook', () => {
         useFormContextSpy.mockReturnValue(
             generateFormContext({
                 getValues: jest.fn().mockReturnValue([action]),
-                trigger: jest.fn().mockResolvedValue(false),
-                formState: {
-                    errors,
-                } as unknown as ReactHookForm.FormState<ReactHookForm.FieldValues>,
+                handleSubmit: jest.fn(
+                    submitWith(errors),
+                ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
             }),
         );
         const { result } = renderTestHook();
@@ -153,7 +165,9 @@ describe('useSimulateActionsDropdown hook', () => {
             useFormContextSpy.mockReturnValue(
                 generateFormContext({
                     getValues: jest.fn().mockReturnValue([action]),
-                    trigger: jest.fn().mockResolvedValue(true),
+                    handleSubmit: jest.fn(
+                        submitWith(),
+                    ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
                 }),
             );
             prepareActionsSpy.mockResolvedValue(preparedActions);

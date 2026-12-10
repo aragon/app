@@ -11,9 +11,10 @@ export interface IFieldErrorEntry {
     ref?: unknown;
 }
 
-// Not for people: hidden inputs, and copies kept out of reach on purpose (such as the "bubble" input Radix renders
-// inside a checkbox, radio or switch, which carries the field's name).
-const hiddenSelector = '[type="hidden"], [aria-hidden="true"], [tabindex="-1"]';
+// A field element not for people, which stands for its parent: a hidden input, or a copy kept out of reach on purpose
+// (such as the "bubble" input Radix renders inside a checkbox, radio or switch, which carries the field's name).
+const hiddenSelector = '[type="hidden"], [aria-hidden="true"]';
+// Controls inside a field that the focus never goes to: those hidden from people or taken out of the tab order.
 const notHidden = ':not([aria-hidden="true"]):not([tabindex="-1"])';
 
 // A control a person types into or picks from: what an invalid field's focus should land on first.
@@ -32,7 +33,15 @@ const focusableSelector = [
 
 class FormErrorUtils {
     /**
-     * The fields with an error, each with its path and what react-hook-form registered for it, in no particular order.
+     * Writes a field path the way react-hook-form's errors object nests it: a list index in brackets (`actions.[0]`,
+     * `actions[0]`) becomes a plain segment (`actions.0`). Field names may use either form.
+     */
+    normalisePath = (path: string): string =>
+        path.replace(/\.?\[(\d+)\]/g, '.$1').replace(/^\./, '');
+
+    /**
+     * Every error, each with its path and what react-hook-form registered for its field, in no particular order. An
+     * error of a whole list has the path `<list>.root`, and no field of its own.
      */
     getErrorEntries = <TFormData extends FieldValues>(
         errors: FieldErrors<TFormData>,
@@ -50,8 +59,8 @@ class FormErrorUtils {
             }
 
             for (const [key, child] of Object.entries(value)) {
-                // `ref` is the field's element, `root` an error of a whole list: neither is a field of its own.
-                if (key !== 'ref' && key !== 'root') {
+                // `ref` is the field's element, not an error.
+                if (key !== 'ref') {
                     collect(child, path === '' ? key : `${path}.${key}`);
                 }
             }
@@ -64,29 +73,22 @@ class FormErrorUtils {
 
     /**
      * Scrolls to the first field with an error in page order, roughly centred, and focuses it, so the keyboard lands
-     * there too. A field is found by the element react-hook-form registered for it (`field.ref`) or by its `name`
-     * attribute, inside the container. An element hidden from people stands for its parent. The focus goes to the
-     * element when a person can focus it, else to the first enabled control inside it, else to its first focusable
-     * element (such as a select button), else nowhere. Does nothing when no field with an error is on screen.
+     * there too. A field is found inside the container by the element registered for it: the element itself for a
+     * `register` field, the element `useFormField` marked with `data-form-field` for the others; else by its `name`.
+     * An element hidden from people stands for its parent. The focus goes to the element when a person can focus it,
+     * else to the first shown, enabled control inside it, else to its first shown focusable element (such as a select
+     * button), else nowhere. Does nothing when no field with an error is on screen.
      */
     focusFirstError = <TFormData extends FieldValues>(
         errors: FieldErrors<TFormData>,
         container: Element | Document = document,
     ) => {
-        const entries = this.getErrorEntries(errors);
-        const paths = new Set(entries.map(({ path }) => path));
+        const fields = this.findFields(
+            this.getErrorEntries(errors),
+            container,
+        ).filter((field): field is HTMLElement => field != null);
 
-        const named = Array.from(
-            container.querySelectorAll<HTMLElement>('[name]'),
-        ).filter((element) => paths.has(element.getAttribute('name') ?? ''));
-        const registered = entries
-            .map(({ ref }) => ref)
-            .filter(
-                (ref): ref is HTMLElement =>
-                    ref instanceof HTMLElement && container.contains(ref),
-            );
-
-        const [first] = [...named, ...registered].sort((a, b) =>
+        const [first] = fields.sort((a, b) =>
             a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
                 ? -1
                 : 1,
@@ -100,10 +102,19 @@ class FormErrorUtils {
             first.matches(hiddenSelector) ||
             first.getClientRects().length === 0;
         const field = isHidden ? (first.parentElement ?? first) : first;
-        const target = field.matches(focusableSelector)
-            ? field
-            : (field.querySelector<HTMLElement>(entryControlSelector) ??
-              field.querySelector<HTMLElement>(focusableSelector));
+        // Only an element with a box can take the focus (not one hidden with `display: none`, say).
+        const firstShown = (selector: string) =>
+            Array.from(field.querySelectorAll<HTMLElement>(selector)).find(
+                (element) => element.getClientRects().length > 0,
+            );
+        // A field element set to `tabindex="-1"` (such as a list's group) takes the focus itself: its first control may
+        // be destructive, such as a row's Remove button.
+        const target =
+            field.matches(focusableSelector) ||
+            field.getAttribute('tabindex') === '-1'
+                ? field
+                : (firstShown(entryControlSelector) ??
+                  firstShown(focusableSelector));
         const reducedMotion =
             typeof window.matchMedia === 'function' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,6 +124,45 @@ class FormErrorUtils {
             behavior: reducedMotion ? 'auto' : 'smooth',
         });
         target?.focus({ preventScroll: true });
+    };
+
+    // The element of each error's field inside the container: the one react-hook-form registered (`field.ref`), else
+    // the first with its `name`; for the error of a whole list (`<list>.root`), the element named after the list.
+    private findFields = (
+        entries: IFieldErrorEntry[],
+        container: Element | Document,
+    ): (HTMLElement | undefined)[] => {
+        const named = new Map<string, HTMLElement>();
+
+        // `useFormField` marks the element given to a field's `ref` with its path; a plain input carries its `name`.
+        for (const element of container.querySelectorAll<HTMLElement>(
+            '[data-form-field], [name]',
+        )) {
+            const name = this.normalisePath(
+                element.getAttribute('data-form-field') ??
+                    element.getAttribute('name') ??
+                    '',
+            );
+
+            if (!named.has(name)) {
+                named.set(name, element);
+            }
+        }
+
+        return entries.map(({ path: rawPath, ref }) => {
+            if (ref instanceof HTMLElement && container.contains(ref)) {
+                return ref;
+            }
+
+            const path = this.normalisePath(rawPath);
+
+            return (
+                named.get(path) ??
+                (path.endsWith('.root')
+                    ? named.get(path.slice(0, -'.root'.length))
+                    : undefined)
+            );
+        });
     };
 }
 

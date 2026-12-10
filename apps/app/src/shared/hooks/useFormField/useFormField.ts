@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
     type FieldPath,
     type FieldValues,
@@ -64,6 +64,21 @@ export const useFormField = <
         field.onBlur();
     };
 
+    // Gives react-hook-form the field's element, and marks it with the field's path: react-hook-form keeps only a proxy
+    // of it, and `formErrorUtils` finds a field with an error on the page by this mark (or its `name`).
+    const { ref: fieldRef } = field;
+    const ref = useCallback(
+        (element: HTMLElement | null) => {
+            fieldRef(element);
+
+            // A component may hand over an imperative handle rather than its element: only an element is marked.
+            if (element instanceof HTMLElement) {
+                element.setAttribute('data-form-field', processedFieldName);
+            }
+        },
+        [fieldRef, processedFieldName],
+    );
+
     const { error } = fieldState;
 
     const inputVariant = error != null ? 'critical' : 'default';
@@ -95,6 +110,7 @@ export const useFormField = <
 
     return {
         ...field,
+        ref,
         onBlur: handleBlur as Noop,
         variant: inputVariant,
         alert,

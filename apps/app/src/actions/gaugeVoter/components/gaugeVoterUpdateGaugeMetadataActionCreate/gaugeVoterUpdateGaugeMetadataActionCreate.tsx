@@ -11,6 +11,7 @@ import { useCallback, useEffect } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { encodeFunctionData } from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
+import { ActionFormFieldGroup } from '@/modules/governance/components/actionFormFieldGroup';
 import {
     type IProposalActionData,
     useCreateProposalFormContext,
@@ -70,17 +71,17 @@ export const GaugeVoterUpdateGaugeMetadataActionCreate: React.FC<
     };
 
     // Use useFormField for validation and alert handling
-    const { alert } = useFormField<Record<string, IGauge | undefined>, string>(
-        selectedGaugeFieldName,
-        {
-            label: t(
-                'app.actions.gaugeVoter.gaugeVoterUpdateGaugeMetadataActionCreate.emptyCard.heading',
-            ),
-            rules: {
-                required: true,
-            },
+    const { alert, ref: fieldRef } = useFormField<
+        Record<string, IGauge | undefined>,
+        string
+    >(selectedGaugeFieldName, {
+        label: t(
+            'app.actions.gaugeVoter.gaugeVoterUpdateGaugeMetadataActionCreate.emptyCard.heading',
+        ),
+        rules: {
+            required: true,
         },
-    );
+    });
 
     // Use useWatch for reactive value updates when setValue is called
     const selectedGauge = useWatch<Record<string, IGauge | undefined>>({
@@ -161,8 +162,9 @@ export const GaugeVoterUpdateGaugeMetadataActionCreate: React.FC<
         );
     }
 
+    // Holds the field's card and inline error: a failed submit scrolls here and focuses the card's button.
     return (
-        <>
+        <ActionFormFieldGroup ref={fieldRef}>
             <CardEmptyState
                 className="border border-surface-secondary"
                 description={t(
@@ -184,6 +186,6 @@ export const GaugeVoterUpdateGaugeMetadataActionCreate: React.FC<
             {alert && (
                 <AlertInline message={alert.message} variant={alert.variant} />
             )}
-        </>
+        </ActionFormFieldGroup>
     );
 };

@@ -48,7 +48,7 @@ export const useSimulateActionsDropdown = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
-    const { trigger, getValues, formState } = useFormContext();
+    const { handleSubmit, getValues } = useFormContext();
     const { prepareActions } = useCreateProposalFormContext();
 
     const { tenderlySupport } = networkDefinitions[network];
@@ -62,43 +62,42 @@ export const useSimulateActionsDropdown = (
             return;
         }
 
-        // Prevent running simulation if the form is invalid, and show the first error as a submit does. `trigger`
-        // validates without moving the focus.
-        const isValid = await trigger();
-        if (!isValid) {
+        const simulate = async () => {
+            const actionsToSimulate =
+                (getValues('actions') as
+                    | ICreateProposalFormData['actions']
+                    | undefined) ?? [];
+
+            const processedActions =
+                await proposalActionPreparationUtils.prepareActions({
+                    actions: actionsToSimulate,
+                    prepareActions,
+                });
+
+            const dialogParams: ISimulateActionsDialogParams = {
+                network,
+                target,
+                actions: processedActions,
+                formId,
+                onSimulated,
+            };
+            open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
+        };
+
+        // Validated as a submit is, so an invalid form shows its errors and scrolls to the first one, from the errors
+        // `handleSubmit` hands over (a `formState` read here would be the last render's, from before the validation).
+        await handleSubmit(simulate, (errors) =>
             window.requestAnimationFrame(() =>
                 formErrorUtils.focusFirstError(
-                    formState.errors,
+                    errors,
                     document.getElementById(formId) ?? document,
                 ),
-            );
-            return;
-        }
-
-        const actionsToSimulate =
-            (getValues('actions') as
-                | ICreateProposalFormData['actions']
-                | undefined) ?? [];
-
-        const processedActions =
-            await proposalActionPreparationUtils.prepareActions({
-                actions: actionsToSimulate,
-                prepareActions,
-            });
-
-        const dialogParams: ISimulateActionsDialogParams = {
-            network,
-            target,
-            actions: processedActions,
-            formId,
-            onSimulated,
-        };
-        open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
+            ),
+        )();
     }, [
         target,
-        trigger,
+        handleSubmit,
         getValues,
-        formState,
         prepareActions,
         network,
         formId,

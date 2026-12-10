@@ -25,6 +25,25 @@ describe('useFormField hook', () => {
         );
     });
 
+    it("gives react-hook-form the field's element, marked with the field's path for the scroll to errors", () => {
+        const fieldRef = jest.fn();
+        useControllerSpy.mockReturnValue({
+            field: { ref: fieldRef },
+            fieldState: {},
+        } as unknown as ReactHookForm.UseControllerReturn);
+        const { result } = renderHook(() =>
+            useFormField<ReactHookForm.FieldValues, string>('gauge', {
+                fieldPrefix: 'actions.0',
+            }),
+        );
+        const element = document.createElement('div');
+
+        result.current.ref(element);
+
+        expect(fieldRef).toHaveBeenCalledWith(element);
+        expect(element).toHaveAttribute('data-form-field', 'actions.0.gauge');
+    });
+
     it('returns critical variant when field has error', () => {
         const fieldState = { error: 'some-error' };
         const fieldValues = { field: {}, fieldState };

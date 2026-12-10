@@ -1,11 +1,7 @@
-import {
-    AlertCard,
-    Button,
-    Dropdown,
-    Heading,
-    IconType,
-} from '@aragon/gov-ui-kit';
+import { Button, Dropdown, Heading, IconType } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWizardStepProps,
@@ -69,14 +65,17 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
     const { t } = useTranslations();
 
     const { hasPrevious } = useWizardContext();
-    const {
-        displayValidationError,
-        validationStatus,
-        submitLabel,
-        submitVariant,
-        onPreviousClick,
-        submitHelpText,
-    } = useWizardFooter();
+    const { submitLabel, submitVariant, onPreviousClick, submitHelpText } =
+        useWizardFooter();
+
+    // The menu is controlled so a pick always closes it. A submit item keeps it open while it submits the form, so the
+    // menu closes one frame later, at once (`flushSync`): its content, which holds the focus and blocks the page around
+    // it while it is shown, is gone before a failed submit scrolls to and focuses the first error.
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const closeMenuAfterPick = () =>
+        window.requestAnimationFrame(() =>
+            flushSync(() => setIsMenuOpen(false)),
+        );
 
     return (
         <Wizard.Step
@@ -99,18 +98,6 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                 {children}
             </div>
             <div className="flex flex-col gap-section">
-                {displayValidationError && (
-                    <AlertCard
-                        message={t(
-                            `app.shared.wizardPage.step.error.${validationStatus}.title`,
-                        )}
-                        variant="critical"
-                    >
-                        {t(
-                            `app.shared.wizardPage.step.error.${validationStatus}.description`,
-                        )}
-                    </AlertCard>
-                )}
                 <div className="flex flex-col gap-related">
                     <div className="flex flex-row justify-between">
                         <Button
@@ -127,6 +114,8 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                             <Dropdown.Container
                                 disabled={disableNext}
                                 label={submitLabel}
+                                onOpenChange={setIsMenuOpen}
+                                open={isMenuOpen}
                                 size="lg"
                                 variant={submitVariant}
                             >
@@ -135,7 +124,10 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                                         <Dropdown.Item
                                             formId={formId}
                                             key={label}
-                                            onClick={onClick}
+                                            onClick={() => {
+                                                closeMenuAfterPick();
+                                                onClick?.();
+                                            }}
                                         >
                                             {label}
                                         </Dropdown.Item>

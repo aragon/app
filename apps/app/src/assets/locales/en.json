@@ -4609,21 +4609,7 @@
           "total": "of {{total}}"
         },
         "step": {
-          "back": "Back",
-          "error": {
-            "invalid": {
-              "description": "Some values are invalid. Review and fix them to proceed.",
-              "title": "Invalid data"
-            },
-            "invalid-required": {
-              "description": "Some inputs are missing or invalid. Fix them to proceed.",
-              "title": "Missing and invalid data"
-            },
-            "required": {
-              "description": "Some inputs are missing. Fill out all mandatory fields to proceed.",
-              "title": "Missing data"
-            }
-          }
+          "back": "Back"
         }
       }
     },
