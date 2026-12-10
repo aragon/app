@@ -24,6 +24,9 @@ export interface ISafeAddOwnerActionCreateProps
         IProposalActionData<IProposalAction, unknown>
     > {}
 
+// Fields checked against the owners the action starts from.
+const addOwnerFieldNames = ['owner', 'threshold'] as const;
+
 const translationKey = 'app.actions.safe.safeAddOwnerActionCreate';
 
 export const SafeAddOwnerActionCreate: React.FC<
@@ -42,11 +45,14 @@ export const SafeAddOwnerActionCreate: React.FC<
     // A Safe only changes its owners from a call to itself: the action targets the Safe it is composed for.
     const safeAddress = action.to;
 
-    const { stateBefore, isError, getStateBefore } = useSafeOwnersAtAction({
-        index,
-        safeAddress,
-        chainId,
-    });
+    const { stateBefore, invalidActionIndex, isError, getStateBefore } =
+        useSafeOwnersAtAction({
+            index,
+            fieldPrefix,
+            fieldNames: addOwnerFieldNames,
+            safeAddress,
+            chainId,
+        });
 
     const owner = useWatch<Record<string, ICompositeAddress | undefined>>({
         name: `${fieldPrefix}.owner`,
@@ -68,7 +74,12 @@ export const SafeAddOwnerActionCreate: React.FC<
     });
 
     if (stateBefore == null) {
-        return <SafeOwnersStatus isError={isError} />;
+        return (
+            <SafeOwnersStatus
+                invalidActionIndex={invalidActionIndex}
+                isError={isError}
+            />
+        );
     }
 
     return (
@@ -82,8 +93,8 @@ export const SafeAddOwnerActionCreate: React.FC<
                 safeAddress={safeAddress}
             />
             <SafeThresholdField
-                defaultValue={stateBefore.threshold}
                 fieldPrefix={fieldPrefix}
+                suggestedValue={stateBefore.threshold}
                 total={stateBefore.owners.length + 1}
             />
         </div>

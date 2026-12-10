@@ -147,4 +147,58 @@ describe('useSafeOwnerActionPrepare hook', () => {
                 .args,
         ).toEqual([ownerD, ownerA, BigInt(2)]);
     });
+
+    it('throws when the Safe would reject an action preceding the action, against its current owners', async () => {
+        const prepareAction = getPrepareAction();
+        // Owner D was added to the Safe while composing, it is not an owner now.
+        const swapAction = buildAction(SafeActionType.SWAP_OWNER, {
+            prevOwner: '',
+            oldOwner: ownerD,
+            newOwner: ownerB,
+        });
+        const removeAction = buildAction(SafeActionType.REMOVE_OWNER, {
+            prevOwner: '',
+            owner: ownerA,
+            _threshold: '1',
+        });
+
+        await expect(
+            prepareAction(removeAction, {
+                actions: [{ type: 'Unknown' }, swapAction, removeAction],
+                index: 2,
+            }),
+        ).rejects.toThrow(
+            'app.actions.safe.safeOwnerActionError.NOT_OWNER (number=2)',
+        );
+    });
+
+    it('throws when the Safe would reject the action itself, e.g. a threshold above the owners it leaves', async () => {
+        const prepareAction = getPrepareAction();
+        const action = buildAction(SafeActionType.REMOVE_OWNER, {
+            prevOwner: '',
+            owner: ownerA,
+            _threshold: '2',
+        });
+
+        await expect(
+            prepareAction(action, { actions: [action], index: 0 }),
+        ).rejects.toThrow(
+            'app.actions.safe.safeOwnerActionError.THRESHOLD_OUT_OF_RANGE (number=1)',
+        );
+    });
+
+    it('throws when an action is not complete', async () => {
+        const prepareAction = getPrepareAction();
+        const action = buildAction(SafeActionType.REMOVE_OWNER, {
+            prevOwner: '',
+            owner: ownerA,
+            _threshold: '',
+        });
+
+        await expect(
+            prepareAction(action, { actions: [action], index: 0 }),
+        ).rejects.toThrow(
+            'app.actions.safe.safeOwnerActionError.INCOMPLETE (number=1)',
+        );
+    });
 });

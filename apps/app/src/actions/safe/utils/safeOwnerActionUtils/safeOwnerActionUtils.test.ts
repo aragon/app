@@ -3,6 +3,7 @@ import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
+import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
 import {
     type ISafeOwnerActionInput,
     safeOwnerActionUtils,
@@ -59,79 +60,133 @@ describe('safeOwnerActionUtils', () => {
     const decode = (data: Hex) =>
         decodeFunctionData({ abi: safeOwnerManagerAbi, data });
 
-    describe('applyOwnerActions', () => {
-        it('adds an owner first in the list and sets the threshold', () => {
-            const result = safeOwnerActionUtils.applyOwnerActions(
-                initialState,
-                [addOwner(ownerD, '3')],
-            );
+    const replay = (
+        actions: ISafeOwnerActionInput[],
+        params: { endIndex?: number; skipIncomplete?: boolean } = {},
+    ) =>
+        safeOwnerActionUtils.replayOwnerActions({
+            state: initialState,
+            actions,
+            safeAddress,
+            ...params,
+        });
 
-            expect(result).toEqual({
-                owners: [ownerD, ownerA, ownerB, ownerC],
-                threshold: 3,
+    describe('replayOwnerActions', () => {
+        it('adds an owner first in the list and sets the threshold', () => {
+            expect(replay([addOwner(ownerD, '3')])).toEqual({
+                state: {
+                    owners: [ownerD, ownerA, ownerB, ownerC],
+                    threshold: 3,
+                },
             });
         });
 
         it('removes an owner and sets the threshold', () => {
-            const result = safeOwnerActionUtils.applyOwnerActions(
-                initialState,
-                [removeOwner(ownerB.toLowerCase(), 1)],
-            );
-
-            expect(result).toEqual({ owners: [ownerA, ownerC], threshold: 1 });
+            expect(replay([removeOwner(ownerB.toLowerCase(), 1)])).toEqual({
+                state: { owners: [ownerA, ownerC], threshold: 1 },
+            });
         });
 
         it('replaces a swapped owner in place and keeps the threshold', () => {
-            const result = safeOwnerActionUtils.applyOwnerActions(
-                initialState,
-                [swapOwner(ownerB, ownerD)],
-            );
-
-            expect(result).toEqual({
-                owners: [ownerA, ownerD, ownerC],
-                threshold: 2,
+            expect(replay([swapOwner(ownerB, ownerD)])).toEqual({
+                state: { owners: [ownerA, ownerD, ownerC], threshold: 2 },
             });
         });
 
         it('replays the actions in order', () => {
-            const result = safeOwnerActionUtils.applyOwnerActions(
-                initialState,
-                [
-                    addOwner(ownerD, 2),
-                    removeOwner(ownerA, 2),
-                    swapOwner(ownerC, ownerE),
-                ],
-            );
+            const actions = [
+                addOwner(ownerD, 2),
+                removeOwner(ownerA, 2),
+                swapOwner(ownerC, ownerE),
+            ];
 
-            expect(result).toEqual({
-                owners: [ownerD, ownerB, ownerE],
-                threshold: 2,
+            expect(replay(actions)).toEqual({
+                state: { owners: [ownerD, ownerB, ownerE], threshold: 2 },
             });
         });
 
-        it('skips actions of other types, without inputData or with incomplete parameters', () => {
-            const result = safeOwnerActionUtils.applyOwnerActions(
-                initialState,
-                [
-                    buildAction('Unknown', { owner: ownerD, _threshold: 1 }),
-                    buildAction('CustomAction', { owner: ownerD }),
-                    { type: SafeActionType.ADD_OWNER, inputData: null },
-                    addOwner('', 3),
-                    addOwner(ownerD, ''),
-                    addOwner(ownerD, 0),
-                    removeOwner('not-an-address', 1),
-                    swapOwner(ownerA, undefined),
-                ],
-            );
+        it('replays the actions before the end index only', () => {
+            const actions = [
+                addOwner(ownerD, 3),
+                removeOwner(ownerA, 2),
+                swapOwner(ownerB, ownerE),
+            ];
 
-            expect(result).toEqual(initialState);
+            expect(replay(actions, { endIndex: 2 })).toEqual({
+                state: { owners: [ownerD, ownerB, ownerC], threshold: 2 },
+            });
+        });
+
+        it('skips actions of other types', () => {
+            const actions = [
+                buildAction('Unknown', { owner: ownerD, _threshold: 1 }),
+                buildAction('CustomAction', { owner: ownerD }),
+            ];
+
+            expect(replay(actions)).toEqual({ state: initialState });
+        });
+
+        it('skips actions with incomplete parameters when asked to', () => {
+            const actions = [
+                { type: SafeActionType.ADD_OWNER, inputData: null },
+                addOwner('', 3),
+                addOwner(ownerD, ''),
+                addOwner(ownerD, 0),
+                removeOwner('not-an-address', 1),
+                swapOwner(ownerA, undefined),
+            ];
+
+            expect(replay(actions, { skipIncomplete: true })).toEqual({
+                state: initialState,
+            });
+        });
+
+        it('rejects an action with incomplete parameters by default', () => {
+            const actions = [swapOwner(ownerA, ownerD), addOwner(ownerE, '')];
+
+            expect(replay(actions)).toEqual({
+                state: { owners: [ownerD, ownerB, ownerC], threshold: 2 },
+                invalidAction: {
+                    index: 1,
+                    error: SafeOwnerActionError.INCOMPLETE,
+                },
+            });
+        });
+
+        it('stops at the first action the Safe would reject, so that no owner is listed twice', () => {
+            const actions = [
+                addOwner(ownerA, 2),
+                removeOwner(ownerA, 1),
+                addOwner(ownerD, 2),
+            ];
+
+            expect(replay(actions)).toEqual({
+                state: initialState,
+                invalidAction: {
+                    index: 0,
+                    error: SafeNewOwnerError.ALREADY_OWNER,
+                },
+            });
+        });
+
+        it('does not apply the threshold of a removal of an address that is not an owner', () => {
+            const actions = [removeOwner(ownerD, 1)];
+
+            expect(replay(actions, { skipIncomplete: true })).toEqual({
+                state: initialState,
+                invalidAction: {
+                    index: 0,
+                    error: SafeOwnerActionError.NOT_OWNER,
+                },
+            });
         });
     });
 
     describe('getStateBefore', () => {
-        it('replays the actions preceding the given index only', () => {
+        it('replays the actions preceding the given index, skipping the incomplete ones', () => {
             const actions = [
                 addOwner(ownerD, 3),
+                addOwner('', 3),
                 removeOwner(ownerA, 2),
                 swapOwner(ownerB, ownerE),
             ];
@@ -139,13 +194,109 @@ describe('safeOwnerActionUtils', () => {
             const result = safeOwnerActionUtils.getStateBefore(
                 initialState,
                 actions,
-                2,
+                3,
+                safeAddress,
             );
 
             expect(result).toEqual({
-                owners: [ownerD, ownerB, ownerC],
-                threshold: 2,
+                state: { owners: [ownerD, ownerB, ownerC], threshold: 2 },
             });
+        });
+
+        it('returns the first preceding action the Safe would reject', () => {
+            const actions = [
+                removeOwner(ownerA, 2),
+                swapOwner(ownerA, ownerD),
+                addOwner(ownerE, 2),
+            ];
+
+            const result = safeOwnerActionUtils.getStateBefore(
+                initialState,
+                actions,
+                2,
+                safeAddress,
+            );
+
+            expect(result.invalidAction).toEqual({
+                index: 1,
+                error: SafeOwnerActionError.NOT_OWNER,
+            });
+        });
+    });
+
+    describe('getOwnerActionError', () => {
+        const getError = (action: ISafeOwnerActionInput) =>
+            safeOwnerActionUtils.getOwnerActionError(
+                action,
+                initialState,
+                safeAddress,
+            );
+
+        it.each([
+            { name: 'an added owner', action: addOwner(ownerD, 4) },
+            { name: 'a removed owner', action: removeOwner(ownerA, 2) },
+            { name: 'a swapped owner', action: swapOwner(ownerA, ownerD) },
+            {
+                name: 'an action of another type',
+                action: buildAction('Unknown', {}),
+            },
+        ])('accepts $name', ({ action }) => {
+            expect(getError(action)).toBeUndefined();
+        });
+
+        it.each([
+            {
+                name: 'an added owner without threshold',
+                action: addOwner(ownerD, ''),
+                error: SafeOwnerActionError.INCOMPLETE,
+            },
+            {
+                name: 'an added owner that is already one',
+                action: addOwner(ownerA, 2),
+                error: SafeNewOwnerError.ALREADY_OWNER,
+            },
+            {
+                name: 'an added owner that is reserved',
+                action: addOwner(safeAddress, 2),
+                error: SafeNewOwnerError.RESERVED_ADDRESS,
+            },
+            {
+                name: 'a threshold above the owners after an addition',
+                action: addOwner(ownerD, 5),
+                error: SafeOwnerActionError.THRESHOLD_OUT_OF_RANGE,
+            },
+            {
+                name: 'a removed address that is not an owner',
+                action: removeOwner(ownerD, 1),
+                error: SafeOwnerActionError.NOT_OWNER,
+            },
+            {
+                name: 'a threshold above the owners after a removal',
+                action: removeOwner(ownerA, 3),
+                error: SafeOwnerActionError.THRESHOLD_OUT_OF_RANGE,
+            },
+            {
+                name: 'a replaced address that is not an owner',
+                action: swapOwner(ownerD, ownerE),
+                error: SafeOwnerActionError.NOT_OWNER,
+            },
+            {
+                name: 'a new owner that is already one',
+                action: swapOwner(ownerA, ownerB),
+                error: SafeNewOwnerError.ALREADY_OWNER,
+            },
+        ])('rejects $name', ({ action, error }) => {
+            expect(getError(action)).toEqual(error);
+        });
+
+        it('rejects the removal of the last owner', () => {
+            expect(
+                safeOwnerActionUtils.getOwnerActionError(
+                    removeOwner(ownerA, 1),
+                    { owners: [ownerA], threshold: 1 },
+                    safeAddress,
+                ),
+            ).toEqual(SafeOwnerActionError.LAST_OWNER);
         });
     });
 
@@ -297,10 +448,9 @@ describe('safeOwnerActionUtils', () => {
             'computes the previous owner against the owners the earlier actions leave: $name',
             ({ actions, prevOwner }) => {
                 const lastIndex = actions.length - 1;
-                const { owners } = safeOwnerActionUtils.applyOwnerActions(
-                    initialState,
-                    actions.slice(0, lastIndex),
-                );
+                const { owners } = replay(actions, {
+                    endIndex: lastIndex,
+                }).state;
 
                 const data = safeOwnerActionUtils.encodeOwnerAction(
                     actions[lastIndex],

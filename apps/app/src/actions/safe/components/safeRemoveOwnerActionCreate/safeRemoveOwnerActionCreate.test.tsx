@@ -1,5 +1,6 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { getAddress } from 'viem';
 import * as createProposalForm from '@/modules/governance/components/createProposalForm';
 import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generators/safeInfo';
 import * as safeService from '@/shared/api/safeService';
@@ -8,9 +9,12 @@ import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     buildSafeOwnerFormAction,
     renderSafeOwnerActionCreate,
+    renderSafeOwnerActionList,
     safeOwnerActionTestAddresses,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
+import { SafeAddOwnerActionCreate } from '../safeAddOwnerActionCreate';
+import { SafeSwapOwnerActionCreate } from '../safeSwapOwnerActionCreate';
 import { SafeRemoveOwnerActionCreate } from './safeRemoveOwnerActionCreate';
 
 describe('<SafeRemoveOwnerActionCreate /> component', () => {
@@ -149,5 +153,77 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
         expect(
             screen.queryByText(/app.actions.safe.safeThresholdField.total/),
         ).not.toBeInTheDocument();
+    });
+
+    describe('when the actions before it change', () => {
+        const ownerX = getAddress('0x00000000000000000000000000000000000000ee');
+        const components = {
+            [SafeActionType.ADD_OWNER]: SafeAddOwnerActionCreate,
+            [SafeActionType.REMOVE_OWNER]: SafeRemoveOwnerActionCreate,
+            [SafeActionType.SWAP_OWNER]: SafeSwapOwnerActionCreate,
+        };
+
+        const swapAction = buildSafeOwnerFormAction(
+            SafeActionType.SWAP_OWNER,
+            {},
+            {
+                fieldId: 'swap',
+                oldOwner: ownerA,
+                newOwner: { address: ownerX },
+            },
+        );
+        const removeAction = buildSafeOwnerFormAction(
+            SafeActionType.REMOVE_OWNER,
+            {},
+            { fieldId: 'remove', owner: ownerX, threshold: 1 },
+        );
+
+        it('reports a picked owner that is no longer one once the action is moved, and clears it when moved back', async () => {
+            const { getForm, getFieldArray } = renderSafeOwnerActionList({
+                actions: [swapAction, removeAction],
+                components,
+            });
+
+            act(() => getFieldArray().swap(0, 1));
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[0].owner').error?.message,
+                ).toEqual(
+                    'app.actions.safe.safeOwnerSelectField.error.notOwner',
+                ),
+            );
+
+            act(() => getFieldArray().swap(0, 1));
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('shows which action to fix first instead of its fields while an action before it cannot run', async () => {
+            // Adding an existing owner: the owners after it cannot be known.
+            const addExistingOwnerAction = buildSafeOwnerFormAction(
+                SafeActionType.ADD_OWNER,
+                {},
+                { fieldId: 'add', owner: { address: ownerA }, threshold: 2 },
+            );
+            renderSafeOwnerActionList({
+                actions: [
+                    addExistingOwnerAction,
+                    { ...removeAction, owner: ownerB },
+                ],
+                components,
+            });
+
+            expect(
+                await screen.findByText(
+                    'app.actions.safe.safeOwnersStatus.invalidAction (number=1)',
+                ),
+            ).toBeInTheDocument();
+            expect(screen.queryAllByRole('radio')).toHaveLength(0);
+        });
     });
 });

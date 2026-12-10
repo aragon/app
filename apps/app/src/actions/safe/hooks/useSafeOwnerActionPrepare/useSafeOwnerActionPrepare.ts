@@ -7,6 +7,7 @@ import type {
     IPrepareProposalActionContext,
     IProposalCreateAction,
 } from '@/modules/governance/dialogs/publishProposalDialog';
+import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     getOwnersAbi,
     getThresholdAbi,
@@ -33,12 +34,15 @@ type SafeOwnerPrepareAction = IProposalCreateAction & ISafeOwnerActionInput;
 /**
  * Registers the function preparing the calldata of a Safe owner action. It reads the owners of the Safe when the
  * transaction is prepared, as they may have changed since the action was composed, and replays the Safe owner actions
- * preceding the action on them to get its previous owner.
+ * preceding the action on them to get its previous owner. It throws when the Safe would reject one of these actions or
+ * the action itself: the form only checks the actions shown in their basic view.
  */
 export const useSafeOwnerActionPrepare = (
     params: IUseSafeOwnerActionPrepareParams,
 ) => {
     const { actionType, chainId } = params;
+
+    const { t } = useTranslations();
 
     const { addPrepareAction } =
         useCreateProposalFormContext<SafeOwnerPrepareAction>();
@@ -67,16 +71,42 @@ export const useSafeOwnerActionPrepare = (
                 ],
             });
 
-            const { owners: ownersBefore } =
-                safeOwnerActionUtils.getStateBefore(
-                    { owners: [...owners], threshold: Number(threshold) },
-                    context.actions,
-                    context.index,
-                );
+            const initialState = {
+                owners: [...owners],
+                threshold: Number(threshold),
+            };
 
-            return safeOwnerActionUtils.encodeOwnerAction(action, ownersBefore);
+            // Replays the actions up to this one included: every Safe owner action must be complete and valid now.
+            const { invalidAction } = safeOwnerActionUtils.replayOwnerActions({
+                state: initialState,
+                actions: context.actions,
+                safeAddress,
+                endIndex: context.index + 1,
+            });
+
+            if (invalidAction != null) {
+                throw new Error(
+                    t(
+                        `app.actions.safe.safeOwnerActionError.${invalidAction.error}`,
+                        { number: invalidAction.index + 1 },
+                    ),
+                );
+            }
+
+            const { state: stateBefore } =
+                safeOwnerActionUtils.replayOwnerActions({
+                    state: initialState,
+                    actions: context.actions,
+                    safeAddress,
+                    endIndex: context.index,
+                });
+
+            return safeOwnerActionUtils.encodeOwnerAction(
+                action,
+                stateBefore.owners,
+            );
         },
-        [chainId],
+        [chainId, t],
     );
 
     useEffect(() => {

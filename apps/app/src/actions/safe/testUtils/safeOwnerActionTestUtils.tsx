@@ -3,7 +3,15 @@ import {
     type ProposalActionComponent,
 } from '@aragon/gov-ui-kit';
 import { render } from '@testing-library/react';
-import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
+import {
+    FormProvider,
+    type UseFieldArrayReturn,
+    type UseFormReturn,
+    useFieldArray,
+    useForm,
+    useFormContext,
+    useWatch,
+} from 'react-hook-form';
 import { getAddress } from 'viem';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { generateProposalAction } from '@/modules/governance/testUtils';
@@ -115,5 +123,137 @@ export const renderSafeOwnerActionCreate = (
         }
 
         return form;
+    };
+};
+
+/**
+ * Controls of the actions rendered by `renderSafeOwnerActionList`.
+ */
+export interface ISafeOwnerActionListControls {
+    /**
+     * Returns the form.
+     */
+    getForm: () => UseFormReturn;
+    /**
+     * Returns the field array of the actions, to move, remove or add actions as the actions editor does.
+     */
+    getFieldArray: () => UseFieldArrayReturn;
+}
+
+export interface IRenderSafeOwnerActionListParams {
+    /**
+     * Actions of the form, each with a `fieldId`.
+     */
+    actions: Record<string, unknown>[];
+    /**
+     * Create components keyed by action type.
+     */
+    components: Record<string, ProposalActionComponent<IProposalActionData>>;
+}
+
+interface ISafeOwnerActionTestListProps
+    extends Pick<IRenderSafeOwnerActionListParams, 'components'> {
+    /**
+     * Called with the controls on every render.
+     */
+    onRender: (controls: ISafeOwnerActionListControls) => void;
+}
+
+const SafeOwnerActionTestList: React.FC<ISafeOwnerActionTestListProps> = (
+    props,
+) => {
+    const { components, onRender } = props;
+
+    const form = useFormContext();
+    const fieldArray = useFieldArray({ name: 'actions' });
+    const watchedActions = useWatch<Record<string, IProposalActionData[]>>({
+        name: 'actions',
+    });
+
+    onRender({
+        getForm: () => form,
+        getFieldArray: () => fieldArray,
+    });
+
+    // Rendered as the actions editor renders them: keyed by `fieldId`, merged with their watched values.
+    return fieldArray.fields.map((field, index) => {
+        const { fieldId, type } = field as unknown as IProposalActionData;
+        const Component = components[type];
+
+        if (fieldId == null) {
+            return null;
+        }
+
+        const action = generateProposalAction({
+            ...field,
+            ...watchedActions?.find((current) => current.fieldId === fieldId),
+        }) as IProposalActionData;
+
+        return (
+            <Component
+                action={action}
+                chainId={1}
+                index={index}
+                key={fieldId}
+            />
+        );
+    });
+};
+
+const SafeOwnerActionListTestForm: React.FC<
+    IRenderSafeOwnerActionListParams &
+        Pick<ISafeOwnerActionTestListProps, 'onRender'>
+> = (props) => {
+    const { actions, components, onRender } = props;
+
+    const methods = useForm({ defaultValues: { actions }, mode: 'onTouched' });
+
+    return (
+        <GukModulesProvider>
+            <ReactQueryWrapper>
+                <FormProvider {...methods}>
+                    <SafeOwnerActionTestList
+                        components={components}
+                        onRender={onRender}
+                    />
+                </FormProvider>
+            </ReactQueryWrapper>
+        </GukModulesProvider>
+    );
+};
+
+/**
+ * Renders the Safe owner actions of a form as the actions editor does, keyed by `fieldId`, and returns controls to
+ * move, remove and add them.
+ */
+export const renderSafeOwnerActionList = (
+    params: IRenderSafeOwnerActionListParams,
+): ISafeOwnerActionListControls => {
+    const { actions, components } = params;
+
+    let controls: ISafeOwnerActionListControls | undefined;
+    const handleRender = (renderedControls: ISafeOwnerActionListControls) => {
+        controls = renderedControls;
+    };
+
+    render(
+        <SafeOwnerActionListTestForm
+            actions={actions}
+            components={components}
+            onRender={handleRender}
+        />,
+    );
+
+    const getControls = () => {
+        if (controls == null) {
+            throw new Error('renderSafeOwnerActionList: list not rendered.');
+        }
+
+        return controls;
+    };
+
+    return {
+        getForm: () => getControls().getForm(),
+        getFieldArray: () => getControls().getFieldArray(),
     };
 };

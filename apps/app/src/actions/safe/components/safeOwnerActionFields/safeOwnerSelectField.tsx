@@ -74,7 +74,11 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
                     return `${translationKey}.error.lastOwner`;
                 }
 
-                return safeOwnerActionUtils.isOwner(currentOwners, owner);
+                // A picked owner may no longer be one, e.g. after an action before it was moved or edited.
+                return (
+                    safeOwnerActionUtils.isOwner(currentOwners, owner) ||
+                    `${translationKey}.error.notOwner`
+                );
             },
         },
     });

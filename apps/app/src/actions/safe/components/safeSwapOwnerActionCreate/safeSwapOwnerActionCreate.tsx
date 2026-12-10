@@ -24,6 +24,9 @@ export interface ISafeSwapOwnerActionCreateProps
         IProposalActionData<IProposalAction, unknown>
     > {}
 
+// Fields checked against the owners the action starts from.
+const swapOwnerFieldNames = ['oldOwner', 'newOwner'] as const;
+
 const translationKey = 'app.actions.safe.safeSwapOwnerActionCreate';
 
 export const SafeSwapOwnerActionCreate: React.FC<
@@ -42,11 +45,14 @@ export const SafeSwapOwnerActionCreate: React.FC<
     // A Safe only changes its owners from a call to itself: the action targets the Safe it is composed for.
     const safeAddress = action.to;
 
-    const { stateBefore, isError, getStateBefore } = useSafeOwnersAtAction({
-        index,
-        safeAddress,
-        chainId,
-    });
+    const { stateBefore, invalidActionIndex, isError, getStateBefore } =
+        useSafeOwnersAtAction({
+            index,
+            fieldPrefix,
+            fieldNames: swapOwnerFieldNames,
+            safeAddress,
+            chainId,
+        });
 
     const oldOwner = useWatch<Record<string, string | undefined>>({
         name: `${fieldPrefix}.oldOwner`,
@@ -68,7 +74,12 @@ export const SafeSwapOwnerActionCreate: React.FC<
     });
 
     if (stateBefore == null) {
-        return <SafeOwnersStatus isError={isError} />;
+        return (
+            <SafeOwnersStatus
+                invalidActionIndex={invalidActionIndex}
+                isError={isError}
+            />
+        );
     }
 
     return (

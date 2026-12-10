@@ -23,6 +23,9 @@ export interface ISafeRemoveOwnerActionCreateProps
         IProposalActionData<IProposalAction, unknown>
     > {}
 
+// Fields checked against the owners the action starts from.
+const removeOwnerFieldNames = ['owner', 'threshold'] as const;
+
 const translationKey = 'app.actions.safe.safeRemoveOwnerActionCreate';
 
 export const SafeRemoveOwnerActionCreate: React.FC<
@@ -41,11 +44,14 @@ export const SafeRemoveOwnerActionCreate: React.FC<
     // A Safe only changes its owners from a call to itself: the action targets the Safe it is composed for.
     const safeAddress = action.to;
 
-    const { stateBefore, isError, getStateBefore } = useSafeOwnersAtAction({
-        index,
-        safeAddress,
-        chainId,
-    });
+    const { stateBefore, invalidActionIndex, isError, getStateBefore } =
+        useSafeOwnersAtAction({
+            index,
+            fieldPrefix,
+            fieldNames: removeOwnerFieldNames,
+            safeAddress,
+            chainId,
+        });
 
     const owner = useWatch<Record<string, string | undefined>>({
         name: `${fieldPrefix}.owner`,
@@ -67,7 +73,12 @@ export const SafeRemoveOwnerActionCreate: React.FC<
     });
 
     if (stateBefore == null) {
-        return <SafeOwnersStatus isError={isError} />;
+        return (
+            <SafeOwnersStatus
+                invalidActionIndex={invalidActionIndex}
+                isError={isError}
+            />
+        );
     }
 
     const { owners, threshold: thresholdBefore } = stateBefore;
@@ -86,8 +97,8 @@ export const SafeRemoveOwnerActionCreate: React.FC<
             />
             {ownersAfter > 0 && (
                 <SafeThresholdField
-                    defaultValue={Math.min(thresholdBefore, ownersAfter)}
                     fieldPrefix={fieldPrefix}
+                    suggestedValue={Math.min(thresholdBefore, ownersAfter)}
                     total={ownersAfter}
                 />
             )}

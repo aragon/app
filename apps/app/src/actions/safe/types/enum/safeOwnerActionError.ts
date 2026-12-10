@@ -1,0 +1,6 @@
+export enum SafeOwnerActionError {
+    INCOMPLETE = 'INCOMPLETE',
+    NOT_OWNER = 'NOT_OWNER',
+    LAST_OWNER = 'LAST_OWNER',
+    THRESHOLD_OUT_OF_RANGE = 'THRESHOLD_OUT_OF_RANGE',
+}

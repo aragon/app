@@ -436,7 +436,8 @@
         },
         "safeOwnerSelectField": {
           "error": {
-            "lastOwner": "The Safe's last owner can't be removed."
+            "lastOwner": "The Safe's last owner can't be removed.",
+            "notOwner": "This address isn't an owner of the Safe at this point of the transaction."
           }
         },
         "safeThresholdField": {
@@ -446,7 +447,17 @@
         },
         "safeOwnersStatus": {
           "loading": "Loading the Safe's owners…",
-          "error": "The Safe's owners could not be loaded."
+          "error": "The Safe's owners could not be loaded.",
+          "invalidAction": "This action depends on action {{number}}, which the Safe would reject. Fix that action first."
+        },
+        "safeOwnerActionError": {
+          "INCOMPLETE": "Action {{number}} isn't complete.",
+          "NOT_OWNER": "Action {{number}} removes or replaces an address that isn't an owner of the Safe.",
+          "LAST_OWNER": "Action {{number}} removes the Safe's last owner.",
+          "THRESHOLD_OUT_OF_RANGE": "Action {{number}} sets a threshold above the number of owners the Safe has.",
+          "INVALID_ADDRESS": "Action {{number}} adds an invalid owner address.",
+          "RESERVED_ADDRESS": "Action {{number}} adds an address that can't be an owner of the Safe.",
+          "ALREADY_OWNER": "Action {{number}} adds an address that is already an owner of the Safe."
         },
         "safeChangeOwnerActionDetails": {
           "threshold": "Threshold"

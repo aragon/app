@@ -12,6 +12,7 @@ import {
 } from '../../constants/safeOwnerManagerAbi';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
+import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
 
 /**
  * Action read by the Safe owner utils: only its type and its parameters matter.
@@ -63,6 +64,63 @@ export interface ISafeOwnerActionParameters {
     newOwner?: Hex;
 }
 
+/**
+ * Why the Safe would reject an owner action.
+ */
+export type SafeOwnerActionErrorType = SafeOwnerActionError | SafeNewOwnerError;
+
+/**
+ * Safe owner action the Safe would reject, and why.
+ */
+export interface ISafeOwnerInvalidAction {
+    /**
+     * Index of the action in the actions replayed.
+     */
+    index: number;
+    /**
+     * Why the Safe would reject the action.
+     */
+    error: SafeOwnerActionErrorType;
+}
+
+export interface IReplayOwnerActionsParams {
+    /**
+     * Owners and threshold before the actions.
+     */
+    state: ISafeOwnerState;
+    /**
+     * Actions to replay, in execution order.
+     */
+    actions: ISafeOwnerActionInput[];
+    /**
+     * Address of the Safe the actions run on.
+     */
+    safeAddress: string;
+    /**
+     * Index of the first action not replayed. Every action is replayed when undefined.
+     */
+    endIndex?: number;
+    /**
+     * Whether an action with incomplete parameters is skipped, as one being composed, rather than rejected.
+     * @default false
+     */
+    skipIncomplete?: boolean;
+}
+
+/**
+ * Result of replaying Safe owner actions.
+ */
+export interface ISafeOwnerReplay {
+    /**
+     * Owners and threshold after the actions replayed, or right before the invalid action when there is one.
+     */
+    state: ISafeOwnerState;
+    /**
+     * First action the Safe would reject, the replay stops at it. Undefined when the Safe runs all the actions.
+     */
+    invalidAction?: ISafeOwnerInvalidAction;
+}
+
 class SafeOwnerActionUtils {
     /**
      * Reads the parameters of a Safe owner action from its `inputData`, by name.
@@ -80,31 +138,140 @@ class SafeOwnerActionUtils {
 
     /**
      * Replays the Safe owner actions on the given state, in order, as the Safe applies them: an added owner goes first
-     * in the list, a removed owner is taken out and a swapped owner is replaced in place. Actions of other types and
-     * actions whose parameters are not complete yet are skipped.
-     * @param state - Owners and threshold before the actions.
-     * @param actions - Actions to replay.
-     * @returns Owners and threshold after the actions.
+     * in the list, a removed owner is taken out and a swapped owner is replaced in place. The replay stops at the first
+     * action the Safe would reject, so that no impossible state (e.g. an owner listed twice) reaches the actions after
+     * it. Actions of other types are skipped.
+     * @param params - State, actions and Safe to replay them on.
+     * @returns Owners and threshold after the actions, and the first action the Safe would reject.
      */
-    applyOwnerActions = (
-        state: ISafeOwnerState,
-        actions: ISafeOwnerActionInput[],
-    ): ISafeOwnerState => actions.reduce(this.applyOwnerAction, state);
+    replayOwnerActions = (
+        params: IReplayOwnerActionsParams,
+    ): ISafeOwnerReplay => {
+        const {
+            state,
+            actions,
+            safeAddress,
+            endIndex = actions.length,
+            skipIncomplete = false,
+        } = params;
+
+        let currentState = state;
+
+        for (const [index, action] of actions.slice(0, endIndex).entries()) {
+            const error = this.getOwnerActionError(
+                action,
+                currentState,
+                safeAddress,
+            );
+
+            if (error === SafeOwnerActionError.INCOMPLETE && skipIncomplete) {
+                continue;
+            }
+
+            if (error != null) {
+                return { state: currentState, invalidAction: { index, error } };
+            }
+
+            currentState = this.applyOwnerAction(currentState, action);
+        }
+
+        return { state: currentState };
+    };
 
     /**
-     * Returns the owners and threshold the action at the given index starts from: the given state after the Safe owner
-     * actions preceding it.
+     * Returns the owners and threshold the action at the given index starts from, while the actions are composed: the
+     * given state after the Safe owner actions preceding it, skipping the ones not complete yet.
      * @param state - Owners and threshold before all the actions.
      * @param actions - All the actions, in execution order.
      * @param index - Index of the action.
-     * @returns Owners and threshold before the action.
+     * @param safeAddress - Address of the Safe the actions run on.
+     * @returns Owners and threshold before the action, and the first preceding action the Safe would reject.
      */
     getStateBefore = (
         state: ISafeOwnerState,
         actions: ISafeOwnerActionInput[],
         index: number,
-    ): ISafeOwnerState =>
-        this.applyOwnerActions(state, actions.slice(0, index));
+        safeAddress: string,
+    ): ISafeOwnerReplay =>
+        this.replayOwnerActions({
+            state,
+            actions,
+            safeAddress,
+            endIndex: index,
+            skipIncomplete: true,
+        });
+
+    /**
+     * Checks a Safe owner action as the Safe contract does, against the owners and threshold it starts from.
+     * @param action - Action to check.
+     * @param state - Owners and threshold of the Safe right before the action.
+     * @param safeAddress - Address of the Safe.
+     * @returns Why the Safe would reject the action, or undefined when it runs it or it is not a Safe owner action.
+     */
+    getOwnerActionError = (
+        action: ISafeOwnerActionInput,
+        state: ISafeOwnerState,
+        safeAddress: string,
+    ): SafeOwnerActionErrorType | undefined => {
+        const { owners } = state;
+
+        switch (action.type) {
+            case SafeActionType.ADD_OWNER: {
+                const owner = this.getAddressParameter(action, 'owner');
+                const threshold = this.getThresholdParameter(action);
+
+                if (owner == null) {
+                    return SafeOwnerActionError.INCOMPLETE;
+                }
+
+                const ownerError = this.getNewOwnerError(
+                    owner,
+                    owners,
+                    safeAddress,
+                );
+
+                if (ownerError != null) {
+                    return ownerError;
+                }
+
+                return this.getThresholdError(threshold, owners.length + 1);
+            }
+            case SafeActionType.REMOVE_OWNER: {
+                const owner = this.getAddressParameter(action, 'owner');
+                const threshold = this.getThresholdParameter(action);
+
+                if (owner == null) {
+                    return SafeOwnerActionError.INCOMPLETE;
+                }
+
+                if (!this.isOwner(owners, owner)) {
+                    return SafeOwnerActionError.NOT_OWNER;
+                }
+
+                if (owners.length <= 1) {
+                    return SafeOwnerActionError.LAST_OWNER;
+                }
+
+                return this.getThresholdError(threshold, owners.length - 1);
+            }
+            case SafeActionType.SWAP_OWNER: {
+                const oldOwner = this.getAddressParameter(action, 'oldOwner');
+                const newOwner = this.getAddressParameter(action, 'newOwner');
+
+                if (oldOwner == null || newOwner == null) {
+                    return SafeOwnerActionError.INCOMPLETE;
+                }
+
+                if (!this.isOwner(owners, oldOwner)) {
+                    return SafeOwnerActionError.NOT_OWNER;
+                }
+
+                return this.getNewOwnerError(newOwner, owners, safeAddress);
+            }
+            default:
+                return undefined;
+        }
+    };
 
     /**
      * Checks whether an address can be added as owner of a Safe, as the Safe contract does.
@@ -229,25 +396,23 @@ class SafeOwnerActionUtils {
         }
     };
 
+    /**
+     * Applies a Safe owner action the Safe runs, as checked by `getOwnerActionError`.
+     */
     private applyOwnerAction = (
         state: ISafeOwnerState,
         action: ISafeOwnerActionInput,
     ): ISafeOwnerState => {
         const { owners } = state;
+        const { owner, threshold, oldOwner, newOwner } =
+            this.getActionParameters(action);
 
         switch (action.type) {
-            case SafeActionType.ADD_OWNER: {
-                const owner = this.getAddressParameter(action, 'owner');
-                const threshold = this.getThresholdParameter(action);
-
+            case SafeActionType.ADD_OWNER:
                 return owner != null && threshold != null
                     ? { owners: [owner, ...owners], threshold }
                     : state;
-            }
-            case SafeActionType.REMOVE_OWNER: {
-                const owner = this.getAddressParameter(action, 'owner');
-                const threshold = this.getThresholdParameter(action);
-
+            case SafeActionType.REMOVE_OWNER:
                 return owner != null && threshold != null
                     ? {
                           owners: owners.filter(
@@ -257,11 +422,7 @@ class SafeOwnerActionUtils {
                           threshold,
                       }
                     : state;
-            }
-            case SafeActionType.SWAP_OWNER: {
-                const oldOwner = this.getAddressParameter(action, 'oldOwner');
-                const newOwner = this.getAddressParameter(action, 'newOwner');
-
+            case SafeActionType.SWAP_OWNER:
                 return oldOwner != null && newOwner != null
                     ? {
                           ...state,
@@ -272,10 +433,25 @@ class SafeOwnerActionUtils {
                           ),
                       }
                     : state;
-            }
             default:
                 return state;
         }
+    };
+
+    /**
+     * Checks the threshold set by an action against the number of owners the Safe has after it.
+     */
+    private getThresholdError = (
+        threshold: number | undefined,
+        ownerCount: number,
+    ): SafeOwnerActionError | undefined => {
+        if (threshold == null) {
+            return SafeOwnerActionError.INCOMPLETE;
+        }
+
+        return threshold > ownerCount
+            ? SafeOwnerActionError.THRESHOLD_OUT_OF_RANGE
+            : undefined;
     };
 
     private getParameterValue = (

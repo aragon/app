@@ -15,24 +15,30 @@ export interface ISafeThresholdFieldProps {
      */
     total: number;
     /**
-     * Threshold set when the field is first shown.
+     * Threshold suggested from the owners and threshold the action starts from. The threshold follows it, as the
+     * actions before change, until the user sets another one.
      */
-    defaultValue: number;
+    suggestedValue: number;
 }
 
 const translationKey = 'app.actions.safe.safeThresholdField';
 
 /**
- * Threshold of a Safe after an owner action: between one and the number of owners it leaves.
+ * Threshold of a Safe after an owner action: between one and the number of owners it leaves. A threshold the user set
+ * is kept when the owners change, e.g. after an action is moved: it shows an error when out of range rather than being
+ * changed without the user knowing.
  */
 export const SafeThresholdField: React.FC<ISafeThresholdFieldProps> = (
     props,
 ) => {
-    const { fieldPrefix, total, defaultValue } = props;
+    const { fieldPrefix, total, suggestedValue } = props;
 
     const { t } = useTranslations();
 
     const fieldName = `${fieldPrefix}.threshold`;
+    // Last suggestion written to the threshold: the threshold differs from it once the user changes it.
+    const suggestedFieldName = `${fieldPrefix}.suggestedThreshold`;
+
     const threshold = useWatch<Record<string, number | undefined>>({
         name: fieldName,
     });
@@ -41,24 +47,37 @@ export const SafeThresholdField: React.FC<ISafeThresholdFieldProps> = (
     // threshold, e.g. the parameters of the action.
     const { getValues, setValue } = useFormContext();
     useEffect(() => {
-        if (getValues(fieldName) == null) {
-            setValue(fieldName, defaultValue);
-        }
-    }, [getValues, setValue, fieldName, defaultValue]);
+        const currentValue = getValues(fieldName) as number | undefined;
+        const lastSuggestedValue = getValues(suggestedFieldName) as
+            | number
+            | undefined;
+        const followsSuggestion =
+            currentValue == null || currentValue === lastSuggestedValue;
 
-    // Keyed by the total: the input keeps the validation rules of its first render, so a new number of owners (after
-    // a change to an earlier action) has to mount it again.
+        if (followsSuggestion && currentValue !== suggestedValue) {
+            setValue(fieldName, suggestedValue);
+            setValue(suggestedFieldName, suggestedValue);
+        }
+    }, [getValues, setValue, fieldName, suggestedFieldName, suggestedValue]);
+
+    // Rendered once the threshold is set, so the input never registers an empty value of its own.
+    if (threshold == null) {
+        return null;
+    }
+
+    // Not bounded by the total: the input clamps a value above its maximum and writes it back to the form, which
+    // would lower a threshold the user set when an earlier action changes the owners. The input's rule on the total
+    // reports it instead.
     return (
         <NumberProgressInput
-            defaultValue={defaultValue}
             fieldName={fieldName}
             helpText={t(`${translationKey}.helpText`)}
-            key={total}
             label={t(`${translationKey}.label`)}
+            max={Number.MAX_SAFE_INTEGER}
             min={1}
             total={total}
             totalLabel={t(`${translationKey}.total`, { total })}
-            valueLabel={(threshold ?? defaultValue).toString()}
+            valueLabel={threshold.toString()}
         />
     );
 };
