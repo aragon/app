@@ -4679,6 +4679,7 @@
           "dao": "OSx",
           "safe": "Safe"
         },
+        "editName": "Edit name",
         "menu": "More",
         "remove": "Remove from workspace"
       },

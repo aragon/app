@@ -60,5 +60,5 @@ export const getAddressTitle = (params: {
     const ownName = names.find((name) => name.source === 'workspace');
     const title: IAddressTitle | undefined = ownName ?? match ?? givenName ?? names.find(canBeTitle);
 
-    return { title, givenName, ownName };
+    return { title, givenName };
 };

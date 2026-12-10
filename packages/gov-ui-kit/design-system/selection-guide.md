@@ -151,11 +151,11 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
 - There is no inline copy button: copy is in the popover
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
-- With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"; none for an address its canEdit refuses
+- With onEdit on the provider, every popover has the pencil, "Edit name", whether you have a name for the address or not; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:285`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:283`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressResolutionProvider
