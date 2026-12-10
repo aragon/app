@@ -58,6 +58,31 @@ export const buildSafeOwnerFormAction = (
     };
 };
 
+/**
+ * Builds a Safe owner action as the backend decodes it from a Safe transaction: it reads no ABI behind the Safe proxy,
+ * so the action has no known type or contract, and its parameters are named by position (`param0`, `param1`…).
+ */
+export const buildBackendSafeOwnerAction = (
+    type: SafeActionType,
+    values: string[],
+): IProposalActionData => {
+    const abi = safeActionTypeAbi[type];
+
+    return generateProposalAction({
+        type: 'Unknown',
+        to: safeOwnerActionTestAddresses.safeAddress,
+        inputData: {
+            function: abi.name,
+            contract: '',
+            parameters: abi.inputs.map(({ type: paramType }, index) => ({
+                name: `param${index.toString()}`,
+                type: paramType,
+                value: values[index],
+            })),
+        },
+    }) as IProposalActionData;
+};
+
 export interface IRenderSafeOwnerActionCreateParams {
     /**
      * Create component to render.

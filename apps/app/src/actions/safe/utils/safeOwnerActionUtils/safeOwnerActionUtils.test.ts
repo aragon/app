@@ -1,8 +1,10 @@
 import { decodeFunctionData, getAddress, type Hex, zeroAddress } from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import { generateProposalAction } from '@/modules/governance/testUtils';
+import { safeActionTypeAbi } from '../../constants/safeActionTypeAbi';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
+import { buildBackendSafeOwnerAction } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
@@ -26,7 +28,9 @@ describe('safeOwnerActionUtils', () => {
         generateProposalAction({
             type,
             inputData: {
-                function: 'fn',
+                // The function a Safe owner action calls, which the parameters are read against.
+                function:
+                    safeActionTypeAbi[type as SafeActionType]?.name ?? 'fn',
                 contract: 'Safe',
                 parameters: Object.entries(parameters).map(([name, value]) => ({
                     name,
@@ -71,6 +75,51 @@ describe('safeOwnerActionUtils', () => {
             safeAddress,
             ...params,
         });
+
+    describe('getActionParameters', () => {
+        it('reads the parameters of an action decoded by the backend by their position in the ABI', () => {
+            const [add, remove, swap] = [
+                buildBackendSafeOwnerAction(SafeActionType.ADD_OWNER, [
+                    ownerD,
+                    '3',
+                ]),
+                buildBackendSafeOwnerAction(SafeActionType.REMOVE_OWNER, [
+                    ownerA,
+                    ownerB,
+                    '1',
+                ]),
+                buildBackendSafeOwnerAction(SafeActionType.SWAP_OWNER, [
+                    safeOwnerListSentinel,
+                    ownerA,
+                    ownerE,
+                ]),
+            ] as unknown as SafeOwnerAction[];
+
+            expect(safeOwnerActionUtils.getActionParameters(add)).toEqual(
+                expect.objectContaining({ owner: ownerD, threshold: 3 }),
+            );
+            expect(safeOwnerActionUtils.getActionParameters(remove)).toEqual(
+                expect.objectContaining({ owner: ownerB, threshold: 1 }),
+            );
+            expect(safeOwnerActionUtils.getActionParameters(swap)).toEqual(
+                expect.objectContaining({ oldOwner: ownerA, newOwner: ownerE }),
+            );
+        });
+
+        it('reads nothing from an action whose parameter types do not match the function it names', () => {
+            const action = buildBackendSafeOwnerAction(
+                SafeActionType.ADD_OWNER,
+                [ownerD, '3'],
+            );
+            action.inputData!.parameters[1].type = 'address';
+
+            expect(
+                safeOwnerActionUtils.getActionParameters(
+                    action as unknown as SafeOwnerAction,
+                ),
+            ).toEqual({});
+        });
+    });
 
     describe('replayOwnerActions', () => {
         it('adds an owner first in the list and sets the threshold', () => {

@@ -4,6 +4,7 @@ import * as wagmiActions from 'wagmi/actions';
 import * as createProposalForm from '@/modules/governance/components/createProposalForm';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
+import { buildSafeOwnerFormAction } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { useSafeOwnerActionPrepare } from './useSafeOwnerActionPrepare';
 
@@ -28,21 +29,7 @@ describe('useSafeOwnerActionPrepare hook', () => {
     const buildAction = (
         type: SafeActionType,
         parameters: Record<string, string>,
-    ) => ({
-        type,
-        to: safeAddress,
-        data: '',
-        value: '0',
-        inputData: {
-            function: 'fn',
-            contract: 'Safe',
-            parameters: Object.entries(parameters).map(([name, value]) => ({
-                name,
-                type: 'address',
-                value,
-            })),
-        },
-    });
+    ) => buildSafeOwnerFormAction(type, parameters);
 
     const addPrepareAction = jest.fn();
 

@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
+    buildBackendSafeOwnerAction,
     buildSafeOwnerFormAction,
     safeOwnerActionTestAddresses,
 } from '../../testUtils';
@@ -57,6 +58,18 @@ describe('<SafeSwapOwnerActionDetails /> component', () => {
 
     it('shows the replaced and the new owner with their names', async () => {
         render(createTestComponent());
+
+        expect(await screen.findByText('Old signer')).toBeInTheDocument();
+        expect(await screen.findByText('New signer')).toBeInTheDocument();
+    });
+
+    it('shows the owners of an action decoded by the backend, whose parameters are named by position', async () => {
+        const action = buildBackendSafeOwnerAction(SafeActionType.SWAP_OWNER, [
+            ownerA,
+            ownerB,
+            ownerD,
+        ]);
+        render(createTestComponent({ action }));
 
         expect(await screen.findByText('Old signer')).toBeInTheDocument();
         expect(await screen.findByText('New signer')).toBeInTheDocument();

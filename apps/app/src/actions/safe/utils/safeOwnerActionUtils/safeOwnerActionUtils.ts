@@ -1,6 +1,7 @@
 import { addressUtils, invariant } from '@aragon/gov-ui-kit';
 import { encodeFunctionData, type Hex, zeroAddress } from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
+import { safeActionTypeAbi } from '../../constants/safeActionTypeAbi';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     addOwnerWithThresholdAbi,
@@ -447,13 +448,36 @@ class SafeOwnerActionUtils {
             : undefined;
     };
 
+    /**
+     * Reads a parameter by its position in the ABI of the Safe function the action calls, not by the name the action
+     * gives it: the backend names the parameters of a call to a Safe `param0`, `param1`… as it cannot read the ABI
+     * behind the Safe proxy. Only an action calling that function, with its parameter types in order, is read.
+     */
     private getParameterValue = (
         action: Pick<IProposalAction, 'type' | 'inputData'>,
         name: string,
-    ): unknown =>
-        action.inputData?.parameters.find(
-            (parameter) => parameter.name === name,
-        )?.value;
+    ): unknown => {
+        const { inputData } = action;
+        const abi = Object.values(safeActionTypeAbi).find(
+            (item) => item.name === inputData?.function,
+        );
+
+        if (inputData == null || abi == null) {
+            return;
+        }
+
+        const { parameters } = inputData;
+        const callsAbiFunction =
+            parameters.length === abi.inputs.length &&
+            abi.inputs.every(
+                (input, index) => parameters[index].type === input.type,
+            );
+        const index = abi.inputs.findIndex((input) => input.name === name);
+
+        return callsAbiFunction && index >= 0
+            ? parameters[index].value
+            : undefined;
+    };
 
     private getAddressParameter = (
         action: Pick<IProposalAction, 'type' | 'inputData'>,

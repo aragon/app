@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
+    buildBackendSafeOwnerAction,
     buildSafeOwnerFormAction,
     safeOwnerActionTestAddresses,
 } from '../../testUtils';
@@ -55,6 +56,17 @@ describe('<SafeChangeOwnerActionDetails /> component', () => {
                         `https://etherscan.io/address/${ownerD}`,
                 ),
         ).toBe(true);
+    });
+
+    it('shows the owner and threshold of an action decoded by the backend, whose parameters are named by position', async () => {
+        const action = buildBackendSafeOwnerAction(SafeActionType.ADD_OWNER, [
+            ownerD,
+            '3',
+        ]);
+        render(createTestComponent({ action }));
+
+        expect(await screen.findByText('New signer')).toBeInTheDocument();
+        expect(screen.getByText('3')).toBeInTheDocument();
     });
 
     it('shows the threshold the Safe has after the action', () => {
