@@ -447,6 +447,13 @@
         "safeOwnersStatus": {
           "loading": "Loading the Safe's owners…",
           "error": "The Safe's owners could not be loaded."
+        },
+        "safeChangeOwnerActionDetails": {
+          "threshold": "Threshold"
+        },
+        "safeSwapOwnerActionDetails": {
+          "removed": "Removed",
+          "added": "Added"
         }
       }
     },

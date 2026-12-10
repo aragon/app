@@ -41,7 +41,43 @@ export interface ISafeOwnerState {
     threshold: number;
 }
 
+/**
+ * Parameters of a Safe owner action, undefined when not set or not valid.
+ */
+export interface ISafeOwnerActionParameters {
+    /**
+     * Owner added or removed.
+     */
+    owner?: Hex;
+    /**
+     * Threshold of the Safe after the action.
+     */
+    threshold?: number;
+    /**
+     * Owner replaced.
+     */
+    oldOwner?: Hex;
+    /**
+     * Owner replacing the old one.
+     */
+    newOwner?: Hex;
+}
+
 class SafeOwnerActionUtils {
+    /**
+     * Reads the parameters of a Safe owner action from its `inputData`, by name.
+     * @param action - Safe owner action.
+     * @returns The parameters set and valid.
+     */
+    getActionParameters = (
+        action: ISafeOwnerActionInput,
+    ): ISafeOwnerActionParameters => ({
+        owner: this.getAddressParameter(action, 'owner'),
+        threshold: this.getThresholdParameter(action),
+        oldOwner: this.getAddressParameter(action, 'oldOwner'),
+        newOwner: this.getAddressParameter(action, 'newOwner'),
+    });
+
     /**
      * Replays the Safe owner actions on the given state, in order, as the Safe applies them: an added owner goes first
      * in the list, a removed owner is taken out and a swapped owner is replaced in place. Actions of other types and
