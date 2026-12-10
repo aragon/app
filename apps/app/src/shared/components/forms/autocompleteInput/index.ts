@@ -4,3 +4,7 @@ export type {
     IAutocompleteInputItem,
     IAutocompleteInputProps,
 } from './autocompleteInput.api';
+export {
+    autocompleteMenuFooterHeight,
+    autocompleteMenuListMaxHeight,
+} from './autocompleteInputConstants';

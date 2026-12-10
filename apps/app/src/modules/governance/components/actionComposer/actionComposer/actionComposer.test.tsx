@@ -32,8 +32,11 @@ import { ActionComposer } from './actionComposer';
 describe('ActionComposer', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    // jsdom has no layout, so no scrolling: the open search's centring is checked through this call.
+    const scrollIntoView = jest.fn();
 
     beforeEach(() => {
+        Element.prototype.scrollIntoView = scrollIntoView;
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: generateDao() }),
         );
@@ -41,6 +44,7 @@ describe('ActionComposer', () => {
     });
 
     afterEach(() => {
+        scrollIntoView.mockReset();
         useDaoSpy.mockReset();
         useDialogContextSpy.mockReset();
     });
@@ -431,7 +435,7 @@ describe('ActionComposer', () => {
             ).toHaveClass('hidden', 'md:inline');
         });
 
-        it('is a slim row with no help line under the actions, with the More menu below it', () => {
+        it('is a slim row with a solid border and no help line under the actions, with the More menu below it', () => {
             render(
                 createTestComponent({
                     hasActions: true,
@@ -441,7 +445,8 @@ describe('ActionComposer', () => {
             );
 
             const zone = screen.getByTestId('action-composer-zone');
-            expect(zone).toHaveClass('min-h-control-lg');
+            expect(zone).toHaveClass('min-h-control-lg', 'border-solid');
+            expect(zone).not.toHaveClass('border-dashed');
             expect(
                 screen.queryByText(/actionComposer.zone.help/),
             ).not.toBeInTheDocument();
@@ -597,18 +602,22 @@ describe('ActionComposer', () => {
 
     describe('search', () => {
         it.each([
-            ['the large zone', false, 'min-h-[216px]'],
-            ['the slim row', true, 'min-h-[100px]'],
+            ['the large zone', false],
+            ['the slim row', true],
         ])(
-            'opens in place of %s, keeping its height',
-            async (_, hasActions, height) => {
+            'opens in place of %s, reserving the room of its whole menu',
+            async (_, hasActions) => {
                 render(createTestComponent({ hasActions }));
 
                 await openSearch();
 
+                // The input, the menu's top padding, then its list and key footer (268px + 48px).
                 expect(
-                    screen.getByTestId('action-composer-search'),
-                ).toHaveClass(height);
+                    screen.getByTestId('action-composer-search').style
+                        .minHeight,
+                ).toBe(
+                    'calc(var(--guk-space-height-control-lg) + var(--guk-space-y-inset-tight--fixed-4) + 316px)',
+                );
                 expect(
                     screen
                         .getByTestId('action-composer-zone')
@@ -616,6 +625,92 @@ describe('ActionComposer', () => {
                 ).not.toBeNull();
             },
         );
+
+        describe('centring', () => {
+            const originalMatchMedia = window.matchMedia;
+
+            // The list also scrolls its active item into view: only the search's own scrolls count here.
+            const searchScrolls = () =>
+                scrollIntoView.mock.contexts.filter(
+                    (element) =>
+                        element ===
+                        screen.queryByTestId('action-composer-search'),
+                ).length;
+
+            afterEach(() => {
+                window.matchMedia = originalMatchMedia;
+            });
+
+            const setReducedMotion = (matches: boolean) => {
+                window.matchMedia = jest.fn(
+                    () => ({ matches }) as MediaQueryList,
+                );
+            };
+
+            it('scrolls the whole search smoothly to the centre as it opens', async () => {
+                setReducedMotion(false);
+                render(createTestComponent({ hasActions: true }));
+
+                await openSearch();
+
+                await waitFor(() => expect(searchScrolls()).toBe(1));
+                expect(scrollIntoView).toHaveBeenCalledWith({
+                    block: 'center',
+                    behavior: 'smooth',
+                });
+            });
+
+            it('jumps without a smooth scroll for reduced motion', async () => {
+                setReducedMotion(true);
+                render(createTestComponent());
+
+                await openSearch();
+
+                await waitFor(() =>
+                    expect(scrollIntoView).toHaveBeenCalledWith({
+                        block: 'center',
+                        behavior: 'auto',
+                    }),
+                );
+            });
+
+            it('centres it again after an action is added, which pushes it down', async () => {
+                const user = userEvent.setup();
+                render(createTestComponent());
+
+                await openSearch();
+                await user.keyboard('MetadataUpdate{Enter}');
+
+                await waitFor(() => expect(searchScrolls()).toBe(2));
+            });
+
+            it('scrolls one frame later, after the menu has scrolled its active item into view', async () => {
+                const requestFrame = jest
+                    .spyOn(window, 'requestAnimationFrame')
+                    .mockImplementation(() => 1);
+                const cancelFrame = jest.spyOn(window, 'cancelAnimationFrame');
+                const { unmount } = render(createTestComponent());
+
+                await openSearch();
+                expect(searchScrolls()).toBe(0);
+                const [frame] = requestFrame.mock.calls.at(-1) ?? [];
+                frame?.(0);
+                expect(searchScrolls()).toBe(1);
+
+                unmount();
+                expect(cancelFrame).toHaveBeenCalledWith(1);
+                requestFrame.mockRestore();
+                cancelFrame.mockRestore();
+            });
+
+            it('does not scroll for the plain button', async () => {
+                render(createTestComponent({ layout: 'button' }));
+
+                await openSearch();
+
+                expect(searchScrolls()).toBe(0);
+            });
+        });
 
         it('gives the focus back to "Add action" on Esc', async () => {
             const user = userEvent.setup();

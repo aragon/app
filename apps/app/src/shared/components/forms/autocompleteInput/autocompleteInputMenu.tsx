@@ -4,9 +4,13 @@ import {
     type UseFloatingReturn,
 } from '@floating-ui/react';
 import classNames from 'classnames';
-import { type ComponentProps, forwardRef } from 'react';
+import { type ComponentProps, type CSSProperties, forwardRef } from 'react';
 import { KeyboardShortcut } from '../../keyboardShortcut';
 import { useTranslations } from '../../translationsProvider';
+import {
+    autocompleteMenuFooterHeight,
+    autocompleteMenuListMaxHeight,
+} from './autocompleteInputConstants';
 
 export interface IAutocompleteInputMenuProps extends ComponentProps<'div'> {
     /**
@@ -33,6 +37,7 @@ export const AutocompleteInputMenu = forwardRef<
         selectItemLabel,
         children,
         className,
+        style,
         ...otherProps
     } = props;
 
@@ -45,13 +50,13 @@ export const AutocompleteInputMenu = forwardRef<
         'pointer-events-auto flex flex-col gap-related overflow-hidden border-x border-accent-active bg-surface-primary shadow-primary-lg outline-none',
         'z-[var(--guk-dropdown-container-content-z-index)]',
         {
-            // biome-ignore lint/plugin/noPrimitiveSpacing: the menu runs under the field it is attached to (the field height)
-            'rounded-b-xl border-b pt-inset-tight--fixed-4 md:pb-12':
+            // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
+            'rounded-b-xl border-b pt-inset-tight--fixed-4 md:pb-[var(--autocomplete-menu-footer-height)]':
                 isBottomPlacement,
         },
         {
-            // biome-ignore lint/plugin/noPrimitiveSpacing: the menu runs under the field it is attached to (the field height)
-            'rounded-t-xl border-t pb-inset-tight--fixed-4 md:pt-12':
+            // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
+            'rounded-t-xl border-t pb-inset-tight--fixed-4 md:pt-[var(--autocomplete-menu-footer-height)]':
                 !isBottomPlacement,
         },
         className,
@@ -72,10 +77,21 @@ export const AutocompleteInputMenu = forwardRef<
                     returnFocus={false}
                     visuallyHiddenDismiss={true}
                 >
-                    <div className={menuClassName} ref={ref} {...otherProps}>
+                    <div
+                        className={menuClassName}
+                        ref={ref}
+                        style={
+                            {
+                                ...style,
+                                '--autocomplete-menu-footer-height': `${autocompleteMenuFooterHeight.toString()}px`,
+                            } as CSSProperties
+                        }
+                        {...otherProps}
+                    >
                         <div
-                            className="flex max-h-[268px] flex-col gap-related overflow-auto px-inset-surface-flat--fixed-12"
+                            className="flex flex-col gap-related overflow-auto px-inset-surface-flat--fixed-12"
                             onWheel={(event) => event.stopPropagation()}
+                            style={{ maxHeight: autocompleteMenuListMaxHeight }}
                         >
                             {children}
                         </div>

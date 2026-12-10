@@ -23,6 +23,10 @@ import {
     useDao,
 } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import {
+    autocompleteMenuFooterHeight,
+    autocompleteMenuListMaxHeight,
+} from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
 import type { IProposalAction } from '../../../api/governanceService';
@@ -119,6 +123,11 @@ export interface IActionComposerProps
     initialOnlyShowAuthorizedActions?: boolean;
 }
 
+// The open search: the input, the menu's top padding, its list at most and its key footer.
+const openSearchHeight = `calc(var(--guk-space-height-control-lg) + var(--guk-space-y-inset-tight--fixed-4) + ${(
+    autocompleteMenuListMaxHeight + autocompleteMenuFooterHeight
+).toString()}px)`;
+
 // A file that is not JSON, or a drop that is not a file.
 const invalidFileKey =
     'app.governance.createProposalForm.actionsImportExport.errors.invalidJSON';
@@ -177,6 +186,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const autocompleteInputRef = useRef<HTMLInputElement | null>(null);
     const fileUploadInputRef = useRef<HTMLInputElement | null>(null);
     const addActionButtonRef = useRef<HTMLButtonElement | null>(null);
+    const searchRef = useRef<HTMLDivElement | null>(null);
 
     const [displayActionComposer, setDisplayActionComposer] = useState(false);
     const [onlyShowAuthorizedActions, setOnlyShowAuthorizedActions] = useState(
@@ -191,6 +201,34 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         text: string;
     }>();
 
+    // Each request scrolls the open search, its input, list and key footer, to the centre of its scroll container: the
+    // window, or the dialog it sits in. Made when it opens and after each action added, which pushes it down.
+    const [centringRequest, setCentringRequest] = useState(0);
+    const requestCentring = () => {
+        if (layout === 'zone') {
+            setCentringRequest((previous) => previous + 1);
+        }
+    };
+
+    useEffect(() => {
+        if (centringRequest === 0) {
+            return;
+        }
+
+        const reducedMotion =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // One frame later, after the menu has scrolled its active item into view, so that scroll cannot stop this one.
+        const frame = window.requestAnimationFrame(() =>
+            searchRef.current?.scrollIntoView({
+                block: 'center',
+                behavior: reducedMotion ? 'auto' : 'smooth',
+            }),
+        );
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [centringRequest]);
+
     // Kept outside the composer state as the composer unmounts with the dialog hosting it, which
     // would otherwise drop the imported contracts on every close of the nested actions dialog.
     const { abis: importedContractAbis, addAbi: addImportedContractAbi } =
@@ -198,7 +236,8 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
 
     const handleAddAction = () => {
         setUploadError(null);
-        autocompleteInputRef.current?.focus();
+        // The open search scrolls itself to the centre: the browser's own scroll to the focus would jump first.
+        autocompleteInputRef.current?.focus({ preventScroll: true });
     };
 
     const handleAbiSubmit = (abi: ISmartContractAbi) => {
@@ -354,6 +393,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         if (defaultValue != null) {
             // removed custom action id with crypto.randomUUID(), because it messes the internal RFH id!
             onAddAction([{ ...defaultValue, daoId, meta }]);
+            requestCentring();
             setAddedMessage((previous) => ({
                 id: (previous?.id ?? 0) + 1,
                 text: t('app.governance.actionComposer.actionAdded', { name }),
@@ -419,7 +459,12 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const handleOpenChange = (isOpen: boolean) => {
         const hasFocus =
             document.activeElement === autocompleteInputRef.current;
+        const isOpening = isOpen && !displayActionComposer;
         flushSync(() => setDisplayActionComposer(isOpen));
+
+        if (isOpening) {
+            requestCentring();
+        }
 
         if (!isOpen && hasFocus) {
             addActionButtonRef.current?.focus();
@@ -524,9 +569,10 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         </Dropdown.Container>
     );
 
-    // With no actions, a large dashed zone in place of the empty list; with actions, a slim row as the list's next item,
-    // with the More menu under it. The zone is the kit's secondary button with a dashed border: its ghost "Add action"
-    // label stretches its hit area over the whole zone. Either size becomes the search when opened.
+    // With no actions, a large zone in place of the empty list; with actions, a slim row as the list's next item, with
+    // the More menu under it. The zone looks like the kit's secondary button. Only the large zone has a dashed border.
+    // Its ghost "Add action" label stretches its hit area over the whole zone. Either size becomes the search when
+    // opened.
     const renderZone = () => (
         <div className="flex flex-col gap-related">
             {shouldRenderAuthorizedSwitch && (
@@ -546,9 +592,10 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                         ? 'min-h-control-lg px-inset-surface'
                         : // The design's zone height (app.css .action-dropzone--lg): no size token.
                           'min-h-[216px] gap-tight px-inset-surface-wide py-inset-surface-wide text-center',
+                    hasActions || isDragging ? 'border-solid' : 'border-dashed',
                     isDragging
-                        ? 'border-solid border-accent-active bg-accent-hover-inverse shadow-accent-default'
-                        : 'border-dashed border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
+                        ? 'border-accent-active bg-accent-hover-inverse shadow-accent-default'
+                        : 'border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
                 )}
                 data-testid="action-composer-zone"
                 {...(canImport && {
@@ -605,7 +652,6 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         </div>
     );
 
-    // The open search takes the zone's place and keeps its height, so nothing below moves.
     const isZoneOpen = isZone && displayActionComposer;
 
     return (
@@ -630,11 +676,12 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 className={classNames({
                     'origin-top animate-action-zone-open motion-reduce:animate-none':
                         isZoneOpen,
-                    // The closed zone's height, large or slim with its More menu (app.css .action-add-open--lg / --sm).
-                    'min-h-[216px]': isZoneOpen && !hasActions,
-                    'min-h-[100px]': isZoneOpen && hasActions,
                 })}
                 data-testid="action-composer-search"
+                ref={searchRef}
+                // The open search takes the zone's place and reserves the room of its input and whole menu, so the menu
+                // never runs over the page footer and nothing moves while it stays open.
+                style={isZoneOpen ? { minHeight: openSearchHeight } : undefined}
             >
                 <ActionComposerInput
                     accountAddress={accountAddress}
