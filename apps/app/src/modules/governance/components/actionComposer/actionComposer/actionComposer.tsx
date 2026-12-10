@@ -545,12 +545,13 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
             constrainContentWidth={false}
             customTrigger={
                 <Button
-                    aria-label={t('app.governance.actionComposer.moreActions')}
-                    className="aspect-square w-fit shrink-0"
-                    iconLeft={IconType.DOTS_VERTICAL}
+                    className="w-fit shrink-0"
+                    iconRight={IconType.DOTS_VERTICAL}
                     size="md"
                     variant="tertiary"
-                />
+                >
+                    {t('app.governance.actionComposer.moreActions')}
+                </Button>
             }
         >
             <Dropdown.Item
