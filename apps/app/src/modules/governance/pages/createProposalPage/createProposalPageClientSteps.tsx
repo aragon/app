@@ -84,6 +84,7 @@ export const CreateProposalPageClientSteps: React.FC<
                 <CreateProposalForm.Metadata />
             </WizardPage.Step>
             <WizardPage.Step
+                compactFooter={true}
                 description={t(
                     `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.description`,
                 )}

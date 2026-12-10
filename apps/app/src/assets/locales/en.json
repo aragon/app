@@ -2003,16 +2003,15 @@
     },
     "governance": {
       "actionComposer": {
-        "addAction": {
-          "default": "Action",
-          "walletConnect": "Connect"
-        },
+        "addAction": "Add action",
         "authorizedSwitchLabel": "Only show allowed actions",
         "customItem": {
           "ADD_CONTRACT": "Add contract address",
-          "RAW_CALLDATA": "Enter raw calldata"
+          "RAW_CALLDATA": "Enter raw calldata",
+          "CONNECT_APP": "WalletConnect",
+          "UPLOAD_ACTIONS": "Upload actions from a JSON file"
         },
-        "downloadAsJSON": "Download as JSON",
+        "downloadAsJSON": "Download all actions as JSON",
         "downloadPinning": "Preparing download...",
         "retry": "Retry",
         "input": {
@@ -2031,7 +2030,13 @@
         "rawCalldataFunction": "Unknown",
         "removeAllActions": "Remove all actions",
         "unknownFunction": "Unknown",
-        "unverifiedContract": "Unverified contract"
+        "unverifiedContract": "Unverified contract",
+        "zone": {
+          "help": "Search for an action.",
+          "helpWithDrop": "Search for an action, or drop a JSON file of actions here.",
+          "dropping": "Drop the file to add its actions."
+        },
+        "actionAdded": "{{name}} added"
       },
       "createExecuteActionsPage": {
         "steps": {
@@ -2053,27 +2058,14 @@
           "loading": "Loading actions data"
         },
         "actionsImportExport": {
-          "downloadAsJSON": "Download as JSON",
           "errors": {
             "invalidAddress": "Invalid address format in action \"to\" field.",
             "invalidData": "Invalid data format in action \"data\" field. Must be a hex string.",
             "invalidFormat": "The uploaded data is incorrectly formatted. e.g. [{\"to\":\"\",\"value\": 0,\"data\": \"\"}]",
-            "invalidJSON": "The uploaded file is not a valid JSON.",
+            "invalidJSON": "Not a valid actions file.",
             "invalidValue": "Invalid value in action \"value\" field. Must be a non-negative number."
           },
-          "uploadLoading": "Decoding actions, please wait.",
-          "import": {
-            "accept": "Import actions",
-            "cancel": "Cancel",
-            "chooseFile": "Choose file",
-            "description": "Upload a JSON file containing actions to add to the proposal.",
-            "fileInputHelpText": "Must contain actions formatted: [{\"to\":\"\",\"value\": 0,\"data\": \"\"}]",
-            "fileInputLabel": "Select JSON file",
-            "noFileChosen": "No file chosen",
-            "successMessage": "Successfully imported {count} action(s)",
-            "title": "Import actions"
-          },
-          "importButton": "Upload"
+          "uploadLoading": "Decoding actions, please wait."
         },
         "metadata": {
           "actions": {

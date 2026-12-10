@@ -92,6 +92,7 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
 
     return (
         <WizardPage.Step
+            compactFooter={true}
             description={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.description`,
             )}

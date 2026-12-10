@@ -184,6 +184,7 @@ export const CreateProcessFormPermissions: React.FC<
                             ActionItemId.RAW_CALLDATA,
                         ]}
                         hideWalletConnect={true}
+                        layout="button"
                         onAddAction={addPermissionSelector}
                     />
                 </>
