@@ -108,9 +108,11 @@ class Component extends DCLogic {
     const e = { required: false, invalid: false, actions: [] };
     s.actions.forEach((a, i) => {
       const amt = !a.asset || a.amount === '' || a.amount == null ? 'Amount is mandatory.' : !(parseFloat(a.amount) > 0) ? 'Amount is invalid.' : null;
-      e.actions[i] = { asset: !a.asset, amount: amt, recipient: a.accepted ? null : 'Recipient is mandatory.' };
-      if (e.actions[i].asset || e.actions[i].amount === 'Amount is mandatory.' || e.actions[i].recipient) e.required = true;
-      else if (amt) e.invalid = true;
+      // useFormField's messages: nothing typed is "mandatory", text that is no address (validate: isAddress) is "invalid".
+      const rcp = a.accepted ? null : String(a.recipient || '').trim() ? 'Recipient is invalid.' : 'Recipient is mandatory.';
+      e.actions[i] = { asset: !a.asset, amount: amt, recipient: rcp };
+      if (e.actions[i].asset || e.actions[i].amount === 'Amount is mandatory.' || rcp === 'Recipient is mandatory.') e.required = true;
+      if ((amt && amt !== 'Amount is mandatory.') || rcp === 'Recipient is invalid.') e.invalid = true;
     });
     e.status = s.actions.length === 0 ? 'empty' : e.required && e.invalid ? 'invalid-required' : e.required ? 'required' : e.invalid ? 'invalid' : 'valid';
     return e;

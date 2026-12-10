@@ -43,7 +43,8 @@
 // 3+. Each other workspace on this device (Lumen Labs, Northwind; Kiln with entries=warnings): its saved names, A–Z.
 // While typing, every section is filtered by name and address (3+ hex characters), the typed text highlighted, and two more groups can
 // show: ENS (the prototype's mock records matching the text) and Address (a full 0x address no row holds: "Use this address").
-// ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the full address (AddressOutput, never truncated) in the field, × clears and reopens the list.
+// Typed text that matches nothing closes the list and the form validates the field ("Recipient is invalid."); a × clears any typed
+// text in one click, in the chevron's place. ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the full address (AddressOutput, never truncated) in the field, × clears and reopens the list.
 // onChange(text) then onAccept({ address, name }), as the kit's AddressInput does.
 // Not built: networks (every address here is on Ethereum), paste and copy buttons, the "Added by" line of a contact.
 (() => {
@@ -125,7 +126,10 @@
       if (at === 0 && menuRef.current) menuRef.current.scrollTop = 0;
       else if (g) g.scrollIntoView({ block: 'nearest' });
     }, [at, open, q]);
-    const ensMiss = typing && /\.eth$/i.test(q) && !dir.ens.some((e) => e.name.toLowerCase() === q);
+    // Typed text nothing matches: no list (no empty-state message), the form's validation speaks instead. The field is validated now,
+    // as if it were left, so "Recipient is invalid." shows while typing.
+    const noMatch = typing && flat.length === 0;
+    React.useEffect(() => { if (noMatch && onBlur) onBlur(); }, [noMatch]);
 
     const pick = (e) => {
       onChange && onChange(e.name || e.address);
@@ -185,7 +189,7 @@
     const menu = h('div', { className: 'autocomplete-menu ab-ai__menu', role: 'listbox', style: rect ? { top: rect.top, left: rect.left, width: rect.width } : { visibility: 'hidden' }, onMouseDown: (ev) => ev.preventDefault() },
       h('div', { className: 'autocomplete-menu__list', ref: menuRef },
         flat.length === 0
-          ? h('p', { className: 'ab-ai__empty' }, ensMiss ? 'No ENS name found for “' + query.trim() + '”.' : typing ? 'No matches. Paste a full address or an ENS name.' : 'No addresses yet.')
+          ? h('p', { className: 'ab-ai__empty' }, 'No addresses yet.')
           : shown.map((g) => h('div', { key: g.id, className: 'autocomplete-group' }, header(g), g.rows.map(item)))),
       h('div', { className: 'autocomplete-menu__footer' },
         h('div', { className: 'autocomplete-menu__keys' }, h('span', { className: 'keyboard-shortcut' }, '↑'), h('span', { className: 'keyboard-shortcut' }, '↓'), h('p', { className: 'autocomplete-menu__hint' }, 'Select')),
@@ -204,9 +208,11 @@
             role: 'combobox', 'aria-expanded': open, onFocus: () => setOpen(true), onChange: (ev) => type(ev.target.value), onKeyDown: key,
             onBlur: () => { setOpen(false); if (acceptedAddress) setEditing(false); onBlur && onBlur(); }
           }),
+          // Any typed text, valid or not, can be cleared in one click: the × takes the chevron's place.
+          typing ? h('span', { key: 'x', className: 'ab-ai__chevron', role: 'button', tabIndex: -1, 'aria-label': 'Clear', title: 'Clear', onMouseDown: (ev) => ev.preventDefault(), onClick: clear }, h(K.Icon, { icon: 'CLOSE', size: 'sm' })) :
           h('span', { key: 'c', className: 'ab-ai__chevron', 'aria-hidden': true, onMouseDown: (ev) => ev.preventDefault(), onClick: () => { setOpen(!open); inputRef.current && inputRef.current.focus(); } }, h(K.Icon, { icon: open ? 'CHEVRON_UP' : 'CHEVRON_DOWN', size: 'md' }))
         ];
-    const isOpen = open && !showChip;
+    const isOpen = open && !showChip && !noMatch;
     return h('div', { className: 'ab-ai', ref: wrapRef },
       h(K.InputContainer, { id: 'abRecipientInput', label, helpText, alert, variant: variant || 'default',
         // autocompleteInput: the open field takes border-surface-selected and shadow-primary-lg and loses its bottom border and radius.
