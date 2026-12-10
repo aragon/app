@@ -28,7 +28,7 @@
 // window.__abPickerBook, as the Transfer form has no book) and passes recipientField 'picker' to SafeTransactionFlowActions. On its own
 // frame the part shows the field open with sample data. AddressBook's tweak recipientField: kit (the branch's AddressInput) | picker (this).
 // Built from what exists:
-// - the field is the kit's InputContainer (label, help text, alert, border, focus), with the kit's input classes, an Icon chevron, Button (clear),
+// - the field is the kit's InputContainer (label, help text, alert, border, focus), with the kit's input classes, Icons for the chevron and the clear ×, no button chrome,
 //   MemberAvatar and AddressOutput (the picked address, which opens the contact card);
 // - the open list is the app's AutocompleteInput menu, the one of "+ Action" (apps/app shared/components/forms/autocompleteInput:
 //   autocompleteInputMenu, autocompleteInputGroup, autocompleteInputItem, keyboardShortcut), drawn with app.css's transcription of its
@@ -43,7 +43,7 @@
 // 3+. Each other workspace on this device (Lumen Labs, Northwind; Kiln with entries=warnings): its saved names, A–Z.
 // While typing, every section is filtered by name and address (3+ hex characters), the typed text highlighted, and two more groups can
 // show: ENS (the prototype's mock records matching the text) and Address (a full 0x address no row holds: "Use this address").
-// ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the address (AddressOutput) in the field, × clears and reopens the list.
+// ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the full address (AddressOutput, never truncated) in the field, × clears and reopens the list.
 // onChange(text) then onAccept({ address, name }), as the kit's AddressInput does.
 // Not built: networks (every address here is on Ethereum), paste and copy buttons, the "Added by" line of a contact.
 (() => {
@@ -106,7 +106,7 @@
 
     const listed = (address) => dir.recents.concat(dir.own, dir.others.flatMap((w) => w.rows)).some((r) => same(r.address, address));
     const groups = [
-      { id: 'recent', name: 'Recent', info: 'Any address field', rows: dir.recents.filter((e) => matches(e, q)) },
+      { id: 'recent', name: 'Recent', info: '', rows: dir.recents.filter((e) => matches(e, q)) },
       { id: 'own', name: dir.workspace, info: 'Current workspace', rows: dir.own.filter((e) => matches(e, q)) }
     ].concat(dir.others.map((w, k) => ({ id: 'other' + k, name: w.name, info: '', rows: w.rows.filter((e) => matches(e, q)) })));
     if (typing) {
@@ -195,8 +195,8 @@
       ? h('div', { className: 'ab-ai__picked' },
           h(K.MemberAvatar, { address: acceptedAddress, size: 'sm' }),
           pickedName ? h('span', { className: 'ab-ai__picked-name' }, pickedName) : null,
-          h('span', { className: 'ab-ai__picked-address' }, h(K.AddressOutput, { address: acceptedAddress, addressOnly: true, copy: false })),
-          h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'CLOSE', 'aria-label': 'Clear recipient', onClick: clear }))
+          h('span', { className: 'ab-ai__picked-address' }, h(K.AddressOutput, { address: acceptedAddress, addressOnly: true, showCompleteAddress: true, copy: false })),
+          h('span', { className: 'ab-ai__chevron', role: 'button', tabIndex: 0, 'aria-label': 'Clear recipient', title: 'Clear recipient', onClick: clear, onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); clear(); } } }, h(K.Icon, { icon: 'CLOSE', size: 'sm' })))
       : [
           h('input', {
             key: 'i', ref: inputRef, className: 'size-full rounded-xl bg-transparent px-inset-item-flat py-inset-item-flat caret-surface-secondary outline-hidden ab-ai__input',

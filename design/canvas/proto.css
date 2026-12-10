@@ -372,10 +372,12 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-ai-demo { padding: 32px; max-width: 640px; }
 .ab-ai__wrapper { align-items: center; }
 .ab-ai__input { min-width: 0; }
-.ab-ai__chevron { display: flex; flex-shrink: 0; align-items: center; padding-right: var(--guk-space-x-inset-item-flat--fixed-12); color: var(--guk-text-surface-secondary); cursor: pointer; }
+.ab-ai__chevron { display: flex; flex-shrink: 0; align-items: center; padding-right: var(--guk-space-x-inset-item-flat--fixed-12); color: var(--guk-icon-surface-default-control); cursor: pointer; }
+.ab-ai__chevron:hover { color: var(--guk-icon-surface-hover-control); }
 .ab-ai__key { padding: 0; cursor: pointer; }
 .ab-ai__key-remove { display: none; }
-.ab-ai__key-remove svg { width: 12px; height: 12px; }
+.ab-ai__key-remove { color: var(--guk-icon-surface-default-control); }
+.ab-ai__key .ab-ai__key-remove svg { width: 10px !important; height: 10px !important; }
 .ab-ai__key:hover .ab-ai__key-enter { display: none; }
 .ab-ai__key:hover .ab-ai__key-remove { display: flex; }
 .ab-ai__menu { position: fixed; right: auto; z-index: 50; }
@@ -386,9 +388,10 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-ai__info--active { margin-right: 0; }
 .ab-ai__hit { background: transparent; color: var(--guk-text-surface-primary); font-weight: 600; }
 .ab-ai__empty { margin: 0; padding: var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12) var(--guk-space-y-inset-surface-flat--fixed-16); font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
+.ab-ai__picked .ab-ai__chevron { padding-right: 0; }
 .ab-ai__picked { display: flex; width: 100%; min-width: 0; align-items: center; gap: var(--guk-space-gap-related--fixed-8); padding: var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-tight) var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12); }
 .ab-ai__picked-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--guk-type-font-size-body--unstepped); color: var(--guk-text-surface-primary); }
-.ab-ai__picked-address { min-width: 0; flex: 1; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
+.ab-ai__picked-address { min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
 /* AbDashboard: an account row (the admin's Card row) that opens the account. */
 .ab-card-row--link { cursor: pointer; }
 .ab-card-row--link:hover { background: var(--guk-bg-surface-hover); }
