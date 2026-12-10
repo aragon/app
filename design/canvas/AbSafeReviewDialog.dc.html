@@ -87,7 +87,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"readOnly":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"tx":{"editor":null},"wallet":{"editor":null},"onApplied":{"editor":null},"onClose":{"editor":null},"readOnly":{"editor":null},"create":{"editor":null},"onDone":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PART of AddressBook.dc.html: the decision surface. The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/
 // safeTransactionDialog) with its review content (modules/safe/components/safeTransactionReviewContent) on branch f/address-book; layout,
 // copy and phases as SafeFlowTxDialog / SafeFlowReviewContent (built from main). What the branch changed:
@@ -111,6 +111,11 @@ body{margin:0}
 // review content, no description, no footer and no phases; it needs no wallet (its definition has no requiresWallet).
 // Tweak signingAddresses (AddressBook): branch = the kit's AddressDisplayBoundary (name and full address, no popover, as on the branch);
 // main (default) = no boundary, addresses render inline as everywhere else (as on main, with the address book's names and the card).
+// create (true from AbCreateTransaction): the app's SafeCreateTransactionDialog (modules/safe/dialogs/safeCreateTransactionDialog), whose
+// definition also sets addressDisplayBoundary: true on the branch and which shows the same review content (copy and phases as
+// SafeTransactionFlowDialog, built from main): "Create Safe transaction", "Sign and create" -> "Creating the Safe transaction…" ~1.6 s ->
+// "Safe transaction created. It is queued on the Safe and waits for the other owners' approvals." with Done (onDone()); Close / X / Escape
+// before success: onClose(). The call line reads the transaction's value (an ETH transfer has one).
 window.AbSigningBoundary = window.AbSigningBoundary || ((p) => window.__abSigningAddresses === 'branch' ? React.createElement(GovUiKit.AddressDisplayBoundary, null, p.children) : React.createElement(React.Fragment, null, p.children));
 class Component extends DCLogic {
   state = { phase: this.props && this.props.readOnly ? 'ready' : 'loading', open: false };
@@ -121,33 +126,40 @@ class Component extends DCLogic {
     clearTimeout(this.t);
     this.t = setTimeout(() => {
       this.setState({ phase: 'done' });
-      if (typeof this.props.onApplied === 'function') this.props.onApplied((this.props.tx || {}).id);
+      if (!this.props.create && typeof this.props.onApplied === 'function') this.props.onApplied((this.props.tx || {}).id);
     }, 1600);
   };
-  close = () => { if (this.state.phase !== 'signing' && typeof this.props.onClose === 'function') this.props.onClose(); };
+  close = () => {
+    if (this.state.phase === 'signing') return;
+    const fn = this.props.create && this.state.phase === 'done' ? this.props.onDone : this.props.onClose;
+    if (typeof fn === 'function') fn();
+  };
   renderVals() {
     // signingAddresses main: each row shows its address (short, linked), as the settings page's address rows; the name and the full
     // address are in the hover. branch: the boundary's name and full address.
     const addrOnly = window.__abSigningAddresses !== 'branch';
     const tx = this.props.tx || {};
     const phase = this.state.phase;
-    const status = { loading: 'Preparing the Safe transaction…', signing: 'Approving the Safe transaction…', done: 'Your approval was added to the Safe transaction.' }[phase] || '';
+    const create = !!this.props.create;
+    const status = (create
+      ? { loading: 'Preparing the Safe transaction…', signing: 'Creating the Safe transaction…', done: "Safe transaction created. It is queued on the Safe and waits for the other owners' approvals." }
+      : { loading: 'Preparing the Safe transaction…', signing: 'Approving the Safe transaction…', done: 'Your approval was added to the Safe transaction.' })[phase] || '';
     let primary;
-    if (phase === 'ready') primary = { label: 'Approve transaction', onClick: this.approve };
+    if (phase === 'ready') primary = { label: create ? 'Sign and create' : 'Approve transaction', onClick: this.approve };
     else if (phase === 'done') primary = { label: 'Done', onClick: this.close };
     const readOnly = !!this.props.readOnly;
     return {
       addrOnly,
-      title: readOnly ? 'Review transaction' : 'Review Safe transaction',
-      hiddenDescription: readOnly ? 'Review transaction' : 'Approve or execute the Safe transaction',
-      description: readOnly ? undefined : 'Review the exact Safe transaction before approving or executing it.',
+      title: create ? 'Create Safe transaction' : readOnly ? 'Review transaction' : 'Review Safe transaction',
+      hiddenDescription: create ? 'Review the exact Safe transaction, then sign it' : readOnly ? 'Review transaction' : 'Approve or execute the Safe transaction',
+      description: create ? "Review the exact Safe transaction, then sign it to queue it on the Safe for the other owners' approvals." : readOnly ? undefined : 'Review the exact Safe transaction before approving or executing it.',
       contentClass: readOnly ? 'pb-inset-surface' : undefined, hasFooter: !readOnly,
       yes: true, no: false, zero: 0, book: this.props.book, tx, status, showContent: phase !== 'loading', open: this.state.open,
       toggle: (o) => this.setState({ open: typeof o === 'boolean' ? o : !this.state.open }),
       zero40: '0x0000000000000000000000000000000000000000',
       safeHref: 'https://app.safe.global/home?safe=eth:' + (tx.safe || ''),
-      callTarget: 'To {{target}} · 0 wei',
-      primary, secondary: phase === 'done' ? undefined : { label: 'Cancel', onClick: this.close, disabled: phase === 'signing' },
+      callTarget: 'To {{target}} · ' + (tx.value || '0') + ' wei',
+      primary, secondary: phase === 'done' ? (create ? { label: 'Close', onClick: this.close } : undefined) : { label: create ? 'Close' : 'Cancel', onClick: this.close, disabled: phase === 'signing' },
       dismiss: this.close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); }
     };
   }

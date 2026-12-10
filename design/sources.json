@@ -83,6 +83,16 @@
                 "apps/app/src/modules/safe/dialogs/safeTransactionReviewDialog/**"
             ]
         },
+        "AbCreateTransaction": {
+            "route": "/workspace/[workspaceId]/[accountId]/create/transaction",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceCreateTransactionPage/**",
+                "apps/app/src/modules/safe/components/safeCreateTransactionWizard/**",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**",
+                "apps/app/src/modules/governance/components/proposalActionsEditList/**",
+                "apps/app/src/shared/components/forms/autocompleteInput/**"
+            ]
+        },
         "AbSafeTransactions": {
             "route": "/workspace/[workspaceId]/[accountId]/transactions",
             "sources": [

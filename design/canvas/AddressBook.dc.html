@@ -16,6 +16,10 @@
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.AddressResolutionProvider" entries="{{entries}}" resolve="{{resolve}}" on-edit="{{edit}}">
 <x-import component-from-global-scope="GovUiKit.AddressNetworkProvider" chain-id="{{routeChainId}}">
+<sc-if value="{{show.createTransaction}}" hint-placeholder-val="{{false}}">
+  <dc-import name="AbCreateTransaction" book="{{book}}" on-nav="{{nav}}" on-created="{{createTx}}" hint-size="100%,900px"></dc-import>
+</sc-if>
+<sc-if value="{{notWizard}}" hint-placeholder-val="{{true}}">
 <div class="app-page app-page--sidebar ab-frame">
   <div class="app-shell">
     <dc-import name="WsNav" scope="{{scope}}" active="{{active}}" wallet="{{wallet}}" todo-rows="{{noRows}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-admin="{{openAdmin}}" hint-size="256px,900px"></dc-import>
@@ -38,7 +42,7 @@
           <dc-import name="AbPermissions" book="{{book}}" on-nav="{{nav}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AbSafeTransactions" book="{{book}}" txs="{{safeTxs}}" wallet="{{wallet}}" on-review="{{openReview}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AbSafeTransactions" book="{{book}}" txs="{{safeTxs}}" wallet="{{wallet}}" on-review="{{openReview}}" on-create="{{openCreate}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.admin}}" hint-placeholder-val="{{false}}">
           <dc-import name="AbAdmin" book="{{book}}" aliases="{{aliases}}" on-add="{{openAdd}}" on-edit="{{openEdit}}" on-remove="{{openRemove}}" hint-size="100%,900px"></dc-import>
@@ -55,6 +59,7 @@
   </div>
   <dc-import name="Footer" with-sidebar="{{yes}}" hint-size="100%,65px"></dc-import>
 </div>
+</sc-if>
 <sc-if value="{{dialog.connect}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletConnect" on-close="{{closeDialog}}" on-pick="{{pickWallet}}" hint-size="1px,1px"></dc-import>
 </sc-if>
@@ -92,7 +97,9 @@
 // AbAccountDashboard for the selected account: the DAO dashboard of Meridian DAO, Atlas Grants Council or Northstar Protocol, the
 // Safe dashboard of the Northstar Council Safe, whose Review opens the read-only review dialog), members (all accounts, or Meridian DAO's), member (param = address; a
 // Meridian DAO member page), permissions (Meridian DAO), transactions (the Northstar Council Safe's pending transactions: Review opens the
-// decision surface), admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
+// decision surface; "New transaction" opens createTransaction), createTransaction (AbCreateTransaction: the Safe's Create transaction
+// wizard, full page without the sidebar, as in the app; the transaction it creates is queued at nonce 8, signed by the connected owner),
+// admin (Workspace admin, from the sidebar's Settings group). Other sections of the nav do nothing here (Workspace.dc.html has them).
 // Dialogs (state.dialog): connect, user, name (AbNameAddressDialog: add from the admin page or "Name this address" in a popover, edit
 // from the admin page), remove (AbRemoveNameDialog), review (AbSafeReviewDialog, the decision surface; with reviewReadOnly, from a
 // Safe dashboard, the read-only review dialog).
@@ -130,7 +137,7 @@ const NETS = [
 ];
 const WORKSPACE = 'Meridian Ecosystem';
 // The pages this prototype draws (state.page), and the accounts a dashboard can be scoped to.
-const PAGES = ['overview', 'members', 'member', 'permissions', 'transactions', 'admin'];
+const PAGES = ['overview', 'members', 'member', 'permissions', 'transactions', 'createTransaction', 'admin'];
 const ACCOUNT_IDS = ['meridian', 'atlas', 'northstar', 'safe'];
 // The workspace's members (WsMembers.dc.html), with their ENS names. 0x66b7… has an Aragon registry name (amara.aragon.eth), shown as "amara".
 const MEMBERS = [
@@ -253,7 +260,7 @@ class Component extends DCLogic {
       if (page === 'overview' && ACCOUNT_IDS.indexOf(q.get('account')) >= 0) s.scope = q.get('account');
       if (page === 'member') { s.scope = 'meridian'; s.param = q.get('member') || M[3]; }
       if (page === 'permissions') s.scope = 'meridian';
-      if (page === 'transactions') s.scope = 'safe';
+      if (page === 'transactions' || page === 'createTransaction') s.scope = 'safe';
       if (q.get('dialog') === 'review') { s.page = 'transactions'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; }
       if (q.get('dialog') === 'safeReview') { s.page = 'overview'; s.scope = 'safe'; s.dialog = 'review'; s.reviewId = 'tx5'; s.reviewReadOnly = true; }
       if (q.get('dialog') === 'add') { s.dialog = 'name'; s.nameCtx = { mode: 'add', address: M[6], chainId: 1 }; }
@@ -272,7 +279,7 @@ class Component extends DCLogic {
     const kind = q.entriesQuery || props.entries || 'populated';
     this.state = Object.assign({
       page: 'members', scope: 'all', param: '', wallet: 'connected', dialog: '', nameCtx: null, removeKey: '', reviewId: '',
-      reviewReadOnly: false, kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }
+      reviewReadOnly: false, kind, aliases: presetAliases(kind), signers: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, created: []
     }, q);
     this.memo = {};
   }
@@ -365,7 +372,7 @@ class Component extends DCLogic {
     if (page === 'member' || page === 'permissions') scope = 'meridian';
     if (page === 'members' && scope !== 'all') scope = scope === 'safe' ? 'all' : 'meridian';
     if (page === 'overview' && scope !== 'all' && ACCOUNT_IDS.indexOf(scope) < 0) scope = 'all';
-    if (page === 'transactions') scope = 'safe';
+    if (page === 'transactions' || page === 'createTransaction') scope = 'safe';
     this.setState({ page, scope: page === 'admin' ? this.state.scope : scope, param }, () => {
       try { window.scrollTo(0, 0); document.querySelectorAll('.app-page, .app-column').forEach((el) => { el.scrollTop = 0; }); } catch (e) {}
     });
@@ -413,6 +420,7 @@ class Component extends DCLogic {
     PAGES.forEach((p) => { show[p] = s.page === p; });
     show.dashboard = s.page === 'overview' && s.scope === 'all';
     show.accountDashboard = s.page === 'overview' && s.scope !== 'all';
+    const notWizard = !show.createTransaction;
     const active = s.page === 'member' ? 'members' : s.page;
     const SAFE_TXS = [
       { id: 'tx5', nonce: 5, tag: 'NSP-7', title: 'Increase the bug bounty ceiling to 1M USDC', fn: 'reportProposalResult', to: RELAY,
@@ -426,7 +434,7 @@ class Component extends DCLogic {
         safeTxHash: '0x14bcc435f49d130d189737f9762feb25c44ef5b886bef833e31a702af6be4748', domainHash: '0xa766932420cc6e9072394bef2c036ad8972c44696fee29397bd5e2c06001f615', messageHash: '0xea00237ef11bd9615a3b6d2629f2c6259d67b19bb94947a1bd739bae3415141c' }
     ];
     const wallet = s.wallet === 'connected';
-    const safeTxs = SAFE_TXS.map((t) => {
+    const safeTxs = SAFE_TXS.concat(s.created).map((t) => {
       const signers = s.signers[t.id] || [];
       return Object.assign({}, t, {
         safe: ACCOUNTS[3].address, nonceText: String(t.nonce), count: signers.length, required: 3,
@@ -436,7 +444,7 @@ class Component extends DCLogic {
     });
     const removeAlias = s.aliases.find((x) => x.address.toLowerCase() + ':' + (x.network || '') === s.removeKey) || null;
     return {
-      yes: true, noRows: [], show, active, scope: s.scope, param: s.param, nav: this.nav, book, aliases: s.aliases,
+      yes: true, noRows: [], show, notWizard, active, scope: s.scope, param: s.param, nav: this.nav, book, aliases: s.aliases,
       // AddressBookProvider: the entries, the ENS resolver, the edit button, and the route's network (getRouteChainId: a workspace
       // account route has its account's network, Ethereum here; the all-accounts and admin routes have none).
       entries: this.entries(), resolve: this.resolver(), edit: this.editAddress,
@@ -461,6 +469,10 @@ class Component extends DCLogic {
       openReview: (id) => this.setState({ reviewId: id, reviewReadOnly: false, dialog: s.wallet === 'connected' ? 'review' : 'connect' }),
       // A Safe dashboard's "Review": the read-only review dialog, which needs no wallet.
       openReadReview: (id) => this.setState({ reviewId: id, reviewReadOnly: true, dialog: 'review' }), reviewReadOnly: !!s.reviewReadOnly,
+      openCreate: () => this.nav('createTransaction'),
+      // The wizard's Done: the new transaction is queued at the next nonce with the creator's signature (the connected owner, index 0);
+      // the Transactions page opens on it. A second one replaces the first (the prototype keeps one created transaction).
+      createTx: (tx) => this.setState((st) => ({ created: [tx], signers: Object.assign({}, st.signers, { [tx.id]: [0] }) }), () => this.nav('transactions')),
       approveTx: (id) => this.setState((st) => { const cur = st.signers[id] || []; return cur.indexOf(0) >= 0 ? null : { signers: Object.assign({}, st.signers, { [id]: cur.concat([0]) }) }; })
     };
   }

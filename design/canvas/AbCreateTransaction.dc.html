@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create transaction with names</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="app-page" onClick="{{onClick}}">
+  <dc-import name="WizardNav" exit-href="#nav:transactions" wizard-name="Create transaction" hint-size="100%,91px"></dc-import>
+  <main class="wizard-main">
+    <form class="wizard-form" onSubmit="{{submitForm}}">
+      <dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
+      <div class="wizard-step">
+        <x-import component-from-global-scope="AbSigningBoundary">
+        <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" contract="{{contract}}" menu-open="{{menuOpen}}" menu-query="{{menuQuery}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
+        </x-import>
+        <div class="wizard-step__footer">
+          <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{alertTitle}}" variant="critical">{{alertText}}</x-import>
+          </sc-if>
+          <sc-if value="{{footerDropdown}}" hint-placeholder-val="{{yes}}">
+            <dc-import name="CreateProposalFlowNext" label="Create transaction" has-back="{{no}}" variant="{{nextVariant}}" on-simulate="{{simulate}}" on-skip="{{skipSimulation}}" hint-size="100%,48px"></dc-import>
+          </sc-if>
+          <sc-if value="{{footerDisabled}}" hint-placeholder-val="{{no}}">
+            <div class="wizard-actions">
+              <div class="wizard-actions__buttons">
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" class-name="invisible">Back</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" icon-right="CHEVRON_RIGHT" type="submit" disabled="{{yes}}">Create transaction</x-import>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </form>
+  </main>
+  <dc-import name="Footer" hint-size="100%,65px"></dc-import>
+</div>
+</x-import>
+<sc-if value="{{dlgContract}}" hint-placeholder-val="{{no}}">
+  <dc-import name="SafeTransactionFlowContractDialog" on-close="{{closeDialog}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<sc-if value="{{dlgAsset}}" hint-placeholder-val="{{no}}">
+  <dc-import name="CreateProposalFlowAssetDialog" open="{{yes}}" account="safe" search="{{assetSearch}}" on-close="{{closeDialog}}" on-search="{{setAssetSearch}}" on-select="{{selectAsset}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<sc-if value="{{dlgSim}}" hint-placeholder-val="{{no}}">
+  <dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="{{simStatus}}" total-actions="{{actionCount}}" timestamp="{{simAt}}" on-close="{{closeDialog}}" on-continue="{{simContinue}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<sc-if value="{{dlgCreate}}" hint-placeholder-val="{{no}}">
+  <dc-import name="AbSafeReviewDialog" tx="{{tx}}" create="{{yes}}" on-close="{{closeDialog}}" on-done="{{done}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"onNav":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// PART of AddressBook.dc.html: Create transaction for the Northstar Council Safe, from "New transaction" on its Transactions page, so the
+// Transfer action can be tried with the address book's names. The wizard is SafeTransactionFlow.dc.html's (built from main; same app
+// sources: workspaceCreateTransactionPage, layoutWizardCreateWorkspaceTransaction, safeCreateTransactionWizard, safeCreateTransactionDialog),
+// reusing its parts (SafeTransactionFlowActions, SafeTransactionFlowContractDialog) and the asset and simulation dialogs.
+// What the branch f/address-book changed in this flow:
+// - safeCreateTransactionWizard and proposalActionsEditList wrap the wizard and the actions being built in the kit's AddressDisplayBoundary
+//   (a decision surface: every address shows its name and full address, no popover). Drawn with AbSigningBoundary, so it follows the
+//   signingAddresses tweak: branch = the boundary, main (default) = addresses inline with names and the contact card;
+// - safeCreateTransactionDialog's definition sets addressDisplayBoundary: true and it shows the branch's review content: drawn with
+//   AbSafeReviewDialog in its create mode (not SafeTransactionFlowDialog, which shows main's review content);
+// - the composer menu's contract group header shows the contract's address through useResolveAddressText (its name when it has one);
+//   SafeTransactionFlowActions draws main's truncated text "0xa0b8…eb48" there (USD Coin has no name in this address book, so the text is
+//   the same).
+// Unchanged by the branch: the Transfer form's Recipient is the kit's AddressInput (transferAssetForm: ENS or 0x…, no address book lookup).
+// Here the page sits inside the address book frame (AddressResolutionProvider, AddressNetworkProvider, the contact card), so every address it
+// draws through AddressOutput shows the workspace's names. Differences from SafeTransactionFlow.dc.html: the close button (X) goes back to the
+// Transactions page (onNav('transactions'), the app's exitPath); an ENS name typed as recipient resolves through the prototype's mock ENS
+// records (book.ensToAddress: nadia.eth, kofi.eth, …), any other *.eth to a sample address; Done hands the created transaction to
+// onCreated(tx), which queues it on the Safe at nonce 8 and opens the Transactions page.
+// Props: book (AddressBook's book), onNav(target), onCreated(tx).
+window.AbSigningBoundary = window.AbSigningBoundary || ((p) => window.__abSigningAddresses === 'branch' ? React.createElement(GovUiKit.AddressDisplayBoundary, null, p.children) : React.createElement(React.Fragment, null, p.children));
+const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
+const USDC = { symbol: 'USDC', name: 'USD Coin', logo: 'assets/mock/token/usdc.svg', address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', balance: 185000, price: 1, decimals: 6 };
+const NEW_ACTION = { amount: '', recipient: '', recipientEdit: false, accepted: null };
+const SAMPLE_ADDRESS = '0x4b3f5d1a0c8e7d2b9a6f1e3c5d7b9a0c2e4f6a8b';
+const hex = (seed, n) => { let h = 2166136261 >>> 0, o = ''; for (let i = 0; o.length < n; i++) { h = Math.imul(h ^ (seed.charCodeAt(i % seed.length) + i), 16777619) >>> 0; o += h.toString(16).padStart(8, '0'); } return o.slice(0, n); };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { submitted: false, touched: {}, actions: [], menuOpen: false, menuQuery: '', contract: false, dlg: null, assetIndex: 0, assetSearch: '', simStatus: 'loading', simAt: null };
+  }
+  // The address a typed ENS name points to, in the prototype's mock records (null: not a known name).
+  ensAddress(name) {
+    const book = this.props.book || {};
+    const t = String(name || '').trim();
+    return (book.ensToAddress && t ? book.ensToAddress(t) : '') || null;
+  }
+  click = (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#nav:"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    if (typeof this.props.onNav === 'function') this.props.onNav(a.getAttribute('href').slice(5));
+  };
+  touch(key) { this.setState((s) => (s.touched[key] ? null : { touched: { ...s.touched, [key]: true } })); }
+  errorsFor(s) {
+    const e = { required: false, invalid: false, actions: [] };
+    s.actions.forEach((a, i) => {
+      const amt = !a.asset || a.amount === '' || a.amount == null ? 'Amount is mandatory.' : !(parseFloat(a.amount) > 0) ? 'Amount is invalid.' : null;
+      e.actions[i] = { asset: !a.asset, amount: amt, recipient: a.accepted ? null : 'Recipient is mandatory.' };
+      if (e.actions[i].asset || e.actions[i].amount === 'Amount is mandatory.' || e.actions[i].recipient) e.required = true;
+      else if (amt) e.invalid = true;
+    });
+    e.status = s.actions.length === 0 ? 'empty' : e.required && e.invalid ? 'invalid-required' : e.required ? 'required' : e.invalid ? 'invalid' : 'valid';
+    return e;
+  }
+  submitForm = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); this.next(); };
+  next = (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const e = this.errorsFor(this.state);
+    if (e.status === 'empty') return;
+    if (e.status !== 'valid') { this.setState({ submitted: true }); return; }
+    this.setState({ dlg: 'create' });
+  };
+  skipSimulation = () => this.next();
+  simulate = () => {
+    const e = this.errorsFor(this.state);
+    if (e.status === 'empty') return;
+    if (e.status !== 'valid') { this.setState({ submitted: true }); return; }
+    clearTimeout(this.simTimer);
+    this.setState({ dlg: 'simulate', simStatus: 'loading' });
+    this.simTimer = setTimeout(() => this.setState({ simStatus: 'success', simAt: Date.now() }), 2000);
+  };
+  simContinue = () => { clearTimeout(this.simTimer); this.setState({ dlg: 'create' }); };
+  componentWillUnmount() { clearTimeout(this.simTimer); }
+  closeDialog = () => { clearTimeout(this.simTimer); this.setState({ dlg: null }); };
+  setAssetSearch = (v) => this.setState({ assetSearch: v });
+  selectAsset = (asset) => {
+    this.patchAction(this.state.assetIndex, (a) => (a.asset && a.asset.address === asset.address ? {} : { asset, amount: '' }));
+    this.setState({ dlg: null });
+  };
+  addContract = () => this.setState({ dlg: null, contract: true });
+  done = () => {
+    const tx = this.buildTx(this.state);
+    this.setState({ dlg: null });
+    if (typeof this.props.onCreated === 'function') this.props.onCreated(tx);
+  };
+  patchAction(i, patch) { this.setState((s) => ({ actions: s.actions.map((a, j) => (j === i ? { ...a, ...(typeof patch === 'function' ? patch(a) : patch) } : a)) })); }
+  actionCallbacks = {
+    openMenu: () => this.setState({ menuOpen: true, menuQuery: '' }),
+    closeMenu: () => this.setState({ menuOpen: false }),
+    query: (v) => this.setState({ menuQuery: v }),
+    pick: (kind) => this.setState((s) => (kind === 'contract'
+      ? { menuOpen: false, dlg: 'contract' }
+      : kind === 'basic-transfer'
+        ? { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: null, locked: false }] }
+        : { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: USDC, locked: true }] })),
+    openAsset: (i) => this.setState({ dlg: 'asset', assetIndex: i, assetSearch: '' }),
+    amount: (i, v) => this.patchAction(i, { amount: v }),
+    max: (i) => this.patchAction(i, (a) => (a.asset ? { amount: String(a.asset.balance) } : {})),
+    recipient: (i, v) => this.patchAction(i, () => {
+      const t = v.trim();
+      const ok = this.ensAddress(t) || (/^0x[0-9a-fA-F]{40}$/.test(t) ? t : /^[\w-]+(\.[\w-]+)*\.eth$/i.test(t) ? SAMPLE_ADDRESS : null);
+      return { recipient: v, accepted: ok };
+    }),
+    accept: (i, v) => this.patchAction(i, (a) => {
+      const known = this.ensAddress(a.recipient);
+      const next = v && v.address ? v.address : known || null;
+      return next === a.accepted ? {} : { accepted: next };
+    }),
+    blur: (i, field) => { this.touch('a' + i + field); if (field === 'recipient') this.patchAction(i, { recipientEdit: false }); },
+    edit: (i) => this.patchAction(i, { recipientEdit: true }),
+    remove: (i) => this.setState((s) => ({ actions: s.actions.filter((a, j) => j !== i), touched: {} })),
+    move: (i, dir) => this.setState((s) => {
+      const j = i + dir; if (j < 0 || j >= s.actions.length) return null;
+      const a = s.actions.slice(); [a[i], a[j]] = [a[j], a[i]]; return { actions: a, touched: {} };
+    }),
+    removeAll: () => this.setState({ actions: [], touched: {}, submitted: false }),
+  };
+  // The Safe transaction, at the next free nonce (8: the queue holds 5-7). One action is a plain call; several are batched into a delegate
+  // call to MultiSendCallOnly. `actions` are the decoded actions the Transactions page lists (one per transfer).
+  buildTx(s) {
+    const isEth = (a) => a.asset && a.asset.symbol === 'ETH';
+    const units = (a) => BigInt(Math.round((parseFloat(a.amount) || 0) * 1e6)) * 10n ** BigInt(Math.max(0, a.asset.decimals - 6));
+    const to = (a) => a.accepted || SAMPLE_ADDRESS;
+    const call = (a) => (isEth(a) ? '' : '0xa9059cbb' + to(a).slice(2).toLowerCase().padStart(64, '0') + units(a).toString(16).padStart(64, '0'));
+    const seed = JSON.stringify(s.actions.map((a) => [a.asset && a.asset.symbol, a.amount, a.accepted]));
+    const one = s.actions.length === 1;
+    const actions = s.actions.filter((a) => a.asset).map((a) => (isEth(a)
+      ? { type: 'Transfer', from: SAFE, to: to(a), value: units(a).toString(), data: '0x', inputData: { function: 'transfer', contract: 'Ether', parameters: [] } }
+      : { type: 'Transfer', from: SAFE, to: a.asset.address, value: '0', data: call(a), selector: '0xa9059cbb',
+        inputData: { function: 'transfer', contract: a.asset.name, parameters: [{ name: 'to', type: 'address', value: to(a) }, { name: 'value', type: 'uint256', value: units(a).toString() }] } }));
+    return {
+      id: 'tx8', nonce: 8, nonceText: '8', tag: '', title: 'Safe transaction', actions,
+      fn: one ? (isEth(s.actions[0]) ? 'Transfer' : 'transfer') : 'multiSend',
+      to: one ? (isEth(s.actions[0]) ? to(s.actions[0]) : s.actions[0].asset.address) : '0x9641d764fc13c8B624c04430C7356C1C7C8102e2',
+      value: one && isEth(s.actions[0]) ? units(s.actions[0]).toString() : '0',
+      data: one ? (isEth(s.actions[0]) ? '0x' : call(s.actions[0])) : '0x8d80ff0a' + s.actions.map((a) => call(a) || to(a).slice(2).toLowerCase()).join('').slice(0, 120) + '…',
+      safe: SAFE, domainHash: '0x' + hex('d' + SAFE, 64), messageHash: '0x' + hex('m' + seed, 64), safeTxHash: '0x' + hex('t' + seed, 64),
+    };
+  }
+  renderVals() {
+    const s = this.state, e = this.errorsFor(s);
+    const shown = (key) => s.submitted || !!s.touched[key];
+    const showAlert = s.submitted && e.status !== 'valid' && e.status !== 'empty';
+    const alertKey = { required: 'Missing data', invalid: 'Invalid data', 'invalid-required': 'Missing and invalid data' };
+    const alertDesc = {
+      required: 'Some inputs are missing. Fill out all mandatory fields to proceed.',
+      invalid: 'Some values are invalid. Review and fix them to proceed.',
+      'invalid-required': 'Some inputs are missing or invalid. Fix them to proceed.',
+    };
+    const actionsView = s.actions.map((a, i) => {
+      const known = !!a.accepted && !!this.ensAddress(a.recipient);
+      const er = e.actions[i] || {};
+      return {
+        asset: a.asset, locked: !!a.locked, amount: a.amount, recipient: a.recipient, recipientAddress: a.accepted || undefined,
+        recipientResolved: known && !a.recipientEdit, recipientEdit: a.recipientEdit,
+        errors: { asset: s.submitted && !!er.asset, amount: a.asset && shown('a' + i + 'amount') ? er.amount : null, recipient: shown('a' + i + 'recipient') ? er.recipient : null },
+      };
+    });
+    const empty = s.actions.length === 0;
+    return {
+      yes: true, no: false, one: 1, onClick: this.click,
+      actionsView, contract: s.contract, menuOpen: s.menuOpen, menuQuery: s.menuQuery, actionCallbacks: this.actionCallbacks,
+      showAlert, alertTitle: alertKey[e.status], alertText: alertDesc[e.status],
+      footerDropdown: !empty, footerDisabled: empty, nextVariant: showAlert ? 'critical' : 'primary',
+      submitForm: this.submitForm, simulate: this.simulate, skipSimulation: this.skipSimulation, simContinue: this.simContinue,
+      simStatus: s.simStatus, simAt: s.simAt, actionCount: s.actions.length,
+      assetSearch: s.assetSearch, setAssetSearch: this.setAssetSearch, selectAsset: this.selectAsset,
+      dlgContract: s.dlg === 'contract', dlgCreate: s.dlg === 'create', dlgAsset: s.dlg === 'asset', dlgSim: s.dlg === 'simulate',
+      closeDialog: this.closeDialog, addContract: this.addContract, done: this.done,
+      tx: s.dlg === 'create' ? this.buildTx(s) : {},
+    };
+  }
+}
+</script>
+</body>
+</html>

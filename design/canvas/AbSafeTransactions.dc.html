@@ -20,7 +20,7 @@
       <header class="page-main__header">
         <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Transactions</x-import>
         <sc-if value="{{connected}}" hint-placeholder-val="{{true}}">
-          <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" href="SafeTransactionFlow.dc.html">New transaction</x-import>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{create}}">New transaction</x-import>
         </sc-if>
       </header>
       <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
@@ -116,6 +116,36 @@
 <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{s2.simEnabled}}" is-loading="{{s2.simulating}}" last-simulation="{{s2.lastSimulation}}" on-simulate="{{s2.simulate}}"></x-import>
 <x-import component-from-global-scope="AbSigningBoundary"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{s2.action}}" action-function-selector="{{s2.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></x-import>
 </div></x-import></x-import></sc-if>
+<sc-if value="{{s3.on}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="{{s3.id}}"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{s3.identifier}}</span></div><p class="ws-summary__description">{{s3.date}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{s3.statusLabel}}" variant="info" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<x-import component-from-global-scope="AbSigningBoundary">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{s3.progressDescription}}" show-status="{{s3.showStatus}}" threshold-indicator="{{s3.threshold}}" value="{{s3.progress}}" variant="neutral"></x-import></x-import>
+<sc-if value="{{s3.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{s3.waitingTitle}}" variant="warning"><p>{{s3.waitingText}}</p></x-import></div></sc-if>
+<div class="ws-sv-actions">
+<sc-if value="{{s3.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{s3.review}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{s3.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+<sc-if value="{{s3.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{s3.executeDisabled}}" on-click="{{noop}}">Execute Safe transaction</x-import></sc-if>
+<x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{noop}}">Reject transaction</x-import>
+</div>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes"><x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Confirmations" items-count="{{s3.voteCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{s3.a0}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" vote-indicator="approve" voter="{{s3.v0}}"></x-import></sc-if>
+<sc-if value="{{s3.a1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" vote-indicator="approve" voter="{{s3.v1}}"></x-import></sc-if>
+<sc-if value="{{s3.a2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" vote-indicator="approve" voter="{{s3.v2}}"></x-import></sc-if>
+<sc-if value="{{s3.a3}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" vote-indicator="approve" voter="{{s3.v3}}"></x-import></sc-if>
+<sc-if value="{{s3.a4}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" vote-indicator="approve" voter="{{s3.v4}}"></x-import></sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Details" settings="{{settings}}"></x-import>
+</x-import></x-import>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{s3.actionCount}}" is-enabled="{{s3.simEnabled}}" is-loading="{{s3.simulating}}" last-simulation="{{s3.lastSimulation}}" on-simulate="{{s3.simulate}}"></x-import>
+<x-import component-from-global-scope="AbSigningBoundary"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{s3.actionCount}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><sc-for list="{{s3.actions}}" as="act" hint-placeholder-count="1"><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{act.action}}" action-function-selector="{{act.selector}}" chain-id="{{one}}" index="{{act.index}}" read-only="{{yes}}"></x-import></sc-for></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></x-import>
+</div></x-import></x-import></sc-if>
 </x-import>
         </x-import>
         <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
@@ -152,15 +182,15 @@
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"wallet":{"editor":null},"onReview":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"book":{"editor":null},"txs":{"editor":null},"wallet":{"editor":null},"onReview":{"editor":null},"onCreate":{"editor":null},"$preview":{"width":1440,"height":1400}}'>
 // PART of AddressBook.dc.html: the Transactions page of the Northstar Council Safe's scope on branch f/address-book. The page and its
 // Safe rows are WsTransactions.dc.html's (built from main): apps/app modules/workspace/components/workspaceTransactionList (DataList +
 // Accordion; no type toggles: the mock rows are all executions, and the toggles show only for more than one type),
 // workspaceTransactionListItem (header: avatar, account name, NCS-<nonce>, the queued date, Active / Executable tag; content: the
 // voting card, the simulation, the decoded action), modules/safe/components/safeTransactionVoting (Breakdown / Votes / Settings tabs,
 // Approve transaction / Approved / Execute Safe transaction, Reject transaction), workspaceSafeTransactionsAsideCard ->
-// workspaceSafeAsideCard (title, description, stats, Chain, Address, View on Octav). "New transaction" shows with a wallet (it leaves
-// for SafeTransactionFlow.dc.html, as in WsTransactions).
+// workspaceSafeAsideCard (title, description, stats, Chain, Address, View on Octav). "New transaction" shows with a wallet and calls
+// onCreate() (AddressBook opens AbCreateTransaction; WsTransactions leaves for SafeTransactionFlow.dc.html).
 // What the branch changed, and so what differs from WsTransactions:
 // - SafeTransactionVoting is wrapped in the kit's AddressDisplayBoundary: in the Votes tab each signer is the kit's
 //   VoteDataListItem.Structure (voter { address }, voteIndicator "approve", no href: SafeMultisigVoteListView as SafeTransactionVoting
@@ -171,18 +201,19 @@
 // - The decoded actions (TransactionExecutionActions) are under AddressDisplayBoundary too: the kit's ProposalActions of this branch.
 // - The aside's Address row (workspaceSafeAsideCard) is an on-chain DefinitionList row: the kit's AddressOutput with the Safe's name and
 //   its popover, linked to the Safe app, with copyValue.
-// The rows: the prototype's three queued transactions (nonces 5-7; the Safe's current nonce is 5, threshold 3 of 5). "Approve
+// The rows: the prototype's three queued transactions (nonces 5-7; the Safe's current nonce is 5, threshold 3 of 5), and a fourth
+// (nonce 8, slot s3) once one is created in AbCreateTransaction: its decoded transfers come with it (t.actions), it opens first. "Approve
 // transaction" calls onReview(id) (AbSafeReviewDialog). Execute Safe transaction and Reject transaction are inert (their dialogs are not
 // part of this prototype; WsTransactions.dc.html has them). The first row starts open.
 // Props: book, txs (id, nonce, fn, to, data, safeTxHash, count, required, ...), wallet ('connected' or not; missing = connected),
-// onReview(id).
+// onReview(id), onCreate().
 // DESIGN CHANGE (not in the branch code): a definition row whose term is an address (DAO address, Address, Plugin address, Safe
 // address) shows the address (AddressOutput addressOnly, linked), not the name it resolves to; party rows keep the resolved name.
 // Tweak signingAddresses (AddressBook): branch = the kit's AddressDisplayBoundary (name and full address, no popover, as on the branch);
 // main (default) = no boundary, addresses render inline as everywhere else (as on main, with the address book's names and the card).
 window.AbSigningBoundary = window.AbSigningBoundary || ((p) => window.__abSigningAddresses === 'branch' ? React.createElement(GovUiKit.AddressDisplayBoundary, null, p.children) : React.createElement(React.Fragment, null, p.children));
 class Component extends DCLogic {
-  state = { open: 'tx5', simulating: {}, simAt: {} };
+  state = { open: (Array.isArray(this.props && this.props.txs) && this.props.txs.some((t) => t.id === 'tx8')) ? 'tx8' : 'tx5', simulating: {}, simAt: {} };
   timers = [];
   componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
   simulate = (id) => () => {
@@ -196,7 +227,7 @@ class Component extends DCLogic {
     // The owners who signed before the prototype starts (AddressBook.dc.html state.signers); the connected owner (index 0) joins once
     // they approve, which raises the count the prototype passes.
     const SIGNERS = { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] };
-    const QUEUED_DAYS = { tx5: 4, tx6: 2, tx7: 1 };
+    const QUEUED_DAYS = { tx5: 4, tx6: 2, tx7: 1, tx8: 0 };
     const CURRENT_NONCE = 5;
     const OWNER_COUNT = 5;
     const day = 24 * 3600000;
@@ -227,7 +258,7 @@ class Component extends DCLogic {
       return Object.assign(votes, {
         on: true, id: t.id,
         identifier: 'NCS-' + t.nonce,
-        date: kit.formatterUtils.formatDate(Date.now() - (QUEUED_DAYS[t.id] || 1) * day, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+        date: kit.formatterUtils.formatDate(Date.now() - (QUEUED_DAYS[t.id] ?? 1) * day, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
         statusLabel: awaiting ? 'Active' : 'Executable',
         progress: (count / OWNER_COUNT) * 100, threshold: (required / OWNER_COUNT) * 100, showStatus: awaiting,
         progressDescription: { value: count, text: 'of ' + OWNER_COUNT + ' members' },
@@ -237,17 +268,20 @@ class Component extends DCLogic {
         canExecute: !awaiting, executeDisabled: waiting,
         review: () => { if (typeof this.props.onReview === 'function') this.props.onReview(t.id); },
         voteCount: count, action, selector: d.slice(0, 10),
+        // A created transaction: its own decoded transfers, listed one by one.
+        actions: (t.actions || [action]).map((a, k) => ({ action: a, selector: a.selector, index: k })), actionCount: (t.actions || [action]).length,
         simEnabled: Date.now() - lastRun > 10 * 60000, simulating: !!this.state.simulating[t.id], simulate: this.simulate(t.id),
         lastSimulation: { status: 'success', timestamp: lastRun, url: 'https://dashboard.tenderly.co/' }
       });
     };
-    const rows = [row(txs[0]), row(txs[1]), row(txs[2])];
+    const rows = [row(txs[0]), row(txs[1]), row(txs[2]), row(txs[3])];
     const count = rows.filter((r) => r.on).length;
-    const newest = Math.min.apply(null, txs.map((t) => QUEUED_DAYS[t.id] || 1).concat([99]));
+    const newest = Math.min.apply(null, txs.map((t) => QUEUED_DAYS[t.id] ?? 1).concat([99]));
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, six: 6, pageSize: 20, mdSize: { md: 'md' },
       noop: () => undefined, book: this.props.book, connected,
-      s0: rows[0], s1: rows[1], s2: rows[2], count,
+      s0: rows[0], s1: rows[1], s2: rows[2], s3: rows[3], count,
+      create: () => { if (typeof this.props.onCreate === 'function') this.props.onCreate(); },
       lastActivity: count > 0 ? kit.formatterUtils.formatDate(Date.now() - newest * day, { format: kit.DateFormat.RELATIVE }) || '-' : '-',
       safeAddress: SAFE, octav: 'https://pro.octav.fi/?addresses=' + SAFE,
       // workspaceSafeAsideCard: the Address row links to the Safe app (safeAppAccountUrl).

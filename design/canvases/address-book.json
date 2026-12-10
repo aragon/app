@@ -166,7 +166,7 @@
         }
     },
     "canvas": "https://claude.ai/artifact/EY8dTuibquqffbyFM9AKQn",
-    "canvasVersion": "1796745753-21b9",
+    "canvasVersion": "1796903349-842c",
     "base": "f/address-book",
     "sourceCommit": "b32133bd702a562ac02aafd06f193e15c386bdef",
     "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
@@ -186,6 +186,6 @@
         "note": "bundle.js and bundle.css on this canvas are built from this branch (packages/gov-ui-kit dist, f/address-book b32133b) as a window.GovUiKit IIFE with React, ReactDOM, react-hook-form and the jsx runtime mapped to the page globals; the other kit files are the design system artifact copy.",
         "bundleSha256": "b13a37577d98b4ee748ddc9ae862e640e54daa0ac0be1c31964dc4fc223d2a76"
     },
-    "canvasDigest": "f77b6bad5a1675daa6a7aa5afbf7d12ec0378f40763a43213296740b6f1f3264",
+    "canvasDigest": "220c9f0ddf8113c4b786848f501d9ca7c68e9340b74c7f1043443a798fe1be17",
     "branch": "claude/kind-ptolemy-886uiq"
 }
