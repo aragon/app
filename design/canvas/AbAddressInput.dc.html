@@ -28,7 +28,7 @@
 // window.__abPickerBook, as the Transfer form has no book) and passes recipientField 'picker' to SafeTransactionFlowActions. On its own
 // frame the part shows the field open with sample data. AddressBook's tweak recipientField: kit (the branch's AddressInput) | picker (this).
 // Built from what exists:
-// - the field is the kit's InputContainer (label, help text, alert, border, focus), with the kit's input classes, Button (chevron, clear),
+// - the field is the kit's InputContainer (label, help text, alert, border, focus), with the kit's input classes, an Icon chevron, Button (clear),
 //   MemberAvatar and AddressOutput (the picked address, which opens the contact card);
 // - the open list is the app's AutocompleteInput menu, the one of "+ Action" (apps/app shared/components/forms/autocompleteInput:
 //   autocompleteInputMenu, autocompleteInputGroup, autocompleteInputItem, keyboardShortcut), drawn with app.css's transcription of its
@@ -38,12 +38,12 @@
 //   highlight of the typed text and the picked recipient's row; all of them use the kit's tokens.
 // Sections (no tabs; each is a group, empty ones are left out):
 // 1. Recent: the last addresses typed or picked in any address field (global, not only this one), first 5; named when a name is known,
-//    otherwise the address alone. The active row can be removed (×).
+//    otherwise the address alone. On the active row, hovering the ↵ key turns it into × (remove from recent).
 // 2. The current workspace's address book (Meridian Ecosystem): its saved names, A–Z.
 // 3+. Each other workspace on this device (Lumen Labs, Northwind; Kiln with entries=warnings): its saved names, A–Z.
 // While typing, every section is filtered by name and address (3+ hex characters), the typed text highlighted, and two more groups can
 // show: ENS (the prototype's mock records matching the text) and Address (a full 0x address no row holds: "Use this address").
-// ↑ ↓ move, Enter picks, Escape closes. Picked: avatar, name and the address (AddressOutput) in the field, × clears and reopens the list.
+// ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the address (AddressOutput) in the field, × clears and reopens the list.
 // onChange(text) then onAccept({ address, name }), as the kit's AddressInput does.
 // Not built: networks (every address here is on Ethereum), paste and copy buttons, the "Added by" line of a contact.
 (() => {
@@ -90,6 +90,7 @@
     const [active, setActive] = React.useState(0);
     const inputRef = React.useRef(null);
     const wrapRef = React.useRef(null);
+    const menuRef = React.useRef(null);
     const q = query.trim().toLowerCase();
     const typing = q.length > 0;
     const showChip = !!acceptedAddress && !editing;
@@ -106,8 +107,8 @@
     const listed = (address) => dir.recents.concat(dir.own, dir.others.flatMap((w) => w.rows)).some((r) => same(r.address, address));
     const groups = [
       { id: 'recent', name: 'Recent', info: 'Any address field', rows: dir.recents.filter((e) => matches(e, q)) },
-      { id: 'own', name: dir.workspace, info: 'This workspace', rows: dir.own.filter((e) => matches(e, q)) }
-    ].concat(dir.others.map((w, k) => ({ id: 'other' + k, name: w.name, info: 'Other workspace', rows: w.rows.filter((e) => matches(e, q)) })));
+      { id: 'own', name: dir.workspace, info: 'Current workspace', rows: dir.own.filter((e) => matches(e, q)) }
+    ].concat(dir.others.map((w, k) => ({ id: 'other' + k, name: w.name, info: '', rows: w.rows.filter((e) => matches(e, q)) })));
     if (typing) {
       groups.push({ id: 'ens', name: 'ENS', info: 'Primary names', rows: dir.ens.filter((e) => matches(e, q) && !listed(e.address)) });
       const t = query.trim();
@@ -116,6 +117,14 @@
     const shown = groups.filter((g) => g.rows.length);
     const flat = shown.flatMap((g) => g.rows);
     const at = Math.min(active, Math.max(0, flat.length - 1));
+    // Keep the active row in view as ↑ ↓ move through the list.
+    React.useEffect(() => {
+      const el = open && menuRef.current && menuRef.current.querySelector('[aria-selected="true"]');
+      // The first row of a group brings its header into view too.
+      const g = el && el.parentElement && el.parentElement.firstElementChild === el.previousElementSibling ? el.parentElement : el;
+      if (at === 0 && menuRef.current) menuRef.current.scrollTop = 0;
+      else if (g) g.scrollIntoView({ block: 'nearest' });
+    }, [at, open, q]);
     const ensMiss = typing && /\.eth$/i.test(q) && !dir.ens.some((e) => e.name.toLowerCase() === q);
 
     const pick = (e) => {
@@ -162,15 +171,19 @@
           h('p', { className: 'autocomplete-item__name ab-ai__name' }, e.use ? 'Use this address' : e.name ? hit(e.name, q) : addrHit(e.address, q))),
         h('span', { className: 'autocomplete-item__trail' },
           (e.name || e.use) ? h('span', { className: 'autocomplete-item__info' + (on ? ' ab-ai__info--active' : '') }, e.use ? short(e.address) : addrHit(e.address, q)) : null,
-          e.recent && on ? h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'CLOSE', 'aria-label': 'Remove from recent', onMouseDown: (ev) => ev.preventDefault(), onClick: (ev) => removeRecent(e, ev) }) : null,
-          on ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
+          // A recent row's ↵ turns into × on hover: a click there removes it from recent instead of picking it.
+          on && e.recent
+            ? h('button', { type: 'button', className: 'keyboard-shortcut ab-ai__key', 'aria-label': 'Remove from recent', title: 'Remove from recent', onMouseDown: (ev) => ev.preventDefault(), onClick: (ev) => removeRecent(e, ev) },
+                h('span', { className: 'ab-ai__key-enter' }, '↵'), h('span', { className: 'ab-ai__key-remove' }, h(K.Icon, { icon: 'CLOSE', size: 'sm' })))
+            : on ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
     };
     // autocompleteInputGroup: name, a rule, info, a short rule.
     const header = (g) => h('div', { className: 'autocomplete-group__header' },
       h('p', { className: 'autocomplete-group__name' }, g.name), h('hr', { className: 'autocomplete-group__rule' }),
-      h('p', { className: 'autocomplete-group__info' }, g.info), h('hr', { className: 'autocomplete-group__rule autocomplete-group__rule--end' }));
+      // Another workspace's group has no info text: its name and the rule only.
+      g.info ? h('p', { className: 'autocomplete-group__info' }, g.info) : null, g.info ? h('hr', { className: 'autocomplete-group__rule autocomplete-group__rule--end' }) : null);
     const menu = h('div', { className: 'autocomplete-menu ab-ai__menu', role: 'listbox', style: rect ? { top: rect.top, left: rect.left, width: rect.width } : { visibility: 'hidden' }, onMouseDown: (ev) => ev.preventDefault() },
-      h('div', { className: 'autocomplete-menu__list' },
+      h('div', { className: 'autocomplete-menu__list', ref: menuRef },
         flat.length === 0
           ? h('p', { className: 'ab-ai__empty' }, ensMiss ? 'No ENS name found for “' + query.trim() + '”.' : typing ? 'No matches. Paste a full address or an ENS name.' : 'No addresses yet.')
           : shown.map((g) => h('div', { key: g.id, className: 'autocomplete-group' }, header(g), g.rows.map(item)))),
@@ -191,7 +204,7 @@
             role: 'combobox', 'aria-expanded': open, onFocus: () => setOpen(true), onChange: (ev) => type(ev.target.value), onKeyDown: key,
             onBlur: () => { setOpen(false); if (acceptedAddress) setEditing(false); onBlur && onBlur(); }
           }),
-          h('span', { key: 'c', className: 'ab-ai__chevron' }, h(K.Button, { variant: 'tertiary', size: 'sm', iconLeft: open ? 'CHEVRON_UP' : 'CHEVRON_DOWN', 'aria-label': open ? 'Close list' : 'Open list', onMouseDown: (ev) => ev.preventDefault(), onClick: () => { setOpen(!open); inputRef.current && inputRef.current.focus(); } }))
+          h('span', { key: 'c', className: 'ab-ai__chevron', 'aria-hidden': true, onMouseDown: (ev) => ev.preventDefault(), onClick: () => { setOpen(!open); inputRef.current && inputRef.current.focus(); } }, h(K.Icon, { icon: open ? 'CHEVRON_UP' : 'CHEVRON_DOWN', size: 'md' }))
         ];
     const isOpen = open && !showChip;
     return h('div', { className: 'ab-ai', ref: wrapRef },

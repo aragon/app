@@ -372,7 +372,12 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 .ab-ai-demo { padding: 32px; max-width: 640px; }
 .ab-ai__wrapper { align-items: center; }
 .ab-ai__input { min-width: 0; }
-.ab-ai__chevron { display: flex; flex-shrink: 0; padding-right: var(--guk-space-x-inset-tight); }
+.ab-ai__chevron { display: flex; flex-shrink: 0; align-items: center; padding-right: var(--guk-space-x-inset-item-flat--fixed-12); color: var(--guk-text-surface-secondary); cursor: pointer; }
+.ab-ai__key { padding: 0; cursor: pointer; }
+.ab-ai__key-remove { display: none; }
+.ab-ai__key-remove svg { width: 12px; height: 12px; }
+.ab-ai__key:hover .ab-ai__key-enter { display: none; }
+.ab-ai__key:hover .ab-ai__key-remove { display: flex; }
 .ab-ai__menu { position: fixed; right: auto; z-index: 50; }
 .ab-ai__lead { gap: var(--guk-space-gap-related--fixed-8); }
 .ab-ai__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--guk-text-surface-primary); }
