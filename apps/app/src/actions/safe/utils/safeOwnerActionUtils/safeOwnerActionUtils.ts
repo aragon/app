@@ -1,5 +1,10 @@
 import { addressUtils, invariant } from '@aragon/gov-ui-kit';
-import { encodeFunctionData, type Hex, zeroAddress } from 'viem';
+import {
+    encodeFunctionData,
+    type Hex,
+    toFunctionSelector,
+    zeroAddress,
+} from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import { safeActionTypeAbi } from '../../constants/safeActionTypeAbi';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
@@ -12,6 +17,16 @@ import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
 import { SafeOwnerActionError } from '../../types/enum/safeOwnerActionError';
 import type { SafeOwnerAction } from '../../types/safeOwnerAction';
+
+const ownerChangeAbis = [
+    addOwnerWithThresholdAbi,
+    removeOwnerAbi,
+    swapOwnerAbi,
+];
+
+const ownerChangeSelectors = ownerChangeAbis.map((abi) =>
+    toFunctionSelector(abi).toLowerCase(),
+);
 
 /**
  * Owners and threshold of a Safe.
@@ -263,6 +278,41 @@ class SafeOwnerActionUtils {
             default:
                 return undefined;
         }
+    };
+
+    /**
+     * Checks whether an action calls an owner function of the Safe without being one of the Safe owner actions, e.g.
+     * an imported action, a contract call or raw calldata. The replay cannot follow such a call, so the owners it
+     * leaves are unknown.
+     * @param action - Action to check.
+     * @param safeAddress - Address of the Safe.
+     * @returns True when the action changes the owners of the Safe outside the Safe owner actions.
+     */
+    isUntrackedOwnerCall = (
+        action: Pick<IProposalAction, 'type' | 'to'> &
+            Partial<Pick<IProposalAction, 'data' | 'inputData'>>,
+        safeAddress: string,
+    ): boolean => {
+        const isOwnerAction = Object.values(SafeActionType).includes(
+            action.type as SafeActionType,
+        );
+
+        if (
+            isOwnerAction ||
+            !addressUtils.isAddressEqual(action.to, safeAddress)
+        ) {
+            return false;
+        }
+
+        const selector = action.data?.slice(0, 10).toLowerCase();
+        const isOwnerSelector =
+            selector != null && ownerChangeSelectors.includes(selector);
+        // A contract call only has its calldata once prepared, so its function is checked too.
+        const isOwnerFunction = ownerChangeAbis.some(
+            ({ name }) => name === action.inputData?.function,
+        );
+
+        return isOwnerSelector || isOwnerFunction;
     };
 
     /**

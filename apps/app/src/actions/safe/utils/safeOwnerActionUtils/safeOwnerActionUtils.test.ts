@@ -1,9 +1,18 @@
-import { decodeFunctionData, getAddress, type Hex, zeroAddress } from 'viem';
+import {
+    decodeFunctionData,
+    encodeFunctionData,
+    getAddress,
+    type Hex,
+    zeroAddress,
+} from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
 import { generateProposalAction } from '@/modules/governance/testUtils';
 import { safeActionTypeAbi } from '../../constants/safeActionTypeAbi';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
-import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
+import {
+    addOwnerWithThresholdAbi,
+    safeOwnerManagerAbi,
+} from '../../constants/safeOwnerManagerAbi';
 import { buildBackendSafeOwnerAction } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeNewOwnerError } from '../../types/enum/safeNewOwnerError';
@@ -540,6 +549,69 @@ describe('safeOwnerActionUtils', () => {
                     initialState.owners,
                 ),
             ).toThrow();
+        });
+    });
+
+    describe('isUntrackedOwnerCall', () => {
+        const addOwnerData = encodeFunctionData({
+            abi: [addOwnerWithThresholdAbi],
+            args: [ownerD, BigInt(1)],
+        });
+
+        it('detects an action of another type calling an owner function of the Safe by its selector', () => {
+            const action = {
+                type: 'Unknown',
+                to: safeAddress,
+                data: addOwnerData,
+            };
+
+            expect(
+                safeOwnerActionUtils.isUntrackedOwnerCall(action, safeAddress),
+            ).toBe(true);
+        });
+
+        it('detects a contract call to an owner function of the Safe by its function name', () => {
+            const action = {
+                type: 'Unknown',
+                to: safeAddress,
+                data: '',
+                inputData: {
+                    function: 'swapOwner',
+                    contract: 'Safe',
+                    parameters: [],
+                },
+            };
+
+            expect(
+                safeOwnerActionUtils.isUntrackedOwnerCall(action, safeAddress),
+            ).toBe(true);
+        });
+
+        it('ignores the Safe owner actions, which the replay follows', () => {
+            const action = {
+                type: SafeActionType.ADD_OWNER,
+                to: safeAddress,
+                data: addOwnerData,
+            };
+
+            expect(
+                safeOwnerActionUtils.isUntrackedOwnerCall(action, safeAddress),
+            ).toBe(false);
+        });
+
+        it('ignores calls to another address and other functions of the Safe', () => {
+            expect(
+                safeOwnerActionUtils.isUntrackedOwnerCall(
+                    { type: 'Unknown', to: ownerA, data: addOwnerData },
+                    safeAddress,
+                ),
+            ).toBe(false);
+            expect(
+                safeOwnerActionUtils.isUntrackedOwnerCall(
+                    { type: 'Unknown', to: safeAddress, data: '0x12345678' },
+                    safeAddress,
+                ),
+            ).toBe(false);
         });
     });
 });

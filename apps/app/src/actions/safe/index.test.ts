@@ -42,14 +42,4 @@ describe('initSafeActionViews', () => {
             );
         },
     );
-
-    it('registers no create component, keeping the create forms in the Safe composer', () => {
-        for (const type of Object.values(SafeActionType)) {
-            const selector = toFunctionSelector(safeActionTypeAbi[type]);
-
-            expect(
-                actionViewRegistry.getViewBySelector(selector)?.componentCreate,
-            ).toBeUndefined();
-        }
-    });
 });

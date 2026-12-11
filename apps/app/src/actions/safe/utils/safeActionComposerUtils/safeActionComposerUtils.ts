@@ -16,10 +16,6 @@ export interface IGetSafeActionsParams {
      */
     safeAddress: string;
     /**
-     * Name of the Safe, used as the name of the actions group. Defaults to a generic label.
-     */
-    safeName?: string;
-    /**
      * Translation function.
      */
     t: TranslationFunction;
@@ -47,7 +43,7 @@ const safeActionItems = [
 
 class SafeActionComposerUtils {
     /**
-     * Returns the actions the action composer offers for a Safe: one group, named after the Safe, with its owner
+     * Returns the actions the action composer offers for a Safe: one "Safe" group, with its owner
      * actions, and the components editing them.
      * @param params - Safe the actions are composed for and translation function.
      * @returns Composer items, group and components of the Safe actions.
@@ -55,11 +51,12 @@ class SafeActionComposerUtils {
     getActions = (
         params: IGetSafeActionsParams,
     ): IActionComposerAccountActions => {
-        const { safeAddress, safeName, t } = params;
+        const { safeAddress, t } = params;
 
+        // The group header shows the Safe's address, resolved to its name, next to the fixed group name.
         const group = {
             id: safeAddress,
-            name: safeName ?? t(`${translationKey}.groupName`),
+            name: t(`${translationKey}.groupName`),
             address: safeAddress,
             indexData: [safeAddress],
         };

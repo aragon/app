@@ -12,7 +12,7 @@ describe('safeActionComposerUtils', () => {
         const safeAddress = '0x00000000000000000000000000000000000000f1';
         const t = (key: string) => key;
 
-        it('returns one group named after the Safe', () => {
+        it('returns one fixed-name group for the Safe', () => {
             const { groups } = safeActionComposerUtils.getActions({
                 safeAddress,
                 t,
@@ -26,16 +26,6 @@ describe('safeActionComposerUtils', () => {
                     indexData: [safeAddress],
                 },
             ]);
-        });
-
-        it('names the group after the Safe when its name is known', () => {
-            const { groups } = safeActionComposerUtils.getActions({
-                safeAddress,
-                safeName: 'Treasury',
-                t,
-            });
-
-            expect(groups[0].name).toEqual('Treasury');
         });
 
         it('returns the owner actions in the Safe group, sent from and to the Safe', () => {

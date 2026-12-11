@@ -1,9 +1,17 @@
 import { renderHook } from '@testing-library/react';
-import { decodeFunctionData, getAddress, type Hex } from 'viem';
+import {
+    decodeFunctionData,
+    encodeFunctionData,
+    getAddress,
+    type Hex,
+} from 'viem';
 import * as wagmiActions from 'wagmi/actions';
 import * as createProposalForm from '@/modules/governance/components/createProposalForm';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
-import { safeOwnerManagerAbi } from '../../constants/safeOwnerManagerAbi';
+import {
+    addOwnerWithThresholdAbi,
+    safeOwnerManagerAbi,
+} from '../../constants/safeOwnerManagerAbi';
 import { buildSafeOwnerFormAction } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { useSafeOwnerActionPrepare } from './useSafeOwnerActionPrepare';
@@ -17,7 +25,7 @@ describe('useSafeOwnerActionPrepare hook', () => {
         createProposalForm,
         'useCreateProposalFormContext',
     );
-    const readContractsSpy = jest.spyOn(wagmiActions, 'readContracts');
+    const readContractSpy = jest.spyOn(wagmiActions, 'readContract');
 
     const safeAddress = getAddress(
         '0x00000000000000000000000000000000000000f1',
@@ -39,12 +47,12 @@ describe('useSafeOwnerActionPrepare hook', () => {
         } as unknown as ReturnType<
             typeof createProposalForm.useCreateProposalFormContext
         >);
-        readContractsSpy.mockResolvedValue([[ownerA, ownerB], BigInt(2)]);
+        readContractSpy.mockResolvedValue([ownerA, ownerB]);
     });
 
     afterEach(() => {
         useCreateProposalFormContextSpy.mockReset();
-        readContractsSpy.mockReset();
+        readContractSpy.mockReset();
         addPrepareAction.mockReset();
     });
 
@@ -64,7 +72,7 @@ describe('useSafeOwnerActionPrepare hook', () => {
         return addPrepareAction.mock.calls[0][1];
     };
 
-    it('reads the owners and threshold of the Safe the action targets, on its chain', async () => {
+    it('reads the owners of the Safe the action targets, on its chain', async () => {
         const prepareAction = getPrepareAction();
         const action = buildAction(SafeActionType.REMOVE_OWNER, {
             prevOwner: '',
@@ -74,21 +82,12 @@ describe('useSafeOwnerActionPrepare hook', () => {
 
         await prepareAction(action, { actions: [action], index: 0 });
 
-        expect(readContractsSpy).toHaveBeenCalledWith(
+        expect(readContractSpy).toHaveBeenCalledWith(
             {},
             expect.objectContaining({
-                contracts: [
-                    expect.objectContaining({
-                        chainId: 1,
-                        address: safeAddress,
-                        functionName: 'getOwners',
-                    }),
-                    expect.objectContaining({
-                        chainId: 1,
-                        address: safeAddress,
-                        functionName: 'getThreshold',
-                    }),
-                ],
+                chainId: 1,
+                address: safeAddress,
+                functionName: 'getOwners',
             }),
         );
     });
@@ -186,6 +185,32 @@ describe('useSafeOwnerActionPrepare hook', () => {
             prepareAction(action, { actions: [action], index: 0 }),
         ).rejects.toThrow(
             'app.actions.safe.safeOwnerActionError.INCOMPLETE (number=1)',
+        );
+    });
+
+    it('throws when a preceding action changes the owners without being a Safe owner action', async () => {
+        const prepareAction = getPrepareAction();
+        const importedAction = {
+            type: 'Unknown',
+            to: safeAddress,
+            data: encodeFunctionData({
+                abi: [addOwnerWithThresholdAbi],
+                args: [ownerD, BigInt(1)],
+            }),
+        };
+        const removeAction = buildAction(SafeActionType.REMOVE_OWNER, {
+            prevOwner: '',
+            owner: ownerA,
+            _threshold: '1',
+        });
+
+        await expect(
+            prepareAction(removeAction, {
+                actions: [importedAction, removeAction],
+                index: 1,
+            }),
+        ).rejects.toThrow(
+            'app.actions.safe.safeOwnerActionError.UNTRACKED_OWNER_CALL (number=1)',
         );
     });
 });

@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import * as createProposalForm from '@/modules/governance/components/createProposalForm';
 import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generators/safeInfo';
 import * as safeService from '@/shared/api/safeService';
@@ -22,8 +22,7 @@ describe('<SafeAddOwnerActionCreate /> component', () => {
         'useCreateProposalFormContext',
     );
 
-    const { safeAddress, ownerA, ownerB, ownerD } =
-        safeOwnerActionTestAddresses;
+    const { safeAddress, ownerA, ownerB } = safeOwnerActionTestAddresses;
     const addPrepareAction = jest.fn();
 
     beforeEach(() => {
@@ -62,16 +61,6 @@ describe('<SafeAddOwnerActionCreate /> component', () => {
             index: precedingActions.length,
         });
 
-    const validateOwner = async (getForm: ReturnType<typeof renderAction>) => {
-        const fieldName = `actions.[${(getForm().getValues('actions').length - 1).toString()}].owner`;
-
-        await act(async () => {
-            await getForm().trigger(fieldName);
-        });
-
-        return getForm().getFieldState(fieldName).error?.message;
-    };
-
     it('shows a loading status while the Safe owners load', () => {
         useSafeInfoSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<
@@ -108,71 +97,5 @@ describe('<SafeAddOwnerActionCreate /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(getForm().getValues('actions.[0].threshold')).toEqual(2);
-    });
-
-    it('registers the function preparing the action', () => {
-        renderAction();
-
-        expect(addPrepareAction).toHaveBeenCalledWith(
-            SafeActionType.ADD_OWNER,
-            expect.any(Function),
-        );
-    });
-
-    it('keeps the parameters of the action in step with its fields', () => {
-        const getForm = renderAction({
-            owner: { address: ownerD },
-            threshold: 3,
-        });
-
-        expect(getForm().getValues('actions.[0].inputData.parameters')).toEqual(
-            [
-                { name: 'owner', type: 'address', value: ownerD },
-                { name: '_threshold', type: 'uint256', value: '3' },
-            ],
-        );
-    });
-
-    it('sets the default threshold in the parameters of the action', () => {
-        const getForm = renderAction({ owner: { address: ownerD } });
-
-        expect(
-            getForm().getValues('actions.[0].inputData.parameters.1.value'),
-        ).toEqual('2');
-    });
-
-    it('accepts an address that is not an owner yet', async () => {
-        const getForm = renderAction({ owner: { address: ownerD } });
-
-        expect(await validateOwner(getForm)).toBeUndefined();
-    });
-
-    it('rejects an address that is already an owner', async () => {
-        const getForm = renderAction({ owner: { address: ownerA } });
-
-        expect(await validateOwner(getForm)).toEqual(
-            'app.actions.safe.safeNewOwnerField.error.ALREADY_OWNER',
-        );
-    });
-
-    it('rejects an owner added by an earlier action', async () => {
-        const getForm = renderAction({ owner: { address: ownerD } }, [
-            buildSafeOwnerFormAction(SafeActionType.ADD_OWNER, {
-                owner: ownerD,
-                _threshold: '2',
-            }),
-        ]);
-
-        expect(await validateOwner(getForm)).toEqual(
-            'app.actions.safe.safeNewOwnerField.error.ALREADY_OWNER',
-        );
-    });
-
-    it('rejects the Safe itself', async () => {
-        const getForm = renderAction({ owner: { address: safeAddress } });
-
-        expect(await validateOwner(getForm)).toEqual(
-            'app.actions.safe.safeNewOwnerField.error.RESERVED_ADDRESS',
-        );
     });
 });

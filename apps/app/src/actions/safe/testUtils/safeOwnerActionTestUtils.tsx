@@ -19,7 +19,7 @@ import { generateProposalAction } from '@/modules/governance/testUtils';
 import { DialogContext } from '@/shared/components/dialogProvider/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { safeActionTypeAbi } from '../constants/safeActionTypeAbi';
-import type { SafeActionType } from '../types/enum/safeActionType';
+import { SafeActionType } from '../types/enum/safeActionType';
 
 /**
  * Addresses used by the Safe owner action tests, checksummed as the Safe returns them.
@@ -126,61 +126,6 @@ export const selectSafeOwner = async (owner: string, index = 0) => {
     act(() => {
         params.onOwnerSelected(owner);
     });
-};
-
-interface ISafeOwnerActionTestFormProps
-    extends IRenderSafeOwnerActionCreateParams {
-    /**
-     * Called with the form on every render.
-     */
-    onRender: (form: UseFormReturn) => void;
-}
-
-const SafeOwnerActionTestForm: React.FC<ISafeOwnerActionTestFormProps> = (
-    props,
-) => {
-    const { Component, actions, index, onRender } = props;
-
-    const methods = useForm({ defaultValues: { actions } });
-    onRender(methods as unknown as UseFormReturn);
-
-    const action = generateProposalAction(
-        actions[index] as Partial<IProposalActionData>,
-    ) as IProposalActionData;
-
-    return (
-        <GukModulesProvider>
-            <DialogContext.Provider value={safeOwnerActionDialogContext}>
-                <ReactQueryWrapper>
-                    <FormProvider {...methods}>
-                        <Component action={action} chainId={1} index={index} />
-                    </FormProvider>
-                </ReactQueryWrapper>
-            </DialogContext.Provider>
-        </GukModulesProvider>
-    );
-};
-
-/**
- * Renders a Safe owner create component inside a form holding the given actions, and returns a getter of the form.
- */
-export const renderSafeOwnerActionCreate = (
-    params: IRenderSafeOwnerActionCreateParams,
-): (() => UseFormReturn) => {
-    let form: UseFormReturn | undefined;
-    const handleRender = (renderedForm: UseFormReturn) => {
-        form = renderedForm;
-    };
-
-    render(<SafeOwnerActionTestForm {...params} onRender={handleRender} />);
-
-    return () => {
-        if (form == null) {
-            throw new Error('renderSafeOwnerActionCreate: form not rendered.');
-        }
-
-        return form;
-    };
 };
 
 /**
@@ -315,4 +260,33 @@ export const renderSafeOwnerActionList = (
         getForm: () => getControls().getForm(),
         getFieldArray: () => getControls().getFieldArray(),
     };
+};
+
+/**
+ * Renders one Safe owner create component, at the given index of the form's actions, as the actions editor does, and
+ * returns a getter of the form. The other actions of the form are not rendered.
+ */
+export const renderSafeOwnerActionCreate = (
+    params: IRenderSafeOwnerActionCreateParams,
+): (() => UseFormReturn) => {
+    const { Component, actions, index } = params;
+
+    const type = actions[index].type as string;
+    const renderNothing = () => null;
+    const components = {
+        [SafeActionType.ADD_OWNER]: renderNothing,
+        [SafeActionType.REMOVE_OWNER]: renderNothing,
+        [SafeActionType.SWAP_OWNER]: renderNothing,
+        [type]: Component,
+    };
+
+    const { getForm } = renderSafeOwnerActionList({
+        actions: actions.map((action, actionIndex) => ({
+            fieldId: `action-${actionIndex.toString()}`,
+            ...action,
+        })),
+        components,
+    });
+
+    return getForm;
 };

@@ -10,7 +10,6 @@ import {
     renderSafeOwnerActionCreate,
     safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
-    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeSwapOwnerActionCreate } from './safeSwapOwnerActionCreate';
@@ -22,8 +21,7 @@ describe('<SafeSwapOwnerActionCreate /> component', () => {
         'useCreateProposalFormContext',
     );
 
-    const { safeAddress, ownerA, ownerB, ownerD } =
-        safeOwnerActionTestAddresses;
+    const { safeAddress, ownerA, ownerB } = safeOwnerActionTestAddresses;
     const addPrepareAction = jest.fn();
 
     beforeEach(() => {
@@ -93,43 +91,6 @@ describe('<SafeSwapOwnerActionCreate /> component', () => {
         expect(
             screen.queryByText(/app.actions.safe.safeThresholdField.total/),
         ).not.toBeInTheDocument();
-    });
-
-    it('registers the function preparing the action', () => {
-        renderAction();
-
-        expect(addPrepareAction).toHaveBeenCalledWith(
-            SafeActionType.SWAP_OWNER,
-            expect.any(Function),
-        );
-    });
-
-    it('sets the replaced owner, the owner before it and the new owner in the parameters of the action', async () => {
-        const getForm = renderAction({ newOwner: { address: ownerD } });
-
-        await selectSafeOwner(ownerB);
-
-        expect(getForm().getValues('actions.[0].inputData.parameters')).toEqual(
-            [
-                { name: 'prevOwner', type: 'address', value: ownerA },
-                { name: 'oldOwner', type: 'address', value: ownerB },
-                { name: 'newOwner', type: 'address', value: ownerD },
-            ],
-        );
-    });
-
-    it('accepts a new owner that is not an owner yet', async () => {
-        const getForm = renderAction({ newOwner: { address: ownerD } });
-
-        expect(await getError(getForm, 'newOwner')).toBeUndefined();
-    });
-
-    it('rejects a new owner that is already an owner', async () => {
-        const getForm = renderAction({ newOwner: { address: ownerB } });
-
-        expect(await getError(getForm, 'newOwner')).toEqual(
-            'app.actions.safe.safeNewOwnerField.error.ALREADY_OWNER',
-        );
     });
 
     it('requires an owner to replace', async () => {

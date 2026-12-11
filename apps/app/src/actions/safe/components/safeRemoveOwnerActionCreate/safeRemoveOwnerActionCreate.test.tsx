@@ -6,14 +6,12 @@ import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generat
 import * as safeService from '@/shared/api/safeService';
 import { generateReactQueryResultSuccess } from '@/shared/testUtils';
 import { SafeActionDialogId } from '../../constants/safeActionDialogId';
-import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     buildSafeOwnerFormAction,
     renderSafeOwnerActionCreate,
     renderSafeOwnerActionList,
     safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
-    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeAddOwnerActionCreate } from '../safeAddOwnerActionCreate';
@@ -108,40 +106,6 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(getForm().getValues('actions.[0].threshold')).toEqual(1);
-    });
-
-    it('registers the function preparing the action', () => {
-        renderAction();
-
-        expect(addPrepareAction).toHaveBeenCalledWith(
-            SafeActionType.REMOVE_OWNER,
-            expect.any(Function),
-        );
-    });
-
-    it('sets the picked owner and the owner before it in the parameters of the action', async () => {
-        const getForm = renderAction();
-
-        await selectSafeOwner(ownerB);
-
-        expect(getForm().getValues('actions.[0].owner')).toEqual(ownerB);
-        expect(getForm().getValues('actions.[0].inputData.parameters')).toEqual(
-            [
-                { name: 'prevOwner', type: 'address', value: ownerA },
-                { name: 'owner', type: 'address', value: ownerB },
-                { name: '_threshold', type: 'uint256', value: '1' },
-            ],
-        );
-    });
-
-    it('sets the list sentinel as previous owner of the first owner', async () => {
-        const getForm = renderAction();
-
-        await selectSafeOwner(ownerA);
-
-        expect(
-            getForm().getValues('actions.[0].inputData.parameters.0.value'),
-        ).toEqual(safeOwnerListSentinel);
     });
 
     it('requires an owner to be picked', async () => {

@@ -471,6 +471,7 @@
           "NOT_OWNER": "Action {{number}} removes or replaces an address that isn't an owner of the Safe.",
           "LAST_OWNER": "Action {{number}} removes the Safe's last owner.",
           "THRESHOLD_OUT_OF_RANGE": "Action {{number}} sets a threshold above the number of owners the Safe has.",
+          "UNTRACKED_OWNER_CALL": "Action {{number}} changes the Safe's owners outside the owner actions. Use the owner actions for all owner changes.",
           "INVALID_ADDRESS": "Action {{number}} adds an invalid owner address.",
           "RESERVED_ADDRESS": "Action {{number}} adds an address that can't be an owner of the Safe.",
           "ALREADY_OWNER": "Action {{number}} adds an address that is already an owner of the Safe."
