@@ -2,7 +2,8 @@ import {
     GukModulesProvider,
     type ProposalActionComponent,
 } from '@aragon/gov-ui-kit';
-import { render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
     FormProvider,
     type UseFieldArrayReturn,
@@ -15,7 +16,8 @@ import {
 import { getAddress } from 'viem';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { generateProposalAction } from '@/modules/governance/testUtils';
-import { ReactQueryWrapper } from '@/shared/testUtils';
+import { DialogContext } from '@/shared/components/dialogProvider/dialogProvider';
+import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
 import { safeActionTypeAbi } from '../constants/safeActionTypeAbi';
 import type { SafeActionType } from '../types/enum/safeActionType';
 
@@ -98,6 +100,34 @@ export interface IRenderSafeOwnerActionCreateParams {
     index: number;
 }
 
+/**
+ * Dialog context of the rendered actions: the dialogs they open are not rendered, `selectSafeOwner` plays the pick.
+ */
+export const safeOwnerActionDialogContext = generateDialogContext();
+
+/**
+ * Opens the owner picker of the action field with the given label button and picks the owner in it, as the dialog does.
+ * @param owner - Address of the owner to pick.
+ * @param index - Index of the owner picker button on the page, for actions with more than one.
+ */
+export const selectSafeOwner = async (owner: string, index = 0) => {
+    const buttons = screen.getAllByRole('button', {
+        name: /safeOwnerSelectField\.(select|change)$/,
+    });
+    await userEvent.click(buttons[index]);
+
+    const options = jest
+        .mocked(safeOwnerActionDialogContext.open)
+        .mock.calls.at(-1)?.[1];
+    const params = options?.params as {
+        onOwnerSelected: (owner: string) => void;
+    };
+
+    act(() => {
+        params.onOwnerSelected(owner);
+    });
+};
+
 interface ISafeOwnerActionTestFormProps
     extends IRenderSafeOwnerActionCreateParams {
     /**
@@ -120,11 +150,13 @@ const SafeOwnerActionTestForm: React.FC<ISafeOwnerActionTestFormProps> = (
 
     return (
         <GukModulesProvider>
-            <ReactQueryWrapper>
-                <FormProvider {...methods}>
-                    <Component action={action} chainId={1} index={index} />
-                </FormProvider>
-            </ReactQueryWrapper>
+            <DialogContext.Provider value={safeOwnerActionDialogContext}>
+                <ReactQueryWrapper>
+                    <FormProvider {...methods}>
+                        <Component action={action} chainId={1} index={index} />
+                    </FormProvider>
+                </ReactQueryWrapper>
+            </DialogContext.Provider>
         </GukModulesProvider>
     );
 };
@@ -235,14 +267,16 @@ const SafeOwnerActionListTestForm: React.FC<
 
     return (
         <GukModulesProvider>
-            <ReactQueryWrapper>
-                <FormProvider {...methods}>
-                    <SafeOwnerActionTestList
-                        components={components}
-                        onRender={onRender}
-                    />
-                </FormProvider>
-            </ReactQueryWrapper>
+            <DialogContext.Provider value={safeOwnerActionDialogContext}>
+                <ReactQueryWrapper>
+                    <FormProvider {...methods}>
+                        <SafeOwnerActionTestList
+                            components={components}
+                            onRender={onRender}
+                        />
+                    </FormProvider>
+                </ReactQueryWrapper>
+            </DialogContext.Provider>
         </GukModulesProvider>
     );
 };

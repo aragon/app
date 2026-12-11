@@ -91,8 +91,10 @@ export const SafeRemoveOwnerActionCreate: React.FC<
         <div className="flex w-full flex-col gap-section">
             <SafeOwnerSelectField
                 chainId={chainId}
+                dialogTitle={t(`${translationKey}.dialogTitle`)}
                 fieldPrefix={fieldPrefix}
                 getStateBefore={getStateBefore}
+                helpText={t(`${translationKey}.ownerHelpText`)}
                 isRemoved={true}
                 label={t(`${translationKey}.owner`)}
                 name="owner"

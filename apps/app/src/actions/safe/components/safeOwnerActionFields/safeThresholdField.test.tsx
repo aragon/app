@@ -160,4 +160,26 @@ describe('<SafeThresholdField /> component', () => {
             expect(getForm().getValues('actions.0.threshold')).toEqual(1),
         );
     });
+
+    it('tells whether the threshold makes decisions by majority', () => {
+        mockOwners([ownerA, ownerB, ownerD], 3);
+        renderSafeOwnerActionList({ actions: [addOwnerAction(3)], components });
+
+        expect(
+            screen.getByText(
+                'app.actions.safe.safeThresholdField.alert.majority',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('warns when the threshold could make decisions by a minority', () => {
+        mockOwners([ownerA, ownerB, ownerD], 1);
+        renderSafeOwnerActionList({ actions: [addOwnerAction(1)], components });
+
+        expect(
+            screen.getByText(
+                'app.actions.safe.safeThresholdField.alert.minority',
+            ),
+        ).toBeInTheDocument();
+    });
 });

@@ -22,6 +22,10 @@ export interface ISafeNewOwnerFieldProps {
      */
     label: string;
     /**
+     * Help text of the field.
+     */
+    helpText: string;
+    /**
      * Address of the Safe the owner is added to.
      */
     safeAddress: string;
@@ -42,8 +46,15 @@ const translationKey = 'app.actions.safe.safeNewOwnerField';
  * from.
  */
 export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
-    const { fieldPrefix, name, label, safeAddress, chainId, getStateBefore } =
-        props;
+    const {
+        fieldPrefix,
+        name,
+        label,
+        helpText,
+        safeAddress,
+        chainId,
+        getStateBefore,
+    } = props;
 
     const { t } = useTranslations();
 
@@ -79,6 +90,7 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
     return (
         <AddressInput
             chainId={chainId}
+            helpText={helpText}
             onAccept={onOwnerChange}
             onChange={setOwnerInput}
             placeholder={t(`${translationKey}.placeholder`)}

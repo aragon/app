@@ -6,5 +6,7 @@ export {
     type ISafeOwnerActionListControls,
     renderSafeOwnerActionCreate,
     renderSafeOwnerActionList,
+    safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
+    selectSafeOwner,
 } from './safeOwnerActionTestUtils';

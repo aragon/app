@@ -90,8 +90,10 @@ export const SafeSwapOwnerActionCreate: React.FC<
         <div className="flex w-full flex-col gap-section">
             <SafeOwnerSelectField
                 chainId={chainId}
+                dialogTitle={t(`${translationKey}.dialogTitle`)}
                 fieldPrefix={fieldPrefix}
                 getStateBefore={getStateBefore}
+                helpText={t(`${translationKey}.oldOwnerHelpText`)}
                 label={t(`${translationKey}.oldOwner`)}
                 name="oldOwner"
                 owners={stateBefore.owners}
@@ -100,6 +102,7 @@ export const SafeSwapOwnerActionCreate: React.FC<
                 chainId={chainId}
                 fieldPrefix={fieldPrefix}
                 getStateBefore={getStateBefore}
+                helpText={t(`${translationKey}.newOwnerHelpText`)}
                 label={t(`${translationKey}.newOwner`)}
                 name="newOwner"
                 safeAddress={safeAddress}

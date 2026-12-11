@@ -90,6 +90,7 @@ export const SafeAddOwnerActionCreate: React.FC<
                 chainId={chainId}
                 fieldPrefix={fieldPrefix}
                 getStateBefore={getStateBefore}
+                helpText={t(`${translationKey}.ownerHelpText`)}
                 label={t(`${translationKey}.owner`)}
                 name="owner"
                 safeAddress={safeAddress}

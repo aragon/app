@@ -4,10 +4,13 @@ import * as createProposalForm from '@/modules/governance/components/createPropo
 import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generators/safeInfo';
 import * as safeService from '@/shared/api/safeService';
 import { generateReactQueryResultSuccess } from '@/shared/testUtils';
+import { SafeActionDialogId } from '../../constants/safeActionDialogId';
 import {
     buildSafeOwnerFormAction,
     renderSafeOwnerActionCreate,
+    safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
+    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeSwapOwnerActionCreate } from './safeSwapOwnerActionCreate';
@@ -68,10 +71,20 @@ describe('<SafeSwapOwnerActionCreate /> component', () => {
         return getForm().getFieldState(fieldName).error?.message;
     };
 
-    it('offers the owners to replace and renders the new owner input, without a threshold', () => {
+    it('offers the owners to replace in a dialog and renders the new owner input, without a threshold', async () => {
         renderAction();
 
-        expect(screen.getAllByRole('radio')).toHaveLength(2);
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.actions.safe.safeOwnerSelectField.select',
+            }),
+        );
+        expect(safeOwnerActionDialogContext.open).toHaveBeenCalledWith(
+            SafeActionDialogId.SELECT_OWNER,
+            expect.objectContaining({
+                params: expect.objectContaining({ owners: [ownerA, ownerB] }),
+            }),
+        );
         expect(
             screen.getByText(
                 'app.actions.safe.safeSwapOwnerActionCreate.newOwner',
@@ -94,7 +107,7 @@ describe('<SafeSwapOwnerActionCreate /> component', () => {
     it('sets the replaced owner, the owner before it and the new owner in the parameters of the action', async () => {
         const getForm = renderAction({ newOwner: { address: ownerD } });
 
-        await userEvent.click(screen.getAllByRole('radio')[1]);
+        await selectSafeOwner(ownerB);
 
         expect(getForm().getValues('actions.[0].inputData.parameters')).toEqual(
             [

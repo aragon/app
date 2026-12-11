@@ -71,15 +71,33 @@ export const SafeThresholdField: React.FC<ISafeThresholdFieldProps> = (
     // Bounded by the total, or by the threshold when it is above it: the input clamps a value above its maximum and
     // writes it back to the form, which would lower a threshold the user set when an earlier action removes owners.
     // Such a threshold is kept, can only be lowered, and the input's rule on the total reports it.
+    const isMajority = threshold > Math.floor(total / 2);
+    // Left to the input's own error when the threshold is out of range.
+    const alert =
+        threshold >= 1 && threshold <= total
+            ? ({
+                  message: t(
+                      `${translationKey}.alert.${isMajority ? 'majority' : 'minority'}`,
+                  ),
+                  variant: isMajority ? 'success' : 'warning',
+              } as const)
+            : undefined;
+
     return (
         <NumberProgressInput
+            alert={alert}
             fieldName={fieldName}
             helpText={t(`${translationKey}.helpText`)}
             label={t(`${translationKey}.label`)}
             max={Math.max(total, threshold)}
             min={1}
             total={total}
-            totalLabel={t(`${translationKey}.total`, { total })}
+            totalLabel={t(
+                total === 1
+                    ? `${translationKey}.totalSingle`
+                    : `${translationKey}.total`,
+                { total },
+            )}
             valueLabel={threshold.toString()}
         />
     );

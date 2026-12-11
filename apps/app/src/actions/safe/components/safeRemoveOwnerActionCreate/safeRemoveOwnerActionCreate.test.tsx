@@ -5,12 +5,15 @@ import * as createProposalForm from '@/modules/governance/components/createPropo
 import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generators/safeInfo';
 import * as safeService from '@/shared/api/safeService';
 import { generateReactQueryResultSuccess } from '@/shared/testUtils';
+import { SafeActionDialogId } from '../../constants/safeActionDialogId';
 import { safeOwnerListSentinel } from '../../constants/safeOwnerListSentinel';
 import {
     buildSafeOwnerFormAction,
     renderSafeOwnerActionCreate,
     renderSafeOwnerActionList,
+    safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
+    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeAddOwnerActionCreate } from '../safeAddOwnerActionCreate';
@@ -71,7 +74,7 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             index: precedingActions.length,
         });
 
-    it('offers the owners the action starts from', () => {
+    it('offers the owners the action starts from in a dialog', async () => {
         renderAction({}, [
             buildSafeOwnerFormAction(SafeActionType.ADD_OWNER, {
                 owner: ownerD,
@@ -79,7 +82,21 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             }),
         ]);
 
-        expect(screen.getAllByRole('radio')).toHaveLength(3);
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.actions.safe.safeOwnerSelectField.select',
+            }),
+        );
+
+        expect(safeOwnerActionDialogContext.open).toHaveBeenCalledWith(
+            SafeActionDialogId.SELECT_OWNER,
+            expect.objectContaining({
+                stack: true,
+                params: expect.objectContaining({
+                    owners: expect.arrayContaining([ownerA, ownerB, ownerD]),
+                }),
+            }),
+        );
     });
 
     it('renders the threshold out of the owners left, capped at that number', () => {
@@ -87,7 +104,7 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
 
         expect(
             screen.getByText(
-                'app.actions.safe.safeThresholdField.total (total=1)',
+                'app.actions.safe.safeThresholdField.totalSingle (total=1)',
             ),
         ).toBeInTheDocument();
         expect(getForm().getValues('actions.[0].threshold')).toEqual(1);
@@ -105,7 +122,7 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
     it('sets the picked owner and the owner before it in the parameters of the action', async () => {
         const getForm = renderAction();
 
-        await userEvent.click(screen.getAllByRole('radio')[1]);
+        await selectSafeOwner(ownerB);
 
         expect(getForm().getValues('actions.[0].owner')).toEqual(ownerB);
         expect(getForm().getValues('actions.[0].inputData.parameters')).toEqual(
@@ -120,7 +137,7 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
     it('sets the list sentinel as previous owner of the first owner', async () => {
         const getForm = renderAction();
 
-        await userEvent.click(screen.getAllByRole('radio')[0]);
+        await selectSafeOwner(ownerA);
 
         expect(
             getForm().getValues('actions.[0].inputData.parameters.0.value'),
@@ -223,7 +240,11 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
                     'app.actions.safe.safeOwnersStatus.invalidAction (number=1)',
                 ),
             ).toBeInTheDocument();
-            expect(screen.queryAllByRole('radio')).toHaveLength(0);
+            expect(
+                screen.queryByRole('button', {
+                    name: 'app.actions.safe.safeOwnerSelectField.select',
+                }),
+            ).not.toBeInTheDocument();
         });
     });
 });
