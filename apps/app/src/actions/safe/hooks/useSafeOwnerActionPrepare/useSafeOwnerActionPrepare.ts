@@ -72,20 +72,24 @@ export const useSafeOwnerActionPrepare = (
                     endIndex: index,
                 });
 
-            const error =
-                untrackedIndex >= 0
-                    ? {
-                          index: untrackedIndex,
-                          error: SafeOwnerActionError.UNTRACKED_OWNER_CALL,
-                      }
-                    : (invalidAction ?? {
-                          index,
-                          error: safeOwnerActionUtils.getOwnerActionError(
-                              action,
-                              state,
-                              safeAddress,
-                          ),
-                      });
+            // The replay cannot follow an untracked owner call, so an invalid action after it may only be a result of it.
+            const isUntrackedFirst =
+                untrackedIndex >= 0 &&
+                (invalidAction == null || untrackedIndex < invalidAction.index);
+
+            const error = isUntrackedFirst
+                ? {
+                      index: untrackedIndex,
+                      error: SafeOwnerActionError.UNTRACKED_OWNER_CALL,
+                  }
+                : (invalidAction ?? {
+                      index,
+                      error: safeOwnerActionUtils.getOwnerActionError(
+                          action,
+                          state,
+                          safeAddress,
+                      ),
+                  });
 
             if (error.error != null) {
                 throw new Error(

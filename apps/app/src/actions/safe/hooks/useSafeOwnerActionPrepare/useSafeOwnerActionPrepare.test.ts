@@ -213,4 +213,36 @@ describe('useSafeOwnerActionPrepare hook', () => {
             'app.actions.safe.safeOwnerActionError.UNTRACKED_OWNER_CALL (number=1)',
         );
     });
+
+    it('reports an invalid action preceding an untracked owner call, not the call', async () => {
+        const prepareAction = getPrepareAction();
+        // Owner D is not an owner, so the swap is invalid on its own, before the imported call.
+        const swapAction = buildAction(SafeActionType.SWAP_OWNER, {
+            prevOwner: '',
+            oldOwner: ownerD,
+            newOwner: ownerB,
+        });
+        const importedAction = {
+            type: 'Unknown',
+            to: safeAddress,
+            data: encodeFunctionData({
+                abi: [addOwnerWithThresholdAbi],
+                args: [ownerD, BigInt(1)],
+            }),
+        };
+        const removeAction = buildAction(SafeActionType.REMOVE_OWNER, {
+            prevOwner: '',
+            owner: ownerA,
+            _threshold: '1',
+        });
+
+        await expect(
+            prepareAction(removeAction, {
+                actions: [swapAction, importedAction, removeAction],
+                index: 2,
+            }),
+        ).rejects.toThrow(
+            'app.actions.safe.safeOwnerActionError.NOT_OWNER (number=1)',
+        );
+    });
 });
