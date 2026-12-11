@@ -18,6 +18,9 @@
   <div class="ab-ai-demo">
     <x-import component-from-global-scope="AbAddressInputField" book="{{demoBook}}" label="Recipient" help-text="The address to transfer assets to." value="{{value}}" accepted-address="{{accepted}}" on-change="{{change}}" on-accept="{{accept}}" default-open="{{yes}}"></x-import>
   </div>
+  <sc-if value="{{nameOpen}}" hint-placeholder-val="{{false}}">
+    <dc-import name="AbNameAddressDialog" book="{{demoBook}}" ctx="{{nameCtx}}" on-save="{{saveName}}" on-close="{{closeName}}" hint-size="1px,1px"></dc-import>
+  </sc-if>
 </x-import>
 </sc-if>
 </x-dc>
@@ -42,8 +45,14 @@
 // 2. The current workspace's address book (Meridian Ecosystem): its saved names, A–Z.
 // 3+. Each other workspace on this device (Lumen Labs, Northwind; Kiln with entries=warnings): its saved names, A–Z.
 // While typing, every section is filtered by name and address (3+ hex characters), the typed text highlighted, and two more groups can
-// show: ENS (the prototype's mock records matching the text) and Address (a full 0x address no row holds: "Use this address").
-// Typed text that matches nothing closes the list and the form validates the field ("Recipient is invalid."); a × clears any typed
+// show, at the top and with no group header: ENS (the prototype's mock records matching the text, and any other typed name.eth: "Resolving…" for a moment, not pickable,
+// then its address; a name with no address shows no row, so the field's validation speaks) and Address (a full 0x address no row holds,
+// shown like an unnamed row: its short address, muted, on the left and again on the right).
+// While typing, the list always ends with one action row, "+ Add address": it opens the Name an address dialog, filled with the typed
+// full address (or a resolved ENS name and its address), else with the typed text as the name; once saved, the new contact is picked.
+// It is left out only for a full address this workspace has already named. It is never highlighted until the person moves to it (↓ or
+// the pointer), so Enter alone never opens it. While the list is open the field never shows its error state; it is validated only when
+// it is left ("Recipient is invalid."); a × clears any typed
 // text in one click, in the chevron's place. ↑ ↓ move (the list scrolls to keep the active row in view), Enter picks, Escape closes. Picked: avatar, name and the full address (AddressOutput, never truncated) in the field, × clears and reopens the list.
 // onChange(text) then onAccept({ address, name }), as the kit's AddressInput does.
 // Not built: networks (every address here is on Ethereum), paste and copy buttons, the "Added by" line of a contact.
@@ -56,6 +65,10 @@
   const valid = (n) => { try { return K.validateName(n).ok; } catch (e) { return true; } };
   const byName = (a, b) => a.name.localeCompare(b.name);
   const RECENTS_SHOWN = 5;
+  // ENS resolution, simulated: the prototype has no network, so any well-formed name.eth that is not a mock record resolves after a
+  // short wait to an address made from the name. A name with "unknown" in it resolves to nothing, to show that state.
+  const looksEns = (t) => /^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(t);
+  const fakeAddress = (name) => { let s = '', x = 2166136261; for (let r = 0; s.length < 40; r++) { for (const ch of name + r) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } s += x.toString(16).padStart(8, '0'); } return '0x' + s.slice(0, 40); };
   // The groups the picker lists, from AddressBook's book.
   const directory = (book) => {
     book = book || {};
@@ -89,11 +102,24 @@
     const [editing, setEditing] = React.useState(!acceptedAddress);
     const [query, setQuery] = React.useState(acceptedAddress ? '' : value || '');
     const [active, setActive] = React.useState(0);
+    // True once the person moves through the list (↑ ↓ or the pointer): only then can the "+ Add address" row be highlighted.
+    const [nav, setNav] = React.useState(false);
+    const [resolved, setResolved] = React.useState({});
     const inputRef = React.useRef(null);
     const wrapRef = React.useRef(null);
     const menuRef = React.useRef(null);
     const q = query.trim().toLowerCase();
     const typing = q.length > 0;
+    // A typed name.eth the mock records do not hold: undefined while resolving, '' when it has no address, else its address.
+    const ensName = typing && looksEns(query.trim()) && !dir.ens.some((e) => same(e.name, query.trim())) ? query.trim().toLowerCase() : '';
+    const ensState = ensName ? resolved[ensName] : undefined;
+    React.useEffect(() => {
+      if (!ensName || resolved[ensName] !== undefined) return undefined;
+      const id = setTimeout(() => setResolved((r) => ({ ...r, [ensName]: /unknown/.test(ensName) ? '' : checksum(fakeAddress(ensName)) })), 700);
+      return () => clearTimeout(id);
+    }, [ensName]);
+    // A typed name that resolves is accepted as typed, as a known ENS name is.
+    React.useEffect(() => { if (ensName && ensState && onAccept) onAccept({ address: ensState, name: ensName }); }, [ensName, ensState]);
     const showChip = !!acceptedAddress && !editing;
     // The menu is portalled to the body (the action card clips its content, as the app's FloatingPortal avoids) and follows the field.
     const [rect, setRect] = React.useState(null);
@@ -111,10 +137,14 @@
       { id: 'own', name: dir.workspace, info: 'Current workspace', rows: dir.own.filter((e) => matches(e, q)) }
     ].concat(dir.others.map((w, k) => ({ id: 'other' + k, name: w.name, info: '', rows: w.rows.filter((e) => matches(e, q)) })));
     if (typing) {
-      groups.push({ id: 'ens', name: 'ENS', info: 'Primary names', rows: dir.ens.filter((e) => matches(e, q) && !listed(e.address)) });
+      const ensRows = dir.ens.filter((e) => matches(e, q) && !listed(e.address));
+      if (ensName && ensState !== '') ensRows.unshift(ensState ? { address: ensState, name: ensName } : { address: '', name: ensName, pending: true });
+      // Typed results (an ENS name, an unsaved address) lead the list with no group header.
+      groups.unshift({ id: 'ens', name: '', info: '', rows: ensRows });
       const t = query.trim();
-      if (isAddress(t) && !listed(t)) groups.push({ id: 'address', name: 'Address', info: 'Not saved', rows: [{ address: checksum(t), name: '', use: true }] });
+      if (isAddress(t) && !listed(t)) groups.unshift({ id: 'address', name: '', info: '', rows: [{ address: checksum(t), name: '', use: true }] });
     }
+    if (typing && !(isAddress(query.trim()) && dir.own.some((c) => same(c.address, query.trim())))) groups.push({ id: 'add', name: '', info: '', rows: [{ address: '', name: '', add: true }] });
     const shown = groups.filter((g) => g.rows.length);
     const flat = shown.flatMap((g) => g.rows);
     const at = Math.min(active, Math.max(0, flat.length - 1));
@@ -126,10 +156,8 @@
       if (at === 0 && menuRef.current) menuRef.current.scrollTop = 0;
       else if (g) g.scrollIntoView({ block: 'nearest' });
     }, [at, open, q]);
-    // Typed text nothing matches: no list (no empty-state message), the form's validation speaks instead. The field is validated now,
-    // as if it were left, so "Recipient is invalid." shows while typing.
+    // Typed text nothing matches always has the "+ Add address" row; the field is validated when it is left, never while typing.
     const noMatch = typing && flat.length === 0;
-    React.useEffect(() => { if (noMatch && onBlur) onBlur(); }, [noMatch]);
 
     const pick = (e) => {
       onChange && onChange(e.name || e.address);
@@ -140,11 +168,11 @@
     const clear = () => {
       onChange && onChange('');
       onAccept && onAccept(undefined);
-      setEditing(true); setQuery(''); setOpen(true); setActive(0);
+      setEditing(true); setQuery(''); setOpen(true); setActive(0); setNav(false);
       setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
     };
     const type = (v) => {
-      setQuery(v); setActive(0); setOpen(true);
+      setQuery(v); setActive(0); setOpen(true); setNav(false);
       onChange && onChange(v);
       const t = v.trim();
       // A typed full address or a known ENS name is accepted as it is typed, as the kit's AddressInput does.
@@ -153,10 +181,18 @@
       else if (ensHit) onAccept && onAccept({ address: checksum(ensHit.address), name: ensHit.name });
       else onAccept && onAccept(undefined);
     };
+    // "+ Add address": the Name an address dialog, its name field filled with what was typed (unless it is a piece of an address);
+    // once saved, the new contact is the recipient.
+    const addName = () => {
+      const t = query.trim();
+      const prefill = isAddress(t) ? { address: checksum(t) } : ensName && ensState ? { address: ensState, name: ensName } : /^(0x)?[0-9a-f]*$/i.test(t) ? {} : { name: t };
+      setOpen(false);
+      if (book && book.openAddName) book.openAddName(prefill, (saved) => { if (saved && saved.address) pick({ address: saved.address, name: saved.name }); });
+    };
     const key = (ev) => {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, flat.length - 1)); }
-      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-      else if (ev.key === 'Enter') { if (open && flat[at]) { ev.preventDefault(); pick(flat[at]); } }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); setOpen(true); setNav(true); setActive((a) => Math.min(a + 1, flat.length - 1)); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setNav(true); setActive((a) => Math.max(a - 1, 0)); }
+      else if (ev.key === 'Enter') { if (open && flat[at] && !flat[at].pending && (nav || !flat[at].add)) { ev.preventDefault(); if (flat[at].add) addName(); else pick(flat[at]); } }
       else if (ev.key === 'Escape') { setOpen(false); }
     };
     const removeRecent = (e, ev) => { ev.preventDefault(); ev.stopPropagation(); book && book.removeRecent && book.removeRecent(e.address); };
@@ -164,22 +200,30 @@
     // autocompleteInputItem: lead (avatar in place of the icon, name), trail (info, ↵ on the active row).
     let n = 0;
     const item = (e) => {
-      const i = n++, on = i === at;
+      const i = n++, on = i === at && (nav || !e.add);
+      // The action row: a plus icon and "Add address", as the action composer's "Add contract address".
+      if (e.add) return h('div', {
+        key: 'add', role: 'option', 'aria-selected': on, className: 'autocomplete-item' + (on ? ' ab-ai__item--active' : ''),
+        onMouseEnter: () => { setActive(i); setNav(true); }, onMouseDown: (ev) => ev.preventDefault(), onClick: addName
+      },
+        h('span', { className: 'autocomplete-item__lead ab-ai__lead' }, h(K.Icon, { icon: 'PLUS', size: 'md', className: 'ab-ai__add-icon' }), h('p', { className: 'autocomplete-item__name ab-ai__name' }, 'Add address')),
+        h('span', { className: 'autocomplete-item__trail' }, on ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
       return h('div', {
         key: e.address + (e.use ? ':use' : ''), role: 'option', 'aria-selected': on,
         className: 'autocomplete-item' + (on ? ' ab-ai__item--active' : ''),
-        onMouseEnter: () => setActive(i), onMouseDown: (ev) => ev.preventDefault(), onClick: () => pick(e)
+        onMouseEnter: () => { setActive(i); setNav(true); }, onMouseDown: (ev) => ev.preventDefault(), onClick: () => { if (!e.pending) pick(e); }
       },
         h('span', { className: 'autocomplete-item__lead ab-ai__lead' },
-          h(K.MemberAvatar, { address: e.address, size: 'sm' }),
-          h('p', { className: 'autocomplete-item__name ab-ai__name' }, e.use ? 'Use this address' : e.name ? hit(e.name, q) : addrHit(e.address, q))),
+          e.pending ? h('span', { className: 'ab-ai__avatar-pending' }) : h(K.MemberAvatar, { address: e.address, size: 'sm' }),
+          h('p', { className: 'autocomplete-item__name ab-ai__name' + (!e.name ? ' ab-ai__name--unnamed' : '') }, e.name ? hit(e.name, q) : e.use ? short(e.address) : addrHit(e.address, q))),
         h('span', { className: 'autocomplete-item__trail' },
-          (e.name || e.use) ? h('span', { className: 'autocomplete-item__info' + (on ? ' ab-ai__info--active' : '') }, e.use ? short(e.address) : addrHit(e.address, q)) : null,
+          // Every row keeps its address on the right, so the eye can run down one column; an unnamed row repeats it there, its left copy muted.
+          h('span', { className: 'autocomplete-item__info' + (on ? ' ab-ai__info--active' : '') }, e.pending ? 'Resolving…' : e.use ? short(e.address) : addrHit(e.address, q)),
           // A recent row's ↵ turns into × on hover: a click there removes it from recent instead of picking it.
           on && e.recent
             ? h('button', { type: 'button', className: 'keyboard-shortcut ab-ai__key', 'aria-label': 'Remove from recent', title: 'Remove from recent', onMouseDown: (ev) => ev.preventDefault(), onClick: (ev) => removeRecent(e, ev) },
                 h('span', { className: 'ab-ai__key-enter' }, '↵'), h('span', { className: 'ab-ai__key-remove' }, h(K.Icon, { icon: 'CLOSE', size: 'sm' })))
-            : on ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
+            : on && !e.pending ? h('span', { className: 'keyboard-shortcut' }, '↵') : null));
     };
     // autocompleteInputGroup: name, a rule, info, a short rule.
     const header = (g) => h('div', { className: 'autocomplete-group__header' },
@@ -190,10 +234,10 @@
       h('div', { className: 'autocomplete-menu__list', ref: menuRef },
         flat.length === 0
           ? h('p', { className: 'ab-ai__empty' }, 'No addresses yet.')
-          : shown.map((g) => h('div', { key: g.id, className: 'autocomplete-group' }, header(g), g.rows.map(item)))),
+          : shown.map((g) => h('div', { key: g.id, className: 'autocomplete-group' }, g.name ? header(g) : null, g.rows.map(item)))),
       h('div', { className: 'autocomplete-menu__footer' },
         h('div', { className: 'autocomplete-menu__keys' }, h('span', { className: 'keyboard-shortcut' }, '↑'), h('span', { className: 'keyboard-shortcut' }, '↓'), h('p', { className: 'autocomplete-menu__hint' }, 'Select')),
-        h('div', { className: 'autocomplete-menu__keys' }, h('p', { className: 'autocomplete-menu__hint' }, 'Use address'), h('span', { className: 'keyboard-shortcut' }, '↵'))));
+        h('div', { className: 'autocomplete-menu__keys' }, h('p', { className: 'autocomplete-menu__hint' }, 'Select address'), h('span', { className: 'keyboard-shortcut' }, '↵'))));
 
     const field = showChip
       ? h('div', { className: 'ab-ai__picked' },
@@ -214,7 +258,8 @@
         ];
     const isOpen = open && !showChip && !noMatch;
     return h('div', { className: 'ab-ai', ref: wrapRef },
-      h(K.InputContainer, { id: 'abRecipientInput', label, helpText, alert, variant: variant || 'default',
+      // While the list is open the person is still choosing: no error border or message, only the open field's look.
+      h(K.InputContainer, { id: 'abRecipientInput', label, helpText, alert: isOpen ? undefined : alert, variant: isOpen ? 'default' : variant || 'default',
         // autocompleteInput: the open field takes border-surface-selected and shadow-primary-lg and loses its bottom border and radius.
         wrapperClassName: 'ab-ai__wrapper' + (isOpen ? ' border-surface-selected shadow-primary-lg autocomplete__input--open' : '') }, field),
       isOpen ? window.ReactDOM.createPortal(menu, document.body) : null);
@@ -230,12 +275,27 @@ const DEMO = {
   ensRecords: [{ address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth' }, { address: '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', name: 'lenaweber.eth' }],
   recents: ['0x865F1f2c83b0ee4a9116dA01BCc1e2661086E089', '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', '0x697D04244eDA05202C0c06AEA0bfEcED540Eb42d']
 };
+// What the Name an address dialog reads from a book, kept to Ethereum here.
+const DEMO_NETS = [{ key: 'ethereum', id: 1, name: 'Ethereum', logo: 'assets/networks/ethereum.svg' }];
 class Component extends DCLogic {
-  state = { value: '', accepted: undefined };
+  state = { value: '', accepted: undefined, nameOpen: false, nameCtx: null };
+  demoBook() {
+    return Object.assign({}, DEMO, {
+      nets: DEMO_NETS, netByKey: (k) => DEMO_NETS.find((x) => x.key === k), nameErrors: {},
+      openAddName: (prefill, done) => { this.afterSave = done; this.setState({ nameOpen: true, nameCtx: Object.assign({ mode: 'add', chainId: 1 }, prefill) }); }
+    });
+  }
   renderVals() {
     if (this.props.book) window.__abPickerBook = this.props.book;
     return {
-      yes: true, demo: !this.props.book, demoBook: DEMO, value: this.state.value, accepted: this.state.accepted,
+      yes: true, demo: !this.props.book, demoBook: this.demoBook(), value: this.state.value, accepted: this.state.accepted,
+      nameOpen: this.state.nameOpen, nameCtx: this.state.nameCtx || { mode: 'add' },
+      closeName: () => { this.afterSave = null; this.setState({ nameOpen: false, nameCtx: null }); },
+      saveName: (input) => {
+        DEMO.aliases = DEMO.aliases.filter((a) => a.address.toLowerCase() !== String(input.address).toLowerCase()).concat([{ address: input.address, name: input.name }]);
+        const done = this.afterSave; this.afterSave = null;
+        this.setState({ nameOpen: false, nameCtx: null }, () => done && done({ address: input.address, name: input.name }));
+      },
       change: (v) => this.setState({ value: v || '' }), accept: (v) => this.setState({ accepted: v && v.address })
     };
   }

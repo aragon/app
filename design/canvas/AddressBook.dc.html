@@ -391,7 +391,8 @@ class Component extends DCLogic {
     const replaced = [key({ address, network: input.network })];
     if (input.previousNetwork !== undefined) replaced.push(key({ address, network: input.previousNetwork }));
     const others = this.state.aliases.filter((x) => replaced.indexOf(key(x)) < 0);
-    this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: this.state.returnTo || '', returnTo: '', nameCtx: null });
+    const done = this.afterNameSave; this.afterNameSave = null;
+    this.setState({ aliases: others.concat([{ address, name: input.name, network: input.network, updatedAt: Date.now() }]), dialog: this.state.returnTo || '', returnTo: '', nameCtx: null }, () => done && done({ address, name: input.name }));
   };
   removeName = () => {
     const k = this.state.removeKey;
@@ -413,6 +414,8 @@ class Component extends DCLogic {
       contactRow: (s.contactRowQuery || this.props.contactRow || 'list') === 'list' ? 'list' : 'branch',
       ensToAddress: (name) => { const n = String(name || '').toLowerCase(); const hit = Object.keys(ens).find((a) => ens[a] && ens[a].toLowerCase() === n); return hit ? checksum(hit) : ''; },
       suggestName: (address) => this.ensSuggestion(address),
+      // The recipient picker's "+ Add address": the Name an address dialog, then the picker picks what was saved.
+      openAddName: (prefill, done) => { this.afterNameSave = done; this.setState({ dialog: 'name', returnTo: '', nameCtx: Object.assign({ mode: 'add', chainId: 1 }, prefill) }); },
       isContract: (a) => CONTRACTS.indexOf(String(a).toLowerCase()) >= 0,
       workspace: WORKSPACE, accounts: ACCOUNTS, aliases: s.aliases,
       // An account's name on the dashboard and admin rows: the name saved for its address in this workspace (Edit name), else its own.
@@ -479,7 +482,7 @@ class Component extends DCLogic {
         this.setState({ dialog: 'name', returnTo: '', nameCtx: alias ? { mode: 'edit', alias, title: 'Edit name' } : { mode: 'add', address: checksum(address), chainId: 1, name: account.name || '', title: 'Edit name' } });
       },
       dialog: { connect: s.dialog === 'connect', user: s.dialog === 'user', name: s.dialog === 'name', remove: s.dialog === 'remove' && !!removeAlias, review: s.dialog === 'review' },
-      closeDialog: () => this.setState({ dialog: s.dialog === 'name' ? (s.returnTo || '') : '', returnTo: '', nameCtx: null }),
+      closeDialog: () => { this.afterNameSave = null; this.setState({ dialog: s.dialog === 'name' ? (s.returnTo || '') : '', returnTo: '', nameCtx: null }); },
       pickWallet: () => this.setState({ wallet: 'connected', reviewReadOnly: false, dialog: s.reviewId && s.page === 'transactions' ? 'review' : '' }),
       disconnect: () => this.setState({ wallet: '', dialog: '' }),
       nameCtx: s.nameCtx || { mode: 'add' }, saveName: this.saveName,

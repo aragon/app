@@ -386,6 +386,10 @@ html[data-ab-popover="contactCard"] [data-radix-popper-content-wrapper]:has([dat
 /* autocompleteInputItem active: bg-surface-hover text-surface-hover-label, no mr-7 on the info (the ↵ key takes its place). */
 .ab-ai__item--active { background: var(--guk-bg-surface-hover); color: var(--guk-text-surface-hover-label); }
 .ab-ai__info--active { margin-right: 0; }
+.ab-ai__name--unnamed { color: var(--guk-text-surface-secondary); }
+.ab-ai__add-icon { flex-shrink: 0; color: var(--guk-icon-surface-default-control); }
+.ab-ai__avatar-pending { width: 24px; height: 24px; flex-shrink: 0; border-radius: 9999px; background: var(--guk-bg-surface-hover); animation: ab-ai-pulse 1.2s ease-in-out infinite; }
+@keyframes ab-ai-pulse { 50% { opacity: 0.4; } }
 .ab-ai__hit { background: transparent; color: var(--guk-text-surface-primary); font-weight: 600; }
 .ab-ai__empty { margin: 0; padding: var(--guk-space-y-inset-surface-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12) var(--guk-space-y-inset-surface-flat--fixed-16); font-size: var(--guk-type-font-size-body-compact--unstepped); color: var(--guk-text-surface-secondary); }
 /* The clear × sits where the chevron does: same right inset, centred in the chevron's 16px column. */
