@@ -146,10 +146,13 @@ const slug = (text) =>
     text
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 30);
-// The canvas drops a note whose id ends in a digit (it never shows), so such an id gets a suffix.
-const noteId = (id) => (/\d$/.test(id) ? `${id}-note` : id);
+        .replace(/^-|-$/g, '');
+// The canvas drops a note whose id is longer than 40 characters (its reader takes only /^[A-Za-z0-9_-]{1,40}$/),
+// without a word. A longer id is cut to 33 and ends in a hash of the whole id, so it stays unique.
+const noteId = (id) =>
+    id.length <= 40
+        ? id
+        : `${id.slice(0, 33)}-${require('node:crypto').createHash('sha256').update(id).digest('hex').slice(0, 6)}`;
 
 // The pages of prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
 for (const page of prototypePages) {
