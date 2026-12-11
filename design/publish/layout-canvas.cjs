@@ -127,8 +127,13 @@ const slug = (text) =>
     text
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 30);
+        .replace(/^-|-$/g, '');
+// The canvas drops a note whose id is longer than 40 characters (its reader takes only /^[A-Za-z0-9_-]{1,40}$/),
+// without a word. A longer id is cut to 33 and ends in a hash of the whole id, so it stays unique.
+const noteId = (id) =>
+    id.length <= 40
+        ? id
+        : `${id.slice(0, 33)}-${require('node:crypto').createHash('sha256').update(id).digest('hex').slice(0, 6)}`;
 
 // Page 1: the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
 let y = 0;
@@ -148,7 +153,7 @@ for (const row of layout.rows) {
         order.push(file);
         x += 1440 + GAP_X;
     }
-    notes[`proto-${slug(row.title)}`] = {
+    notes[noteId(`proto-${slug(row.title)}`)] = {
         x: 0,
         y,
         text: row.title,
@@ -171,7 +176,7 @@ if (layout.note) {
 // The Parts page: one titled row per group of prototypes.
 let top = 0;
 for (const group of partPages.filter((entry) => entry.files.length > 0)) {
-    notes[`parts-${slug(group.title)}`] = {
+    notes[noteId(`parts-${slug(group.title)}`)] = {
         x: 0,
         y: top,
         text: group.title,
