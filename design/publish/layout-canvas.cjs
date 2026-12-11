@@ -6,12 +6,13 @@
 // be left off the canvas or listed twice:
 //   - a prototype's parts are the files it mounts with <dc-import>, followed recursively;
 //   - a part used by prototypes of more than one group goes in the "Shared" row (a page marked
-//     "reuses" does not count: the workspace mounts the DAOs' own pages);
+//     "reuses" does not count: the workspace and the Safe mount the DAOs' own pages);
 //   - every part goes on the one Parts page, in a titled row per group of prototypes, shared parts first, with
 //     pages and steps before dialogs.
 // The script fails if a .dc.html file in design/canvas is reached by no prototype, or a listed prototype is missing.
 //
 //   node design/publish/layout-canvas.cjs
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { CANVAS, die } = require('./paths.cjs');
@@ -56,8 +57,8 @@ const closure = (file, seen = new Set()) => {
     return seen;
 };
 
-// A page marked "reuses" (the workspace, which mounts the DAOs' own pages) does not make a part shared: a part it
-// reaches stays on the page of the prototype it was written for, and only parts nothing else reaches are its own.
+// A page marked "reuses" (the workspace and the Safe, which mount the DAOs' own pages) does not make a part shared: a
+// part it reaches stays on the page of the prototype it was written for, and only parts nothing else reaches are its own.
 const reach = (pages) => {
     const found = {};
     for (const page of pages) {
@@ -127,8 +128,13 @@ const slug = (text) =>
     text
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-        .slice(0, 30);
+        .replace(/^-|-$/g, '');
+// The canvas drops a note whose id is longer than 40 characters (its reader takes only /^[A-Za-z0-9_-]{1,40}$/),
+// without a word. A longer id is cut to 33 and ends in a hash of the whole id, so it stays unique.
+const noteId = (id) =>
+    id.length <= 40
+        ? id
+        : `${id.slice(0, 33)}-${createHash('sha256').update(id).digest('hex').slice(0, 6)}`;
 
 // Page 1: the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
 let y = 0;
@@ -148,7 +154,7 @@ for (const row of layout.rows) {
         order.push(file);
         x += 1440 + GAP_X;
     }
-    notes[`proto-${slug(row.title)}`] = {
+    notes[noteId(`proto-${slug(row.title)}`)] = {
         x: 0,
         y,
         text: row.title,
@@ -171,7 +177,7 @@ if (layout.note) {
 // The Parts page: one titled row per group of prototypes.
 let top = 0;
 for (const group of partPages.filter((entry) => entry.files.length > 0)) {
-    notes[`parts-${slug(group.title)}`] = {
+    notes[noteId(`parts-${slug(group.title)}`)] = {
         x: 0,
         y: top,
         text: group.title,
@@ -208,6 +214,7 @@ canvas.pages = [
 canvas.boards = boards;
 canvas.order = order;
 canvas.notes = notes;
+canvas.noteOrder = Object.keys(notes);
 canvas.launch = { view: 'canvas', page: 'prototypes' };
 fs.writeFileSync(canvasFile, `${JSON.stringify(canvas, null, 2)}\n`);
 console.log(
