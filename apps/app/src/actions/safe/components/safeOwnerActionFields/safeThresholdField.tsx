@@ -68,15 +68,15 @@ export const SafeThresholdField: React.FC<ISafeThresholdFieldProps> = (
         return null;
     }
 
-    // Not bounded by the total: the input clamps a value above its maximum and writes it back to the form, which
-    // would lower a threshold the user set when an earlier action changes the owners. The input's rule on the total
-    // reports it instead.
+    // Bounded by the total, or by the threshold when it is above it: the input clamps a value above its maximum and
+    // writes it back to the form, which would lower a threshold the user set when an earlier action removes owners.
+    // Such a threshold is kept, can only be lowered, and the input's rule on the total reports it.
     return (
         <NumberProgressInput
             fieldName={fieldName}
             helpText={t(`${translationKey}.helpText`)}
             label={t(`${translationKey}.label`)}
-            max={Number.MAX_SAFE_INTEGER}
+            max={Math.max(total, threshold)}
             min={1}
             total={total}
             totalLabel={t(`${translationKey}.total`, { total })}

@@ -69,6 +69,22 @@ describe('<SafeThresholdField /> component', () => {
         useCreateProposalFormContextSpy.mockReset();
     });
 
+    it('does not step the threshold above the owners the action leaves', async () => {
+        mockOwners([ownerA, ownerB, ownerD], 3);
+        const { getForm } = renderSafeOwnerActionList({
+            actions: [addOwnerAction(3)],
+            components,
+        });
+
+        const thresholdInput = screen.getAllByRole('textbox').at(-1);
+        await userEvent.type(
+            thresholdInput as HTMLElement,
+            '{ArrowUp}{ArrowUp}{ArrowUp}',
+        );
+
+        expect(getForm().getValues('actions.0.threshold')).toEqual(4);
+    });
+
     it('keeps a threshold the user set when an action is moved, and reports it out of range', async () => {
         mockOwners([ownerA, ownerB, ownerD], 3);
         const { getForm, getFieldArray } = renderSafeOwnerActionList({
