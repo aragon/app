@@ -165,27 +165,27 @@
                     "artboards": [
                         {
                             "file": "SafeLcDraft.dc.html",
-                            "title": "#1 Draft: built but not sent to the Safe — DRAFT",
+                            "title": "#1 Built but not yet sent to the Safe — DRAFT",
                             "note": "REFERENCE\nYou built a 2,500 USDC transfer to lenaweber.eth.\nIt exists only in your browser, not yet in the Safe queue. 0 of 3 approvals.\n\nNOW\nThe \"Create transaction\" page (heading \"Add actions\") shows the transfer filled in:\n• a \"Create transaction\" button\n• no approval count\n\nRECOMMENDED\nKeep as is."
                         },
                         {
                             "file": "SafeLcDraftThreshold1.dc.html",
-                            "title": "#2 Draft on a Safe that needs only 1 approval — DRAFT",
+                            "title": "#2 Your approval alone is enough — DRAFT",
                             "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction → Simulate actions or Skip simulation:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\"."
                         },
                         {
                             "file": "SafeLcHashApproved.dc.html",
-                            "title": "#3 Approved on chain before anyone proposed it: 1 of 3 — HASH_APPROVED_ONCHAIN",
+                            "title": "#3 An owner approved it on chain before it was proposed — HASH_APPROVED_ONCHAIN",
                             "note": "WHAT CHANGES\nkofi-mensah.eth already approved this exact transfer on chain, before anyone put it in the Safe queue.\nSo it starts at 1 of 3 approvals, but that approval counts only if you create exactly this transfer\n(same amount, recipient and number 12). With yours it would reach 2 of 3: one more is needed.\n\nNOW\nNothing on screen changes. No hint that the approval of kofi-mensah.eth is waiting: not on the page,\nand, after Create transaction, not in the \"Create Safe transaction\" dialog either.\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog, show \"kofi-mensah.eth already approved this transfer\n  on chain (1 of 3)\", since the chain records that approval for this exact transfer."
                         },
                         {
                             "file": "SafeLcRemoved.dc.html",
-                            "title": "#4 Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE",
+                            "title": "#4 Deleted from the Safe queue — REMOVED_FROM_SERVICE",
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3),\nthen deleted it from the Safe queue outside the app.\n• The approval stays valid: it counts only if the identical transfer is proposed again on number 12.\n• Any other transaction on number 12 cancels it.\n\nNOW\nOpens on the Transactions list instead of the \"Create transaction\" page, showing \"No transactions found\",\nexactly as for a Safe that never had a transaction. Nothing hints at the deleted transfer or its approval.\nThe Safe queue keeps no trace of it, so the app cannot know.\n\nRECOMMENDED\nKeep as is."
                         },
                         {
                             "file": "SafeLcRemovedStale.dc.html",
-                            "title": "#5 Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
+                            "title": "#5 Deleted while your page was open — REMOVED_FROM_SERVICE",
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3) before your page loaded,\nthen deleted it from the Safe queue after your page loaded. The approval stays valid.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog instead of the \"Create transaction\" page.\nIt says in red \"This Safe transaction is no longer available from the service.\", with only a Close button:\nno reason, no next step, no word that the approval (1 of 3) stays valid.\n\nRECOMMENDED\n• In the \"Review Safe transaction\" dialog, say plainly it was removed from the Safe queue and has not run.\n• Offer a button that refreshes the Transactions list."
                         }
                     ]
@@ -195,37 +195,37 @@
                     "artboards": [
                         {
                             "file": "SafeLcAcSign.dc.html",
-                            "title": "#6 kofi-mensah.eth approved: 1 of 3, and your approval makes 2 — AWAITING_CONFIRMATIONS",
+                            "title": "#6 You are eligible to approve it — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer (1 of 3).\nYour approval would make 2 of 3; one more is needed after it.\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 5 members\", with a mark at 3\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 3 needed (\"1 of 3 approvals\") instead of all 5 owners,\n  so the mark is not the only sign of what is needed."
                         },
                         {
                             "file": "SafeLcAcLast.dc.html",
-                            "title": "#7 kofi-mensah.eth and lenaweber.eth approved: 2 of 3, and your approval makes 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#7 You are eligible to approve and execute it at the same time — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the owner who sends the execution as approving), instead of approving,\n  then opening the dialog again to execute.\n• Under the approval card, say \"Your approval is the last one needed\"."
                         },
                         {
                             "file": "SafeLcAcDelegate.dc.html",
-                            "title": "#8 Proposed by a delegate: 0 of 3 approvals — AWAITING_CONFIRMATIONS",
+                            "title": "#8 Proposed by a delegate so there are no approvals — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\ndmitri.eth, a delegate of kofi-mensah.eth who may propose but not approve, proposed the transfer.\nSo it has no approvals (0 of 3).\n\nNOW\nThe card reads \"0 of 5 members\" with an empty bar, instead of \"1 of 5 members\".\nNothing says who proposed it or why nobody has approved.\n\nRECOMMENDED\n• On the row or the approval card, show \"Proposed by dmitri.eth for kofi-mensah.eth\",\n  which the Safe service reports."
                         },
                         {
                             "file": "SafeLcAcApproved.dc.html",
-                            "title": "#9 You approved: waiting for 2 more — AWAITING_CONFIRMATIONS",
+                            "title": "#9 You approved and waiting for others — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nThe one approval is yours, not one from kofi-mensah.eth.\nYou proposed the transfer, and signing it counted as your approval (1 of 3).\n\nNOW\n• The card reads \"1 of 5 members\", as in the reference.\n• \"Approve transaction\" is replaced by a disabled grey \"Approved\" button.\n• \"Reject transaction\" is offered as before.\n\nRECOMMENDED\n• Under the approval card, say how many more are needed and who can give them:\n  \"Waiting for 2 more approvals, from kofi-mensah.eth, lenaweber.eth, tomas-ruiz.eth or yuki-sato.eth\""
                         },
                         {
                             "file": "SafeLcAcNonOwner.dc.html",
-                            "title": "#10 Viewed by a wallet that is not an owner: no buttons — AWAITING_CONFIRMATIONS",
+                            "title": "#10 Viewed by a wallet that is not an owner — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nYou are connected as dmitri.eth, who is not an owner of the Safe and cannot approve or reject.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\n\"Approve transaction\", \"Reject transaction\" and the \"New transaction\" button are gone.\nNothing says why.\n\nRECOMMENDED\n• Where the buttons were, under the approval card, write:\n  \"Only owners of Northstar Council Safe can approve or reject; dmitri.eth is not an owner.\""
                         },
                         {
                             "file": "SafeLcAcDisconnected.dc.html",
-                            "title": "#11 No wallet connected: the buttons still show — AWAITING_CONFIRMATIONS",
+                            "title": "#11 No wallet connected — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nNo wallet is connected, so the app does not know whether you are an owner.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\nNothing on screen changes: \"Approve transaction\" and \"Reject transaction\" show as for an owner.\n• Only after Approve transaction does the dialog ask you to connect a wallet.\n• A non-owner then gets \"The connected wallet is not a current Safe owner.\"\n\nRECOMMENDED\n• With no wallet connected, replace the two buttons with \"Connect wallet to approve or reject\".\n• Under the approval card, note that only owners can approve."
                         },
                         {
                             "file": "SafeLcAcOnchain.dc.html",
-                            "title": "#12 An approval made on chain looks like any other — AWAITING_CONFIRMATIONS",
+                            "title": "#12 An owner approved it on chain — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, 0xAC63...5642, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\")."
                         },
                         {
@@ -235,7 +235,7 @@
                         },
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
-                            "title": "#14 An approver was removed as owner: down from 3 of 3 to 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\"."
                         }
                     ]
@@ -245,37 +245,37 @@
                     "artboards": [
                         {
                             "file": "SafeLcAeReady.dc.html",
-                            "title": "#15 Ready to execute: enough approvals, next in line — AWAITING_EXECUTION",
+                            "title": "#15 You are eligible to execute it — AWAITING_EXECUTION",
                             "note": "REFERENCE\nYou, kofi-mensah.eth and lenaweber.eth approved the 2,500 USDC transfer to lenaweber.eth (3 of 3).\nIt is the Safe's next transaction, number 12, waiting in the Safe queue to be executed.\n\nNOW\nThe row NCS-12 is tagged Executable and opens on the Breakdown tab:\n• approval card at \"3 of 5 members\" (the mark at 3 reached)\n• Execute Safe transaction and Reject transaction buttons; \"Likely to succeed\" in the details\n\nRECOMMENDED\nKeep as is."
                         },
                         {
                             "file": "SafeLcAeNotConfirmed.dc.html",
-                            "title": "#16 Ready to execute, approved by others but not you — AWAITING_EXECUTION",
+                            "title": "#16 Others approved it and you are eligible to execute it — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses\n(0xAC63...5642, 0x826e...FC05, 0x66c9...47ff), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• On the Votes tab, show each approver's name.\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval."
                         },
                         {
                             "file": "SafeLcAeWaiting.dc.html",
-                            "title": "#17 Fully approved, but stuck behind an earlier transaction — AWAITING_EXECUTION",
+                            "title": "#17 Approved, but waiting behind an earlier transaction — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nIt is number 13 (3 of 3), but number 12, another transfer without its 3 approvals yet,\nmust be executed or rejected first.\n\nNOW\nA collapsed NCS-12 row tagged Active sits above the open NCS-13 row:\n• NCS-13 shows an orange warning \"This transaction is queued behind nonce 12.\"\n• Execute Safe transaction is disabled.\n• Yet the row is still tagged Executable, and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n• Tag the row \"Waiting\" instead of Executable.\n• Reword the warning in plain words, linking the blocking row:\n  \"NCS-12 must be executed or rejected first.\""
                         },
                         {
                             "file": "SafeLcAeBlockedEmpty.dc.html",
-                            "title": "#18 Ready, but blocked: nothing exists for the number before it — AWAITING_EXECUTION",
+                            "title": "#18 Approved, but the transaction before it does not exist — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThis transfer is number 13 (3 of 3) and the Safe queue has no number 12:\nit cannot run until one is created, approved by 3 owners and executed.\n\nNOW\nThe list shows only NCS-13. Its warning wrongly suggests a number 12 is waiting:\n• \"This transaction is queued behind nonce 12.\"\n• Execute Safe transaction is disabled.\n• Yet the row is still tagged Executable and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n• In the warning, say \"The Safe queue has no transaction 12; one must be created and executed,\n  or rejected, before this can run\".\n• Tag the row \"Blocked\" instead of Executable."
                         },
                         {
                             "file": "SafeLcAeNonOwner.dc.html",
-                            "title": "#19 Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
+                            "title": "#19 Approved, and viewed by a wallet that is not an owner — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\n• Offer Execute Safe transaction to any connected wallet once the approvals are in.\n• Under the approval card: \"Only owners of Northstar Council Safe can approve or reject;\n  dmitri.eth is not an owner.\""
                         },
                         {
                             "file": "SafeLcAeThresholdLowered.dc.html",
-                            "title": "#20 Ready because the Safe now needs only 2 approvals: 2 of 2 — AWAITING_EXECUTION",
+                            "title": "#20 The Safe now needs 2 approvals instead of 3 — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\n• On the approval card, state the requirement in words, \"2 approvals needed (2 of 2)\",\n  taken from the Safe's current setting, so a lowered requirement is visible."
                         },
                         {
                             "file": "SafeLcAeContractSig.dc.html",
-                            "title": "#21 Shown as ready to execute, but only 2 of the 3 approvals are valid — AWAITING_EXECUTION",
+                            "title": "#21 One of the approvals is no longer valid — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved."
                         }
                     ]
@@ -285,12 +285,12 @@
                     "artboards": [
                         {
                             "file": "SafeLcPending.dc.html",
-                            "title": "#22 Your execution is sent, not yet in a block — EXECUTION_PENDING",
+                            "title": "#22 You sent the execution — EXECUTION_PENDING",
                             "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\n• In the intro, replace the review text with a status line such as \"Execution sent, waiting for a block\",\n  with a link to your transaction on the block explorer, above the \"Re-check\" button."
                         },
                         {
                             "file": "SafeLcPendingOther.dc.html",
-                            "title": "#23 Another owner already sent the execution: your app still offers Execute — EXECUTION_PENDING",
+                            "title": "#23 Another owner sent the execution — EXECUTION_PENDING",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\n• The app cannot know this until kofi-mensah.eth's transaction lands in a block. Instead, the\n  \"Execute Safe transaction\" dialog's intro could warn that another owner may already have sent it,\n  and that if theirs lands first, yours fails and you still pay the fee."
                         }
                     ]
@@ -305,17 +305,17 @@
                         },
                         {
                             "file": "SafeLcFailed.dc.html",
-                            "title": "#25 Executed, but the transfer inside failed: shown as Executed — FAILED",
+                            "title": "#25 Executed, but the transfer failed — FAILED",
                             "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nNothing on screen changes: the row is tagged \"Executed\" exactly like the first frame.\n• That wrongly hides that the transfer failed and that a new transaction is needed.\n\nRECOMMENDED\n• Tag the row \"Execution failed\" in red instead of \"Executed\"\n  (the Safe service and the chain both report it).\n• Add a line saying no funds moved and a new transaction is needed."
                         },
                         {
                             "file": "SafeLcCancelledReplaced.dc.html",
-                            "title": "#26 Cancelled: another transfer took its number — CANCELLED",
+                            "title": "#26 Replaced by another transaction — CANCELLED",
                             "note": "WHAT CHANGES\nYour transfer was never executed. While it had 1 of 3 approvals (kofi-mensah.eth), the owners executed\na different transfer (1,800 USDC to ines-alvarez.eth) on the same number 12. Yours can never run.\n\nNOW\nYour transfer is gone from the list. The only NCS-12 row is the other transfer, tagged \"Executed\".\n• A different executor and transaction hash, and \"yesterday at 17:14\" under the title.\n• Its \"transfer\" action card looks like yours. Nothing says yours was cancelled.\n\nRECOMMENDED\n• Keep your transfer in the list with a \"Cancelled\" tag, and a line saying another transaction on\n  number 12 was executed instead (the Safe service keeps the unexecuted transfer)."
                         },
                         {
                             "file": "SafeLcCancelledRejected.dc.html",
-                            "title": "#27 Cancelled by a rejection: the transfer disappears — CANCELLED",
+                            "title": "#27 Cancelled by a rejection — CANCELLED",
                             "note": "WHAT CHANGES\nYour transfer was never executed. While it had 1 of 3 approvals (kofi-mensah.eth),\nthe owners executed a rejection on number 12, so the transfer can never run.\n\nNOW\nYour transfer is gone from the list. The only NCS-12 row is the rejection, tagged \"Executed\".\n• A red cross icon and \"Onchain rejection, yesterday at 17:13\" under the title.\n• An \"Onchain rejection\" card instead of the transfer. Nothing says your transfer was cancelled.\n\nRECOMMENDED\n• Keep the transfer in the list with a \"Rejected\" tag that points to the executed \"Onchain rejection\"\n  row (the Safe service keeps the unexecuted transfer)."
                         },
                         {
@@ -330,17 +330,17 @@
                     "artboards": [
                         {
                             "file": "SafeLcSlotRejectionQueued.dc.html",
-                            "title": "#29 Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
+                            "title": "#29 Another owner proposed a rejection — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nYour 2,500 USDC transfer to lenaweber.eth has 1 of 3 approvals (kofi-mensah.eth).\nlenaweber.eth has queued a rejection of it on the same number 12 (1 of 3).\nOnly one of the two can ever run.\n\nNOW\nThe transfer's row opens expanded:\n• \"Approval not reached\", \"1 of 5 members\", Approve transaction and Reject transaction;\n• the orange alert \"A rejection of this transaction is queued.\" with \"It has 1 of 3 approvals.\";\n• a second \"Onchain rejection\" row tagged Active below.\nAfter Reject transaction, the app wrongly tries to create the same rejection again and the dialog\nstays on \"The result is not confirmed yet\".\n\nRECOMMENDED\n• Make Reject transaction approve the queued rejection, not start a new one:\n  \"Approve rejection (1 of 3)\"."
                         },
                         {
                             "file": "SafeLcSlotRejectionReady.dc.html",
-                            "title": "#30 The rejection has its approvals and can be executed — AWAITING_EXECUTION",
+                            "title": "#30 The rejection is ready to execute — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\ntomas-ruiz.eth and you approved lenaweber.eth's rejection: it has 3 of 3 and can be executed,\nwhich would cancel the transfer for good. The transfer stays at 1 of 3 (kofi-mensah.eth).\n\nNOW\nOpens on the rejection's row, not the transfer's:\n• Executable tag, \"3 of 5 members\" and Execute Safe transaction.\n• Its \"Onchain rejection\" card only says generally that any other transaction on that nonce can no\n  longer be executed.\n• The collapsed transfer row above is tagged Active, with no sign it is about to be cancelled.\n\nRECOMMENDED\n• Next to Execute Safe transaction, name what it cancels (\"Cancels NCS-12: 2,500 USDC to lenaweber.eth\").\n• Tag the transfer's row \"Rejection ready\"."
                         },
                         {
                             "file": "SafeLcSlotReplacement.dc.html",
-                            "title": "#31 Two different transfers on the same number — AWAITING_CONFIRMATIONS",
+                            "title": "#31 Another transaction was proposed on the same number — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nThe competitor on number 12 is not a rejection but a different transfer: 1,800 USDC to ines-alvarez.eth,\ncreated by lenaweber.eth in Safe{Wallet}, with 1 of 3. Whichever is executed first cancels the other.\n\nNOW\nThe orange rejection alert is gone; the transfer's row shows only \"1 of 5 members\" and the two buttons.\n• The second row, titled \"Northstar Council Safe NCS-12\" and tagged Active like yours, has no red\n  cross and looks like an ordinary transaction.\n• Nothing on screen says the two compete for the same number.\n\nRECOMMENDED\n• On the Breakdown tab of both rows, show an alert like the rejection one, using the app's existing copy\n  \"Another queued Safe transaction has this same nonce.\" and naming the other transfer\n  (1,800 USDC to ines-alvarez.eth, 1 of 3)."
                         }
                     ]
@@ -358,31 +358,31 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedDraft.dc.html",
-                            "title": "#1 Draft: built but not sent to the Safe — DRAFT",
+                            "title": "#1 Built but not yet sent to the Safe — DRAFT",
                             "note": "REFERENCE\nYou built a 2,500 USDC transfer to lenaweber.eth.\nIt exists only in your browser, not yet in the Safe queue. 0 of 3 approvals.\n\nNOW\nThe \"Create transaction\" page (heading \"Add actions\") shows the transfer filled in:\n• a \"Create transaction\" button\n• no approval count\n\nRECOMMENDED\nKeep as is.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedDraftThreshold1.dc.html",
-                            "title": "#2 Draft on a Safe that needs only 1 approval — DRAFT",
+                            "title": "#2 Your approval alone is enough — DRAFT",
                             "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction → Simulate actions or Skip simulation:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedHashApproved.dc.html",
-                            "title": "#3 Approved on chain before anyone proposed it: 1 of 3 — HASH_APPROVED_ONCHAIN",
+                            "title": "#3 An owner approved it on chain before it was proposed — HASH_APPROVED_ONCHAIN",
                             "note": "WHAT CHANGES\nkofi-mensah.eth already approved this exact transfer on chain, before anyone put it in the Safe queue.\nSo it starts at 1 of 3 approvals, but that approval counts only if you create exactly this transfer\n(same amount, recipient and number 12). With yours it would reach 2 of 3: one more is needed.\n\nNOW\nNothing on screen changes. No hint that the approval of kofi-mensah.eth is waiting: not on the page,\nand, after Create transaction, not in the \"Create Safe transaction\" dialog either.\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog, show \"kofi-mensah.eth already approved this transfer\n  on chain (1 of 3)\", since the chain records that approval for this exact transfer.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedRemoved.dc.html",
-                            "title": "#4 Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE",
+                            "title": "#4 Deleted from the Safe queue — REMOVED_FROM_SERVICE",
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3),\nthen deleted it from the Safe queue outside the app.\n• The approval stays valid: it counts only if the identical transfer is proposed again on number 12.\n• Any other transaction on number 12 cancels it.\n\nNOW\nOpens on the Transactions list instead of the \"Create transaction\" page, showing \"No transactions found\",\nexactly as for a Safe that never had a transaction. Nothing hints at the deleted transfer or its approval.\nThe Safe queue keeps no trace of it, so the app cannot know.\n\nRECOMMENDED\nKeep as is.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedRemovedStale.dc.html",
-                            "title": "#5 Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
+                            "title": "#5 Deleted while your page was open — REMOVED_FROM_SERVICE",
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3) before your page loaded,\nthen deleted it from the Safe queue after your page loaded. The approval stays valid.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog instead of the \"Create transaction\" page.\nIt says in red \"This Safe transaction is no longer available from the service.\", with only a Close button:\nno reason, no next step, no word that the approval (1 of 3) stays valid.\n\nRECOMMENDED\n• In the \"Review Safe transaction\" dialog, say plainly it was removed from the Safe queue and has not run.\n• Offer a button that refreshes the Transactions list.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
@@ -393,43 +393,43 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedAcSign.dc.html",
-                            "title": "#6 kofi-mensah.eth approved: 1 of 3, and your approval makes 2 — AWAITING_CONFIRMATIONS",
+                            "title": "#6 You are eligible to approve it — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer (1 of 3).\nYour approval would make 2 of 3; one more is needed after it.\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 5 members\", with a mark at 3\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 3 needed (\"1 of 3 approvals\") instead of all 5 owners,\n  so the mark is not the only sign of what is needed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcLast.dc.html",
-                            "title": "#7 kofi-mensah.eth and lenaweber.eth approved: 2 of 3, and your approval makes 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#7 You are eligible to approve and execute it at the same time — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the owner who sends the execution as approving), instead of approving,\n  then opening the dialog again to execute.\n• Under the approval card, say \"Your approval is the last one needed\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcDelegate.dc.html",
-                            "title": "#8 Proposed by a delegate: 0 of 3 approvals — AWAITING_CONFIRMATIONS",
+                            "title": "#8 Proposed by a delegate so there are no approvals — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\ndmitri.eth, a delegate of kofi-mensah.eth who may propose but not approve, proposed the transfer.\nSo it has no approvals (0 of 3).\n\nNOW\nThe card reads \"0 of 5 members\" with an empty bar, instead of \"1 of 5 members\".\nNothing says who proposed it or why nobody has approved.\n\nRECOMMENDED\n• On the row or the approval card, show \"Proposed by dmitri.eth for kofi-mensah.eth\",\n  which the Safe service reports.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcApproved.dc.html",
-                            "title": "#9 You approved: waiting for 2 more — AWAITING_CONFIRMATIONS",
+                            "title": "#9 You approved and waiting for others — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nThe one approval is yours, not one from kofi-mensah.eth.\nYou proposed the transfer, and signing it counted as your approval (1 of 3).\n\nNOW\n• The card reads \"1 of 5 members\", as in the reference.\n• \"Approve transaction\" is replaced by a disabled grey \"Approved\" button.\n• \"Reject transaction\" is offered as before.\n\nRECOMMENDED\n• Under the approval card, say how many more are needed and who can give them:\n  \"Waiting for 2 more approvals, from kofi-mensah.eth, lenaweber.eth, tomas-ruiz.eth or yuki-sato.eth\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcNonOwner.dc.html",
-                            "title": "#10 Viewed by a wallet that is not an owner: no buttons — AWAITING_CONFIRMATIONS",
+                            "title": "#10 Viewed by a wallet that is not an owner — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nYou are connected as dmitri.eth, who is not an owner of the Safe and cannot approve or reject.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\n\"Approve transaction\", \"Reject transaction\" and the \"New transaction\" button are gone.\nNothing says why.\n\nRECOMMENDED\n• Where the buttons were, under the approval card, write:\n  \"Only owners of Northstar Council Safe can approve or reject; dmitri.eth is not an owner.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcDisconnected.dc.html",
-                            "title": "#11 No wallet connected: the buttons still show — AWAITING_CONFIRMATIONS",
+                            "title": "#11 No wallet connected — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nNo wallet is connected, so the app does not know whether you are an owner.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\nNothing on screen changes: \"Approve transaction\" and \"Reject transaction\" show as for an owner.\n• Only after Approve transaction does the dialog ask you to connect a wallet.\n• A non-owner then gets \"The connected wallet is not a current Safe owner.\"\n\nRECOMMENDED\n• With no wallet connected, replace the two buttons with \"Connect wallet to approve or reject\".\n• Under the approval card, note that only owners can approve.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcOnchain.dc.html",
-                            "title": "#12 An approval made on chain looks like any other — AWAITING_CONFIRMATIONS",
+                            "title": "#12 An owner approved it on chain — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, 0xAC63...5642, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\").",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
@@ -441,7 +441,7 @@
                         },
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
-                            "title": "#14 An approver was removed as owner: down from 3 of 3 to 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
@@ -452,43 +452,43 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedAeReady.dc.html",
-                            "title": "#15 Ready to execute: enough approvals, next in line — AWAITING_EXECUTION",
+                            "title": "#15 You are eligible to execute it — AWAITING_EXECUTION",
                             "note": "REFERENCE\nYou, kofi-mensah.eth and lenaweber.eth approved the 2,500 USDC transfer to lenaweber.eth (3 of 3).\nIt is the Safe's next transaction, number 12, waiting in the Safe queue to be executed.\n\nNOW\nThe row NCS-12 is tagged Executable and opens on the Breakdown tab:\n• approval card at \"3 of 5 members\" (the mark at 3 reached)\n• Execute Safe transaction and Reject transaction buttons; \"Likely to succeed\" in the details\n\nRECOMMENDED\nKeep as is.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeNotConfirmed.dc.html",
-                            "title": "#16 Ready to execute, approved by others but not you — AWAITING_EXECUTION",
+                            "title": "#16 Others approved it and you are eligible to execute it — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses\n(0xAC63...5642, 0x826e...FC05, 0x66c9...47ff), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• On the Votes tab, show each approver's name.\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeWaiting.dc.html",
-                            "title": "#17 Fully approved, but stuck behind an earlier transaction — AWAITING_EXECUTION",
+                            "title": "#17 Approved, but waiting behind an earlier transaction — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nIt is number 13 (3 of 3), but number 12, another transfer without its 3 approvals yet,\nmust be executed or rejected first.\n\nNOW\nA collapsed NCS-12 row tagged Active sits above the open NCS-13 row:\n• NCS-13 shows an orange warning \"This transaction is queued behind nonce 12.\"\n• Execute Safe transaction is disabled.\n• Yet the row is still tagged Executable, and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n• Tag the row \"Waiting\" instead of Executable.\n• Reword the warning in plain words, linking the blocking row:\n  \"NCS-12 must be executed or rejected first.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeBlockedEmpty.dc.html",
-                            "title": "#18 Ready, but blocked: nothing exists for the number before it — AWAITING_EXECUTION",
+                            "title": "#18 Approved, but the transaction before it does not exist — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThis transfer is number 13 (3 of 3) and the Safe queue has no number 12:\nit cannot run until one is created, approved by 3 owners and executed.\n\nNOW\nThe list shows only NCS-13. Its warning wrongly suggests a number 12 is waiting:\n• \"This transaction is queued behind nonce 12.\"\n• Execute Safe transaction is disabled.\n• Yet the row is still tagged Executable and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n• In the warning, say \"The Safe queue has no transaction 12; one must be created and executed,\n  or rejected, before this can run\".\n• Tag the row \"Blocked\" instead of Executable.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeNonOwner.dc.html",
-                            "title": "#19 Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
+                            "title": "#19 Approved, and viewed by a wallet that is not an owner — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\n• Offer Execute Safe transaction to any connected wallet once the approvals are in.\n• Under the approval card: \"Only owners of Northstar Council Safe can approve or reject;\n  dmitri.eth is not an owner.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeThresholdLowered.dc.html",
-                            "title": "#20 Ready because the Safe now needs only 2 approvals: 2 of 2 — AWAITING_EXECUTION",
+                            "title": "#20 The Safe now needs 2 approvals instead of 3 — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\n• On the approval card, state the requirement in words, \"2 approvals needed (2 of 2)\",\n  taken from the Safe's current setting, so a lowered requirement is visible.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeContractSig.dc.html",
-                            "title": "#21 Shown as ready to execute, but only 2 of the 3 approvals are valid — AWAITING_EXECUTION",
+                            "title": "#21 One of the approvals is no longer valid — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
@@ -499,13 +499,13 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedPending.dc.html",
-                            "title": "#22 Your execution is sent, not yet in a block — EXECUTION_PENDING",
+                            "title": "#22 You sent the execution — EXECUTION_PENDING",
                             "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\n• In the intro, replace the review text with a status line such as \"Execution sent, waiting for a block\",\n  with a link to your transaction on the block explorer, above the \"Re-check\" button.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedPendingOther.dc.html",
-                            "title": "#23 Another owner already sent the execution: your app still offers Execute — EXECUTION_PENDING",
+                            "title": "#23 Another owner sent the execution — EXECUTION_PENDING",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\n• The app cannot know this until kofi-mensah.eth's transaction lands in a block. Instead, the\n  \"Execute Safe transaction\" dialog's intro could warn that another owner may already have sent it,\n  and that if theirs lands first, yours fails and you still pay the fee.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
@@ -522,19 +522,19 @@
                         },
                         {
                             "file": "SafeLcProposedFailed.dc.html",
-                            "title": "#25 Executed, but the transfer inside failed: shown as Executed — FAILED",
+                            "title": "#25 Executed, but the transfer failed — FAILED",
                             "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nNothing on screen changes: the row is tagged \"Executed\" exactly like the first frame.\n• That wrongly hides that the transfer failed and that a new transaction is needed.\n\nRECOMMENDED\n• Tag the row \"Execution failed\" in red instead of \"Executed\"\n  (the Safe service and the chain both report it).\n• Add a line saying no funds moved and a new transaction is needed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedCancelledReplaced.dc.html",
-                            "title": "#26 Cancelled: another transfer took its number — CANCELLED",
+                            "title": "#26 Replaced by another transaction — CANCELLED",
                             "note": "WHAT CHANGES\nYour transfer was never executed. While it had 1 of 3 approvals (kofi-mensah.eth), the owners executed\na different transfer (1,800 USDC to ines-alvarez.eth) on the same number 12. Yours can never run.\n\nNOW\nYour transfer is gone from the list. The only NCS-12 row is the other transfer, tagged \"Executed\".\n• A different executor and transaction hash, and \"yesterday at 17:14\" under the title.\n• Its \"transfer\" action card looks like yours. Nothing says yours was cancelled.\n\nRECOMMENDED\n• Keep your transfer in the list with a \"Cancelled\" tag, and a line saying another transaction on\n  number 12 was executed instead (the Safe service keeps the unexecuted transfer).",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedCancelledRejected.dc.html",
-                            "title": "#27 Cancelled by a rejection: the transfer disappears — CANCELLED",
+                            "title": "#27 Cancelled by a rejection — CANCELLED",
                             "note": "WHAT CHANGES\nYour transfer was never executed. While it had 1 of 3 approvals (kofi-mensah.eth),\nthe owners executed a rejection on number 12, so the transfer can never run.\n\nNOW\nYour transfer is gone from the list. The only NCS-12 row is the rejection, tagged \"Executed\".\n• A red cross icon and \"Onchain rejection, yesterday at 17:13\" under the title.\n• An \"Onchain rejection\" card instead of the transfer. Nothing says your transfer was cancelled.\n\nRECOMMENDED\n• Keep the transfer in the list with a \"Rejected\" tag that points to the executed \"Onchain rejection\"\n  row (the Safe service keeps the unexecuted transfer).",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
@@ -551,19 +551,19 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedSlotRejectionQueued.dc.html",
-                            "title": "#29 Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
+                            "title": "#29 Another owner proposed a rejection — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nYour 2,500 USDC transfer to lenaweber.eth has 1 of 3 approvals (kofi-mensah.eth).\nlenaweber.eth has queued a rejection of it on the same number 12 (1 of 3).\nOnly one of the two can ever run.\n\nNOW\nThe transfer's row opens expanded:\n• \"Approval not reached\", \"1 of 5 members\", Approve transaction and Reject transaction;\n• the orange alert \"A rejection of this transaction is queued.\" with \"It has 1 of 3 approvals.\";\n• a second \"Onchain rejection\" row tagged Active below.\nAfter Reject transaction, the app wrongly tries to create the same rejection again and the dialog\nstays on \"The result is not confirmed yet\".\n\nRECOMMENDED\n• Make Reject transaction approve the queued rejection, not start a new one:\n  \"Approve rejection (1 of 3)\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedSlotRejectionReady.dc.html",
-                            "title": "#30 The rejection has its approvals and can be executed — AWAITING_EXECUTION",
+                            "title": "#30 The rejection is ready to execute — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\ntomas-ruiz.eth and you approved lenaweber.eth's rejection: it has 3 of 3 and can be executed,\nwhich would cancel the transfer for good. The transfer stays at 1 of 3 (kofi-mensah.eth).\n\nNOW\nOpens on the rejection's row, not the transfer's:\n• Executable tag, \"3 of 5 members\" and Execute Safe transaction.\n• Its \"Onchain rejection\" card only says generally that any other transaction on that nonce can no\n  longer be executed.\n• The collapsed transfer row above is tagged Active, with no sign it is about to be cancelled.\n\nRECOMMENDED\n• Next to Execute Safe transaction, name what it cancels (\"Cancels NCS-12: 2,500 USDC to lenaweber.eth\").\n• Tag the transfer's row \"Rejection ready\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedSlotReplacement.dc.html",
-                            "title": "#31 Two different transfers on the same number — AWAITING_CONFIRMATIONS",
+                            "title": "#31 Another transaction was proposed on the same number — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nThe competitor on number 12 is not a rejection but a different transfer: 1,800 USDC to ines-alvarez.eth,\ncreated by lenaweber.eth in Safe{Wallet}, with 1 of 3. Whichever is executed first cancels the other.\n\nNOW\nThe orange rejection alert is gone; the transfer's row shows only \"1 of 5 members\" and the two buttons.\n• The second row, titled \"Northstar Council Safe NCS-12\" and tagged Active like yours, has no red\n  cross and looks like an ordinary transaction.\n• Nothing on screen says the two compete for the same number.\n\nRECOMMENDED\n• On the Breakdown tab of both rows, show an alert like the rejection one, using the app's existing copy\n  \"Another queued Safe transaction has this same nonce.\" and naming the other transfer\n  (1,800 USDC to ines-alvarez.eth, 1 of 3).",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
