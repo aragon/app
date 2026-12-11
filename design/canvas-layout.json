@@ -196,7 +196,7 @@
                         {
                             "file": "SafeLcAcSign.dc.html",
                             "title": "#6 Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer.\nYour approval would be the second of the 2 needed (1 of 2).\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 3 members\", with a mark at 2\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\nOn the approval card, count against the 2 needed (\"1 of 2 approvals\") instead of all 3 owners,\nso the mark is not the only sign of what is needed."
+                            "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer.\nYour approval would be the second of the 2 needed (1 of 2).\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 3 members\", with a mark at 2\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 2 needed (\"1 of 2 approvals\") instead of all 3 owners,\n  so the mark is not the only sign of what is needed.\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the sender as approving), instead of approving, then opening the dialog again to execute."
                         },
                         {
                             "file": "SafeLcAcDelegate.dc.html",
@@ -389,7 +389,7 @@
                         {
                             "file": "SafeLcProposedAcSign.dc.html",
                             "title": "#6 Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer.\nYour approval would be the second of the 2 needed (1 of 2).\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 3 members\", with a mark at 2\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\nOn the approval card, count against the 2 needed (\"1 of 2 approvals\") instead of all 3 owners,\nso the mark is not the only sign of what is needed.",
+                            "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer.\nYour approval would be the second of the 2 needed (1 of 2).\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 3 members\", with a mark at 2\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 2 needed (\"1 of 2 approvals\") instead of all 3 owners,\n  so the mark is not the only sign of what is needed.\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the sender as approving), instead of approving, then opening the dialog again to execute.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
