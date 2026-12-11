@@ -15,6 +15,7 @@ import type {
     ISimulatedActions,
     SimulateActionsTarget,
 } from '@/modules/governance/dialogs/simulateActionsDialog';
+import { useProposalActionsPreset } from '@/modules/governance/hooks/useProposalActionsPreset';
 import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -124,6 +125,9 @@ export const SafeCreateTransactionWizard: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const presetActions = useProposalActionsPreset({
+        accountAddress: safeAddress,
+    });
 
     const [prepareActions, setPrepareActions] =
         useState<PrepareProposalActionMap>({});
@@ -186,7 +190,7 @@ export const SafeCreateTransactionWizard: React.FC<
                     flow: analyticsFlow,
                     privateProps: analyticsPrivateProps,
                 }}
-                defaultValues={{ actions: [] }}
+                defaultValues={{ actions: presetActions }}
                 id={safeCreateTransactionWizardId}
                 initialSteps={processedSteps}
                 onSubmit={handleFormSubmit}

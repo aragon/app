@@ -3,9 +3,12 @@ import { userEvent } from '@testing-library/user-event';
 import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as executePermissionGuard from '@/modules/governance/hooks/useExecutePermissionCheckGuard';
 import * as DialogProvider from '@/shared/components/dialogProvider';
+import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { generateDialogContext } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import * as useProposalActionsPreset from '../../hooks/useProposalActionsPreset';
+import { generateProposalAction } from '../../testUtils';
 import { CreateExecuteActionsPageClient } from './createExecuteActionsPageClient';
 
 const executeFormValues = {
@@ -82,9 +85,16 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         UseWizardReturnTo,
         'useWizardReturnTo',
     );
+    const useProposalActionsPresetSpy = jest.spyOn(
+        useProposalActionsPreset,
+        'useProposalActionsPreset',
+    );
+    // Calls through to the mock above, recording the props it gets.
+    const containerSpy = jest.spyOn(WizardPage, 'Container');
 
     beforeEach(() => {
         useWizardReturnToSpy.mockReturnValue(undefined);
+        useProposalActionsPresetSpy.mockReturnValue([]);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
         useExecutePermissionCheckGuardSpy.mockImplementation(() => undefined);
         trackAnalyticsSpy.mockImplementation(() => undefined);
@@ -95,6 +105,9 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         useExecutePermissionCheckGuardSpy.mockReset();
         trackAnalyticsSpy.mockReset();
         useWizardReturnToSpy.mockReset();
+        useProposalActionsPresetSpy.mockReset();
+        // Cleared, not reset: a reset would drop the call through to the mock.
+        containerSpy.mockClear();
     });
 
     const daoAddress = '0x0000000000000000000000000000000000000001';
@@ -113,6 +126,22 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
                 { flow: 'direct_execute_actions' },
                 daoPrivateProps,
             ),
+        );
+    });
+
+    it('opens with the actions of the preset the URL names, for the DAO', () => {
+        const presetActions = [
+            { ...generateProposalAction({ from: '' }), daoId, meta: undefined },
+        ];
+        useProposalActionsPresetSpy.mockReturnValue(presetActions);
+        render(<CreateExecuteActionsPageClient daoId={daoId} />);
+
+        expect(useProposalActionsPresetSpy).toHaveBeenCalledWith({ daoId });
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                defaultValues: { actions: presetActions },
+            }),
+            undefined,
         );
     });
 
