@@ -467,12 +467,6 @@
                 "apps/app/src/plugins/tokenPlugin/**"
             ]
         },
-        "DaoTransactionDetailDialog": {
-            "sources": [
-                "apps/app/src/modules/finance/dialogs/transactionDetailDialog/**",
-                "apps/app/src/modules/finance/components/transactionExecution*/**"
-            ]
-        },
         "DaoTransactions": {
             "route": "/dao/[network]/[addressOrEns]/transactions",
             "sources": [
