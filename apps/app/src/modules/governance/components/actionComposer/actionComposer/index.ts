@@ -1,1 +1,5 @@
-export { ActionComposer, type IActionComposerProps } from './actionComposer';
+export {
+    ActionComposer,
+    type IActionComposerAccountActions,
+    type IActionComposerProps,
+} from './actionComposer';

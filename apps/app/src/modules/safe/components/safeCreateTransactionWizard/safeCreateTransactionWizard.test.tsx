@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
 import * as useSimulateActionsDropdown from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import { generateProposalAction } from '@/modules/governance/testUtils';
@@ -99,9 +100,25 @@ describe('<SafeCreateTransactionWizard /> component', () => {
 
         expect(screen.getByText('actions editor')).toBeInTheDocument();
         expect(proposalActionsEditorSpy).toHaveBeenCalledWith(
-            { network, accountAddress: safeAddress },
+            expect.objectContaining({ network, accountAddress: safeAddress }),
             undefined,
         );
+    });
+
+    it('offers the actions of the Safe itself', () => {
+        render(createTestComponent());
+
+        const { accountActions } = proposalActionsEditorSpy.mock.calls[0][0];
+        expect(accountActions?.groups).toEqual([
+            expect.objectContaining({ id: safeAddress, address: safeAddress }),
+        ]);
+        expect(
+            accountActions?.items.map(({ defaultValue }) => defaultValue?.type),
+        ).toEqual([
+            SafeActionType.ADD_OWNER,
+            SafeActionType.REMOVE_OWNER,
+            SafeActionType.SWAP_OWNER,
+        ]);
     });
 
     it('offers no next step until there is an action', () => {

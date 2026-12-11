@@ -4,8 +4,10 @@ import { polygon } from 'viem/chains';
 import { GukModulesProvider } from '../../gukModulesProvider';
 import { AssetTransfer, type IAssetTransferProps } from './assetTransfer';
 
-jest.mock('./assetTransferAddress', () => ({
-    AssetTransferAddress: () => <div data-testid="asset-transfer-address" />,
+jest.mock('../../addressPair', () => ({
+    AddressPair: (props: { fromLabel?: string; toLabel?: string }) => (
+        <div data-testid="address-pair">{`${props.fromLabel ?? 'default'}-${props.toLabel ?? 'default'}`}</div>
+    ),
 }));
 
 describe('<AssetTransfer /> component', () => {
@@ -46,9 +48,9 @@ describe('<AssetTransfer /> component', () => {
         expect(screen.getByText('+10 ETH')).toBeInTheDocument();
     });
 
-    it('renders both avatar elements for the from and to addresses', () => {
+    it('renders the sender and recipient as an address pair with its default captions', () => {
         render(createTestComponent());
-        expect(screen.getAllByTestId('asset-transfer-address')).toHaveLength(2);
+        expect(screen.getByTestId('address-pair')).toHaveTextContent('default-default');
     });
 
     it('renders the block explorer link of the asset when the assetAddress property is set', () => {
