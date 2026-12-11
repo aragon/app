@@ -1,4 +1,9 @@
-import { AddressOutput, Avatar, invariant } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    Avatar,
+    addressName,
+    invariant,
+} from '@aragon/gov-ui-kit';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
 
@@ -66,7 +71,7 @@ export const GovernanceBodyInfo: React.FC<IGovernanceBodyInfoProps> = (
                         <AddressOutput
                             address={address}
                             mode="address"
-                            name={bodyName}
+                            name={addressName(bodyName, 'osx')}
                         />
                     </p>
                 )}

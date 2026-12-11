@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:82`
+- `kit:src/modules/components/addressInput/addressInput.tsx:88`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
@@ -132,7 +132,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, then, below a divider, lists the other names of the address, each with its source muted, and holds the full address with the only copy button, then its explorer button. An unnamed address has no title, or, when the provider sets onEdit, a muted "Unnamed address" with the pencil. The own name of a DAO, a plugin or an account shows alone; its popover source reads "from OSx metadata". An optional name is the name the caller knows (a token symbol, a contract name): it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
+Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, then, below a divider, lists the other names of the address, each with its source muted, and holds the full address with the only copy button, then its explorer button. An unnamed address has no title, or, when the provider sets onEdit, a muted "Unnamed address" with the pencil. The own name of a DAO, a plugin or an account shows alone; its popover source reads "from OSx metadata". An optional name is the name the caller knows (a token symbol, a contract name), given as { label, source } so the popover says where it comes from: it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:306`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:285`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair
@@ -184,6 +184,16 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 **References**
 
 - `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:71`
+
+### AddressWarningIcon
+
+`import { AddressWarningIcon } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressOutput/addressWarningIcon.tsx:13`
 
 ### AlertCard
 
@@ -256,7 +266,7 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 
 **References**
 
-- `kit:src/modules/components/asset/assetTransfer/assetTransfer.tsx:54`
+- `kit:src/modules/components/asset/assetTransfer/assetTransfer.tsx:53`
 - `kit:src/modules/components/asset/assetTransfer/assetTransfer.stories.tsx:1`
 
 ### Avatar
@@ -580,7 +590,7 @@ DaoDataListItemStructure: presentational item structure driven by props of the D
 
 **References**
 
-- `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx:45`
+- `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx:52`
 - `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.stories.tsx:1`
 
 ### DataList.ActionItem
@@ -1534,7 +1544,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:57`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:58`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner
@@ -2378,7 +2388,7 @@ Ethereum address and hash validation, truncation, checksum and equality helpers.
 
 **References**
 
-- `kit:src/core/utils/addressUtils/addressUtils.ts:56`
+- `kit:src/core/utils/addressUtils/addressUtils.ts:63`
 
 ### clipboardUtils
 
@@ -2530,7 +2540,11 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressNameError
 
-`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-reserved-character'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+
+### AddressNameSource
+
+`'token'`, `'contract'`, `'ens'`, `'osx'`, `'gauge'`, `'profile'`
 
 ### AddressSource
 
@@ -2538,7 +2552,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressWarning
 
-`'looks-like-address'`, `'invalid-label'`, `'address-like-name'`, `'same-name-as-yours'`, `'other-network'`
+`'looks-like-address'`, `'invalid-label'`, `'address-like-name'`, `'same-name-as-yours'`
 
 ### AlertVariant
 

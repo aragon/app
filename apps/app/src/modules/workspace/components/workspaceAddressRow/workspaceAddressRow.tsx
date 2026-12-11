@@ -3,6 +3,7 @@ import {
     Button,
     Card,
     Dropdown,
+    type IAddressName,
     IconType,
 } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
@@ -29,9 +30,9 @@ export interface IWorkspaceAddressRowProps {
      */
     chainId?: number;
     /**
-     * Own name of the address, such as a DAO's, for its popover.
+     * Own name of the address, such as a DAO's, with where it comes from, for its popover.
      */
-    name?: string;
+    name?: IAddressName;
     /**
      * Lines below the second, such as why a name is not shown elsewhere.
      */

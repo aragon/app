@@ -33,7 +33,11 @@ export const PermissionEntityListItem: React.FC<
             <DefinitionList.Item term={term}>
                 <AddressOutput
                     address={entity.address}
-                    name={entity.label ?? undefined}
+                    name={
+                        entity.label == null
+                            ? undefined
+                            : { label: entity.label }
+                    }
                 />
             </DefinitionList.Item>
         );

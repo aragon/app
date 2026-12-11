@@ -2,6 +2,7 @@
 
 import {
     AddressOutput,
+    addressName,
     ChainEntityType,
     DaoAvatar,
     Tooltip,
@@ -136,7 +137,11 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                     href={addressLink}
                     isExternal={true}
                     mode={hasDaoName ? 'address' : 'auto'}
-                    name={hasDaoName ? daoDisplayName : undefined}
+                    name={
+                        hasDaoName
+                            ? addressName(daoDisplayName, 'osx')
+                            : undefined
+                    }
                 />
             </div>
         </>

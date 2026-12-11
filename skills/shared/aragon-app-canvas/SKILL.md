@@ -48,6 +48,9 @@ settle it, ask.
 - Use the scripts in `design/publish/`. Do not write new tools. If a runbook step fails as written, stop, say what
   failed, and fix the runbook once the person agrees.
 - Talk about what they see (canvas, frames, their changes), not about git, unless they ask.
+- When you change a design, every colour, type, spacing and size takes a kit role (`var(--guk-…)`, or an `app.css`
+  class built on one). Look it up in the canvas's `tokens.css` before writing a value. Use a raw number only where no
+  role has that value, and tell the person each one you added.
 
 ## Done when
 

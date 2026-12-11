@@ -2,7 +2,13 @@ import classNames from 'classnames';
 import { type ClipboardEvent, useContext, useRef } from 'react';
 import type { CoreCopy } from '../../assets';
 import { addressUtils } from '../../utils';
-import { formatAddressText, formatShortAddress, warnNotAnAddress } from '../addressResolution/addressLabelUtils';
+import {
+    type AddressWarning,
+    canBeTitle,
+    formatShortAddress,
+    type IAddressName,
+    warnNotAnAddress,
+} from '../addressResolution/addressLabelUtils';
 import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
 import { AddressPopoverContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
 import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from '../addressResolution/addressTitle';
@@ -12,7 +18,7 @@ import { useGukCoreContext } from '../gukCoreProvider';
 import { HashOutput } from '../hashOutput';
 import { Icon, IconType } from '../icon';
 import { Link } from '../link';
-import { AddressChip } from './addressChip';
+import { AddressWarningIcon } from './addressWarningIcon';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
 import { ValueBox } from './valueBox';
 import { PopoverLayout, PopoverTitle, ValuePopover } from './valuePopover';
@@ -24,24 +30,18 @@ export interface IAddressOutputProps {
      */
     address: string;
     /**
-     * The name the caller knows for the address, such as a token symbol or a contract name. Leave it unset normally:
-     * names come from the `AddressResolutionProvider`. When set, it shows inline and titles the popover, unless you have
-     * a saved name for the address here, which then shows with `name` listed in the popover. It is used only if it
-     * passes the checks of a saved name (safe to show, not looking like an address).
+     * The name the caller knows for the address, such as a token symbol or a contract name, with where it comes from
+     * (`source`), shown after it in the popover; a name the app writes itself has no source and shows none. Leave it
+     * unset normally: names come from the `AddressResolutionProvider`. When set, it shows inline and titles the popover,
+     * unless you have a saved name for the address here, which then shows with `name` listed in the popover. It is used
+     * only if it passes the checks of a saved name (safe to show, not looking like an address).
      */
-    name?: string;
+    name?: IAddressName;
     /**
      * Network of the address, to look up names saved for one network. Defaults to the one of the nearest
      * `AddressNetworkProvider`.
      */
     chainId?: number;
-    /**
-     * Shows the name as plain text, for lists, tables and titles that have no room for a chip: no chip. The popover
-     * stays. A name from another
-     * workspace reads `<workspace> › <name>`.
-     * @default false
-     */
-    text?: boolean;
     /**
      * Renders the full checksummed address instead of the truncated one. Ignored when a name shows.
      * @default false
@@ -88,19 +88,11 @@ export interface IAddressOutputProps {
     className?: string;
 }
 
-type WarningCode =
-    | 'looks-like-address'
-    | 'invalid-label'
-    | 'address-like-name'
-    | 'same-name-as-yours'
-    | 'other-network';
-
 const warningTextKey = {
     'looks-like-address': 'looksLikeAddress',
     'invalid-label': 'invalidLabel',
     'address-like-name': 'addressLikeName',
     'same-name-as-yours': 'sameNameAsYours',
-    'other-network': 'otherNetwork',
 } as const;
 
 /**
@@ -109,39 +101,34 @@ const warningTextKey = {
 const useNames = (
     address: string | undefined,
     chainId: number | undefined,
-    givenText: string | undefined,
+    givenName: IAddressName | undefined,
     // `full`: every name (the popover). `unlessGiven`: the first name, asking the resolver only when there is none,
     // and not once a given name shows (the inline text).
     lookup: 'full' | 'unlessGiven',
 ) => {
     const store = useContext(AddressResolutionContext);
     const contextChainId = useContext(AddressNetworkContext);
-    const given = checkGivenName(givenText, 'AddressOutput');
+    const given = checkGivenName(givenName, 'AddressOutput');
     const resolved = useResolveAddress(address, chainId, {
         full: lookup === 'full',
         localOnly: lookup === 'unlessGiven' && given != null,
     });
     const network = chainId ?? contextChainId;
 
-    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, network, store }), network };
+    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, store }), network };
 };
 
 // `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.
-const sortWarnings = (warnings: WarningCode[]) =>
+const sortWarnings = (warnings: AddressWarning[]) =>
     [...warnings].sort((a, b) => Number(b === 'same-name-as-yours') - Number(a === 'same-name-as-yours'));
 
 // One icon for each warning, each with its text as name and title.
-const WarningIcons: React.FC<{ warnings: WarningCode[]; texts: CoreCopy['addressOutput'] }> = ({ warnings, texts }) =>
+const WarningIcons: React.FC<{ warnings: AddressWarning[]; texts: CoreCopy['addressOutput'] }> = ({
+    warnings,
+    texts,
+}) =>
     sortWarnings(warnings).map((warning) => (
-        <span
-            aria-label={texts[warningTextKey[warning]]}
-            className="inline-flex shrink-0 text-warning-primary"
-            key={warning}
-            role="img"
-            title={texts[warningTextKey[warning]]}
-        >
-            <Icon icon={IconType.WARNING} size="sm" />
-        </span>
+        <AddressWarningIcon key={warning} label={texts[warningTextKey[warning]]} />
     ));
 
 // The icon before a warning text: an item of its own, centred on the text block next to it, whatever its lines.
@@ -164,30 +151,27 @@ const EndKeptName: React.FC<{ name: string; ref: React.Ref<HTMLElement> }> = ({ 
 };
 
 // Where a name comes from, muted after it: "in" and its workspace, "on ENS", "from OSx metadata" for the own name of a
-// DAO, a plugin or an account, and "Self-reported name" for a name the caller gives. None for a placeholder.
+// DAO, a plugin or an account, and for a name the caller gives, the source it gave. None for a placeholder, nor for a
+// given name with no source.
 const sourceTextOf = (name: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) => {
     if (name == null) {
         return undefined;
     }
 
     if (!isResolvedName(name)) {
-        return texts.sourceGivenName;
+        return name.givenSource == null ? undefined : texts.nameSource[name.givenSource];
     }
 
     const sourceText = {
         // The name of the workspace, or the generic text when it has none.
         workspace: name.sourceLabel ? texts.inWorkspace(name.sourceLabel) : texts.sourceWorkspace,
         'other-workspace': texts.inWorkspace(name.sourceLabel ?? ''),
-        dao: texts.fromOsxMetadata,
-        ens: texts.onEns,
+        dao: texts.nameSource.osx,
+        ens: texts.nameSource.ens,
     };
 
     return sourceText[name.source];
 };
-
-// A name saved for one network says which; one for all networks says nothing.
-const networkTextOf = (name: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) =>
-    name?.chainId != null && name.chainId !== 0 ? (name.networkLabel ?? texts.unknownNetwork(name.chainId)) : undefined;
 
 interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'name'> {
     close: () => void;
@@ -196,26 +180,27 @@ interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' |
 // The popover of an address: its avatar, title, source and edit button, the warnings, every other name with its scope,
 // then the full address. Opening it asks for the full list, so names hidden behind the first one load.
 const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
-    const { address, chainId, name: givenText, close } = props;
+    const { address, chainId, name: given, close } = props;
     const popover = useContext(AddressPopoverContext);
     // No edit button for an address the app says cannot be named.
     const onEdit = popover.canEdit?.(address) === false ? undefined : popover.onEdit;
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
-    const { names, title, givenName, ownName, network } = useNames(address, chainId, givenText, 'full');
+    const { names, title, givenName, ownName, network } = useNames(address, chainId, given, 'full');
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
     const headerSource = sourceTextOf(title, texts);
     // The full address links to its explorer page on its network, when the app can build one.
     const explorerUrl = network == null ? undefined : popover.buildExplorerUrl?.(checksumAddress, network);
-    // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
+    // A name that reads like the title adds nothing, unless it comes from another workspace: that name is never the
+    // title, so it is evidence of its own. Nor does one shown already with the same scope, ignoring case.
     const rowKeyOf = (name: IAddressTitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
     const otherRows = [
         ...new Map(
             [...(givenName == null ? [] : [givenName]), ...names]
-                .filter((name) => name.label.toLowerCase() !== title?.label.toLowerCase())
+                .filter((name) => !canBeTitle(name) || name.label.toLowerCase() !== title?.label.toLowerCase())
                 .map((name) => [rowKeyOf(name), name] as const),
         ),
     ].map(([key, name]) => ({ key, name }));
@@ -268,13 +253,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const otherNames = otherRows.length > 0 && (
         <span className="flex flex-col gap-related--fixed-8 type-body-compact--unstepped">
             {otherRows.map(({ key, name }) => {
-                // The network of a row shows only when it differs from the title's, the address's own for a
-                // title saved for all networks.
-                const otherNetworkText =
-                    name.chainId === (title?.chainId || network) ? undefined : networkTextOf(name, texts);
-                const sourceText = [sourceTextOf(name, texts), otherNetworkText]
-                    .filter((text) => text != null)
-                    .join(', ');
+                const sourceText = sourceTextOf(name, texts);
 
                 return (
                     <span className="flex min-w-0 items-center gap-x-tight" key={key}>
@@ -312,7 +291,6 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
         address,
         name,
         chainId,
-        text = false,
         showCompleteAddress = false,
         href,
         isExternal = true,
@@ -352,27 +330,18 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
     const checksumAddress = addressUtils.getChecksum(address);
     const shortAddress = formatShortAddress(address);
 
-    // What the label says: the name as is, or its text form for places with no chip.
-    const shownLabel = isResolvedName(title) && text ? formatAddressText(title) : title?.label;
-
-    const chipName = !text && title?.source === 'other-workspace' ? title.sourceLabel : undefined;
+    const label = title?.label;
 
     let content: React.ReactNode;
-    if (shownLabel != null) {
+    if (label != null) {
         content = (
             <>
                 <WarningIcons texts={texts} warnings={warnings} />
-                {chipName != null && (
-                    <>
-                        <span className="sr-only">{texts.sourceOtherWorkspace(chipName)}, </span>
-                        <AddressChip name={chipName} />
-                    </>
-                )}
                 {warnings.includes('address-like-name') ? (
-                    <EndKeptName name={shownLabel} ref={labelRef} />
+                    <EndKeptName name={label} ref={labelRef} />
                 ) : (
                     <bdi className="truncate" ref={labelRef}>
-                        {shownLabel}
+                        {label}
                     </bdi>
                 )}
             </>
@@ -401,12 +370,11 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
         <AddressPopoverBody address={address} chainId={chainId} close={close} name={name} />
     );
 
-    // The name says where the label comes from and what to check, since it replaces the content of the trigger.
+    // The name says what to check, since it replaces the content of the trigger.
     const triggerName =
-        shownLabel != null
+        label != null
             ? texts.showAddress([
-                  ...(title?.source === 'other-workspace' ? [texts.sourceOtherWorkspace(title.sourceLabel ?? '')] : []),
-                  title?.label ?? shownLabel,
+                  label,
                   ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
               ])
             : undefined;

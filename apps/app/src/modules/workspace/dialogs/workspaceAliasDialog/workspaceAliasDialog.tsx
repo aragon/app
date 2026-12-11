@@ -476,8 +476,8 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     onSubmit={handleSubmit(onFormSubmit)}
                 >
                     {workspacePicker}
-                    {/* A fixed address shows in full, read-only, with its copy and explorer buttons. A new one takes an address or an
-                     * ENS name; focus goes to it when it starts empty, else to the name. */}
+                    {/* A fixed address shows once, in full, read-only, with its copy and explorer buttons. A new one
+                     * takes an address or an ENS name; focus goes to it when it starts empty, else to the name. */}
                     {isAddressFixed ? (
                         // No label target: the label names a box to read, not a field.
                         <InputContainer
@@ -494,20 +494,29 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         <>
                             <AddressInput
                                 autoFocus={startAddress === ''}
+                                // Its explorer button follows the name's network: none for all networks (0).
+                                chainId={explorerChainId ?? 0}
                                 onAccept={acceptAddress}
                                 onChange={handleAddressChange}
+                                // The address shows once, in full, also when the field is left: it is what is saved.
+                                showCompleteAddress={true}
                                 value={addressInput}
                                 {...addressInputField}
                             />
-                            {/* The address that is saved, in full: the field may show an ENS name instead, typed or
-                             * swapped in for the address. */}
-                            {isValidAddress && (
-                                <ValueBox
-                                    copyLabel={t(`${namespace}.copyAddress`)}
-                                    href={getExplorerUrl(address)}
-                                    value={addressUtils.getChecksum(address)}
-                                />
-                            )}
+                            {/* The address shows once: when the field shows an ENS name, typed or swapped in for the
+                             * address, the address that is saved shows in full under it. */}
+                            {isValidAddress &&
+                                ensUtils.isEnsName(addressInput ?? '') && (
+                                    <ValueBox
+                                        copyLabel={t(
+                                            `${namespace}.copyAddress`,
+                                        )}
+                                        href={getExplorerUrl(address)}
+                                        value={addressUtils.getChecksum(
+                                            address,
+                                        )}
+                                    />
+                                )}
                         </>
                     )}
                     <InputText autoFocus={startAddress !== ''} {...nameField} />

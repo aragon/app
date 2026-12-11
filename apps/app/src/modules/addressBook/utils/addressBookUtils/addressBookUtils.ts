@@ -116,7 +116,6 @@ class AddressBookUtils {
                 this.addKey(entries, addressEntryKey(address, chainId), {
                     label: name,
                     source: 'dao',
-                    networkLabel: networkDefinitions[network].name,
                 });
             }
         }
@@ -167,13 +166,8 @@ class AddressBookUtils {
             return;
         }
 
-        const bound =
-            alias.network == null
-                ? {}
-                : { networkLabel: networkDefinitions[alias.network].name };
         this.addKey(entries, addressEntryKey(alias.address, chainId), {
             ...entry,
-            ...bound,
         });
     };
 

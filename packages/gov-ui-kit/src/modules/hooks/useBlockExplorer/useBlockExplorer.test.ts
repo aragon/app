@@ -85,6 +85,15 @@ describe('useBlockExplorer hook', () => {
             expect(txUrl).toEqual('https://sepolia.etherscan.io/tx/123');
         });
 
+        it('builds no link for chain id 0, which stands for all networks, instead of the first chain', () => {
+            const { result } = renderHook(() => useBlockExplorer());
+            expect(
+                result.current.buildEntityUrl({ type: ChainEntityType.ADDRESS, id: '0x123', chainId: 0 }),
+            ).toBeUndefined();
+            const { result: hookResult } = renderHook(() => useBlockExplorer({ chainId: 0 }));
+            expect(hookResult.current.buildEntityUrl({ type: ChainEntityType.ADDRESS, id: '0x123' })).toBeUndefined();
+        });
+
         it('defaults to the chainId parameter set on the hook when chainId function parameter is not set', () => {
             useChainsSpy.mockReturnValue([mainnet, polygon, sepolia]);
 

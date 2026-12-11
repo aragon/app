@@ -1,12 +1,11 @@
 import * as packageIndex from '../../../index';
 import {
-    ADDRESS_TEXT_SEPARATOR,
     addressEntryKey,
     checkLabel,
     classifyAddressLike,
-    formatAddressText,
     isSafeToDisplay,
     normalizeName,
+    RESERVED_CHARACTER,
     revealUnsafeCharacters,
     validateName,
 } from './addressLabelUtils';
@@ -104,7 +103,7 @@ describe('addressLabelUtils', () => {
             ['bad\uD800name', false], // lone surrogate
             ['á̂̃̄', false], // 4 combining marks in a row
             ['á̂̃', true],
-            [`Workspace ${ADDRESS_TEXT_SEPARATOR} Treasury`, false],
+            [`Workspace ${RESERVED_CHARACTER} Treasury`, false],
             ['👩\u200D💻', true], // joiner between two emoji
             ['👩🏽\u200D💻', true], // with a skin tone
             ['❤️\u200D🔥', true], // with the emoji form selector
@@ -136,7 +135,7 @@ describe('addressLabelUtils', () => {
             ['❤\uFE0F\u200D🔥', '❤\uFE0F\u200D🔥'],
             ['Treas\u3164ury', 'Treas‹U+3164›ury'], // Hangul filler
             ['Main\uFE0F Safe', 'Main‹U+FE0F› Safe'], // variation selector after a letter
-            [`A ${ADDRESS_TEXT_SEPARATOR} B`, 'A ‹U+203A› B'],
+            [`A ${RESERVED_CHARACTER} B`, 'A ‹U+203A› B'],
             ['a\u0301\u0302\u0303\u0304', 'a‹U+0301›‹U+0302›‹U+0303›‹U+0304›'],
             ['Vault 0x123456', 'Vault 0x123456'], // an address in disguise has nothing hidden: its warning flags it
         ])('writes %p as %p', (text, expected) => {
@@ -205,12 +204,8 @@ describe('addressLabelUtils', () => {
             });
         });
 
-        it('fails an entry whose workspace or network text is unsafe', () => {
+        it('fails an entry whose workspace text is unsafe', () => {
             expect(checkLabel({ label: 'A', source: 'other-workspace', sourceLabel: 'W​' })).toEqual({
-                ok: false,
-                isAddressLike: false,
-            });
-            expect(checkLabel({ label: 'A', source: 'workspace', networkLabel: 'N › x' })).toEqual({
                 ok: false,
                 isAddressLike: false,
             });
@@ -224,28 +219,12 @@ describe('addressLabelUtils', () => {
         });
     });
 
-    describe('formatAddressText', () => {
-        it('returns the label alone for own and ENS names', () => {
-            expect(formatAddressText({ label: 'Treasury', source: 'workspace' })).toBe('Treasury');
-            expect(formatAddressText({ label: 'vitalik.eth', source: 'ens' })).toBe('vitalik.eth');
-        });
-
-        it('puts the workspace name first for another workspace, cut at 12 code points', () => {
-            expect(
-                formatAddressText({ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }),
-            ).toBe(`Workspace C ${ADDRESS_TEXT_SEPARATOR} Treasury`);
-            expect(formatAddressText({ label: 'T', source: 'other-workspace', sourceLabel: 'abcdefghijklmnop' })).toBe(
-                `abcdefghijkl… ${ADDRESS_TEXT_SEPARATOR} T`,
-            );
-        });
-    });
-
     describe('validateName', () => {
         it.each([
             ['', 'empty'],
             ['  ', 'empty'],
             ['a'.repeat(41), 'too-long'],
-            ['Work › Treasury', 'contains-separator'],
+            ['Step 1 › Step 2', 'contains-reserved-character'],
             ['bad​name', 'invalid-characters'],
             ['Main  Safe', 'extra-spaces'],
             ['Main Safe ', 'extra-spaces'],

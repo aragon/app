@@ -1,21 +1,49 @@
 import { addressUtils } from '../../utils';
 
 /**
- * Separates the workspace name from the label in the text form of a name from another workspace. It is not allowed in
- * any name, so a `›` in that text form always comes from the kit.
+ * Closes the code of an unsafe character written by the kit, such as `‹U+200B›`. It is not allowed in any name, so a
+ * name cannot fake such a code.
  */
-export const ADDRESS_TEXT_SEPARATOR = '›';
+export const RESERVED_CHARACTER = '›';
 
 /**
- * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown.
+ * Where an address name comes from. The order of the tiers (see `ADDRESS_SOURCE_TIERS`) decides which one is shown,
+ * except a name from another workspace, which is never shown as the name (see `canBeTitle`).
  */
 export type AddressSource = 'workspace' | 'other-workspace' | 'dao' | 'ens';
+
+/**
+ * Where a name the caller gives comes from: its token's metadata, a verified contract, ENS, OSx metadata (the own name of
+ * a DAO, a plugin or an account), a gauge's metadata, or an Aragon profile.
+ */
+export type AddressNameSource = 'token' | 'contract' | 'ens' | 'osx' | 'gauge' | 'profile';
+
+/**
+ * A name the caller gives an address, with where it comes from. A name the app writes itself (such as "Anyone") has no
+ * source, and shows none.
+ */
+export interface IAddressName {
+    label: string;
+    source?: AddressNameSource;
+}
+
+/**
+ * A name to give `AddressOutput`, or none for an empty or missing label.
+ */
+export const addressName = (label: string | null | undefined, source?: AddressNameSource): IAddressName | undefined =>
+    label ? { label, source } : undefined;
 
 /**
  * Tiers in order of preference: your own names, then other workspaces, then the names of DAOs and their plugins, then
  * ENS.
  */
 export const ADDRESS_SOURCE_TIERS: readonly AddressSource[] = ['workspace', 'other-workspace', 'dao', 'ens'];
+
+/**
+ * Whether a name can be the one an address shows, inline, as text or as the popover title. A name from another
+ * workspace cannot: it is only evidence, listed in the popover with its workspace.
+ */
+export const canBeTitle = (name: { source?: AddressSource }) => name.source !== 'other-workspace';
 
 export interface IAddressEntry {
     /**
@@ -27,10 +55,6 @@ export interface IAddressEntry {
      * Name of the workspace, only for the `other-workspace` source. Untrusted text.
      */
     sourceLabel?: string;
-    /**
-     * Display name of the network, only for a name saved for one network. Text of the app.
-     */
-    networkLabel?: string;
 }
 
 /**
@@ -44,16 +68,14 @@ export type AddressWarning =
     /** The label looks like an address (`0x` and 6 or more hex digits): shown with a warning, never where you sign. */
     | 'address-like-name'
     /** A name that is not yours is the same as one of yours, for a different address. */
-    | 'same-name-as-yours'
-    /** Your name for this address was saved for another network, where it can be another contract. */
-    | 'other-network';
+    | 'same-name-as-yours';
 
 export type AddressNameError =
     | 'empty'
     | 'too-long'
     | 'invalid-characters'
     | 'extra-spaces'
-    | 'contains-separator'
+    | 'contains-reserved-character'
     | 'looks-like-address'
     | 'looks-like-short-address'
     | 'looks-like-ens'
@@ -67,7 +89,6 @@ export type AddressLikeKind = 'address' | 'prefix';
 
 const MAX_SAFE_LENGTH = 64;
 const MAX_NAME_LENGTH = 40;
-const MAX_SOURCE_LABEL_LENGTH = 12;
 const CONFUSING_WORDS = new Set(['official', 'verified', 'authentic', 'audited', 'trusted', 'legit']);
 
 const codePointLength = (text: string) => Array.from(text).length;
@@ -98,8 +119,8 @@ const isEmojiPart = (text: string, offset: number) => {
     return atOffset.test(text);
 };
 
-// What a name shown with a warning writes as a code: the unsafe characters and the separator, which a name may not fake.
-const charactersToReveal = new RegExp(`${unsafeCharacter.source}|${ADDRESS_TEXT_SEPARATOR}`, 'gu');
+// What a name shown with a warning writes as a code: the unsafe characters and the reserved `›`.
+const charactersToReveal = new RegExp(`${unsafeCharacter.source}|${RESERVED_CHARACTER}`, 'gu');
 
 const toVisibleCode = (character: string) =>
     `‹U+${(character.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}›`;
@@ -109,7 +130,7 @@ const toVisibleCode = (character: string) =>
  * and each mark of a stack of combining marks is written as its code, such as `‹U+200B›`. Emoji stay as they are.
  */
 export const revealUnsafeCharacters = (text: string) =>
-    // The separator first: the codes written next carry one of their own.
+    // The `›` first: the codes written next carry one of their own.
     text
         .replace(charactersToReveal, (character: string, offset: number) =>
             isEmojiPart(text, offset) ? character : toVisibleCode(character),
@@ -202,13 +223,15 @@ export const classifyAddressLike = (text: string): AddressLikeKind | null => {
     return toStandardForm(text).trim().startsWith('0x') ? 'prefix' : null;
 };
 
-const getUnsafeReason = (text: string): 'empty' | 'too-long' | 'contains-separator' | 'invalid-characters' | null => {
+const getUnsafeReason = (
+    text: string,
+): 'empty' | 'too-long' | 'contains-reserved-character' | 'invalid-characters' | null => {
     if (text.trim().length === 0) {
         return 'empty';
     }
 
-    if (text.includes(ADDRESS_TEXT_SEPARATOR)) {
-        return 'contains-separator';
+    if (text.includes(RESERVED_CHARACTER)) {
+        return 'contains-reserved-character';
     }
 
     if (hasUnsafeCharacters(text)) {
@@ -229,14 +252,12 @@ export const isSafeToDisplay = (text: string) => getUnsafeReason(text) == null;
  * that can be. The `same-name-as-yours` check needs the other entries, so the provider adds it.
  */
 export const checkLabel = (
-    entry: Pick<IAddressEntry, 'label' | 'sourceLabel' | 'networkLabel'> & Partial<Pick<IAddressEntry, 'source'>>,
+    entry: Pick<IAddressEntry, 'label' | 'sourceLabel'> & Partial<Pick<IAddressEntry, 'source'>>,
 ): { ok: true; warnings: Extract<AddressWarning, 'looks-like-address'>[] } | { ok: false; isAddressLike: boolean } => {
-    // An empty workspace or network text is no text: the generic one shows instead. Your own workspace's name is yours,
+    // An empty workspace text is no text: the generic one shows instead. Your own workspace's name is yours,
     // only shown (with its hidden characters revealed): it does not make your names fail.
     const sourceLabel = entry.source === 'workspace' ? undefined : entry.sourceLabel;
-    const texts = [entry.label, sourceLabel || undefined, entry.networkLabel || undefined].filter(
-        (text) => text != null,
-    );
+    const texts = [entry.label, sourceLabel || undefined].filter((text) => text != null);
     const kind = classifyAddressLike(entry.label);
     // Another workspace named like an address imitates one as much as a name does.
     const isAddressLike = kind === 'address' || (sourceLabel != null && classifyAddressLike(sourceLabel) === 'address');
@@ -275,26 +296,6 @@ export const warnDroppedOverride = (component: string, prop: string, value: stri
  */
 export const warnNotAnAddress = (value: string) =>
     warnOnce(`AddressOutput: "${value}" is not an address. Show it with HashOutput.`);
-
-/**
- * Cuts the name of a workspace at 12 code points, with an ellipsis.
- */
-export const truncateSourceLabel = (text: string) => {
-    const characters = Array.from(text);
-
-    return characters.length > MAX_SOURCE_LABEL_LENGTH
-        ? `${characters.slice(0, MAX_SOURCE_LABEL_LENGTH).join('')}…`
-        : text;
-};
-
-/**
- * The text form of a name, for places that cannot draw a chip: the label alone, or `<workspace> › <label>` for a name
- * from another workspace.
- */
-export const formatAddressText = (entry: Pick<IAddressEntry, 'label' | 'source' | 'sourceLabel'>) =>
-    entry.source === 'other-workspace' && entry.sourceLabel != null
-        ? `${truncateSourceLabel(entry.sourceLabel)} ${ADDRESS_TEXT_SEPARATOR} ${entry.label}`
-        : entry.label;
 
 /**
  * The truncated address, or the value as is when it is not an address.

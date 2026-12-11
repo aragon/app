@@ -10,7 +10,6 @@ import { Avatar } from '../avatars';
 import { Button } from '../button';
 import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
-import { Tag } from '../tag';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 const meta: Meta<typeof AddressOutput> = {
@@ -29,10 +28,6 @@ const meta: Meta<typeof AddressOutput> = {
         chainId: {
             control: 'number',
             description: 'Network of the address. Defaults to the one of the nearest AddressNetworkProvider.',
-        },
-        text: {
-            control: 'boolean',
-            description: 'Plain text name for lists, tables and titles: no chip. The popover stays.',
         },
         showCompleteAddress: {
             control: 'boolean',
@@ -83,7 +78,7 @@ export const Default: Story = {
  * The label stays the display only; the popover shows the same checksummed address whatever the label is.
  */
 export const WithLabel: Story = {
-    args: { address, name: 'vitalik.eth' },
+    args: { address, name: { label: 'vitalik.eth' } },
     render: (props) => (
         <div className="flex h-20 items-end">
             <AddressOutput {...props} />
@@ -207,12 +202,11 @@ const Resolved: React.FC<{
     chainId?: number;
     entryChainId?: number;
     onEdit?: boolean;
-    text?: boolean;
     mode?: IAddressOutputProps['mode'];
     name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
-}> = ({ entry, chainId, entryChainId, onEdit, text, mode, name, resolve }) => {
-    const output = <AddressOutput address={address} mode={mode} name={name} text={text} />;
+}> = ({ entry, chainId, entryChainId, onEdit, mode, name, resolve }) => {
+    const output = <AddressOutput address={address} mode={mode} name={name == null ? undefined : { label: name }} />;
 
     return (
         <AddressResolutionProvider
@@ -280,38 +274,18 @@ export const YourNameFirst: Story = {
 };
 
 /**
- * A name saved for one network shows only on that network, and the popover says so.
+ * A name saved for one network shows only on that network.
  */
 export const NetworkBound: Story = {
-    render: () => (
-        <Resolved
-            chainId={8453}
-            entry={{ label: 'Base Safe', source: 'workspace', networkLabel: 'Base' }}
-            entryChainId={8453}
-        />
-    ),
+    render: () => <Resolved chainId={8453} entry={{ label: 'Base Safe', source: 'workspace' }} entryChainId={8453} />,
 };
 
 /**
- * A name from another workspace carries a chip with the workspace name, on the background of the address field.
+ * A name from another workspace is never the name shown: the short address shows, and the popover lists the name
+ * with its workspace.
  */
 export const OtherWorkspace: Story = {
-    render: () => (
-        <div className="flex flex-col gap-2">
-            <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }} />
-            <Tag label="You" />
-            <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'You' }} />
-        </div>
-    ),
-};
-
-/**
- * A long workspace name is cut in the chip. The popover has the full name.
- */
-export const LongWorkspaceName: Story = {
-    render: () => (
-        <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'A very long workspace name' }} />
-    ),
+    render: () => <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }} />,
 };
 
 /**
@@ -381,21 +355,4 @@ export const RenameButton: Story = {
  */
 export const Loading: Story = {
     render: () => <Resolved resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />,
-};
-
-/**
- * `text` shows the name as plain text, with the dotted underline of every address that opens a popover. A name from another workspace
- * reads `workspace › name`.
- */
-export const TextMode: Story = {
-    render: () => (
-        <div className="flex flex-col gap-2">
-            <Resolved entry={{ label: 'Treasury', source: 'workspace' }} text={true} />
-            <Resolved
-                entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
-                text={true}
-            />
-            <Resolved text={true} />
-        </div>
-    ),
 };

@@ -4,6 +4,7 @@ import {
     Breadcrumbs,
     Collapsible,
     Heading,
+    type IAddressName,
     type IBreadcrumbsProps,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -26,9 +27,10 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      */
     title?: string;
     /**
-     * The own name of the entity whose address is the title (a DAO's name), given to the address widget as `name`.
+     * The own name of the entity whose address is the title (a DAO's name), with where it comes from, given to the
+     * address widget as `name`.
      */
-    titleName?: string;
+    titleName?: IAddressName;
     /**
      * Description of the page.
      */

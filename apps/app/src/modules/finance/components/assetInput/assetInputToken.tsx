@@ -1,6 +1,7 @@
-import { AddressOutput, Avatar } from '@aragon/gov-ui-kit';
+import { Avatar } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import type { ComponentProps } from 'react';
+import { TokenOutput } from '@/shared/components/tokenOutput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IToken } from '../../api/financeService';
 
@@ -26,9 +27,10 @@ export const AssetInputToken: React.FC<IAssetInputTokenProps> = (props) => {
         >
             {token && <Avatar size="xs" src={token.logo || undefined} />}
             {token ? (
-                <AddressOutput
+                <TokenOutput
                     address={token.address}
-                    name={token.symbol || undefined}
+                    network={token.network}
+                    symbol={token.symbol}
                 />
             ) : (
                 t('app.finance.assetInput.token.trigger')

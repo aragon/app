@@ -1,5 +1,6 @@
 import {
     AddressOutput,
+    addressName,
     addressUtils,
     Checkbox,
     DataList,
@@ -151,7 +152,7 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                             <AddressOutput
                                 address={address}
                                 chainId={chainId}
-                                name={entityName}
+                                name={addressName(entityName, 'osx')}
                                 popover={!isNamed}
                             />
                         </span>
@@ -167,7 +168,7 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                                         address={address}
                                         chainId={chainId}
                                         mode="address"
-                                        name={entityName}
+                                        name={addressName(entityName, 'osx')}
                                     />
                                 </span>
                             )}

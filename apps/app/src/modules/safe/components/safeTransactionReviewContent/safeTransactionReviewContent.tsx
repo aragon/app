@@ -506,6 +506,7 @@ export const SafeTransactionReviewContent: React.FC<
                             <SafeTransactionReviewRow
                                 label={t(`${translationKey}.fields.gasToken`)}
                                 value={
+                                    // The raw address the signer compares with the wallet: the zero address for the native token.
                                     <AddressOutput
                                         address={envelope.gasToken}
                                     />
