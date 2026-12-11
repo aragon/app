@@ -36,6 +36,7 @@ export const SafeSwapOwnerActionDetails: React.FC<
     return (
         <AddressPair
             chainId={chainId}
+            className="w-full"
             from={{ address: oldOwner }}
             fromLabel={t('app.actions.safe.safeSwapOwnerActionDetails.removed')}
             to={{ address: newOwner }}

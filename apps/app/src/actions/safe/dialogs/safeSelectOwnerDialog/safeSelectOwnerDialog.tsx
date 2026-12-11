@@ -57,7 +57,7 @@ export const SafeSelectOwnerDialog: React.FC<ISafeSelectOwnerDialogProps> = (
     return (
         <>
             <Dialog.Header onClose={handleClose} title={title} />
-            <Dialog.Content className="pb-inset-surface-wide--fixed-16">
+            <Dialog.Content className="pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
                 <DataList.Root
                     entityLabel={t(
                         'app.actions.safe.safeSelectOwnerDialog.entityLabel',

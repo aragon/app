@@ -119,7 +119,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
         >
             <Card className="w-full p-inset-surface shadow-surface-sm">
                 {value ? (
-                    <div className="flex w-full min-w-0 items-start gap-related--8-12">
+                    <div className="flex w-full min-w-0 items-center gap-related--8-12">
                         <AddressInput
                             chainId={chainId}
                             disabled={true}
@@ -127,7 +127,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
                             value={value}
                         />
                         <Button
-                            className="mt-related shrink-0"
+                            className="shrink-0"
                             onClick={handleOpenDialog}
                             size="sm"
                             variant="tertiary"
