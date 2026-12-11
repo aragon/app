@@ -3,8 +3,10 @@
 import { AlertCard, CardEmptyState, IconType } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
@@ -12,6 +14,8 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { WorkspaceAccountItem } from '../../components/workspaceAccountItem';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
+import type { IWorkspaceAliasDialogParams } from '../../dialogs/workspaceAliasDialog';
 import { useWorkspaceAddAccountsDialog } from '../../hooks/useWorkspaceAddAccountsDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 
@@ -30,6 +34,7 @@ export const WorkspaceAdminAccounts: React.FC<IWorkspaceAdminAccountsProps> = (
 
     const { t } = useTranslations();
     const queryClient = useQueryClient();
+    const { open } = useDialogContext();
 
     const { daos } = useWorkspaceDaos(accounts);
     const { mutateAsync: removeWorkspaceAccount } = useRemoveWorkspaceAccount();
@@ -56,6 +61,16 @@ export const WorkspaceAdminAccounts: React.FC<IWorkspaceAdminAccountsProps> = (
         } catch {
             setHasRemoveError(true);
         }
+    };
+
+    // The name dialog of the address book, for the account's address on its network.
+    const handleEditName = (account: IWorkspaceAccount) => {
+        const params: IWorkspaceAliasDialogParams = {
+            workspaceId: id,
+            address: account.address,
+            chainId: networkDefinitions[account.network].id,
+        };
+        open(WorkspaceDialogId.ALIAS, { params });
     };
 
     const handleAddAccounts = useWorkspaceAddAccountsDialog(id);
@@ -98,6 +113,7 @@ export const WorkspaceAdminAccounts: React.FC<IWorkspaceAdminAccountsProps> = (
                             account={account}
                             dao={daos[account.id]}
                             key={account.id}
+                            onEditName={() => handleEditName(account)}
                             onRemove={() => handleRemove(account)}
                         />
                     ))}

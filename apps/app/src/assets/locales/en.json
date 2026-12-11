@@ -4679,6 +4679,7 @@
           "dao": "OSx",
           "safe": "Safe"
         },
+        "editName": "Edit name",
         "menu": "More",
         "remove": "Remove from workspace"
       },
@@ -5074,8 +5075,8 @@
           "add": "Add address",
           "search": "Search by name or address",
           "actions": "Actions for {{name}}",
-          "edit": "Edit",
-          "remove": "Remove",
+          "edit": "Edit name",
+          "remove": "Remove name",
           "noResults": "No results for “{{search}}”.",
           "empty": {
             "heading": "No names yet",

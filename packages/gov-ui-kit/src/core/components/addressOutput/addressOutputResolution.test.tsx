@@ -53,7 +53,7 @@ describe('<AddressOutput /> address resolution', () => {
         expect(label.closest('bdi')).not.toBeNull();
         expect(screen.queryByText('0xd8da…6045')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Name this address/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
     });
 
     it('popover shows the full address and the source of the name, with no labels', async () => {
@@ -271,7 +271,7 @@ describe('<AddressOutput /> address resolution', () => {
         );
         await user.hover(screen.getByRole('button', { name: /show address/ }));
         const popover = await screen.findByRole('tooltip');
-        expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
+        expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
     });
 
     it('names the trigger of a given name like any other', () => {
@@ -432,7 +432,7 @@ describe('<AddressOutput /> address resolution', () => {
         const popover = await screen.findByRole('tooltip');
         expect(popover).toHaveTextContent(checksum);
         expect(within(popover).getByText(warning)).toBeInTheDocument();
-        expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
+        expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
     });
 
     it('shows an ENS name that looks like an address with its warning, its domain always whole', () => {
@@ -499,21 +499,19 @@ describe('<AddressOutput /> address resolution', () => {
         };
 
         it.each([
-            { kind: 'your name', entry: own, trigger: 'Treasury, show address', label: 'Rename', icon: 'PEN' },
+            { kind: 'your name', entry: own, trigger: 'Treasury, show address' },
             {
                 kind: 'an ENS name',
                 entry: { label: 'vitalik.eth', source: 'ens' as const },
                 trigger: 'vitalik.eth, show address',
-                label: 'Name this address',
-                icon: 'PLUS',
             },
-            { kind: 'no name', entry: undefined, trigger: '0xd8da…6045', label: 'Name this address', icon: 'PLUS' },
-        ])('is the $icon for $kind', async ({ entry, trigger, label, icon }) => {
+            { kind: 'no name', entry: undefined, trigger: '0xd8da…6045' },
+        ])('is the pen, "Edit name", for $kind', async ({ entry, trigger }) => {
             const user = userEvent.setup();
             setup(undefined, { entry, onEdit: jest.fn() });
             const popover = await openPopover(user, trigger);
-            const button = within(popover).getByRole('button', { name: label });
-            expect(within(button).getByTestId(icon)).toBeInTheDocument();
+            const button = within(popover).getByRole('button', { name: 'Edit name' });
+            expect(within(button).getByTestId('PEN')).toBeInTheDocument();
         });
 
         it('sits beside the avatar the app draws, given the address and its network', async () => {
@@ -530,13 +528,13 @@ describe('<AddressOutput /> address resolution', () => {
             const onEdit = jest.fn();
             setup(undefined, { onEdit, chainId: 8453 });
             // Nothing beside the address itself.
-            expect(screen.queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
             const popover = await openPopover(user, '0xd8da…6045');
             // No title repeats the address: the placeholder and the pencil, then the full address.
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
             expect(within(popover).getByText('Unnamed address')).toBeInTheDocument();
             expect(within(popover).getByText(checksum)).toBeInTheDocument();
-            await user.click(within(popover).getByRole('button', { name: 'Name this address' }));
+            await user.click(within(popover).getByRole('button', { name: 'Edit name' }));
             expect(onEdit).toHaveBeenCalledWith(checksum, 8453);
         });
 
@@ -552,20 +550,13 @@ describe('<AddressOutput /> address resolution', () => {
             expect(within(named).getByText('Unnamed address')).toHaveClass('text-surface-primary');
         });
 
-        it('is not offered for a named address', async () => {
-            const user = userEvent.setup();
-            setup(undefined, { entry: own, onEdit: jest.fn() });
-            const popover = await openPopover(user, 'Treasury, show address');
-            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
-        });
-
         it('is not offered without onEdit, the popover of an unnamed address then opening on its full address', async () => {
             const user = userEvent.setup();
             setup();
             const popover = await openPopover(user, '0xd8da…6045');
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
             expect(within(popover).getByText(checksum)).toBeInTheDocument();
-            expect(within(popover).queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            expect(within(popover).queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
             // No names, so no divider above the address.
             expect(within(popover).queryByRole('separator')).not.toBeInTheDocument();
         });
@@ -575,7 +566,7 @@ describe('<AddressOutput /> address resolution', () => {
             setup({ popover: false }, { onEdit: jest.fn() });
             await user.hover(screen.getByText('0xd8da…6045'));
             expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Name this address' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
         });
 
         it('is off while the resolver is loading, and for a value that is not an address', () => {
@@ -586,7 +577,7 @@ describe('<AddressOutput /> address resolution', () => {
                     <AddressOutput address="You" />
                 </AddressResolutionProvider>,
             );
-            expect(screen.queryByRole('button', { name: /Name this address/ })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
         });
     });
 
@@ -601,7 +592,7 @@ describe('<AddressOutput /> address resolution', () => {
             setup(undefined, { entry: own, onEdit: jest.fn() });
             const popover = await hover('Treasury, show address');
             expect(within(popover).getByText('Treasury')).toBeInTheDocument();
-            expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
 
         it.each([
@@ -611,7 +602,7 @@ describe('<AddressOutput /> address resolution', () => {
         ] as const)('carries the pencil beside a name from %s, to name it in your workspace', async (_, entry) => {
             setup(undefined, { entry, onEdit: jest.fn() });
             const popover = await hover(/Treasury, show address|0xd8da…6045/);
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
 
         it('has no pencil for an address the app says cannot be named', async () => {
@@ -621,34 +612,34 @@ describe('<AddressOutput /> address resolution', () => {
                 </AddressResolutionProvider>,
             );
             const popover = await hover('0xd8da…6045');
-            expect(within(popover).queryByRole('button', { name: /Name this address|Rename/ })).not.toBeInTheDocument();
+            expect(within(popover).queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument();
         });
 
         it('offers to name an address whose only name of yours is for another network: that name is not used here', async () => {
             setup(undefined, { entry: own, chainId: 1, entryChainId: 137, onEdit: jest.fn() });
             const popover = await hover('0xd8da…6045');
             expect(within(popover).queryByText('Treasury')).not.toBeInTheDocument();
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
 
-        it('names, not renames, an address whose failing name is not yours', async () => {
+        it('carries the pencil beside a failing name that is not yours', async () => {
             setup(undefined, { entry: { label: 'bad\u200Bname', source: 'ens' }, onEdit: jest.fn() });
             const popover = await hover(/show address/);
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
 
         it('is the given name, with the pencil while the address has no name of yours', async () => {
             setup({ name: { label: 'Main DAO' } }, { onEdit: jest.fn() });
             const popover = await hover('Main DAO, show address');
             expect(within(popover).getByText('Main DAO')).toBeInTheDocument();
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
 
         it('carries the pencil beside an unsafe name, to rename it', async () => {
             setup(undefined, { entry: { label: 'Trea\u200Bsury', source: 'workspace' }, onEdit: jest.fn() });
             const popover = await hover(/Trea/);
             expect(within(popover).getByText('Trea‹U+200B›sury')).toBeInTheDocument();
-            expect(within(popover).getByRole('button', { name: 'Rename' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
     });
 
@@ -769,7 +760,7 @@ describe('<AddressOutput /> address resolution', () => {
             await user.hover(screen.getByRole('button', { name: '0xd8da…6045' }));
             const popover = await screen.findByRole('tooltip');
             expect(within(popover).queryByText('0xd8da…6045')).not.toBeInTheDocument();
-            expect(within(popover).getByRole('button', { name: 'Name this address' })).toBeInTheDocument();
+            expect(within(popover).getByRole('button', { name: 'Edit name' })).toBeInTheDocument();
         });
     });
 
