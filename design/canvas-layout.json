@@ -236,7 +236,7 @@
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
                             "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change)."
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth.\nNothing says an approval was lost.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"2 of 3 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain."
                         }
                     ]
                 },
@@ -442,7 +442,7 @@
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
                             "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth.\nNothing says an approval was lost.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"2 of 3 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
