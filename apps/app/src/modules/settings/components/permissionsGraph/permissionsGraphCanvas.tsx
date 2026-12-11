@@ -196,6 +196,8 @@ export const PermissionsGraphCanvas: React.FC<IPermissionsGraphCanvasProps> = ({
                 edgesFocusable={false}
                 edgeTypes={edgeTypes}
                 elementsSelectable={false}
+                // The app is light-only; without this the flow follows the system color scheme.
+                forceColorMode="light"
                 maxZoom={MAX_ZOOM}
                 minZoom={PERMISSION_GRAPH_MIN_ZOOM}
                 nodes={nodes}

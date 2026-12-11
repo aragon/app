@@ -44,7 +44,7 @@ class SafeTransactionLookupUtils {
 
         let offset = 0;
 
-        for (;;) {
+        while (true) {
             const page = await safeService.getSafeTransactionHistory({
                 urlParams,
                 queryParams: { limit: safeQueueReadLimit, offset },

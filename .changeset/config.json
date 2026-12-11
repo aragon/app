@@ -4,6 +4,7 @@
   "baseBranch": "main",
   "changedFilePatterns": ["src/**"],
   "changelog": ["@changesets/changelog-github", { "repo": "aragon/app" }],
+  "format": false,
   "commit": false,
   "fixed": [],
   "ignore": [],

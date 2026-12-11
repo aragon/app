@@ -22,7 +22,7 @@ class RequestUtils {
         const bytes = new Uint8Array(maxBytes);
         let size = 0;
 
-        for (;;) {
+        while (true) {
             const { done, value } = await reader.read();
 
             if (done) {

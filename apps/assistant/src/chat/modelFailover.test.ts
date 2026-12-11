@@ -169,7 +169,7 @@ const readAllOnce = async (
     const reader = stream.getReader();
     const chunks: IChunk[] = [];
 
-    for (;;) {
+    while (true) {
         const next = await Promise.race([
             reader.read(),
             new Promise<'idle'>((resolve) => setTimeout(() => resolve('idle'))),
