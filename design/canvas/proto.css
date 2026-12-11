@@ -21,6 +21,10 @@
    the bar nothing to stick within. Make that wrapper transparent to layout, so the bar sticks in the page as in the app
    (navigationContainer.tsx: sticky top-0). */
 .sc-host:has(> .sc-host-x > .wizard-nav), .sc-host:has(> .sc-host-x > .app-topbar) { display: contents; }
+/* A part inside a dialog: the dialog is drawn outside the page's part, so while its artboard is being edited the canvas
+   takes each part in it for a page and makes it a screen tall, which stretches the dialog with an empty gap. A part in a
+   dialog is as tall as its content. */
+[role="dialog"] .sc-host, [role="alertdialog"] .sc-host { min-height: auto !important; }
 /* navigationSidebar.tsx: the sidebar is as tall as the window (h-dvh), not a fixed 900 px. */
 .app-sidebar { height: 100dvh; }
 

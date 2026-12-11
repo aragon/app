@@ -51,6 +51,23 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="lc-shell">
 <div class="lc-app">
+<sc-if value="{{wizard}}" hint-placeholder-val="{{false}}">
+<div class="app-page" onClick="{{wizardExit}}">
+<dc-import name="WizardNav" exit-href="#" wizard-name="Create transaction" hint-size="100%,91px"></dc-import>
+<main class="wizard-main">
+<div class="wizard-form">
+<dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
+<div class="wizard-step">
+<dc-import name="SafeTransactionFlowActions" actions="{{wizardActions}}" contract="{{no}}" menu-open="{{no}}" menu-query="" callbacks="{{wizardCallbacks}}" hint-size="100%,500px"></dc-import>
+<div class="wizard-step__footer">
+<dc-import name="CreateProposalFlowNext" label="Create transaction" has-back="{{no}}" variant="primary" on-simulate="{{wizardNext}}" on-skip="{{wizardNext}}" hint-size="100%,48px"></dc-import>
+</div>
+</div>
+</div>
+</main>
+</div>
+</sc-if>
+<sc-if value="{{notWizard}}" hint-placeholder-val="{{true}}">
 <div class="page-container">
 <div class="app-container page-content">
 <main class="page-main page-main--titled">
@@ -99,6 +116,7 @@ body{margin:0}
 </main>
 </div>
 </div>
+</sc-if>
 </div>
 <aside class="lc-panel">
 <div class="lc-kicker">Life cycle model · not app UI</div>
@@ -138,7 +156,7 @@ body{margin:0}
 </div>
 <dc-import name="SafeFlowTxDialogToday" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
-<dc-import name="SafeTransactionFlowDialogToday" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createClose}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeTransactionFlowDialogToday" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 </x-import>
 </x-dc>
@@ -163,6 +181,8 @@ const ADDR = { nadia: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', kofi: '0xAC6
 const NAME = { nadia: 'nadia.eth', kofi: 'kofi-mensah.eth', lena: 'lenaweber.eth', ines: 'ines-alvarez.eth', dmitri: 'dmitri.eth', ops: 'Ops Safe (owner contract)' };
 const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
 const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+// the token as New transaction shows it (SafeTransactionFlow.dc.html)
+const TOKEN_USDC = { symbol: 'USDC', name: 'USD Coin', logo: 'assets/mock/token/usdc.svg', address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', balance: 185000, price: 1, decimals: 6 };
 const DOMAIN = '0xb5553de315e0edf504d9150af82dafa5c4667fa618ed0a6f19c69b41166c5510';
 const DAY = 24 * 3600000;
 const pad = (h) => h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
@@ -263,7 +283,7 @@ const TRIGGER_LABEL = {
 
 // ---------------------------------------------------------------- the situations (one frame each on the life cycle page)
 const SITUATIONS = [
-  { id: 'draft', base: null, vary: ["lives"], differs: "Built in your browser, nothing shared.", openCreate: true, title: "Draft: built but not sent to the Safe — DRAFT", focus: 'a', summary: "You built a transfer of 2,500 USDC to lenaweber.eth in New transaction and reached its last step, this Create Safe transaction dialog (Verify transaction details shows the transfer). It exists only in your browser: no other owner can see it, and the Transactions list is empty. The app saves no drafts, so leaving the New transaction page loses it. Sign and create signs it and sends it to the Safe's shared queue, where every owner sees it waiting for approvals (AWAITING_CONFIRMATIONS, yours is the first of the 2 needed). (In the app this dialog opens over the New transaction page; here it opens over the list.)",
+  { id: 'draft', base: null, vary: ["lives"], differs: "Built in your browser, nothing shared.", openCreate: true, title: "Draft: built but not sent to the Safe — DRAFT", focus: 'a', summary: "You built a transfer of 2,500 USDC to lenaweber.eth on the New transaction page and clicked Create transaction, which opens this Create Safe transaction dialog (Verify transaction details shows the transfer). It exists only in your browser: no other owner can see it, and the Safe's Transactions list does not have it. The app saves no drafts, so closing the New transaction page (its X) loses it. Sign and create signs it and sends it to the Safe's shared queue, where every owner sees it waiting for approvals (AWAITING_CONFIRMATIONS, yours is the first of the 2 needed); Done then goes to the Transactions list.",
     build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
   { id: 'draftThreshold1', base: "draft", vary: ["safe"], differs: "The Safe needs 1 approval instead of 2.", openCreate: true, title: "Draft on a Safe that needs only 1 approval — DRAFT", focus: 'a', summary: "The same draft, but this Safe needs only 1 approval of its 3 owners. Your signature on Sign and create is that approval, so the transfer goes straight to ready to execute (AWAITING_EXECUTION), and the dialog then says it can be executed from the transactions list. Before you sign, the screen is the same as the other draft, and the dialog's intro still says it waits for \"the other owners' approvals\", which is wrong for this Safe.",
     build: () => W({ threshold: 1, txs: [T({ inService: false, proposer: 'nadia' })] }) },
@@ -407,7 +427,7 @@ const dimValues = (w, t) => {
   };
 };
 class Component extends DCLogic {
-  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '' };
+  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false };
   componentDidMount() { this.reset(); }
   componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
@@ -417,7 +437,7 @@ class Component extends DCLogic {
     // a draft exists in the app only as the filled-in Create Safe transaction dialog, so its frames open on it
     const t = s.openCreate ? this.tx(w, s.focus) : null;
     const st = s.openSign ? this.tx(w, s.focus) : null;
-    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: !!t, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
+    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: !!t, wizard: !!t, createdOk: false, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
       ...(st ? { signId: st.id, signMode: readiness(w, st) === 'READY_TO_EXECUTE' ? 'execute' : 'approve' } : {}) });
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
@@ -465,25 +485,36 @@ class Component extends DCLogic {
   };
   openReject = (id) => () => {
     const t = this.tx(this.world(), id);
-    this.setState({ createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
+    this.setState({ wizard: false, createdOk: false, createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
   };
   openCreate = () => {
     const w = this.world();
     const t = this.tx(w, this.sit().focus);
     const fst = modelState(w, t);
     if (!t.stale && ['DRAFT', 'HASH_APPROVED_ONCHAIN', 'REMOVED_FROM_SERVICE'].includes(fst)) {
-      this.setState({ createOpen: true, createKind: 'draft', createNonce: t.nonce, createId: t.id, sel: t.id });
+      this.setState({ wizard: true, createdOk: false, createOpen: true, createKind: 'draft', createNonce: t.nonce, createId: t.id, sel: t.id });
       return;
     }
     // nothing of this frame to propose: the app builds an unrelated transaction on the service's next nonce
     const queued = w.txs.filter((x) => x.inService && !x.exec).map((x) => x.nonce);
     const next = Math.max(w.nonce, ...queued.map((n) => n + 1));
-    this.setState({ createOpen: true, createKind: 'new', createNonce: next, createId: '', sel: t.id });
+    this.setState({ wizard: true, createdOk: false, createOpen: true, createKind: 'new', createNonce: next, createId: '', sel: t.id });
   };
   createClose = () => this.setState({ createOpen: false });
+  // Done after the transaction was created: the app leaves New transaction for the Transactions list; after an error it stays
+  createDone = () => this.setState(this.state.createdOk ? { createOpen: false, wizard: false } : { createOpen: false });
+  // New transaction page (the create dialog opens over it, as in the app): its last step reopens the dialog, the X leaves it
+  wizardNext = () => this.setState({ createOpen: true });
+  wizardExit = (e) => {
+    if (!e || !e.target || !e.target.closest || !e.target.closest('.wizard-nav__close')) return;
+    e.preventDefault();
+    this.setState({ wizard: false, createOpen: false });
+  };
+  wizardCallbacks = { openMenu() {}, closeMenu() {}, query() {}, pick() {}, openAsset() {}, amount() {}, max() {}, recipient() {}, accept() {}, blur() {}, edit() {}, remove() {}, move() {}, removeAll() {} };
   created = (info) => {
     const you = this.world().you.who;
     const { createKind, createNonce, createId } = this.state;
+    if (createKind !== 'reject') this.setState({ createdOk: true });
     if (createKind === 'reject') {
       this.change((w) => { w.txs.push(T({ id: 'r' + createNonce + (w.txs.length), kind: 'rejection', nonce: createNonce, confs: [sig(you)], proposer: you, queuedDays: 0 })); },
         nm(you) + ' rejects in the app: propose_signed of the rejection of nonce ' + createNonce + ' (slot S1/S2)');
@@ -826,7 +857,11 @@ class Component extends DCLogic {
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
       createOpen: this.state.createOpen, createTx, createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: this.props.createOutcome || 'ok', createCtx,
-      createClose: this.createClose, created: this.created,
+      createClose: this.createClose, createDone: this.createDone, created: this.created,
+      wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,
+      wizardActions: [this.state.createKind === 'new'
+        ? { asset: TOKEN_USDC, locked: false, amount: '400', recipient: NAME.ines, recipientAddress: ADDR.ines, recipientResolved: true, errors: {} }
+        : { asset: TOKEN_USDC, locked: false, amount: '2500', recipient: NAME.lena, recipientAddress: ADDR.lena, recipientResolved: true, errors: {} }],
     });
   }
 }
