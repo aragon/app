@@ -28,6 +28,16 @@ describe('safeActionComposerUtils', () => {
             ]);
         });
 
+        it('names the group after the Safe when its name is known', () => {
+            const { groups } = safeActionComposerUtils.getActions({
+                safeAddress,
+                safeName: 'Treasury',
+                t,
+            });
+
+            expect(groups[0].name).toEqual('Treasury');
+        });
+
         it('returns the owner actions in the Safe group, sent from and to the Safe', () => {
             const { items } = safeActionComposerUtils.getActions({
                 safeAddress,

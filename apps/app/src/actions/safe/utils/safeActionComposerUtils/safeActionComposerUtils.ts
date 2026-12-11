@@ -16,6 +16,10 @@ export interface IGetSafeActionsParams {
      */
     safeAddress: string;
     /**
+     * Name of the Safe, used as the name of the actions group. Defaults to a generic label.
+     */
+    safeName?: string;
+    /**
      * Translation function.
      */
     t: TranslationFunction;
@@ -51,11 +55,11 @@ class SafeActionComposerUtils {
     getActions = (
         params: IGetSafeActionsParams,
     ): IActionComposerAccountActions => {
-        const { safeAddress, t } = params;
+        const { safeAddress, safeName, t } = params;
 
         const group = {
             id: safeAddress,
-            name: t(`${translationKey}.groupName`),
+            name: safeName ?? t(`${translationKey}.groupName`),
             address: safeAddress,
             indexData: [safeAddress],
         };

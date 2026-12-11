@@ -1,5 +1,6 @@
 'use client';
 
+import { useResolveAddressText } from '@aragon/gov-ui-kit';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { safeActionComposerUtils } from '@/actions/safe';
@@ -74,6 +75,7 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
     const { network, safeAddress, onSimulated } = props;
 
     const { t } = useTranslations();
+    const safeName = useResolveAddressText(safeAddress);
     const actions = useWatch<
         Record<string, IExecuteActionsFormData['actions']>
     >({ name: 'actions' });
@@ -81,8 +83,8 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
 
     // The Safe's own actions, e.g. the ones changing its owners, only run on the Safe the transaction is created on.
     const accountActions = useMemo(
-        () => safeActionComposerUtils.getActions({ safeAddress, t }),
-        [safeAddress, t],
+        () => safeActionComposerUtils.getActions({ safeAddress, safeName, t }),
+        [safeAddress, safeName, t],
     );
 
     // The Safe runs the actions from one of its owners, so the simulation needs no connected wallet.
