@@ -195,7 +195,7 @@
                     "artboards": [
                         {
                             "file": "SafeLcAcSign.dc.html",
-                            "title": "#6 Your approval makes 2 of 3; one more is needed: 1 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#6 kofi-mensah.eth approved: 1 of 3, and your approval makes 2 — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer (1 of 3).\nYour approval would make 2 of 3; one more is needed after it.\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 5 members\", with a mark at 3\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 3 needed (\"1 of 3 approvals\") instead of all 5 owners,\n  so the mark is not the only sign of what is needed."
                         },
                         {
@@ -393,7 +393,7 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedAcSign.dc.html",
-                            "title": "#6 Your approval makes 2 of 3; one more is needed: 1 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#6 kofi-mensah.eth approved: 1 of 3, and your approval makes 2 — AWAITING_CONFIRMATIONS",
                             "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer (1 of 3).\nYour approval would make 2 of 3; one more is needed after it.\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 5 members\", with a mark at 3\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\n• On the approval card, count against the 3 needed (\"1 of 3 approvals\") instead of all 5 owners,\n  so the mark is not the only sign of what is needed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
