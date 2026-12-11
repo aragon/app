@@ -231,7 +231,7 @@
                         {
                             "file": "SafeLcAcThresholdRaised.dc.html",
                             "title": "#13 The Safe now needs 4 approvals instead of 3 — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough at the time.\nThen another Safe transaction raised the requirement from 3 to 4, so it is one short again (3 of 4).\n\nNOW\nThe card reads \"3 of 5 members\", with the mark moved from 3 to 4.\nBut \"Approval not reached\" gives no sign the requirement rose from 3 to 4.\n\nRECOMMENDED\n• On the approval card, write \"3 of 4 approvals: the Safe now needs 4\".\n• Link the Safe transaction that raised it (the Safe's history lists it)."
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough at the time.\nThen another Safe transaction raised the requirement from 3 to 4, so it is one short again (3 of 4).\n\nNOW\nThe card reads \"3 of 5 members\", with the mark moved from 3 to 4.\nBut \"Approval not reached\" gives no sign the requirement rose from 3 to 4.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"3 of 4 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain."
                         },
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
@@ -436,7 +436,7 @@
                         {
                             "file": "SafeLcProposedAcThresholdRaised.dc.html",
                             "title": "#13 The Safe now needs 4 approvals instead of 3 — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough at the time.\nThen another Safe transaction raised the requirement from 3 to 4, so it is one short again (3 of 4).\n\nNOW\nThe card reads \"3 of 5 members\", with the mark moved from 3 to 4.\nBut \"Approval not reached\" gives no sign the requirement rose from 3 to 4.\n\nRECOMMENDED\n• On the approval card, write \"3 of 4 approvals: the Safe now needs 4\".\n• Link the Safe transaction that raised it (the Safe's history lists it).",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough at the time.\nThen another Safe transaction raised the requirement from 3 to 4, so it is one short again (3 of 4).\n\nNOW\nThe card reads \"3 of 5 members\", with the mark moved from 3 to 4.\nBut \"Approval not reached\" gives no sign the requirement rose from 3 to 4.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"3 of 4 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
