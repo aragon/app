@@ -112,7 +112,7 @@
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contract</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="DAO address" link="{{addressLink}}" children="0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="DAO address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="{{addressLink.href}}" mode="address"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="0xc8c322384903ee8f11f511b71d0504237886bcde" link="{{addressLink}}" children="meridian.dao.eth"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{creationLink}}" children="September 2025"></x-import>
               </x-import>
