@@ -107,7 +107,7 @@ class SafeService extends AragonBackendService {
         const { safeTxHash, ...safeUrlParams } = urlParams;
         let offset = 0;
 
-        for (;;) {
+        while (true) {
             const page = await this.getSafePendingTransactions({
                 urlParams: safeUrlParams,
                 queryParams: { ...queryParams, offset },

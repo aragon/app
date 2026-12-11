@@ -26,7 +26,7 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
 - **The list of names.** Every name of an address, best first, by source: your workspace, the accounts of your
   workspace, other workspaces (in the app's order: newest first), DAOs and their plugins (`dao`), ENS. Inside a
   source, the name for the network comes before the one for all networks. The first name is the title, but a name from
-  another workspace never is (`canBeTitle`): it is only evidence, listed in the popover "in <workspace>". An address
+  another workspace never is (`canBeTitle`): it is only evidence, listed in the popover "in `<workspace>`". An address
   whose only names come from other workspaces shows its short address. A name saved for another network is never used,
   since the same address can be another contract there; with no network known, only names for all networks apply.
 - **`resolve`**: asked for an address with no name here, or when its full list is shown (a popover, the form that

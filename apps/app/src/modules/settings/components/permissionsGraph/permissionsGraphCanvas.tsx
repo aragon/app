@@ -39,7 +39,8 @@ const nodeTypes = {
 const edgeTypes = { permission: PermissionGraphEdge };
 
 const MAX_ZOOM = 2.5;
-const FIT_PADDING = 0.08;
+// Padding on each side, as a share of the canvas: a plain number is read as pixels.
+const FIT_PADDING = '3.7%';
 const FIT_DURATION = 250;
 
 const getLayoutSpacing = (): { nodesep: number; ranksep: number } => ({
@@ -196,6 +197,8 @@ export const PermissionsGraphCanvas: React.FC<IPermissionsGraphCanvasProps> = ({
                 edgesFocusable={false}
                 edgeTypes={edgeTypes}
                 elementsSelectable={false}
+                // The app is light-only; without this the flow follows the system color scheme.
+                forceColorMode="light"
                 maxZoom={MAX_ZOOM}
                 minZoom={PERMISSION_GRAPH_MIN_ZOOM}
                 nodes={nodes}

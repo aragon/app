@@ -161,7 +161,7 @@ const readUntilContent = async <TChunk>(params: {
     const deadline = buildDeadline(firstContentTimeoutMs, signal);
 
     try {
-        for (;;) {
+        while (true) {
             const next = await Promise.race([reader.read(), deadline.reached]);
 
             if (next === stalled) {
