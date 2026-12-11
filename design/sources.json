@@ -761,11 +761,6 @@
                 "apps/app/src/modules/safe/components/safeTransactionSimulation/**"
             ]
         },
-        "SafeFlowReviewDialog": {
-            "sources": [
-                "apps/app/src/modules/safe/components/safeTransactionReviewContent/**"
-            ]
-        },
         "SafeFlowTxDialog": {
             "sources": [
                 "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
