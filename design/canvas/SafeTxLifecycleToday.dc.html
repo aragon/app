@@ -49,6 +49,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.AddressResolutionProvider" entries="{{addrEntries}}">
 <div class="lc-shell">
 <div class="lc-app">
 <sc-if value="{{wizard}}" hint-placeholder-val="{{false}}">
@@ -158,6 +159,7 @@ body{margin:0}
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTransactionFlowDialogToday" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 </sc-if>
+</x-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"createOutcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"connectAs":{"editor":"enum","options":["owner","nonOwner"],"default":"owner"},"$preview":{"width":1440,"height":900}}'>
@@ -309,7 +311,7 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ onchain: ['kofi'], proposer: 'kofi', proposedBy: 'dmitri' })] }) },
   { id: 'acThresholdRaised', base: "acSign", vary: ["confirmations","safe"], differs: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, then the Safe raised its requirement from 3 to 4; 3 of 4 approvals.", title: "The Safe now needs 4 approvals instead of 3 — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough when the Safe needed 3. Another Safe transaction then raised the requirement to 4, so the transfer is back to waiting for approvals. The app gives no sign the requirement changed: the card shows \"Approval not reached, 3 of 5 members\" like any transfer short of an approval. Your approval is the fourth and last one needed; then it is ready to execute.",
     build: () => W({ threshold: 4, txs: [T({ confs: [sig('kofi'), sig('lena'), sig('tomas')] })], log: ['event threshold_raised: 3 → 4 (E13): AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
-  { id: 'acOwnerRemoved', base: "acSign", vary: ["confirmations","safe"], differs: "lenaweber.eth was removed as an owner and their approval dropped; the Safe now has 4 owners, and kofi-mensah.eth and tomas-ruiz.eth hold 2 of 3 approvals.", tab: 'VOTES', title: "An owner who approved it was removed — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth had approved (3 of 3). Another Safe transaction then removed lenaweber.eth as an owner, leaving 4 owners, and the Safe service deleted that approval: 2 of the 3 needed. The app shows it like any transfer missing one approval (the Votes tab lists only kofi-mensah.eth and tomas-ruiz.eth, by address), with no sign an approval was lost. Approve transaction adds yours and makes it ready to execute.",
+  { id: 'acOwnerRemoved', base: "acSign", vary: ["confirmations","safe"], differs: "lenaweber.eth was removed as an owner and their approval dropped; the Safe now has 4 owners, and kofi-mensah.eth and tomas-ruiz.eth hold 2 of 3 approvals.", tab: 'VOTES', title: "An owner who approved it was removed — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth had approved (3 of 3). Another Safe transaction then removed lenaweber.eth as an owner, leaving 4 owners, and the Safe service deleted that approval: 2 of the 3 needed. The app shows it like any transfer missing one approval (the Votes tab lists only kofi-mensah.eth and tomas-ruiz.eth), with no sign an approval was lost. Approve transaction adds yours and makes it ready to execute.",
     build: () => W({ owners: ['nadia', 'kofi', 'tomas', 'yuki'], txs: [T({ confs: [sig('kofi'), sig('tomas')] })], log: ['event owner_removed: lenaweber.eth (E13): their confirmation is dropped; AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
   { id: 'aeReady', base: null, vary: [], differs: "In the Safe queue as number 12, next in line; 3 of 3 approvals: yours, kofi-mensah.eth's and lenaweber.eth's.", title: "You are eligible to execute it — AWAITING_EXECUTION", focus: 'a', summary: "You, kofi-mensah.eth and lenaweber.eth approved (the 3 the Safe needs), and this transfer is the Safe's next transaction (number 12). The row is tagged Executable and offers Execute Safe transaction, plus Reject transaction. Execute sends it on chain; the frame's outcome setting picks what happens next: success, failure, revert, still pending, or declined in your wallet.",
     build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
@@ -383,6 +385,15 @@ const slotOf = (w, nonce) => {
   return { state: members.length === 0 ? 'EMPTY' : members.length === 1 ? 'SINGLE' : 'CONFLICT', members };
 };
 const nm = (who) => NAME[who] || who;
+// The names the app's address book gives these addresses (ENS names; the Safe and Ops Safe, which the workspace has named), so the
+// kit's AddressOutput shows a name where the app would, as AddressBookProvider does through AddressResolutionProvider.
+let ENTRIES = null;
+const addrEntries = () => {
+  if (ENTRIES) return ENTRIES;
+  const kit = window.GovUiKit;
+  ENTRIES = new Map([[kit.addressEntryKey(SAFE, 0), [{ label: 'Northstar Council Safe', source: 'workspace' }]], ...Object.keys(ADDR).map((k) => [kit.addressEntryKey(ADDR[k], 0), [k === 'ops' ? { label: 'Ops Safe', source: 'workspace' } : { label: NAME[k], source: 'ens' }]])]);
+  return ENTRIES;
+};
 
 // The dimensions of a Safe transaction's situation. A frame differs from the others of its row only in the ones its situation
 // lists in `vary` (◆ in the panel); every other dimension keeps the row's baseline value, so nothing on screen changes without a
@@ -840,6 +851,7 @@ class Component extends DCLogic {
     };
     const chips = w.txs.map((x) => ({ label: ident(x) + ' ' + (x.kind === 'rejection' ? 'rejection' : x.kind === 'replacement' ? 'replacement' : 'transfer') + ' · ' + modelState(w, x), cls: 'lc-chip' + (x.id === selTx.id ? ' lc-chip--on' : ''), pick: () => this.setState({ sel: x.id }) }));
     return Object.assign(out, {
+      addrEntries: addrEntries(),
       yes: true, no: false, zero: 0, one: 1, six: 6, mdSize: { md: 'md' },
       show, rowCount: rowViews.length, hasRows: rowViews.length > 0, noRows: rowViews.length === 0,
       openRow: openIdx >= 0 ? 'r' + openIdx : 'r0',

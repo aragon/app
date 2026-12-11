@@ -226,7 +226,7 @@
                         {
                             "file": "SafeLcAcOnchain.dc.html",
                             "title": "#12 An owner approved it on chain — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, 0xAC63...5642, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\")."
+                            "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, kofi-mensah.eth, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\")."
                         },
                         {
                             "file": "SafeLcAcThresholdRaised.dc.html",
@@ -236,7 +236,7 @@
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
                             "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\"."
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\"."
                         }
                     ]
                 },
@@ -251,7 +251,7 @@
                         {
                             "file": "SafeLcAeNotConfirmed.dc.html",
                             "title": "#16 Others approved it and you are eligible to execute it — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses\n(0xAC63...5642, 0x826e...FC05, 0x66c9...47ff), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• On the Votes tab, show each approver's name.\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval."
+                            "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals\n(kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval."
                         },
                         {
                             "file": "SafeLcAeWaiting.dc.html",
@@ -276,7 +276,7 @@
                         {
                             "file": "SafeLcAeContractSig.dc.html",
                             "title": "#21 One of the approvals is no longer valid — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved."
+                            "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals (kofi-mensah.eth, Ops Safe, tomas-ruiz.eth),\n\"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved."
                         }
                     ]
                 },
@@ -430,7 +430,7 @@
                         {
                             "file": "SafeLcProposedAcOnchain.dc.html",
                             "title": "#12 An owner approved it on chain — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, 0xAC63...5642, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\").",
+                            "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab:\n• one approver, kofi-mensah.eth, with an \"Approve\" tag and nothing marking it as made on chain\n• the count wrongly reads \"1 of 1 Confirmations\", though 3 are needed\n\nRECOMMENDED\n• In the Votes tab, tag that approval \"On chain\" (the Safe service reports how each approval was given).\n• Count against the 3 needed (\"1 of 3\").",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -442,7 +442,7 @@
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
                             "title": "#14 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\".",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, kofi-mensah.eth and tomas-ruiz.eth,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -459,7 +459,7 @@
                         {
                             "file": "SafeLcProposedAeNotConfirmed.dc.html",
                             "title": "#16 Others approved it and you are eligible to execute it — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses\n(0xAC63...5642, 0x826e...FC05, 0x66c9...47ff), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• On the Votes tab, show each approver's name.\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval.",
+                            "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals\n(kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth), with \"3 of 3 Confirmations\".\n• Nothing says your approval is not among them.\n• After Breakdown: Execute Safe transaction and Reject transaction as in the reference,\n  and no Approve transaction.\n\nRECOMMENDED\n• Add \"You have not approved\" under the list, so you know the transfer runs without your approval.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -489,7 +489,7 @@
                         {
                             "file": "SafeLcProposedAeContractSig.dc.html",
                             "title": "#21 One of the approvals is no longer valid — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved.",
+                            "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals (kofi-mensah.eth, Ops Safe, tomas-ruiz.eth),\n\"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
