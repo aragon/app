@@ -286,6 +286,7 @@ const previewModes = (dir, file = 'colors') =>
         ].map(([, selector, body]) => [selector, body.trim().split(/\n\s*/)]),
     );
 const NEXT = ':root[data-theme="next"], [data-theme="next"]';
+const NEXT_V2 = ':root[data-theme="next-v2"], [data-theme="next-v2"]';
 const NEXT_TYPOGRAPHY = ':root[data-typography="next"], [data-typography="next"]';
 
 test('in a mode, an exception follows its role by the rule, and a CSS line is written as is', (context) => {
@@ -316,7 +317,12 @@ test('a mode override adds exactly its declaration to its mode in the preview', 
         ['--guk-bg-surface-primary: #112233;'],
     );
     assert.equal(after[NEXT].length, before[NEXT].length + 1);
-    assert.deepEqual({ ...after, [NEXT]: [] }, { ...before, [NEXT]: [] });
+    // Next v2 is Next with its own overrides on top, so it inherits the change; every other mode stays the same.
+    assert.deepEqual(
+        after[NEXT_V2].filter((line) => !before[NEXT_V2].includes(line)),
+        ['--guk-bg-surface-primary: #112233;'],
+    );
+    assert.deepEqual({ ...after, [NEXT]: [], [NEXT_V2]: [] }, { ...before, [NEXT]: [], [NEXT_V2]: [] });
 });
 
 test('a token a mode leaves at its default value is not written', (context) => {

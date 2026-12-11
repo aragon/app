@@ -26,6 +26,14 @@
                     "type.exception.*--*": "type.role.$1"
                 },
                 "--guk-type-numeric: tabular-nums;"
+            ],
+            ":root[data-typography=\"next-v2\"], [data-typography=\"next-v2\"]": [
+                "modes/typography.next.tokens.json",
+                "modes/typography.next-v2.tokens.json",
+                {
+                    "type.exception.*--*": "type.role.$1"
+                },
+                "--guk-type-numeric: tabular-nums;"
             ]
         }
     }

@@ -1,0 +1,211 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "Preview mode \"dark-v2\": overrides on top of v1 (semantic.dark.tokens.json), written by the v2 review. Each value is a step of the designer's palette, picked by rule: WCAG 2.2 contrast on the dark surfaces (text 4.5:1, marks 3:1), hover and pressed lighter than rest, a pressed fill that differs from its surface, one step per status role. A component alias follows its role token unless set here.",
+    "semantic": {
+        "$type": "color",
+        "bg": {
+            "surface": {
+                "primary-inverse": {
+                    "$value": "{palette.gray.400}"
+                },
+                "secondary-inverse": {
+                    "$value": "{palette.gray.400}"
+                },
+                "active": {
+                    "$value": "{palette.gray.800}"
+                }
+            },
+            "accent": {
+                "solid": {
+                    "$value": "{palette.aragon.400}"
+                },
+                "hover-inverse": {
+                    "$value": "{palette.gray.800}"
+                },
+                "active-inverse": {
+                    "$value": "{palette.gray.800}"
+                }
+            },
+            "success": {
+                "solid": {
+                    "$value": "{palette.green.400}"
+                },
+                "active": {
+                    "$value": "{palette.green.800}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.green.700}"
+                }
+            },
+            "warning": {
+                "solid": {
+                    "$value": "{palette.orange.400}"
+                },
+                "active": {
+                    "$value": "{palette.orange.800}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.orange.700}"
+                }
+            },
+            "critical": {
+                "solid": {
+                    "$value": "{palette.red.400}"
+                },
+                "active": {
+                    "$value": "{palette.red.800}"
+                }
+            },
+            "info": {
+                "solid": {
+                    "$value": "{palette.blue.400}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.blue.700}"
+                }
+            }
+        },
+        "border": {
+            "surface": {
+                "active": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.aragon.400}"
+                }
+            },
+            "accent": {
+                "primary-inverse": {
+                    "$value": "{palette.aragon.400}"
+                },
+                "secondary": {
+                    "$value": "{palette.aragon.300}"
+                },
+                "hover": {
+                    "$value": "{palette.aragon.600}"
+                }
+            },
+            "success": {
+                "secondary": {
+                    "$value": "{palette.green.900}"
+                },
+                "hover": {
+                    "$value": "{palette.green.300}"
+                },
+                "active": {
+                    "$value": "{palette.green.200}"
+                }
+            },
+            "warning": {
+                "secondary": {
+                    "$value": "{palette.orange.900}"
+                },
+                "hover": {
+                    "$value": "{palette.orange.300}"
+                },
+                "active": {
+                    "$value": "{palette.orange.200}"
+                }
+            },
+            "critical": {
+                "secondary": {
+                    "$value": "{palette.red.900}"
+                },
+                "hover": {
+                    "$value": "{palette.red.300}"
+                },
+                "active": {
+                    "$value": "{palette.red.200}"
+                }
+            }
+        },
+        "text": {
+            "surface": {
+                "tertiary": {
+                    "$value": "{palette.gray.400}"
+                }
+            },
+            "accent": {
+                "secondary": {
+                    "$value": "{palette.aragon.100}"
+                },
+                "hover": {
+                    "$value": "{palette.aragon.200}"
+                },
+                "active": {
+                    "$value": "{palette.aragon.100}"
+                }
+            },
+            "link": {
+                "default": {
+                    "$value": "{palette.aragon.300}"
+                },
+                "hover": {
+                    "$value": "{palette.aragon.200}"
+                },
+                "active": {
+                    "$value": "{palette.aragon.100}"
+                },
+                "secondary-default": {
+                    "$value": "{palette.gray.400}"
+                },
+                "secondary-hover": {
+                    "$value": "{palette.gray.300}"
+                },
+                "secondary-active": {
+                    "$value": "{palette.gray.200}"
+                }
+            }
+        },
+        "icon": {
+            "surface": {
+                "secondary": {
+                    "$value": "{palette.gray.500}"
+                },
+                "hover": {
+                    "$value": "{palette.gray.300}"
+                },
+                "active": {
+                    "$value": "{palette.gray.200}"
+                }
+            },
+            "accent": {
+                "hover": {
+                    "$value": "{palette.aragon.300}"
+                },
+                "active": {
+                    "$value": "{palette.aragon.200}"
+                }
+            },
+            "success": {
+                "hover": {
+                    "$value": "{palette.green.400}"
+                },
+                "active": {
+                    "$value": "{palette.green.300}"
+                }
+            },
+            "warning": {
+                "hover": {
+                    "$value": "{palette.orange.400}"
+                },
+                "active": {
+                    "$value": "{palette.orange.300}"
+                }
+            },
+            "critical": {
+                "hover": {
+                    "$value": "{palette.red.400}"
+                },
+                "active": {
+                    "$value": "{palette.red.300}"
+                }
+            },
+            "info": {
+                "primary": {
+                    "$value": "{palette.blue.400}"
+                }
+            }
+        }
+    }
+}
