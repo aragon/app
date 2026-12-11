@@ -20,7 +20,7 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
-<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="{{tab}}">
 <x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{v.progressDescription}}" show-status="{{v.showStatus}}" threshold-indicator="{{v.threshold}}" value="{{v.progress}}" variant="neutral"></x-import></x-import>
@@ -61,14 +61,14 @@ body{margin:0}
 //   rejQueued + rejQueuedText (a rejection of this nonce is queued); canApprove / isApproved (awaiting approvals); canExecute +
 //   executeDisabled (ready, or waiting for its nonce); superseded (another transaction used the nonce); canReject / rejected (the
 //   rejection action, only beside a main action, as in the app); approve, execute, reject (handlers); a0..a4 + v0..v4 (confirmations,
-//   written out one per line for the list's count); voteCount; settings (the Settings tab).
+//   written out one per line for the list's count); voteCount; settings (the Settings tab); tab (the tab it opens on, default BREAKDOWN).
 // The action row is drawn only when there is a main action, as the app's renderActions() != null.
 class Component extends DCLogic {
   renderVals() {
     const v = this.props.v || {};
     const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
     return {
-      v, yes: true, six: 6,
+      v, yes: true, six: 6, tab: v.tab || 'BREAKDOWN',
       showActions: main,
       emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
     };

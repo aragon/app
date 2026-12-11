@@ -157,7 +157,7 @@
         {
             "id": "safe-lifecycle",
             "name": "Safe transaction life cycle — app today",
-            "note": "APP TODAY: how the app renders every state of the Safe transaction life cycle now. The baseline: do not design on this page; design on \"Safe transaction life cycle — proposed\", where each frame sits in the same place. These frames mount frozen copies (SafeTxLifecycleToday, SafeTxVotingCardToday, SafeFlowTxDialogToday, SafeTransactionFlowDialogToday, SafeFlowReviewContentToday). Read each frame by its dimensions: model state, where it exists, confirmations, nonce position, slot, execution, Safe, your wallet, your page. The note under a frame and the ◆ rows of its panel name the only dimensions that differ from the frame it is compared with; everything else on screen is the same. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
+            "note": "APP TODAY: how the app renders every state of the Safe transaction life cycle now. The baseline: do not design on this page; design on \"Safe transaction life cycle — proposed\", where each frame sits in the same place. These frames mount frozen copies (SafeTxLifecycleToday, SafeTxVotingCardToday, SafeFlowTxDialogToday, SafeTransactionFlowDialogToday, SafeFlowReviewContentToday). The Safe in these frames has 3 owners and needs 2 approvals (unless a frame says otherwise). The app's card counts approvals against all 3 owners (\"1 of 3 members\"); the mark on its bar is the 2 needed. Titles and descriptions count against the 2 needed (\"1 of 2\"). Read each frame by its dimensions: model state, where it exists, confirmations, nonce position, slot, execution, Safe, your wallet, your page. The note under a frame and the ◆ rows of its panel name the only dimensions that differ from the frame it is compared with; everything else on screen is the same. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
             "partPage": "parts-safe",
             "rows": [
                 {
@@ -165,28 +165,28 @@
                     "artboards": [
                         {
                             "file": "SafeLcDraft.dc.html",
-                            "title": "DRAFT — built, not proposed",
-                            "note": "◆ Varies: where it exists. Baseline of the frames compared with it. Baseline: built in your browser, nothing shared."
+                            "title": "Draft: built but not sent to the Safe — DRAFT",
+                            "note": "◆ Baseline: Built in your browser, nothing shared. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcDraftThreshold1.dc.html",
-                            "title": "DRAFT on a 1-of-3 Safe — proposing meets the threshold",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but the Safe needs 1 confirmation, so proposing lands in AWAITING_EXECUTION."
+                            "title": "Draft on a Safe that needs only 1 approval — DRAFT",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Draft: built but not sent to the Safe — DRAFT\": The Safe needs 1 approval instead of 2."
                         },
                         {
                             "file": "SafeLcHashApproved.dc.html",
-                            "title": "HASH_APPROVED_ONCHAIN — approved on chain, unknown to the service",
-                            "note": "◆ Varies: where it exists, confirmations. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but one owner approved its hash on chain."
+                            "title": "Approved on chain before anyone proposed it — HASH_APPROVED_ONCHAIN",
+                            "note": "◆ Varies: where it exists, confirmations. Compared with \"Draft: built but not sent to the Safe — DRAFT\": kofi-mensah.eth approved the same transfer on chain before anyone proposed it."
                         },
                         {
                             "file": "SafeLcRemoved.dc.html",
-                            "title": "REMOVED_FROM_SERVICE — deleted, signatures still valid",
-                            "note": "◆ Varies: where it exists, confirmations. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but it was proposed with kofi-mensah.eth's signature and then deleted: no service row, the signature copy stays valid."
+                            "title": "Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE",
+                            "note": "◆ Varies: where it exists, confirmations. Compared with \"Draft: built but not sent to the Safe — DRAFT\": kofi-mensah.eth proposed it with his signature, then deleted it from the queue."
                         },
                         {
                             "file": "SafeLcRemovedStale.dc.html",
-                            "title": "REMOVED_FROM_SERVICE while your page still lists it",
-                            "note": "◆ Varies: your page. Compared with \"REMOVED_FROM_SERVICE — deleted, signatures still valid\". Same as REMOVED_FROM_SERVICE, but your page loaded before the deletion and still lists the row."
+                            "title": "Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
+                            "note": "◆ Varies: your page. Compared with \"Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE\": Your page loaded before the deletion, so it still lists the transfer."
                         }
                     ]
                 },
@@ -195,43 +195,43 @@
                     "artboards": [
                         {
                             "file": "SafeLcAcDelegate.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 0 of 2 — proposed by a delegate",
-                            "note": "◆ Varies: confirmations. Baseline of the frames compared with it. Baseline: in the queue with 0 confirmations (a delegate's proposal stores none)."
+                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Baseline: In the queue with no approvals. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcAcSign.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold",
-                            "note": "◆ Varies: confirmations. Compared with \"AWAITING_CONFIRMATIONS, 0 of 2 — proposed by a delegate\". Same, but with 1 of 2 (not yours): your approval is the one that meets the threshold."
+                            "title": "Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS\": kofi-mensah.eth proposed it himself and approved it: 1 of 2."
                         },
                         {
                             "file": "SafeLcAcApproved.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 1 of 2 — you already approved",
-                            "note": "◆ Varies: confirmations, your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the one confirmation is yours."
+                            "title": "You approved: waiting for 1 more — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The one approval is yours."
                         },
                         {
                             "file": "SafeLcAcNonOwner.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — connected wallet is not an owner",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the connected wallet is not an owner."
+                            "title": "Viewed by a wallet that is not an owner: no buttons — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The connected wallet is dmitri.eth, who is not an owner."
                         },
                         {
                             "file": "SafeLcAcDisconnected.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — no wallet connected",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but no wallet is connected."
+                            "title": "No wallet connected: the buttons still show — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": No wallet is connected."
                         },
                         {
                             "file": "SafeLcAcOnchain.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — a confirmation made on chain",
-                            "note": "◆ Varies: confirmations. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the one confirmation is an on-chain approveHash."
+                            "title": "An approval made on chain looks like any other — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A delegate proposed it, and kofi-mensah.eth approved it on chain instead of signing."
                         },
                         {
                             "file": "SafeLcAcThresholdRaised.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS after threshold_raised (E13)",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as AWAITING_EXECUTION with 2 confirmations, but the threshold was raised to 3 after they were given."
+                            "title": "The Safe now needs 3 approvals instead of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": After both approvals, the Safe raised its requirement from 2 to 3."
                         },
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS after owner_removed (E13)",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as AWAITING_EXECUTION with 2 confirmations, but one signer was removed as an owner, so 1 counts."
+                            "title": "An approver was removed as owner: back to 1 of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": lenaweber.eth, one of the two approvers, was removed as an owner."
                         }
                     ]
                 },
@@ -240,38 +240,38 @@
                     "artboards": [
                         {
                             "file": "SafeLcAeReady.dc.html",
-                            "title": "AWAITING_EXECUTION, next nonce — Execute",
-                            "note": "◆ Varies: nonce position. Baseline of the frames compared with it. Baseline: threshold met, your confirmation included, nonce is next."
+                            "title": "Ready to execute: enough approvals, next in line — AWAITING_EXECUTION",
+                            "note": "◆ Baseline: Enough approvals, yours included, and next in line. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcAeNotConfirmed.dc.html",
-                            "title": "AWAITING_EXECUTION — you have not confirmed",
-                            "note": "◆ Varies: confirmations, your wallet. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but the 2 confirmations are other owners'; yours is not among them."
+                            "title": "Ready to execute, approved by others but not you — AWAITING_EXECUTION",
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The 2 approvals are kofi-mensah.eth's and lenaweber.eth's; yours is not among them."
                         },
                         {
                             "file": "SafeLcAeWaiting.dc.html",
-                            "title": "AWAITING_EXECUTION, waiting behind a lower nonce",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but on nonce 13 while nonce 12 holds another queued transaction."
+                            "title": "Fully approved, but stuck behind an earlier transaction — AWAITING_EXECUTION",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": It is number 13, and number 12 holds another transfer that is not ready."
                         },
                         {
                             "file": "SafeLcAeBlockedEmpty.dc.html",
-                            "title": "AWAITING_EXECUTION behind an EMPTY slot",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but on nonce 13 while nothing is queued on nonce 12 (an EMPTY slot that is next)."
+                            "title": "Ready, but blocked: nothing exists for the number before it — AWAITING_EXECUTION",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": It is number 13, and nothing exists for number 12."
                         },
                         {
                             "file": "SafeLcAeNonOwner.dc.html",
-                            "title": "AWAITING_EXECUTION — connected wallet is not an owner",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as 2 confirmations by others, but the connected wallet is not an owner."
+                            "title": "Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
+                            "note": "◆ Varies: your wallet. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner."
                         },
                         {
                             "file": "SafeLcAeThresholdLowered.dc.html",
-                            "title": "AWAITING_EXECUTION after threshold_lowered (E14)",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but the threshold was lowered to 1, so it is enough."
+                            "title": "Ready because the Safe now needs only 1 approval — AWAITING_EXECUTION",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The Safe lowered its requirement from 2 to 1."
                         },
                         {
                             "file": "SafeLcAeContractSig.dc.html",
-                            "title": "AWAITING_EXECUTION, but a contract signature no longer validates",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as 2 confirmations by others, but one owner is a contract whose stored signature no longer validates on chain."
+                            "title": "Ready to execute, but one approval no longer counts — AWAITING_EXECUTION",
+                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain."
                         }
                     ]
                 },
@@ -280,13 +280,13 @@
                     "artboards": [
                         {
                             "file": "SafeLcPending.dc.html",
-                            "title": "EXECUTION_PENDING — your execution is sent, not mined",
-                            "note": "◆ Varies: execution. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same as AWAITING_EXECUTION, next, but you sent the execution and it is not mined yet."
+                            "title": "Your execution is sent, not yet in a block — EXECUTION_PENDING",
+                            "note": "◆ Varies: execution. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": You sent the execution; it is not in a block yet."
                         },
                         {
                             "file": "SafeLcPendingOther.dc.html",
-                            "title": "EXECUTION_PENDING on another owner's client",
-                            "note": "◆ Varies: execution. Compared with \"EXECUTION_PENDING — your execution is sent, not mined\". Same, but the execution was sent from kofi-mensah.eth's client, so your app does not know."
+                            "title": "Another owner already sent the execution: your app still offers Execute — EXECUTION_PENDING",
+                            "note": "◆ Varies: execution. Compared with \"Your execution is sent, not yet in a block — EXECUTION_PENDING\": kofi-mensah.eth sent the execution, so your app does not know about it."
                         }
                     ]
                 },
@@ -295,28 +295,28 @@
                     "artboards": [
                         {
                             "file": "SafeLcSuccess.dc.html",
-                            "title": "SUCCESS — executed",
-                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same as AWAITING_EXECUTION, next, but the execution was mined with ExecutionSuccess (which also uses the nonce, consumes the slot and marks the service row executed)."
+                            "title": "Executed — SUCCESS",
+                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": kofi-mensah.eth executed it and it went through."
                         },
                         {
                             "file": "SafeLcFailed.dc.html",
-                            "title": "FAILED — mined with ExecutionFailure",
-                            "note": "◆ Varies: execution. Compared with \"SUCCESS — executed\". Same, but mined with ExecutionFailure (inner call failed, nonce still used)."
+                            "title": "Executed, but the transfer inside failed: shown as Executed — FAILED",
+                            "note": "◆ Varies: execution. Compared with \"Executed — SUCCESS\": The transfer inside the execution failed."
                         },
                         {
                             "file": "SafeLcCancelledReplaced.dc.html",
-                            "title": "CANCELLED — replaced",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but another transfer on its nonce (a replacement) was mined."
+                            "title": "Cancelled: another transfer took its number — CANCELLED",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": Another transfer on its number was executed."
                         },
                         {
                             "file": "SafeLcCancelledRejected.dc.html",
-                            "title": "CANCELLED — rejected",
-                            "note": "◆ Varies: slot. Compared with \"CANCELLED — replaced\". Same, but the transaction mined on its nonce was a rejection."
+                            "title": "Cancelled by a rejection: the transfer disappears — CANCELLED",
+                            "note": "◆ Varies: slot. Compared with \"Cancelled: another transfer took its number — CANCELLED\": The transaction executed on its number was a rejection."
                         },
                         {
                             "file": "SafeLcOutside.dc.html",
-                            "title": "SUCCESS outside the service (E8)",
-                            "note": "◆ Varies: where it exists. Compared with \"SUCCESS — executed\". Same as SUCCESS, but the transaction was never in the service."
+                            "title": "Executed without the Safe queue — SUCCESS",
+                            "note": "◆ Varies: where it exists. Compared with \"Executed — SUCCESS\": It never went through the Safe's queue."
                         }
                     ]
                 },
@@ -325,18 +325,18 @@
                     "artboards": [
                         {
                             "file": "SafeLcSlotRejectionQueued.dc.html",
-                            "title": "Slot CONFLICT — a rejection by another owner is queued",
-                            "note": "◆ Varies: slot. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but a rejection by lenaweber.eth (1 of 2) competes on its nonce."
+                            "title": "Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A rejection by lenaweber.eth (1 of 2) competes for its number."
                         },
                         {
                             "file": "SafeLcSlotRejectionReady.dc.html",
-                            "title": "Slot CONFLICT — the rejection can be executed",
-                            "note": "◆ Varies: slot. Compared with \"Slot CONFLICT — a rejection by another owner is queued\". Same, but the rejection has 2 of 2 and can consume the nonce."
+                            "title": "The rejection has its approvals and can be executed — AWAITING_EXECUTION",
+                            "note": "◆ Varies: confirmations, slot, your wallet. Compared with \"Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS\": You approved the rejection: it has 2 of 2, and the frame opens on the rejection."
                         },
                         {
                             "file": "SafeLcSlotReplacement.dc.html",
-                            "title": "Slot CONFLICT — a replacement on the same nonce",
-                            "note": "◆ Varies: slot. Compared with \"Slot CONFLICT — a rejection by another owner is queued\". Same, but the competitor is a replacement (another transfer), not a rejection."
+                            "title": "Two different transfers on the same number — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: slot. Compared with \"Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS\": The competitor is another transfer, not a rejection."
                         }
                     ]
                 }
@@ -345,7 +345,7 @@
         {
             "id": "safe-lifecycle-proposed",
             "name": "Safe transaction life cycle — proposed",
-            "note": "PROPOSED: design here. Each frame shows the same situation as the frame in the same place on \"app today\". These frames mount the live parts (SafeTxLifecycle, SafeTxVotingCard, SafeFlowTxDialog, SafeTransactionFlowDialog, SafeFlowReviewContent), which the Transactions and Safe transaction prototypes mount too, so a change shows there as well. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why. Read each frame by its dimensions: model state, where it exists, confirmations, nonce position, slot, execution, Safe, your wallet, your page. The note under a frame and the ◆ rows of its panel name the only dimensions that differ from the frame it is compared with; everything else on screen is the same. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
+            "note": "PROPOSED: design here. Each frame shows the same situation as the frame in the same place on \"app today\". These frames mount the live parts (SafeTxLifecycle, SafeTxVotingCard, SafeFlowTxDialog, SafeTransactionFlowDialog, SafeFlowReviewContent), which the Transactions and Safe transaction prototypes mount too, so a change shows there as well. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why. The Safe in these frames has 3 owners and needs 2 approvals (unless a frame says otherwise). The app's card counts approvals against all 3 owners (\"1 of 3 members\"); the mark on its bar is the 2 needed. Titles and descriptions count against the 2 needed (\"1 of 2\"). Read each frame by its dimensions: model state, where it exists, confirmations, nonce position, slot, execution, Safe, your wallet, your page. The note under a frame and the ◆ rows of its panel name the only dimensions that differ from the frame it is compared with; everything else on screen is the same. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
             "partPage": "parts-safe",
             "rows": [
                 {
@@ -353,32 +353,32 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedDraft.dc.html",
-                            "title": "DRAFT — built, not proposed",
-                            "note": "◆ Varies: where it exists. Baseline of the frames compared with it. Baseline: built in your browser, nothing shared.",
+                            "title": "Draft: built but not sent to the Safe — DRAFT",
+                            "note": "◆ Baseline: Built in your browser, nothing shared. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedDraftThreshold1.dc.html",
-                            "title": "DRAFT on a 1-of-3 Safe — proposing meets the threshold",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but the Safe needs 1 confirmation, so proposing lands in AWAITING_EXECUTION.",
+                            "title": "Draft on a Safe that needs only 1 approval — DRAFT",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Draft: built but not sent to the Safe — DRAFT\": The Safe needs 1 approval instead of 2.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedHashApproved.dc.html",
-                            "title": "HASH_APPROVED_ONCHAIN — approved on chain, unknown to the service",
-                            "note": "◆ Varies: where it exists, confirmations. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but one owner approved its hash on chain.",
+                            "title": "Approved on chain before anyone proposed it — HASH_APPROVED_ONCHAIN",
+                            "note": "◆ Varies: where it exists, confirmations. Compared with \"Draft: built but not sent to the Safe — DRAFT\": kofi-mensah.eth approved the same transfer on chain before anyone proposed it.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedRemoved.dc.html",
-                            "title": "REMOVED_FROM_SERVICE — deleted, signatures still valid",
-                            "note": "◆ Varies: where it exists, confirmations. Compared with \"DRAFT — built, not proposed\". Same as DRAFT, but it was proposed with kofi-mensah.eth's signature and then deleted: no service row, the signature copy stays valid.",
+                            "title": "Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE",
+                            "note": "◆ Varies: where it exists, confirmations. Compared with \"Draft: built but not sent to the Safe — DRAFT\": kofi-mensah.eth proposed it with his signature, then deleted it from the queue.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedRemovedStale.dc.html",
-                            "title": "REMOVED_FROM_SERVICE while your page still lists it",
-                            "note": "◆ Varies: your page. Compared with \"REMOVED_FROM_SERVICE — deleted, signatures still valid\". Same as REMOVED_FROM_SERVICE, but your page loaded before the deletion and still lists the row.",
+                            "title": "Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
+                            "note": "◆ Varies: your page. Compared with \"Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE\": Your page loaded before the deletion, so it still lists the transfer.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -388,50 +388,50 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedAcDelegate.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 0 of 2 — proposed by a delegate",
-                            "note": "◆ Varies: confirmations. Baseline of the frames compared with it. Baseline: in the queue with 0 confirmations (a delegate's proposal stores none).",
+                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Baseline: In the queue with no approvals. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcSign.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold",
-                            "note": "◆ Varies: confirmations. Compared with \"AWAITING_CONFIRMATIONS, 0 of 2 — proposed by a delegate\". Same, but with 1 of 2 (not yours): your approval is the one that meets the threshold.",
+                            "title": "Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS\": kofi-mensah.eth proposed it himself and approved it: 1 of 2.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcApproved.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS, 1 of 2 — you already approved",
-                            "note": "◆ Varies: confirmations, your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the one confirmation is yours.",
+                            "title": "You approved: waiting for 1 more — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The one approval is yours.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcNonOwner.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — connected wallet is not an owner",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the connected wallet is not an owner.",
+                            "title": "Viewed by a wallet that is not an owner: no buttons — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The connected wallet is dmitri.eth, who is not an owner.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcDisconnected.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — no wallet connected",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but no wallet is connected.",
+                            "title": "No wallet connected: the buttons still show — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: your wallet. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": No wallet is connected.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcOnchain.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS — a confirmation made on chain",
-                            "note": "◆ Varies: confirmations. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as 1 of 2, but the one confirmation is an on-chain approveHash.",
+                            "title": "An approval made on chain looks like any other — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A delegate proposed it, and kofi-mensah.eth approved it on chain instead of signing.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcThresholdRaised.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS after threshold_raised (E13)",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as AWAITING_EXECUTION with 2 confirmations, but the threshold was raised to 3 after they were given.",
+                            "title": "The Safe now needs 3 approvals instead of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": After both approvals, the Safe raised its requirement from 2 to 3.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
-                            "title": "AWAITING_CONFIRMATIONS after owner_removed (E13)",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as AWAITING_EXECUTION with 2 confirmations, but one signer was removed as an owner, so 1 counts.",
+                            "title": "An approver was removed as owner: back to 1 of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": lenaweber.eth, one of the two approvers, was removed as an owner.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -441,44 +441,44 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedAeReady.dc.html",
-                            "title": "AWAITING_EXECUTION, next nonce — Execute",
-                            "note": "◆ Varies: nonce position. Baseline of the frames compared with it. Baseline: threshold met, your confirmation included, nonce is next.",
+                            "title": "Ready to execute: enough approvals, next in line — AWAITING_EXECUTION",
+                            "note": "◆ Baseline: Enough approvals, yours included, and next in line. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeNotConfirmed.dc.html",
-                            "title": "AWAITING_EXECUTION — you have not confirmed",
-                            "note": "◆ Varies: confirmations, your wallet. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but the 2 confirmations are other owners'; yours is not among them.",
+                            "title": "Ready to execute, approved by others but not you — AWAITING_EXECUTION",
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The 2 approvals are kofi-mensah.eth's and lenaweber.eth's; yours is not among them.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeWaiting.dc.html",
-                            "title": "AWAITING_EXECUTION, waiting behind a lower nonce",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but on nonce 13 while nonce 12 holds another queued transaction.",
+                            "title": "Fully approved, but stuck behind an earlier transaction — AWAITING_EXECUTION",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": It is number 13, and number 12 holds another transfer that is not ready.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeBlockedEmpty.dc.html",
-                            "title": "AWAITING_EXECUTION behind an EMPTY slot",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same, but on nonce 13 while nothing is queued on nonce 12 (an EMPTY slot that is next).",
+                            "title": "Ready, but blocked: nothing exists for the number before it — AWAITING_EXECUTION",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": It is number 13, and nothing exists for number 12.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeNonOwner.dc.html",
-                            "title": "AWAITING_EXECUTION — connected wallet is not an owner",
-                            "note": "◆ Varies: your wallet. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as 2 confirmations by others, but the connected wallet is not an owner.",
+                            "title": "Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
+                            "note": "◆ Varies: your wallet. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeThresholdLowered.dc.html",
-                            "title": "AWAITING_EXECUTION after threshold_lowered (E14)",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but the threshold was lowered to 1, so it is enough.",
+                            "title": "Ready because the Safe now needs only 1 approval — AWAITING_EXECUTION",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The Safe lowered its requirement from 2 to 1.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeContractSig.dc.html",
-                            "title": "AWAITING_EXECUTION, but a contract signature no longer validates",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"AWAITING_EXECUTION — you have not confirmed\". Same as 2 confirmations by others, but one owner is a contract whose stored signature no longer validates on chain.",
+                            "title": "Ready to execute, but one approval no longer counts — AWAITING_EXECUTION",
+                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -488,14 +488,14 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedPending.dc.html",
-                            "title": "EXECUTION_PENDING — your execution is sent, not mined",
-                            "note": "◆ Varies: execution. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same as AWAITING_EXECUTION, next, but you sent the execution and it is not mined yet.",
+                            "title": "Your execution is sent, not yet in a block — EXECUTION_PENDING",
+                            "note": "◆ Varies: execution. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": You sent the execution; it is not in a block yet.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedPendingOther.dc.html",
-                            "title": "EXECUTION_PENDING on another owner's client",
-                            "note": "◆ Varies: execution. Compared with \"EXECUTION_PENDING — your execution is sent, not mined\". Same, but the execution was sent from kofi-mensah.eth's client, so your app does not know.",
+                            "title": "Another owner already sent the execution: your app still offers Execute — EXECUTION_PENDING",
+                            "note": "◆ Varies: execution. Compared with \"Your execution is sent, not yet in a block — EXECUTION_PENDING\": kofi-mensah.eth sent the execution, so your app does not know about it.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -505,32 +505,32 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedSuccess.dc.html",
-                            "title": "SUCCESS — executed",
-                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"AWAITING_EXECUTION, next nonce — Execute\". Same as AWAITING_EXECUTION, next, but the execution was mined with ExecutionSuccess (which also uses the nonce, consumes the slot and marks the service row executed).",
+                            "title": "Executed — SUCCESS",
+                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": kofi-mensah.eth executed it and it went through.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedFailed.dc.html",
-                            "title": "FAILED — mined with ExecutionFailure",
-                            "note": "◆ Varies: execution. Compared with \"SUCCESS — executed\". Same, but mined with ExecutionFailure (inner call failed, nonce still used).",
+                            "title": "Executed, but the transfer inside failed: shown as Executed — FAILED",
+                            "note": "◆ Varies: execution. Compared with \"Executed — SUCCESS\": The transfer inside the execution failed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedCancelledReplaced.dc.html",
-                            "title": "CANCELLED — replaced",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but another transfer on its nonce (a replacement) was mined.",
+                            "title": "Cancelled: another transfer took its number — CANCELLED",
+                            "note": "◆ Varies: nonce position, slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": Another transfer on its number was executed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedCancelledRejected.dc.html",
-                            "title": "CANCELLED — rejected",
-                            "note": "◆ Varies: slot. Compared with \"CANCELLED — replaced\". Same, but the transaction mined on its nonce was a rejection.",
+                            "title": "Cancelled by a rejection: the transfer disappears — CANCELLED",
+                            "note": "◆ Varies: slot. Compared with \"Cancelled: another transfer took its number — CANCELLED\": The transaction executed on its number was a rejection.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedOutside.dc.html",
-                            "title": "SUCCESS outside the service (E8)",
-                            "note": "◆ Varies: where it exists. Compared with \"SUCCESS — executed\". Same as SUCCESS, but the transaction was never in the service.",
+                            "title": "Executed without the Safe queue — SUCCESS",
+                            "note": "◆ Varies: where it exists. Compared with \"Executed — SUCCESS\": It never went through the Safe's queue.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -540,20 +540,20 @@
                     "artboards": [
                         {
                             "file": "SafeLcProposedSlotRejectionQueued.dc.html",
-                            "title": "Slot CONFLICT — a rejection by another owner is queued",
-                            "note": "◆ Varies: slot. Compared with \"AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold\". Same as AWAITING_CONFIRMATIONS with 1 of 2, but a rejection by lenaweber.eth (1 of 2) competes on its nonce.",
+                            "title": "Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A rejection by lenaweber.eth (1 of 2) competes for its number.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedSlotRejectionReady.dc.html",
-                            "title": "Slot CONFLICT — the rejection can be executed",
-                            "note": "◆ Varies: slot. Compared with \"Slot CONFLICT — a rejection by another owner is queued\". Same, but the rejection has 2 of 2 and can consume the nonce.",
+                            "title": "The rejection has its approvals and can be executed — AWAITING_EXECUTION",
+                            "note": "◆ Varies: confirmations, slot, your wallet. Compared with \"Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS\": You approved the rejection: it has 2 of 2, and the frame opens on the rejection.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedSlotReplacement.dc.html",
-                            "title": "Slot CONFLICT — a replacement on the same nonce",
-                            "note": "◆ Varies: slot. Compared with \"Slot CONFLICT — a rejection by another owner is queued\". Same, but the competitor is a replacement (another transfer), not a rejection.",
+                            "title": "Two different transfers on the same number — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: slot. Compared with \"Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS\": The competitor is another transfer, not a rejection.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
