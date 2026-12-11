@@ -148,6 +148,8 @@ const slug = (text) =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
         .slice(0, 30);
+// The canvas drops a note whose id ends in a digit (it never shows), so such an id gets a suffix.
+const noteId = (id) => (/\d$/.test(id) ? `${id}-note` : id);
 
 // The pages of prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
 for (const page of prototypePages) {
@@ -168,7 +170,7 @@ for (const page of prototypePages) {
             };
             order.push(file);
             if (note) {
-                notes[`${prefix}-note-${file.replace(/\.dc\.html$/, '')}`] = {
+                notes[noteId(`${prefix}-note-${file.replace(/\.dc\.html$/, '')}`)] = {
                     x,
                     y: y + TITLE + 900 + 40,
                     w: 1440,
@@ -178,7 +180,7 @@ for (const page of prototypePages) {
             }
             if (changelog) {
                 const hasNote = row.artboards.some((board) => board.note);
-                notes[`${prefix}-changelog-${file.replace(/\.dc\.html$/, '')}`] = {
+                notes[noteId(`${prefix}-changelog-${file.replace(/\.dc\.html$/, '')}`)] = {
                     x,
                     y: y + TITLE + 900 + 40 + (hasNote ? NOTE_H : 0),
                     w: 1440,
@@ -189,7 +191,7 @@ for (const page of prototypePages) {
             }
             x += 1440 + GAP_X;
         }
-        notes[`${prefix}-${slug(row.title)}`] = {
+        notes[noteId(`${prefix}-${slug(row.title)}`)] = {
             x: 0,
             y,
             text: row.title,
@@ -218,7 +220,7 @@ for (const page of prototypePages) {
 // The Parts page: one titled row per group of prototypes.
 let top = 0;
 for (const group of partPages.filter((entry) => entry.files.length > 0)) {
-    notes[`parts-${slug(group.title)}`] = {
+    notes[noteId(`parts-${slug(group.title)}`)] = {
         x: 0,
         y: top,
         text: group.title,
