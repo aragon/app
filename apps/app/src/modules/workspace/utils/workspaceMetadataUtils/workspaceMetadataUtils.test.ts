@@ -184,6 +184,23 @@ describe('workspaceMetadataUtils pages and accounts', () => {
         });
     });
 
+    it('leaves out og:url on a scoped card, whose path alone would name the unscoped page', async () => {
+        mockAccount(WorkspaceAccountState.DAO, WorkspaceAccountType.DAO);
+        generateDaoMetadataSpy.mockResolvedValue({
+            title: 'Lido DAO | Transactions',
+            openGraph: { title: 'Lido DAO | Transactions', url: './' },
+        });
+
+        const metadata = await workspaceMetadataUtils.createPageMetadata(
+            'transactions',
+        )(scoped(daoAddress));
+
+        expect(metadata.openGraph).toEqual({
+            title: 'Lido DAO | Transactions',
+            url: undefined,
+        });
+    });
+
     it('ignores a scope that names no account', async () => {
         const metadata = await workspaceMetadataUtils.createPageMetadata(
             'assets',

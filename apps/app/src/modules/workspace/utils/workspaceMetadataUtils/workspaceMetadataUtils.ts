@@ -87,9 +87,18 @@ class WorkspaceMetadataUtils {
             );
             const account = workspaceUrlUtils.parseScope(scope);
 
-            return account != null
-                ? this.buildAccountMetadata(account, page)
-                : this.buildWorkspaceMetadata(page);
+            if (account == null) {
+                return this.buildWorkspaceMetadata(page);
+            }
+
+            // Next resolves `og:url` against the path alone, dropping `?scope=`, and scrapers that take it as the
+            // canonical URL (Facebook, LinkedIn) would show the unscoped card. Without it they keep the shared URL.
+            const metadata = await this.buildAccountMetadata(account, page);
+
+            return {
+                ...metadata,
+                openGraph: { ...metadata.openGraph, url: undefined },
+            };
         };
 
     /**
