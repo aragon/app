@@ -157,7 +157,7 @@
         {
             "id": "safe-lifecycle",
             "name": "Safe transaction life cycle — app today",
-            "note": "APP TODAY: how the app renders every state of the Safe transaction life cycle now. The baseline: do not design on this page; design on \"Safe transaction life cycle — proposed\", where each frame sits in the same place. These frames mount frozen copies (SafeTxLifecycleToday, SafeTxVotingCardToday, SafeFlowTxDialogToday, SafeTransactionFlowDialogToday, SafeFlowReviewContentToday). The Safe in these frames has 5 owners and needs 3 approvals (unless a frame says otherwise). The app's card counts approvals against all 5 owners (\"1 of 5 members\"); the mark on its bar is the 3 needed. Titles and descriptions count against the 3 needed (\"1 of 3\"). ON EVERY FRAME (not repeated in the frame notes): the approval card counts approvals against all 5 owners (\"1 of 5 members\"), so only the mark on its bar shows the 3 needed; count against the 3 needed (\"1 of 3 approvals\"). And under the Votes tab's list, the pagination \"x of y Confirmations\" with a full bar looks like an approval count; hide it when every approval fits on one page. Each row is one group of states, and its first frame is the ordinary case. Every other frame in the row is compared with that first frame only. The note under a frame says what is different (a fact from the life cycle model), Now: how today's screen shows it (or that nothing changes), and Recommended: an idea for how the screen could show it. The ◆ rows of the frame's yellow panel are the model's dimensions that differ from the row's first frame. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
+            "note": "APP TODAY: how the app renders every state of the Safe transaction life cycle now. The baseline: do not design on this page; design on \"Safe transaction life cycle — proposed\", where each frame sits in the same place. These frames mount frozen copies (SafeTxLifecycleToday, SafeTxVotingCardToday, SafeFlowTxDialogToday, SafeTransactionFlowDialogToday, SafeFlowReviewContentToday). The Safe in these frames has 5 owners and needs 3 approvals (unless a frame says otherwise). The app's card counts approvals against all 5 owners (\"1 of 5 members\"); the mark on its bar is the 3 needed. Titles and descriptions count against the 3 needed (\"1 of 3\"). ON EVERY FRAME (not repeated in the frame notes): the approval card counts approvals against all 5 owners (\"1 of 5 members\"), so only the mark on its bar shows the 3 needed; count against the 3 needed (\"1 of 3 approvals\"). And under the Votes tab's list, the pagination \"x of y Confirmations\" with a full bar looks like an approval count; hide it when every approval fits on one page. Each row is one group of states, and its first frame is the ordinary case. Every other frame in the row is compared with that first frame only. The note under a frame says what is different (a fact from the life cycle model), Now: how today's screen shows it (or that nothing changes), and Recommended: an idea for how the screen could show it. The ◆ rows of the frame's yellow panel are the model's dimensions that differ from the row's first frame. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. The last four rows are not states of the model: each frame opens on what a dialog shows when something goes wrong, or on a warning of the review, starting from the frame named in the row's title; their notes compare with that frame. Successes have no frame of their own: click the dialog's button in the frame the row starts from. Frames have no tweaks: each shows one situation.",
             "partPage": "parts-safe",
             "rows": [
                 {
@@ -344,13 +344,153 @@
                             "note": "WHAT CHANGES\nThe competitor on number 12 is not a rejection but a different transfer: 1,800 USDC to ines-alvarez.eth,\ncreated by lenaweber.eth in Safe{Wallet}, with 1 of 3. Whichever is executed first cancels the other.\n\nNOW\nThe orange rejection alert is gone; the transfer's row shows only \"1 of 5 members\" and the two buttons.\n• The second row, titled \"Northstar Council Safe NCS-12\" and tagged Active like yours, has no red\n  cross and looks like an ordinary transaction.\n• Nothing on screen says the two compete for the same number.\n\nRECOMMENDED\n• On the Breakdown tab of both rows, show an alert like the rejection one, using the app's existing copy\n  \"Another queued Safe transaction has this same nonce.\" and naming the other transfer\n  (1,800 USDC to ines-alvarez.eth, 1 of 3)."
                         }
                     ]
+                },
+                {
+                    "title": "What can go wrong when you approve (starts from #6)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcApWalletReject.dc.html",
+                            "title": "#32 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nKeep as is: it says what happened and that nothing changed, and the next step is the same button."
+                        },
+                        {
+                            "file": "SafeLcApNetworkReject.dc.html",
+                            "title": "#33 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\n• Name the network: \"Switch your wallet to Ethereum to continue.\""
+                        },
+                        {
+                            "file": "SafeLcApUncertain.dc.html",
+                            "title": "#34 Your approval was sent but no answer came back — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You signed the approval and it was sent, but the Safe queue's answer was lost.\nNobody knows yet whether your approval is stored.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with a Re-check button.\n• Re-check reads the queue and shows success if your approval is there.\n• If it is not, Re-check shows the same sentence again, and nothing says to approve again.\n\nRECOMMENDED\n• When Re-check does not find the approval, say so: \"Your approval did not reach the Safe queue. Approve again.\" and offer Approve."
+                        },
+                        {
+                            "file": "SafeLcApFailed.dc.html",
+                            "title": "#35 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept your approval. Nothing was stored.\"\n• Keep the queue's message under it, smaller, for support."
+                        },
+                        {
+                            "file": "SafeLcApContractOwner.dc.html",
+                            "title": "#36 Your wallet is a contract this Safe cannot check — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nKeep as is: it says why and what to do."
+                        },
+                        {
+                            "file": "SafeLcApConnectNonOwner.dc.html",
+                            "title": "#37 You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #11. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\n• Say it as soon as the wallet connects, before Approve: \"dmitri.eth is not an owner of this Safe, so it cannot approve.\""
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you execute (starts from #15)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcExWalletReject.dc.html",
+                            "title": "#38 You declined the execution in your wallet — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #15. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nKeep as is."
+                        },
+                        {
+                            "file": "SafeLcExFailed.dc.html",
+                            "title": "#39 Your wallet refused to send the execution — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #15. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"Your wallet did not send the execution. Nothing was spent.\"\n• Keep the wallet's message under it.\n• Offer Try again instead of only Close."
+                        },
+                        {
+                            "file": "SafeLcExInnerFailure.dc.html",
+                            "title": "#40 Your execution went through, but the transfer failed — FAILED",
+                            "note": "WHAT CHANGES\nStarts from #15. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Tell the two apart:\n  – failed: \"It was executed, but the transfer failed. Number 12 is used up.\" with a link to the transaction;\n  – reverted: \"It was not executed. You can try again.\""
+                        },
+                        {
+                            "file": "SafeLcExNotReady.dc.html",
+                            "title": "#41 The Safe raised its requirement before you clicked Execute — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #15. While the Execute dialog was open, another Safe transaction raised the requirement from 3 to 4, so the transfer needs one more approval.\n\nNOW\nOn Execute the app reads the Safe again and stops before sending: \"This Safe transaction is no longer ready to execute.\" Only Close.\nIt does not say why. The plugin already has a text for it: \"The Safe's owners or threshold changed after these confirmations were collected…\" (used only in the proposal dialog).\nThe same happens when an owner who approved is removed.\n\nRECOMMENDED\n• Use the plugin's existing text here, which says why."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you create (starts from #1)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcCrWalletReject.dc.html",
+                            "title": "#42 You declined the signature in your wallet — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You clicked Sign and create, then declined the signature in your wallet. The transfer is still only in your browser.\n\nNOW\nThe dialog stays open with \"The signature was rejected in your wallet. Nothing was submitted.\"\nSign and create works again. Sign rejection ends the same way.\n\nRECOMMENDED\nKeep as is."
+                        },
+                        {
+                            "file": "SafeLcCrQueueChanged.dc.html",
+                            "title": "#43 Another transaction took its number while you reviewed it — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. While you reviewed it, another owner queued a transaction on number 12, the number yours was built on.\n\nNOW\nOn Sign and create the app rebuilds yours on number 13 and stops: \"Another transaction was queued on the Safe since you reviewed this one, so it was rebuilt on the next free nonce. Review it again before signing.\"\nNothing was signed.\n\nRECOMMENDED\n• Say \"number 13\" instead of \"the next free nonce\".\n• Show the number on the review, so the change is visible where you look."
+                        },
+                        {
+                            "file": "SafeLcCrUncertain.dc.html",
+                            "title": "#44 Your transaction was sent but no answer came back — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed and sent the transfer, but the Safe queue's answer was lost. Nobody knows yet whether it is queued.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with Re-check. Here Re-check finds it and shows success.\n\nRECOMMENDED\n• As for approvals: when Re-check does not find it, say it did not reach the queue and offer Sign and create again."
+                        },
+                        {
+                            "file": "SafeLcCrFailed.dc.html",
+                            "title": "#45 The Safe queue refused your transaction — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed the transfer, and the Safe queue refused it. It is not queued.\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\". Close returns to the Create transaction page with the transfer still filled in.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept this transaction. Nothing was queued.\"\n• Keep the queue's message under it.\n• Drop the footer's Close in the error state, as the approve dialog does."
+                        },
+                        {
+                            "file": "SafeLcCrLoadFailed.dc.html",
+                            "title": "#46 The Safe's network could not be reached — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. On Create transaction the app could not reach the Safe's network, so it cannot build the transaction.\n\nNOW\nThe dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" with Close, before anything can be signed.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\n• Offer Try again in the dialog, so you do not have to go back through Create transaction.\n• Drop the footer's Close in the error state, as the approve dialog does."
+                        }
+                    ]
+                },
+                {
+                    "title": "Warnings in the review (starts from #6)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcWaHashMismatch.dc.html",
+                            "title": "#47 Its details do not match its hash — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The fields, as the Safe queue describes them, do not produce the hash the transaction is stored under.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\"\nApprove is disabled.\n\nRECOMMENDED\nKeep as is: blocking is right, and the text says why."
+                        },
+                        {
+                            "file": "SafeLcWaVersionMismatch.dc.html",
+                            "title": "#48 The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The Safe reports version 1.4.1 on chain; the Safe queue says 1.3.0.\n\nNOW\nThe review shows, in red above the Safe row: \"This Safe reports version 1.4.1 onchain, but the service describing this transaction says 1.3.0. …\"\nApprove is disabled.\n\nRECOMMENDED\n• Say what to do: check the Safe's address and network, or ask the Safe's owners."
+                        },
+                        {
+                            "file": "SafeLcWaDecoderDisagreement.dc.html",
+                            "title": "#49 Two readings of what it does disagree — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The app's own reading of the calls and the remote decoder's disagree about what the transaction does.\n\nNOW\nThe review shows, in red above the Safe row: \"Two independent readings of this transaction's calls disagree about what it does … so it cannot be signed here.\"\nApprove is disabled.\n\nRECOMMENDED\n• Show both readings side by side, so an owner can see where they differ."
+                        },
+                        {
+                            "file": "SafeLcWaHashUnverifiable.dc.html",
+                            "title": "#50 Its hash cannot be checked — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. This Safe's version gives no way to recompute the hash, so the fields cannot be checked against it.\n\nNOW\nThe review shows, in orange above the Safe row: \"The transaction hash could not be recomputed, so its fields could not be checked against it.\"\nApprove stays enabled.\n\nRECOMMENDED\nKeep as is: it is a warning, and the review shows the hash the queue reported."
+                        },
+                        {
+                            "file": "SafeLcWaIncompleteBatch.dc.html",
+                            "title": "#51 Part of it could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. Part of the batched calls could not be read: the calls listed are not the whole transaction.\n\nNOW\nThe review shows, in red above the Safe row: \"Part of this transaction could not be read. … Review it in the Safe app if you intend to approve it.\"\nApprove is disabled.\n\nRECOMMENDED\nKeep as is: it blocks, says why, and names where to review it."
+                        },
+                        {
+                            "file": "SafeLcWaDelegateTargetUnresolved.dc.html",
+                            "title": "#52 It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address whose code could not be read.\n\nNOW\nThe review shows, in orange above the Safe row: \"The code at this delegate call's target could not be read … refresh to try again.\"\nApprove is disabled.\n\nRECOMMENDED\n• Offer a Refresh button in the warning instead of asking for a refresh."
+                        },
+                        {
+                            "file": "SafeLcWaCodelessDelegateCall.dc.html",
+                            "title": "#53 It delegate-calls an address with no code — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address with no code: it would use up number 12 and run nothing.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction delegate-calls an address that holds no code. … Do not sign or execute it.\"\nApprove is disabled.\n\nRECOMMENDED\n• Also offer Reject transaction from the warning, since the advice is not to sign it."
+                        },
+                        {
+                            "file": "SafeLcWaUnrecognisedDelegateCall.dc.html",
+                            "title": "#54 It delegate-calls an unknown contract — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls a contract that is not a known Safe batching contract.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction delegate-calls an address that is not a known Safe batching contract. … Check the target before signing.\"\nApprove stays enabled.\n\nRECOMMENDED\nKeep as is: it warns without blocking, which fits an unknown but possibly legitimate contract."
+                        },
+                        {
+                            "file": "SafeLcWaGasRefund.dc.html",
+                            "title": "#55 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Show the refund amount and its receiver in the warning itself, not only in the details."
+                        }
+                    ]
                 }
             ]
         },
         {
             "id": "safe-lifecycle-proposed",
             "name": "Safe transaction life cycle — proposed",
-            "note": "PROPOSED: design here. Each frame shows the same situation as the frame in the same place on \"app today\". These frames mount the live parts (SafeTxLifecycle, SafeTxVotingCard, SafeFlowTxDialog, SafeTransactionFlowDialog, SafeFlowReviewContent), which the Transactions and Safe transaction prototypes mount too, so a change shows there as well. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why. The Safe in these frames has 5 owners and needs 3 approvals (unless a frame says otherwise). The app's card counts approvals against all 5 owners (\"1 of 5 members\"); the mark on its bar is the 3 needed. Titles and descriptions count against the 3 needed (\"1 of 3\"). ON EVERY FRAME (not repeated in the frame notes): the approval card counts approvals against all 5 owners (\"1 of 5 members\"), so only the mark on its bar shows the 3 needed; count against the 3 needed (\"1 of 3 approvals\"). And under the Votes tab's list, the pagination \"x of y Confirmations\" with a full bar looks like an approval count; hide it when every approval fits on one page. Each row is one group of states, and its first frame is the ordinary case. Every other frame in the row is compared with that first frame only. The note under a frame says what is different (a fact from the life cycle model), Now: how today's screen shows it (or that nothing changes), and Recommended: an idea for how the screen could show it. The ◆ rows of the frame's yellow panel are the model's dimensions that differ from the row's first frame. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. Each frame has tweaks for the wallet and chain outcomes of the dialogs.",
+            "note": "PROPOSED: design here. Each frame shows the same situation as the frame in the same place on \"app today\". These frames mount the live parts (SafeTxLifecycle, SafeTxVotingCard, SafeFlowTxDialog, SafeTransactionFlowDialog, SafeFlowReviewContent), which the Transactions and Safe transaction prototypes mount too, so a change shows there as well. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why. The Safe in these frames has 5 owners and needs 3 approvals (unless a frame says otherwise). The app's card counts approvals against all 5 owners (\"1 of 5 members\"); the mark on its bar is the 3 needed. Titles and descriptions count against the 3 needed (\"1 of 3\"). ON EVERY FRAME (not repeated in the frame notes): the approval card counts approvals against all 5 owners (\"1 of 5 members\"), so only the mark on its bar shows the 3 needed; count against the 3 needed (\"1 of 3 approvals\"). And under the Votes tab's list, the pagination \"x of y Confirmations\" with a full bar looks like an approval count; hide it when every approval fits on one page. Each row is one group of states, and its first frame is the ordinary case. Every other frame in the row is compared with that first frame only. The note under a frame says what is different (a fact from the life cycle model), Now: how today's screen shows it (or that nothing changes), and Recommended: an idea for how the screen could show it. The ◆ rows of the frame's yellow panel are the model's dimensions that differ from the row's first frame. One frame per situation of the Safe transaction lifecycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist). Left: the app as it is today, with its own buttons and dialogs. Right, on yellow: the model, not app UI — the transaction's state, its slot, the gaps between the app and the model, and every transition row of the yaml for that state, which you can apply. The last four rows are not states of the model: each frame opens on what a dialog shows when something goes wrong, or on a warning of the review, starting from the frame named in the row's title; their notes compare with that frame. Successes have no frame of their own: click the dialog's button in the frame the row starts from. Frames have no tweaks: each shows one situation.",
             "partPage": "parts-safe",
             "rows": [
                 {
@@ -565,6 +705,170 @@
                             "file": "SafeLcProposedSlotReplacement.dc.html",
                             "title": "#31 Another transaction was proposed on the same number — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nThe competitor on number 12 is not a rejection but a different transfer: 1,800 USDC to ines-alvarez.eth,\ncreated by lenaweber.eth in Safe{Wallet}, with 1 of 3. Whichever is executed first cancels the other.\n\nNOW\nThe orange rejection alert is gone; the transfer's row shows only \"1 of 5 members\" and the two buttons.\n• The second row, titled \"Northstar Council Safe NCS-12\" and tagged Active like yours, has no red\n  cross and looks like an ordinary transaction.\n• Nothing on screen says the two compete for the same number.\n\nRECOMMENDED\n• On the Breakdown tab of both rows, show an alert like the rejection one, using the app's existing copy\n  \"Another queued Safe transaction has this same nonce.\" and naming the other transfer\n  (1,800 USDC to ines-alvarez.eth, 1 of 3).",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you approve (starts from #6)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcProposedApWalletReject.dc.html",
+                            "title": "#32 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nKeep as is: it says what happened and that nothing changed, and the next step is the same button.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedApNetworkReject.dc.html",
+                            "title": "#33 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\n• Name the network: \"Switch your wallet to Ethereum to continue.\"",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedApUncertain.dc.html",
+                            "title": "#34 Your approval was sent but no answer came back — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You signed the approval and it was sent, but the Safe queue's answer was lost.\nNobody knows yet whether your approval is stored.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with a Re-check button.\n• Re-check reads the queue and shows success if your approval is there.\n• If it is not, Re-check shows the same sentence again, and nothing says to approve again.\n\nRECOMMENDED\n• When Re-check does not find the approval, say so: \"Your approval did not reach the Safe queue. Approve again.\" and offer Approve.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedApFailed.dc.html",
+                            "title": "#35 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept your approval. Nothing was stored.\"\n• Keep the queue's message under it, smaller, for support.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedApContractOwner.dc.html",
+                            "title": "#36 Your wallet is a contract this Safe cannot check — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nKeep as is: it says why and what to do.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedApConnectNonOwner.dc.html",
+                            "title": "#37 You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #11. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\n• Say it as soon as the wallet connects, before Approve: \"dmitri.eth is not an owner of this Safe, so it cannot approve.\"",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you execute (starts from #15)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcProposedExWalletReject.dc.html",
+                            "title": "#38 You declined the execution in your wallet — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #15. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nKeep as is.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedExFailed.dc.html",
+                            "title": "#39 Your wallet refused to send the execution — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #15. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"Your wallet did not send the execution. Nothing was spent.\"\n• Keep the wallet's message under it.\n• Offer Try again instead of only Close.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedExInnerFailure.dc.html",
+                            "title": "#40 Your execution went through, but the transfer failed — FAILED",
+                            "note": "WHAT CHANGES\nStarts from #15. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Tell the two apart:\n  – failed: \"It was executed, but the transfer failed. Number 12 is used up.\" with a link to the transaction;\n  – reverted: \"It was not executed. You can try again.\"",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedExNotReady.dc.html",
+                            "title": "#41 The Safe raised its requirement before you clicked Execute — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #15. While the Execute dialog was open, another Safe transaction raised the requirement from 3 to 4, so the transfer needs one more approval.\n\nNOW\nOn Execute the app reads the Safe again and stops before sending: \"This Safe transaction is no longer ready to execute.\" Only Close.\nIt does not say why. The plugin already has a text for it: \"The Safe's owners or threshold changed after these confirmations were collected…\" (used only in the proposal dialog).\nThe same happens when an owner who approved is removed.\n\nRECOMMENDED\n• Use the plugin's existing text here, which says why.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you create (starts from #1)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcProposedCrWalletReject.dc.html",
+                            "title": "#42 You declined the signature in your wallet — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You clicked Sign and create, then declined the signature in your wallet. The transfer is still only in your browser.\n\nNOW\nThe dialog stays open with \"The signature was rejected in your wallet. Nothing was submitted.\"\nSign and create works again. Sign rejection ends the same way.\n\nRECOMMENDED\nKeep as is.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedCrQueueChanged.dc.html",
+                            "title": "#43 Another transaction took its number while you reviewed it — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. While you reviewed it, another owner queued a transaction on number 12, the number yours was built on.\n\nNOW\nOn Sign and create the app rebuilds yours on number 13 and stops: \"Another transaction was queued on the Safe since you reviewed this one, so it was rebuilt on the next free nonce. Review it again before signing.\"\nNothing was signed.\n\nRECOMMENDED\n• Say \"number 13\" instead of \"the next free nonce\".\n• Show the number on the review, so the change is visible where you look.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedCrUncertain.dc.html",
+                            "title": "#44 Your transaction was sent but no answer came back — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed and sent the transfer, but the Safe queue's answer was lost. Nobody knows yet whether it is queued.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with Re-check. Here Re-check finds it and shows success.\n\nRECOMMENDED\n• As for approvals: when Re-check does not find it, say it did not reach the queue and offer Sign and create again.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedCrFailed.dc.html",
+                            "title": "#45 The Safe queue refused your transaction — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed the transfer, and the Safe queue refused it. It is not queued.\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\". Close returns to the Create transaction page with the transfer still filled in.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept this transaction. Nothing was queued.\"\n• Keep the queue's message under it.\n• Drop the footer's Close in the error state, as the approve dialog does.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedCrLoadFailed.dc.html",
+                            "title": "#46 The Safe's network could not be reached — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. On Create transaction the app could not reach the Safe's network, so it cannot build the transaction.\n\nNOW\nThe dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" with Close, before anything can be signed.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\n• Offer Try again in the dialog, so you do not have to go back through Create transaction.\n• Drop the footer's Close in the error state, as the approve dialog does.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        }
+                    ]
+                },
+                {
+                    "title": "Warnings in the review (starts from #6)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcProposedWaHashMismatch.dc.html",
+                            "title": "#47 Its details do not match its hash — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The fields, as the Safe queue describes them, do not produce the hash the transaction is stored under.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\"\nApprove is disabled.\n\nRECOMMENDED\nKeep as is: blocking is right, and the text says why.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaVersionMismatch.dc.html",
+                            "title": "#48 The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The Safe reports version 1.4.1 on chain; the Safe queue says 1.3.0.\n\nNOW\nThe review shows, in red above the Safe row: \"This Safe reports version 1.4.1 onchain, but the service describing this transaction says 1.3.0. …\"\nApprove is disabled.\n\nRECOMMENDED\n• Say what to do: check the Safe's address and network, or ask the Safe's owners.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaDecoderDisagreement.dc.html",
+                            "title": "#49 Two readings of what it does disagree — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The app's own reading of the calls and the remote decoder's disagree about what the transaction does.\n\nNOW\nThe review shows, in red above the Safe row: \"Two independent readings of this transaction's calls disagree about what it does … so it cannot be signed here.\"\nApprove is disabled.\n\nRECOMMENDED\n• Show both readings side by side, so an owner can see where they differ.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaHashUnverifiable.dc.html",
+                            "title": "#50 Its hash cannot be checked — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. This Safe's version gives no way to recompute the hash, so the fields cannot be checked against it.\n\nNOW\nThe review shows, in orange above the Safe row: \"The transaction hash could not be recomputed, so its fields could not be checked against it.\"\nApprove stays enabled.\n\nRECOMMENDED\nKeep as is: it is a warning, and the review shows the hash the queue reported.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaIncompleteBatch.dc.html",
+                            "title": "#51 Part of it could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. Part of the batched calls could not be read: the calls listed are not the whole transaction.\n\nNOW\nThe review shows, in red above the Safe row: \"Part of this transaction could not be read. … Review it in the Safe app if you intend to approve it.\"\nApprove is disabled.\n\nRECOMMENDED\nKeep as is: it blocks, says why, and names where to review it.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaDelegateTargetUnresolved.dc.html",
+                            "title": "#52 It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address whose code could not be read.\n\nNOW\nThe review shows, in orange above the Safe row: \"The code at this delegate call's target could not be read … refresh to try again.\"\nApprove is disabled.\n\nRECOMMENDED\n• Offer a Refresh button in the warning instead of asking for a refresh.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaCodelessDelegateCall.dc.html",
+                            "title": "#53 It delegate-calls an address with no code — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address with no code: it would use up number 12 and run nothing.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction delegate-calls an address that holds no code. … Do not sign or execute it.\"\nApprove is disabled.\n\nRECOMMENDED\n• Also offer Reject transaction from the warning, since the advice is not to sign it.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaUnrecognisedDelegateCall.dc.html",
+                            "title": "#54 It delegate-calls an unknown contract — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls a contract that is not a known Safe batching contract.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction delegate-calls an address that is not a known Safe batching contract. … Check the target before signing.\"\nApprove stays enabled.\n\nRECOMMENDED\nKeep as is: it warns without blocking, which fits an unknown but possibly legitimate contract.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
+                        },
+                        {
+                            "file": "SafeLcProposedWaGasRefund.dc.html",
+                            "title": "#55 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #6, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Show the refund amount and its receiver in the warning itself, not only in the details.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]

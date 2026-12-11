@@ -35,7 +35,7 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"rejection":{"editor":null},"threshold":{"editor":"enum","options":["1","2","3"],"default":"3"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"rejection":{"editor":null},"run":{"editor":"boolean","default":false},"threshold":{"editor":"enum","options":["1","2","3"],"default":"3"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // APP TODAY: a frozen copy of SafeTransactionFlowDialog.dc.html, kept as the app renders it now. Only the "Safe transaction life cycle — app today" page
 // mounts it, as the baseline the proposed design is compared with. Design in SafeTransactionFlowDialog.dc.html, never here; catch-up keeps this copy in step
 // with the app, and once the proposed design ships it is copied over this file.
@@ -66,6 +66,7 @@
 //              reconcile, and shows uncertain; Re-check never finds it, so the dialog stays uncertain)
 //   onCancel() (Close, X, Escape before success), onDone() (Done, Close after an error, X after success), onCreated({ nonceShift }) when the
 //   proposal is stored (the opener adds it to its world), onConnect().
+//   run        true: the primary action runs once when the dialog has loaded, as if clicked (a frame that opens on a result).
 // The secondary "Close" is always there, disabled while signing (dismiss blocked).
 const GATE = ['hashMismatch', 'versionMismatch', 'decoderDisagreement', 'incompleteBatch', 'delegateTargetUnresolved', 'codelessDelegateCall'];
 const MSG = {
@@ -94,7 +95,10 @@ class Component extends DCLogic {
   componentDidMount() {
     this.later(() => {
       if (this.outcome() === 'loadFailed') this.setState({ phase: 'error', error: MSG.networkUnavailable });
-      else this.setState({ phase: 'ready' });
+      else {
+        this.setState({ phase: 'ready' });
+        if (this.props.run) this.later(this.run, 400);
+      }
     }, 600);
   }
   componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }

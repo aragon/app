@@ -18,19 +18,12 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="SafeTxLifecycle" situation="hashApproved" outcome="{{outcome}}" create-outcome="{{createOutcome}}" alert="{{alert}}" connect-as="{{connectAs}}" hint-size="100%,900px"></dc-import>
+<dc-import name="SafeTxLifecycle" situation="hashApproved" hint-size="100%,900px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"createOutcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"connectAs":{"editor":"enum","options":["owner","nonOwner"],"default":"owner"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 // Safe transaction life cycle (proposed), situation "hashApproved": An owner approved it on chain before it was proposed — HASH_APPROVED_ONCHAIN.
-// The situation, the app view and the model panel live in SafeTxLifecycle.dc.html. Tweaks: outcome (what the wallet and chain do
-// in the approve / execute dialog), createOutcome (the create / reject dialog), alert (a review warning in both dialogs),
-// connectAs (the wallet a viewer without one connects).
-class Component extends DCLogic {
-  renderVals() {
-    const p = this.props;
-    return { outcome: p.outcome || 'ok', createOutcome: p.createOutcome || 'ok', alert: p.alert || '', connectAs: p.connectAs || 'owner' };
-  }
-}
+// The situation, the app view and the model panel live in SafeTxLifecycle.dc.html. No tweaks: the frame shows this one situation.
+class Component extends DCLogic {}
 </script>
 </body>
 </html>

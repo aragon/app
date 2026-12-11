@@ -155,14 +155,14 @@ body{margin:0}
 <p><button type="button" class="lc-btn" onClick="{{reset}}">Reset this situation</button></p>
 </aside>
 </div>
-<dc-import name="SafeFlowTxDialogToday" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeFlowTxDialogToday" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
-<dc-import name="SafeTransactionFlowDialogToday" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeTransactionFlowDialogToday" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"createOutcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"connectAs":{"editor":"enum","options":["owner","nonOwner"],"default":"owner"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"$preview":{"width":1440,"height":900}}'>
 // Safe transaction life cycle (canvas page "Safe transaction life cycle"). One situation of the transaction lifecycle model
 // (aragon/safe-tx-lifecycle, model/lifecycle.yaml — the source of truth for which situations exist) rendered two ways:
 //   left   the app as it is today: the workspace Transactions page rows (WsTransactions / SafeFlowPage markup: the voting card of
@@ -171,8 +171,9 @@ body{margin:0}
 //   right  a panel that is NOT app UI: the model state of each transaction (derived from the world below exactly as lifecycle.yaml
 //          defines the states), its slot, what the app shows and offers, the gaps between the two, and every transition row of the
 //          yaml table for that state — events and other people's actions apply from the panel; refused rows show their refusal.
-// Props: situation (an id of SITUATIONS), outcome (SafeFlowTxDialog's outcome tweak), createOutcome (SafeTransactionFlowDialog's),
-// alert (a review warning shown in both dialogs), connectAs ('owner' | 'nonOwner': the wallet a disconnected viewer connects).
+// Props: situation (an id of SITUATIONS). A situation that opens on a dialog's result says which dialog (dialog), what the wallet,
+// service or chain do (outcome), whether the primary action runs once loaded (run), the review warning (alert) and the wallet a viewer
+// without one connects (connectAs); there are no tweaks, so every frame shows one situation.
 // World: the Safe (owners, threshold, nonce) and its transactions: { id, kind 'transfer' | 'replacement' | 'rejection', nonce, inService,
 // removed (deleted from the service), stale (still listed by a stale page), confs [{ who, type 'sig' | 'contract', valid }] (signatures
 // the service holds, or held out of band while not in the service), onchain [who] (approveHash), exec { ok, by, viaService }, pending
@@ -305,7 +306,7 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ confs: [sig('nadia')], proposer: 'nadia' })] }) },
   { id: 'acNonOwner', base: "acSign", vary: ["wallet"], differs: "Connected as dmitri.eth, not an owner; kofi-mensah.eth's approval (1 of 3) as in the reference.", title: "Viewed by a wallet that is not an owner — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth has approved (1 of the 3 needed). You are connected as dmitri.eth, who is not an owner. Only owners can approve, so the app shows the card without Approve or Reject, and does not say why. (This prototype has no app header, so the connected wallet shows only in this panel.)",
     build: () => W({ you: { who: 'dmitri', connected: true }, txs: [T({ confs: [sig('kofi')] })] }) },
-  { id: 'acDisconnected', base: "acSign", vary: ["wallet"], differs: "No wallet connected; kofi-mensah.eth's approval (1 of 3) as in the reference.", title: "No wallet connected — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth has approved (1 of the 3 needed). With no wallet connected the app cannot tell whether you are an owner, so it shows Approve and Reject anyway: the screen is the same as for a connected owner. The dialog's button asks you to connect a wallet, and the dialog opens again afterwards. An owner can then approve; anyone else gets \"The connected wallet is not a current Safe owner.\" (the frame's connectAs setting picks which).",
+  { id: 'acDisconnected', base: "acSign", vary: ["wallet"], differs: "No wallet connected; kofi-mensah.eth's approval (1 of 3) as in the reference.", title: "No wallet connected — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth has approved (1 of the 3 needed). With no wallet connected the app cannot tell whether you are an owner, so it shows Approve and Reject anyway: the screen is the same as for a connected owner. The dialog's button asks you to connect a wallet, and the dialog opens again afterwards. An owner can then approve; anyone else gets \"The connected wallet is not a current Safe owner.\" (the frame \"You connected a wallet that is not an owner\" shows the second).",
     build: () => W({ you: { who: 'nadia', connected: false }, txs: [T({ confs: [sig('kofi')] })] }) },
   { id: 'acOnchain', base: "acSign", vary: ["confirmations"], differs: "Proposed by dmitri.eth for kofi-mensah.eth, who then approved with an on-chain transaction, not a signature; 1 of 3 approvals.", tab: 'VOTES', title: "An owner approved it on chain — AWAITING_CONFIRMATIONS", focus: 'a', summary: "dmitri.eth proposed the transfer for kofi-mensah.eth (no approval), then kofi-mensah.eth approved it with an on-chain transaction instead of a signature. The Safe service counts that as their approval: 1 of the 3 needed. The app shows it exactly like a signed approval (Votes tab): nothing says it was made on chain. Approve transaction adds yours (2 of 3).",
     build: () => W({ txs: [T({ onchain: ['kofi'], proposer: 'kofi', proposedBy: 'dmitri' })] }) },
@@ -313,7 +314,7 @@ const SITUATIONS = [
     build: () => W({ threshold: 4, txs: [T({ confs: [sig('kofi'), sig('lena'), sig('tomas')] })], log: ['event threshold_raised: 3 → 4 (E13): AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
   { id: 'acOwnerRemoved', base: "acSign", vary: ["confirmations","safe"], differs: "lenaweber.eth was removed as an owner and their approval dropped; the Safe now has 4 owners, and kofi-mensah.eth and tomas-ruiz.eth hold 2 of 3 approvals.", tab: 'VOTES', title: "An owner who approved it was removed — AWAITING_CONFIRMATIONS", focus: 'a', summary: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth had approved (3 of 3). Another Safe transaction then removed lenaweber.eth as an owner, leaving 4 owners, and the Safe service deleted that approval: 2 of the 3 needed. The app shows it like any transfer missing one approval (the Votes tab lists only kofi-mensah.eth and tomas-ruiz.eth), with no sign an approval was lost. Approve transaction adds yours and makes it ready to execute.",
     build: () => W({ owners: ['nadia', 'kofi', 'tomas', 'yuki'], txs: [T({ confs: [sig('kofi'), sig('tomas')] })], log: ['event owner_removed: lenaweber.eth (E13): their confirmation is dropped; AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
-  { id: 'aeReady', base: null, vary: [], differs: "In the Safe queue as number 12, next in line; 3 of 3 approvals: yours, kofi-mensah.eth's and lenaweber.eth's.", title: "You are eligible to execute it — AWAITING_EXECUTION", focus: 'a', summary: "You, kofi-mensah.eth and lenaweber.eth approved (the 3 the Safe needs), and this transfer is the Safe's next transaction (number 12). The row is tagged Executable and offers Execute Safe transaction, plus Reject transaction. Execute sends it on chain; the frame's outcome setting picks what happens next: success, failure, revert, still pending, or declined in your wallet.",
+  { id: 'aeReady', base: null, vary: [], differs: "In the Safe queue as number 12, next in line; 3 of 3 approvals: yours, kofi-mensah.eth's and lenaweber.eth's.", title: "You are eligible to execute it — AWAITING_EXECUTION", focus: 'a', summary: "You, kofi-mensah.eth and lenaweber.eth approved (the 3 the Safe needs), and this transfer is the Safe's next transaction (number 12). The row is tagged Executable and offers Execute Safe transaction, plus Reject transaction. Execute sends it on chain; the row \"What can go wrong when you execute\" shows the dialog's other results.",
     build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
   { id: 'aeNotConfirmed', base: "aeReady", vary: ["confirmations","wallet"], differs: "The 3 approvals are kofi-mensah.eth's, lenaweber.eth's and tomas-ruiz.eth's; you have not approved.", tab: 'VOTES', title: "Others approved it and you are eligible to execute it — AWAITING_EXECUTION", focus: 'a', summary: "kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved (Votes tab), which is the 3 the Safe needs. You have not approved. The app no longer offers Approve: you can execute or reject. The Safe would still accept your approval as a fourth one, but the app has no button for it.",
     build: () => W({ txs: [T({ confs: [sig('kofi'), sig('lena'), sig('tomas')] })] }) },
@@ -347,6 +348,57 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('lena'), sig('tomas'), sig('nadia')], proposer: 'lena', queuedDays: 1 })] }) },
   { id: 'slotReplacement', base: "slotRejectionQueued", vary: ["slot"], differs: "The competitor on number 12 is another transfer (1,800 USDC to ines-alvarez.eth, 1 of 3) created by lenaweber.eth, not a rejection.", title: "Another transaction was proposed on the same number — AWAITING_CONFIRMATIONS", focus: 'a', summary: "Two transfers wait on number 12: yours (2,500 USDC to lenaweber.eth) and one lenaweber.eth created in Safe{Wallet} (1,800 USDC to ines-alvarez.eth), each with 1 of 3 approvals. Only one can ever run; whichever gets 3 approvals and is executed first cancels the other. The app lists both as separate Active rows with the same title, NCS-12, and gives no sign they compete. (The Aragon App itself cannot create this: it always puts a new transaction on the next free number.)",
     build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'b', kind: 'replacement', confs: [sig('lena')], proposer: 'lena', queuedDays: 1 })] }) },
+  // ---- what the dialogs show when something goes wrong: each frame starts from a life cycle frame and opens on the dialog's result
+  // (dialog: which dialog opens; outcome: what the wallet, the service or the chain do; run: the primary action runs once it has loaded;
+  // afterOpen: a change to the world after the dialog loaded; alert: a review warning; connectAs: the wallet a viewer without one connects)
+  { id: 'apWalletReject', base: 'acSign', vary: [], dialog: 'approve', outcome: 'walletReject', run: true, differs: "You clicked Approve and declined the signature in your wallet.", title: "You declined the approval in your wallet — AWAITING_CONFIRMATIONS", focus: 'a', summary: "You opened Approve transaction and clicked Approve, then declined the signature request in your wallet. Nothing was sent: the transfer still has kofi-mensah.eth's approval only (1 of 3). The dialog stays open on the review with \"The approval was rejected in your wallet. Nothing was submitted.\" in red; Approve works again.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'apNetworkReject', base: 'acSign', vary: [], dialog: 'approve', outcome: 'networkReject', run: true, differs: "Your wallet was on another network, and you declined the switch to the Safe's network.", title: "You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS", focus: 'a', summary: "Your wallet was on another network. When you clicked Approve, the app asked your wallet to switch to the Safe's network (Ethereum) and you declined. Nothing was signed. The dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"; Approve asks again. Execute, Sign and create and Sign rejection end the same way when the switch is declined.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'apUncertain', base: 'acSign', vary: [], dialog: 'approve', outcome: 'uncertain', run: true, differs: "You signed the approval, but the answer of the Safe queue was lost on the way back.", title: "Your approval was sent but no answer came back — AWAITING_CONFIRMATIONS", focus: 'a', summary: "You signed the approval and the app sent it to the Safe queue, but the answer never came back (a timeout or a dropped connection). The app cannot tell whether the queue stored it, so the dialog says \"The result is not confirmed yet. Re-check before trying again.\" with a Re-check button. Re-check reads the queue: here it finds your approval and shows success. If the approval did not land, Re-check shows the same message again, and nothing tells you to approve again.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'apFailed', base: 'acSign', vary: [], dialog: 'approve', outcome: 'failed', run: true, differs: "You signed the approval, and the Safe queue refused it.", title: "The Safe queue refused your approval — AWAITING_CONFIRMATIONS", focus: 'a', summary: "You signed the approval, and the Safe queue answered with a refusal. The app shows the queue's own error as it comes; when the queue sends no message, that is the raw \"Safe request failed (status=500, url=…)\" drawn here. Your approval was not stored: the transfer keeps 1 of 3. The only button is Close.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'apContractOwner', base: 'acSign', vary: [], dialog: 'approve', outcome: 'unsupportedContractOwner', run: true, differs: "Your owner wallet is a smart contract wallet, and this Safe's version cannot check its signatures.", title: "Your wallet is a contract this Safe cannot check — AWAITING_CONFIRMATIONS", focus: 'a', summary: "You are an owner through a smart contract wallet (another Safe, for example). This Safe's version cannot verify a contract's signature, so the app stops before signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" and Close. Three other checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, or no owner wallet on the Safe's network is connected.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'apConnectNonOwner', base: 'acDisconnected', vary: [], dialog: 'approve', outcome: 'ok', run: true, connectAs: 'nonOwner', differs: "With no wallet connected you clicked Approve and connected dmitri.eth, who is not an owner.", title: "You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS", focus: 'a', summary: "No wallet was connected, so the card offered Approve transaction. You clicked it, the dialog asked for a wallet, and you connected dmitri.eth, who is not an owner of this Safe. The dialog opened again and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" with only Close. Nothing earlier told you that only owners can approve.",
+    build: () => W({ you: { who: 'nadia', connected: false }, txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'exWalletReject', base: 'aeReady', vary: [], dialog: 'execute', outcome: 'walletReject', run: true, differs: "You clicked Execute and declined the transaction in your wallet.", title: "You declined the execution in your wallet — AWAITING_EXECUTION", focus: 'a', summary: "You opened Execute Safe transaction and clicked Execute, then declined the transaction in your wallet. Nothing was sent and no gas was spent: the transfer is still ready to execute (3 of 3). The dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"; Execute works again.",
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
+  { id: 'exFailed', base: 'aeReady', vary: [], dialog: 'execute', outcome: 'failed', run: true, differs: "You clicked Execute, and your wallet or its node refused to send the transaction.", title: "Your wallet refused to send the execution — AWAITING_EXECUTION", focus: 'a', summary: "You clicked Execute, and your wallet or the node behind it refused the transaction before sending it (an estimate that fails, too little ETH for gas, a node error). Nothing was sent. The app shows the wallet's own message as it comes; here the common \"Internal JSON-RPC error.\", which says nothing about the cause. The only button is Close; the transfer stays ready to execute.",
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
+  { id: 'exInnerFailure', base: 'aeReady', vary: [], dialog: 'execute', outcome: 'innerFailure', run: true, differs: "You executed it and it was mined, but the transfer inside failed; number 12 is used up.", title: "Your execution went through, but the transfer failed — FAILED", focus: 'a', summary: "You clicked Execute, the transaction was mined, and the Safe ran it, but the transfer inside failed (here: the Safe held too little USDC). The Safe still used up number 12 and paid the gas, so the transfer can never run again (FAILED). The dialog says \"The Safe transaction could not be executed.\" with Close, the same words as when the transaction reverts and nothing is used up (then it can be executed again). Behind the dialog the list already shows the result of the frame \"Executed, but the transfer failed\".",
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
+  { id: 'exNotReady', base: 'aeReady', vary: [], dialog: 'execute', outcome: 'ok', run: true, afterOpen: (w) => { w.threshold = 4; w.log = w.log.concat(['while the dialog was open, the Safe raised its requirement from 3 to 4: event threshold_raised (E13) → AWAITING_CONFIRMATIONS']); }, differs: "While the Execute dialog was open, the Safe raised its requirement from 3 to 4 approvals.", title: "The Safe raised its requirement before you clicked Execute — AWAITING_CONFIRMATIONS", focus: 'a', summary: "You opened Execute Safe transaction with 3 of 3 approvals. Before you clicked Execute, another Safe transaction raised the requirement to 4, so the transfer needs one more approval (3 of 4). The app reads the Safe again on Execute and stops before sending: \"This Safe transaction is no longer ready to execute.\" with Close. It does not say why, although the plugin has a text for it: \"The Safe's owners or threshold changed after these confirmations were collected…\". The same happens when an owner who approved is removed.",
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
+  { id: 'crWalletReject', base: 'draft', vary: [], dialog: 'create', outcome: 'walletReject', run: true, differs: "You clicked Sign and create and declined the signature in your wallet.", title: "You declined the signature in your wallet — DRAFT", focus: 'a', summary: "You built the transfer, opened Create Safe transaction and clicked Sign and create, then declined the signature in your wallet. Nothing was sent: the transfer is still only in your browser. The dialog stays open with \"The signature was rejected in your wallet. Nothing was submitted.\"; Sign and create works again. Sign rejection ends the same way.",
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'crQueueChanged', base: 'draft', vary: [], dialog: 'create', outcome: 'queueChanged', run: true, differs: "While you reviewed it, another owner queued a transaction on number 12, so yours moves to number 13.", title: "Another transaction took its number while you reviewed it — DRAFT", focus: 'a', summary: "While you reviewed the transfer, another owner queued a transaction on number 12, the number yours was built on. On Sign and create the app notices, rebuilds yours on the next free number (13) and asks you to review it again: \"Another transaction was queued on the Safe since you reviewed this one, so it was rebuilt on the next free nonce. Review it again before signing.\" Nothing was signed; Sign and create signs the rebuilt transaction.",
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'crUncertain', base: 'draft', vary: [], dialog: 'create', outcome: 'uncertain', run: true, differs: "You signed and sent the transfer, but the answer of the Safe queue was lost on the way back.", title: "Your transaction was sent but no answer came back — DRAFT", focus: 'a', summary: "You signed the transfer and the app sent it to the Safe queue, but the answer never came back. The app cannot tell whether the queue stored it, so the dialog says \"The result is not confirmed yet. Re-check before trying again.\" with Re-check. Re-check here finds it in the queue and shows success. Until then, the model counts it as a draft that may or may not be queued.",
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'crFailed', base: 'draft', vary: [], dialog: 'create', outcome: 'failed', run: true, differs: "You signed the transfer, and the Safe queue refused it.", title: "The Safe queue refused your transaction — DRAFT", focus: 'a', summary: "You signed the transfer, and the Safe queue refused it. The app shows the queue's own error as it comes; with no message, the raw \"Safe request failed (status=500, url=…)\" drawn here. The transfer was not queued and exists only in your browser; Close returns to the Create transaction page with it still filled in.",
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'crLoadFailed', base: 'draft', vary: [], dialog: 'create', outcome: 'loadFailed', run: false, differs: "The app could not reach the Safe's network to build the transaction.", title: "The Safe's network could not be reached — DRAFT", focus: 'a', summary: "You clicked Create transaction, and the app could not read the Safe on its network to build the transaction. The dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" with Close, before anything can be signed. Your transfer stays filled in on the Create transaction page.",
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'waHashMismatch', base: 'acSign', vary: [], dialog: 'approve', alert: 'hashMismatch', differs: "The transaction's fields, as the Safe queue describes them, do not hash to the hash it is stored under.", title: "Its details do not match its hash — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The Safe queue describes a transaction whose fields do not produce the hash it is stored under, so what you would sign is not what you are shown. The review shows in red \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\" and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waVersionMismatch', base: 'acSign', vary: [], dialog: 'approve', alert: 'versionMismatch', differs: "The Safe reports version 1.4.1 on chain; the Safe queue says 1.3.0.", title: "The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The Safe reports one version on chain and the Safe queue another, so the app cannot be sure which Safe it is signing for. The review says so in red and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waDecoderDisagreement', base: 'acSign', vary: [], dialog: 'approve', alert: 'decoderDisagreement', differs: "The app's own reading of the calls and the remote decoder's disagree.", title: "Two readings of what it does disagree — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The app reads the transaction's calls itself and also asks a remote decoder; here the two disagree about what it does. Either one may be wrong, so the review says so in red and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waHashUnverifiable', base: 'acSign', vary: [], dialog: 'approve', alert: 'hashUnverifiable', differs: "This Safe's version cannot recompute the hash, so the fields cannot be checked against it.", title: "Its hash cannot be checked — AWAITING_CONFIRMATIONS", focus: 'a', summary: "This Safe's version gives the app no way to recompute the transaction's hash, so it cannot check the fields against it. The review warns in orange and shows the hash the Safe queue reported; Approve stays enabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waIncompleteBatch', base: 'acSign', vary: [], dialog: 'approve', alert: 'incompleteBatch', differs: "Part of the batched calls could not be read, so the list of calls is incomplete.", title: "Part of it could not be read — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The transaction batches several calls and the app could not read all of them, so the calls listed are not the whole transaction. The review says so in red, points to the Safe app, and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waDelegateTargetUnresolved', base: 'acSign', vary: [], dialog: 'approve', alert: 'delegateTargetUnresolved', differs: "The code at the delegate call's target could not be read.", title: "It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The transaction delegate-calls another address, and the app could not read the code there, so it cannot tell whether the calls listed would run. The review warns in orange, asks you to refresh, and Approve is disabled until the read succeeds. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waCodelessDelegateCall', base: 'acSign', vary: [], dialog: 'approve', alert: 'codelessDelegateCall', differs: "The delegate call's target holds no code.", title: "It delegate-calls an address with no code — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The transaction delegate-calls an address that holds no code: it would use up number 12, report success and run none of the calls listed. The review says in red not to sign or execute it, and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waUnrecognisedDelegateCall', base: 'acSign', vary: [], dialog: 'approve', alert: 'unrecognisedDelegateCall', differs: "The delegate call's target is not a known Safe batching contract.", title: "It delegate-calls an unknown contract — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The transaction delegate-calls a contract that is not a known Safe batching contract. A delegate call runs with the Safe's own powers and could change its owners, threshold or code. The review warns in orange; Approve stays enabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'waGasRefund', base: 'acSign', vary: [], dialog: 'approve', alert: 'gasRefund', differs: "The transaction has a gas price above zero, so executing it pays a refund from the Safe.", title: "It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The transaction sets a gas price, so whoever executes it is refunded from the Safe's funds. The review warns in orange and asks you to check the gas price, gas token and refund receiver in the details; Approve stays enabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
 ];
 const SIT = {};
 SITUATIONS.forEach((s) => { SIT[s.id] = s; });
@@ -440,7 +492,7 @@ const dimValues = (w, t) => {
   };
 };
 class Component extends DCLogic {
-  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false };
+  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false };
   componentDidMount() { this.reset(); }
   componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
@@ -448,10 +500,13 @@ class Component extends DCLogic {
     const s = this.sit();
     const w = s.build();
     // a draft exists in the app only as the filled-in Create Safe transaction dialog, so its frames open on it
-    const t = s.openCreate ? this.tx(w, s.focus) : null;
-    const st = s.openSign ? this.tx(w, s.focus) : null;
-    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: false, wizard: !!t, createdOk: false, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
-      ...(st ? { signId: st.id, signMode: readiness(w, st) === 'READY_TO_EXECUTE' ? 'execute' : 'approve' } : {}) });
+    const t = s.openCreate || s.dialog === 'create' ? this.tx(w, s.focus) : null;
+    const st = s.openSign || s.dialog === 'approve' || s.dialog === 'execute' ? this.tx(w, s.focus) : null;
+    const signMode = st ? (s.dialog === 'execute' || readiness(w, st) === 'READY_TO_EXECUTE' ? 'execute' : 'approve') : null;
+    // a change that happens after the dialog has loaded (the dialog keeps what it read when it opened)
+    if (s.afterOpen) s.afterOpen(w);
+    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
+      ...(st ? { signId: st.id, signMode } : {}) });
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
   tx(w, id) { return w.txs.find((x) => x.id === id); }
@@ -479,12 +534,12 @@ class Component extends DCLogic {
   openSign = (id) => () => {
     const w = this.world();
     const t = this.tx(w, id);
-    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signOpen: true, sel: id });
+    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signOpen: true, sel: id, autoRun: false });
   };
-  signClose = () => this.setState({ signOpen: false });
+  signClose = () => this.setState({ signOpen: false, autoRun: false });
   signDone = () => {
     const id = this.state.signId;
-    this.setState({ signOpen: false });
+    this.setState({ signOpen: false, autoRun: false });
     const t = this.tx(this.world(), id);
     if (t && ['success', 'failure', 'reverted'].includes(t.appPending)) this.change((w) => { this.tx(w, id).appPending = null; });
   };
@@ -513,9 +568,9 @@ class Component extends DCLogic {
     const next = Math.max(w.nonce, ...queued.map((n) => n + 1));
     this.setState({ wizard: true, createdOk: false, createOpen: true, createKind: 'new', createNonce: next, createId: '', sel: t.id });
   };
-  createClose = () => this.setState({ createOpen: false });
+  createClose = () => this.setState({ createOpen: false, autoRun: false });
   // Done after the transaction was created: the app leaves New transaction for the Transactions list; after an error it stays
-  createDone = () => this.setState(this.state.createdOk ? { createOpen: false, wizard: false } : { createOpen: false });
+  createDone = () => this.setState(this.state.createdOk ? { createOpen: false, wizard: false, autoRun: false } : { createOpen: false, autoRun: false });
   // New transaction page (the create dialog opens over it, as in the app): its last step reopens the dialog, the X leaves it
   wizardNext = () => this.setState({ createOpen: true });
   wizardExit = (e) => {
@@ -546,7 +601,7 @@ class Component extends DCLogic {
     }, nm(you) + ' creates in the app: propose_signed' + (shift ? ' (rebuilt on nonce +' + shift + ' after the queue changed)' : ''));
   };
   connect = () => {
-    const who = this.props.connectAs === 'nonOwner' ? 'dmitri' : 'nadia';
+    const who = this.sit().connectAs === 'nonOwner' ? 'dmitri' : 'nadia';
     this.change((w) => { w.you = { who, connected: true }; }, 'wallet connected: ' + nm(who));
     // the wallet modal closes the dialog and the app opens it again, which reads the transaction anew
     if (this.state.signOpen) { this.setState({ signOpen: false }); setTimeout(() => this.setState({ signOpen: true }), 450); }
@@ -836,7 +891,7 @@ class Component extends DCLogic {
       notReady: readiness(w, signTx) !== 'READY_TO_EXECUTE',
       pendingExecution: !!signTx.appPending, pendingResult: signTx.appPending || 'pending',
     };
-    let signOutcome = this.props.outcome || 'ok';
+    let signOutcome = s.dialog === 'approve' || s.dialog === 'execute' ? s.outcome || 'ok' : 'ok';
     // signatures that no longer validate on chain: the app's pre-send check (isValidTransaction) answers REJECTED, nothing is sent, and the
     // dialog says "The Safe transaction could not be executed." - the dialog's 'reverted' outcome shows that same state
     if (this.state.signMode === 'execute' && chainSigners(w, signTx).length < w.threshold && ['ok', 'executionPending', 'innerFailure'].includes(signOutcome)) signOutcome = 'reverted';
@@ -862,15 +917,15 @@ class Component extends DCLogic {
       rejIllustration: { object: 'SMART_CONTRACT' },
       sit: { title: s.title, summary: s.summary, differs: s.differs },
       safeLine: 'Northstar Council Safe, ' + w.threshold + ' of ' + w.owners.length + ' (' + w.owners.map(nm).join(', ') + '), nonce ' + w.nonce,
-      youLine: you.connected ? nm(you.who) + (isOwner(w, you.who) ? ', an owner' : ', not an owner') : 'no wallet connected (connects as ' + (this.props.connectAs === 'nonOwner' ? 'dmitri.eth, not an owner' : 'nadia.eth, an owner') + ')',
+      youLine: you.connected ? nm(you.who) + (isOwner(w, you.who) ? ', an owner' : ', not an owner') : 'no wallet connected (connects as ' + (s.connectAs === 'nonOwner' ? 'dmitri.eth, not an owner' : 'nadia.eth, an owner') + ')',
       chips, sel: this.panel(w, selTx, selApp, canCreate && createsFocus && selTx.id === focus.id),
       log: w.log.length ? w.log : ['Nothing has happened yet in this frame.'],
       reset: this.reset,
-      alert: this.props.alert || '',
+      alert: s.alert || '', signRun: this.state.autoRun && this.state.signOpen, createRun: this.state.autoRun && this.state.createOpen,
       signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
       createOpen: this.state.createOpen, createTx, createRejection: isRej ? { nonce: cn } : undefined,
-      thresholdText: String(w.threshold), createOutcome: this.props.createOutcome || 'ok', createCtx,
+      thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
       wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,
       wizardActions: [this.state.createKind === 'new'

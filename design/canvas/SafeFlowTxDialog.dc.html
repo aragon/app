@@ -39,7 +39,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"tx":{"editor":null},"mode":{"editor":"enum","options":["approve","execute"],"default":"approve"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"context":{"editor":null},"onCancel":{"editor":null},"onApplied":{"editor":null},"onDone":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"tx":{"editor":null},"mode":{"editor":"enum","options":["approve","execute"],"default":"approve"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"run":{"editor":"boolean","default":false},"context":{"editor":null},"onCancel":{"editor":null},"onApplied":{"editor":null},"onDone":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx): "Review Safe transaction",
 // the review content, a status line or an error line (text-critical-primary-tx-error), and a footer whose primary action follows the dialog's state. Simulated wallet,
 // no chain. Every state of the app's dialog is drawn: loading | ready | signing | executing | executionPending | success | uncertain | error.
@@ -77,6 +77,7 @@ body{margin:0}
 //   onApplied(kind) once the world changes: 'approve' (your confirmation is stored), 'execute' (mined, ExecutionSuccess), 'executeFailure'
 //             (mined, ExecutionFailure), 'submitted' (sent, not mined: EXECUTION_PENDING), 'reverted' (the pending execution is undone)
 //   onConnect() asks the opener to connect a wallet.
+//   run       true: the primary action runs once each time the dialog has loaded, as if clicked (a frame that opens on a result).
 // Secondary action "Close" (the app's footer.cancel), hidden in success and error, disabled while signing or executing (dismiss blocked).
 // Not drawn: the analytics, the wallet's own prompt, the ENS / hash rows of the review beyond what SafeFlowReviewContent draws.
 const GATE = ['hashMismatch', 'versionMismatch', 'decoderDisagreement', 'incompleteBatch', 'delegateTargetUnresolved', 'codelessDelegateCall'];
@@ -125,7 +126,10 @@ class Component extends DCLogic {
     this.later(() => {
       // what the load read is kept, as the app keeps `prepared`: the review stays and Execute's disabled state follows it
       if (!this.ctx().inService) this.setState({ phase: 'error', error: MSG.transactionUnavailable });
-      else this.setState({ phase: 'ready', loaded: true, loadedExecuted: !!this.ctx().executed });
+      else {
+        this.setState({ phase: 'ready', loaded: true, loadedExecuted: !!this.ctx().executed });
+        if (this.props.run) this.later(() => this.ready(), 400);
+      }
     }, 600);
   }
   execute() { return this.props.mode === 'execute'; }
