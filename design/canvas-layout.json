@@ -200,7 +200,7 @@
                         },
                         {
                             "file": "SafeLcAcLast.dc.html",
-                            "title": "#7 Your approval is the last one needed: 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#7 kofi-mensah.eth and lenaweber.eth approved: 2 of 3, and your approval makes 3 — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the owner who sends the execution as approving), instead of approving,\n  then opening the dialog again to execute.\n• Under the approval card, say \"Your approval is the last one needed\"."
                         },
                         {
@@ -235,7 +235,7 @@
                         },
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
-                            "title": "#14 An approver was removed as owner: back to 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#14 An approver was removed as owner: down from 3 of 3 to 2 of 3 — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\"."
                         }
                     ]
@@ -275,7 +275,7 @@
                         },
                         {
                             "file": "SafeLcAeContractSig.dc.html",
-                            "title": "#21 Ready to execute, but one approval no longer counts: 2 of 3 — AWAITING_EXECUTION",
+                            "title": "#21 Shown as ready to execute, but only 2 of the 3 approvals are valid — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved."
                         }
                     ]
@@ -399,7 +399,7 @@
                         },
                         {
                             "file": "SafeLcProposedAcLast.dc.html",
-                            "title": "#7 Your approval is the last one needed: 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#7 kofi-mensah.eth and lenaweber.eth approved: 2 of 3, and your approval makes 3 — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• Your approval is the last one needed, so offer \"Approve and execute\" as one wallet transaction\n  (the Safe counts the owner who sends the execution as approving), instead of approving,\n  then opening the dialog again to execute.\n• Under the approval card, say \"Your approval is the last one needed\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
@@ -441,7 +441,7 @@
                         },
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
-                            "title": "#14 An approver was removed as owner: back to 2 of 3 — AWAITING_CONFIRMATIONS",
+                            "title": "#14 An approver was removed as owner: down from 3 of 3 to 2 of 3 — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Votes tab instead of the Breakdown tab: two approvers, 0xAC63...5642 and 0x66c9...47ff,\nunder a count that wrongly reads \"2 of 2 Confirmations\", though 3 are needed.\nNothing says an approval was lost.\n\nRECOMMENDED\n• On the approval card, say the Safe's owners changed after this transfer was proposed\n  (the Safe's history lists the change).\n• Count \"2 of 3\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
@@ -488,7 +488,7 @@
                         },
                         {
                             "file": "SafeLcProposedAeContractSig.dc.html",
-                            "title": "#21 Ready to execute, but one approval no longer counts: 2 of 3 — AWAITING_EXECUTION",
+                            "title": "#21 Shown as ready to execute, but only 2 of the 3 approvals are valid — AWAITING_EXECUTION",
                             "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Votes tab, not Breakdown: three approvals as short addresses, \"3 of 3 Confirmations\":\n• the row is tagged Executable, with \"Likely to succeed\"\n• nothing marks one approval as no longer counting\n• only after Breakdown → Execute Safe transaction does the app say\n  \"The Safe transaction could not be executed.\", with no reason\n\nRECOMMENDED\n• When the row opens, run the same check the app makes before executing.\n• On the Votes tab, mark Ops Safe's approval \"No longer valid\", show the count at 2 of 3,\n  and drop the Executable tag.\n• Say one more approval is needed, and offer Approve transaction to owners who have not approved.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
