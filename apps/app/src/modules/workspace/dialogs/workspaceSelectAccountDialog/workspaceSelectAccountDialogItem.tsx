@@ -4,7 +4,9 @@ import {
     addressUtils,
     Checkbox,
     DataList,
+    formatterUtils,
     type IDataListItemProps,
+    NumberFormat,
     StateSkeletonBar,
     StateSkeletonCircular,
     Tag,
@@ -14,7 +16,11 @@ import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorks
 import type { IDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import type { IWorkspaceAccountInfo } from '../../api/workspaceQueryService';
+import {
+    type IWorkspaceAccountInfo,
+    type IWorkspaceAccountValuation,
+    WorkspaceAccountValuationStatus,
+} from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -40,6 +46,15 @@ export type IWorkspaceSelectAccountDialogItemProps = IDataListItemProps & {
      * Renders a checkbox, for selecting several accounts, in place of the account type.
      */
     isMultiSelect?: boolean;
+    /**
+     * Value of a Safe, displayed before the note in multi-select mode when it could be read. Nothing shows for a
+     * value that is missing, unsupported or unavailable.
+     */
+    valuation?: IWorkspaceAccountValuation;
+    /**
+     * Whether values are still being read: a Safe without a value yet shows a placeholder.
+     */
+    isValuationPending?: boolean;
     /**
      * Short note displayed before the checkbox in multi-select mode, e.g. "Member".
      */
@@ -84,6 +99,8 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
         dao,
         accountInfo,
         isMultiSelect,
+        valuation,
+        isValuationPending,
         note,
         hideCheckbox,
         isActive,
@@ -114,6 +131,20 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
         network,
     );
     const avatar = dao?.avatar ?? alias?.avatar;
+
+    // Only a Safe on a mainnet is valued: DAOs are indexed, and a testnet has no value, so neither waits for one.
+    const isValued = !(isDao || networkDefinitions[network].testnet);
+    const tvl =
+        valuation?.status === WorkspaceAccountValuationStatus.AVAILABLE
+            ? valuation.tvl?.usd
+            : undefined;
+    const tvlText =
+        tvl == null
+            ? undefined
+            : formatterUtils.formatNumber(tvl, {
+                  format: NumberFormat.FIAT_TOTAL_SHORT,
+              });
+    const isTvlPending = isValued && isValuationPending && valuation == null;
 
     const checkboxLabel =
         nameText == null
@@ -176,6 +207,19 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
                     </div>
                     {isMultiSelect ? (
                         <div className="flex shrink-0 items-center gap-related">
+                            {isTvlPending && (
+                                <span aria-busy="true" role="status">
+                                    <StateSkeletonBar size="lg" width="4rem" />
+                                </span>
+                            )}
+                            {tvlText != null && (
+                                <span className="type-control-sm text-surface-primary">
+                                    {t(
+                                        'app.workspace.workspaceSelectAccountDialogItem.tvl',
+                                        { value: tvlText },
+                                    )}
+                                </span>
+                            )}
                             {note != null && (
                                 <span className="type-control-sm text-surface-secondary">
                                     {note}

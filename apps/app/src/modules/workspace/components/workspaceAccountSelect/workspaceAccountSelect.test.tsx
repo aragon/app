@@ -19,6 +19,7 @@ import {
 import * as useWorkspaceAccountLookupModule from '../../hooks/useWorkspaceAccountLookup';
 import * as useWorkspaceAccountSuggestionsModule from '../../hooks/useWorkspaceAccountSuggestions';
 import * as useWorkspaceDaosModule from '../../hooks/useWorkspaceDaos';
+import * as useWorkspaceSafeValuationsModule from '../../hooks/useWorkspaceSafeValuations';
 import {
     type IWorkspaceAccountSelectProps,
     WorkspaceAccountSelect,
@@ -83,6 +84,10 @@ describe('<WorkspaceAccountSelect /> component', () => {
         useWorkspaceDaosModule,
         'useWorkspaceDaos',
     );
+    const useSafeValuationsSpy = jest.spyOn(
+        useWorkspaceSafeValuationsModule,
+        'useWorkspaceSafeValuations',
+    );
     const useLookupSpy = jest.spyOn(
         useWorkspaceAccountLookupModule,
         'useWorkspaceAccountLookup',
@@ -98,6 +103,10 @@ describe('<WorkspaceAccountSelect /> component', () => {
 
     beforeEach(() => {
         mockAccountInfos();
+        useSafeValuationsSpy.mockReturnValue({
+            valuations: {},
+            isPending: false,
+        });
         useWorkspaceDaosSpy.mockReturnValue({ daos: {}, isPending: false });
         useWalletAccountSpy.mockReturnValue({
             address: wallet,

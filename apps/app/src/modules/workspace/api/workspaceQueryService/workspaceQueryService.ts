@@ -8,6 +8,7 @@ import { apiVersionUtils } from '@/shared/utils/apiVersionUtils';
 import type {
     IWorkspaceAccountInfo,
     IWorkspaceAccountSuggestionListResponse,
+    IWorkspaceAccountValuation,
     IWorkspaceAssetListResponse,
     IWorkspaceMember,
     IWorkspaceProposalListResponse,
@@ -19,6 +20,7 @@ import { getWorkspaceAccountSuggestions } from './workspaceAccountSuggestionsSta
 import type {
     IGetWorkspaceAccountSuggestionsParams,
     IGetWorkspaceAccountsParams,
+    IGetWorkspaceAccountValuationsParams,
     IGetWorkspaceAssetListParams,
     IGetWorkspaceMemberListParams,
     IGetWorkspaceProposalListParams,
@@ -44,6 +46,7 @@ class WorkspaceQueryService extends AragonBackendService {
         memberList: '/workspaces/query/members',
         todo: '/workspaces/query/todo',
         trackAccounts: '/workspaces/track',
+        accountValuations: '/workspaces/query/valuations',
     };
 
     private get urls() {
@@ -75,6 +78,10 @@ class WorkspaceQueryService extends AragonBackendService {
             todo: apiVersionUtils.buildVersionedUrl(this.basePaths.todo, {
                 forceVersion: 'v2',
             }),
+            accountValuations: apiVersionUtils.buildVersionedUrl(
+                this.basePaths.accountValuations,
+                { forceVersion: 'v2' },
+            ),
         };
     }
 
@@ -86,6 +93,21 @@ class WorkspaceQueryService extends AragonBackendService {
         params: IGetWorkspaceAccountSuggestionsParams,
     ): Promise<IWorkspaceAccountSuggestionListResponse> =>
         getWorkspaceAccountSuggestions(params);
+
+    /**
+     * Reads the total value of the wallet behind each of the given accounts, indexed or not. The value is of the whole
+     * address across every chain the provider covers, so the same address on two networks has the same value. A value
+     * that cannot be read is reported on its account and never fails the request.
+     */
+    getAccountValuations = async (
+        params: IGetWorkspaceAccountValuationsParams,
+    ): Promise<IWorkspaceAccountValuation[]> => {
+        const { data } = await this.request<{
+            data: IWorkspaceAccountValuation[];
+        }>(this.urls.accountValuations, params, { method: 'POST' });
+
+        return data;
+    };
 
     /**
      * Resolves what each of the given addresses is, i.e. an indexed DAO, a Safe or neither.

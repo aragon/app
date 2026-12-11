@@ -33,6 +33,7 @@ import {
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { useWorkspaceSafeValuations } from '../../hooks/useWorkspaceSafeValuations';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAccountSelectProps {
@@ -98,6 +99,13 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
     const { t } = useTranslations();
     const { address } = useWalletAccount();
     const { suggestions, isPending } = useWorkspaceAccountSuggestions(address);
+    // Read from the whole suggestion list once it is complete, not from what the search shows, so typing in the search
+    // never sends another request to the paid provider behind it.
+    const { valuations, isPending: isValuationPending } =
+        useWorkspaceSafeValuations({
+            accounts: suggestions.map(({ account }) => account),
+            enabled: !isPending,
+        });
 
     // Accounts picked by address stay listed, so unchecking one does not make it disappear.
     const [addedOptions, setAddedOptions] = useState<IAccountOption[]>([]);
@@ -350,8 +358,10 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
                     }
                     isInWorkspace={isInWorkspace(option.account)}
                     isMultiSelect={true}
+                    isValuationPending={isValuationPending}
                     note={getNote(option.account, option.role)}
                     onClick={() => toggle(option.account)}
+                    valuation={valuations[option.account.id]}
                 />
             )}
             SkeletonElement={WorkspaceSelectAccountDialogItemSkeleton}
