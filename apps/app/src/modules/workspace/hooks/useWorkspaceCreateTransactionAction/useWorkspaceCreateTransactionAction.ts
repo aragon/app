@@ -2,6 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
+import {
+    type ProposalActionsPreset,
+    proposalActionsPresetParam,
+} from '@/modules/governance/constants/proposalActionsPreset';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
@@ -20,9 +24,14 @@ export interface IUseWorkspaceCreateTransactionActionParams {
      */
     accounts: IWorkspaceAccount[];
     /**
-     * Account the selection (`scope`) names, if any. The action then creates the transaction on it without asking.
+     * Account the selection (`scope`) names, if any. The action then creates the transaction on it without asking,
+     * as it does when a single account is in view.
      */
     selectedAccount?: IWorkspaceAccount;
+    /**
+     * Preset of actions the create flow opens with, e.g. a transfer.
+     */
+    actionsPreset?: ProposalActionsPreset;
 }
 
 export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
@@ -32,7 +41,7 @@ export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
 
 /**
  * Button props of the "new transaction" action of a workspace: a link to the create flow of the account the selection
- * names, or the account selection when several accounts are in view, the ones the connected wallet cannot
+ * names or of the single account in view, else the account selection, the ones the connected wallet cannot
  * create a transaction on listed as disabled. A DAO account creates it through its execute flow, a Safe account
  * through the Safe transaction wizard.
  *
@@ -44,7 +53,7 @@ export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
 export const useWorkspaceCreateTransactionAction = (
     params: IUseWorkspaceCreateTransactionActionParams,
 ): IUseWorkspaceCreateTransactionActionResult | undefined => {
-    const { accounts, selectedAccount } = params;
+    const { accounts, selectedAccount, actionsPreset } = params;
 
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
@@ -69,7 +78,7 @@ export const useWorkspaceCreateTransactionAction = (
                 ? 'create/execute'
                 : 'create/transaction',
             { ws, scope },
-            returnToQuery,
+            { ...returnToQuery, [proposalActionsPresetParam]: actionsPreset },
         );
 
     const handleAccountSelected = (account: IWorkspaceAccount) => {
@@ -93,9 +102,12 @@ export const useWorkspaceCreateTransactionAction = (
         return undefined;
     }
 
-    if (selectedAccount != null) {
-        return canCreateTransactionFor(selectedAccount)
-            ? { label, href: getCreateTransactionUrl(selectedAccount) }
+    const singleAccount =
+        selectedAccount ?? (accounts.length === 1 ? accounts[0] : undefined);
+
+    if (singleAccount != null) {
+        return canCreateTransactionFor(singleAccount)
+            ? { label, href: getCreateTransactionUrl(singleAccount) }
             : undefined;
     }
 

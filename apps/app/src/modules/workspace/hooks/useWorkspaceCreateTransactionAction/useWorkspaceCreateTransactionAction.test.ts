@@ -160,6 +160,24 @@ describe('useWorkspaceCreateTransactionAction hook', () => {
         });
     });
 
+    it('links to the create flow of the single account in view, without asking', () => {
+        mockPermissions({ [safeAccount.id]: true });
+
+        expect(renderAction({ accounts: [safeAccount] })).toEqual({
+            label,
+            href: getCreateUrl(safeAccount, 'transaction'),
+        });
+    });
+
+    it('names the actions preset the create flow opens with', () => {
+        mockPermissions({ [daoAccount.id]: true });
+
+        expect(
+            renderAction({ accounts: [daoAccount], actionsPreset: 'transfer' })
+                ?.href,
+        ).toEqual(`${getCreateUrl(daoAccount, 'execute')}&actions=transfer`);
+    });
+
     it('returns no action for a selected account the wallet cannot use, whatever the others allow', () => {
         mockPermissions({ [daoAccount.id]: true, [safeAccount.id]: false });
 

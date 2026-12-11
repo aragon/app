@@ -34,6 +34,28 @@ describe('<Page.Main /> component', () => {
         expect(action.onClick).toHaveBeenCalled();
     });
 
+    it('renders the actions property in order, leaving out the hidden ones', async () => {
+        const title = 'test-title';
+        const actions = [
+            { label: 'send', href: '/send', variant: 'secondary' as const },
+            { label: 'hidden', onClick: jest.fn(), hidden: true },
+            { label: 'receive', onClick: jest.fn() },
+        ];
+        render(createTestComponent({ title, actions }));
+
+        const send = screen.getByRole('link', { name: 'send' });
+        const receive = screen.getByRole('button', { name: 'receive' });
+        expect(send.compareDocumentPosition(receive)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        expect(
+            screen.queryByRole('button', { name: 'hidden' }),
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(receive);
+        expect(actions[2].onClick).toHaveBeenCalled();
+    });
+
     it('does not render the action when hidden property is set to true', () => {
         const action = {
             label: 'hidden-action',

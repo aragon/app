@@ -1,1 +1,5 @@
-export { type IPageMainProps, PageMain } from './pageMain';
+export {
+    type IPageMainAction,
+    type IPageMainProps,
+    PageMain,
+} from './pageMain';

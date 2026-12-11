@@ -777,7 +777,7 @@ class ActionComposerUtils {
      * @param token - Token to lock the transfer to, any asset can be picked when omitted.
      * @param from - Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
      */
-    private buildDefaultActionTransfer = (
+    buildDefaultActionTransfer = (
         token?: string,
         from?: string,
     ): IProposalAction => ({

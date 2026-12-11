@@ -141,6 +141,14 @@ describe('<WorkspaceSelectAccountDialog /> component', () => {
                 'app.workspace.workspaceSelectAccountDialog.transaction.description',
             ),
         ).toBeInTheDocument();
+
+        rerender(createTestComponent({ variant: 'receive' }));
+
+        expect(
+            screen.getByText(
+                'app.workspace.workspaceSelectAccountDialog.receive.description',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('lists a disabled account as not eligible and keeps it out of the selection', async () => {

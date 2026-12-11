@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import safeWallet from '@/assets/images/safeWallet.png';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
+import type { IDepositDialogParams } from '@/modules/finance/dialogs/depositDialog';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
@@ -18,11 +19,14 @@ import {
 } from '../../api/workspaceService';
 import * as workspaceAssetsAsideCardModule from '../../components/workspaceAssetsAsideCard';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
+import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import type {
     IUseWorkspaceAccountOptionsResult,
     IWorkspaceAccountOption,
 } from '../../hooks/useWorkspaceAccountOptions';
 import * as useWorkspaceAccountOptionsModule from '../../hooks/useWorkspaceAccountOptions';
+import * as useWorkspaceCreateTransactionActionModule from '../../hooks/useWorkspaceCreateTransactionAction';
 import {
     type IWorkspaceAssetsPageClientProps,
     WorkspaceAssetsPageClient,
@@ -46,18 +50,12 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
         'WorkspaceAssetsAsideCard',
     );
 
-    // React Query dedupes by key and the asset key is built from the accounts, so each test gets its own addresses:
-    // otherwise a result cached by an earlier test satisfies the render and this test's own mock never runs.
-    let testIndex = 0;
-    const nextAddresses = () => {
-        testIndex += 1;
-        const suffix = testIndex.toString().padStart(2, '0');
-
-        return {
-            daoAddress: `0xE8fd9Fe445A037ee07fb98FDD4b146d939140${suffix}5`,
-            safeAddress: `0xA941b1C1D9aDC88C9241aA3ACA59E8B8f03864${suffix}`,
-        };
+    const addresses = {
+        daoAddress: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
+        safeAddress: '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419',
     };
+    // An account the workspace does not hold.
+    const externalAddress = '0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE';
 
     const buildDaoAccount = (daoAddress: string): IWorkspaceAccount => ({
         id: `ethereum-sepolia-${daoAddress}`,
@@ -118,7 +116,6 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
      * scope, the account of the active option otherwise.
      */
     const mockAccountOptions = (
-        daoAddress: string,
         overrides?: Partial<IUseWorkspaceAccountOptionsResult>,
     ) =>
         useWorkspaceAccountOptionsSpy.mockImplementation(() => {
@@ -132,7 +129,11 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
             const isAllAccounts = overrides?.isAllAccounts ?? true;
 
             return {
-                options: [allAccountsOption, buildDaoOption(daoAddress)],
+                options: [
+                    allAccountsOption,
+                    buildDaoOption(addresses.daoAddress),
+                    buildSafeOption(addresses.safeAddress),
+                ],
                 accountId: allAccountsOption.id,
                 activeOption,
                 isAllAccounts,
@@ -162,9 +163,15 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
 
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const open = jest.fn();
+    // Stubbed: which accounts the wallet can send from belongs to the hook's own tests.
+    const useWorkspaceCreateTransactionActionSpy = jest.spyOn(
+        useWorkspaceCreateTransactionActionModule,
+        'useWorkspaceCreateTransactionAction',
+    );
 
     beforeEach(() => {
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue(undefined);
         assetsAsideCardSpy.mockImplementation(() => null);
         getAccountsSpy.mockResolvedValue([]);
         getWorkspaceAssetsSpy.mockResolvedValue({
@@ -188,6 +195,7 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
         useWorkspaceAccountOptionsSpy.mockReset();
         assetsAsideCardSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useWorkspaceCreateTransactionActionSpy.mockReset();
         open.mockReset();
     });
 
@@ -198,19 +206,21 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
             safeAddress: string;
         }) => Partial<IUseWorkspaceAccountOptionsResult>,
     ) => {
-        const addresses = nextAddresses();
         getWorkspaceSpy.mockResolvedValue(buildWorkspace(addresses));
-        mockAccountOptions(addresses.daoAddress, accountOptions?.(addresses));
+        mockAccountOptions(accountOptions?.(addresses));
 
         const completeProps: IWorkspaceAssetsPageClientProps = {
             pageSize: 20,
             ...props,
         };
 
+        // The client must reach `GukModulesProvider`, which otherwise falls back to a module-level default client
+        // that leaks its cache between tests.
+        const client = new QueryClient();
         const component = (
-            <ReactQueryWrapper client={new QueryClient()}>
+            <ReactQueryWrapper client={client}>
                 <FeatureFlagsProvider>
-                    <GukModulesProvider>
+                    <GukModulesProvider queryClient={client}>
                         <WorkspaceAssetsPageClient {...completeProps} />
                     </GukModulesProvider>
                 </FeatureFlagsProvider>
@@ -280,7 +290,7 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
     });
 
     it('narrows the assets to an account the workspace does not hold', async () => {
-        const externalAccount = buildDaoAccount(nextAddresses().daoAddress);
+        const externalAccount = buildDaoAccount(externalAddress);
         const externalOption: IWorkspaceAccountOption = {
             id: externalAccount.id,
             label: 'External DAO',
@@ -301,7 +311,7 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
     // The type of an external account is still being resolved, so there is no account to narrow to yet. The page
     // must not widen to every account of the workspace in the meantime.
     it('reads no assets while the account the route names is being resolved', async () => {
-        const externalAccountId = `ethereum-sepolia-${nextAddresses().daoAddress}`;
+        const externalAccountId = `ethereum-sepolia-${externalAddress}`;
         const { component } = createTestComponent(undefined, () => ({
             accountId: externalAccountId,
             activeOption: {
@@ -371,6 +381,15 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
             partial: false,
         });
 
+    const buildSafeDepositParams = (
+        safeAddress: string,
+    ): IDepositDialogParams => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        address: safeAddress,
+        name: 'Treasury Safe',
+        avatar: safeWallet.src,
+    });
+
     it('offers the large deposit empty state of a single account, opening its Deposit dialog', async () => {
         mockNoAssets();
         const { component, safeAddress } = createTestComponent(
@@ -390,16 +409,11 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
             screen.getByRole('button', { name: /useDepositAction\.label$/ }),
         );
         expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
-            params: {
-                network: Network.ETHEREUM_SEPOLIA,
-                address: safeAddress,
-                name: 'Treasury Safe',
-                avatar: safeWallet.src,
-            },
+            params: buildSafeDepositParams(safeAddress),
         });
     });
 
-    it('offers no deposit on "All accounts", which has no single account to deposit to', async () => {
+    it('keeps the default empty state on "All accounts", which has no single account to deposit to', async () => {
         mockNoAssets();
         const { component } = createTestComponent();
         render(component);
@@ -412,9 +426,125 @@ describe('<WorkspaceAssetsPageClient /> component', () => {
         ).not.toBeInTheDocument();
     });
 
+    const sendName = /workspaceAssetsPage\.main\.send$/;
+    const receiveName = /workspaceAssetsPage\.main\.receive$/;
+
+    it('offers the deposit empty state and receives without asking on "All accounts" holding a single account', async () => {
+        mockNoAssets();
+        const { component, safeAddress } = createTestComponent();
+        getWorkspaceSpy.mockResolvedValue({
+            ...buildWorkspace(addresses),
+            accounts: [buildSafeAccount(safeAddress)],
+        });
+        render(component);
+
+        expect(
+            await screen.findByText(/useDepositAction\.emptyState\.heading$/),
+        ).toBeInTheDocument();
+        await userEvent.click(
+            screen.getByRole('button', { name: receiveName }),
+        );
+
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: buildSafeDepositParams(safeAddress),
+        });
+    });
+
+    it('sends from the accounts in view through their create flow, opened with a transfer', async () => {
+        useWorkspaceCreateTransactionActionSpy.mockReturnValue({
+            label: 'new transaction',
+            href: '/send',
+        });
+        const { component, daoAddress, safeAddress } = createTestComponent();
+        render(component);
+
+        expect(
+            await screen.findByRole('link', { name: sendName }),
+        ).toHaveAttribute('href', '/send');
+        await waitFor(() =>
+            expect(
+                useWorkspaceCreateTransactionActionSpy,
+            ).toHaveBeenLastCalledWith({
+                accounts: [
+                    buildDaoAccount(daoAddress),
+                    buildSafeAccount(safeAddress),
+                ],
+                selectedAccount: undefined,
+                actionsPreset: 'transfer',
+            }),
+        );
+    });
+
+    it('offers no send when the wallet cannot send from any account in view', async () => {
+        const { component } = createTestComponent();
+        render(component);
+
+        expect(
+            await screen.findByRole('button', { name: receiveName }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', { name: sendName }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: sendName }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('receives on the account the scope names through its Deposit dialog', async () => {
+        const { component, safeAddress } = createTestComponent(
+            undefined,
+            ({ safeAddress: address }) => ({
+                accountId: `ethereum-sepolia-${address}`,
+                activeOption: buildSafeOption(address),
+                isAllAccounts: false,
+            }),
+        );
+        render(component);
+
+        await userEvent.click(
+            await screen.findByRole('button', { name: receiveName }),
+        );
+
+        expect(open).toHaveBeenCalledWith(FinanceDialogId.DEPOSIT, {
+            params: buildSafeDepositParams(safeAddress),
+        });
+    });
+
+    it('asks which account receives on "All accounts", then opens the Deposit dialog of the account picked', async () => {
+        const { component, daoAddress, safeAddress } = createTestComponent();
+        render(component);
+
+        await userEvent.click(
+            await screen.findByRole('button', { name: receiveName }),
+        );
+
+        expect(open).toHaveBeenCalledWith(
+            WorkspaceDialogId.SELECT_ACCOUNT,
+            expect.anything(),
+        );
+        const { params } = open.mock.lastCall![1] as {
+            params: IWorkspaceSelectAccountDialogParams;
+        };
+        expect(params).toEqual({
+            accounts: [
+                buildDaoAccount(daoAddress),
+                buildSafeAccount(safeAddress),
+            ],
+            onAccountSelected: expect.any(Function),
+            variant: 'receive',
+        });
+
+        params.onAccountSelected(buildSafeAccount(safeAddress));
+
+        expect(open).toHaveBeenLastCalledWith(FinanceDialogId.DEPOSIT, {
+            params: buildSafeDepositParams(safeAddress),
+        });
+    });
+
     // There is nothing to list for an account the lookup cannot place, so the page says what the account is instead.
     it('renders the state of an external account the lookup cannot place, without a retry', async () => {
-        const externalAccountId = `ethereum-sepolia-${nextAddresses().daoAddress}`;
+        const externalAccountId = `ethereum-sepolia-${externalAddress}`;
         const { component } = createTestComponent(undefined, () => ({
             accountId: externalAccountId,
             activeOption: {

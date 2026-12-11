@@ -1,4 +1,9 @@
-import { Button, Heading, IconType } from '@aragon/gov-ui-kit';
+import {
+    Button,
+    Heading,
+    type IButtonProps,
+    IconType,
+} from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import type { ComponentProps } from 'react';
 
@@ -7,6 +12,16 @@ export interface IPageMainAction {
      * Label of the action.
      */
     label: string;
+    /**
+     * Variant of the action button.
+     * @default primary
+     */
+    variant?: IButtonProps['variant'];
+    /**
+     * Icon displayed before the label.
+     * @default IconType.PLUS
+     */
+    iconLeft?: IconType;
     /**
      * Callback called on action click.
      */
@@ -31,14 +46,43 @@ export interface IPageMainProps extends ComponentProps<'main'> {
      */
     action?: IPageMainAction;
     /**
+     * Group of actions displayed beside the title, in place of `action`. The group wraps under the title when the
+     * header runs out of room. The actions won't be displayed if the title is not defined.
+     */
+    actions?: IPageMainAction[];
+    /**
      * Renders a full-width page layout when set to true.
      */
     fullWidth?: boolean;
 }
 
 export const PageMain: React.FC<IPageMainProps> = (props) => {
-    const { className, children, title, action, fullWidth, ...otherProps } =
-        props;
+    const {
+        className,
+        children,
+        title,
+        action,
+        actions,
+        fullWidth,
+        ...otherProps
+    } = props;
+
+    const isActionGroup = actions != null;
+    const headerActions = (actions ?? (action == null ? [] : [action])).filter(
+        (headerAction) => !headerAction.hidden,
+    );
+    const actionButtons = headerActions.map((headerAction) => (
+        <Button
+            href={headerAction.href}
+            iconLeft={headerAction.iconLeft ?? IconType.PLUS}
+            key={headerAction.label}
+            onClick={headerAction.onClick}
+            size="md"
+            variant={headerAction.variant ?? 'primary'}
+        >
+            {headerAction.label}
+        </Button>
+    ));
 
     return (
         <main
@@ -57,20 +101,23 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
             {...otherProps}
         >
             {title && (
-                <header className="flex flex-row justify-between gap-section">
+                <header
+                    className={classNames(
+                        'flex flex-row justify-between',
+                        isActionGroup
+                            ? 'flex-wrap items-center gap-group'
+                            : 'gap-section',
+                    )}
+                >
                     <Heading as="h1" typeClassName="type-title-page">
                         {title}
                     </Heading>
-                    {action && !action.hidden && (
-                        <Button
-                            href={action.href}
-                            iconLeft={IconType.PLUS}
-                            onClick={action.onClick}
-                            size="md"
-                            variant="primary"
-                        >
-                            {action.label}
-                        </Button>
+                    {isActionGroup && actionButtons.length > 0 ? (
+                        <div className="flex flex-wrap gap-related--fixed-8">
+                            {actionButtons}
+                        </div>
+                    ) : (
+                        actionButtons
                     )}
                 </header>
             )}

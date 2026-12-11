@@ -24,7 +24,7 @@ export interface IWorkspaceSelectAccountDialogParams {
      * Flow the dialog is the first step of. Used to customize labels.
      * @default 'proposal'
      */
-    variant?: 'proposal' | 'transaction';
+    variant?: 'proposal' | 'transaction' | 'receive';
     /**
      * IDs of the accounts that are listed but cannot be selected, because the connected wallet may not act on them.
      * They are dimmed and sorted last rather than hidden, so that the workspace reads the same whoever is
@@ -37,12 +37,12 @@ export interface IWorkspaceSelectAccountDialogProps
     extends IDialogComponentProps<IWorkspaceSelectAccountDialogParams> {}
 
 /**
- * First step of creating a proposal or a transaction in a workspace: which account of the workspace to create it
- * for.
+ * First step of creating a proposal or a transaction in a workspace, or of receiving assets: which account of the
+ * workspace to act on.
  *
  * What an account leads to is the caller's decision: a proposal stacks the DAO-bound `SelectPluginDialog` on top of
- * this one to pick a process, whereas a transaction has no second step and navigates straight to the create flow of
- * the account.
+ * this one to pick a process, a transaction has no second step and navigates straight to the create flow of the
+ * account, and receiving opens the Deposit dialog of the account in place of this one.
  *
  * The DAOs are only read to name and picture the rows, from the cache the workspace pages already filled.
  */
