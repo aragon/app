@@ -186,7 +186,7 @@
                         {
                             "file": "SafeLcRemovedStale.dc.html",
                             "title": "Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
-                            "note": "◆ Varies: your page. Compared with \"Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE\": Your page loaded before the deletion, so it still lists the transfer."
+                            "note": "◆ Varies: where it exists, confirmations, your page. Compared with \"Draft: built but not sent to the Safe — DRAFT\": Your page loaded before the deletion, so it still lists the transfer."
                         }
                     ]
                 },
@@ -194,14 +194,14 @@
                     "title": "In the service queue: AWAITING_CONFIRMATIONS",
                     "artboards": [
                         {
-                            "file": "SafeLcAcDelegate.dc.html",
-                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Baseline: In the queue with no approvals. Other frames are compared with this one."
-                        },
-                        {
                             "file": "SafeLcAcSign.dc.html",
                             "title": "Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: confirmations. Compared with \"Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS\": kofi-mensah.eth proposed it himself and approved it: 1 of 2."
+                            "note": "◆ Baseline: kofi-mensah.eth proposed it himself and approved it: 1 of 2. Other frames are compared with this one."
+                        },
+                        {
+                            "file": "SafeLcAcDelegate.dc.html",
+                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": In the queue with no approvals."
                         },
                         {
                             "file": "SafeLcAcApproved.dc.html",
@@ -226,12 +226,12 @@
                         {
                             "file": "SafeLcAcThresholdRaised.dc.html",
                             "title": "The Safe now needs 3 approvals instead of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": After both approvals, the Safe raised its requirement from 2 to 3."
+                            "note": "◆ Varies: confirmations, Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": After both approvals, the Safe raised its requirement from 2 to 3."
                         },
                         {
                             "file": "SafeLcAcOwnerRemoved.dc.html",
                             "title": "An approver was removed as owner: back to 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": lenaweber.eth, one of the two approvers, was removed as an owner."
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": lenaweber.eth, one of the two approvers, was removed as an owner."
                         }
                     ]
                 },
@@ -261,17 +261,17 @@
                         {
                             "file": "SafeLcAeNonOwner.dc.html",
                             "title": "Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
-                            "note": "◆ Varies: your wallet. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner."
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner."
                         },
                         {
                             "file": "SafeLcAeThresholdLowered.dc.html",
                             "title": "Ready because the Safe now needs only 1 approval — AWAITING_EXECUTION",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The Safe lowered its requirement from 2 to 1."
+                            "note": "◆ Varies: confirmations, Safe owners / threshold, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The Safe lowered its requirement from 2 to 1."
                         },
                         {
                             "file": "SafeLcAeContractSig.dc.html",
                             "title": "Ready to execute, but one approval no longer counts — AWAITING_EXECUTION",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain."
+                            "note": "◆ Varies: confirmations, Safe owners / threshold, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain."
                         }
                     ]
                 },
@@ -281,7 +281,7 @@
                         {
                             "file": "SafeLcPending.dc.html",
                             "title": "Your execution is sent, not yet in a block — EXECUTION_PENDING",
-                            "note": "◆ Varies: execution. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": You sent the execution; it is not in a block yet."
+                            "note": "◆ Baseline: You sent the execution; it is not in a block yet. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcPendingOther.dc.html",
@@ -296,7 +296,7 @@
                         {
                             "file": "SafeLcSuccess.dc.html",
                             "title": "Executed — SUCCESS",
-                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": kofi-mensah.eth executed it and it went through."
+                            "note": "◆ Baseline: kofi-mensah.eth executed it and it went through. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcFailed.dc.html",
@@ -306,12 +306,12 @@
                         {
                             "file": "SafeLcCancelledReplaced.dc.html",
                             "title": "Cancelled: another transfer took its number — CANCELLED",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": Another transfer on its number was executed."
+                            "note": "◆ Varies: where it exists, confirmations, slot, execution, your wallet. Compared with \"Executed — SUCCESS\": Another transfer on its number was executed."
                         },
                         {
                             "file": "SafeLcCancelledRejected.dc.html",
                             "title": "Cancelled by a rejection: the transfer disappears — CANCELLED",
-                            "note": "◆ Varies: slot. Compared with \"Cancelled: another transfer took its number — CANCELLED\": The transaction executed on its number was a rejection."
+                            "note": "◆ Varies: where it exists, confirmations, slot, execution, your wallet. Compared with \"Executed — SUCCESS\": The transaction executed on its number was a rejection."
                         },
                         {
                             "file": "SafeLcOutside.dc.html",
@@ -326,7 +326,7 @@
                         {
                             "file": "SafeLcSlotRejectionQueued.dc.html",
                             "title": "Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A rejection by lenaweber.eth (1 of 2) competes for its number."
+                            "note": "◆ Baseline: A rejection by lenaweber.eth (1 of 2) competes for its number. Other frames are compared with this one."
                         },
                         {
                             "file": "SafeLcSlotRejectionReady.dc.html",
@@ -378,7 +378,7 @@
                         {
                             "file": "SafeLcProposedRemovedStale.dc.html",
                             "title": "Deleted, but your open page still lists it — REMOVED_FROM_SERVICE",
-                            "note": "◆ Varies: your page. Compared with \"Deleted from the Safe queue: the app shows nothing — REMOVED_FROM_SERVICE\": Your page loaded before the deletion, so it still lists the transfer.",
+                            "note": "◆ Varies: where it exists, confirmations, your page. Compared with \"Draft: built but not sent to the Safe — DRAFT\": Your page loaded before the deletion, so it still lists the transfer.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -387,15 +387,15 @@
                     "title": "In the service queue: AWAITING_CONFIRMATIONS",
                     "artboards": [
                         {
-                            "file": "SafeLcProposedAcDelegate.dc.html",
-                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Baseline: In the queue with no approvals. Other frames are compared with this one.",
+                            "file": "SafeLcProposedAcSign.dc.html",
+                            "title": "Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Baseline: kofi-mensah.eth proposed it himself and approved it: 1 of 2. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
-                            "file": "SafeLcProposedAcSign.dc.html",
-                            "title": "Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: confirmations. Compared with \"Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS\": kofi-mensah.eth proposed it himself and approved it: 1 of 2.",
+                            "file": "SafeLcProposedAcDelegate.dc.html",
+                            "title": "Proposed by a delegate: 0 of 2 approvals — AWAITING_CONFIRMATIONS",
+                            "note": "◆ Varies: confirmations. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": In the queue with no approvals.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -425,13 +425,13 @@
                         {
                             "file": "SafeLcProposedAcThresholdRaised.dc.html",
                             "title": "The Safe now needs 3 approvals instead of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": After both approvals, the Safe raised its requirement from 2 to 3.",
+                            "note": "◆ Varies: confirmations, Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": After both approvals, the Safe raised its requirement from 2 to 3.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAcOwnerRemoved.dc.html",
                             "title": "An approver was removed as owner: back to 1 of 2 — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": lenaweber.eth, one of the two approvers, was removed as an owner.",
+                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": lenaweber.eth, one of the two approvers, was removed as an owner.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -466,19 +466,19 @@
                         {
                             "file": "SafeLcProposedAeNonOwner.dc.html",
                             "title": "Ready to execute, viewed by a wallet that is not an owner — AWAITING_EXECUTION",
-                            "note": "◆ Varies: your wallet. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner.",
+                            "note": "◆ Varies: confirmations, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The connected wallet is dmitri.eth, who is not an owner.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeThresholdLowered.dc.html",
                             "title": "Ready because the Safe now needs only 1 approval — AWAITING_EXECUTION",
-                            "note": "◆ Varies: Safe owners / threshold. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": The Safe lowered its requirement from 2 to 1.",
+                            "note": "◆ Varies: confirmations, Safe owners / threshold, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": The Safe lowered its requirement from 2 to 1.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedAeContractSig.dc.html",
                             "title": "Ready to execute, but one approval no longer counts — AWAITING_EXECUTION",
-                            "note": "◆ Varies: Safe owners / threshold, confirmations. Compared with \"Ready to execute, approved by others but not you — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain.",
+                            "note": "◆ Varies: confirmations, Safe owners / threshold, your wallet. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": Owner lenaweber.eth is replaced by Ops Safe, an owner Safe whose approval no longer counts on chain.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
@@ -489,7 +489,7 @@
                         {
                             "file": "SafeLcProposedPending.dc.html",
                             "title": "Your execution is sent, not yet in a block — EXECUTION_PENDING",
-                            "note": "◆ Varies: execution. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": You sent the execution; it is not in a block yet.",
+                            "note": "◆ Baseline: You sent the execution; it is not in a block yet. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -506,7 +506,7 @@
                         {
                             "file": "SafeLcProposedSuccess.dc.html",
                             "title": "Executed — SUCCESS",
-                            "note": "◆ Varies: execution, nonce position, slot, where it exists, confirmations. Compared with \"Ready to execute: enough approvals, next in line — AWAITING_EXECUTION\": kofi-mensah.eth executed it and it went through.",
+                            "note": "◆ Baseline: kofi-mensah.eth executed it and it went through. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -518,13 +518,13 @@
                         {
                             "file": "SafeLcProposedCancelledReplaced.dc.html",
                             "title": "Cancelled: another transfer took its number — CANCELLED",
-                            "note": "◆ Varies: nonce position, slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": Another transfer on its number was executed.",
+                            "note": "◆ Varies: where it exists, confirmations, slot, execution, your wallet. Compared with \"Executed — SUCCESS\": Another transfer on its number was executed.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
                             "file": "SafeLcProposedCancelledRejected.dc.html",
                             "title": "Cancelled by a rejection: the transfer disappears — CANCELLED",
-                            "note": "◆ Varies: slot. Compared with \"Cancelled: another transfer took its number — CANCELLED\": The transaction executed on its number was a rejection.",
+                            "note": "◆ Varies: where it exists, confirmations, slot, execution, your wallet. Compared with \"Executed — SUCCESS\": The transaction executed on its number was a rejection.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
@@ -541,7 +541,7 @@
                         {
                             "file": "SafeLcProposedSlotRejectionQueued.dc.html",
                             "title": "Another owner started a rejection of this transfer — AWAITING_CONFIRMATIONS",
-                            "note": "◆ Varies: slot. Compared with \"Your approval is the last one needed: 1 of 2 — AWAITING_CONFIRMATIONS\": A rejection by lenaweber.eth (1 of 2) competes for its number.",
+                            "note": "◆ Baseline: A rejection by lenaweber.eth (1 of 2) competes for its number. Other frames are compared with this one.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
