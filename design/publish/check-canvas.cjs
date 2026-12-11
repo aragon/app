@@ -12,7 +12,7 @@
 //   node design/publish/check-canvas.cjs [--width 1440|390] [--now <ISO time>] [--eval <file.js>] [--shots] [Name ...]
 //
 // Names are prototype file names without .dc.html, optionally with a query (Workspace?welcome=1); default: every
-// prototype in canvas-layout.json. Without --width, each is checked at 1440 and at 390. --eval runs the async JS
+// prototype in canvas-layout.json (every page). Without --width, each is checked at 1440 and at 390. --eval runs the async JS
 // expression in the file in each page after it settles and prints the result (for click-throughs, which belong to a
 // session and are not kept). --shots saves full-page screenshots to design/.runtime/shots/. Exit code 1 on any problem.
 const fs = require('node:fs');
@@ -60,8 +60,12 @@ const layout = JSON.parse(
 const names =
     args.length > 0
         ? args
-        : layout.rows.flatMap((row) =>
-              row.artboards.map((board) => board.file.replace('.dc.html', '')),
+        : [layout, ...(layout.prototypePages ?? [])].flatMap((page) =>
+              page.rows.flatMap((row) =>
+                  row.artboards.map((board) =>
+                      board.file.replace('.dc.html', ''),
+                  ),
+              ),
           );
 const unknown = names.filter(
     (name) =>

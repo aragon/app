@@ -13,7 +13,8 @@
 </head>
 <body>
 <x-dc>
-<helmet><style>body{margin:0}</style></helmet>
+<helmet><style>body{margin:0}
+.sf-status--error{color:var(--guk-text-critical-primary-tx-error)}</style></helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="{{title}}" hidden-description="{{hiddenDescription}}">
   <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{dismiss}}"></x-import>
@@ -22,8 +23,11 @@
       <sc-if value="{{status}}" hint-placeholder-val="{{false}}">
         <p class="sf-status">{{status}}</p>
       </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{false}}">
+        <p class="sf-status sf-status--error">{{error}}</p>
+      </sc-if>
       <sc-if value="{{showContent}}" hint-placeholder-val="{{true}}">
-        <dc-import name="SafeFlowReviewContent" tx="{{tx}}" hint-size="100%,300px"></dc-import>
+        <dc-import name="SafeFlowReviewContent" tx="{{tx}}" alert="{{alert}}" hint-size="100%,300px"></dc-import>
       </sc-if>
     </div>
   </x-import>
@@ -31,59 +35,133 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"rejection":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"rejection":{"editor":null},"threshold":{"editor":"enum","options":["1","2","3"],"default":"3"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // The app's SafeCreateTransactionDialog (apps/app: modules/safe/dialogs/safeCreateTransactionDialog): "Create Safe transaction", the review
-// content of the transaction built from the wizard's actions (SafeFlowReviewContent), and a footer with "Sign and create" + "Close".
-// PART of SafeTransactionFlow. Props: tx (the Safe transaction as SafeFlowReviewContent reads it), onCancel() (Close, X, Escape before the
-// transaction is created: back to the wizard), onDone() (Done, or X / Close after success: the wizard leaves).
-// Sequence (state `phase`): loading "Preparing the Safe transaction…" ~0.6 s -> ready -> "Sign and create" -> signing "Creating the Safe
-// transaction…" ~1.6 s with the simulated owner signature (dismiss blocked) -> success "Safe transaction created. It is queued on the Safe and
-// waits for the other owners' approvals." (the Safe's threshold is 3) with Done.
-// Rejection mode (WsTransactions, "Reject transaction"): prop `rejection` (an object, e.g. { nonce: 5 }; absent = the create dialog above, unchanged) is the app's
-// SafeCreateTransactionDialog with rejectedNonce: title "Reject Safe transaction", the rejection description, button "Sign rejection", success "Rejection signed. It is
-// queued on the Safe. Once it has enough approvals, execute it from the transactions list to reject the transaction." The `tx` it reviews is the empty call on that nonce.
-// The Safe's threshold is 3, so only the `created` success text applies; the threshold-1 text ("Rejection signed and queued on the Safe. Execute it from the transactions
-// list to reject the transaction.") and the "nonce already used" error are not drawn.
-// Source-only: no screenshot exists. Not drawn: the wallet-connection and network-switch steps, signature rejected, queue changed (rebuild),
-// uncertain / re-check and error states.
+// content of the transaction built from the wizard's actions (SafeFlowReviewContent), a status line or an error line, and a footer with
+// "Sign and create" + "Close". PART of SafeTransactionFlow, SafeFlowPage and SafeTxLifecycle. States: loading | ready | signing | success |
+// uncertain | error. Props:
+//   tx         the Safe transaction as SafeFlowReviewContent reads it
+//   rejection  an object, e.g. { nonce: 5 }: the dialog with rejectedNonce ("Reject Safe transaction", the rejection description, "Sign
+//              rejection"); absent = the create dialog. The `tx` it reviews is the empty call on that nonce.
+//   threshold  the Safe's threshold ('1' | '2' | '3', default 3): with 1 the success text is the app's createdReadyToExecute
+//   outcome    what the wallet / service do (a tweak, to reach every state):
+//                ok            success: "Safe transaction created. …" / "Rejection signed. …"
+//                walletReject  the first signature is refused: ready, "The signature was rejected in your wallet. Nothing was submitted."
+//                networkReject the first network switch is refused: ready, "The network switch was rejected. …"
+//                queueChanged  create mode: another transaction took the nonce since the review, so the first click rebuilds on the next
+//                              free nonce and returns to ready with "Another transaction was queued on the Safe since you reviewed this one…"
+//                uncertain     the service answer is lost: uncertain, "The result is not confirmed yet…" + Re-check; Re-check finds it -> success
+//                failed        a definitive refusal: the app shows the Safe service's own message, "Safe request failed (status=…, url=…)"
+//                              when it sends none (the en.json "could not be created" text is only for a reason that is not an Error) + Close
+//                providerUnavailable, invalidThreshold, unsupportedContractOwner, walletRequired
+//                              the owner-signing checks after notOwner (useSafeOwnerSigning) -> error with that text
+//                loadFailed    the build fails: error "The Safe's network can't be reached right now. Try again later." + Close
+//   context    facts the opener derives from its world: connected (false: the action calls onConnect(); the opener reopens the dialog),
+//              notOwner ("The connected wallet is not a current Safe owner."), nonceUsed (rejection: the Safe already used the nonce,
+//              "The Safe has already used this nonce, so there is nothing left to reject."), conflict (the service already holds a
+//              transaction with this hash, so it answers 409: the app treats 409 as not definitive, finds no confirmation of yours on
+//              reconcile, and shows uncertain; Re-check never finds it, so the dialog stays uncertain)
+//   onCancel() (Close, X, Escape before success), onDone() (Done, Close after an error, X after success), onCreated({ nonceShift }) when the
+//   proposal is stored (the opener adds it to its world), onConnect().
+// The secondary "Close" is always there, disabled while signing (dismiss blocked).
+const GATE = ['hashMismatch', 'versionMismatch', 'decoderDisagreement', 'incompleteBatch', 'delegateTargetUnresolved', 'codelessDelegateCall'];
+const MSG = {
+  loading: 'Preparing the Safe transaction…',
+  signing: 'Creating the Safe transaction…',
+  created: "Safe transaction created. It is queued on the Safe and waits for the other owners' approvals.",
+  createdReadyToExecute: 'Safe transaction created. It is queued on the Safe and can be executed from the transactions list.',
+  rejCreated: 'Rejection signed. It is queued on the Safe. Once it has enough approvals, execute it from the transactions list to reject the transaction.',
+  rejCreatedReadyToExecute: 'Rejection signed and queued on the Safe. Execute it from the transactions list to reject the transaction.',
+  serviceFailed: 'Safe request failed (status=500, url=https://app.aragon.org/api/v2/safe/ethereum-mainnet/0x515f…02e2/transactions)',
+  providerUnavailable: 'The connected wallet provider is unavailable.',
+  invalidThreshold: 'The Safe returned an invalid owner threshold.',
+  unsupportedContractOwner: 'This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.',
+  walletRequired: "Connect an owner wallet on the Safe's network to continue.",
+  queueChanged: 'Another transaction was queued on the Safe since you reviewed this one, so it was rebuilt on the next free nonce. Review it again before signing.',
+  signatureRejected: 'The signature was rejected in your wallet. Nothing was submitted.',
+  networkSwitchRejected: "The network switch was rejected. Switch to the Safe's network to continue.",
+  uncertain: 'The result is not confirmed yet. Re-check before trying again.',
+  networkUnavailable: "The Safe's network can't be reached right now. Try again later.",
+  nonceUsed: 'The Safe has already used this nonce, so there is nothing left to reject.',
+  notOwner: 'The connected wallet is not a current Safe owner.',
+};
 class Component extends DCLogic {
-  state = { phase: 'loading' };
+  state = { phase: 'loading', error: '', tries: 0, nonceShift: 0 };
   timers = [];
-  componentDidMount() { this.later(() => this.setState({ phase: 'ready' }), 600); }
+  componentDidMount() {
+    this.later(() => {
+      if (this.outcome() === 'loadFailed') this.setState({ phase: 'error', error: MSG.networkUnavailable });
+      else this.setState({ phase: 'ready' });
+    }, 600);
+  }
   componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  ctx() { return Object.assign({ connected: true }, this.props.context || {}); }
+  outcome() { return this.props.outcome || 'ok'; }
+  created() {
+    this.setState({ phase: 'success', error: '' });
+    if (typeof this.props.onCreated === 'function') this.props.onCreated({ nonceShift: this.state.nonceShift });
+  }
   run = () => {
-    this.setState({ phase: 'signing' });
-    this.later(() => this.setState({ phase: 'success' }), 1600);
+    const c = this.ctx();
+    if (!c.connected) { if (typeof this.props.onConnect === 'function') this.props.onConnect(); return; }
+    const first = this.state.tries === 0;
+    const o = this.outcome();
+    this.setState({ tries: this.state.tries + 1 });
+    if (first && o === 'networkReject') { this.setState({ error: MSG.networkSwitchRejected }); return; }
+    this.setState({ phase: 'signing', error: '' });
+    this.later(() => {
+      const rej = !!this.props.rejection;
+      const k = this.ctx();
+      if (k.notOwner) return this.setState({ phase: 'error', error: MSG.notOwner });
+      if (['invalidThreshold', 'unsupportedContractOwner', 'providerUnavailable', 'walletRequired'].includes(o)) return this.setState({ phase: 'error', error: MSG[o] });
+      if (rej && k.nonceUsed) return this.setState({ phase: 'error', error: MSG.nonceUsed });
+      if (first && !rej && o === 'queueChanged') return this.setState({ phase: 'ready', error: MSG.queueChanged, nonceShift: this.state.nonceShift + 1 });
+      if (first && o === 'walletReject') return this.setState({ phase: 'ready', error: MSG.signatureRejected });
+      if (o === 'failed') return this.setState({ phase: 'error', error: MSG.serviceFailed });
+      if (k.conflict || o === 'uncertain') return this.setState({ phase: 'uncertain', error: MSG.uncertain });
+      this.created();
+    }, 1600);
+  };
+  recheck = () => {
+    this.setState({ phase: 'signing', error: '' });
+    this.later(() => {
+      if (this.ctx().conflict) return this.setState({ phase: 'uncertain', error: MSG.uncertain });
+      this.created();
+    }, 1000);
   };
   dismiss = () => {
     const ph = this.state.phase;
     if (ph === 'signing') return;
-    const fn = ph === 'success' ? this.props.onDone : this.props.onCancel;
+    const fn = ph === 'success' || ph === 'error' ? this.props.onDone : this.props.onCancel;
     if (typeof fn === 'function') fn();
   };
   renderVals() {
-    const ph = this.state.phase;
+    const { phase, error } = this.state;
     const rej = !!this.props.rejection;
+    const one = String(this.props.threshold || '3') === '1';
     const status = {
-      loading: 'Preparing the Safe transaction…',
-      signing: 'Creating the Safe transaction…',
-      success: rej
-        ? 'Rejection signed. It is queued on the Safe. Once it has enough approvals, execute it from the transactions list to reject the transaction.'
-        : "Safe transaction created. It is queued on the Safe and waits for the other owners' approvals.",
-    }[ph] || '';
+      loading: MSG.loading,
+      signing: MSG.signing,
+      success: rej ? (one ? MSG.rejCreatedReadyToExecute : MSG.rejCreated) : (one ? MSG.createdReadyToExecute : MSG.created),
+    }[phase] || '';
+    const gated = GATE.includes(this.props.alert);
     let primary;
-    if (ph === 'ready') primary = { label: rej ? 'Sign rejection' : 'Sign and create', onClick: this.run };
-    else if (ph === 'success') primary = { label: 'Done', onClick: this.dismiss };
+    if (phase === 'ready') primary = { label: rej ? 'Sign rejection' : 'Sign and create', onClick: this.run, disabled: gated };
+    else if (phase === 'success') primary = { label: 'Done', onClick: this.dismiss };
+    else if (phase === 'uncertain') primary = { label: 'Re-check', onClick: this.recheck };
+    else if (phase === 'error') primary = { label: 'Close', onClick: this.dismiss };
+    const tx = Object.assign({}, this.props.tx || {});
+    if (this.state.nonceShift && tx.nonceText != null) tx.nonceText = String(Number(tx.nonceText) + this.state.nonceShift);
     return {
-      yes: true, tx: this.props.tx || {}, status, primary,
+      yes: true, tx, status, error, primary, alert: this.props.alert || '',
       title: rej ? 'Reject Safe transaction' : 'Create Safe transaction',
       hiddenDescription: rej ? 'Review the rejection, then sign it' : 'Review the exact Safe transaction, then sign it',
       description: rej
         ? 'A rejection is an empty Safe transaction on the same nonce as the one it rejects. Review it, then sign it. Once it has enough approvals and is executed, the rejected transaction can never be executed.'
         : "Review the exact Safe transaction, then sign it to queue it on the Safe for the other owners' approvals.",
-      showContent: ph !== 'loading',
-      secondary: { label: 'Close', onClick: this.dismiss, disabled: ph === 'signing' },
+      showContent: phase !== 'loading' && !(phase === 'error' && error === MSG.networkUnavailable),
+      secondary: { label: 'Close', onClick: this.dismiss, disabled: phase === 'signing' },
       dismiss: this.dismiss,
       openChange: (o) => { if (!o) this.dismiss(); },
       noFocus: (e) => e.preventDefault(),

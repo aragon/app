@@ -16,6 +16,7 @@
 <helmet>
 <style>
 body{margin:0}
+.sf-status--error{color:var(--guk-text-critical-primary-tx-error)}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
@@ -26,8 +27,11 @@ body{margin:0}
       <sc-if value="{{status}}" hint-placeholder-val="{{false}}">
         <p class="sf-status">{{status}}</p>
       </sc-if>
+      <sc-if value="{{error}}" hint-placeholder-val="{{false}}">
+        <p class="sf-status sf-status--error">{{error}}</p>
+      </sc-if>
       <sc-if value="{{showContent}}" hint-placeholder-val="{{true}}">
-        <dc-import name="SafeFlowReviewContent" tx="{{tx}}" hint-size="100%,300px"></dc-import>
+        <dc-import name="SafeFlowReviewContent" tx="{{tx}}" alert="{{alert}}" hint-size="100%,300px"></dc-import>
       </sc-if>
     </div>
   </x-import>
@@ -35,68 +39,200 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"tx":{"editor":null},"mode":{"editor":"enum","options":["approve","execute"],"default":"approve"},"onCancel":{"editor":null},"onApplied":{"editor":null},"onDone":{"editor":null},"$preview":{"width":1440,"height":900}}'>
-// The app's own SafeTransactionDialog (apps/app: modules/safe/dialogs/safeTransactionDialog): "Review Safe transaction", the review
-// content, and a footer with Approve transaction / Execute + Cancel. Simulated wallet, no chain. Props:
-//   open, tx (entry derived by SafeFlow), mode ('approve' | 'execute', fixed by the flow when it opens the dialog),
-//   onCancel() (Cancel, X, Escape: back to the review), onApplied() (called once when the signature / execution succeeded: the flow
-//   adds the confirmation or marks the transaction executed), onDone() (the Done button).
-// Sequence (state `phase`, restarted on every open): loading "Preparing the Safe transaction…" ~0.6 s -> ready -> primary click ->
-// signing "Approving the Safe transaction…" / executing "Executing the Safe transaction…" ~1.6 s (dismiss blocked) -> success
-// "Your approval was added to the Safe transaction." / "Safe transaction executed successfully." with Done.
-// Source-only: every state (no screenshot exists); the error, uncertain, rejected-in-wallet and re-check states are not drawn.
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"tx":{"editor":null},"mode":{"editor":"enum","options":["approve","execute"],"default":"approve"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"context":{"editor":null},"onCancel":{"editor":null},"onApplied":{"editor":null},"onDone":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// The app's SafeTransactionDialog (apps/app: modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx): "Review Safe transaction",
+// the review content, a status line or an error line (text-critical-primary-tx-error), and a footer whose primary action follows the dialog's state. Simulated wallet,
+// no chain. Every state of the app's dialog is drawn: loading | ready | signing | executing | executionPending | success | uncertain | error.
+// Props:
+//   open, tx (as SafeFlowReviewContent reads it), alert (a SafeFlowReviewContent warning; those that gate disable the primary action),
+//   mode      'approve' | 'execute': what the dialog found at load (the app computes canExecute = READY_TO_EXECUTE when it opens; the opener
+//             passes the result, whichever voting-card button was clicked),
+//   outcome   what the wallet / chain do when the primary action runs (a tweak, to reach every state):
+//               ok               approve: "Your approval was added…"; execute: mined with ExecutionSuccess, "Safe transaction executed successfully."
+//               walletReject     the wallet refuses the first request: back to ready with "The approval was rejected in your wallet…" /
+//                                "The execution was rejected in your wallet…"; the next click goes through (ok)
+//               networkReject    the network switch is refused on the first click: stays ready with "The network switch was rejected…"; then ok
+//               uncertain        approve: the service answer is lost (non-definitive error) -> uncertain, "The result is not confirmed yet…" with
+//                                Re-check; Re-check finds the confirmation -> success
+//               uncertainStuck   approve: as uncertain, but Re-check never finds it (the confirmation did not land) -> uncertain again
+//               failed           a definitive refusal: the app shows the error's own message, never a fixed text. Approve: the Safe service's
+//                                refusal, "Safe request failed (status=…, url=…)" when it sends no message; execute: the wallet's or node's
+//                                message (here "Internal JSON-RPC error.")
+//               providerUnavailable, invalidThreshold, unsupportedContractOwner, walletRequired
+//                                approve: the owner-signing checks after notOwner (useSafeOwnerSigning) -> error with that text
+//               executionPending execute: the transaction is sent but its receipt is not read -> executionPending with Re-check; Re-check reads
+//                                context.pendingResult (below)
+//               innerFailure     execute: mined with ExecutionFailure (nonce used) -> error "The Safe transaction could not be executed."
+//               reverted         execute: the outer transaction reverts (nonce not used) -> the same error
+//   context   facts the opener derives from its world, read when the app reads them (defaults: the happy path):
+//               inService (false: load fails, "This Safe transaction is no longer available from the service."; the app reads the
+//               transaction again on each click, so a deletion after load ends there in the same error),
+//               connected (false: the primary action calls onConnect() and does nothing else; the opener reopens the dialog, as the app does),
+//               notOwner ("The connected wallet is not a current Safe owner."), executed ("This Safe transaction has already been executed."),
+//               nonceConsumed (approve: "Another transaction already used this Safe nonce…"), alreadyConfirmed (approve: straight to success),
+//               notReady (execute: readiness is no longer READY_TO_EXECUTE, "This Safe transaction is no longer ready to execute."),
+//               pendingExecution (an execution of this transaction is already pending: the ready action is "Re-check"),
+//               pendingResult ('pending' | 'success' | 'failure' | 'reverted' | 'dropped': what a Re-check finds once an execution is pending)
+//   onCancel() (Close, X, Escape outside success: back to the page), onDone() (Done, Close after an error, X after success),
+//   onApplied(kind) once the world changes: 'approve' (your confirmation is stored), 'execute' (mined, ExecutionSuccess), 'executeFailure'
+//             (mined, ExecutionFailure), 'submitted' (sent, not mined: EXECUTION_PENDING), 'reverted' (the pending execution is undone)
+//   onConnect() asks the opener to connect a wallet.
+// Secondary action "Close" (the app's footer.cancel), hidden in success and error, disabled while signing or executing (dismiss blocked).
+// Not drawn: the analytics, the wallet's own prompt, the ENS / hash rows of the review beyond what SafeFlowReviewContent draws.
+const GATE = ['hashMismatch', 'versionMismatch', 'decoderDisagreement', 'incompleteBatch', 'delegateTargetUnresolved', 'codelessDelegateCall'];
+const MSG = {
+  loading: 'Preparing the Safe transaction…',
+  signing: 'Approving the Safe transaction…',
+  executing: 'Executing the Safe transaction…',
+  confirmed: 'Your approval was added to the Safe transaction.',
+  executed: 'Safe transaction executed successfully.',
+  serviceFailed: 'Safe request failed (status=500, url=https://app.aragon.org/api/v2/safe/ethereum-mainnet/0x515f…02e2/transactions)',
+  rpcFailed: 'Internal JSON-RPC error.',
+  providerUnavailable: 'The connected wallet provider is unavailable.',
+  invalidThreshold: 'The Safe returned an invalid owner threshold.',
+  unsupportedContractOwner: 'This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.',
+  walletRequired: "Connect an owner wallet on the Safe's network to continue.",
+  signatureRejected: 'The approval was rejected in your wallet. Nothing was submitted.',
+  executionRejected: 'The execution was rejected in your wallet. Nothing was sent.',
+  networkSwitchRejected: "The network switch was rejected. Switch to the Safe's network to continue.",
+  transactionUnavailable: 'This Safe transaction is no longer available from the service.',
+  alreadyExecuted: 'This Safe transaction has already been executed.',
+  nonceConsumed: 'Another transaction already used this Safe nonce, so this one can no longer be executed.',
+  executionUnavailable: 'This Safe transaction is no longer ready to execute.',
+  executionFailed: 'The Safe transaction could not be executed.',
+  uncertain: 'The result is not confirmed yet. Re-check before trying again.',
+  notOwner: 'The connected wallet is not a current Safe owner.',
+};
 class Component extends DCLogic {
-  state = { phase: 'loading' };
+  state = { phase: 'loading', error: '', executed: false, tries: 0, loaded: false, loadedExecuted: false };
   timers = [];
-  componentDidMount() { if (this.props.open) this.start(); }
+  componentDidMount() { if (this.props.open !== false) this.start(); }
   componentDidUpdate(prev) {
     if (prev.open !== this.props.open) {
       if (this.props.open) this.start();
-      else { this.clear(); this.later(() => this.setState({ phase: 'loading' }), 400); }
+      else { this.clear(); this.later(() => this.setState({ phase: 'loading', error: '' }), 400); }
     }
   }
   componentWillUnmount() { this.clear(); }
   clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  ctx() { return Object.assign({ inService: true, connected: true }, this.props.context || {}); }
+  outcome() { return this.props.outcome || 'ok'; }
+  applied(kind) { if (typeof this.props.onApplied === 'function') this.props.onApplied(kind); }
   start() {
     this.clear();
-    this.setState({ phase: 'loading' });
-    this.later(() => this.setState({ phase: 'ready' }), 600);
-  }
-  run = () => {
-    this.clear();
-    this.setState({ phase: this.props.mode === 'execute' ? 'executing' : 'signing' });
+    this.setState({ phase: 'loading', error: '', executed: false, tries: 0, loaded: false, loadedExecuted: false });
     this.later(() => {
-      this.setState({ phase: 'success' });
-      if (typeof this.props.onApplied === 'function') this.props.onApplied();
+      // what the load read is kept, as the app keeps `prepared`: the review stays and Execute's disabled state follows it
+      if (!this.ctx().inService) this.setState({ phase: 'error', error: MSG.transactionUnavailable });
+      else this.setState({ phase: 'ready', loaded: true, loadedExecuted: !!this.ctx().executed });
+    }, 600);
+  }
+  execute() { return this.props.mode === 'execute'; }
+  // the ready action (handleReadyAction): a pending execution is only re-checked; without a wallet the opener connects one and reopens;
+  // a refused network switch keeps the dialog ready; then approve (handleConfirm) or execute (handleExecute)
+  ready = () => {
+    const c = this.ctx();
+    if (c.pendingExecution) { this.recheckExecution(); return; }
+    if (!c.connected) { if (typeof this.props.onConnect === 'function') this.props.onConnect(); return; }
+    const first = this.state.tries === 0;
+    this.setState({ tries: this.state.tries + 1 });
+    if (first && this.outcome() === 'networkReject') { this.setState({ error: MSG.networkSwitchRejected }); return; }
+    if (this.execute()) this.runExecute(first); else this.runApprove(first);
+  };
+  runApprove(first) {
+    this.clear();
+    this.setState({ phase: 'signing', error: '' });
+    this.later(() => {
+      const c = this.ctx();
+      const o = this.outcome();
+      if (!c.inService) return this.setState({ phase: 'error', error: MSG.transactionUnavailable });
+      if (c.notOwner) return this.setState({ phase: 'error', error: MSG.notOwner });
+      if (['invalidThreshold', 'unsupportedContractOwner', 'providerUnavailable', 'walletRequired'].includes(o)) return this.setState({ phase: 'error', error: MSG[o] });
+      if (c.executed) return this.setState({ phase: 'error', error: MSG.alreadyExecuted });
+      if (c.nonceConsumed) return this.setState({ phase: 'error', error: MSG.nonceConsumed });
+      if (c.alreadyConfirmed) return this.setState({ phase: 'success', error: '' });
+      if (first && o === 'walletReject') return this.setState({ phase: 'ready', error: MSG.signatureRejected });
+      if (o === 'failed') return this.setState({ phase: 'error', error: MSG.serviceFailed });
+      if (o === 'uncertain' || o === 'uncertainStuck') return this.setState({ phase: 'uncertain', error: MSG.uncertain });
+      this.setState({ phase: 'success', error: '' });
+      this.applied('approve');
+    }, 1400);
+  }
+  recheckApproval = () => {
+    this.clear();
+    this.setState({ phase: 'signing', error: '' });
+    this.later(() => {
+      if (this.outcome() === 'uncertainStuck') return this.setState({ phase: 'uncertain', error: MSG.uncertain });
+      this.setState({ phase: 'success', error: '' });
+      this.applied('approve');
+    }, 1000);
+  };
+  runExecute(first) {
+    this.clear();
+    this.setState({ phase: 'executing', error: '' });
+    this.later(() => {
+      const c = this.ctx();
+      const o = this.outcome();
+      if (!c.inService) return this.setState({ phase: 'error', error: MSG.transactionUnavailable });
+      if (c.notOwner) return this.setState({ phase: 'error', error: MSG.notOwner });
+      if (c.executed) return this.setState({ phase: 'error', error: MSG.alreadyExecuted });
+      if (c.notReady) return this.setState({ phase: 'error', error: MSG.executionUnavailable });
+      if (first && o === 'walletReject') return this.setState({ phase: 'ready', error: MSG.executionRejected });
+      if (o === 'failed') return this.setState({ phase: 'error', error: MSG.rpcFailed });
+      if (o === 'executionPending') { this.setState({ phase: 'executionPending', error: MSG.uncertain }); this.applied('submitted'); return; }
+      if (o === 'innerFailure') { this.setState({ phase: 'error', error: MSG.executionFailed }); this.applied('executeFailure'); return; }
+      if (o === 'reverted') return this.setState({ phase: 'error', error: MSG.executionFailed });
+      this.setState({ phase: 'success', error: '', executed: true });
+      this.applied('execute');
     }, 1600);
+  }
+  // Re-check of a pending execution (resumeExecution): reads what the chain did with the transaction already sent
+  recheckExecution = () => {
+    this.clear();
+    this.setState({ phase: 'executing', error: '' });
+    this.later(() => {
+      const r = this.ctx().pendingResult || 'pending';
+      if (r === 'success') return this.setState({ phase: 'success', error: '', executed: true });
+      if (r === 'failure' || r === 'reverted') return this.setState({ phase: 'error', error: MSG.executionFailed });
+      this.setState({ phase: 'executionPending', error: MSG.uncertain });
+    }, 1200);
   };
   cancel = () => {
     const ph = this.state.phase;
     if (ph === 'signing' || ph === 'executing') return;
-    if (typeof this.props.onCancel === 'function') this.props.onCancel();
+    const fn = ph === 'success' || ph === 'error' ? this.props.onDone : this.props.onCancel;
+    if (typeof fn === 'function') fn();
   };
   done = () => { if (typeof this.props.onDone === 'function') this.props.onDone(); };
   renderVals() {
     const p = this.props;
-    const phase = this.state.phase;
-    const execute = p.mode === 'execute';
+    const { phase, error } = this.state;
+    const c = this.ctx();
     const status = {
-      loading: 'Preparing the Safe transaction…',
-      signing: 'Approving the Safe transaction…',
-      executing: 'Executing the Safe transaction…',
-      success: execute ? 'Safe transaction executed successfully.' : 'Your approval was added to the Safe transaction.'
+      loading: MSG.loading, signing: MSG.signing, executing: MSG.executing,
+      success: this.state.executed ? MSG.executed : MSG.confirmed,
     }[phase] || '';
+    const gated = GATE.includes(p.alert);
+    const recheck = !!c.pendingExecution;
     let primary;
-    if (phase === 'ready') primary = { label: execute ? 'Execute' : 'Approve transaction', onClick: this.run };
-    else if (phase === 'success') primary = { label: 'Done', onClick: this.done };
-    const hasDismiss = phase !== 'success';
+    if (phase === 'ready') {
+      primary = {
+        label: recheck ? 'Re-check' : this.execute() ? 'Execute' : 'Approve transaction',
+        onClick: this.ready,
+        disabled: gated || (!recheck && this.state.loadedExecuted),
+      };
+    } else if (phase === 'success') primary = { label: 'Done', onClick: this.done };
+    else if (phase === 'executionPending') primary = { label: 'Re-check', onClick: this.recheckExecution };
+    else if (phase === 'uncertain') primary = { label: 'Re-check', onClick: this.recheckApproval };
+    else if (phase === 'error') primary = { label: 'Close', onClick: this.done };
+    const hasDismiss = phase !== 'success' && phase !== 'error';
     return {
       isOpen: p.open === undefined ? true : !!p.open,
-      tx: p.tx || {},
-      status, primary,
-      showContent: phase !== 'loading',
-      secondary: hasDismiss ? { label: 'Cancel', onClick: this.cancel, disabled: phase === 'signing' || phase === 'executing' } : undefined,
+      tx: p.tx || {}, alert: p.alert || '',
+      status, error, primary,
+      showContent: this.state.loaded,
+      secondary: hasDismiss ? { label: 'Close', onClick: this.cancel, disabled: phase === 'signing' || phase === 'executing' } : undefined,
       dismiss: this.cancel,
       openChange: (o) => { if (!o) this.cancel(); },
       noFocus: (e) => e.preventDefault()

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe transaction life cycle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.lc-shell{display:flex;align-items:stretch;min-height:100vh;background:var(--guk-color-neutral-50, #f7f8fa)}
+.lc-app{flex:1 1 auto;min-width:0}
+.lc-panel{flex:0 0 400px;box-sizing:border-box;max-height:100vh;overflow-y:auto;position:sticky;top:0;align-self:flex-start;padding:20px;background:#fffbe8;border-left:2px dashed #c9a227;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:18px;color:#3a3220}
+.lc-panel h2{margin:0 0 2px;font-size:15px;line-height:22px;font-family:inherit}
+.lc-panel h3{margin:16px 0 6px;font-size:12px;line-height:18px;text-transform:uppercase;letter-spacing:.04em;color:#8a6d12}
+.lc-panel p{margin:0 0 6px}
+.lc-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8a6d12;margin-bottom:6px}
+.lc-state{display:inline-block;padding:1px 6px;border-radius:4px;background:#3a3220;color:#fffbe8;font-weight:600}
+.lc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lc-chip{border:1px solid #c9a227;background:#fff;border-radius:4px;padding:2px 6px;font:inherit;cursor:pointer;color:inherit}
+.lc-chip--on{background:#3a3220;color:#fffbe8;border-color:#3a3220}
+.lc-row{border-top:1px solid #ecdca0;padding:6px 0;display:flex;flex-direction:column;gap:3px}
+.lc-row__head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lc-row__label{font-weight:600}
+.lc-row__note{color:#6b5a2a}
+.lc-row--off .lc-row__label{color:#9a8a5a;font-weight:400}
+.lc-btn{border:1px solid #3a3220;background:#3a3220;color:#fffbe8;border-radius:4px;padding:2px 8px;font:inherit;cursor:pointer;white-space:nowrap}
+.lc-btn[disabled]{background:transparent;color:#9a8a5a;border-color:#d8c88a;cursor:default}
+.lc-gap{background:#fff1d6;border-left:3px solid #d08700;padding:4px 8px;margin:4px 0}
+.lc-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+.lc-dl dt{color:#8a6d12}
+.lc-dl dd{margin:0}
+.lc-log{color:#6b5a2a}
+.lc-empty{padding:24px 0}
+.lc-differs{background:#3a3220;color:#fffbe8;padding:6px 8px;border-radius:4px;margin:8px 0}
+.lc-dim{display:grid;grid-template-columns:128px 1fr;gap:8px;padding:3px 4px;border-top:1px solid #ecdca0}
+.lc-dim__k{color:#8a6d12}
+.lc-dim--on{background:#ffe9a8;font-weight:600}
+.lc-dim--on .lc-dim__k{color:#3a3220}
+@media (max-width: 900px){.lc-shell{flex-direction:column}.lc-panel{flex:none;width:100%;max-height:none;position:static;border-left:0;border-top:2px dashed #c9a227}}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="lc-shell">
+<div class="lc-app">
+<div class="page-container">
+<div class="app-container page-content">
+<main class="page-main page-main--titled">
+<header class="page-main__header">
+<x-import component-from-global-scope="GovUiKit.Heading" size="h1">Transactions</x-import>
+<sc-if value="{{canCreate}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openCreate}}">New transaction</x-import></sc-if>
+</header>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+<x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{rowCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}" default-value="{{openRow}}">
+<x-import component-from-global-scope="GovUiKit.DataList.Container">
+<sc-if value="{{show.r0}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="r0"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{r0.icon}}" variant="{{r0.iconVariant}}" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import component-from-global-scope="GovUiKit.Tooltip" content="0x515feC2E8F6553948b1D57C14c1243a1405C02e2">Northstar Council Safe</x-import></span><span class="ws-summary__identifier">{{r0.identifier}}</span></div><p class="ws-summary__description">{{r0.description}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{r0.statusLabel}}" variant="{{r0.statusVariant}}" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<sc-if value="{{r0.pending}}" hint-placeholder-val="{{true}}">
+<dc-import name="SafeTxVotingCard" v="{{r0}}" hint-size="100%,420px"></dc-import>
+<sc-if value="{{r0.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r0.lastSimulation}}"></x-import></sc-if>
+</sc-if>
+<sc-if value="{{r0.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r0.execDate}}" executed-by="{{r0.execBy}}" total-actions="{{one}}" transaction-hash="{{r0.execHash}}"></x-import></sc-if>
+<sc-if value="{{r0.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
+<sc-if value="{{r0.hasActions}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{r0.action}}" action-function-selector="{{r0.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></sc-if>
+</div></x-import></x-import></sc-if>
+<sc-if value="{{show.r1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="r1"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{r1.icon}}" variant="{{r1.iconVariant}}" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import component-from-global-scope="GovUiKit.Tooltip" content="0x515feC2E8F6553948b1D57C14c1243a1405C02e2">Northstar Council Safe</x-import></span><span class="ws-summary__identifier">{{r1.identifier}}</span></div><p class="ws-summary__description">{{r1.description}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{r1.statusLabel}}" variant="{{r1.statusVariant}}" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<sc-if value="{{r1.pending}}" hint-placeholder-val="{{true}}">
+<dc-import name="SafeTxVotingCard" v="{{r1}}" hint-size="100%,420px"></dc-import>
+<sc-if value="{{r1.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r1.lastSimulation}}"></x-import></sc-if>
+</sc-if>
+<sc-if value="{{r1.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r1.execDate}}" executed-by="{{r1.execBy}}" total-actions="{{one}}" transaction-hash="{{r1.execHash}}"></x-import></sc-if>
+<sc-if value="{{r1.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
+<sc-if value="{{r1.hasActions}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{r1.action}}" action-function-selector="{{r1.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></sc-if>
+</div></x-import></x-import></sc-if>
+<sc-if value="{{show.r2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="r2"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{r2.icon}}" variant="{{r2.iconVariant}}" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import component-from-global-scope="GovUiKit.Tooltip" content="0x515feC2E8F6553948b1D57C14c1243a1405C02e2">Northstar Council Safe</x-import></span><span class="ws-summary__identifier">{{r2.identifier}}</span></div><p class="ws-summary__description">{{r2.description}}</p></div><x-import component-from-global-scope="GovUiKit.Tag" label="{{r2.statusLabel}}" variant="{{r2.statusVariant}}" class-name="shrink-0"></x-import></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
+<sc-if value="{{r2.pending}}" hint-placeholder-val="{{true}}">
+<dc-import name="SafeTxVotingCard" v="{{r2}}" hint-size="100%,420px"></dc-import>
+<sc-if value="{{r2.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{one}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r2.lastSimulation}}"></x-import></sc-if>
+</sc-if>
+<sc-if value="{{r2.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r2.execDate}}" executed-by="{{r2.execBy}}" total-actions="{{one}}" transaction-hash="{{r2.execHash}}"></x-import></sc-if>
+<sc-if value="{{r2.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
+<sc-if value="{{r2.hasActions}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description=""><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{r2.action}}" action-function-selector="{{r2.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></x-import><x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></sc-if>
+</div></x-import></x-import></sc-if>
+</x-import>
+</x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+<x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{zero}}" page-size="{{six}}" state="idle"><x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyList}}"></x-import></x-import>
+</sc-if>
+</main>
+</div>
+</div>
+</div>
+<aside class="lc-panel">
+<div class="lc-kicker">Life cycle model · not app UI</div>
+<h2>{{sit.title}}</h2>
+<p class="lc-differs">◆ {{sit.differs}}</p>
+<p>{{sit.summary}}</p>
+<dl class="lc-dl">
+<dt>Safe</dt><dd>{{safeLine}}</dd>
+<dt>You</dt><dd>{{youLine}}</dd>
+</dl>
+<h3>Transactions</h3>
+<div class="lc-chips">
+<sc-for list="{{chips}}" as="c"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+</div>
+<h3>State dimensions (◆ = what this frame varies)</h3>
+<sc-for list="{{sel.dims}}" as="d"><div class="{{d.cls}}"><span class="lc-dim__k">{{d.k}}</span><span>{{d.v}}</span></div></sc-for>
+<p style="margin-top:8px"><span class="lc-state">{{sel.state}}</span> {{sel.stateShort}}</p>
+<p>{{sel.stateSummary}}</p>
+<dl class="lc-dl">
+<dt>Content</dt><dd>{{sel.content}}</dd>
+<dt>Service</dt><dd>{{sel.serviceLine}}</dd>
+<dt>Chain</dt><dd>{{sel.chainLine}}</dd>
+<dt>In the app</dt><dd>{{sel.appLine}}</dd>
+</dl>
+<sc-for list="{{sel.gaps}}" as="g"><div class="lc-gap">{{g}}</div></sc-for>
+<h3>Transitions from {{sel.state}} (lifecycle.yaml)</h3>
+<sc-for list="{{sel.rows}}" as="t">
+<div class="{{t.cls}}">
+<div class="lc-row__head"><span class="lc-row__label">{{t.label}}</span><sc-if value="{{t.hasButton}}" hint-placeholder-val="{{false}}"><button type="button" class="lc-btn" disabled="{{t.disabled}}" onClick="{{t.run}}">{{t.button}}</button></sc-if></div>
+<span class="lc-row__note">{{t.note}}</span>
+</div>
+</sc-for>
+<h3>Log</h3>
+<sc-for list="{{log}}" as="l"><p class="lc-log">{{l}}</p></sc-for>
+<p><button type="button" class="lc-btn" onClick="{{reset}}">Reset this situation</button></p>
+</aside>
+</div>
+<dc-import name="SafeFlowTxDialog" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
+<dc-import name="SafeTransactionFlowDialog" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createClose}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+</sc-if>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","uncertain","uncertainStuck","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"createOutcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","failed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","loadFailed"],"default":"ok"},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"connectAs":{"editor":"enum","options":["owner","nonOwner"],"default":"owner"},"$preview":{"width":1440,"height":900}}'>
+// Safe transaction life cycle (canvas page "Safe transaction life cycle"). One situation of the transaction lifecycle model
+// (aragon/safe-tx-lifecycle, model/lifecycle.yaml — the source of truth for which situations exist) rendered two ways:
+//   left   the app as it is today: the workspace Transactions page rows (WsTransactions / SafeFlowPage markup: the voting card of
+//          safeTransactionVoting.tsx), with Approve / Execute opening SafeFlowTxDialog (safeTransactionDialog) and Reject / New
+//          transaction opening SafeTransactionFlowDialog (safeCreateTransactionDialog). Your clicks are the app's own buttons.
+//   right  a panel that is NOT app UI: the model state of each transaction (derived from the world below exactly as lifecycle.yaml
+//          defines the states), its slot, what the app shows and offers, the gaps between the two, and every transition row of the
+//          yaml table for that state — events and other people's actions apply from the panel; refused rows show their refusal.
+// Props: situation (an id of SITUATIONS), outcome (SafeFlowTxDialog's outcome tweak), createOutcome (SafeTransactionFlowDialog's),
+// alert (a review warning shown in both dialogs), connectAs ('owner' | 'nonOwner': the wallet a disconnected viewer connects).
+// World: the Safe (owners, threshold, nonce) and its transactions: { id, kind 'transfer' | 'replacement' | 'rejection', nonce, inService,
+// removed (deleted from the service), stale (still listed by a stale page), confs [{ who, type 'sig' | 'contract', valid }] (signatures
+// the service holds, or held out of band while not in the service), onchain [who] (approveHash), exec { ok, by, viaService }, pending
+// { by } (an execution sent, not mined: local to `by`), appPending (your app's own record of an execution it sent) }.
+// The app view follows the app's code: safeTransactionUtils.getApprovalReadiness (executed > superseded > below threshold > next nonce >
+// waiting), safeTransactionVoting (canAct = !isConnected || isOwner), workspaceTransactionUtils.isExecutable (the row tag).
+const ADDR = { nadia: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', kofi: '0xAC6399087027F972e6D2AB830dC9b33CDa035642', lena: '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', ines: '0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81', dmitri: '0x7331c334835fD8C5D6a351F67a517E6b0F452F63', ops: '0x566805A83e872e67A32d84596b81D16faA7BA6a2' };
+const NAME = { nadia: 'nadia.eth', kofi: 'kofi-mensah.eth', lena: 'lenaweber.eth', ines: 'ines-alvarez.eth', dmitri: 'dmitri.eth', ops: 'Ops Safe (owner contract)' };
+const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
+const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
+const DOMAIN = '0xb5553de315e0edf504d9150af82dafa5c4667fa618ed0a6f19c69b41166c5510';
+const DAY = 24 * 3600000;
+const pad = (h) => h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
+const CONTENT = {
+  transfer: { label: 'Transfer 2,500 USDC to lenaweber.eth', fn: 'transfer', to: USDC, recipient: ADDR.lena, amount: '2500000000', data: '0xa9059cbb' + pad(ADDR.lena) + pad((2500000000).toString(16)) },
+  replacement: { label: 'Transfer 1,800 USDC to ines-alvarez.eth (a replacement on the same nonce)', fn: 'transfer', to: USDC, recipient: ADDR.ines, amount: '1800000000', data: '0xa9059cbb' + pad(ADDR.ines) + pad((1800000000).toString(16)) },
+  queued: { label: 'Transfer 1,800 USDC to ines-alvarez.eth (queued by kofi-mensah.eth)', fn: 'transfer', to: USDC, recipient: ADDR.ines, amount: '1800000000', data: '0xa9059cbb' + pad(ADDR.ines) + pad((1800000000).toString(16)) },
+  other: { label: 'Transfer 400 USDC to ines-alvarez.eth (another transaction, created from New transaction)', fn: 'transfer', to: USDC, recipient: ADDR.ines, amount: '400000000', data: '0xa9059cbb' + pad(ADDR.ines) + pad((400000000).toString(16)) },
+  rejection: { label: 'Rejection: an empty call from the Safe to itself', fn: 'Unknown action', to: SAFE, data: '0x' },
+};
+const hx = (seed) => {
+  let out = '';
+  for (let i = 0; out.length < 64; i += 1) {
+    let h = 2166136261;
+    const s = seed + ':' + i;
+    for (let j = 0; j < s.length; j += 1) { h ^= s.charCodeAt(j); h = Math.imul(h, 16777619) >>> 0; }
+    out += h.toString(16).padStart(8, '0');
+  }
+  return '0x' + out.slice(0, 64);
+};
+const sig = (who, extra) => Object.assign({ who, type: 'sig', valid: true }, extra || {});
+const T = (o) => Object.assign({ id: 'a', kind: 'transfer', nonce: 12, inService: true, removed: false, stale: false, confs: [], onchain: [], exec: null, pending: null, appPending: null, proposer: 'kofi', proposedBy: null, queuedDays: 2 }, o);
+const W = (o) => Object.assign({ owners: ['nadia', 'kofi', 'lena'], threshold: 2, nonce: 12, you: { who: 'nadia', connected: true }, txs: [], history: [], log: [] }, o);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const uniq = (a) => a.filter((x, i) => a.indexOf(x) === i);
+
+// ---------------------------------------------------------------- the transition table of lifecycle.yaml, row for row
+const TR = [
+  { from: 'DRAFT', trigger: 'propose_signed', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E3'] },
+  { from: 'DRAFT', trigger: 'propose_signed', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E3'] },
+  { from: 'DRAFT', trigger: 'propose_nested', when: [], to: 'AWAITING_CONFIRMATIONS', refs: ['E2'] },
+  { from: 'DRAFT', trigger: 'approve_hash', when: [], to: 'HASH_APPROVED_ONCHAIN', refs: ['E6'] },
+  { from: 'DRAFT', trigger: 'execute', when: ['signatures_held', 'nonce_is_next'], to: 'EXECUTION_PENDING', refs: ['E8'], notes: 'The service never shows the transaction' },
+  { from: 'DRAFT', trigger: 'confirm_offchain', rejects: '404 — the service has no transaction with this hash' },
+  { from: 'DRAFT', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'approve_hash', when: [], to: 'HASH_APPROVED_ONCHAIN', refs: ['E11'], notes: 'The state does not change at threshold; the transaction becomes executable directly' },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'confirm_offchain', rejects: '404 — the service has no transaction for this hash', refs: ['E11'] },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'propose_signed', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E7'], notes: 'The service binds the existing on-chain approvals' },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'propose_signed', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E7'], notes: 'The service binds the existing on-chain approvals' },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'execute', when: ['signatures_held', 'nonce_is_next'], to: 'EXECUTION_PENDING', refs: ['E8'], notes: 'The service never shows the transaction' },
+  { from: 'HASH_APPROVED_ONCHAIN', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'confirm_offchain', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E9'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'confirm_offchain', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E10'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'approve_hash', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: [] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'approve_hash', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E10'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'propose_signed', rejects: '409 — the service already holds a transaction with this hash' },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'threshold_lowered', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E14'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'execute', when: ['caller_completes_threshold', 'nonce_is_next'], to: 'EXECUTION_PENDING', refs: ['E16'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'delete', when: [], to: 'REMOVED_FROM_SERVICE', refs: ['E23'] },
+  { from: 'AWAITING_CONFIRMATIONS', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'confirm_offchain', when: [], to: 'AWAITING_EXECUTION', refs: ['E12'], notes: 'No upper bound on confirmations is checked by the service' },
+  { from: 'AWAITING_EXECUTION', trigger: 'approve_hash', when: [], to: 'AWAITING_EXECUTION', refs: ['E12'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'propose_signed', rejects: '409 — the service already holds a transaction with this hash' },
+  { from: 'AWAITING_EXECUTION', trigger: 'owner_removed', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E13'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'threshold_raised', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E13'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'execute', when: ['nonce_is_next'], to: 'EXECUTION_PENDING', refs: ['E15'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'delete', when: [], to: 'REMOVED_FROM_SERVICE', refs: ['E23'] },
+  { from: 'AWAITING_EXECUTION', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'EXECUTION_PENDING', trigger: 'mined_success', when: [], to: 'SUCCESS', refs: ['E17'] },
+  { from: 'EXECUTION_PENDING', trigger: 'mined_failure', when: [], to: 'FAILED', refs: ['E18'] },
+  { from: 'EXECUTION_PENDING', trigger: 'reverted', when: [], to: '@resume', refs: ['E19'] },
+  { from: 'EXECUTION_PENDING', trigger: 'dropped', when: [], to: '@resume', refs: ['E19'] },
+  { from: 'EXECUTION_PENDING', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'REMOVED_FROM_SERVICE', trigger: 'propose_signed', when: ['below_threshold'], to: 'AWAITING_CONFIRMATIONS', refs: ['E25'], notes: 'Same hash, new row; earlier off-chain confirmations must be re-submitted; on-chain approvals are bound again' },
+  { from: 'REMOVED_FROM_SERVICE', trigger: 'propose_signed', when: ['threshold_met'], to: 'AWAITING_EXECUTION', refs: ['E25'], notes: 'Same hash, new row; earlier off-chain confirmations must be re-submitted; on-chain approvals are bound again' },
+  { from: 'REMOVED_FROM_SERVICE', trigger: 'execute', when: ['signatures_held', 'nonce_is_next'], to: 'EXECUTION_PENDING', refs: ['E26'], notes: 'Requires a copy of the data and signatures made before deletion' },
+  { from: 'REMOVED_FROM_SERVICE', trigger: 'confirm_offchain', rejects: '404 — the service has no transaction with this hash' },
+  { from: 'REMOVED_FROM_SERVICE', trigger: 'sibling_mined', when: [], to: 'CANCELLED', refs: ['E21'] },
+  { from: 'SUCCESS', trigger: 'reorg', when: [], to: '@resume', refs: ['E27'] },
+  { from: 'FAILED', trigger: 'reorg', when: [], to: '@resume', refs: ['E27'] },
+  { from: 'CANCELLED', trigger: 'reorg', when: [], to: '@resume', refs: ['E27'] },
+  { from: 'CANCELLED', trigger: 'delete', when: [], to: 'CANCELLED', refs: ['E23'], notes: 'Deletion requires only "not executed" (HTTP 204)' },
+  { from: 'SUCCESS', trigger: 'execute', rejects: 'Reverts — the contract hashes with the current nonce, so the signatures no longer verify (GS026), or fewer than threshold signatures are supplied (GS020)' },
+  { from: 'FAILED', trigger: 'execute', rejects: 'Reverts — the contract hashes with the current nonce, so the signatures no longer verify (GS026), or fewer than threshold signatures are supplied (GS020)' },
+  { from: 'CANCELLED', trigger: 'execute', rejects: 'Reverts — the contract hashes with the current nonce, so the signatures no longer verify (GS026), or fewer than threshold signatures are supplied (GS020)' },
+  { from: 'SUCCESS', trigger: 'confirm_offchain', rejects: 'Service refuses confirmations on executed transactions (HTTP 422)' },
+  { from: 'FAILED', trigger: 'confirm_offchain', rejects: 'Service refuses confirmations on executed transactions (HTTP 422)' },
+  { from: 'SUCCESS', trigger: 'delete', rejects: 'Service refuses to delete executed transactions (HTTP 422)' },
+  { from: 'FAILED', trigger: 'delete', rejects: 'Service refuses to delete executed transactions (HTTP 422)' },
+  { from: 'CANCELLED', trigger: 'propose_signed', rejects: 'Service refuses proposals with a nonce below the Safe\'s nonce (HTTP 422)' },
+];
+const STATES = {
+  DRAFT: ['local only', 'Fields and nonce chosen, safeTxHash computable, nothing shared. Signatures may already exist out of band.'],
+  HASH_APPROVED_ONCHAIN: ['body unknown to service', 'At least one owner called approveHash(safeTxHash) but the service has no transaction for the hash. A later proposal binds the approvals.'],
+  AWAITING_CONFIRMATIONS: ['confirmations below threshold', 'In the service, confirmations held by the service < threshold. Includes zero confirmations (proposal by a delegate or a nested owner).'],
+  AWAITING_EXECUTION: ['confirmations at or above threshold', 'In the service, confirmations held by the service ≥ threshold, not mined. Executable only if tx.nonce == Safe.nonce and those confirmations still validate on chain.'],
+  EXECUTION_PENDING: ['client-local, not mined', 'An Ethereum transaction calling execTransaction was submitted but not mined. Local to the submitting client — not a shared state.'],
+  SUCCESS: ['mined, ExecutionSuccess', 'Mined; inner call succeeded; ExecutionSuccess; Safe nonce incremented. If the service holds the transaction: txHash set, failed = false.'],
+  FAILED: ['mined, ExecutionFailure', 'Mined; inner call failed; ExecutionFailure. The nonce is still consumed and the refund is still paid. If the service holds the transaction: failed = true.'],
+  CANCELLED: ['nonce used by another tx', 'Not executed and Safe.nonce > tx.nonce: another transaction with the same nonce was mined. It can never execute. The service keeps the row but drops it from the queue.'],
+  REMOVED_FROM_SERVICE: ['signatures still valid', 'Row deleted from the service. Not terminal and not a revocation: the data and every signature already produced stay valid on-chain.'],
+};
+const TRIGGER_LABEL = {
+  propose_signed: 'propose_signed', propose_nested: 'propose_nested', confirm_offchain: 'confirm_offchain', approve_hash: 'approve_hash', execute: 'execute', delete: 'delete',
+  sibling_mined: 'event sibling_mined', owner_removed: 'event owner_removed', threshold_raised: 'event threshold_raised', threshold_lowered: 'event threshold_lowered',
+  mined_success: 'event mined_success', mined_failure: 'event mined_failure', reverted: 'event reverted', dropped: 'event dropped', reorg: 'event reorg',
+};
+
+// ---------------------------------------------------------------- the situations (one frame each on the life cycle page)
+const SITUATIONS = [
+  { id: 'draft', base: null, vary: ["lives"], differs: "Baseline: built in your browser, nothing shared.", openCreate: true, title: 'DRAFT — built, not proposed', focus: 'a', summary: 'You filled in a transfer in the New transaction wizard and reached its last step, this Create Safe transaction dialog. The draft is that form: it lives only in your browser tab, and nothing is saved anywhere, so the list behind it shows nothing and closing the dialog throws it away (the app keeps no drafts). Sign and create proposes it to the Safe service (E3): it becomes AWAITING_CONFIRMATIONS and appears in every owner\'s list.',
+    build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'draftThreshold1', base: "draft", vary: ["safe"], differs: "Same as DRAFT, but the Safe needs 1 confirmation, so proposing lands in AWAITING_EXECUTION.", openCreate: true, title: 'DRAFT on a 1-of-3 Safe — proposing meets the threshold', focus: 'a', summary: 'The Safe needs one confirmation, so your proposal lands straight in AWAITING_EXECUTION (E3, threshold_met) and the dialog says it can be executed from the transactions list.',
+    build: () => W({ threshold: 1, txs: [T({ inService: false, proposer: 'nadia' })] }) },
+  { id: 'hashApproved', base: "draft", vary: ["lives", "confirmations"], differs: "Same as DRAFT, but one owner approved its hash on chain.", title: 'HASH_APPROVED_ONCHAIN — approved on chain, unknown to the service', focus: 'a', summary: 'kofi-mensah.eth called approveHash for the transfer\'s hash, but nobody proposed it. The app shows nothing. If you build the same transfer (same content, same next nonce), proposing it binds kofi\'s approval (E7) and it lands at 2 of 2.',
+    build: () => W({ txs: [T({ inService: false, onchain: ['kofi'], proposer: 'kofi' })] }) },
+  { id: 'removed', base: "draft", vary: ["lives", "confirmations"], differs: "Same as DRAFT, but it was proposed with kofi-mensah.eth's signature and then deleted: no service row, the signature copy stays valid.", title: 'REMOVED_FROM_SERVICE — deleted, signatures still valid', focus: 'a', summary: 'kofi-mensah.eth proposed the transfer and then deleted it. The app shows nothing, but kofi\'s signature still works on chain. Re-proposing the same content brings it back as a new row (E25); once a copy holder has enough signatures (here kofi\'s alone is 1 of 2) they can execute it (E26).',
+    build: () => W({ txs: [T({ inService: false, removed: true, confs: [sig('kofi')], proposer: 'kofi' })] }) },
+  { id: 'removedStale', base: "removed", vary: ["page"], differs: "Same as REMOVED_FROM_SERVICE, but your page loaded before the deletion and still lists the row.", title: 'REMOVED_FROM_SERVICE while your page still lists it', focus: 'a', summary: 'The transfer was deleted after your page loaded, so the row is still there. Approve transaction opens the dialog, whose load reads the service again and fails: "This Safe transaction is no longer available from the service." How long this lasts: the voting card re-reads the queue every 30 s and then renders nothing; the row itself stays until Aragon\'s backend re-reads the Safe service (a read of the list older than 2 min queues that, and the next read shows the result). If more than 100 transactions are queued, the backend never sees the deletion and lists the row until the nonce is used.',
+    build: () => W({ txs: [T({ inService: false, removed: true, stale: true, confs: [sig('kofi')], proposer: 'kofi' })] }) },
+  { id: 'acDelegate', base: null, vary: ["confirmations"], differs: "Baseline: in the queue with 0 confirmations (a delegate's proposal stores none).", title: 'AWAITING_CONFIRMATIONS, 0 of 2 — proposed by a delegate', focus: 'a', summary: 'dmitri.eth, a delegate of kofi-mensah.eth, proposed the transfer. A delegate\'s signature only authenticates the proposal, so no confirmation is stored. Approving adds yours (E9): 1 of 2.',
+    build: () => W({ txs: [T({ proposer: 'kofi', proposedBy: 'dmitri' })] }) },
+  { id: 'acSign', base: "acDelegate", vary: ["confirmations"], differs: "Same, but with 1 of 2 (not yours): your approval is the one that meets the threshold.", title: 'AWAITING_CONFIRMATIONS, 1 of 2 — your approval meets the threshold', focus: 'a', summary: 'kofi-mensah.eth proposed and confirmed. Approve transaction adds your confirmation (E10), the transaction moves to AWAITING_EXECUTION and the row offers Execute.',
+    build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'acApproved', base: "acSign", vary: ["confirmations", "wallet"], differs: "Same as 1 of 2, but the one confirmation is yours.", title: 'AWAITING_CONFIRMATIONS, 1 of 2 — you already approved', focus: 'a', summary: 'You proposed it with your signature. The row shows Approved (disabled); the other owners must confirm.',
+    build: () => W({ txs: [T({ confs: [sig('nadia')], proposer: 'nadia' })] }) },
+  { id: 'acNonOwner', base: "acSign", vary: ["wallet"], differs: "Same as 1 of 2, but the connected wallet is not an owner.", title: 'AWAITING_CONFIRMATIONS — connected wallet is not an owner', focus: 'a', summary: 'You are connected as dmitri.eth, who is not an owner (only kofi\'s delegate). confirm_offchain is owner-only in the model; the app hides Approve, Reject and Execute from a connected non-owner.',
+    build: () => W({ you: { who: 'dmitri', connected: true }, txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'acDisconnected', base: "acSign", vary: ["wallet"], differs: "Same as 1 of 2, but no wallet is connected.", title: 'AWAITING_CONFIRMATIONS — no wallet connected', focus: 'a', summary: 'Without a wallet the row still offers Approve and Reject. The dialog asks for a wallet on its action and reopens once connected (tweak connectAs: an owner continues; a non-owner gets "The connected wallet is not a current Safe owner.").',
+    build: () => W({ you: { who: 'nadia', connected: false }, txs: [T({ confs: [sig('kofi')] })] }) },
+  { id: 'acOnchain', base: "acSign", vary: ["confirmations"], differs: "Same as 1 of 2, but the one confirmation is an on-chain approveHash.", title: 'AWAITING_CONFIRMATIONS — a confirmation made on chain', focus: 'a', summary: 'dmitri.eth, a delegate, proposed it (no confirmation stored); kofi-mensah.eth then approved the hash on chain (approve_hash), which the service shows as his confirmation: 1 of 2. Your approval meets the threshold (E10).',
+    build: () => W({ txs: [T({ onchain: ['kofi'], proposer: 'kofi', proposedBy: 'dmitri' })] }) },
+  { id: 'acThresholdRaised', base: "aeNotConfirmed", vary: ["safe"], differs: "Same as AWAITING_EXECUTION with 2 confirmations, but the threshold was raised to 3 after they were given.", title: 'AWAITING_CONFIRMATIONS after threshold_raised (E13)', focus: 'a', summary: 'The transfer had 2 of 2; another Safe transaction raised the threshold to 3. The confirmations are unchanged but below the new threshold. Your approval brings it back to AWAITING_EXECUTION.',
+    build: () => W({ threshold: 3, txs: [T({ confs: [sig('kofi'), sig('lena')] })], log: ['event threshold_raised: 2 → 3 (E13): AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
+  { id: 'acOwnerRemoved', base: "aeNotConfirmed", vary: ["safe", "confirmations"], differs: "Same as AWAITING_EXECUTION with 2 confirmations, but one signer was removed as an owner, so 1 counts.", title: 'AWAITING_CONFIRMATIONS after owner_removed (E13)', focus: 'a', summary: 'kofi-mensah.eth and lenaweber.eth had confirmed (2 of 2); then lena was removed as an owner. The service drops her confirmation, and the app counts current owners only: 1 of 2.',
+    build: () => W({ owners: ['nadia', 'kofi'], txs: [T({ confs: [sig('kofi')] })], log: ['event owner_removed: lenaweber.eth (E13): her confirmation is dropped; AWAITING_EXECUTION → AWAITING_CONFIRMATIONS'] }) },
+  { id: 'aeReady', base: null, vary: ["nonce"], differs: "Baseline: threshold met, your confirmation included, nonce is next.", title: 'AWAITING_EXECUTION, next nonce — Execute', focus: 'a', summary: 'You and kofi-mensah.eth confirmed and nonce 12 is the Safe\'s next. Execute Safe transaction runs execTransaction (E15). Use the outcome tweak for every execution result: success, ExecutionFailure, revert, still pending, rejected in the wallet.',
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia')] })] }) },
+  { id: 'aeNotConfirmed', base: "aeReady", vary: ["confirmations", "wallet"], differs: "Same, but the 2 confirmations are other owners'; yours is not among them.", title: 'AWAITING_EXECUTION — you have not confirmed', focus: 'a', summary: 'kofi-mensah.eth and lenaweber.eth confirmed. The model still accepts your confirmation beyond the threshold (E12); the app offers only Execute.',
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('lena')] })] }) },
+  { id: 'aeWaiting', base: "aeReady", vary: ["nonce", "slot"], differs: "Same, but on nonce 13 while nonce 12 holds another queued transaction.", title: 'AWAITING_EXECUTION, waiting behind a lower nonce', focus: 'a', summary: 'The transfer on nonce 13 has 2 of 2, but nonce 12 (another transfer, 1 of 2) is next. Execute is disabled with "This transaction is queued behind nonce 12." Executing nonce 12 first makes nonce 13 next.',
+    build: () => W({ txs: [T({ id: 'b', kind: 'queued', nonce: 12, confs: [sig('kofi')], queuedDays: 3 }), T({ nonce: 13, confs: [sig('kofi'), sig('nadia')] })] }) },
+  { id: 'aeBlockedEmpty', base: "aeReady", vary: ["nonce", "slot"], differs: "Same, but on nonce 13 while nothing is queued on nonce 12 (an EMPTY slot that is next).", title: 'AWAITING_EXECUTION behind an EMPTY slot', focus: 'a', summary: 'The transfer is on nonce 13 but nothing is queued on nonce 12: an empty slot that is next blocks every higher slot until something is executed at its nonce (slot EMPTY). The app shows the waiting alert with no row for nonce 12.',
+    build: () => W({ txs: [T({ nonce: 13, confs: [sig('kofi'), sig('nadia')] })] }) },
+  { id: 'aeNonOwner', base: "aeNotConfirmed", vary: ["wallet"], differs: "Same as 2 confirmations by others, but the connected wallet is not an owner.", title: 'AWAITING_EXECUTION — connected wallet is not an owner', focus: 'a', summary: 'You are connected as dmitri.eth. execute has no caller check in the model (any account can pay the gas); the app hides Execute from a connected non-owner.',
+    build: () => W({ you: { who: 'dmitri', connected: true }, txs: [T({ confs: [sig('kofi'), sig('lena')] })] }) },
+  { id: 'aeThresholdLowered', base: "acSign", vary: ["safe"], differs: "Same as AWAITING_CONFIRMATIONS with 1 of 2, but the threshold was lowered to 1, so it is enough.", title: 'AWAITING_EXECUTION after threshold_lowered (E14)', focus: 'a', summary: 'The transfer had 1 of 2; another Safe transaction lowered the threshold to 1, so kofi\'s confirmation is enough. Execute.',
+    build: () => W({ threshold: 1, txs: [T({ confs: [sig('kofi')] })], log: ['event threshold_lowered: 2 → 1 (E14): AWAITING_CONFIRMATIONS → AWAITING_EXECUTION'] }) },
+  { id: 'aeContractSig', base: "aeNotConfirmed", vary: ["safe", "confirmations"], differs: "Same as 2 confirmations by others, but one owner is a contract whose stored signature no longer validates on chain.", title: 'AWAITING_EXECUTION, but a contract signature no longer validates', focus: 'a', summary: 'One owner is a contract (Ops Safe). Its EIP-1271 signature was validated once, on submission, and its owner contract no longer accepts it. The service and the app still count it (2 of 2), so Execute is offered; on chain the signature fails and the execution reverts.',
+    build: () => W({ owners: ['nadia', 'kofi', 'ops'], txs: [T({ confs: [sig('kofi'), sig('ops', { type: 'contract', valid: false })] })] }) },
+  { id: 'pending', base: "aeReady", vary: ["execution"], differs: "Same as AWAITING_EXECUTION, next, but you sent the execution and it is not mined yet.", title: 'EXECUTION_PENDING — your execution is sent, not mined', focus: 'a', summary: 'You executed and the receipt has not been read yet. The row is unchanged (the service does not know); opening it shows Re-check instead of Execute. Apply mined_success / mined_failure / reverted / dropped from the panel, then Re-check.',
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia')], pending: { by: 'nadia' }, appPending: 'pending' })] }) },
+  { id: 'pendingOther', base: "pending", vary: ["execution"], differs: "Same, but the execution was sent from kofi-mensah.eth's client, so your app does not know.", title: 'EXECUTION_PENDING on another owner\'s client', focus: 'a', summary: 'kofi-mensah.eth sent the execution from his own client. EXECUTION_PENDING is local to the submitter, so your app still shows Execute; if kofi\'s execution is mined first, yours could only revert.',
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia')], pending: { by: 'kofi' } })] }) },
+  { id: 'success', base: "aeReady", vary: ["execution", "nonce", "slot", "lives", "confirmations"], differs: "Same as AWAITING_EXECUTION, next, but the execution was mined with ExecutionSuccess (which also uses the nonce, consumes the slot and marks the service row executed).", title: 'SUCCESS — executed', focus: 'a', summary: 'Mined with ExecutionSuccess; the Safe nonce moved to 13. The row is tagged Executed and shows the execution summary.',
+    build: () => W({ nonce: 13, txs: [T({ confs: [sig('kofi'), sig('nadia')], exec: { ok: true, by: 'kofi', viaService: true } })] }) },
+  { id: 'failed', base: "success", vary: ["execution"], differs: "Same, but mined with ExecutionFailure (inner call failed, nonce still used).", title: 'FAILED — mined with ExecutionFailure', focus: 'a', summary: 'Mined, but the inner call failed (only possible with safeTxGas or gasPrice ≠ 0). The nonce is used and the refund paid. The app tags it Executed, like a success.',
+    build: () => W({ nonce: 13, txs: [T({ confs: [sig('kofi'), sig('nadia')], exec: { ok: false, by: 'kofi', viaService: true } })] }) },
+  { id: 'cancelledReplaced', base: "acSign", vary: ["nonce", "slot"], differs: "Same as AWAITING_CONFIRMATIONS with 1 of 2, but another transfer on its nonce (a replacement) was mined.", title: 'CANCELLED — replaced', focus: 'a', summary: 'A replacement on nonce 12 was executed, so the transfer can never run (Safe{Wallet} calls this "replaced"). Aragon\'s backend marks the transfer superseded and stops listing it: the app shows only the replacement, as an Executed row. Nothing in the app says the transfer was cancelled.',
+    build: () => W({ nonce: 13, txs: [T({ confs: [sig('kofi')] }), T({ id: 'b', kind: 'replacement', confs: [sig('kofi'), sig('lena')], exec: { ok: true, by: 'lena', viaService: true }, queuedDays: 1 })] }) },
+  { id: 'cancelledRejected', base: "cancelledReplaced", vary: ["slot"], differs: "Same, but the transaction mined on its nonce was a rejection.", title: 'CANCELLED — rejected', focus: 'a', summary: 'A rejection on nonce 12 (an empty call to the Safe itself) was executed, so the transfer can never run (Safe{Wallet} calls this "rejected"). The backend stops listing the transfer; the app shows the rejection as an Executed row.',
+    build: () => W({ nonce: 13, txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('nadia'), sig('lena')], exec: { ok: true, by: 'nadia', viaService: true }, proposer: 'nadia', queuedDays: 1 })] }) },
+  { id: 'outside', base: "success", vary: ["lives"], differs: "Same as SUCCESS, but the transaction was never in the service.", title: 'SUCCESS outside the service (E8)', focus: 'a', summary: 'You and kofi-mensah.eth exchanged signatures without the service and kofi executed. The Safe service never held it, but Aragon\'s backend writes a row for every execution of the Safe it reads on chain, so the app lists it as Executed, like any other.',
+    build: () => W({ nonce: 13, txs: [T({ inService: false, confs: [sig('kofi'), sig('nadia')], exec: { ok: true, by: 'kofi', viaService: false } })] }) },
+  { id: 'slotRejectionQueued', base: "acSign", vary: ["slot"], differs: "Same as AWAITING_CONFIRMATIONS with 1 of 2, but a rejection by lenaweber.eth (1 of 2) competes on its nonce.", title: 'Slot CONFLICT — a rejection by another owner is queued', focus: 'a', summary: 'lenaweber.eth already proposed the rejection of nonce 12. Every owner\'s rejection of nonce 12 has the same hash, so the app\'s Reject transaction re-proposes it: the service answers 409 and the dialog stays on "The result is not confirmed yet" (app bug). Approving the rejection row is the way to vote for it.',
+    build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('lena')], proposer: 'lena', queuedDays: 1 })] }) },
+  { id: 'slotRejectionReady', base: "slotRejectionQueued", vary: ["slot"], differs: "Same, but the rejection has 2 of 2 and can consume the nonce.", title: 'Slot CONFLICT — the rejection can be executed', focus: 'a', summary: 'The rejection of nonce 12 has 2 of 2. Executing it (its own row: Execute Safe transaction) consumes nonce 12 (S7) and the transfer becomes CANCELLED (rejected).',
+    build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('lena'), sig('nadia')], proposer: 'lena', queuedDays: 1 })] }) },
+  { id: 'slotReplacement', base: "slotRejectionQueued", vary: ["slot"], differs: "Same, but the competitor is a replacement (another transfer), not a rejection.", title: 'Slot CONFLICT — a replacement on the same nonce', focus: 'a', summary: 'Two different transfers sit on nonce 12 (the replacement was proposed in another Safe client; the app always queues new transactions on the next free nonce). At most one can ever execute; the app shows both rows and no rejection alert.',
+    build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'b', kind: 'replacement', confs: [sig('lena')], proposer: 'lena', queuedDays: 1 })] }) },
+];
+const SIT = {};
+SITUATIONS.forEach((s) => { SIT[s.id] = s; });
+
+// ---------------------------------------------------------------- derivations
+const isOwner = (w, who) => w.owners.includes(who);
+const svcSigners = (w, t) => uniq(t.confs.map((c) => c.who).concat(t.onchain)).filter((o) => isOwner(w, o));
+const chainSigners = (w, t) => uniq(t.confs.filter((c) => c.valid !== false).map((c) => c.who).concat(t.onchain)).filter((o) => isOwner(w, o));
+const modelState = (w, t) => {
+  if (t.exec) return t.exec.ok ? 'SUCCESS' : 'FAILED';
+  if (t.nonce < w.nonce) return 'CANCELLED';
+  if (t.pending) return 'EXECUTION_PENDING';
+  if (t.inService) return svcSigners(w, t).length >= w.threshold ? 'AWAITING_EXECUTION' : 'AWAITING_CONFIRMATIONS';
+  if (t.removed) return 'REMOVED_FROM_SERVICE';
+  if (t.onchain.some((o) => isOwner(w, o))) return 'HASH_APPROVED_ONCHAIN';
+  return 'DRAFT';
+};
+// safeTransactionUtils.getApprovalReadiness
+const readiness = (w, t) => {
+  if (t.exec) return t.exec.ok ? 'EXECUTED_SUCCESS' : 'EXECUTED_FAILURE';
+  if (t.nonce < w.nonce) return 'SUPERSEDED';
+  if (svcSigners(w, t).length < w.threshold) return 'AWAITING_APPROVALS';
+  if (t.nonce === w.nonce) return 'READY_TO_EXECUTE';
+  return 'WAITING_FOR_NONCE';
+};
+// Aragon's backend (app-backend): every ExecutionSuccess / ExecutionFailure of a tracked Safe is written as an execution row, whether
+// or not the Safe service held the transaction; a pending row is listed only while its stored state is live, and it turns superseded
+// once another transaction executes on its nonce (modules/workspace/pendingTransactions.ts, modules/safe/safeTransactions.ts)
+const listed = (t, w) => !!t.exec || (!(w && t.nonce < w.nonce) && (t.inService || t.stale));
+const content = (t) => CONTENT[t.kind] || CONTENT.transfer;
+const ident = (t) => 'NCS-' + t.nonce;
+const hashes = (t) => { const seed = t.kind + ':' + t.nonce; return { messageHash: hx('m' + seed), safeTxHash: hx('s' + seed) }; };
+const slotOf = (w, nonce) => {
+  const members = w.txs.filter((x) => x.nonce === nonce && x.inService && !x.exec);
+  if (nonce < w.nonce) return { state: 'CONSUMED', members };
+  return { state: members.length === 0 ? 'EMPTY' : members.length === 1 ? 'SINGLE' : 'CONFLICT', members };
+};
+const nm = (who) => NAME[who] || who;
+
+// The dimensions of a Safe transaction's situation. A frame differs from the others of its row only in the ones its situation
+// lists in `vary` (◆ in the panel); every other dimension keeps the row's baseline value, so nothing on screen changes without a
+// change in the transaction's situation.
+const DIMS = [
+  ['state', 'Model state'],
+  ['lives', 'Where it exists'],
+  ['confirmations', 'Confirmations'],
+  ['nonce', 'Nonce position'],
+  ['slot', 'Slot of its nonce'],
+  ['execution', 'Execution'],
+  ['safe', 'Safe'],
+  ['wallet', 'Your wallet'],
+  ['page', 'Your page'],
+];
+const dimValues = (w, t) => {
+  const sv = svcSigners(w, t);
+  const ch = chainSigners(w, t);
+  const slot = slotOf(w, t.nonce);
+  const you = w.you;
+  let lives;
+  if (t.exec && !t.exec.viaService) lives = 'chain only: executed without the Safe service; Aragon\'s backend lists it from the Safe\'s execution event';
+  else if (t.exec) lives = 'the service (executed) and the chain';
+  else if (t.inService) lives = 'the service queue';
+  else if (t.removed) lives = 'nowhere in the service (deleted); signature copies still valid';
+  else if (t.onchain.length) lives = 'chain only: approveHash, no service row';
+  else lives = 'your browser only';
+  const tagOf = (o) => (t.onchain.includes(o) ? ' on chain' : t.confs.some((c) => c.who === o && c.type === 'contract') ? ' contract' : '');
+  let conf;
+  if (t.exec) conf = sv.length + ' of ' + w.threshold + ' used by the execution' + (sv.length ? ' (' + sv.map((o) => nm(o) + tagOf(o)).join(', ') + ')' : '');
+  else if (t.inService) conf = sv.length + ' of ' + w.threshold + ' held by the service' + (sv.length ? ' (' + sv.map((o) => nm(o) + tagOf(o)).join(', ') + ')' : '') + (ch.length !== sv.length ? '; ' + ch.length + ' still valid on chain' : '');
+  else conf = ch.length + ' of ' + w.threshold + ' outside the service' + (ch.length ? ' (' + ch.map((o) => nm(o) + (t.onchain.includes(o) ? ' on chain' : ' off chain')).join(', ') + ')' : '');
+  const nonce = t.nonce < w.nonce ? t.nonce + ': used (Safe nonce ' + w.nonce + ')' : t.nonce === w.nonce ? t.nonce + ': next (Safe nonce ' + w.nonce + ')' : t.nonce + ': waiting behind nonce ' + w.nonce;
+  const kinds = slot.members.map((m) => (m.id === t.id ? 'this ' + (m.kind === 'rejection' ? 'rejection' : 'transaction') : (m.kind === 'rejection' ? 'a rejection' : 'a replacement') + ' (' + svcSigners(w, m).length + ' of ' + w.threshold + ')'));
+  const winner = w.txs.find((x) => x.exec && x.nonce === t.nonce);
+  let slotText = slot.state + (kinds.length ? ': ' + kinds.join(' + ') : '') + (slot.state === 'CONSUMED' && winner ? ' by ' + (winner.id === t.id ? 'this transaction' : winner.kind === 'rejection' ? 'a rejection' : 'a replacement') : '');
+  if (t.nonce > w.nonce) { const lower = slotOf(w, w.nonce); slotText += '; next slot (' + w.nonce + ') is ' + lower.state; }
+  const execution = t.exec ? 'mined, ' + (t.exec.ok ? 'ExecutionSuccess' : 'ExecutionFailure') : t.pending ? 'sent from ' + (t.pending.by === you.who ? 'your' : nm(t.pending.by) + "'s") + ' client, not mined' : 'none';
+  const wallet = !you.connected ? 'not connected' : isOwner(w, you.who) ? nm(you.who) + ', an owner, ' + (sv.includes(you.who) ? 'has confirmed' : 'has not confirmed') : nm(you.who) + ', not an owner';
+  return {
+    state: modelState(w, t), lives, confirmations: conf, nonce, slot: slotText, execution,
+    safe: w.threshold + ' of ' + w.owners.length + ' (' + w.owners.map(nm).join(', ') + ')',
+    wallet, page: t.stale ? 'stale: loaded before the last change' : 'up to date',
+  };
+};
+class Component extends DCLogic {
+  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '' };
+  componentDidMount() { this.reset(); }
+  componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
+  sit() { return SIT[this.props.situation] || SIT.acSign; }
+  reset = () => {
+    const s = this.sit();
+    const w = s.build();
+    // a draft exists in the app only as the filled-in Create Safe transaction dialog, so its frames open on it
+    const t = s.openCreate ? this.tx(w, s.focus) : null;
+    this.setState({ sid: s.id, w, sel: s.focus, signOpen: false, createOpen: !!t, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}) });
+  };
+  world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
+  tx(w, id) { return w.txs.find((x) => x.id === id); }
+  // applies a change to a copy of the world, with a log line
+  change(fn, line) {
+    const w = clone(this.world());
+    const res = fn(w);
+    if (line) w.log = w.log.concat([line]);
+    this.setState({ w, sid: this.sit().id });
+    return res;
+  }
+  // a transaction is mined (success or failure): the nonce is consumed; the world before is kept for a reorg (E27)
+  mine(w, t, ok, by) {
+    const before = clone(w);
+    // E27 resumes the queue state the transaction was in before execute was sent, so no execution is pending there
+    before.txs.forEach((x) => { if (x.nonce === t.nonce) { x.pending = null; x.appPending = null; } });
+    w.history = w.history.concat([before]);
+    t.exec = { ok, by, viaService: t.inService };
+    t.pending = null;
+    if (t.nonce === w.nonce) w.nonce += 1;
+    w.txs.forEach((x) => { if (x.id !== t.id && x.nonce === t.nonce && x.pending) { x.pending = null; if (x.appPending === 'pending') x.appPending = 'reverted'; } });
+  }
+
+  // ---------------------------------------------------------- your clicks in the app
+  openSign = (id) => () => {
+    const w = this.world();
+    const t = this.tx(w, id);
+    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signOpen: true, sel: id });
+  };
+  signClose = () => this.setState({ signOpen: false });
+  signDone = () => {
+    const id = this.state.signId;
+    this.setState({ signOpen: false });
+    const t = this.tx(this.world(), id);
+    if (t && ['success', 'failure', 'reverted'].includes(t.appPending)) this.change((w) => { this.tx(w, id).appPending = null; });
+  };
+  signApplied = (kind) => {
+    const id = this.state.signId;
+    const you = this.world().you.who;
+    if (kind === 'approve') this.change((w) => { const t = this.tx(w, id); if (!t.confs.some((c) => c.who === you)) t.confs.push(sig(you)); }, nm(you) + ' approves in the app: confirm_offchain');
+    else if (kind === 'execute') this.change((w) => this.mine(w, this.tx(w, id), true, you), nm(you) + ' executes in the app: execute → EXECUTION_PENDING → mined_success → SUCCESS');
+    else if (kind === 'executeFailure') this.change((w) => this.mine(w, this.tx(w, id), false, you), nm(you) + ' executes in the app: execute → EXECUTION_PENDING → mined_failure → FAILED');
+    else if (kind === 'submitted') this.change((w) => { const t = this.tx(w, id); t.pending = { by: you }; t.appPending = 'pending'; }, nm(you) + ' executes in the app: execute → EXECUTION_PENDING (receipt not read)');
+  };
+  openReject = (id) => () => {
+    const t = this.tx(this.world(), id);
+    this.setState({ createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
+  };
+  openCreate = () => {
+    const w = this.world();
+    const t = this.tx(w, this.sit().focus);
+    const fst = modelState(w, t);
+    if (!t.stale && ['DRAFT', 'HASH_APPROVED_ONCHAIN', 'REMOVED_FROM_SERVICE'].includes(fst)) {
+      this.setState({ createOpen: true, createKind: 'draft', createNonce: t.nonce, createId: t.id, sel: t.id });
+      return;
+    }
+    // nothing of this frame to propose: the app builds an unrelated transaction on the service's next nonce
+    const queued = w.txs.filter((x) => x.inService && !x.exec).map((x) => x.nonce);
+    const next = Math.max(w.nonce, ...queued.map((n) => n + 1));
+    this.setState({ createOpen: true, createKind: 'new', createNonce: next, createId: '', sel: t.id });
+  };
+  createClose = () => this.setState({ createOpen: false });
+  created = (info) => {
+    const you = this.world().you.who;
+    const { createKind, createNonce, createId } = this.state;
+    if (createKind === 'reject') {
+      this.change((w) => { w.txs.push(T({ id: 'r' + createNonce + (w.txs.length), kind: 'rejection', nonce: createNonce, confs: [sig(you)], proposer: you, queuedDays: 0 })); },
+        nm(you) + ' rejects in the app: propose_signed of the rejection of nonce ' + createNonce + ' (slot S1/S2)');
+      return;
+    }
+    const shift = (info && info.nonceShift) || 0;
+    if (createKind === 'new') {
+      this.change((w) => { w.txs.push(T({ id: 'n' + w.txs.length, kind: 'other', nonce: createNonce + shift, confs: [sig(you)], proposer: you, queuedDays: 0 })); },
+        nm(you) + ' creates another transaction in the app: propose_signed on nonce ' + (createNonce + shift) + ' (a different slot)');
+      return;
+    }
+    this.change((w) => {
+      const t = this.tx(w, createId);
+      if (shift) w.txs.push(T({ id: 'q', kind: 'queued', nonce: t.nonce, confs: [sig('kofi')], proposer: 'kofi', queuedDays: 0 }));
+      t.nonce += shift; t.inService = true; t.removed = false; t.stale = false; t.confs = [sig(you)]; t.proposer = you; t.proposedBy = null; t.queuedDays = 0;
+    }, nm(you) + ' creates in the app: propose_signed' + (shift ? ' (rebuilt on nonce +' + shift + ' after the queue changed)' : ''));
+  };
+  connect = () => {
+    const who = this.props.connectAs === 'nonOwner' ? 'dmitri' : 'nadia';
+    this.change((w) => { w.you = { who, connected: true }; }, 'wallet connected: ' + nm(who));
+    // the wallet modal closes the dialog and the app opens it again, which reads the transaction anew
+    if (this.state.signOpen) { this.setState({ signOpen: false }); setTimeout(() => this.setState({ signOpen: true }), 450); }
+    if (this.state.createOpen) { this.setState({ createOpen: false }); setTimeout(() => this.setState({ createOpen: true }), 450); }
+  };
+
+  // ---------------------------------------------------------- the panel: effects of the yaml triggers when someone else acts
+  effect(trigger, w, t) {
+    const you = w.you.who;
+    const others = w.owners.filter((o) => o !== you).concat(isOwner(w, you) ? [you] : []);
+    if (trigger === 'propose_signed') {
+      const a = others[0];
+      t.inService = true; t.removed = false; t.stale = false; t.confs = [sig(a)]; t.proposer = a; t.proposedBy = null;
+      return { actor: nm(a), how: 'proposes it with their signature' };
+    }
+    if (trigger === 'propose_nested') {
+      t.inService = true; t.removed = false; t.confs = []; t.proposer = 'owner Safe'; t.proposedBy = 'nested owner';
+      return { actor: 'a nested owner', how: 'proposes it through an owner Safe (no confirmation stored)' };
+    }
+    if (trigger === 'confirm_offchain') {
+      const done = svcSigners(w, t);
+      const a = others.find((o) => !done.includes(o));
+      if (!a) return { error: 'Every owner has confirmed; a repeat is refused (HTTP 409).' };
+      t.confs.push(sig(a));
+      return { actor: nm(a), how: 'confirms off chain' };
+    }
+    if (trigger === 'approve_hash') {
+      const done = uniq(t.onchain.concat(t.inService ? svcSigners(w, t) : []));
+      const a = others.find((o) => !done.includes(o));
+      if (!a) return { error: 'Every owner has already confirmed or approved.' };
+      t.onchain.push(a);
+      return { actor: nm(a), how: 'calls approveHash on chain' };
+    }
+    if (trigger === 'execute') {
+      const st = modelState(w, t);
+      let a = 'kofi';
+      if (st === 'AWAITING_CONFIRMATIONS') {
+        const done = chainSigners(w, t);
+        a = others.find((o) => !done.includes(o));
+        if (!a) return { error: 'No owner is left to complete the threshold.' };
+      }
+      t.pending = { by: a, implicit: st === 'AWAITING_CONFIRMATIONS' ? a : null };
+      return { actor: nm(a), how: 'sends execTransaction from their own client' };
+    }
+    if (trigger === 'delete') {
+      if (st0(w, t) === 'CANCELLED') { t.inService = false; return { actor: nm(t.proposer), how: 'deletes the row (it stays CANCELLED)' }; }
+      t.inService = false; t.removed = true; t.stale = false;
+      return { actor: nm(t.proposedBy || t.proposer), how: 'deletes it from the service' };
+    }
+    if (trigger === 'sibling_mined') {
+      if (t.nonce !== w.nonce) return { error: 'Nonce ' + t.nonce + ' is not next (the Safe is at ' + w.nonce + '): a sibling can only be mined once the lower nonces are used.' };
+      // only a rival that holds enough valid signatures can be executed (fewer revert with GS020); otherwise the winner comes from outside the service
+      const rival = w.txs.find((x) => x.id !== t.id && x.nonce === t.nonce && !x.exec && x.inService && chainSigners(w, x).length >= w.threshold);
+      if (rival) { this.mine(w, rival, true, 'lena'); return { actor: 'lenaweber.eth', how: 'executes ' + (rival.kind === 'rejection' ? 'the rejection' : 'the other transaction') + ' on nonce ' + t.nonce }; }
+      const winner = T({ id: 'x' + t.nonce, kind: 'replacement', nonce: t.nonce, inService: false, confs: [sig('kofi'), sig('lena')], proposer: 'kofi' });
+      w.txs.push(winner);
+      this.mine(w, winner, true, 'kofi');
+      return { actor: 'kofi-mensah.eth', how: 'executes another transaction on nonce ' + t.nonce + ' outside the service' };
+    }
+    if (trigger === 'owner_removed') {
+      const signers = svcSigners(w, t).filter((o) => o !== you);
+      const o = signers[signers.length - 1];
+      if (!o) return { error: 'No confirming owner other than you to remove.' };
+      w.owners = w.owners.filter((x) => x !== o);
+      if (w.threshold > w.owners.length) w.threshold = w.owners.length;
+      return { actor: 'another Safe transaction', how: 'removes ' + nm(o) + ' as an owner' };
+    }
+    if (trigger === 'threshold_raised') {
+      if (w.threshold >= w.owners.length) return { error: 'The threshold already equals the number of owners.' };
+      w.threshold += 1;
+      return { actor: 'another Safe transaction', how: 'raises the threshold to ' + w.threshold };
+    }
+    if (trigger === 'threshold_lowered') {
+      if (w.threshold <= 1) return { error: 'The threshold is already 1.' };
+      w.threshold -= 1;
+      return { actor: 'another Safe transaction', how: 'lowers the threshold to ' + w.threshold };
+    }
+    if (trigger === 'mined_success' || trigger === 'mined_failure') {
+      const ok = trigger === 'mined_success';
+      if (t.pending && !t.pending.implicit && chainSigners(w, t).length < w.threshold) return { error: 'Only ' + chainSigners(w, t).length + ' of ' + w.threshold + ' signatures validate on chain, so execTransaction reverts (GS026) and is never mined: use reverted.' };
+      const by = t.pending ? t.pending.by : 'kofi';
+      const mine = t.appPending === 'pending';
+      this.mine(w, t, ok, by);
+      if (mine) t.appPending = ok ? 'success' : 'failure';
+      return { actor: 'the chain', how: ok ? 'mines it with ExecutionSuccess' : 'mines it with ExecutionFailure' };
+    }
+    if (trigger === 'reverted' || trigger === 'dropped') {
+      t.pending = null;
+      if (t.appPending === 'pending') t.appPending = trigger;
+      return { actor: 'the chain', how: trigger === 'reverted' ? 'reverts the outer transaction' : 'drops it from the mempool' };
+    }
+    if (trigger === 'reorg') {
+      if (w.history.length) return { actor: 'the chain', how: 'reorgs the block out', restore: true };
+      // a frame that starts executed has no recorded history: undo the execution on the last used nonce
+      const n = w.nonce - 1;
+      w.txs.forEach((x) => { if (x.nonce === n && x.exec) x.exec = null; });
+      w.txs = w.txs.filter((x) => !(x.id === 'x' + n));
+      w.nonce = n;
+      return { actor: 'the chain', how: 'reorgs the block with the execution on nonce ' + n + ' out' };
+    }
+    return { error: 'Not simulated.' };
+  }
+  // the yaml rows for the selected transaction, each evaluated in the current world
+  transitionRows(w, t, app) {
+    const st = modelState(w, t);
+    const rows = TR.filter((r) => r.from === st);
+    return rows.map((r) => {
+      const name = TRIGGER_LABEL[r.trigger];
+      const ref = r.refs && r.refs.length ? ' (' + r.refs.join(', ') + ')' : '';
+      if (r.rejects) return { cls: 'lc-row lc-row--off', label: name + ' → refused' + ref, note: r.rejects + this.appHint(r.trigger, st, app), hasButton: false };
+      const w2 = clone(w);
+      const t2 = this.tx(w2, t.id);
+      const pre = {
+        signatures_held: chainSigners(w, t).length >= w.threshold,
+        nonce_is_next: t.nonce === w.nonce,
+        caller_completes_threshold: chainSigners(w, t).length === w.threshold - 1 && w.owners.some((o) => !chainSigners(w, t).includes(o)),
+      };
+      const eff = this.effect(r.trigger, w2, t2);
+      const after = eff.error ? null : svcSigners(w2, t2).length;
+      const post = { below_threshold: after != null && after < w2.threshold, threshold_met: after != null && after >= w2.threshold };
+      const conds = (r.when || []).map((c) => c + (c in pre ? (pre[c] ? ' ✓' : ' ✗') : (eff.error ? '' : post[c] ? ' ✓' : ' ✗')));
+      const ok = !eff.error && (r.when || []).every((c) => (c in pre ? pre[c] : post[c]));
+      const to = r.to === '@resume' ? 'the queue state it was in' : r.to;
+      const label = name + (conds.length ? ' [' + conds.join(', ') + ']' : '') + ' → ' + to + ref;
+      const note = (eff.error ? eff.error : ok ? eff.actor + ' ' + eff.how + '.' : 'Condition not met here.') + (r.notes ? ' ' + r.notes + '.' : '') + this.appHint(r.trigger, st, app);
+      return {
+        cls: ok ? 'lc-row' : 'lc-row lc-row--off', label, note, hasButton: true, disabled: !ok, button: 'Apply',
+        run: () => {
+          if (!ok) return;
+          if (eff.restore) { this.change((ww) => { const prev = ww.history[ww.history.length - 1]; Object.keys(ww).forEach((k) => delete ww[k]); Object.assign(ww, prev); }, 'event reorg (E27): the last execution is undone'); return; }
+          this.change((ww) => { this.effect(r.trigger, ww, this.tx(ww, t.id)); }, name + ': ' + eff.actor + ' ' + eff.how + ' → ' + to);
+        },
+      };
+    });
+  }
+  appHint(trigger, st, app) {
+    if (trigger === 'confirm_offchain') return app.canApprove ? ' In the app: Approve transaction.' : '';
+    if (trigger === 'execute') return app.canExecute && !app.executeDisabled ? ' In the app: Execute Safe transaction.' : '';
+    if (trigger === 'propose_signed') return app.canCreate ? ' In the app: New transaction → Sign and create (rebuilds the same content on the same nonce).' : '';
+    if (trigger === 'approve_hash') return ' The app never approves on chain.';
+    if (trigger === 'delete') return ' The app has no delete.';
+    if (trigger === 'propose_nested') return ' The app does not propose through an owner Safe.';
+    return '';
+  }
+
+  // ---------------------------------------------------------- the app's row for a transaction (safeTransactionVoting + list item)
+  appRow(w, t) {
+    const kit = window.GovUiKit;
+    const you = w.you;
+    const owner = isOwner(w, you.who);
+    const canAct = !you.connected || owner;
+    const rd = readiness(w, t);
+    const live = !t.exec && rd !== 'SUPERSEDED';
+    const signers = svcSigners(w, t);
+    const youConfirmed = you.connected && signers.includes(you.who);
+    const rejection = t.kind === 'rejection';
+    const rej = !rejection ? w.txs.find((x) => x.kind === 'rejection' && x.nonce === t.nonce && x.inService && !x.exec) : null;
+    const rejSigners = rej ? svcSigners(w, rej) : [];
+    const rejected = !!rej && you.connected && rejSigners.includes(you.who);
+    const n = w.owners.length;
+    const voteRows = {};
+    for (let k = 0; k < 4; k += 1) { voteRows['a' + k] = k < signers.length; voteRows['v' + k] = signers[k] ? { address: ADDR[signers[k]], name: NAME[signers[k]] } : {}; }
+    const c = content(t);
+    const when = Date.now() - t.queuedDays * DAY;
+    const action = rejection ? null : { type: 'Transfer', from: SAFE, to: c.to, data: c.data, value: '0', inputData: { function: 'transfer', contract: 'USD Coin', parameters: [{ name: 'to', type: 'address', value: c.recipient }, { name: 'value', type: 'uint256', value: c.amount }] } };
+    const pendingRow = !t.exec;
+    const awaiting = rd === 'AWAITING_APPROVALS';
+    const execState = rd === 'READY_TO_EXECUTE' || rd === 'WAITING_FOR_NONCE';
+    return Object.assign({}, voteRows, {
+      id: t.id,
+      icon: rejection ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : 'neutral',
+      identifier: ident(t),
+      description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+      statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
+      // the card reads the transaction from the queue and renders nothing once it is gone: executed, cancelled, or deleted and re-read
+      pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection, hasSimulation: !rejection,
+      progress: (signers.length / n) * 100, threshold: (w.threshold / n) * 100, showStatus: signers.length < w.threshold,
+      progressDescription: { value: signers.length, text: 'of ' + n + ' members' },
+      waiting: rd === 'WAITING_FOR_NONCE',
+      waitingTitle: 'This transaction is queued behind nonce ' + w.nonce + '.',
+      waitingText: 'It can be executed once the Safe reaches nonce ' + t.nonce + '.',
+      superseded: rd === 'SUPERSEDED',
+      rejQueued: !!rej && live,
+      rejQueuedText: rej ? 'It has ' + rejSigners.length + ' of ' + w.threshold + ' approvals. Nonce ' + t.nonce + ' can be used once, so this transaction can no longer be executed after the rejection is.' : '',
+      canApprove: awaiting && !youConfirmed && canAct, isApproved: awaiting && youConfirmed,
+      canExecute: execState && canAct, executeDisabled: rd === 'WAITING_FOR_NONCE',
+      canReject: canAct && !rejection && live && !rejected, rejected: canAct && !rejection && live && rejected,
+      approve: this.openSign(t.id), execute: this.openSign(t.id), reject: this.openReject(t.id),
+      voteCount: signers.length,
+      settings: [
+        { term: 'Safe address', definition: '0x515f…02e2', description: 'Safe 1.4.1', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } },
+        { term: 'Required confirmations', definition: w.threshold + ' of ' + n },
+        { term: 'Current Safe nonce', definition: String(w.nonce) },
+      ],
+      action, selector: rejection ? '0x' : c.data.slice(0, 10),
+      lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
+      execDate: kit.formatterUtils.formatDate(Date.now() - 3600000, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+      execBy: t.exec ? { address: ADDR[t.exec.by] || ADDR.kofi } : {},
+      execHash: hx('exec' + t.id + t.nonce),
+    });
+  }
+  reviewTx(t) {
+    const c = content(t);
+    const h = hashes(t);
+    return { nonceText: String(t.nonce), fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
+  }
+
+  // ---------------------------------------------------------- the panel's text for the selected transaction
+  panel(w, t, app, canCreate) {
+    const st = modelState(w, t);
+    const you = w.you;
+    const sv = svcSigners(w, t);
+    const ch = chainSigners(w, t);
+    const slot = slotOf(w, t.nonce);
+    const gaps = [];
+    let serviceLine;
+    if (t.exec && !t.exec.viaService) serviceLine = 'absent — it never held this transaction (E8); Aragon\'s backend still lists the execution, read from the Safe\'s ExecutionSuccess event';
+    else if (t.exec) serviceLine = 'executed, failed = ' + (!t.exec.ok) + ', txHash set';
+    else if (t.inService) serviceLine = 'queued, ' + sv.length + ' of ' + w.threshold + ' confirmations' + (sv.length ? ' (' + sv.map(nm).join(', ') + ')' : '') + (t.proposedBy ? '; proposedBy ' + nm(t.proposedBy) : '');
+    else if (t.removed) serviceLine = 'deleted — the row is gone' + (t.confs.length ? '; signature copies held: ' + t.confs.map((c) => nm(c.who)).join(', ') : '');
+    else serviceLine = 'absent';
+    const execLine = t.exec ? (t.exec.ok ? 'ExecutionSuccess' : 'ExecutionFailure') + ' by ' + nm(t.exec.by) : t.pending ? 'execTransaction sent by ' + nm(t.pending.by) + ', not mined' : 'not executed';
+    const chainLine = execLine + '; on-chain approvals: ' + (t.onchain.length ? t.onchain.map(nm).join(', ') : 'none') + '; valid for execution: ' + ch.length + ' of ' + w.threshold;
+    const slotLine = slot.state + (slot.state === 'CONSUMED' ? '' : t.nonce === w.nonce ? ', next' : ', waiting behind nonce ' + w.nonce) + (slot.members.length ? ' — ' + slot.members.map((m) => ident(m) + (m.kind === 'rejection' ? ' rejection' : m.id === t.id ? ' this one' : ' replacement')).join(', ') : '');
+    const acts = [];
+    if (app) {
+      if (app.canApprove) acts.push('Approve transaction');
+      if (app.isApproved) acts.push('Approved (disabled)');
+      if (app.canExecute) acts.push('Execute Safe transaction' + (app.executeDisabled ? ' (disabled)' : ''));
+      if (app.canReject) acts.push('Reject transaction');
+      if (app.rejected) acts.push('Rejection signed (disabled)');
+    }
+    let appLine;
+    if (!app) appLine = canCreate ? 'not listed; New transaction → Create Safe transaction dialog' : 'not listed';
+    else if (!t.inService && t.stale) appLine = 'listed from a stale page; ' + (acts.join(', ') || 'no action');
+    else appLine = 'row tagged ' + app.statusLabel + ' (readiness ' + readiness(w, t) + '); ' + (acts.length ? 'offers ' + acts.join(', ') : 'no action');
+    // gaps between the model and the app
+    if (!app && ['DRAFT', 'HASH_APPROVED_ONCHAIN', 'REMOVED_FROM_SERVICE'].includes(st)) gaps.push('The app lists only what Aragon\'s backend reads from the Safe service, so this transaction is not shown' + (st === 'DRAFT' ? '; the create dialog is its only view.' : '.'));
+    if (st === 'FAILED' && app) gaps.push('The app tags a failed execution "Executed" in the success colour, like a success; its execute dialog reports it as "The Safe transaction could not be executed." Nothing says the nonce was used.');
+    if (st === 'CANCELLED') gaps.push('Aragon\'s backend marks the transaction superseded once another one executes on its nonce and stops listing it: the app shows only the execution that used the nonce, and nothing says this transaction was cancelled.');
+    if (st === 'EXECUTION_PENDING' && t.pending && t.pending.by !== you.who) gaps.push('The execution is pending on ' + nm(t.pending.by) + '\'s client only; your app cannot see it and still offers Execute.');
+    if (st === 'AWAITING_CONFIRMATIONS' && app && app.canApprove && you.connected && ch.length === w.threshold - 1 && t.nonce === w.nonce) gaps.push('E16: the model lets you execute now, your confirmation implicit (msg.sender is an owner); the app only offers Approve transaction, then Execute.');
+    if (st === 'AWAITING_EXECUTION' && you.connected && isOwner(w, you.who) && !sv.includes(you.who)) gaps.push('E12: the model accepts your confirmation beyond the threshold; the app offers only Execute.');
+    if (st === 'AWAITING_EXECUTION' && you.connected && !isOwner(w, you.who)) gaps.push('E15: any account may execute; the app hides Execute from a connected non-owner.');
+    if (st === 'AWAITING_EXECUTION' && ch.length < w.threshold) gaps.push('A stored contract signature no longer validates on chain. The service and the app still count it, so the app offers Execute; the execution reverts (the dialog says "The Safe transaction could not be executed."; drawn from the source, the exact path of this revert is not verified).');
+    if (app && app.canReject && w.txs.some((x) => x.kind === 'rejection' && x.nonce === t.nonce && x.inService && !x.exec)) gaps.push('App bug: Reject transaction proposes the same rejection hash again. The service refuses it with 409, which the app treats as not definitive; reconciling finds none of your confirmations, so the dialog stays on "The result is not confirmed yet. Re-check before trying again." and Re-check never succeeds. Approve the rejection row instead.');
+    if (t.kind === 'replacement' && app) gaps.push('The app cannot create a replacement: it queues new transactions on the next free nonce. This one came from another Safe client.');
+    const dv = dimValues(w, t);
+    const vary = t.id === this.sit().focus ? this.sit().vary : [];
+    const dims = DIMS.map(([k, label]) => ({ cls: 'lc-dim' + (vary.includes(k) ? ' lc-dim--on' : ''), k: (vary.includes(k) ? '◆ ' : '') + label, v: dv[k] }));
+    return {
+      dims,
+      state: st, stateShort: STATES[st][0], stateSummary: STATES[st][1],
+      content: content(t).label,
+      nonceLine: t.nonce + ' (Safe nonce ' + w.nonce + ')',
+      serviceLine, chainLine, slotLine, appLine, gaps,
+      rows: this.transitionRows(w, t, Object.assign({ canCreate }, app || {})),
+    };
+  }
+
+  renderVals() {
+    const w = this.world();
+    const s = this.sit();
+    const you = w.you;
+    const rowsTx = w.txs.filter((x) => listed(x, w)).sort((a, b) => (!!a.exec - !!b.exec) || (a.exec ? b.nonce - a.nonce : a.nonce - b.nonce) || ((a.kind === 'rejection') - (b.kind === 'rejection')));
+    const rowViews = rowsTx.slice(0, 3).map((t) => this.appRow(w, t));
+    const show = {};
+    const out = {};
+    [0, 1, 2].forEach((k) => { show['r' + k] = !!rowViews[k]; out['r' + k] = rowViews[k] || {}; });
+    const selId = w.txs.some((x) => x.id === this.state.sel) ? this.state.sel : s.focus;
+    const selTx = this.tx(w, selId) || w.txs[0];
+    const focus = this.tx(w, s.focus);
+    const fst = modelState(w, focus);
+    // as useWorkspaceCreateTransactionAction: shown unless the connected wallet owns no Safe in view, whatever the transactions' states
+    const canCreate = !you.connected || isOwner(w, you.who);
+    const createsFocus = !focus.stale && ['DRAFT', 'HASH_APPROVED_ONCHAIN', 'REMOVED_FROM_SERVICE'].includes(fst);
+    const selApp = rowViews.find((r) => r.id === selTx.id) || null;
+    const openIdx = rowViews.findIndex((r) => r.id === selTx.id);
+    // the approve / execute dialog
+    const signTx = this.tx(w, this.state.signId) || focus;
+    const owner = isOwner(w, you.who);
+    const signCtx = {
+      inService: signTx.inService, connected: you.connected, notOwner: you.connected && !owner,
+      executed: !!signTx.exec, nonceConsumed: signTx.nonce < w.nonce,
+      alreadyConfirmed: you.connected && svcSigners(w, signTx).includes(you.who),
+      notReady: readiness(w, signTx) !== 'READY_TO_EXECUTE',
+      pendingExecution: !!signTx.appPending, pendingResult: signTx.appPending || 'pending',
+    };
+    let signOutcome = this.props.outcome || 'ok';
+    // signatures that no longer validate on chain: the app's pre-send check (isValidTransaction) answers REJECTED, nothing is sent, and the
+    // dialog says "The Safe transaction could not be executed." - the dialog's 'reverted' outcome shows that same state
+    if (this.state.signMode === 'execute' && chainSigners(w, signTx).length < w.threshold && ['ok', 'executionPending', 'innerFailure'].includes(signOutcome)) signOutcome = 'reverted';
+    // the create / reject dialog
+    const isRej = this.state.createKind === 'reject';
+    const cn = this.state.createNonce;
+    const createTx = isRej ? this.reviewTx(T({ kind: 'rejection', nonce: cn })) : this.state.createKind === 'new' ? this.reviewTx(T({ kind: 'other', nonce: cn })) : this.reviewTx(this.tx(w, this.state.createId) || focus);
+    const createCtx = {
+      connected: you.connected, notOwner: you.connected && !owner,
+      nonceUsed: isRej && cn < w.nonce,
+      conflict: isRej && w.txs.some((x) => x.kind === 'rejection' && x.nonce === cn && x.inService && !x.exec),
+    };
+    const chips = w.txs.map((x) => ({ label: ident(x) + ' ' + (x.kind === 'rejection' ? 'rejection' : x.kind === 'replacement' ? 'replacement' : 'transfer') + ' · ' + modelState(w, x), cls: 'lc-chip' + (x.id === selTx.id ? ' lc-chip--on' : ''), pick: () => this.setState({ sel: x.id }) }));
+    return Object.assign(out, {
+      yes: true, no: false, zero: 0, one: 1, six: 6, mdSize: { md: 'md' },
+      show, rowCount: rowViews.length, hasRows: rowViews.length > 0, noRows: rowViews.length === 0,
+      openRow: openIdx >= 0 ? 'r' + openIdx : 'r0',
+      canCreate, openCreate: this.openCreate,
+      emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
+      emptyList: { heading: 'No transactions found', description: 'This will show the transactions of this account when available.', objectIllustration: { object: 'ACTION' } },
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      rejIllustration: { object: 'SMART_CONTRACT' },
+      sit: { title: s.title, summary: s.summary, differs: s.differs },
+      safeLine: 'Northstar Council Safe, ' + w.threshold + ' of ' + w.owners.length + ' (' + w.owners.map(nm).join(', ') + '), nonce ' + w.nonce,
+      youLine: you.connected ? nm(you.who) + (isOwner(w, you.who) ? ', an owner' : ', not an owner') : 'no wallet connected (connects as ' + (this.props.connectAs === 'nonOwner' ? 'dmitri.eth, not an owner' : 'nadia.eth, an owner') + ')',
+      chips, sel: this.panel(w, selTx, selApp, canCreate && createsFocus && selTx.id === focus.id),
+      log: w.log.length ? w.log : ['Nothing has happened yet in this frame.'],
+      reset: this.reset,
+      alert: this.props.alert || '',
+      signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
+      signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
+      createOpen: this.state.createOpen, createTx, createRejection: isRej ? { nonce: cn } : undefined,
+      thresholdText: String(w.threshold), createOutcome: this.props.createOutcome || 'ok', createCtx,
+      createClose: this.createClose, created: this.created,
+    });
+  }
+}
+const st0 = modelState;
+</script>
+</body>
+</html>

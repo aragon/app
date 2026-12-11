@@ -16,10 +16,14 @@
 <helmet>
 <style>
 body{margin:0}
+.sf-review__alerts{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="sf-review">
+  <sc-if value="{{alert}}" hint-placeholder-val="{{false}}">
+    <div class="sf-review__alerts"><x-import component-from-global-scope="GovUiKit.AlertInline" message="{{alert.message}}" variant="{{alert.variant}}"></x-import></div>
+  </sc-if>
   <dl class="sf-dl">
     <div class="sf-row">
       <dt>Safe</dt>
@@ -40,24 +44,29 @@ body{margin:0}
           <div class="sf-row"><dt>Nonce</dt><dd>{{tx.nonceText}}</dd></div>
           <div class="sf-row"><dt>Safe tx gas</dt><dd>0</dd></div>
           <div class="sf-row"><dt>Base gas</dt><dd>0</dd></div>
-          <div class="sf-row"><dt>Gas price</dt><dd>0</dd></div>
-          <div class="sf-row"><dt>Gas token</dt><dd>0x0000…0000</dd></div>
-          <div class="sf-row"><dt>Refund receiver</dt><dd>0x0000…0000</dd></div>
+          <div class="sf-row"><dt>Gas price</dt><dd>{{gasPrice}}</dd></div>
+          <div class="sf-row"><dt>Gas token</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zeroAddress}}"></x-import></dd></div>
+          <div class="sf-row"><dt>Refund receiver</dt><dd><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{zeroAddress}}"></x-import></dd></div>
         </dl>
         <p class="sf-muted">Compare the domain hash and message hash below with the ones your hardware wallet shows. Matching values prove this screen sends what it displays; they cannot prove the transaction is safe.</p>
+        <sc-if value="{{hashPartial}}" hint-placeholder-val="{{false}}"><p class="sf-muted">The domain and message hashes are withheld because this Safe's version does not derive them exactly, so the device comparison cannot be completed here. The transaction hash below can still be checked with an external tool.</p></sc-if>
         <dl class="sf-dl sf-dl--tight">
+          <sc-if value="{{hashPair}}" hint-placeholder-val="{{true}}">
           <div class="sf-hash"><dt>Domain hash</dt><dd>{{tx.domainHash}}</dd></div>
           <div class="sf-hash"><dt>Message hash</dt><dd>{{tx.messageHash}}</dd></div>
-          <div class="sf-hash"><dt>Transaction hash</dt><dd>{{tx.safeTxHash}}</dd></div>
+          </sc-if>
+          <div class="sf-hash"><dt>{{hashLabel}}</dt><dd>{{tx.safeTxHash}}</dd></div>
         </dl>
         <div class="sf-muted">Tip: cross-check the transaction hash with an independent hash tool like <x-import component-from-global-scope="GovUiKit.Link" href="https://github.com/Cyfrin/safe-hash-rs" is-external="{{yes}}" show-url="{{no}}" text-class-name="type-supporting--compact-detail">Cyfrin's safe-hash</x-import>.</div>
         <ol class="sf-calls">
           <li class="sf-call">
             <div class="sf-call__head">
-              <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Tag" label="{{callTag.label}}" variant="{{callTag.variant}}"></x-import>
               <span class="sf-call__name">{{tx.fn}}</span>
             </div>
-            <span class="sf-muted">To {{toShort}}, {{tx.value}} wei</span>
+            <sc-if value="{{runsNothing}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="The address this delegate call targets holds no code, so this call executes nothing while the rest of the transaction still runs." variant="critical"></x-import></sc-if>
+            <span class="sf-muted">Call with {{value}} wei to</span>
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{to}}"></x-import>
             <span class="sf-mono">{{tx.data}}</span>
           </li>
         </ol>
@@ -67,12 +76,28 @@ body{margin:0}
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"$preview":{"width":432,"height":520}}'>
-// Review content of a Safe transaction (apps/app: modules/safe/components/safeTransactionReviewContent). Prop: tx (one entry of
-// the queue derived by SafeFlow: nonceText, fn, to, value, data, domainHash, messageHash, safeTxHash). Used by the review dialog
+<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"alert":{"editor":"enum","options":["","hashMismatch","versionMismatch","decoderDisagreement","hashUnverifiable","incompleteBatch","delegateTargetUnresolved","codelessDelegateCall","unrecognisedDelegateCall","gasRefund"],"default":""},"$preview":{"width":432,"height":520}}'>
+// Review content of a Safe transaction (apps/app: modules/safe/components/safeTransactionReviewContent). Props: tx (one entry of
+// the queue derived by SafeFlow: nonceText, fn, to, value, data, domainHash, messageHash, safeTxHash), alert (below). Used by the review dialog
 // and the approve/execute dialog. The details start collapsed, as in the app (state `open` is local).
-// Source-only: every warning variant (hash mismatch, version mismatch, decoder disagreement, incomplete batch, delegate calls,
-// gas refund) is not drawn: the sample transaction is a plain, verified call.
+// Prop alert: one of the review warnings the app shows above the Safe row (AlertInline, in the app's order), '' for none. Those
+// marked GATE block the dialog's primary action in the app (isPayloadMisdescribed); a parent reads REVIEW_ALERTS[alert].gate
+// (window.__safeReviewAlerts) to disable its button. One warning at a time is drawn; the app can show several together.
+// Each warning also draws what it implies in the details, as the app's data would: the three delegate-call warnings make the call a
+// "Delegate call" (critical Tag; codelessDelegateCall adds the call's "callRunsNothing" alert), gasRefund a gas price above zero, and
+// hashUnverifiable (a Safe version that cannot derive the hashes) drops the domain and message hashes for "hashComparisonPartial" and
+// labels the hash as the service's ("reportedSafeTxHash").
+const REVIEW_ALERTS = (window.__safeReviewAlerts = {
+  hashMismatch: { variant: 'critical', gate: true, message: "This transaction's fields do not match the hash it is stored under, so it cannot be signed." },
+  versionMismatch: { variant: 'critical', gate: true, message: 'This Safe reports version 1.4.1 onchain, but the service describing this transaction says 1.3.0. The two disagree about which Safe this is, so nothing can be signed here.' },
+  decoderDisagreement: { variant: 'critical', gate: true, message: "Two independent readings of this transaction's calls disagree about what it does - one of them is the remote decoder, which may be the wrong one - so it cannot be signed here." },
+  hashUnverifiable: { variant: 'warning', gate: false, message: 'The transaction hash could not be recomputed, so its fields could not be checked against it.' },
+  incompleteBatch: { variant: 'critical', gate: true, message: 'Part of this transaction could not be read. The calls below are not the whole transaction, so it cannot be signed here. Review it in the Safe app if you intend to approve it.' },
+  delegateTargetUnresolved: { variant: 'warning', gate: true, message: "The code at this delegate call's target could not be read, so whether the calls below would actually run is unknown. Nothing can be signed until that read succeeds — refresh to try again." },
+  codelessDelegateCall: { variant: 'critical', gate: true, message: 'This transaction delegate-calls an address that holds no code. It will use up a Safe nonce, report success, and run none of the calls listed below. Do not sign or execute it.' },
+  unrecognisedDelegateCall: { variant: 'warning', gate: false, message: "This transaction delegate-calls an address that is not a known Safe batching contract. A delegate call runs in the Safe's own context and can change its owners, threshold or code. Check the target before signing." },
+  gasRefund: { variant: 'warning', gate: false, message: 'This transaction pays a gas refund out of the Safe when it is executed. Check its gas price, gas token and refund receiver in the details before signing.' },
+});
 class Component extends DCLogic {
   state = { open: false };
   toggle = (o) => this.setState({ open: typeof o === 'boolean' ? o : !this.state.open });
@@ -81,7 +106,21 @@ class Component extends DCLogic {
     const to = tx.to || '';
     return {
       yes: true, no: false, zero: 0, tx, open: this.state.open, toggle: this.toggle,
-      toShort: to ? to.slice(0, 6) + '…' + to.slice(-4) : ''
+      to, value: tx.value != null ? String(tx.value) : '0',
+      alert: REVIEW_ALERTS[this.props.alert] || false,
+      ...this.implied(this.props.alert || ''),
+    };
+  }
+  implied(a) {
+    const delegate = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall'].includes(a);
+    const partial = a === 'hashUnverifiable';
+    return {
+      zeroAddress: '0x0000000000000000000000000000000000000000',
+      gasPrice: a === 'gasRefund' ? '1000000000' : '0',
+      callTag: delegate ? { label: 'Delegate call', variant: 'critical' } : { label: 'Call', variant: 'info' },
+      runsNothing: a === 'codelessDelegateCall',
+      hashPartial: partial, hashPair: !partial,
+      hashLabel: partial ? 'Transaction hash (reported by the service, not recomputed)' : 'Transaction hash',
     };
   }
 }

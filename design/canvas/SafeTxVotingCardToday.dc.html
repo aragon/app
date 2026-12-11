@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe transaction voting card (app today)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{v.progressDescription}}" show-status="{{v.showStatus}}" threshold-indicator="{{v.threshold}}" value="{{v.progress}}" variant="neutral"></x-import></x-import>
+<sc-if value="{{v.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{v.waitingTitle}}" variant="warning"><p>{{v.waitingText}}</p></x-import></div></sc-if>
+<sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
+<sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
+<div class="ws-sv-actions">
+<sc-if value="{{v.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
+<sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
+<sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
+<sc-if value="{{v.canReject}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
+<sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
+</div>
+</sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes"><x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Confirmations" items-count="{{v.voteCount}}" page-size="{{six}}" state="idle">
+<x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{v.a0}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{v.v0}}" vote-indicator="approve"></x-import></sc-if>
+<sc-if value="{{v.a1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{v.v1}}" vote-indicator="approve"></x-import></sc-if>
+<sc-if value="{{v.a2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{v.v2}}" vote-indicator="approve"></x-import></sc-if>
+<sc-if value="{{v.a3}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{v.v3}}" vote-indicator="approve"></x-import></sc-if>
+<sc-if value="{{v.a4}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{v.v4}}" vote-indicator="approve"></x-import></sc-if>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import></x-import></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.Details" settings="{{v.settings}}"></x-import>
+</x-import></x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"v":{"editor":null},"$preview":{"width":640,"height":420}}'>
+// APP TODAY: a frozen copy of SafeTxVotingCard.dc.html, kept as the app renders it now. Only the "Safe transaction life cycle — app today" page
+// mounts it, as the baseline the proposed design is compared with. Design in SafeTxVotingCard.dc.html, never here; catch-up keeps this copy in step
+// with the app, and once the proposed design ships it is copied over this file.
+// The voting card of a queued Safe transaction (apps/app: modules/safe/components/safeTransactionVoting), shared by every prototype
+// that lists Safe transactions (WsTransactions, SafeTxLifecycle), so a change here shows everywhere. Prop v: the row as the parent
+// derives it from the app's readiness (safeTransactionUtils.getApprovalReadiness) and canAct (!connected || isOwner):
+//   progress, threshold, progressDescription, showStatus (the Approval bar); waiting + waitingTitle/Text (queued behind a lower nonce);
+//   rejQueued + rejQueuedText (a rejection of this nonce is queued); canApprove / isApproved (awaiting approvals); canExecute +
+//   executeDisabled (ready, or waiting for its nonce); superseded (another transaction used the nonce); canReject / rejected (the
+//   rejection action, only beside a main action, as in the app); approve, execute, reject (handlers); a0..a4 + v0..v4 (confirmations,
+//   written out one per line for the list's count); voteCount; settings (the Settings tab).
+// The action row is drawn only when there is a main action, as the app's renderActions() != null.
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.v || {};
+    const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
+    return {
+      v, yes: true, six: 6,
+      showActions: main,
+      emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
+    };
+  }
+}
+</script>
+</body>
+</html>

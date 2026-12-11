@@ -2,8 +2,10 @@
 // Lays the canvas out from design/canvas-layout.json: writes the pages, every frame's position and the row titles
 // into design/canvas/canvas.json, keeping the file's other keys (title, design system record, creation stamp).
 //
-// The layout file lists only the prototypes, in rows, on the first page. Everything else is derived, so no part can
-// be left off the canvas or listed twice:
+// The layout file lists only the prototypes, in rows, on the first page, and optionally on further pages of prototypes
+// (`prototypePages`: { id, name, note?, partPage, rows }, laid out like the first page; their parts go in the Parts page
+// group named by `partPage`). An artboard may carry a `note`, written under its frame, and a `changelog`, a blue sticky
+// under the note that records the design changes made to that frame (date, what, why). Everything else is derived, so no part can be left off the canvas or listed twice:
 //   - a prototype's parts are the files it mounts with <dc-import>, followed recursively;
 //   - a part used by prototypes of more than one group goes in the "Shared" row (a page marked
 //     "reuses" does not count: the workspace mounts the DAOs' own pages);
@@ -20,6 +22,8 @@ const GAP_X = 80; // between frames in a row
 const TITLE = 300; // a row's title sits this far above its frames (the canvas asks for at least 223)
 const GAP_Y = 200; // between the tallest frame of a row and the next row's title
 const PER_ROW = 8; // parts per row before wrapping
+const NOTE_H = 260; // room under a frame for its note, in rows that have one
+const CHANGELOG_H = 260; // room under the note for the changelog, in rows that have one
 
 const layout = JSON.parse(
     fs.readFileSync(path.join(CANVAS, '..', 'canvas-layout.json'), 'utf8'),
@@ -31,9 +35,24 @@ const files = fs
     .filter((file) => file.endsWith('.dc.html'));
 const read = (file) => fs.readFileSync(path.join(CANVAS, file), 'utf8');
 
-const prototypes = layout.rows.flatMap((row) =>
-    row.artboards.map((board) => board.file),
+const prototypePages = [
+    { id: 'prototypes', name: 'Prototypes', note: layout.note, rows: layout.rows },
+    ...(layout.prototypePages ?? []),
+];
+const prototypes = prototypePages.flatMap((page) =>
+    page.rows.flatMap((row) => row.artboards.map((board) => board.file)),
 );
+// A further page's prototypes count as prototypes of the Parts page group it names.
+for (const page of prototypePages.slice(1)) {
+    const group = layout.partPages.find((entry) => entry.id === page.partPage);
+    if (group == null) {
+        die(`prototypePages ${page.id} names no partPages group: ${page.partPage}`);
+    }
+    group.prototypes = [
+        ...group.prototypes,
+        ...page.rows.flatMap((row) => row.artboards.map((board) => board.file)),
+    ];
+}
 const missing = prototypes.filter((file) => !files.includes(file));
 if (missing.length > 0) {
     die(
@@ -130,42 +149,70 @@ const slug = (text) =>
         .replace(/^-|-$/g, '')
         .slice(0, 30);
 
-// Page 1: the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
-let y = 0;
-for (const row of layout.rows) {
-    let x = 0;
-    for (const { file, title } of row.artboards) {
-        boards[file] = {
-            x,
-            y: y + TITLE,
-            w: 1440,
-            h: 900,
-            title,
-            page: 'prototypes',
-            expand: 'fill',
-            is_interactive: true,
+// The pages of prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
+for (const page of prototypePages) {
+    const prefix = page.id === 'prototypes' ? 'proto' : page.id;
+    let y = 0;
+    for (const row of page.rows) {
+        let x = 0;
+        for (const { file, title, note, changelog } of row.artboards) {
+            boards[file] = {
+                x,
+                y: y + TITLE,
+                w: 1440,
+                h: 900,
+                title,
+                page: page.id,
+                expand: 'fill',
+                is_interactive: true,
+            };
+            order.push(file);
+            if (note) {
+                notes[`${prefix}-note-${file.replace(/\.dc\.html$/, '')}`] = {
+                    x,
+                    y: y + TITLE + 900 + 40,
+                    w: 1440,
+                    text: note,
+                    page: page.id,
+                };
+            }
+            if (changelog) {
+                const hasNote = row.artboards.some((board) => board.note);
+                notes[`${prefix}-changelog-${file.replace(/\.dc\.html$/, '')}`] = {
+                    x,
+                    y: y + TITLE + 900 + 40 + (hasNote ? NOTE_H : 0),
+                    w: 1440,
+                    text: changelog,
+                    fill: 'blue',
+                    page: page.id,
+                };
+            }
+            x += 1440 + GAP_X;
+        }
+        notes[`${prefix}-${slug(row.title)}`] = {
+            x: 0,
+            y,
+            text: row.title,
+            kind: 'title1',
+            maxW: Math.min(Math.max(x - GAP_X, 1440), 8000),
+            page: page.id,
         };
-        order.push(file);
-        x += 1440 + GAP_X;
+        y +=
+            TITLE +
+            900 +
+            GAP_Y +
+            (row.artboards.some((board) => board.note) ? NOTE_H : 0) +
+            (row.artboards.some((board) => board.changelog) ? CHANGELOG_H : 0);
     }
-    notes[`proto-${slug(row.title)}`] = {
-        x: 0,
-        y,
-        text: row.title,
-        kind: 'title1',
-        maxW: Math.min(Math.max(x - GAP_X, 1440), 8000),
-        page: 'prototypes',
-    };
-    y += TITLE + 900 + GAP_Y;
-}
-if (layout.note) {
-    notes['proto-how-to'] = {
-        x: -560,
-        y: TITLE,
-        w: 440,
-        text: layout.note,
-        page: 'prototypes',
-    };
+    if (page.note) {
+        notes[`${prefix}-how-to`] = {
+            x: -560,
+            y: TITLE,
+            w: 440,
+            text: page.note,
+            page: page.id,
+        };
+    }
 }
 
 // The Parts page: one titled row per group of prototypes.
@@ -202,7 +249,7 @@ for (const group of partPages.filter((entry) => entry.files.length > 0)) {
 }
 
 canvas.pages = [
-    { id: 'prototypes', name: 'Prototypes' },
+    ...prototypePages.map(({ id, name }) => ({ id, name })),
     { id: 'parts', name: 'Parts' },
 ];
 canvas.boards = boards;
