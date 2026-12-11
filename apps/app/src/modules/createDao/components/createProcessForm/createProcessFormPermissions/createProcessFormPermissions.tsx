@@ -155,27 +155,39 @@ export const CreateProcessFormPermissions: React.FC<
                             objectIllustration={{ object: 'SETTINGS' }}
                         />
                     ) : (
-                        <InputContainer
-                            alert={fieldAlert}
-                            className="w-full"
-                            id="selectors"
-                            useCustomWrapper={true}
+                        // Named after the list, so a failed submit scrolls to the list's own error and focuses the list,
+                        // not its first row's Remove button.
+                        <fieldset
+                            className="m-0 w-full min-w-0 border-0 p-0"
+                            name="permissionSelectors"
+                            tabIndex={-1}
                         >
-                            {permissionSelectors.map((action, index) => (
-                                <SmartContractFunctionDataListItem.Structure
-                                    contractAddress={action.to}
-                                    contractName={action.inputData?.contract}
-                                    functionName={action.inputData?.function}
-                                    functionSelector={proposalActionUtils.actionToFunctionSelector(
-                                        action,
-                                    )}
-                                    key={action.id}
-                                    onRemove={() =>
-                                        removePermissionSelector(index)
-                                    }
-                                />
-                            ))}
-                        </InputContainer>
+                            <InputContainer
+                                alert={fieldAlert}
+                                className="w-full"
+                                id="selectors"
+                                useCustomWrapper={true}
+                            >
+                                {permissionSelectors.map((action, index) => (
+                                    <SmartContractFunctionDataListItem.Structure
+                                        contractAddress={action.to}
+                                        contractName={
+                                            action.inputData?.contract
+                                        }
+                                        functionName={
+                                            action.inputData?.function
+                                        }
+                                        functionSelector={proposalActionUtils.actionToFunctionSelector(
+                                            action,
+                                        )}
+                                        key={action.id}
+                                        onRemove={() =>
+                                            removePermissionSelector(index)
+                                        }
+                                    />
+                                ))}
+                            </InputContainer>
+                        </fieldset>
                     )}
                     <ActionComposer
                         daoId={daoId}
@@ -184,6 +196,7 @@ export const CreateProcessFormPermissions: React.FC<
                             ActionItemId.RAW_CALLDATA,
                         ]}
                         hideWalletConnect={true}
+                        layout="button"
                         onAddAction={addPermissionSelector}
                     />
                 </>

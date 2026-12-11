@@ -63,12 +63,13 @@ describe('<WizardRoot /> component', () => {
         return <WizardRoot {...completeProps} />;
     };
 
-    it('initializes the form with the default value and correct mode', () => {
+    it('initializes the form with the default value and correct mode, leaving the focus on errors to WizardForm', () => {
         const defaultValues = { key: 'value' };
         render(createTestComponent({ defaultValues }));
         expect(useFormSpy).toHaveBeenCalledWith({
             mode: 'onTouched',
             defaultValues,
+            shouldFocusError: false,
         });
     });
 

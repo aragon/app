@@ -5,6 +5,7 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWizardPageStepDropdownItem } from '@/shared/components/wizards/wizardPage';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import type { ICreateProposalFormData } from '../../components/createProposalForm';
 import { useCreateProposalFormContext } from '../../components/createProposalForm/createProposalFormProvider';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
@@ -47,7 +48,7 @@ export const useSimulateActionsDropdown = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
-    const { trigger, getValues } = useFormContext();
+    const { handleSubmit, getValues } = useFormContext();
     const { prepareActions } = useCreateProposalFormContext();
 
     const { tenderlySupport } = networkDefinitions[network];
@@ -61,34 +62,41 @@ export const useSimulateActionsDropdown = (
             return;
         }
 
-        // Prevent running simulation if the form is invalid.
-        const isValid = await trigger();
-        if (!isValid) {
-            return;
-        }
+        const simulate = async () => {
+            const actionsToSimulate =
+                (getValues('actions') as
+                    | ICreateProposalFormData['actions']
+                    | undefined) ?? [];
 
-        const actionsToSimulate =
-            (getValues('actions') as
-                | ICreateProposalFormData['actions']
-                | undefined) ?? [];
+            const processedActions =
+                await proposalActionPreparationUtils.prepareActions({
+                    actions: actionsToSimulate,
+                    prepareActions,
+                });
 
-        const processedActions =
-            await proposalActionPreparationUtils.prepareActions({
-                actions: actionsToSimulate,
-                prepareActions,
-            });
-
-        const dialogParams: ISimulateActionsDialogParams = {
-            network,
-            target,
-            actions: processedActions,
-            formId,
-            onSimulated,
+            const dialogParams: ISimulateActionsDialogParams = {
+                network,
+                target,
+                actions: processedActions,
+                formId,
+                onSimulated,
+            };
+            open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
         };
-        open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
+
+        // Validated as a submit is, so an invalid form shows its errors and scrolls to the first one, from the errors
+        // `handleSubmit` hands over (a `formState` read here would be the last render's, from before the validation).
+        await handleSubmit(simulate, (errors) =>
+            window.requestAnimationFrame(() =>
+                formErrorUtils.focusFirstError(
+                    errors,
+                    document.getElementById(formId) ?? document,
+                ),
+            ),
+        )();
     }, [
         target,
-        trigger,
+        handleSubmit,
         getValues,
         prepareActions,
         network,

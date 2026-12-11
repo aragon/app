@@ -4,7 +4,6 @@ import {
     formatterUtils,
     IconType,
     InputContainer,
-    InteractiveAncestorContext,
     NumberFormat,
     Toggle,
     ToggleGroup,
@@ -252,14 +251,14 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
             <Button
                 className="shrink-0"
                 iconRight={IconType.CHEVRON_DOWN}
+                // Names the asset field on the page, so a failed submit can scroll to it and focus it.
+                name={assetField.name}
                 onClick={handleOpenDialog}
                 onMouseDown={handleSelectMouseDown}
                 size={size}
                 variant={assetField.alert ? 'critical' : 'tertiary'}
             >
-                <InteractiveAncestorContext.Provider value={true}>
-                    <AssetInputToken token={assetField.value?.token} />
-                </InteractiveAncestorContext.Provider>
+                <AssetInputToken token={assetField.value?.token} />
             </Button>
         );
 

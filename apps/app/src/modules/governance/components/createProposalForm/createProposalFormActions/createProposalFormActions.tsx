@@ -97,7 +97,8 @@ export const CreateProposalFormActions: React.FC<
     const hasActions = actionsMerged.length > 0;
 
     return (
-        <div className="flex flex-col gap-y-section-wide">
+        // The composer's zone is the list's next item, at the cards' gap.
+        <div className="flex flex-col gap-related">
             <ProposalActionsEditList
                 actionsMerged={actionsMerged}
                 chainId={chainId}

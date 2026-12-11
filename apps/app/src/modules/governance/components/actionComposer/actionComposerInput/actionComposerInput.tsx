@@ -18,6 +18,7 @@ export const ActionComposerInput = forwardRef<
         excludeActionTypes,
         allowedActions,
         accountAddress,
+        entryItems,
         ...otherProps
     } = props;
 
@@ -52,6 +53,7 @@ export const ActionComposerInput = forwardRef<
               nativeItems,
               excludeActionTypes,
               accountAddress,
+              entryItems,
           });
 
     const handleActionSelected = (itemId: string, inputValue: string) => {
@@ -61,8 +63,11 @@ export const ActionComposerInput = forwardRef<
 
     return (
         <AutocompleteInput
+            activateFirstMatch={true}
             groups={groups}
             items={items}
+            keepMenuBelow={true}
+            keepOpenOnSelect={true}
             onChange={handleActionSelected}
             placeholder={t('app.governance.actionComposer.input.placeholder')}
             ref={ref}

@@ -12,6 +12,8 @@ export enum ActionItemId {
     CUSTOM_ACTION = 'CUSTOM_ACTION',
     ADD_CONTRACT = 'ADD_CONTRACT',
     RAW_CALLDATA = 'RAW_CALLDATA',
+    CONNECT_APP = 'CONNECT_APP',
+    UPLOAD_ACTIONS = 'UPLOAD_ACTIONS',
 }
 
 export interface IGetActionBaseParams {
@@ -54,7 +56,7 @@ export interface IGetCustomActionParams extends IGetActionBaseParams {
 export interface IGetActionItemsParams
     extends IGetCustomActionParams,
         IGetNativeActionItemsParams,
-        Pick<IActionComposerInputProps, 'excludeActionTypes'> {}
+        Pick<IActionComposerInputProps, 'excludeActionTypes' | 'entryItems'> {}
 
 export interface IGetAllowedActionBaseParams extends IGetActionBaseParams {
     /**

@@ -81,6 +81,8 @@ export const WizardRoot = <TFormData extends FieldValues = FieldValues>(
     const formMethods = useForm<TFormData>({
         mode: 'onTouched',
         defaultValues,
+        // `WizardForm` focuses the first error in page order itself (`formErrorUtils`).
+        shouldFocusError: false,
     });
     const { formState, reset, control } = formMethods;
 

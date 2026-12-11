@@ -38,6 +38,9 @@ export const AutocompleteInput = forwardRef<
         selectItemLabel,
         keepInputOnSelect = false,
         defaultInputValue = '',
+        keepOpenOnSelect = false,
+        activateFirstMatch = false,
+        keepMenuBelow = false,
         ...otherProps
     } = props;
 
@@ -45,74 +48,10 @@ export const AutocompleteInput = forwardRef<
     const [inputValue, setInputValue] = useState(defaultInputValue);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-    const updateOpenState = (open: boolean) => {
-        setIsOpen(open);
-        onOpenChange?.(open);
-    };
-
-    const handleItemSelected = (item: IAutocompleteInputItem) => {
-        updateOpenState(false);
-
-        if (!keepInputOnSelect) {
-            setInputValue('');
-        }
-
-        onChange?.(item.id, inputValue);
-    };
-
-    const {
-        inputProps: autocompleteInputProps,
-        floatingMenuProps,
-        getMenuItemProps,
-        context,
-    } = useAutocompleteProps({
-        isOpen,
-        onOpenChange: updateOpenState,
-        activeIndex,
-        setActiveIndex,
-        inputRef: ref,
-    });
-
-    const {
-        onFocus: onInputFocus,
-        onKeyDown: onInputKeyDown,
-        ...otherAutocompleteInputProps
-    } = autocompleteInputProps;
-
-    const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const rawValue = event.target.value;
-        const sanitizedValue = sanitizePlainText(rawValue);
-        const shouldPreserveTrailingSpace =
-            sanitizedValue.length > 0 && /\s$/.test(rawValue);
-        setInputValue(
-            shouldPreserveTrailingSpace ? `${sanitizedValue} ` : sanitizedValue,
-        );
-        setActiveIndex(0);
-    };
-
-    const handleInputFocus = (event: FocusEvent<HTMLInputElement>) => {
-        updateOpenState(true);
-        onInputFocus?.(event);
-        onFocus?.(event);
-    };
-
-    const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        onInputKeyDown!(event);
-        onKeyDown?.(event);
-
-        const selectedItem =
-            activeIndex != null ? processedItems[activeIndex] : undefined;
-
-        if (event.key === 'Enter' && selectedItem != null) {
-            handleItemSelected(selectedItem);
-            event.preventDefault(); // Prevent default submit behaviour on enter press
-        }
-    };
-
     const getGroupById = (id?: string): IAutocompleteInputGroup | undefined =>
         groups?.find((group) => group.id === id);
 
-    const filterItem = (item: IAutocompleteInputItem) => {
+    const matchesQuery = (item: IAutocompleteInputItem, query: string) => {
         const { groupId, name, info } = item;
         const {
             name: groupName,
@@ -127,20 +66,115 @@ export const AutocompleteInput = forwardRef<
             ...(indexData ?? []),
         ];
 
-        return (
-            searchStrings.some((stringValue) =>
-                stringValue?.toLowerCase().includes(inputValue.toLowerCase()),
-            ) || item.alwaysVisible
+        return searchStrings.some((stringValue) =>
+            stringValue?.toLowerCase().includes(query.toLowerCase()),
         );
     };
 
-    const processedItems: IAutocompleteInputItemIndex[] = items
-        .filter((item) => !item.hidden)
-        .filter(filterItem)
-        .sort((itemOne, itemTwo) =>
-            itemTwo.groupId ? (itemOne.groupId ? 0 : -1) : 1,
-        )
-        .map((item, index) => ({ ...item, index }));
+    const getProcessedItems = (query: string): IAutocompleteInputItemIndex[] =>
+        items
+            .filter((item) => !item.hidden)
+            .filter((item) => matchesQuery(item, query) || item.alwaysVisible)
+            // Items with no group first, each part in its list order.
+            .sort(
+                (itemOne, itemTwo) =>
+                    (itemOne.groupId ? 1 : 0) - (itemTwo.groupId ? 1 : 0),
+            )
+            .map((item, index) => ({ ...item, index }));
+
+    // The item Enter selects first: with `activateFirstMatch`, the first one the search matches, else the first one.
+    const getStartIndex = (query: string) => {
+        if (!activateFirstMatch || query === '') {
+            return 0;
+        }
+
+        const index = getProcessedItems(query).findIndex((item) =>
+            matchesQuery(item, query),
+        );
+
+        return Math.max(index, 0);
+    };
+
+    // With `activateFirstMatch`, an open menu always has an active item: the one the user moved to, else the start one.
+    const currentIndex =
+        activeIndex ??
+        (activateFirstMatch && isOpen ? getStartIndex(inputValue) : null);
+
+    const updateOpenState = (open: boolean) => {
+        setIsOpen(open);
+        onOpenChange?.(open);
+    };
+
+    const keepsMenuOpen = (item: IAutocompleteInputItem) =>
+        keepOpenOnSelect && !item.closesMenu;
+
+    const handleItemSelected = (item: IAutocompleteInputItem) => {
+        if (keepsMenuOpen(item)) {
+            setInputValue('');
+            setActiveIndex(activateFirstMatch ? null : 0);
+        } else {
+            updateOpenState(false);
+
+            if (!keepInputOnSelect) {
+                setInputValue('');
+            }
+        }
+
+        onChange?.(item.id, inputValue);
+    };
+
+    const {
+        inputProps: autocompleteInputProps,
+        floatingMenuProps,
+        getMenuItemProps,
+        context,
+    } = useAutocompleteProps({
+        isOpen,
+        onOpenChange: updateOpenState,
+        activeIndex: currentIndex,
+        setActiveIndex,
+        inputRef: ref,
+        keepMenuBelow,
+    });
+
+    const {
+        onFocus: onInputFocus,
+        onKeyDown: onInputKeyDown,
+        ...otherAutocompleteInputProps
+    } = autocompleteInputProps;
+
+    const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const rawValue = event.target.value;
+        const sanitizedValue = sanitizePlainText(rawValue);
+        const shouldPreserveTrailingSpace =
+            sanitizedValue.length > 0 && /\s$/.test(rawValue);
+        const value = shouldPreserveTrailingSpace
+            ? `${sanitizedValue} `
+            : sanitizedValue;
+        setInputValue(value);
+        setActiveIndex(activateFirstMatch ? null : 0);
+    };
+
+    const handleInputFocus = (event: FocusEvent<HTMLInputElement>) => {
+        updateOpenState(true);
+        onInputFocus?.(event);
+        onFocus?.(event);
+    };
+
+    const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        onInputKeyDown!(event);
+        onKeyDown?.(event);
+
+        const selectedItem =
+            currentIndex != null ? processedItems[currentIndex] : undefined;
+
+        if (event.key === 'Enter' && selectedItem != null) {
+            handleItemSelected(selectedItem);
+            event.preventDefault(); // Prevent default submit behaviour on enter press
+        }
+    };
+
+    const processedItems = getProcessedItems(inputValue);
 
     const groupedItems = Object.groupBy(
         processedItems,
@@ -188,14 +222,21 @@ export const AutocompleteInput = forwardRef<
                     >
                         {groupedItems[groupId]?.map((item) => (
                             <AutocompleteInputItem
-                                isActive={activeIndex === item.index}
+                                isActive={currentIndex === item.index}
                                 item={item}
                                 key={item.id}
                                 // Use onMouseDown instead of onClick to make sure the callback is called before any
                                 // onBlur callback which might hide the autocomplete input and prevent the
                                 // handleItemSelected callback from being fired
                                 {...getMenuItemProps(item.index, {
-                                    onMouseDown: () => handleItemSelected(item),
+                                    onMouseDown: (event) => {
+                                        // Keeps the focus in the input when the menu stays open.
+                                        if (keepsMenuOpen(item)) {
+                                            event.preventDefault();
+                                        }
+
+                                        handleItemSelected(item);
+                                    },
                                 })}
                             />
                         ))}

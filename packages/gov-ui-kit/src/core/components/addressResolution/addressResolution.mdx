@@ -35,10 +35,9 @@ const entries = new Map([[addressEntryKey(address, 0), [{ label: 'Treasury', sou
   reject when the lookup fails: the last answer stays, and the address is asked again when it is next shown after a
   minute. A timeout counts as a failure. While the first lookup of an address runs, it is loading, up to the 10 second
   limit if the RPC hangs.
-- **`onEdit`**: turns on the button on the right of every address popover header: the pen, "Rename", when you have a
-  name for the address (your workspace) on this network or on all networks, else the plus, "Name this address". The
-  button goes away with the popover (`popover={false}`). An unnamed address is titled "Unnamed address", with the plus
-  beside it.
+- **`onEdit`**: turns on the button on the right of every address popover header: the pen, "Edit name", whether you
+  have a name for the address or not. The button goes away with the popover (`popover={false}`). An unnamed address is
+  titled "Unnamed address", with the pen beside it.
 - **`renderAvatar(address, chainId)`**: the avatar of the address left of its popover title, drawn by the app (the
   kit's core has none of its own). No avatar without it.
 - **`buildExplorerUrl(address, chainId)`**: links the full address in the popover to its block explorer page on the

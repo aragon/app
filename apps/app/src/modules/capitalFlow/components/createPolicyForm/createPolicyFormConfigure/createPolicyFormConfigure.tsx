@@ -36,10 +36,11 @@ export const CreatePolicyFormConfigure: React.FC<
         });
     };
 
-    const { value: selectedStrategy, alert } = useFormField<
-        ICreatePolicyFormData,
-        'strategy'
-    >('strategy', {
+    const {
+        value: selectedStrategy,
+        alert,
+        ref: strategyRef,
+    } = useFormField<ICreatePolicyFormData, 'strategy'>('strategy', {
         label: t('app.capitalFlow.createPolicyForm.configure.strategy.label'),
         rules: {
             required: true,
@@ -77,6 +78,8 @@ export const CreatePolicyFormConfigure: React.FC<
             label={t(
                 'app.capitalFlow.createPolicyForm.configure.strategy.label',
             )}
+            // The field's element, so a failed submit scrolls here and focuses its button.
+            ref={strategyRef}
             useCustomWrapper={true}
         >
             {selectedStrategy == null ? (

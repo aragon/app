@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as ReactHookForm from 'react-hook-form';
 import { generateFormContext, generateWizardContext } from '@/shared/testUtils';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import * as WizardProvider from '../wizardProvider';
 import { type IWizardFormProps, WizardForm } from './wizardForm';
@@ -137,5 +138,43 @@ describe('<WizardForm /> component', () => {
         await expect(
             userEvent.click(screen.getByRole('button')),
         ).resolves.toBeUndefined();
+    });
+
+    it('scrolls to and focuses the first error of the form, after the errors render, when the submit is invalid', async () => {
+        const errors = { title: { type: 'required', message: '' } };
+        const focusFirstErrorSpy = jest
+            .spyOn(formErrorUtils, 'focusFirstError')
+            .mockImplementation(() => undefined);
+        const requestFrameSpy = jest
+            .spyOn(window, 'requestAnimationFrame')
+            .mockImplementation((callback) => {
+                callback(0);
+                return 0;
+            });
+        const handleSubmit = jest.fn(
+            (_valid: unknown, onInvalid: (errors: unknown) => void) => () =>
+                onInvalid(errors),
+        );
+        useFormContextSpy.mockReturnValue(
+            generateFormContext({
+                handleSubmit:
+                    handleSubmit as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
+            }),
+        );
+        render(
+            createTestComponent({
+                children: <Button type="submit" />,
+                name: 'wizard-form',
+            }),
+        );
+
+        await userEvent.click(screen.getByRole('button'));
+
+        expect(focusFirstErrorSpy).toHaveBeenCalledWith(
+            errors,
+            screen.getByRole('form'),
+        );
+        focusFirstErrorSpy.mockRestore();
+        requestFrameSpy.mockRestore();
     });
 });

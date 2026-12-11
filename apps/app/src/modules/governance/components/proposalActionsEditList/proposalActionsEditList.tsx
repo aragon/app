@@ -35,13 +35,18 @@ const noOpActionsChange = () => undefined;
 
 /**
  * Renders the editable list of proposal actions shared by the proposal and
- * direct-execute action editors.
+ * direct-execute action editors. With no actions it renders nothing: the
+ * composer's "Add action" zone stands in its place.
  */
 export const ProposalActionsEditList: React.FC<
     IProposalActionsEditListProps
 > = (props) => {
     const { actionsMerged, customActionComponents, chainId, getArrayControls } =
         props;
+
+    if (actionsMerged.length === 0) {
+        return null;
+    }
 
     const expandedActions = actionsMerged
         .map((action) => action.fieldId)
