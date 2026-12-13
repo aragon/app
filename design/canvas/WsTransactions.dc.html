@@ -341,8 +341,8 @@ body{margin:0}
 // and the account decide which rows render. Each row is written out at the start of the line in its own <sc-if> (a false <sc-if>
 // renders nothing, a true one is one child): the kit's pagination counts the list's direct children, so "x of y" follows the filters.
 // The toggles that would lead to an empty list are hidden, as the app does (and the whole group with fewer than two types).
-// Rows: a transfer is an accordion item that expands to the transferred asset; a DAO execution of Meridian opens the transaction detail
-// dialog (DaoTransactionDetailDialog); the Northstar execution (NSP-2) links to the block explorer. Row titles carry the account: an execution
+// Rows: a transfer is an accordion item that expands to the transferred asset; a DAO execution of Meridian expands to its execution
+// details; the Northstar execution (NSP-2) links to the block explorer. Row titles carry the account: an execution
 // reads "<DAO name> <proposal key>", a transfer "Received at <account>" / "Sent from <account>"
 // with; a pending transaction of the Northstar Council Safe (NCS-5..7, from the shell's `safe` prop) is an accordion row that expands to its voting card
 // (SafeTransactionVoting: a Card with the Breakdown / Votes / Settings tabs, Breakdown = approval progress + the queued-behind-nonce alert + Approve / Approved /

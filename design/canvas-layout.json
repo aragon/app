@@ -121,7 +121,8 @@
             "prototypes": [
                 "SafeFlow.dc.html",
                 "SafeTransactionFlow.dc.html"
-            ]
+            ],
+            "reuses": true
         },
         {
             "id": "parts-create",
