@@ -4,12 +4,14 @@ import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useTranslations } from '../../../../shared/components/translationsProvider';
 import { WizardPage } from '../../../../shared/components/wizards/wizardPage';
+import { ActionsFooterTools } from '../../components/actionsFooterTools';
 import {
     CreateExecuteActionsForm,
     type IExecuteActionsFormData,
 } from '../../components/createExecuteActionsForm';
 import type { SimulateActionsTarget } from '../../dialogs/simulateActionsDialog';
-import { useSimulateActionsDropdown } from '../../hooks/useSimulateActionsDropdown';
+import { useProposalActionsEditor } from '../../hooks/useProposalActionsEditor';
+import { useSimulateActions } from '../../hooks/useSimulateActions';
 import {
     CreateExecuteActionsWizardStep,
     createExecuteActionsWizardId,
@@ -45,11 +47,13 @@ export const CreateExecuteActionsPageClientSteps: React.FC<
         [address, daoAddress],
     );
 
-    const simulateDropdownItems = useSimulateActionsDropdown({
+    const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: createExecuteActionsWizardId,
     });
+    // One instance of the actions, for the editor and for the More menu of the footer.
+    const editor = useProposalActionsEditor({ daoId });
 
     return (
         <WizardPage.Step
@@ -58,13 +62,21 @@ export const CreateExecuteActionsPageClientSteps: React.FC<
                 `app.governance.createExecuteActionsPage.steps.${CreateExecuteActionsWizardStep.ACTIONS}.description`,
             )}
             disableNext={actions?.length ? undefined : true}
-            nextDropdownItems={simulateDropdownItems}
+            footerTools={
+                <ActionsFooterTools
+                    editor={editor}
+                    simulate={simulate}
+                    simulateLabel={t(
+                        'app.governance.simulateActionsDialog.simulate',
+                    )}
+                />
+            }
             title={t(
                 `app.governance.createExecuteActionsPage.steps.${CreateExecuteActionsWizardStep.ACTIONS}.title`,
             )}
             {...actionsStep}
         >
-            <CreateExecuteActionsForm.Actions daoId={daoId} />
+            <CreateExecuteActionsForm.Actions daoId={daoId} editor={editor} />
         </WizardPage.Step>
     );
 };

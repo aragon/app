@@ -9,7 +9,7 @@ import type { IProposalActionData } from '@/modules/governance/components/create
 import { TransferAssetAction } from '@/modules/governance/components/createProposalForm/createProposalFormActions/proposalActions/transferAssetAction';
 import { UpdateDaoMetadataAction } from '@/modules/governance/components/createProposalForm/createProposalFormActions/proposalActions/updateDaoMetadataAction';
 import * as CreateProposalProvider from '@/modules/governance/components/createProposalForm/createProposalFormProvider';
-import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
+import { useSimulateActions } from '@/modules/governance/hooks/useSimulateActions';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
@@ -26,7 +26,7 @@ import { WizardPageStep } from './wizardPageStep';
 
 // The step's footer with the real kit dropdown, wizard form and simulate hook: what the create proposal, execute
 // actions and Safe transaction wizards render on their Add actions step.
-describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', () => {
+describe('<WizardPageStep /> errors from Simulate and from the submit button', () => {
     const formId = 'wizard-form';
     const scrollIntoView = jest.fn();
     const originalGetClientRects = Element.prototype.getClientRects;
@@ -74,7 +74,7 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
     const ActionsStep: React.FC<{ children?: React.ReactNode }> = ({
         children = <Fields />,
     }) => {
-        const nextDropdownItems = useSimulateActionsDropdown({
+        const simulate = useSimulateActions({
             network: Network.ETHEREUM_MAINNET,
             target: { type: 'plugin', pluginAddress: '0xplugin' },
             formId,
@@ -83,9 +83,13 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
         return (
             <WizardPageStep
                 description="Add the actions"
+                footerTools={
+                    <button onClick={() => void simulate?.()} type="button">
+                        Simulate
+                    </button>
+                }
                 id="actions"
                 meta={{ name: 'Actions' }}
-                nextDropdownItems={nextDropdownItems}
                 order={0}
                 title="Add actions"
             >
@@ -114,29 +118,21 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
             </GukModulesProvider>,
         );
 
-    const pick = async (item: RegExp) => {
-        await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
-        await userEvent.click(
-            await screen.findByRole('menuitem', { name: item }),
-        );
-    };
+    const pick = (name: string) =>
+        userEvent.click(screen.getByRole('button', { name }));
 
-    it.each([
-        ['Skip simulation', /skipSimulation/],
-        ['Simulate', /simulateActionsDialog.simulate/],
-    ])(
-        '%s with errors closes the menu fully, then scrolls to and focuses the first error',
-        async (_, item) => {
+    it.each(['Publish', 'Simulate'])(
+        '%s with errors scrolls to and focuses the first error',
+        async (name) => {
             renderWizard();
 
-            await pick(item);
+            await pick(name);
 
             await waitFor(() =>
                 expect(
                     screen.getByRole('textbox', { name: 'Amount' }),
                 ).toHaveFocus(),
             );
-            expect(screen.queryByRole('menu')).not.toBeInTheDocument();
             expect(scrollIntoView.mock.contexts).toContain(
                 screen.getByRole('textbox', { name: 'Amount' }),
             );
@@ -148,7 +144,7 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         renderWizard();
 
-        await pick(/simulateActionsDialog.simulate/);
+        await pick('Simulate');
 
         await waitFor(() =>
             expect(
@@ -230,7 +226,7 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
         it('Simulate on an empty transfer scrolls to its amount field and focuses the asset "Select" button', async () => {
             renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
 
-            await pick(/simulateActionsDialog.simulate/);
+            await pick('Simulate');
 
             const select = screen.getByRole('button', {
                 name: /assetInput.token.trigger/,
@@ -274,7 +270,7 @@ describe('<WizardPageStep /> errors from the Simulate / Skip simulation menu', (
                 { actions: [emptySetMetadata] },
             );
 
-            await pick(/simulateActionsDialog.simulate/);
+            await pick('Simulate');
 
             const name = screen.getByRole('textbox', {
                 name: /metadata.name.label/,

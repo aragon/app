@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { safeActionComposerUtils } from '@/actions/safe';
+import { ActionsFooterTools } from '@/modules/governance/components/actionsFooterTools';
 import {
     CreateExecuteActionsForm,
     type IExecuteActionsFormData,
@@ -16,8 +17,9 @@ import type {
     ISimulatedActions,
     SimulateActionsTarget,
 } from '@/modules/governance/dialogs/simulateActionsDialog';
+import { useProposalActionsEditor } from '@/modules/governance/hooks/useProposalActionsEditor';
 import { useProposalActionsPreset } from '@/modules/governance/hooks/useProposalActionsPreset';
-import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
+import { useSimulateActions } from '@/modules/governance/hooks/useSimulateActions';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
@@ -91,13 +93,15 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
         () => ({ type: 'safe', safeAddress }),
         [safeAddress],
     );
-    const simulateDropdownItems = useSimulateActionsDropdown({
+    const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: safeCreateTransactionWizardId,
         onSimulated,
     });
 
+    // One instance of the actions, for the editor and for the More menu of the footer.
+    const editor = useProposalActionsEditor();
     return (
         <WizardPage.Step
             compactFooter={true}
@@ -105,7 +109,13 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.description`,
             )}
             disableNext={actions?.length ? undefined : true}
-            nextDropdownItems={simulateDropdownItems}
+            footerTools={
+                <ActionsFooterTools
+                    editor={editor}
+                    simulate={simulate}
+                    simulateLabel={t(`${translationKey}.simulate`)}
+                />
+            }
             title={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.title`,
             )}
@@ -116,7 +126,9 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
             <ProposalActionsEditor
                 accountActions={accountActions}
                 accountAddress={safeAddress}
+                editor={editor}
                 network={network}
+                showMoreMenu={false}
             />
         </WizardPage.Step>
     );

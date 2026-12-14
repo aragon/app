@@ -1,7 +1,6 @@
-import { Button, Dropdown, Heading, IconType } from '@aragon/gov-ui-kit';
+import { Button, Heading, IconType } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
-import { useState } from 'react';
-import { flushSync } from 'react-dom';
+import type { ReactNode } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWizardStepProps,
@@ -9,21 +8,6 @@ import {
     useWizardFooter,
     Wizard,
 } from '../../wizard';
-
-export interface IWizardPageStepDropdownItem {
-    /**
-     * Label of the dropdown item.
-     */
-    label: string;
-    /**
-     * ID of the form to trigger the submit for.
-     */
-    formId?: string;
-    /**
-     * Function triggered on dropdown item click.
-     */
-    onClick?: () => void;
-}
 
 export interface IWizardPageStepProps extends IWizardStepProps {
     /**
@@ -35,13 +19,13 @@ export interface IWizardPageStepProps extends IWizardStepProps {
      */
     description: string;
     /**
-     * Instead of "Next" button, render a dropdown with given items.
-     */
-    nextDropdownItems?: IWizardPageStepDropdownItem[];
-    /**
      * Disables the next button when set to true.
      */
     disableNext?: boolean;
+    /**
+     * More buttons of the step, shown left of its next button.
+     */
+    footerTools?: ReactNode;
     /**
      * Puts Back and Next one section gap (40px on desktop) under the content, not a layout gap: for a step that ends
      * with a large zone of its own, such as the "Add action" zone of the action composer.
@@ -56,9 +40,9 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
         description,
         children,
         className,
-        nextDropdownItems,
         disableNext = false,
         compactFooter = false,
+        footerTools,
         ...otherProps
     } = props;
 
@@ -67,15 +51,6 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
     const { hasPrevious } = useWizardContext();
     const { submitLabel, submitVariant, onPreviousClick, submitHelpText } =
         useWizardFooter();
-
-    // The menu is controlled so a pick always closes it. A submit item keeps it open while it submits the form, so the
-    // menu closes one frame later, at once (`flushSync`): its content, which holds the focus and blocks the page around
-    // it while it is shown, is gone before a failed submit scrolls to and focuses the first error.
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const closeMenuAfterPick = () =>
-        window.requestAnimationFrame(() =>
-            flushSync(() => setIsMenuOpen(false)),
-        );
 
     return (
         <Wizard.Step
@@ -109,32 +84,8 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                         >
                             {t('app.shared.wizardPage.step.back')}
                         </Button>
-                        {nextDropdownItems != null &&
-                        nextDropdownItems.length > 0 ? (
-                            <Dropdown.Container
-                                disabled={disableNext}
-                                label={submitLabel}
-                                onOpenChange={setIsMenuOpen}
-                                open={isMenuOpen}
-                                size="lg"
-                                variant={submitVariant}
-                            >
-                                {nextDropdownItems.map(
-                                    ({ label, onClick, formId }) => (
-                                        <Dropdown.Item
-                                            formId={formId}
-                                            key={label}
-                                            onClick={() => {
-                                                closeMenuAfterPick();
-                                                onClick?.();
-                                            }}
-                                        >
-                                            {label}
-                                        </Dropdown.Item>
-                                    ),
-                                )}
-                            </Dropdown.Container>
-                        ) : (
+                        <div className="flex flex-row gap-related">
+                            {footerTools}
                             <Button
                                 disabled={disableNext}
                                 iconRight={IconType.CHEVRON_RIGHT}
@@ -144,7 +95,7 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                             >
                                 {submitLabel}
                             </Button>
-                        )}
+                        </div>
                     </div>
                     {submitHelpText && (
                         <p className="text-right type-supporting--compact-meta text-surface-secondary">

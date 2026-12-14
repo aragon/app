@@ -8,11 +8,11 @@ import * as CreateProposalProvider from '../../components/createProposalForm/cre
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
 import {
-    type IUseSimulateActionsDropdownParams,
-    useSimulateActionsDropdown,
-} from './useSimulateActionsDropdown';
+    type IUseSimulateActionsParams,
+    useSimulateActions,
+} from './useSimulateActions';
 
-describe('useSimulateActionsDropdown hook', () => {
+describe('useSimulateActions hook', () => {
     const action = { to: '0xto', data: '0xdata', value: '0' };
 
     const useFormContextSpy = jest.spyOn(ReactHookForm, 'useFormContext');
@@ -60,11 +60,9 @@ describe('useSimulateActionsDropdown hook', () => {
             await (errors == null ? onValid({}) : onInvalid?.(errors));
         };
 
-    const renderTestHook = (
-        params?: Partial<IUseSimulateActionsDropdownParams>,
-    ) =>
+    const renderTestHook = (params?: Partial<IUseSimulateActionsParams>) =>
         renderHook(() =>
-            useSimulateActionsDropdown({
+            useSimulateActions({
                 network: Network.ETHEREUM_MAINNET,
                 target: { type: 'plugin', pluginAddress: '0xplugin' },
                 formId: 'wizardId',
@@ -88,16 +86,9 @@ describe('useSimulateActionsDropdown hook', () => {
         expect(result.current).toBeUndefined();
     });
 
-    it('returns the simulate and skip-simulation items when watched actions exist on a supported network', () => {
-        useFormContextSpy.mockReturnValue(
-            generateFormContext({
-                getValues: jest.fn().mockReturnValue([]),
-            }),
-        );
-        const { result } = renderTestHook({ formId: 'wizardId' });
-        expect(result.current).toHaveLength(2);
-        expect(result.current?.[0].onClick).toBeDefined();
-        expect(result.current?.[1].formId).toEqual('wizardId');
+    it('returns the simulate action when actions exist on a supported network', () => {
+        const { result } = renderTestHook();
+        expect(result.current).toEqual(expect.any(Function));
     });
 
     it('does not open the dialog when the form is invalid', async () => {
@@ -112,7 +103,7 @@ describe('useSimulateActionsDropdown hook', () => {
             }),
         );
         const { result } = renderTestHook();
-        await result.current?.[0].onClick?.();
+        await result.current?.();
         expect(open).not.toHaveBeenCalled();
     });
 
@@ -140,7 +131,7 @@ describe('useSimulateActionsDropdown hook', () => {
         );
         const { result } = renderTestHook();
 
-        await result.current?.[0].onClick?.();
+        await result.current?.();
 
         expect(focusFirstErrorSpy).toHaveBeenCalledWith(errors, form);
         form.remove();
@@ -173,7 +164,7 @@ describe('useSimulateActionsDropdown hook', () => {
             prepareActionsSpy.mockResolvedValue(preparedActions);
 
             const { result } = renderTestHook({ target, formId: 'execId' });
-            await result.current?.[0].onClick?.();
+            await result.current?.();
 
             await waitFor(() =>
                 expect(open).toHaveBeenCalledWith(

@@ -12,6 +12,7 @@ import {
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import * as useDownloadProposalActionsHook from '../../../hooks/useDownloadProposalActions';
+import { useProposalActionsEditor } from '../../../hooks/useProposalActionsEditor';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import {
     CreateProposalFormActions,
@@ -69,10 +70,18 @@ describe('<CreateProposalFormActions /> component', () => {
         getDaoPluginsSpy.mockReset();
     });
 
-    const createTestComponent = (
-        props?: Partial<ICreateProposalFormActionsProps>,
+    // The wizard step holds the actions of the form, as on the create proposal page.
+    const WithEditor = (
+        props: Omit<ICreateProposalFormActionsProps, 'editor'>,
     ) => {
-        const completeProps: ICreateProposalFormActionsProps = {
+        const editor = useProposalActionsEditor({ daoId: props.daoId });
+        return <CreateProposalFormActions {...props} editor={editor} />;
+    };
+
+    const createTestComponent = (
+        props?: Partial<Omit<ICreateProposalFormActionsProps, 'editor'>>,
+    ) => {
+        const completeProps = {
             daoId: 'test',
             pluginAddress: '0x123',
             ...props,
@@ -82,7 +91,7 @@ describe('<CreateProposalFormActions /> component', () => {
             <GukModulesProvider>
                 <FormWrapper>
                     <ImportedContractAbisProvider>
-                        <CreateProposalFormActions {...completeProps} />
+                        <WithEditor {...completeProps} />
                     </ImportedContractAbisProvider>
                 </FormWrapper>
             </GukModulesProvider>

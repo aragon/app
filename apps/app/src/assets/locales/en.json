@@ -2548,7 +2548,6 @@
         "error": "There was an error simulating the actions. Please try again later.",
         "limitReached": "Simulation limit reached for now. Try again later or continue without it.",
         "simulate": "Simulate actions",
-        "skipSimulation": "Skip simulation",
         "title": "Simulate actions",
         "unavailable": "Simulation is not available right now. Try again later or continue without it."
       },
@@ -4087,6 +4086,7 @@
             "description": "Add actions to the transaction that can be executed only once enough owners approve it. They will execute in the order listed on this page."
           }
         },
+        "simulate": "Simulate transaction",
         "submitLabel": "Create transaction"
       },
       "safeCreateTransactionDialog": {

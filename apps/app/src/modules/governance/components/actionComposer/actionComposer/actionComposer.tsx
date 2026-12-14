@@ -3,7 +3,6 @@
 import {
     AlertInline,
     Button,
-    Dropdown,
     IconType,
     invariant,
     type ProposalActionComponent,
@@ -40,6 +39,7 @@ import {
     type IDecodedActionsAccount,
     proposalActionsImportExportUtils,
 } from '../../../utils/proposalActionsImportExportUtils';
+import { ActionsMoreMenu } from '../../actionsMoreMenu';
 import type { IProposalActionData } from '../../createProposalForm';
 import { useImportedContractAbis } from '../../importedContractAbisProvider';
 import {
@@ -656,33 +656,12 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     );
 
     const renderDropdown = () => (
-        <Dropdown.Container
-            constrainContentWidth={false}
-            customTrigger={
-                <Button
-                    className="w-fit shrink-0"
-                    iconRight={IconType.DOTS_VERTICAL}
-                    size="md"
-                    variant="tertiary"
-                >
-                    {t('app.governance.actionComposer.moreActions')}
-                </Button>
-            }
-        >
-            <Dropdown.Item
-                disabled={isPinning}
-                onClick={() => onDownloadActions?.()}
-            >
-                {isPinning
-                    ? t('app.governance.actionComposer.downloadPinning')
-                    : hasPinErrors
-                      ? t('app.governance.actionComposer.retry')
-                      : t('app.governance.actionComposer.downloadAsJSON')}
-            </Dropdown.Item>
-            <Dropdown.Item onClick={() => onRemoveAllActions?.()}>
-                {t('app.governance.actionComposer.removeAllActions')}
-            </Dropdown.Item>
-        </Dropdown.Container>
+        <ActionsMoreMenu
+            hasPinErrors={hasPinErrors}
+            isPinning={isPinning}
+            onDownloadActions={onDownloadActions!}
+            onRemoveAllActions={onRemoveAllActions!}
+        />
     );
 
     // With no actions, a large zone in place of the empty list; with actions, a slim row as the list's next item, with
