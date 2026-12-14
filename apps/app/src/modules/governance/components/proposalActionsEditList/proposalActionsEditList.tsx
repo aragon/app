@@ -67,7 +67,6 @@ export const ProposalActionsEditList: React.FC<
                         <ProposalActions.Item<IProposalActionData>
                             action={action}
                             actionCount={actionsMerged.length}
-                            actionFunctionSelector={functionSelector}
                             arrayControls={getArrayControls(index)}
                             CustomComponent={
                                 customActionComponents[action.type] ??

@@ -124,7 +124,6 @@ export const TransactionExecutionActions: React.FC<
                     return (
                         <ProposalActions.Item<IProposalActionData>
                             action={action as IProposalActionData}
-                            actionFunctionSelector={functionSelector}
                             CustomComponent={customActionView?.componentDetails}
                             chainId={chainId}
                             key={key}
