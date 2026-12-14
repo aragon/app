@@ -102,6 +102,21 @@ class BigIntUtils {
     };
 
     /**
+     * Like `parseUnits`, but never throws: a value that is not an amount (such as "1abc") gives `undefined`. For what a
+     * field holds while it is being edited, read during render.
+     */
+    parseAmount = (
+        value: string | null | undefined,
+        decimals: number,
+    ): bigint | undefined => {
+        try {
+            return this.parseUnits(value, decimals);
+        } catch {
+            return undefined;
+        }
+    };
+
+    /**
      * Parses a scientific notation string (e.g. "1.5e+25", "-3e10") directly into BigInt
      * without going through Number, preserving full precision for the significant digits.
      * Returns null when the value is not scientific notation or its exponent is out of range.

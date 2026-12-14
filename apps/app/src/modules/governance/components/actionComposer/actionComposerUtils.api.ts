@@ -96,3 +96,18 @@ export interface IGetDaoActionsParams extends IGetActionBaseParams {
      */
     permissions?: IDaoPermission[];
 }
+
+export interface IBuildDefaultActionTransferParams {
+    /**
+     * Token to lock the transfer to; any asset can be picked when omitted.
+     */
+    token?: string;
+    /**
+     * The only recipient the transfer may go to: shown, and not changeable.
+     */
+    receiver?: string;
+    /**
+     * Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
+     */
+    from?: string;
+}

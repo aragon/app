@@ -18,10 +18,11 @@ import {
     useState,
 } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { formatUnits } from 'viem';
+import { formatUnits, maxUint256 } from 'viem';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { bigIntUtils } from '@/shared/utils/bigIntUtils';
 import type { IAsset } from '../../api/financeService';
 import { FinanceDialogId } from '../../constants/financeDialogId';
 import type { IAssetSelectionDialogParams } from '../../dialogs/assetSelectionDialog';
@@ -96,6 +97,18 @@ export interface IAssetInputProps {
 
 const valuePercentages = ['0', '25', '50', '75', '100'] as const;
 
+// An amount sent on chain is a uint256 in the token's smallest unit: a larger one can't be sent. The max of the field,
+// the balance, may not be known yet to catch it.
+const fitsUint256 = (value?: string, decimals?: number) => {
+    if (decimals == null) {
+        return true;
+    }
+
+    const units = bigIntUtils.parseAmount(value, decimals);
+
+    return units != null && units <= maxUint256;
+};
+
 export const AssetInput: React.FC<IAssetInputProps> = (props) => {
     const {
         fetchAssetsParams,
@@ -139,7 +152,9 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                       ? undefined
                       : assetField.value?.amount,
                   min: minAmount,
-                  validate: (value) => Number.parseFloat(value ?? '') > 0,
+                  validate: (value) =>
+                      Number.parseFloat(value ?? '') > 0 &&
+                      fitsUint256(value, assetField.value?.token.decimals),
               },
         fieldPrefix,
     });

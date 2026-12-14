@@ -19,10 +19,9 @@ const presetActions: Record<
 > = {
     // The "Transfer" item of the composer, asset not picked.
     transfer: (accountAddress) => [
-        actionComposerUtils.buildDefaultActionTransfer(
-            undefined,
-            accountAddress,
-        ),
+        actionComposerUtils.buildDefaultActionTransfer({
+            from: accountAddress,
+        }),
     ],
 };
 

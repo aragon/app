@@ -14,6 +14,10 @@ import type { ITransferAssetFormData } from './transferAssetFormDefinitions';
 export interface ITransferAssetFormProps
     extends Pick<IAssetInputProps, 'disableAssetField' | 'fieldPrefix'> {
     /**
+     * Shows the recipient without letting it change, for a transfer that may only go to one recipient.
+     */
+    disableReceiverField?: boolean;
+    /**
      * Address of the sender to fetch the asset list from.
      */
     sender: string;
@@ -28,7 +32,13 @@ export interface ITransferAssetFormProps
 }
 
 export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
-    const { assetListParams, network, fieldPrefix, disableAssetField } = props;
+    const {
+        assetListParams,
+        network,
+        fieldPrefix,
+        disableAssetField,
+        disableReceiverField,
+    } = props;
 
     const { t } = useTranslations();
 
@@ -65,6 +75,7 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
                 )}
                 value={receiverInput}
                 {...receiverField}
+                disabled={disableReceiverField}
             />
             <AssetInput
                 disableAssetField={disableAssetField}

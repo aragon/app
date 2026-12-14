@@ -1,11 +1,14 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import * as ReactHookForm from 'react-hook-form';
+import { parseUnits, zeroAddress } from 'viem';
 import { Network } from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, generateFormContext } from '@/shared/testUtils';
 import { formErrorUtils } from '@/shared/utils/formErrorUtils';
+import { ProposalActionType } from '../../api/governanceService';
 import * as CreateProposalProvider from '../../components/createProposalForm/createProposalFormProvider';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import { expectTransferRule } from '../../testUtils';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
 import {
     type IUseSimulateActionsParams,
@@ -13,6 +16,8 @@ import {
 } from './useSimulateActions';
 
 describe('useSimulateActions hook', () => {
+    const { prepareActions: realPrepareActions } =
+        proposalActionPreparationUtils;
     const action = { to: '0xto', data: '0xdata', value: '0' };
 
     const useFormContextSpy = jest.spyOn(ReactHookForm, 'useFormContext');
@@ -49,17 +54,6 @@ describe('useSimulateActions hook', () => {
         prepareActionsSpy.mockReset();
     });
 
-    // `handleSubmit` as react-hook-form runs it: the valid callback, or the invalid one with the errors.
-    const submitWith =
-        (errors?: Record<string, unknown>) =>
-        (
-            onValid: (values: unknown) => unknown,
-            onInvalid?: (errors: unknown) => unknown,
-        ) =>
-        async () => {
-            await (errors == null ? onValid({}) : onInvalid?.(errors));
-        };
-
     const renderTestHook = (params?: Partial<IUseSimulateActionsParams>) =>
         renderHook(() =>
             useSimulateActions({
@@ -86,57 +80,134 @@ describe('useSimulateActions hook', () => {
         expect(result.current).toBeUndefined();
     });
 
-    it('returns the simulate action when actions exist on a supported network', () => {
+    it('returns the simulate action when watched actions exist on a supported network', () => {
         const { result } = renderTestHook();
         expect(result.current).toEqual(expect.any(Function));
     });
 
-    it('does not open the dialog when the form is invalid', async () => {
+    // A real form: one required field of the first action, and one outside the actions (the title).
+    const renderWithForm = (params: {
+        actions: Record<string, unknown>[];
+        emptyRequired?: 'action' | 'title';
+    }) => {
+        const actualForm =
+            jest.requireActual<typeof ReactHookForm>('react-hook-form');
+        useFormContextSpy.mockImplementation(actualForm.useFormContext);
+        useWatchSpy.mockImplementation(actualForm.useWatch as never);
+        const Wrapper: React.FC<{ children?: React.ReactNode }> = (props) => {
+            const form = ReactHookForm.useForm({
+                defaultValues: { actions: params.actions, title: '' },
+            });
+            return (
+                <ReactHookForm.FormProvider {...form}>
+                    <form id="wizardId">
+                        {params.emptyRequired === 'action' && (
+                            <input
+                                {...form.register(
+                                    'actions.0.receiver' as 'title',
+                                    {
+                                        required: true,
+                                    },
+                                )}
+                            />
+                        )}
+                        {params.emptyRequired === 'title' && (
+                            <input
+                                {...form.register('title', { required: true })}
+                            />
+                        )}
+                    </form>
+                    {props.children}
+                </ReactHookForm.FormProvider>
+            );
+        };
+        return renderHook(
+            () =>
+                useSimulateActions({
+                    network: Network.ETHEREUM_MAINNET,
+                    target: { type: 'plugin', pluginAddress: '0xplugin' },
+                    formId: 'wizardId',
+                }),
+            { wrapper: Wrapper },
+        );
+    };
+
+    it('does not simulate, and takes the user to the first error, while an action is incomplete', async () => {
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
-        useFormContextSpy.mockReturnValue(
-            generateFormContext({
-                getValues: jest.fn().mockReturnValue([action]),
-                handleSubmit: jest.fn(
-                    submitWith({ actions: [] }),
-                ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
-            }),
-        );
-        const { result } = renderTestHook();
-        await result.current?.();
-        expect(open).not.toHaveBeenCalled();
-    });
-
-    it('scrolls to and focuses the first error of the wizard form, from the errors handleSubmit hands over, when the form is invalid', async () => {
-        const errors = { actions: [{ amount: { type: 'required' } }] };
-        const form = document.createElement('form');
-        form.id = 'wizardId';
-        document.body.appendChild(form);
         const focusFirstErrorSpy = jest
             .spyOn(formErrorUtils, 'focusFirstError')
             .mockImplementation(() => undefined);
-        const requestFrameSpy = jest
-            .spyOn(window, 'requestAnimationFrame')
-            .mockImplementation((callback) => {
-                callback(0);
-                return 0;
-            });
-        useFormContextSpy.mockReturnValue(
-            generateFormContext({
-                getValues: jest.fn().mockReturnValue([action]),
-                handleSubmit: jest.fn(
-                    submitWith(errors),
-                ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
-            }),
+        const { result } = renderWithForm({
+            actions: [action],
+            emptyRequired: 'action',
+        });
+
+        await act(async () => {
+            await result.current?.();
+        });
+
+        expect(open).not.toHaveBeenCalled();
+        await waitFor(() =>
+            expect(focusFirstErrorSpy).toHaveBeenCalledWith(
+                {
+                    actions: [
+                        {
+                            receiver: expect.objectContaining({
+                                type: 'required',
+                            }),
+                        },
+                    ],
+                },
+                document.getElementById('wizardId'),
+            ),
         );
-        const { result } = renderTestHook();
-
-        await result.current?.();
-
-        expect(focusFirstErrorSpy).toHaveBeenCalledWith(errors, form);
-        form.remove();
         focusFirstErrorSpy.mockRestore();
-        requestFrameSpy.mockRestore();
+    });
+
+    // Simulating is not submitting: only the actions are checked.
+    it('simulates even when a field outside the actions is invalid', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        prepareActionsSpy.mockResolvedValue([action as never]);
+        const { result } = renderWithForm({
+            actions: [action],
+            emptyRequired: 'title',
+        });
+
+        await act(async () => {
+            await result.current?.();
+        });
+
+        await waitFor(() => expect(open).toHaveBeenCalled());
+    });
+
+    it('simulates each transfer as the call it commits to', async () => {
+        prepareActionsSpy.mockImplementation(realPrepareActions);
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const receiver = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+        const transfer = {
+            type: ProposalActionType.TRANSFER,
+            to: zeroAddress,
+            value: '0',
+            data: '0x',
+            asset: { token: { address: zeroAddress, decimals: 18 } },
+            receiver: { address: receiver },
+            amount: '2',
+        };
+        const { result } = renderWithForm({ actions: [transfer] });
+
+        await act(async () => {
+            await result.current?.();
+        });
+
+        await waitFor(() => expect(open).toHaveBeenCalled());
+        const [[, { params }]] = open.mock.calls;
+        expectTransferRule(params.actions[0], {
+            receiver,
+            amount: parseUnits('2', 18),
+        });
     });
 
     it.each([
@@ -156,9 +227,7 @@ describe('useSimulateActions hook', () => {
             useFormContextSpy.mockReturnValue(
                 generateFormContext({
                     getValues: jest.fn().mockReturnValue([action]),
-                    handleSubmit: jest.fn(
-                        submitWith(),
-                    ) as unknown as ReactHookForm.UseFormHandleSubmit<ReactHookForm.FieldValues>,
+                    trigger: jest.fn().mockResolvedValue(true),
                 }),
             );
             prepareActionsSpy.mockResolvedValue(preparedActions);

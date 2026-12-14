@@ -25,7 +25,8 @@ export interface IProposalActionsDecoderProps extends ComponentProps<'div'> {
      * Defines the behaviour of the decoder:
      * - READ: Displays the values as disabled using the values on the action property;
      * - EDIT: Displays the values as editable and updates the values on the form context;
-     * - WATCH: Displays the values as disabled but each value listens to the changes on the form context;
+     * - WATCH: Displays the values of the given action as disabled, the action being the live value of the form (which
+     *   may be derived for display);
      * @default READ
      */
     mode?: ProposalActionsDecoderMode;

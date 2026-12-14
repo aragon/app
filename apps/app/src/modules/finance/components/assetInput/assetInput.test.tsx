@@ -6,7 +6,7 @@ import { parseUnits } from 'viem';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { generateAsset, generateToken } from '@/modules/finance/testUtils';
 import * as DialogProvider from '@/shared/components/dialogProvider';
-import { generateDialogContext } from '@/shared/testUtils';
+import { FormWrapper, generateDialogContext } from '@/shared/testUtils';
 import {
     AssetInput,
     type IAssetInputFormData,
@@ -24,52 +24,90 @@ describe('<AssetInput /> component', () => {
         useDialogContextSpy.mockReset();
     });
 
-    let form: UseFormReturn<IAssetInputFormData>;
+    const createTestComponent = (
+        props?: Partial<IAssetInputProps>,
+        defaultValues?: Record<string, unknown>,
+    ) => (
+        <GukModulesProvider>
+            <FormWrapper defaultValues={defaultValues}>
+                <AssetInput {...props} />
+            </FormWrapper>
+        </GukModulesProvider>
+    );
 
-    const Host: React.FC<IAssetInputProps & { withoutAsset?: boolean }> = (
-        props,
-    ) => {
-        const { withoutAsset, ...inputProps } = props;
-        form = useForm<IAssetInputFormData>({
-            defaultValues: {
-                asset: withoutAsset
-                    ? undefined
-                    : generateAsset({
-                          token: generateToken({ decimals: 18 }),
-                          amount: '10',
-                      }),
-            },
+    it('says a token must be picked first while none is, its amount read-only', () => {
+        render(createTestComponent());
+
+        const amount = screen.getByPlaceholderText(
+            'app.finance.assetInput.selectTokenFirst',
+        );
+        expect(amount).toHaveAttribute('readonly');
+    });
+
+    it('shows no amount while no token is picked, so the hint is not hidden by a value such as 0', () => {
+        render(createTestComponent(undefined, { amount: '0' }));
+
+        expect(
+            screen.getByPlaceholderText(
+                'app.finance.assetInput.selectTokenFirst',
+            ),
+        ).toHaveValue(null);
+    });
+
+    it('keeps the plain placeholder when the token is locked', () => {
+        render(createTestComponent({ disableAssetField: true }));
+
+        expect(screen.getByPlaceholderText('0')).toBeDisabled();
+        expect(
+            screen.queryByPlaceholderText(
+                'app.finance.assetInput.selectTokenFirst',
+            ),
+        ).not.toBeInTheDocument();
+    });
+
+    describe('with a percentage selection', () => {
+        let form: UseFormReturn<IAssetInputFormData>;
+
+        const Host: React.FC<IAssetInputProps> = (props) => {
+            form = useForm<IAssetInputFormData>({
+                defaultValues: {
+                    asset: generateAsset({
+                        token: generateToken({ decimals: 18 }),
+                        amount: '10',
+                    }),
+                },
+            });
+
+            return (
+                <GukModulesProvider>
+                    <FormProvider {...form}>
+                        <AssetInput {...props} />
+                    </FormProvider>
+                </GukModulesProvider>
+            );
+        };
+
+        it('keeps the amount the user types, once the form re-renders', async () => {
+            const user = userEvent.setup();
+            render(
+                <Host
+                    disableAssetField={true}
+                    hideMax={true}
+                    percentageSelection={{
+                        totalBalance: parseUnits('10', 18),
+                        tokenDecimals: 18,
+                    }}
+                />,
+            );
+            const amount = screen.getByRole('spinbutton');
+            expect(amount).toHaveValue(10);
+
+            await user.clear(amount);
+            await user.type(amount, '5');
+
+            expect(amount).toHaveValue(5);
+            expect(form.getValues('amount')).toEqual('5');
         });
-
-        return (
-            <GukModulesProvider>
-                <FormProvider {...form}>
-                    <AssetInput {...inputProps} />
-                </FormProvider>
-            </GukModulesProvider>
-        );
-    };
-
-    it('keeps the amount the user types with a percentage selection, once the form re-renders', async () => {
-        const user = userEvent.setup();
-        render(
-            <Host
-                disableAssetField={true}
-                hideMax={true}
-                percentageSelection={{
-                    totalBalance: parseUnits('10', 18),
-                    tokenDecimals: 18,
-                }}
-            />,
-        );
-        const amount = screen.getByRole('spinbutton');
-        expect(amount).toHaveValue(10);
-
-        await user.clear(amount);
-        await user.type(amount, '5');
-
-        expect(amount).toHaveValue(5);
-        expect(form.getValues('amount')).toEqual('5');
     });
 
     it('opens the token list on a click on the amount while no token is picked', async () => {
@@ -77,12 +115,11 @@ describe('<AssetInput /> component', () => {
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         render(
-            <Host
-                fetchAssetsParams={{
+            createTestComponent({
+                fetchAssetsParams: {
                     queryParams: { daoId: 'ethereum-mainnet-0x1' },
-                }}
-                withoutAsset={true}
-            />,
+                },
+            }),
         );
 
         await user.click(screen.getByRole('spinbutton'));

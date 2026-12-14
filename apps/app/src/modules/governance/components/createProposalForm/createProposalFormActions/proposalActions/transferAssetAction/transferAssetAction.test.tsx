@@ -1,12 +1,20 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import type { ReactNode } from 'react';
+import {
+    FormProvider,
+    type UseFormReturn,
+    useForm,
+    useWatch,
+} from 'react-hook-form';
 import { encodeFunctionData, erc20Abi, parseUnits, zeroAddress } from 'viem';
 import * as wagmi from 'wagmi';
 import * as financeService from '@/modules/finance/api/financeService';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { generateToken } from '@/modules/finance/testUtils';
+import { expectTransferRule } from '@/modules/governance/testUtils';
+import { proposalActionPreparationUtils } from '@/modules/governance/utils/proposalActionPreparationUtils';
 import * as daoService from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -49,7 +57,7 @@ describe('<TransferAssetAction /> component', () => {
     // (see normalizeTransferAction): placeholder 18-decimals token, amount '0'
     // and the real wei amount stored in rawAmount until decimals are fetched.
     const generateImportedAction = () => ({
-        type: 'TRANSFER',
+        type: 'Transfer',
         to: tokenAddress,
         value: BigInt(0),
         data: originalData,
@@ -133,6 +141,15 @@ describe('<TransferAssetAction /> component', () => {
     };
 
     let getFormValues: any;
+    let triggerForm: () => Promise<boolean>;
+
+    // What the action commits to (publish, simulate, download, execute): the form holds only what the user picked.
+    const committedCall = async () => {
+        const [call] = await proposalActionPreparationUtils.prepareActions({
+            actions: [getFormValues('actions.0')],
+        });
+        return call;
+    };
 
     const Host = (props: {
         initialAction: Record<string, unknown>;
@@ -142,6 +159,7 @@ describe('<TransferAssetAction /> component', () => {
             defaultValues: { actions: [props.initialAction] },
         });
         getFormValues = methods.getValues;
+        triggerForm = () => methods.trigger();
         return (
             <GukModulesProvider>
                 <FormProvider {...methods}>
@@ -161,7 +179,7 @@ describe('<TransferAssetAction /> component', () => {
 
     // Action shape the composer adds from its transfer item, before any asset is picked.
     const generateNewTransferAction = (extra?: Record<string, unknown>) => ({
-        type: 'TRANSFER',
+        type: 'Transfer',
         from: '',
         to: zeroAddress,
         value: BigInt(0),
@@ -171,6 +189,7 @@ describe('<TransferAssetAction /> component', () => {
         ...extra,
     });
 
+    // A new transfer has no asset selected yet.
     const openAssetSelection = async () =>
         userEvent.click(
             screen.getByRole('button', {
@@ -234,24 +253,28 @@ describe('<TransferAssetAction /> component', () => {
         });
     });
 
-    it('names a transfer without a picked asset after the native currency of the network', () => {
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultLoading() as ReturnType<
-                typeof daoService.useDao
-            >,
-        );
-        const network = daoService.Network.POLYGON_MAINNET;
+    it('starts a new transfer with no asset', () => {
+        render(createTestComponent(generateNewTransferAction()));
+
+        expect(getFormValues('actions.0').asset).toBeUndefined();
+    });
+
+    it('selects the native currency for a transfer locked to it, with no token contract read', () => {
         render(
             createTestComponent(
                 generateNewTransferAction({
-                    from: '0x3333333333333333333333333333333333333333',
+                    type: 'TransferActionLocked',
+                    lockedToken: zeroAddress,
+                    daoId: 'dao-test',
                 }),
-                networkDefinitions[network].id,
             ),
         );
 
-        expect(getFormValues('actions.0').inputData.contract).toEqual(
-            networkDefinitions[network].nativeCurrency.name,
+        expect(getFormValues('actions.0').asset.token).toEqual(
+            expect.objectContaining({ address: zeroAddress, decimals: 18 }),
+        );
+        expect(useTokenSpy).not.toHaveBeenCalledWith(
+            expect.objectContaining({ enabled: true }),
         );
     });
 
@@ -277,7 +300,7 @@ describe('<TransferAssetAction /> component', () => {
         consoleErrorSpy.mockRestore();
     });
 
-    it('initializes an imported action when token data is cached at mount', () => {
+    it('initializes an imported action when token data is cached at mount', async () => {
         useTokenSpy.mockReturnValue({
             data: resolvedToken,
             isLoading: false,
@@ -288,13 +311,12 @@ describe('<TransferAssetAction /> component', () => {
 
         const action = getFormValues('actions.0');
         expect(action.amount).toEqual('1234');
-        expect(action.data).toEqual(originalData);
         expect(action.asset.token.decimals).toEqual(6);
         expect(action.rawAmount).toBeUndefined();
-        expect(action.inputData.parameters[1].value).toEqual(rawAmount);
+        expect((await committedCall()).data).toEqual(originalData);
     });
 
-    it('initializes an action imported for a Safe, keeping its calldata, from the sender and chain of the action', () => {
+    it('initializes an action imported for a Safe, keeping its calldata, from the sender and chain of the action', async () => {
         useDaoSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<
                 typeof daoService.useDao
@@ -321,7 +343,7 @@ describe('<TransferAssetAction /> component', () => {
 
         const action = getFormValues('actions.0');
         expect(action.amount).toEqual('1234');
-        expect(action.data).toEqual(originalData);
+        expect((await committedCall()).data).toEqual(originalData);
         expect(action.asset.token).toEqual(
             expect.objectContaining({ decimals: 6, network }),
         );
@@ -334,16 +356,14 @@ describe('<TransferAssetAction /> component', () => {
         );
     });
 
-    it('keeps the uploaded calldata untouched while token data is loading and initializes the amount once it resolves', () => {
+    it('commits nothing while the token of an imported action is loading, and its calldata once it resolves', async () => {
         const { rerender } = render(
             createTestComponent(generateImportedAction()),
         );
 
-        // Token details not fetched yet: nothing may be derived from the
-        // placeholder values, so the uploaded calldata must stay untouched.
-        const loadingAction = getFormValues('actions.0');
-        expect(loadingAction.data).toEqual(originalData);
-        expect(loadingAction.rawAmount).toEqual(rawAmount);
+        // Token details not fetched yet: nothing may be built from the placeholder decimals.
+        expect(getFormValues('actions.0').rawAmount).toEqual(rawAmount);
+        await expect(committedCall()).rejects.toThrow();
 
         act(() => {
             useTokenSpy.mockReturnValue({
@@ -356,9 +376,9 @@ describe('<TransferAssetAction /> component', () => {
 
         const action = getFormValues('actions.0');
         expect(action.amount).toEqual('1234');
-        expect(action.data).toEqual(originalData);
         expect(action.asset.token.decimals).toEqual(6);
         expect(action.rawAmount).toBeUndefined();
+        expect((await committedCall()).data).toEqual(originalData);
     });
 
     it('sets the token logo fetched from the backend token info', () => {
@@ -417,7 +437,9 @@ describe('<TransferAssetAction /> component', () => {
         expect(action.asset.token.logo).toEqual('');
     });
 
-    it('re-encodes the calldata from user edits when the token query fails for an imported action', async () => {
+    // The decimals of the token are unknown: any amount would be encoded with a guessed unit (18 for a 6-decimals token
+    // sends 10^12 times too much). The action stays refused, whatever the user types.
+    it('refuses an imported ERC-20 transfer whose token cannot be read, and says so', async () => {
         useTokenSpy.mockReturnValue({
             data: null,
             isLoading: false,
@@ -431,25 +453,42 @@ describe('<TransferAssetAction /> component', () => {
         await user.clear(amountInput);
         await user.type(amountInput, '7');
 
-        // Decimals could not be fetched, so encoding falls back to the
-        // placeholder 18 decimals — but the calldata must follow the visible
-        // amount instead of silently keeping the uploaded one.
-        const expectedData = encodeFunctionData({
-            abi: erc20Abi,
-            functionName: 'transfer',
-            args: [receiverAddress, parseUnits('7', 18)],
+        expect(
+            screen.getByText(/actionsImportExport.errors.tokenUnreadable/),
+        ).toBeInTheDocument();
+        expect(getFormValues('actions.0').rawAmount).toEqual(rawAmount);
+        let isValid = true;
+        await act(async () => {
+            isValid = await triggerForm();
         });
+        expect(isValid).toBe(false);
+        await expect(committedCall()).rejects.toThrow();
+    });
 
-        const action = getFormValues('actions.0');
-        expect(action.amount).toEqual('7');
-        expect(action.data).toEqual(expectedData);
+    // An allowed native send may only go to the target of its permission.
+    it('shows the recipient of a transfer locked to one recipient, and does not let it change', () => {
+        render(
+            createTestComponent(
+                generateNewTransferAction({
+                    daoId: 'dao-test',
+                    receiver: { address: receiverAddress },
+                    lockedReceiver: receiverAddress,
+                }),
+            ),
+        );
+
+        expect(
+            screen.getByRole('textbox', {
+                name: /app.finance.transferAssetForm.receiver.label/,
+            }),
+        ).toBeDisabled();
     });
 
     it('encodes the transfer data for actions composed in the app', async () => {
         // Composer-created action: asset selected, amount typed in by the user after mount.
         const composedAmount = '5';
         const composedAction = {
-            type: 'TRANSFER',
+            type: 'Transfer',
             to: tokenAddress,
             value: BigInt(0),
             data: '0x',
@@ -484,18 +523,21 @@ describe('<TransferAssetAction /> component', () => {
             args: [receiverAddress, parseUnits(composedAmount, 18)],
         });
 
-        const action = getFormValues('actions.0');
-        expect(action.data).toEqual(expectedData);
-        expect(action.amount).toEqual(composedAmount);
-        expect(action.value).toEqual('0');
-        expect(action.to).toEqual(tokenAddress);
+        expect(getFormValues('actions.0').amount).toEqual(composedAmount);
+        expect(await committedCall()).toEqual(
+            expect.objectContaining({
+                data: expectedData,
+                value: '0',
+                to: tokenAddress,
+            }),
+        );
     });
 
     it('encodes a zero transfer instead of crashing when the amount field is left cleared', async () => {
         // viem >= 2.55.13 throws InvalidDecimalNumberError on '' in parseUnits, so a cleared
         // amount field must fall back to 0 — a `?? '0'` fallback misses the empty string.
         const composedAction = {
-            type: 'TRANSFER',
+            type: 'Transfer',
             to: tokenAddress,
             value: BigInt(0),
             data: '0x',
@@ -532,7 +574,365 @@ describe('<TransferAssetAction /> component', () => {
             args: [receiverAddress, BigInt(0)],
         });
 
-        const action = getFormValues('actions.0');
-        expect(action.data).toEqual(expectedData);
+        expect((await committedCall()).data).toEqual(expectedData);
+    });
+
+    // The rule of `expectTransferRule`, checked after every step a user or an import can take. The action is the live
+    // form value, read through a watch of the whole `actions` array the way the actions list hands it to its view.
+    describe('native and ERC-20 encoding', () => {
+        const receiver = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+        const otherReceiver = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
+        const network = daoService.Network.ETHEREUM_MAINNET;
+
+        const nativeAsset = {
+            token: {
+                address: zeroAddress,
+                network,
+                symbol: 'ETH',
+                name: 'Ether',
+                logo: '',
+                decimals: 18,
+                priceUsd: '0',
+                totalSupply: null,
+            },
+            amount: '10',
+        };
+        const erc20Asset = {
+            token: {
+                address: tokenAddress,
+                network,
+                symbol: 'USDC',
+                name: 'USDC',
+                logo: '',
+                decimals: 6,
+                priceUsd: '0',
+                totalSupply: null,
+            },
+            amount: '10000',
+        };
+
+        let form: UseFormReturn<{ actions: Record<string, unknown>[] }>;
+
+        const ListedAction = () => {
+            const actions = useWatch({ name: 'actions' }) as
+                | Record<string, unknown>[]
+                | undefined;
+            const action = actions?.[0] ?? {};
+
+            return (
+                <TransferAssetAction
+                    action={action as unknown as IProposalActionData}
+                    index={0}
+                />
+            );
+        };
+
+        const FormHost = (props: {
+            action: Record<string, unknown>;
+            children?: ReactNode;
+        }) => {
+            form = useForm({ defaultValues: { actions: [props.action] } });
+
+            return (
+                <GukModulesProvider>
+                    <FormProvider {...form}>
+                        <ListedAction />
+                    </FormProvider>
+                </GukModulesProvider>
+            );
+        };
+
+        const mount = (action: Record<string, unknown>) =>
+            render(<FormHost action={action} />);
+
+        // The fields of the view, written the way its inputs write them.
+        const fill = (field: 'receiver' | 'amount' | 'asset', value: unknown) =>
+            act(() => {
+                form.setValue(
+                    `actions.[0].${field}` as 'actions.0',
+                    (field === 'receiver'
+                        ? { address: value }
+                        : value) as Record<string, unknown>,
+                );
+            });
+
+        // Any later change in the form re-renders the list with the values the view wrote.
+        const rerenderList = () =>
+            act(() => {
+                form.setValue('actions.0.meta' as 'actions.0', {});
+            });
+
+        const committed = async () => {
+            const [call] = await proposalActionPreparationUtils.prepareActions({
+                actions: [form.getValues('actions.0') as never],
+            });
+            return call;
+        };
+
+        const current = () =>
+            form.getValues('actions.0') as {
+                to?: string;
+                value?: unknown;
+                data?: string;
+                asset?: { amount?: string };
+            };
+
+        // Remounts the view on the values already in the form, as when the step is left and re-entered.
+        const remount = (unmount: () => void) => {
+            const values = current();
+            unmount();
+            return mount(values);
+        };
+
+        const newTransfer = () =>
+            generateNewTransferAction({ daoId: 'dao-test' });
+
+        it('no asset picked: commits nothing', async () => {
+            mount(newTransfer());
+            fill('receiver', receiver);
+            fill('amount', '1');
+            rerenderList();
+
+            await expect(committed()).rejects.toThrow();
+        });
+
+        it('native: changing the receiver moves the transfer to the new receiver', async () => {
+            mount(newTransfer());
+            fill('asset', nativeAsset);
+            fill('receiver', receiver);
+            fill('amount', '2');
+            fill('receiver', otherReceiver);
+            rerenderList();
+
+            expectTransferRule(await committed(), {
+                receiver: otherReceiver,
+                amount: parseUnits('2', 18),
+            });
+        });
+
+        it('native: receiver, amount and a re-render', async () => {
+            mount(newTransfer());
+            fill('asset', nativeAsset);
+            fill('receiver', receiver);
+            fill('amount', '3');
+            rerenderList();
+
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('3', 18),
+            });
+        });
+
+        // An amount above uint256 cannot be encoded. With the balance not known yet there is no max to stop it, so the
+        // amount field itself must refuse it: submit and download validate the form first.
+        it.each([
+            ['ERC-20', { ...erc20Asset, amount: undefined }],
+            ['native', { ...nativeAsset, amount: undefined }],
+        ])(
+            '%s: refuses an amount above uint256 and commits nothing',
+            async (_, asset) => {
+                mount(newTransfer());
+                fill('asset', asset);
+                fill('receiver', receiver);
+                fill('amount', '1');
+                rerenderList();
+
+                fill('amount', '9'.repeat(80));
+                rerenderList();
+
+                let isValid = true;
+                await act(async () => {
+                    isValid = await form.trigger();
+                });
+                expect(isValid).toBe(false);
+                expect(
+                    form.getFieldState('actions.[0].amount' as 'actions.0')
+                        .error,
+                ).toBeDefined();
+                // Nothing to commit: publish, simulate and download stop at the field error first.
+                await expect(committed()).rejects.toThrow();
+            },
+        );
+
+        it('ERC-20, asset picked: receiver, amount and a re-render', async () => {
+            mount(newTransfer());
+            fill('asset', erc20Asset);
+            fill('receiver', receiver);
+            fill('amount', '4');
+            rerenderList();
+
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('4', 6),
+                token: tokenAddress,
+            });
+
+            fill('receiver', otherReceiver);
+            fill('amount', '5');
+            expectTransferRule(await committed(), {
+                receiver: otherReceiver,
+                amount: parseUnits('5', 6),
+                token: tokenAddress,
+            });
+        });
+
+        it('follows the asset when it changes from native to ERC-20 and back', async () => {
+            mount(newTransfer());
+            fill('asset', nativeAsset);
+            fill('receiver', receiver);
+            fill('amount', '1');
+            rerenderList();
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('1', 18),
+            });
+
+            fill('asset', erc20Asset);
+            fill('amount', '1');
+            rerenderList();
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('1', 6),
+                token: tokenAddress,
+            });
+
+            fill('asset', nativeAsset);
+            fill('amount', '1');
+            rerenderList();
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('1', 18),
+            });
+        });
+
+        it.each([
+            ['native', nativeAsset, 18, undefined],
+            ['ERC-20', erc20Asset, 6, tokenAddress],
+        ])(
+            '%s: keeps the transfer when remounted on the values already in the form',
+            async (_, asset, decimals, token) => {
+                const { unmount } = mount(newTransfer());
+                fill('asset', asset);
+                fill('receiver', receiver);
+                fill('amount', '6');
+                rerenderList();
+
+                remount(unmount);
+                rerenderList();
+
+                expectTransferRule(await committed(), {
+                    receiver,
+                    amount: parseUnits('6', decimals),
+                    token,
+                });
+            },
+        );
+
+        // The shape `normalizeTransferAction` gives an imported native transfer.
+        it('native, imported: keeps sending the native currency to the receiver', async () => {
+            const amount = parseUnits('0.25', 18);
+            mount({
+                type: 'Transfer',
+                to: receiver,
+                value: amount.toString(),
+                data: '0x',
+                inputData: {
+                    function: 'transfer',
+                    contract: '',
+                    parameters: [],
+                },
+                receiver: { address: receiver },
+                amount: '0.25',
+                asset: { ...nativeAsset, amount: undefined },
+                daoId: 'dao-test',
+                meta: undefined,
+            });
+            rerenderList();
+
+            expectTransferRule(await committed(), { receiver, amount });
+        });
+
+        it('ERC-20, imported: sends the token once its decimals are known', async () => {
+            useTokenSpy.mockReturnValue({
+                data: generateToken({
+                    ...resolvedToken,
+                    address: tokenAddress,
+                }),
+                isLoading: false,
+                isError: false,
+            });
+            mount({
+                ...generateImportedAction(),
+                receiver: { address: receiverAddress },
+            });
+            rerenderList();
+
+            expectTransferRule(await committed(), {
+                receiver: receiverAddress,
+                amount: BigInt(rawAmount),
+                token: tokenAddress,
+            });
+        });
+
+        // The form holds what the user picked; the call is built at commit, never written back to the form.
+        it('never writes the call into the form', async () => {
+            mount(newTransfer());
+            fill('asset', erc20Asset);
+            fill('receiver', receiver);
+            fill('amount', '4');
+            rerenderList();
+
+            expect(current()).toEqual(
+                expect.objectContaining({
+                    to: zeroAddress,
+                    data: '0x',
+                    value: BigInt(0),
+                }),
+            );
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('4', 6),
+                token: tokenAddress,
+            });
+        });
+
+        it('ERC-20, locked to a token: encodes nothing until the token is known, then sends it to the receiver', async () => {
+            const lockedTransfer = generateNewTransferAction({
+                type: 'TransferActionLocked',
+                lockedToken: tokenAddress,
+                daoId: 'dao-test',
+            });
+            const { unmount } = mount(lockedTransfer);
+            fill('receiver', receiver);
+            rerenderList();
+            // No native currency in place of the token, and nothing to commit yet.
+            expect(current().asset).toBeUndefined();
+            await expect(committed()).rejects.toThrow();
+            unmount();
+
+            useTokenSpy.mockReturnValue({
+                data: generateToken({
+                    ...resolvedToken,
+                    address: tokenAddress,
+                }),
+                isLoading: false,
+                isError: false,
+            });
+            useReadContractSpy.mockReturnValue({
+                data: BigInt(5_000_000),
+            } as unknown as wagmi.UseReadContractReturnType);
+            mount(lockedTransfer);
+            fill('receiver', receiver);
+            fill('amount', '7');
+            rerenderList();
+
+            expectTransferRule(await committed(), {
+                receiver,
+                amount: parseUnits('7', 6),
+                token: tokenAddress,
+            });
+            // The sender's balance, in the token's own decimals.
+            expect(current().asset?.amount).toBe('5');
+        });
     });
 });

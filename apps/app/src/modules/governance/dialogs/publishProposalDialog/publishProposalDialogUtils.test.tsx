@@ -6,6 +6,7 @@ import { ProposalActionType } from '../../api/governanceService';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import {
     generateCreateProposalFormData,
+    generateProposalAction,
     generateProposalActionUpdateMetadata,
     generateProposalActionWithdrawToken,
     generateProposalCreate,
@@ -119,19 +120,19 @@ describe('publishProposalDialog utils', () => {
                 data: 'default-data',
             });
             const updateMetadataActionData = 'data-with-ipfs-cid';
-            const transferAction = generateProposalActionWithdrawToken({
+            const customAction = generateProposalAction({
+                type: 'CustomAction',
                 data: '0x123',
             });
-            const transferActionData = 'transfer-async-data';
+            const customActionData = 'custom-async-data';
             const actions = [
                 { ...updateMetadataAction, daoId: 'test', meta: undefined },
-                { ...transferAction, daoId: 'test', meta: undefined },
+                { ...customAction, daoId: 'test', meta: undefined },
             ];
             const prepareActions = {
                 [ProposalActionType.METADATA_UPDATE]: () =>
                     Promise.resolve(updateMetadataActionData),
-                [ProposalActionType.TRANSFER]: () =>
-                    Promise.resolve(transferActionData),
+                CustomAction: () => Promise.resolve(customActionData),
             };
 
             const result = await publishProposalDialogUtils.prepareActions({
@@ -141,19 +142,20 @@ describe('publishProposalDialog utils', () => {
 
             expect(result).toEqual([
                 { ...actions[0], data: updateMetadataActionData },
-                { ...actions[1], data: transferActionData },
+                { ...actions[1], data: customActionData },
             ]);
         });
 
         it('defaults to the action data when no prepare function is found for the aciton', async () => {
-            const transferAction = generateProposalActionWithdrawToken({
+            const customAction = generateProposalAction({
+                type: 'CustomAction',
                 data: '0x123',
             });
             const updateAction = generateProposalActionUpdateMetadata({
                 data: '0x456',
             });
             const actions = [
-                { ...transferAction, daoId: 'test', meta: undefined },
+                { ...customAction, daoId: 'test', meta: undefined },
                 { ...updateAction, daoId: 'test', meta: undefined },
             ];
 

@@ -1,11 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import { FormProvider, useForm } from 'react-hook-form';
 import { ProposalActionsDecoderMode } from '../proposalActionsDecoder.api';
 import { ProposalActionsDecoderTextField } from './proposalActionsDecoderTextField';
 import type { IProposalActionsDecoderTextFieldProps } from './proposalActionsDecoderTextField.api';
-
-jest.mock('./proposalActionsDecoderTextFieldWatch', () => ({
-    ProposalActionsDecoderTextFieldWatch: () => <div data-testid="watch-mock" />,
-}));
 
 jest.mock('./proposalActionsDecoderTextFieldEdit', () => ({
     ProposalActionsDecoderTextFieldEdit: () => <div data-testid="edit-mock" />,
@@ -22,10 +19,23 @@ describe('<ProposalActionsDecoderTextField /> component', () => {
         return <ProposalActionsDecoderTextField {...completeProps} />;
     };
 
-    it('renders the watch field when mode is set to WATCH', () => {
-        const mode = ProposalActionsDecoderMode.WATCH;
-        render(createTestComponent({ mode }));
-        expect(screen.getByTestId('watch-mock')).toBeInTheDocument();
+    // The action shown may be derived for display and differ from the form: the field shows what it is given.
+    it('shows the value of the action it is given, not the one in the form, when mode is set to WATCH', () => {
+        const FormWithValue = () => {
+            const form = useForm({ defaultValues: { field: '0xform' } });
+            return (
+                <FormProvider {...form}>
+                    {createTestComponent({
+                        mode: ProposalActionsDecoderMode.WATCH,
+                        parameter: { name: 'data', type: 'bytes', value: '0xgiven' },
+                    })}
+                </FormProvider>
+            );
+        };
+        render(<FormWithValue />);
+        const field = screen.getByRole('textbox');
+        expect(field).toHaveDisplayValue('0xgiven');
+        expect(field).toBeDisabled();
     });
 
     it('renders the edit field when mode is set to EDIT', () => {
