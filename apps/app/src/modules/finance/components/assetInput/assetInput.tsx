@@ -233,6 +233,10 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none', // remove incr/decr buttons for number type
     );
 
+    // While no token is picked the amount can't be typed: the field says to pick the token first, in place of a value and
+    // of the amount's own error. Not when the token is not the user's to pick.
+    const isWaitingForToken = assetField.value == null && !disableAssetField;
+
     const amountValue =
         Number(amountField.value) * Number(assetField.value?.token.priceUsd);
     const formattedAmountValue = assetField.value?.token
@@ -279,20 +283,20 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                 label={hideAmountLabel ? undefined : amountLabel}
                 wrapperClassName="pl-control-sm--fixed-6 pr-control-lg items-center"
                 {...amountField}
+                alert={isWaitingForToken ? undefined : amountField.alert}
             >
                 {renderAssetButton()}
                 <input
                     className={inputClassName}
                     disabled={!assetField.value}
                     onChange={handleAmountFieldChange}
-                    // While no token is picked the amount is disabled: say why, unless the token is not the user's to pick.
                     placeholder={
-                        assetField.value == null && !disableAssetField
+                        isWaitingForToken
                             ? t('app.finance.assetInput.selectTokenFirst')
                             : '0'
                     }
                     type="number"
-                    value={amountField.value ?? ''}
+                    value={isWaitingForToken ? '' : (amountField.value ?? '')}
                 />
                 <p>{formattedAmountValue}</p>
             </InputContainer>

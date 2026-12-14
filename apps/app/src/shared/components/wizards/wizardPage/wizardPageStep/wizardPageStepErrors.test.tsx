@@ -239,13 +239,15 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
             );
         });
 
-        it('says a token must be picked first while the amount of an empty transfer is disabled', () => {
+        it('says a token must be picked first in place of the amount of an empty transfer', () => {
             renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
 
             const amount = screen.getByPlaceholderText(
                 'app.finance.assetInput.selectTokenFirst',
             );
             expect(amount).toBeDisabled();
+            // No value in the way of the hint, such as the amount "0" of a new transfer.
+            expect(amount).toHaveValue(null);
         });
     });
 
