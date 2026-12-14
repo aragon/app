@@ -1,10 +1,7 @@
 import { AddressInput, addressUtils } from '@aragon/gov-ui-kit';
-import classNames from 'classnames';
 import { useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import {
     AssetInput,
-    type IAssetInputFormData,
     type IAssetInputProps,
 } from '@/modules/finance/components/assetInput';
 import type { Network } from '@/shared/api/daoService';
@@ -35,11 +32,6 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
 
     const { t } = useTranslations();
 
-    const assetValue = useWatch<Record<string, IAssetInputFormData['asset']>>({
-        name: `${fieldPrefix!}.asset`,
-        defaultValue: undefined,
-    });
-
     const {
         onChange: onReceiverChange,
         value,
@@ -61,17 +53,8 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
     const { id: chainId } = networkDefinitions[network];
 
     return (
-        <div
-            className={classNames('flex w-full flex-col', {
-                'gap-section': !assetValue,
-            })}
-        >
-            <AssetInput
-                disableAssetField={disableAssetField}
-                disableMaxValidation={true}
-                fetchAssetsParams={assetListParams}
-                fieldPrefix={fieldPrefix}
-            />
+        // The recipient first, then what is sent.
+        <div className="flex w-full flex-col gap-section">
             <AddressInput
                 chainId={chainId}
                 helpText={t('app.finance.transferAssetForm.receiver.helpText')}
@@ -82,6 +65,12 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
                 )}
                 value={receiverInput}
                 {...receiverField}
+            />
+            <AssetInput
+                disableAssetField={disableAssetField}
+                disableMaxValidation={true}
+                fetchAssetsParams={assetListParams}
+                fieldPrefix={fieldPrefix}
             />
         </div>
     );

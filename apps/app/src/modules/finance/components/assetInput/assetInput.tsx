@@ -285,7 +285,12 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                     className={inputClassName}
                     disabled={!assetField.value}
                     onChange={handleAmountFieldChange}
-                    placeholder="0"
+                    // While no token is picked the amount is disabled: say why, unless the token is not the user's to pick.
+                    placeholder={
+                        assetField.value == null && !disableAssetField
+                            ? t('app.finance.assetInput.selectTokenFirst')
+                            : '0'
+                    }
                     type="number"
                     value={amountField.value ?? ''}
                 />

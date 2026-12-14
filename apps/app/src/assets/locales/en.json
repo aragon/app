@@ -1918,6 +1918,7 @@
           "50": "50%",
           "75": "75%"
         },
+        "selectTokenFirst": "Select a token first",
         "token": {
           "trigger": "Select"
         }

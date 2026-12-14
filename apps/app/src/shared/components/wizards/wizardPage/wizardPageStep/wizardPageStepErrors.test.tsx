@@ -223,20 +223,29 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
             );
         };
 
-        it('Simulate on an empty transfer scrolls to its amount field and focuses the asset "Select" button', async () => {
+        it('Simulate on an empty transfer scrolls to its recipient, the first field, and focuses it', async () => {
             renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
 
             await pick('Simulate');
 
-            const select = screen.getByRole('button', {
-                name: /assetInput.token.trigger/,
-            });
-            await waitFor(() => expect(select).toHaveFocus());
+            const recipient = screen.getByPlaceholderText(
+                'app.finance.transferAssetForm.receiver.placeholder',
+            );
+            await waitFor(() => expect(recipient).toHaveFocus());
             expect(scrollIntoView.mock.contexts).toContain(
                 document.querySelector(
-                    '[data-form-field="actions.[0].amount"]',
+                    '[data-form-field="actions.[0].receiver"]',
                 ),
             );
+        });
+
+        it('says a token must be picked first while the amount of an empty transfer is disabled', () => {
+            renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
+
+            const amount = screen.getByPlaceholderText(
+                'app.finance.assetInput.selectTokenFirst',
+            );
+            expect(amount).toBeDisabled();
         });
     });
 
