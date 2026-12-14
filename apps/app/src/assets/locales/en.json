@@ -2086,7 +2086,7 @@
           "CONNECT_APP": "WalletConnect",
           "UPLOAD_ACTIONS": "Upload actions from a JSON file"
         },
-        "downloadAsJSON": "Download all actions as JSON",
+        "downloadAsJSON": "Download actions as JSON",
         "downloadPinning": "Preparing download...",
         "retry": "Retry",
         "input": {
@@ -2175,7 +2175,7 @@
         "finalStep": "Publish proposal",
         "steps": {
           "ACTIONS": {
-            "description": "Add actions to govern the DAO, interact with smart contracts, or connect to other applications. They will execute in the order listed on this page.",
+            "description": "Add actions to the proposal that can be executed only if the proposal passes. They will execute in the order listed on this page.",
             "name": "Add actions",
             "title": "Add actions"
           },
@@ -4084,7 +4084,7 @@
           "ACTIONS": {
             "name": "Add actions",
             "title": "Add actions",
-            "description": "Add the actions the Safe executes. They run in the order listed on this page, batched into one Safe transaction when there is more than one."
+            "description": "Add actions to the transaction that can be executed only once enough owners approve it. They will execute in the order listed on this page."
           }
         },
         "submitLabel": "Create transaction"
