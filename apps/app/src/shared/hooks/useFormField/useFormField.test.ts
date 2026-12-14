@@ -5,6 +5,14 @@ import { useFormField } from './useFormField';
 describe('useFormField hook', () => {
     const useControllerSpy = jest.spyOn(ReactHookForm, 'useController');
 
+    // One change handler per field name, as `useController` gives it.
+    const onChangeByName = new Map<string, jest.Mock>();
+    const onChangeOf = (name: string) => {
+        const onChange = onChangeByName.get(name) ?? jest.fn();
+        onChangeByName.set(name, onChange);
+        return onChange;
+    };
+
     afterEach(() => {
         useControllerSpy.mockReset();
     });
@@ -12,7 +20,7 @@ describe('useFormField hook', () => {
     it('register the form field with the specified name and options and returns the field values', () => {
         const name = 'title';
         const options = { disabled: false, defaultValue: 'My title' };
-        const fieldValues = { field: { onChange: jest.fn() }, fieldState: {} };
+        const fieldValues = { field: { value: 'My title' }, fieldState: {} };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -24,6 +32,43 @@ describe('useFormField hook', () => {
             expect.objectContaining(fieldValues.field),
         );
     });
+
+    // Inputs that report their value when they mount must not validate a field the user has not touched.
+    it.each([
+        ['the same value', 'abc', 'abc', false],
+        [
+            'an equal object',
+            { address: '0x1' },
+            { address: '0x1', name: undefined },
+            false,
+        ],
+        ['undefined for an empty field', undefined, undefined, false],
+        ['a new value', 'abc', 'abd', true],
+        ['a new object', { address: '0x1' }, { address: '0x2' }, true],
+        ['another date', new Date(1), new Date(2), true],
+    ])(
+        'on %s, passes the change on only when the live value changes',
+        (_, liveValue, newValue, isChange) => {
+            const onChange = jest.fn();
+            useControllerSpy.mockReturnValue({
+                field: { onChange },
+                fieldState: {},
+            } as unknown as ReactHookForm.UseControllerReturn);
+            const control = {
+                _formValues: { actions: [{ receiver: liveValue }] },
+            } as unknown as ReactHookForm.Control;
+            const { result } = renderHook(() =>
+                useFormField<ReactHookForm.FieldValues, string>('receiver', {
+                    fieldPrefix: 'actions.0',
+                    control,
+                }),
+            );
+
+            result.current.onChange(newValue);
+
+            expect(onChange).toHaveBeenCalledTimes(isChange ? 1 : 0);
+        },
+    );
 
     it("gives react-hook-form the field's element, marked with the field's path for the scroll to errors", () => {
         const fieldRef = jest.fn();
@@ -268,5 +313,31 @@ describe('useFormField hook', () => {
         });
         expect(onChange).not.toHaveBeenCalled();
         expect(onBlur).toHaveBeenCalled();
+    });
+
+    it('returns the same change handler across renders of one field, and a new one when the field moves', () => {
+        useControllerSpy.mockImplementation(
+            ({ name }) =>
+                ({
+                    field: { onChange: onChangeOf(name) },
+                    fieldState: {},
+                }) as unknown as ReactHookForm.UseControllerReturn,
+        );
+        const control = { _formValues: {} } as unknown as ReactHookForm.Control;
+        const { result, rerender } = renderHook(
+            ({ prefix }) =>
+                useFormField<ReactHookForm.FieldValues, string>('receiver', {
+                    fieldPrefix: prefix,
+                    control,
+                }),
+            { initialProps: { prefix: 'actions.0' } },
+        );
+        const first = result.current.onChange;
+
+        rerender({ prefix: 'actions.0' });
+        expect(result.current.onChange).toBe(first);
+
+        rerender({ prefix: 'actions.1' });
+        expect(result.current.onChange).not.toBe(first);
     });
 });

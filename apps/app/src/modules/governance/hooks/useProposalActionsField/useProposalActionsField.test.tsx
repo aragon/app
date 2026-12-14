@@ -1,3 +1,4 @@
+import { AddressInput, GukModulesProvider } from '@aragon/gov-ui-kit';
 import {
     act,
     render,
@@ -15,11 +16,16 @@ import {
     useForm,
     useFormContext,
 } from 'react-hook-form';
+import * as wagmi from 'wagmi';
+import { TransferAssetForm } from '@/modules/finance/components/transferAssetForm';
+import * as daoService from '@/shared/api/daoService';
+import * as DialogProvider from '@/shared/components/dialogProvider';
 import {
     type IWizardContext,
     WizardProvider,
 } from '@/shared/components/wizards/wizard';
-import { FormWrapper } from '@/shared/testUtils';
+import { useFormField } from '@/shared/hooks/useFormField';
+import { FormWrapper, generateDialogContext } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IProposalActionData } from '../../components/createProposalForm';
 import { useProposalActionsField } from './useProposalActionsField';
@@ -547,6 +553,188 @@ describe('useProposalActionsField hook', () => {
             await user.clear(secondReceiver);
             await user.type(secondReceiver, '0xBEEF');
             expect(actionItem('second').queryByRole('alert')).toBeNull();
+        });
+    });
+
+    // A just-added action must show no error the user could not have avoided, also once the form was submitted.
+    describe('address fields', () => {
+        const receiverA = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+        const useDialogContextSpy = jest.spyOn(
+            DialogProvider,
+            'useDialogContext',
+        );
+
+        // No ENS name behind the addresses: the input accepts them once typed.
+        const useEnsNameSpy = jest.spyOn(wagmi, 'useEnsName');
+        const useEnsAddressSpy = jest.spyOn(wagmi, 'useEnsAddress');
+
+        beforeEach(() => {
+            useDialogContextSpy.mockReturnValue(generateDialogContext());
+            useEnsNameSpy.mockReturnValue({
+                data: null,
+                isLoading: false,
+            } as unknown as wagmi.UseEnsNameReturnType);
+            useEnsAddressSpy.mockReturnValue({
+                data: null,
+                isLoading: false,
+            } as unknown as wagmi.UseEnsAddressReturnType);
+        });
+
+        afterEach(() => {
+            useDialogContextSpy.mockReset();
+            useEnsNameSpy.mockReset();
+            useEnsAddressSpy.mockReset();
+        });
+
+        let formApi: UseFormReturn<{ actions: IProposalActionData[] }>;
+        let list: ReturnType<typeof useProposalActionsField>;
+
+        // An action with an address field, built as the actions build one: the field's change handler is the accept
+        // of the kit's address input.
+        const AddressAction: React.FC<{ index: number; name: string }> = (
+            props,
+        ) => {
+            const { index, name } = props;
+            const { onChange, value, ...field } = useFormField<
+                Record<string, { address: string } | undefined>,
+                'receiver'
+            >('receiver', {
+                label: 'receiver',
+                rules: { required: true },
+                fieldPrefix: `actions.[${index.toString()}]`,
+            });
+            const [input, setInput] = useState(value?.address);
+
+            return (
+                <AddressInput
+                    chainId={1}
+                    onAccept={onChange}
+                    onChange={setInput}
+                    placeholder={`receiver ${name}`}
+                    value={input}
+                    {...field}
+                />
+            );
+        };
+
+        const ActionList: React.FC = () => {
+            list = useProposalActionsField();
+
+            return list.actionsMerged.map((action, index) =>
+                action.type === 'transfer' ? (
+                    <TransferAssetForm
+                        assetListParams={{
+                            queryParams: { daoId: 'test' },
+                        }}
+                        fieldPrefix={`actions.[${index.toString()}]`}
+                        key={action.fieldId}
+                        network={daoService.Network.ETHEREUM_MAINNET}
+                        sender={receiverA}
+                    />
+                ) : (
+                    <AddressAction
+                        index={index}
+                        key={action.fieldId}
+                        name={action.type}
+                    />
+                ),
+            );
+        };
+
+        const Host: React.FC = () => {
+            formApi = useForm<{ actions: IProposalActionData[] }>({
+                defaultValues: { actions: [] },
+            });
+
+            return (
+                <GukModulesProvider>
+                    <FormProvider {...formApi}>
+                        <ActionList />
+                    </FormProvider>
+                </GukModulesProvider>
+            );
+        };
+
+        // The address input looks its value up after a short debounce, then reports it.
+        const settle = () =>
+            act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+
+        const submit = () =>
+            act(async () => {
+                await formApi.handleSubmit(() => undefined)();
+            });
+
+        const add = (...types: string[]) =>
+            act(() =>
+                list.handleAddAction(
+                    types.map((type) => generateAction({ type })),
+                ),
+            );
+
+        const errorOf = (index: number, field: string) =>
+            formApi.getFieldState(
+                `actions.${index.toString()}.${field}` as 'actions',
+            ).error;
+
+        const receiverOf = (type: string) =>
+            (
+                formApi
+                    .getValues('actions')
+                    .find((action) => action.type === type) as unknown as {
+                    receiver?: { address: string };
+                }
+            ).receiver;
+
+        it('shows no errors on actions added after a failed submit', async () => {
+            render(<Host />);
+            add('first');
+            await settle();
+            await submit();
+            expect(errorOf(0, 'receiver')).toBeDefined();
+
+            add('transfer', 'second');
+            await settle();
+
+            expect(errorOf(1, 'receiver')).toBeUndefined();
+            expect(errorOf(1, 'asset')).toBeUndefined();
+            expect(errorOf(1, 'amount')).toBeUndefined();
+            expect(errorOf(2, 'receiver')).toBeUndefined();
+        });
+
+        it('still clears and flags an address the user typed then cleared', async () => {
+            const user = userEvent.setup();
+            render(<Host />);
+            add('first');
+            await settle();
+            await submit();
+
+            const input = screen.getByPlaceholderText('receiver first');
+            await user.type(input, receiverA);
+            await settle();
+            expect(receiverOf('first')?.address).toEqual(receiverA);
+            expect(errorOf(0, 'receiver')).toBeUndefined();
+
+            await user.clear(input);
+            await settle();
+            expect(receiverOf('first')).toBeUndefined();
+            expect(errorOf(0, 'receiver')).toBeDefined();
+        });
+
+        it('writes an address edit into its own action after a reorder', async () => {
+            const user = userEvent.setup();
+            render(<Host />);
+            add('first', 'second');
+            await settle();
+
+            act(() => list.getArrayControls(1).moveUp?.onClick?.(1));
+            await user.type(
+                screen.getByPlaceholderText('receiver second'),
+                receiverA,
+            );
+            await settle();
+
+            expect(receiverOf('second')?.address).toEqual(receiverA);
+            expect(receiverOf('first')).toBeUndefined();
         });
     });
 });

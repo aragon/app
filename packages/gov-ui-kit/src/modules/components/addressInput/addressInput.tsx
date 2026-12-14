@@ -105,7 +105,9 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
 
     const queryClient = useQueryClient();
     const wagmiConfigProvider = useConfig();
+    // The latest callback: the accept effect runs on lookups, not when the callback changes.
     const onAcceptRef = useRef(onAccept);
+    onAcceptRef.current = onAccept;
     const appliedInitialEnsModeRef = useRef(false);
 
     const wagmiConfig = wagmiConfigProps ?? wagmiConfigProvider;
