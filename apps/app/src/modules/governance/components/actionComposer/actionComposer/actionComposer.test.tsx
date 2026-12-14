@@ -470,11 +470,12 @@ describe('ActionComposer', () => {
     });
 
     describe('add action zone', () => {
-        it('is a large dashed zone with the help line while there are no actions', () => {
+        it('is a large zone with a solid border and the help line while there are no actions', () => {
             render(createTestComponent());
 
             const zone = screen.getByTestId('action-composer-zone');
-            expect(zone).toHaveClass('min-h-[216px]', 'border-dashed');
+            expect(zone).toHaveClass('min-h-[216px]', 'border-solid');
+            expect(zone).not.toHaveClass('border-dashed');
             expect(
                 screen.getByText('app.governance.actionComposer.zone.help'),
             ).toHaveClass('md:hidden');
@@ -524,49 +525,87 @@ describe('ActionComposer', () => {
             expect(zone).not.toHaveClass('border-solid');
         });
 
-        it('turns the slim row dashed while a file is dragged anywhere over the page, solid again once it leaves', () => {
-            render(createTestComponent({ hasActions: true }));
-            const zone = screen.getByTestId('action-composer-zone');
-            const file = { dataTransfer: { types: ['Files'] } };
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'makes the %s dashed with the accent background while a file is over it',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
 
-            fireEvent.dragEnter(document.body, file);
-            expect(zone).toHaveClass('border-dashed');
+                fireEvent.dragOver(zone, {
+                    dataTransfer: { types: ['Files'] },
+                });
 
-            // Entering a child of the page, then leaving the body, keeps the file over the page.
-            const child = document.body.appendChild(
-                document.createElement('div'),
-            );
-            fireEvent.dragEnter(child, file);
-            fireEvent.dragLeave(document.body, file);
-            expect(zone).toHaveClass('border-dashed');
+                expect(zone).toHaveClass(
+                    'border-dashed',
+                    'bg-accent-hover-inverse',
+                );
+            },
+        );
 
-            fireEvent.dragLeave(child, file);
-            expect(zone).toHaveClass('border-solid');
-            child.remove();
-        });
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'turns the %s dashed while a file is dragged anywhere over the page, solid again once it leaves',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
+                const file = { dataTransfer: { types: ['Files'] } };
 
-        it('turns the slim row back to solid after a drop anywhere on the page', () => {
-            render(createTestComponent({ hasActions: true }));
-            const zone = screen.getByTestId('action-composer-zone');
-            const file = { dataTransfer: { types: ['Files'] } };
+                fireEvent.dragEnter(document.body, file);
+                expect(zone).toHaveClass('border-dashed');
 
-            fireEvent.dragEnter(document.body, file);
-            fireEvent.drop(document.body, file);
+                // Entering a child of the page, then leaving the body, keeps the file over the page.
+                const child = document.body.appendChild(
+                    document.createElement('div'),
+                );
+                fireEvent.dragEnter(child, file);
+                fireEvent.dragLeave(document.body, file);
+                expect(zone).toHaveClass('border-dashed');
 
-            expect(zone).toHaveClass('border-solid');
-        });
+                fireEvent.dragLeave(child, file);
+                expect(zone).toHaveClass('border-solid');
+                child.remove();
+            },
+        );
 
-        it('keeps the slim row solid while text, not a file, is dragged', () => {
-            render(createTestComponent({ hasActions: true }));
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'turns the %s back to solid after a drop anywhere on the page',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
+                const file = { dataTransfer: { types: ['Files'] } };
 
-            fireEvent.dragEnter(document.body, {
-                dataTransfer: { types: ['text/plain'] },
-            });
+                fireEvent.dragEnter(document.body, file);
+                fireEvent.drop(document.body, file);
 
-            expect(screen.getByTestId('action-composer-zone')).toHaveClass(
-                'border-solid',
-            );
-        });
+                expect(zone).toHaveClass('border-solid');
+            },
+        );
+
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'keeps the %s solid while text, not a file, is dragged',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+
+                fireEvent.dragEnter(document.body, {
+                    dataTransfer: { types: ['text/plain'] },
+                });
+
+                expect(screen.getByTestId('action-composer-zone')).toHaveClass(
+                    'border-solid',
+                );
+            },
+        );
 
         it('adds the actions of the first dropped file, through the upload path', async () => {
             const action = generateProposalAction({

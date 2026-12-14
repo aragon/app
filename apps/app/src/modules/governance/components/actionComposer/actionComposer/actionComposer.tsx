@@ -527,7 +527,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         };
     }, [isZone]);
 
-    // While a file is dragged anywhere over the page, the zone shows it takes one: the slim row turns dashed too.
+    // While a file is dragged anywhere over the page, the zone shows it takes one: its border turns dashed.
     // Each element entered and left fires its own event, so a count tells when the file has left the page.
     useEffect(() => {
         if (!canImport) {
@@ -686,9 +686,9 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     );
 
     // With no actions, a large zone in place of the empty list; with actions, a slim row as the list's next item, with
-    // the More menu under it. The zone looks like the kit's secondary button. The large zone has a dashed border, and so
-    // does the slim row while a file is dragged over the page. Its ghost "Add action" label stretches its hit area over
-    // the whole zone. Either size becomes the search when opened.
+    // the More menu under it. The zone looks like the kit's secondary button: a solid border, dashed while a file is
+    // dragged anywhere over the page, with the accent background while it is over the zone. Its ghost "Add action" label
+    // stretches its hit area over the whole zone. Either size becomes the search when opened.
     const renderZone = () => (
         <div className="flex flex-col gap-related">
             {shouldRenderAuthorizedSwitch && (
@@ -710,9 +710,9 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                             ? 'min-h-control-lg px-inset-surface'
                             : // The design's zone height (app.css .action-dropzone--lg): no size token.
                               'min-h-[216px] gap-tight px-inset-surface-wide py-inset-surface-wide text-center',
-                        hasActions && !isFileOverPage
-                            ? 'border-solid'
-                            : 'border-dashed',
+                        isFileOverPage || isDragging
+                            ? 'border-dashed'
+                            : 'border-solid',
                         isDragging
                             ? 'border-accent-active bg-accent-hover-inverse shadow-accent-default'
                             : 'border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
