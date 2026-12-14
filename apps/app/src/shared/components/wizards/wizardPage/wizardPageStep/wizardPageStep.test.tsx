@@ -53,7 +53,7 @@ describe('<WizardPageStep /> component', () => {
 
     it.each([
         [false, 'gap-layout'],
-        [true, 'gap-section-stepped--24-48'],
+        [true, 'gap-section-stepped'],
     ])(
         'puts Back and Next a layout gap under the content, or one section gap with compactFooter=%s',
         (compactFooter, gap) => {

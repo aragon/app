@@ -43,8 +43,8 @@ export interface IWizardPageStepProps extends IWizardStepProps {
      */
     disableNext?: boolean;
     /**
-     * Puts Back and Next one section gap under the content, not a layout gap: for a step that ends with a large zone
-     * of its own, such as the "Add action" zone of the action composer.
+     * Puts Back and Next one section gap (40px on desktop) under the content, not a layout gap: for a step that ends
+     * with a large zone of its own, such as the "Add action" zone of the action composer.
      * @default false
      */
     compactFooter?: boolean;
@@ -81,7 +81,7 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
         <Wizard.Step
             className={classNames(
                 'flex h-full flex-col justify-between',
-                compactFooter ? 'gap-section-stepped--24-48' : 'gap-layout',
+                compactFooter ? 'gap-section-stepped' : 'gap-layout',
                 className,
             )}
             {...otherProps}
