@@ -1918,7 +1918,7 @@
           "50": "50%",
           "75": "75%"
         },
-        "selectTokenFirst": "Select a token first",
+        "selectTokenFirst": "Select the token to transfer",
         "token": {
           "trigger": "Select"
         }
