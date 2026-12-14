@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
+import * as useProposalActionsPreset from '@/modules/governance/hooks/useProposalActionsPreset';
 import * as useSimulateActionsDropdown from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import { generateProposalAction } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
@@ -28,6 +29,10 @@ describe('<SafeCreateTransactionWizard /> component', () => {
     const useSimulateActionsDropdownSpy = jest.spyOn(
         useSimulateActionsDropdown,
         'useSimulateActionsDropdown',
+    );
+    const useProposalActionsPresetSpy = jest.spyOn(
+        useProposalActionsPreset,
+        'useProposalActionsPreset',
     );
 
     const safeAddress = '0x0000000000000000000000000000000000000001';
@@ -65,6 +70,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         stepSpy.mockImplementation((props) => <div>{props.children}</div>);
         trackSpy.mockImplementation(() => undefined);
         useSimulateActionsDropdownSpy.mockReturnValue(undefined);
+        useProposalActionsPresetSpy.mockReturnValue([]);
         mockContainer();
     });
 
@@ -75,6 +81,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         stepSpy.mockReset();
         trackSpy.mockReset();
         useSimulateActionsDropdownSpy.mockReset();
+        useProposalActionsPresetSpy.mockReset();
         openMock.mockReset();
     });
 
@@ -196,6 +203,27 @@ describe('<SafeCreateTransactionWizard /> component', () => {
                     flow: 'safe_create_transaction',
                     privateProps: safePrivateProps,
                 },
+            }),
+            undefined,
+        );
+    });
+
+    it('opens with the actions of the preset the URL names, sent from the Safe', () => {
+        const presetActions = [
+            {
+                ...generateProposalAction({ from: safeAddress }),
+                meta: undefined,
+            },
+        ];
+        useProposalActionsPresetSpy.mockReturnValue(presetActions);
+        render(createTestComponent());
+
+        expect(useProposalActionsPresetSpy).toHaveBeenCalledWith({
+            accountAddress: safeAddress,
+        });
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                defaultValues: { actions: presetActions },
             }),
             undefined,
         );

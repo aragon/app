@@ -2004,7 +2004,7 @@
         "description": "Send tokens to this address to fund the account.",
         "name": "Name",
         "network": "Network",
-        "title": "Deposit"
+        "title": "Receive"
       },
       "useDepositAction": {
         "emptyState": {
@@ -4805,6 +4805,8 @@
       },
       "workspaceAssetsPage": {
         "main": {
+          "receive": "Receive",
+          "send": "Send",
           "title": "Assets"
         }
       },
@@ -4976,6 +4978,10 @@
         },
         "proposal": {
           "description": "Select the account you want to create a proposal for. You pick the process of that account on the next step.",
+          "title": "Select an account"
+        },
+        "receive": {
+          "description": "Select the account you want to receive assets on.",
           "title": "Select an account"
         },
         "transaction": {

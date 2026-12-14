@@ -572,7 +572,8 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
     });
 
     // No DAO to read: the page must stay readable, and a Safe has a create destination of its own.
-    it('describes the Safe accounts in the aside and offers the create action for a workspace holding only Safes', async () => {
+    // A single account in view needs no selection, so the action links straight to its create wizard.
+    it('describes the Safe accounts in the aside and links to the create wizard for a workspace holding only one Safe', async () => {
         getWorkspaceSpy.mockResolvedValue(
             buildWorkspace({ accounts: [safeAccount] }),
         );
@@ -586,8 +587,11 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         expect(screen.getByTestId('list-mock')).toBeInTheDocument();
         expect(lastAsideCardProps()?.activeOption).toEqual(allAccountsOption);
         expect(
-            await screen.findByRole('button', { name: createActionName }),
-        ).toBeInTheDocument();
+            await screen.findByRole('link', { name: createActionName }),
+        ).toHaveAttribute(
+            'href',
+            `/account/${safeAccount.network}/${safeAccount.address}/create/transaction?ws=demo&${returnToQuery('ws=demo')}`,
+        );
     });
 
     // There is nothing to list for an account the lookup cannot place, so the page says what the account is instead.
