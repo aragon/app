@@ -187,6 +187,16 @@ class MonitoringUtils {
     private untracedPaths = [plausiblePath, activityPath];
 
     /**
+     * Spans Next.js opens for every request that last a few milliseconds and tell nothing the request span does not:
+     * module loading, the response start and the API route wrapper, as long as the request span itself. They were
+     * over a third of all spans.
+     */
+    private ignoredSpans = [
+        /^(resolve page components|prepare route module|load route module|start response)$/,
+        /^executing api route /,
+    ];
+
+    /**
      * Paths whose request body never reaches Sentry: the server SDK attaches the body of incoming requests whatever
      * `sendDefaultPii` says, and the events store body holds wallets, addresses and hashes.
      */
@@ -202,11 +212,19 @@ class MonitoringUtils {
     // Share of traces recorded for the other server requests: scripts, crawlers, link previews.
     private serverTracesSampleRate = 0.1;
 
+    /**
+     * Share of traces recorded for requests no browser sends: without a user agent (polling scripts, one asks for the
+     * latest proposal of a DAO every second) or HEAD (link checkers, crawlers). Enough for Explore to estimate their
+     * volume from `count()`.
+     */
+    private scriptTracesSampleRate = 0.01;
+
     getBaseConfig = (): Pick<
         ClientOptions,
         | 'enabled'
         | 'dsn'
         | 'tracesSampler'
+        | 'ignoreSpans'
         | 'environment'
         | 'release'
         | 'beforeSend'
@@ -215,6 +233,7 @@ class MonitoringUtils {
         enabled: this.isEnabled(),
         dsn: process.env.SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN,
         tracesSampler: this.serverTracesSampler,
+        ignoreSpans: this.ignoredSpans,
         environment: process.env.NEXT_PUBLIC_ENV,
         release: process.env.version,
         beforeSend: this.beforeSend,
@@ -222,8 +241,8 @@ class MonitoringUtils {
     });
 
     /**
-     * Server-side head sampling. A trace continued from a sampled parent keeps the parent's decision; a request
-     * without readable headers gets the lower rate.
+     * Server-side head sampling. A trace continued from a sampled parent keeps the parent's decision; a trace without
+     * a request (startup) gets the lower rate.
      */
     serverTracesSampler: TracesSampler = ({
         inheritOrSampleWith,
@@ -244,6 +263,13 @@ class MonitoringUtils {
 
         if (this.untracedPaths.includes(pathname ?? '')) {
             return 0;
+        }
+
+        if (
+            normalizedRequest != null &&
+            (userAgent === '' || normalizedRequest.method === 'HEAD')
+        ) {
+            return this.scriptTracesSampleRate;
         }
 
         const isBrowserRequest = headers['sec-fetch-mode'] != null;
