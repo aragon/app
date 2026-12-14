@@ -5,7 +5,6 @@ import {
     render,
     screen,
     waitFor,
-    within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { generateTokenPluginSettings } from '@/plugins/tokenPlugin/testUtils';
@@ -557,17 +556,18 @@ describe('ActionComposer', () => {
             ['a file that is not JSON', [new File(['hello'], 'notes.txt')]],
             ['text instead of a file', []],
         ])(
-            'says "not a valid actions file" inside the zone for %s',
+            'says "not a valid actions file" below the zone for %s',
             async (_, files) => {
                 const onAddAction = jest.fn();
                 render(createTestComponent({ onAddAction }));
 
                 dropOnZone(files);
 
-                const zone = screen.getByTestId('action-composer-zone');
+                // Under the zone, like a form field's error, not inside it.
+                const message = await screen.findByText(invalidFile);
                 expect(
-                    await within(zone).findByText(invalidFile),
-                ).toBeInTheDocument();
+                    screen.getByTestId('action-composer-zone'),
+                ).not.toContainElement(message);
                 expect(onAddAction).not.toHaveBeenCalled();
             },
         );

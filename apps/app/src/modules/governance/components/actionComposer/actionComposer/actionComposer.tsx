@@ -613,49 +613,54 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                     onCheckedChanged={setOnlyShowAuthorizedActions}
                 />
             )}
-            <div
-                className={classNames(
-                    'relative flex flex-col items-center justify-center rounded-xl border transition-[background-color,border-color,box-shadow] duration-150',
-                    hasActions
-                        ? 'min-h-control-lg px-inset-surface'
-                        : // The design's zone height (app.css .action-dropzone--lg): no size token.
-                          'min-h-[216px] gap-tight px-inset-surface-wide py-inset-surface-wide text-center',
-                    hasActions || isDragging ? 'border-solid' : 'border-dashed',
-                    isDragging
-                        ? 'border-accent-active bg-accent-hover-inverse shadow-accent-default'
-                        : 'border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
-                )}
-                data-testid="action-composer-zone"
-                {...(canImport && {
-                    onDragEnter: handleDragOver,
-                    onDragOver: handleDragOver,
-                    onDragLeave: handleDragLeave,
-                    onDrop: handleDrop,
-                })}
-            >
-                <Button
-                    className="!static !bg-transparent after:absolute after:inset-0 after:rounded-xl"
-                    iconLeft={IconType.PLUS}
-                    onClick={handleAddAction}
-                    ref={addActionButtonRef}
-                    size="md"
-                    variant="ghost"
+            {/* The import messages sit under the zone, the way a form field shows its error. */}
+            <div className="flex flex-col gap-related--8-12">
+                <div
+                    className={classNames(
+                        'relative flex flex-col items-center justify-center rounded-xl border transition-[background-color,border-color,box-shadow] duration-150',
+                        hasActions
+                            ? 'min-h-control-lg px-inset-surface'
+                            : // The design's zone height (app.css .action-dropzone--lg): no size token.
+                              'min-h-[216px] gap-tight px-inset-surface-wide py-inset-surface-wide text-center',
+                        hasActions || isDragging
+                            ? 'border-solid'
+                            : 'border-dashed',
+                        isDragging
+                            ? 'border-accent-active bg-accent-hover-inverse shadow-accent-default'
+                            : 'border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
+                    )}
+                    data-testid="action-composer-zone"
+                    {...(canImport && {
+                        onDragEnter: handleDragOver,
+                        onDragOver: handleDragOver,
+                        onDragLeave: handleDragLeave,
+                        onDrop: handleDrop,
+                    })}
                 >
-                    {addActionLabel}
-                </Button>
-                {!hasActions && (
-                    <p
-                        className={classNames(
-                            // The design's help line measure (app.css .action-dropzone__help).
-                            'max-w-[420px] type-supporting--compact-detail',
-                            isDragging
-                                ? 'text-accent-default'
-                                : 'text-surface-secondary',
-                        )}
+                    <Button
+                        className="!static !bg-transparent after:absolute after:inset-0 after:rounded-xl"
+                        iconLeft={IconType.PLUS}
+                        onClick={handleAddAction}
+                        ref={addActionButtonRef}
+                        size="md"
+                        variant="ghost"
                     >
-                        {renderHelpText()}
-                    </p>
-                )}
+                        {addActionLabel}
+                    </Button>
+                    {!hasActions && (
+                        <p
+                            className={classNames(
+                                // The design's help line measure (app.css .action-dropzone__help).
+                                'max-w-[420px] type-supporting--compact-detail',
+                                isDragging
+                                    ? 'text-accent-default'
+                                    : 'text-surface-secondary',
+                            )}
+                        >
+                            {renderHelpText()}
+                        </p>
+                    )}
+                </div>
                 {renderStatus()}
             </div>
             {shouldRenderDropdown && (
