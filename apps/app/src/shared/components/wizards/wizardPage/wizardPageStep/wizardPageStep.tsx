@@ -48,7 +48,7 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
 
     const { t } = useTranslations();
 
-    const { hasPrevious } = useWizardContext();
+    const { hasNext, hasPrevious } = useWizardContext();
     const { submitLabel, submitVariant, onPreviousClick, submitHelpText } =
         useWizardFooter();
 
@@ -88,7 +88,10 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                             {footerTools}
                             <Button
                                 disabled={disableNext}
-                                iconRight={IconType.CHEVRON_RIGHT}
+                                // The arrow leads to the next step: a final submit goes nowhere, so it has none.
+                                iconRight={
+                                    hasNext ? IconType.CHEVRON_RIGHT : undefined
+                                }
                                 size="lg"
                                 type="submit"
                                 variant={submitVariant}
