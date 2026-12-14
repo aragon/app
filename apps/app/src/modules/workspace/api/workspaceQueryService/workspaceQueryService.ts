@@ -95,9 +95,9 @@ class WorkspaceQueryService extends AragonBackendService {
         getWorkspaceAccountSuggestions(params);
 
     /**
-     * Reads the total value of the wallet behind each of the given accounts, indexed or not. The value is of the whole
-     * address across every chain the provider covers, so the same address on two networks has the same value. A value
-     * that cannot be read is reported on its account and never fails the request.
+     * Reads the value of the wallet behind each of the given accounts, indexed or not. The value is what the address
+     * holds on the network of the account, so the same address on two networks has two values. A value that cannot be
+     * read is reported on its account and never fails the request.
      */
     getAccountValuations = async (
         params: IGetWorkspaceAccountValuationsParams,

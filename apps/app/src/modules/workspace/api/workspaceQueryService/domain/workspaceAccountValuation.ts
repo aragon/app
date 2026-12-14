@@ -3,13 +3,12 @@ import type { IWorkspaceAccountRef } from './workspaceAccountInfo';
 
 export interface IWorkspaceAccountValuationTvl {
     /**
-     * Total value in USD of the wallet behind the account, across every chain the provider covers, as a decimal string
-     * with two decimals. It is the value of the whole address, not of one network: the same address on two networks
-     * has the same value.
+     * Value in USD that the address of the account holds on the account's own network, as a decimal string with two
+     * decimals: the same address on two networks has two values.
      */
     usd: string;
     /**
-     * When the provider value was read, ISO 8601. It can be up to half an hour old, as values are cached.
+     * When the provider value was read, ISO 8601. It can be up to a day old, as values are cached.
      */
     asOf: string;
 }
