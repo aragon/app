@@ -439,6 +439,36 @@ describe('monitoring utils', () => {
                 new RegExp(`${visitorId}|wagmi|${address}`, 'i'),
             );
         });
+
+        it('drops the lifecycle spans of Next.js and keeps their children', async () => {
+            startSpan(
+                { name: 'GET /api/backend/[...url]', forceTransaction: true },
+                () => {
+                    startSpan({ name: 'load route module' }, () => undefined);
+                    startSpan(
+                        {
+                            name: 'executing api route (app) /api/backend/[...url]',
+                        },
+                        () =>
+                            startSpan(
+                                {
+                                    name: 'GET https://backend.aragonservices.in/v2/daos',
+                                },
+                                () => undefined,
+                            ),
+                    );
+                },
+            );
+            await client.flush();
+
+            const [transaction] = sent;
+            expect(transaction.spans?.map((span) => span.description)).toEqual([
+                'GET https://backend.aragonservices.in/v2/daos',
+            ]);
+            expect(transaction.spans?.[0].parent_span_id).toBe(
+                transaction.contexts?.trace?.span_id,
+            );
+        });
     });
 
     describe('delivery before the function is suspended', () => {
@@ -506,6 +536,24 @@ describe('monitoring utils', () => {
             expect(sample(headers, 1)).toEqual(0);
         });
 
+        it('records a few traces of requests without a user agent, whatever the parent decided', () => {
+            const rate = sample({ 'sec-fetch-mode': 'cors' }, 1);
+            expect(rate).toBeGreaterThan(0);
+            expect(rate).toBeLessThan(sample({ 'user-agent': 'curl' }));
+        });
+
+        it('records a HEAD request at the rate of requests without a user agent', () => {
+            const rate = monitoringUtils.serverTracesSampler({
+                name: 'HEAD /',
+                normalizedRequest: {
+                    method: 'HEAD',
+                    headers: { 'user-agent': 'Mozilla/5.0' },
+                },
+                inheritOrSampleWith: () => 1,
+            });
+            expect(rate).toEqual(sample({ 'sec-fetch-mode': 'cors' }));
+        });
+
         it.each(['/api/analytics', '/api/activity'])(
             'never records the trace of a request to the analytics sink %s',
             (path) => {
@@ -522,11 +570,14 @@ describe('monitoring utils', () => {
         );
 
         it('records browser requests more often than other requests', () => {
-            const browser = sample({ 'sec-fetch-mode': 'navigate' });
+            const browser = sample({
+                'user-agent': 'Mozilla/5.0',
+                'sec-fetch-mode': 'navigate',
+            });
             expect(browser).toBeGreaterThan(sample({ 'user-agent': 'curl' }));
         });
 
-        it('applies the lower rate to a request without readable headers', () => {
+        it('applies the lower rate to a trace without a request', () => {
             expect(sample()).toEqual(sample({ 'user-agent': 'curl' }));
         });
 
@@ -545,7 +596,12 @@ describe('monitoring utils', () => {
             });
             const browserRequestRate = monitoringUtils.serverTracesSampler({
                 name,
-                normalizedRequest: { headers: { 'sec-fetch-mode': 'cors' } },
+                normalizedRequest: {
+                    headers: {
+                        'user-agent': 'Mozilla/5.0',
+                        'sec-fetch-mode': 'cors',
+                    },
+                },
                 inheritOrSampleWith,
             });
             expect(rate).toEqual(browserRequestRate);
