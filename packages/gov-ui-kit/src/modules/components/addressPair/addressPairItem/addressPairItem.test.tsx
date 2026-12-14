@@ -1,15 +1,16 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
-import { GukModulesProvider } from '../../../gukModulesProvider';
-import { AssetTransferAddress, type IAssetTransferAddressProps } from './assetTransferAddress';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../core';
+import { GukModulesProvider } from '../../gukModulesProvider';
+import { AddressPairItem, type IAddressPairItemProps } from './addressPairItem';
 
-jest.mock('../../../member/', () => ({ MemberAvatar: () => <div data-testid="member-avatar-mock" /> }));
+jest.mock('../../member/', () => ({ MemberAvatar: () => <div data-testid="member-avatar-mock" /> }));
 
-describe('<AssetTransferAddress /> component', () => {
-    const createTestComponent = (props?: Partial<IAssetTransferAddressProps>) => {
+describe('<AddressPairItem /> component', () => {
+    const createTestComponent = (props?: Partial<IAddressPairItemProps>) => {
         const completeProps = {
-            txRole: 'sender' as const,
+            position: 'first' as const,
+            label: 'From',
             participant: { address: '0x1D03D98c0aac1f83860cec5156116FE68725642E' },
             // Optional, but setting addressUrl parameter to retrieve the link element through the getByRole utility
             addressUrl: 'https://etherscan.io/address/0xsomeaddress',
@@ -17,25 +18,21 @@ describe('<AssetTransferAddress /> component', () => {
         };
         return (
             <GukModulesProvider>
-                <AssetTransferAddress {...completeProps} />
+                <AddressPairItem {...completeProps} />
             </GukModulesProvider>
         );
     };
 
-    it('renders correctly as a sender', () => {
-        const txRole = 'sender';
-        render(createTestComponent({ txRole }));
+    it('renders the caption above the address', () => {
+        render(createTestComponent({ label: 'Removed' }));
 
-        expect(screen.getByRole('link')).toHaveAttribute('href', 'https://etherscan.io/address/0xsomeaddress');
-        expect(screen.getByText('From')).toBeInTheDocument();
+        expect(screen.getByText('Removed')).toBeInTheDocument();
     });
 
-    it('renders correctly as a recipient', () => {
-        const txRole = 'recipient';
-        render(createTestComponent({ txRole }));
+    it('links the address to the given URL', () => {
+        render(createTestComponent({ position: 'second' }));
 
         expect(screen.getByRole('link')).toHaveAttribute('href', 'https://etherscan.io/address/0xsomeaddress');
-        expect(screen.getByText('To')).toBeInTheDocument();
     });
 
     it('uses the truncated address when nothing names it', () => {

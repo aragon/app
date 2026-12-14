@@ -1,9 +1,8 @@
-import classNames from 'classnames';
 import { mainnet } from 'viem/chains';
-import { Avatar, AvatarIcon, addressUtils, DataList, formatterUtils, IconType, NumberFormat } from '../../../../core';
+import { Avatar, addressUtils, DataList, formatterUtils, NumberFormat } from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import type { ICompositeAddress, IWeb3ComponentProps } from '../../../types';
-import { AssetTransferAddress } from './assetTransferAddress';
+import { AddressPair } from '../../addressPair';
 
 export interface IAssetTransferProps extends IWeb3ComponentProps {
     /**
@@ -49,6 +48,7 @@ export interface IAssetTransferProps extends IWeb3ComponentProps {
  *   calculated as `assetAmount × assetFiatPrice`.
  * - `assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their
  *   `-` sign).
+ * - The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset.
  */
 export const AssetTransfer: React.FC<IAssetTransferProps> = (props) => {
     const {
@@ -65,9 +65,6 @@ export const AssetTransfer: React.FC<IAssetTransferProps> = (props) => {
     } = props;
 
     const { buildEntityUrl } = useBlockExplorer({ chains: wagmiConfig?.chains, chainId });
-
-    const senderUrl = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: sender.address });
-    const recipientUrl = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: recipient.address });
 
     // For native transfers we do not want to link to the block explorer
     const isNativeTransfer = addressUtils.isNativeToken(assetAddress);
@@ -88,19 +85,7 @@ export const AssetTransfer: React.FC<IAssetTransferProps> = (props) => {
 
     return (
         <div className="flex size-full flex-col gap-y-related--8-12">
-            <div className="relative flex h-full flex-col rounded-xl bg-surface-primary md:flex-row">
-                <AssetTransferAddress addressUrl={senderUrl} participant={sender} txRole="sender" />
-                <div className="border-t border-surface-primary md:border-l" />
-                <AvatarIcon
-                    className={classNames(
-                        'absolute top-1/2 left-4 -translate-y-1/2 bg-surface-secondary icon-surface-secondary', //base
-                        'md:left-1/2 md:-translate-x-1/2 md:-rotate-90', //responsive
-                    )}
-                    icon={IconType.CHEVRON_DOWN}
-                    size="sm"
-                />
-                <AssetTransferAddress addressUrl={recipientUrl} participant={recipient} txRole="recipient" />
-            </div>
+            <AddressPair chainId={chainId} className="h-full" from={sender} to={recipient} wagmiConfig={wagmiConfig} />
             <DataList.Item
                 className="flex h-16 items-center justify-between px-inset-surface md:h-20"
                 href={assetUrl}

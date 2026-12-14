@@ -1,28 +1,32 @@
 import classNames from 'classnames';
 import { useId } from 'react';
-import { AddressOutput, Icon, IconType, LinkBase } from '../../../../../core';
-import type { ICompositeAddress } from '../../../../types';
-import { MemberAvatar } from '../../../member';
+import { AddressOutput, Icon, IconType, LinkBase } from '../../../../core';
+import type { ICompositeAddress } from '../../../types';
+import { MemberAvatar } from '../../member';
 
-export type TxRole = 'sender' | 'recipient';
+export type AddressPairItemPosition = 'first' | 'second';
 
-export interface IAssetTransferAddressProps {
+export interface IAddressPairItemProps {
     /**
-     * Role of the transaction participant.
+     * Position of the address in the pair, which sets the corners and borders it draws.
      */
-    txRole: TxRole;
+    position: AddressPairItemPosition;
     /**
-     * Participant of the transfer to display the details for.
+     * Address to display the details for.
      */
     participant: ICompositeAddress;
+    /**
+     * Caption above the address.
+     */
+    label: string;
     /**
      * URL of the block explorer.
      */
     addressUrl?: string;
 }
 
-export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props) => {
-    const { participant, addressUrl, txRole } = props;
+export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
+    const { participant, addressUrl, position, label } = props;
 
     const contentId = useId();
 
@@ -34,18 +38,18 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                 'active:border-surface-active-card active:shadow-none', // active
                 'md:w-1/2', // responsive
                 {
-                    'rounded-t-xl md:rounded-l-xl md:rounded-r-none': txRole === 'sender', // sender base
-                    'rounded-b-xl md:rounded-l-none md:rounded-r-xl': txRole === 'recipient', // recipient base
+                    'rounded-t-xl md:rounded-l-xl md:rounded-r-none': position === 'first', // first base
+                    'rounded-b-xl md:rounded-l-none md:rounded-r-xl': position === 'second', // second base
                 },
                 {
-                    'border-x border-t md:border-y md:border-r-0 md:border-l': txRole === 'sender', // sender borders
-                    'border-x border-b md:border-y md:border-r md:border-l-0': txRole === 'recipient', // recipient borders
+                    'border-x border-t md:border-y md:border-r-0 md:border-l': position === 'first', // first borders
+                    'border-x border-b md:border-y md:border-r md:border-l-0': position === 'second', // second borders
                 },
                 {
                     'focus-visible:rounded-t-xl md:focus-visible:rounded-l-xl md:focus-visible:rounded-r-none':
-                        txRole === 'sender', // sender focus
+                        position === 'first', // first focus
                     'focus-visible:rounded-b-xl md:focus-visible:rounded-l-none md:focus-visible:rounded-r-xl':
-                        txRole === 'recipient', // recipient focus
+                        position === 'second', // second focus
                 },
             )}
         >
@@ -67,7 +71,7 @@ export const AssetTransferAddress: React.FC<IAssetTransferAddressProps> = (props
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">
-                    <span className="type-caption text-surface-secondary">{txRole === 'sender' ? 'From' : 'To'}</span>
+                    <span className="type-caption text-surface-secondary">{label}</span>
                     <div className="space-x-tight flex items-center">
                         <AddressOutput
                             address={participant.address}

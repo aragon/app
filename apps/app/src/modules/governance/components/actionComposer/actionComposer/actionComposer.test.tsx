@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { GukModulesProvider, IconType } from '@aragon/gov-ui-kit';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { generateTokenPluginSettings } from '@/plugins/tokenPlugin/testUtils';
@@ -374,6 +374,62 @@ describe('ActionComposer', () => {
         expect(
             screen.queryByRole('button', { name: /walletConnect/i }),
         ).not.toBeInTheDocument();
+    });
+
+    it('offers the actions of the account and adds the one selected', async () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultLoading() as ReturnType<
+                typeof daoService.useDao
+            >,
+        );
+        const onAddAction = jest.fn();
+        const accountAddress = '0x00000000000000000000000000000000000000a1';
+        const defaultValue = generateProposalAction({
+            type: 'AccountAction',
+            to: accountAddress,
+        });
+        const accountActions = {
+            groups: [
+                {
+                    id: accountAddress,
+                    name: 'Account group',
+                    address: accountAddress,
+                },
+            ],
+            items: [
+                {
+                    id: 'account-action',
+                    name: 'Account action',
+                    icon: IconType.SETTINGS,
+                    groupId: accountAddress,
+                    defaultValue,
+                },
+            ],
+        };
+        render(
+            createTestComponent({
+                daoId: undefined,
+                network: daoService.Network.ETHEREUM_SEPOLIA,
+                accountAddress,
+                accountActions,
+                onAddAction,
+            }),
+        );
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.governance.actionComposer.addAction.default',
+            }),
+        );
+        await userEvent.type(screen.getByRole('combobox'), 'Account');
+
+        expect(screen.getByText('Account group')).toBeInTheDocument();
+        await userEvent.click(
+            screen.getByRole('option', { name: /Account action/ }),
+        );
+        expect(onAddAction).toHaveBeenCalledWith([
+            { ...defaultValue, daoId: undefined, meta: undefined },
+        ]);
     });
 
     it('allows spaces while typing in the action search input', async () => {
