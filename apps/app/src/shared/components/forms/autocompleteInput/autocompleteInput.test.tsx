@@ -35,6 +35,28 @@ describe('<AutocompleteInput /> component', () => {
         expect(screen.getByText(items[1].name)).toBeInTheDocument();
     });
 
+    it('keeps the focus in the input on a press on the menu outside its items, so Enter still selects', async () => {
+        const onChange = jest.fn();
+        const items = [{ id: '0', name: 'item-0', icon: IconType.APP_ASSETS }];
+        render(
+            createTestComponent({
+                items,
+                onChange,
+                keepOpenOnSelect: true,
+                activateFirstMatch: true,
+            }),
+        );
+        const input = screen.getByRole('combobox');
+        await userEvent.click(input);
+
+        // The menu itself, e.g. its scrollbar: the browser would move the focus there.
+        expect(fireEvent.mouseDown(screen.getByRole('listbox'))).toBe(false);
+        expect(input).toHaveFocus();
+
+        await userEvent.keyboard('{Enter}');
+        expect(onChange).toHaveBeenCalledWith('0', '');
+    });
+
     it('closes the items menu on item selected', async () => {
         const items = [{ id: '0', name: 'item-0', icon: IconType.APP_ASSETS }];
         render(createTestComponent({ items }));

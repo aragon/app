@@ -31,7 +31,7 @@ import { ActionComposer } from './actionComposer';
 describe('ActionComposer', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
-    // jsdom has no layout, so no scrolling: the open search's centring is checked through this call.
+    // jsdom has no layout, so no scrolling: the menu scrolls its active item into view through this call.
     const scrollIntoView = jest.fn();
 
     beforeEach(() => {
@@ -520,8 +520,52 @@ describe('ActionComposer', () => {
             expect(
                 screen.getByText('app.governance.actionComposer.zone.dropping'),
             ).toBeInTheDocument();
+            expect(zone).toHaveClass('border-dashed');
+            expect(zone).not.toHaveClass('border-solid');
+        });
+
+        it('turns the slim row dashed while a file is dragged anywhere over the page, solid again once it leaves', () => {
+            render(createTestComponent({ hasActions: true }));
+            const zone = screen.getByTestId('action-composer-zone');
+            const file = { dataTransfer: { types: ['Files'] } };
+
+            fireEvent.dragEnter(document.body, file);
+            expect(zone).toHaveClass('border-dashed');
+
+            // Entering a child of the page, then leaving the body, keeps the file over the page.
+            const child = document.body.appendChild(
+                document.createElement('div'),
+            );
+            fireEvent.dragEnter(child, file);
+            fireEvent.dragLeave(document.body, file);
+            expect(zone).toHaveClass('border-dashed');
+
+            fireEvent.dragLeave(child, file);
             expect(zone).toHaveClass('border-solid');
-            expect(zone).not.toHaveClass('border-dashed');
+            child.remove();
+        });
+
+        it('turns the slim row back to solid after a drop anywhere on the page', () => {
+            render(createTestComponent({ hasActions: true }));
+            const zone = screen.getByTestId('action-composer-zone');
+            const file = { dataTransfer: { types: ['Files'] } };
+
+            fireEvent.dragEnter(document.body, file);
+            fireEvent.drop(document.body, file);
+
+            expect(zone).toHaveClass('border-solid');
+        });
+
+        it('keeps the slim row solid while text, not a file, is dragged', () => {
+            render(createTestComponent({ hasActions: true }));
+
+            fireEvent.dragEnter(document.body, {
+                dataTransfer: { types: ['text/plain'] },
+            });
+
+            expect(screen.getByTestId('action-composer-zone')).toHaveClass(
+                'border-solid',
+            );
         });
 
         it('adds the actions of the first dropped file, through the upload path', async () => {
@@ -677,19 +721,48 @@ describe('ActionComposer', () => {
             },
         );
 
-        describe('centring', () => {
+        describe('scroll on open', () => {
             const originalMatchMedia = window.matchMedia;
+            const originalInnerHeight = window.innerHeight;
+            const originalScrollBy = window.scrollBy;
+            const scrollBy = jest.fn();
+            let searchRect = { top: 0, bottom: 0, height: 0 };
+            // The box of the scrolling element around the search, when a test gives it one.
+            let containerRect: { top: number; bottom: number } | undefined;
+            let rectSpy: jest.SpyInstance;
 
-            // The list also scrolls its active item into view: only the search's own scrolls count here.
-            const searchScrolls = () =>
-                scrollIntoView.mock.contexts.filter(
-                    (element) =>
-                        element ===
-                        screen.queryByTestId('action-composer-search'),
-                ).length;
+            // jsdom has no layout: the search gets the given box, in a window 800px high.
+            beforeEach(() => {
+                window.scrollBy = scrollBy;
+                Object.defineProperty(window, 'innerHeight', {
+                    configurable: true,
+                    value: 800,
+                });
+                rectSpy = jest
+                    .spyOn(Element.prototype, 'getBoundingClientRect')
+                    .mockImplementation(function (this: Element) {
+                        const isSearch =
+                            this.getAttribute('data-testid') ===
+                            'action-composer-search';
+                        if (isSearch) {
+                            return searchRect as DOMRect;
+                        }
+                        return (
+                            this === document.body ? containerRect : {}
+                        ) as DOMRect;
+                    });
+            });
 
             afterEach(() => {
                 window.matchMedia = originalMatchMedia;
+                Object.defineProperty(window, 'innerHeight', {
+                    configurable: true,
+                    value: originalInnerHeight,
+                });
+                window.scrollBy = originalScrollBy;
+                scrollBy.mockReset();
+                rectSpy.mockRestore();
+                containerRect = undefined;
             });
 
             const setReducedMotion = (matches: boolean) => {
@@ -698,44 +771,79 @@ describe('ActionComposer', () => {
                 );
             };
 
-            it('scrolls the whole search smoothly to the centre as it opens', async () => {
+            it('scrolls down smoothly until 80% of the search shows, keeping the last action above it', async () => {
                 setReducedMotion(false);
+                searchRect = { top: 600, bottom: 1100, height: 500 };
                 render(createTestComponent({ hasActions: true }));
 
                 await openSearch();
 
-                await waitFor(() => expect(searchScrolls()).toBe(1));
-                expect(scrollIntoView).toHaveBeenCalledWith({
-                    block: 'center',
-                    behavior: 'smooth',
-                });
+                // The bottom fifth of the search (100px) stays under the fold: 1100 - 100 - 800.
+                await waitFor(() =>
+                    expect(scrollBy).toHaveBeenCalledWith({
+                        top: 200,
+                        behavior: 'smooth',
+                    }),
+                );
             });
 
-            it('jumps without a smooth scroll for reduced motion', async () => {
-                setReducedMotion(true);
+            it('does not scroll when most of the search already shows', async () => {
+                searchRect = { top: 100, bottom: 600, height: 500 };
+                const requestFrame = jest
+                    .spyOn(window, 'requestAnimationFrame')
+                    .mockImplementation(() => 1);
+                render(createTestComponent());
+
+                await openSearch();
+                const [frame] = requestFrame.mock.calls.at(-1) ?? [];
+                frame?.(0);
+
+                expect(frame).toBeDefined();
+                expect(scrollBy).not.toHaveBeenCalled();
+                requestFrame.mockRestore();
+            });
+
+            it('never scrolls the top of the search out of view', async () => {
+                searchRect = { top: 50, bottom: 1550, height: 1500 };
                 render(createTestComponent());
 
                 await openSearch();
 
                 await waitFor(() =>
-                    expect(scrollIntoView).toHaveBeenCalledWith({
-                        block: 'center',
+                    expect(scrollBy).toHaveBeenCalledWith(
+                        expect.objectContaining({ top: 50 }),
+                    ),
+                );
+            });
+
+            it('jumps without a smooth scroll for reduced motion', async () => {
+                setReducedMotion(true);
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                render(createTestComponent());
+
+                await openSearch();
+
+                await waitFor(() =>
+                    expect(scrollBy).toHaveBeenCalledWith({
+                        top: 200,
                         behavior: 'auto',
                     }),
                 );
             });
 
-            it('centres it again after an action is added, which pushes it down', async () => {
+            it('scrolls again after an action is added, which pushes it down', async () => {
                 const user = userEvent.setup();
+                searchRect = { top: 600, bottom: 1100, height: 500 };
                 render(createTestComponent());
 
                 await openSearch();
                 await user.keyboard('MetadataUpdate{Enter}');
 
-                await waitFor(() => expect(searchScrolls()).toBe(2));
+                await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(2));
             });
 
             it('scrolls one frame later, after the menu has scrolled its active item into view', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
                 const requestFrame = jest
                     .spyOn(window, 'requestAnimationFrame')
                     .mockImplementation(() => 1);
@@ -743,10 +851,10 @@ describe('ActionComposer', () => {
                 const { unmount } = render(createTestComponent());
 
                 await openSearch();
-                expect(searchScrolls()).toBe(0);
+                expect(scrollBy).not.toHaveBeenCalled();
                 const [frame] = requestFrame.mock.calls.at(-1) ?? [];
                 frame?.(0);
-                expect(searchScrolls()).toBe(1);
+                expect(scrollBy).toHaveBeenCalledTimes(1);
 
                 unmount();
                 expect(cancelFrame).toHaveBeenCalledWith(1);
@@ -754,12 +862,51 @@ describe('ActionComposer', () => {
                 cancelFrame.mockRestore();
             });
 
+            it('scrolls the element it sits in, such as a dialog, within the box of that element', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                containerRect = { top: 100, bottom: 700 };
+                const body = document.body;
+                const containerScrollBy = jest.fn();
+                body.scrollBy = containerScrollBy;
+                const scrollHeight = jest
+                    .spyOn(body, 'scrollHeight', 'get')
+                    .mockReturnValue(2000);
+                const clientHeight = jest
+                    .spyOn(body, 'clientHeight', 'get')
+                    .mockReturnValue(600);
+                const originalGetComputedStyle = window.getComputedStyle;
+                const styleSpy = jest
+                    .spyOn(window, 'getComputedStyle')
+                    .mockImplementation((element) =>
+                        element === body
+                            ? ({ overflowY: 'auto' } as CSSStyleDeclaration)
+                            : originalGetComputedStyle(element),
+                    );
+                render(createTestComponent());
+
+                await openSearch();
+
+                // 1100 - 100 - 700: measured from the bottom of the dialog, not of the window.
+                await waitFor(() =>
+                    expect(containerScrollBy).toHaveBeenCalledWith(
+                        expect.objectContaining({ top: 300 }),
+                    ),
+                );
+                expect(scrollBy).not.toHaveBeenCalled();
+
+                styleSpy.mockRestore();
+                scrollHeight.mockRestore();
+                clientHeight.mockRestore();
+                Reflect.deleteProperty(body, 'scrollBy');
+            });
+
             it('does not scroll for the plain button', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
                 render(createTestComponent({ layout: 'button' }));
 
                 await openSearch();
 
-                expect(searchScrolls()).toBe(0);
+                expect(scrollBy).not.toHaveBeenCalled();
             });
         });
 

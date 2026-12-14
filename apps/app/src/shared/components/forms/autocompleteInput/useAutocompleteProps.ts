@@ -14,6 +14,7 @@ import {
     type ComponentProps,
     type ForwardedRef,
     type HTMLProps,
+    type MouseEvent,
     useRef,
 } from 'react';
 
@@ -105,9 +106,17 @@ export const useAutocompleteProps = (params: IUseAutocompletePropsParams) => {
     const { getReferenceProps, getFloatingProps, getItemProps } =
         useInteractions([role, dismiss, listNav]);
 
+    // Keeps the focus in the input on a press outside the items (scrollbar, group header, footer).
+    const keepInputFocus = (event: MouseEvent<HTMLElement>) => {
+        if (!(event.target as Element).closest('[role="option"]')) {
+            event.preventDefault();
+        }
+    };
+
     const floatingMenuProps = getFloatingProps({
         ref: refs.setFloating,
         style: floatingStyles,
+        onMouseDown: keepInputFocus,
     });
 
     const combinedInputRefs = mergeRefs([refs.setReference, inputRef]);

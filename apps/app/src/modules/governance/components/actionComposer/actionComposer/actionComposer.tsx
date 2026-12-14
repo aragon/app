@@ -156,6 +156,49 @@ const openSearchHeight = `calc(var(--guk-space-height-control-lg) + var(--guk-sp
 const invalidFileKey =
     'app.governance.createProposalForm.actionsImportExport.errors.invalidJSON';
 
+// Share of the open search brought into view: the rest of the view keeps the last action above it, with its menu.
+const revealedSearchShare = 0.8;
+
+// The nearest ancestor that scrolls (the dialog the search sits in), else the window.
+const getScrollContainer = (element: HTMLElement): HTMLElement | Window => {
+    let parent = element.parentElement;
+
+    while (parent != null) {
+        const { overflowY } = window.getComputedStyle(parent);
+        const scrolls =
+            /(auto|scroll|overlay)/.test(overflowY) &&
+            parent.scrollHeight > parent.clientHeight;
+
+        if (scrolls) {
+            return parent;
+        }
+
+        parent = parent.parentElement;
+    }
+
+    return window;
+};
+
+// Scrolls down only as far as needed for most of the search to show, never past its top: a full search with room
+// under it would push the last action out of view.
+const revealSearch = (search: HTMLElement, behavior: ScrollBehavior) => {
+    const container = getScrollContainer(search);
+    const view =
+        container === window
+            ? { top: 0, bottom: window.innerHeight }
+            : (container as HTMLElement).getBoundingClientRect();
+    const { top, bottom, height } = search.getBoundingClientRect();
+
+    const offset = Math.min(
+        bottom - height * (1 - revealedSearchShare) - view.bottom,
+        top - view.top,
+    );
+
+    if (offset > 0) {
+        container.scrollBy({ top: offset, behavior });
+    }
+};
+
 export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const {
         daoId,
@@ -222,23 +265,24 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [isUploadLoading, setIsUploadLoading] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
+    const [isFileOverPage, setIsFileOverPage] = useState(false);
     // Read by screen readers as the search stays open after an action is added; `id` makes a repeat be read again.
     const [addedMessage, setAddedMessage] = useState<{
         id: number;
         text: string;
     }>();
 
-    // Each request scrolls the open search, its input, list and key footer, to the centre of its scroll container: the
-    // window, or the dialog it sits in. Made when it opens and after each action added, which pushes it down.
-    const [centringRequest, setCentringRequest] = useState(0);
-    const requestCentring = () => {
+    // Each request scrolls the open search into view within its scroll container (the window, or the dialog it sits
+    // in), only as far as needed: made when it opens and after each action added, which pushes it down.
+    const [revealRequest, setRevealRequest] = useState(0);
+    const requestReveal = () => {
         if (layout === 'zone') {
-            setCentringRequest((previous) => previous + 1);
+            setRevealRequest((previous) => previous + 1);
         }
     };
 
     useEffect(() => {
-        if (centringRequest === 0) {
+        if (revealRequest === 0) {
             return;
         }
 
@@ -246,15 +290,17 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
             typeof window.matchMedia === 'function' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         // One frame later, after the menu has scrolled its active item into view, so that scroll cannot stop this one.
-        const frame = window.requestAnimationFrame(() =>
-            searchRef.current?.scrollIntoView({
-                block: 'center',
-                behavior: reducedMotion ? 'auto' : 'smooth',
-            }),
-        );
+        const frame = window.requestAnimationFrame(() => {
+            if (searchRef.current != null) {
+                revealSearch(
+                    searchRef.current,
+                    reducedMotion ? 'auto' : 'smooth',
+                );
+            }
+        });
 
         return () => window.cancelAnimationFrame(frame);
-    }, [centringRequest]);
+    }, [revealRequest]);
 
     // Kept outside the composer state as the composer unmounts with the dialog hosting it, which
     // would otherwise drop the imported contracts on every close of the nested actions dialog.
@@ -420,7 +466,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         if (defaultValue != null) {
             // removed custom action id with crypto.randomUUID(), because it messes the internal RFH id!
             onAddAction([{ ...defaultValue, daoId, meta }]);
-            requestCentring();
+            requestReveal();
             setAddedMessage((previous) => ({
                 id: (previous?.id ?? 0) + 1,
                 text: t('app.governance.actionComposer.actionAdded', { name }),
@@ -481,6 +527,48 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         };
     }, [isZone]);
 
+    // While a file is dragged anywhere over the page, the zone shows it takes one: the slim row turns dashed too.
+    // Each element entered and left fires its own event, so a count tells when the file has left the page.
+    useEffect(() => {
+        if (!canImport) {
+            return;
+        }
+
+        let depth = 0;
+        const isFileDrag = (event: globalThis.DragEvent) =>
+            event.dataTransfer?.types.includes('Files') ?? false;
+
+        const handleEnter = (event: globalThis.DragEvent) => {
+            if (isFileDrag(event)) {
+                depth += 1;
+                setIsFileOverPage(true);
+            }
+        };
+        const handleLeave = (event: globalThis.DragEvent) => {
+            if (isFileDrag(event)) {
+                depth = Math.max(depth - 1, 0);
+                setIsFileOverPage(depth > 0);
+            }
+        };
+        const handleEnd = () => {
+            depth = 0;
+            setIsFileOverPage(false);
+        };
+
+        window.addEventListener('dragenter', handleEnter);
+        window.addEventListener('dragleave', handleLeave);
+        window.addEventListener('drop', handleEnd);
+        window.addEventListener('dragend', handleEnd);
+
+        return () => {
+            window.removeEventListener('dragenter', handleEnter);
+            window.removeEventListener('dragleave', handleLeave);
+            window.removeEventListener('drop', handleEnd);
+            window.removeEventListener('dragend', handleEnd);
+            setIsFileOverPage(false);
+        };
+    }, [canImport]);
+
     // A closed search is hidden, so a focus it still holds (after Esc, or an entry that opens something else) goes
     // back to "Add action", shown again synchronously to take it.
     const handleOpenChange = (isOpen: boolean) => {
@@ -490,7 +578,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         flushSync(() => setDisplayActionComposer(isOpen));
 
         if (isOpening) {
-            requestCentring();
+            requestReveal();
         }
 
         if (!isOpen && hasFocus) {
@@ -598,9 +686,9 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     );
 
     // With no actions, a large zone in place of the empty list; with actions, a slim row as the list's next item, with
-    // the More menu under it. The zone looks like the kit's secondary button. Only the large zone has a dashed border.
-    // Its ghost "Add action" label stretches its hit area over the whole zone. Either size becomes the search when
-    // opened.
+    // the More menu under it. The zone looks like the kit's secondary button. The large zone has a dashed border, and so
+    // does the slim row while a file is dragged over the page. Its ghost "Add action" label stretches its hit area over
+    // the whole zone. Either size becomes the search when opened.
     const renderZone = () => (
         <div className="flex flex-col gap-related">
             {shouldRenderAuthorizedSwitch && (
@@ -622,7 +710,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                             ? 'min-h-control-lg px-inset-surface'
                             : // The design's zone height (app.css .action-dropzone--lg): no size token.
                               'min-h-[216px] gap-tight px-inset-surface-wide py-inset-surface-wide text-center',
-                        hasActions || isDragging
+                        hasActions && !isFileOverPage
                             ? 'border-solid'
                             : 'border-dashed',
                         isDragging
