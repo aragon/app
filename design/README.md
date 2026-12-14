@@ -135,6 +135,12 @@ on a canvas", says what to do when a canvas's copy falls behind.
 
 ## Known gaps in the prototypes
 
+- **Catch-up of 14 December (app `1f2d68c27` to `79a08b4a4`), left out.** Safe owner actions (Add, Remove, Swap
+  owner, threshold) in the "Create a Safe transaction" composer (APP-1543); the user menu's copy button without a
+  popover (DaoNav, WsNav; needs a kit prop the canvas kit may lack); the workspace address book (admin page and
+  the add / edit name dialog with ENS input), the "name taken" errors of the workspace dialogs. The kit's rewritten
+  `AddressOutput` popover, `AddressPair` (asset transfer sender and recipient), the smart-contract action header
+  layout and the DAO avatar initials arrive with the next design sync.
 - **Safe.** The standalone Safe account frame is review-only; approving and executing a Safe transaction happens in
   the workspace, on the transaction's voting card, as in the app. The review dialog's warning states, rejecting a
   transaction and error states are not drawn. A Safe transaction created in "Create a Safe transaction" does not then

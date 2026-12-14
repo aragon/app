@@ -49,9 +49,9 @@
 // SafeTransactionFlow.dc.html (the app routes a Safe to create/transaction; a DAO would go to create/execute), through a hidden real link.
 const ACCOUNTS = [
   { id: 'safe', name: 'Northstar Council Safe', avatar: 'assets/safeWallet.png', type: 'Safe', address: '0x515f…02e2', eligible: true },
-  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'DAO', address: '0xc8c3…bcde', eligible: false },
-  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'DAO', address: '0x3115…d368', eligible: false },
-  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'DAO', address: '0xa767…a063', eligible: false },
+  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'OSx', address: '0xc8c3…bcde', eligible: false },
+  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'OSx', address: '0x3115…d368', eligible: false },
+  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'OSx', address: '0xa767…a063', eligible: false },
 ];
 class Component extends DCLogic {
   state = { selected: '' };
@@ -70,7 +70,7 @@ class Component extends DCLogic {
       accounts: ACCOUNTS.map((a) => ({
         ...a,
         disabled: !a.eligible,
-        tagVariant: a.type === 'DAO' ? 'primary' : 'neutral',
+        tagVariant: a.type === 'OSx' ? 'primary' : 'neutral',
         itemClass: 'ws-acc-row ' + (!a.eligible ? 'ws-acc-item--disabled' : sel === a.id ? 'ws-acc-item--active' : ''),
         leadClass: a.eligible ? 'ws-acc-item__lead' : 'ws-acc-item__lead ws-acc-item__lead--dimmed',
         pick: () => { if (a.eligible) this.setState({ selected: a.id }); },

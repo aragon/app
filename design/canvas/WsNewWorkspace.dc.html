@@ -196,7 +196,7 @@ class Component extends DCLogic {
       accounts: list.map((a) => ({
         name: a.name, address: a.address, avatar: a.avatar, network: a.network,
         isDao: a.type !== 'safe', isSafe: a.type === 'safe',
-        tag: a.type === 'safe' ? 'Safe' : 'DAO', tagVariant: a.type === 'safe' ? 'neutral' : 'primary'
+        tag: a.type === 'safe' ? 'Safe' : 'OSx', tagVariant: a.type === 'safe' ? 'neutral' : 'primary'
       })),
       walletIllustration: { object: 'WALLET' }, checkIllustration: { object: 'SUCCESS' },
       buildIllustration: { object: 'BUILD' }, errorIllustration: { object: 'ERROR' },
