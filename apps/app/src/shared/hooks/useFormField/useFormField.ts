@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
     type FieldPath,
     type FieldValues,
@@ -16,24 +16,6 @@ import type {
     IUseFormFieldReturn,
 } from './useFormField.api';
 
-// The value a change handler receives: an input's change event, or the value itself.
-const getChangedValue = (valueOrEvent: unknown): unknown => {
-    const target = (valueOrEvent as { target?: unknown } | null)?.target;
-
-    if (target instanceof HTMLInputElement) {
-        return target.type === 'checkbox' ? target.checked : target.value;
-    }
-
-    if (
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-    ) {
-        return target.value;
-    }
-
-    return valueOrEvent;
-};
-
 // An array or a plain object: the values compared by their entries.
 const isPlainValue = (value: unknown): value is object => {
     if (Array.isArray(value)) {
@@ -49,8 +31,8 @@ const isPlainValue = (value: unknown): value is object => {
 };
 
 // Equal values: the same value, or arrays and plain objects with equal entries. Any other object (a Date, a File) is
-// equal only to itself, so a real change is never dropped. A key set to undefined counts as absent, as `{ address }`
-// and `{ address, name: undefined }` hold the same value.
+// equal only to itself. A key set to undefined counts as absent, as `{ address }` and `{ address, name: undefined }`
+// hold the same value.
 const isEqualValue = (first: unknown, second: unknown): boolean => {
     if (Object.is(first, second)) {
         return true;
@@ -100,33 +82,24 @@ export const useFormField = <
 
     const processedFieldName = fieldPrefix ? `${fieldPrefix}.${name}` : name;
 
-    const { field, fieldState } = useController<TFieldValues, TName>({
-        name: processedFieldName as TName,
-        rules,
-        ...otherOptions,
-    });
-
-    // A change that leaves the value as it is, is not a change: inputs that report their value when they mount (an
-    // address input, an amount field) would otherwise validate, and so flag, a field the user has not touched yet once
-    // the form was submitted. Compared with the field's value of the last committed render, so a handler kept from an
-    // older render compares with the latest value. Limit: two changes in one event, before a render, compare with the
-    // value before both, so a change and its revert in the same event is dropped.
-    const valueRef = useRef<unknown>(field.value);
-    useLayoutEffect(() => {
-        valueRef.current = field.value;
-    }, [field.value]);
-    const { onChange: fieldOnChange } = field;
-    // Stable for one field, as callers list it in effect dependencies; a new one when the field moves.
-    const handleChange = useCallback(
-        (...args: unknown[]) => {
-            if (isEqualValue(getChangedValue(args[0]), valueRef.current)) {
-                return;
-            }
-
-            fieldOnChange(...args);
+    const { field, fieldState, formState } = useController<TFieldValues, TName>(
+        {
+            name: processedFieldName as TName,
+            rules,
+            ...otherOptions,
         },
-        [fieldOnChange],
     );
+
+    // A field shows its error only once someone could have acted on it: the user touched it or changed its value, or a
+    // submit (Next, Publish, Simulate) ran since the field appeared. A field just added, such as a new action's, shows
+    // none, even when an input reports its value on mount and so validates it. The error itself is kept: a submit still
+    // stops on it and shows it.
+    const { submitCount } = formState;
+    const appearedRef = useRef({ value: field.value as unknown, submitCount });
+    const isErrorShown =
+        fieldState.isTouched ||
+        submitCount > appearedRef.current.submitCount ||
+        !isEqualValue(field.value, appearedRef.current.value);
 
     const handleBlur = (
         event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -163,7 +136,7 @@ export const useFormField = <
         [fieldRef, processedFieldName],
     );
 
-    const { error } = fieldState;
+    const error = isErrorShown ? fieldState.error : undefined;
 
     const inputVariant = error != null ? 'critical' : 'default';
 
@@ -194,7 +167,6 @@ export const useFormField = <
 
     return {
         ...field,
-        onChange: handleChange,
         ref,
         onBlur: handleBlur as Noop,
         variant: inputVariant,

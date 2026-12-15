@@ -17,6 +17,9 @@ const hiddenSelector = '[type="hidden"], [aria-hidden="true"]';
 // Controls inside a field that the focus never goes to: those hidden from people or taken out of the tab order.
 const notHidden = ':not([aria-hidden="true"]):not([tabindex="-1"])';
 
+// An error message, as the kit's inline and card alerts mark theirs.
+const errorMessageSelector = '[role="alert"][data-variant="critical"]';
+
 // A control a person types into or picks from: what an invalid field's focus should land on first.
 const entryControlSelector = [
     'input:not([type="hidden"]):not(:disabled)',
@@ -77,7 +80,8 @@ class FormErrorUtils {
      * `register` field, the element `useFormField` marked with `data-form-field` for the others; else by its `name`.
      * An element hidden from people stands for its parent. The focus goes to the element when a person can focus it,
      * else to the first shown, enabled control inside it, else to its first shown focusable element (such as a select
-     * button), else nowhere. Does nothing when no field with an error is on screen.
+     * button), else nowhere. A field with an error but no element found still shows its error message: then the page
+     * scrolls to the first error message instead, so a submit never stops with nothing in view.
      */
     focusFirstError = <TFormData extends FieldValues>(
         errors: FieldErrors<TFormData>,
@@ -94,7 +98,19 @@ class FormErrorUtils {
                 : 1,
         );
 
+        const reducedMotion =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const scrollOptions: ScrollIntoViewOptions = {
+            block: 'center',
+            behavior: reducedMotion ? 'auto' : 'smooth',
+        };
+
         if (first == null) {
+            const firstErrorMessage = Array.from(
+                container.querySelectorAll<HTMLElement>(errorMessageSelector),
+            ).find((element) => element.getClientRects().length > 0);
+            firstErrorMessage?.scrollIntoView(scrollOptions);
             return;
         }
 
@@ -115,14 +131,8 @@ class FormErrorUtils {
                 ? field
                 : (firstShown(entryControlSelector) ??
                   firstShown(focusableSelector));
-        const reducedMotion =
-            typeof window.matchMedia === 'function' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        field.scrollIntoView({
-            block: 'center',
-            behavior: reducedMotion ? 'auto' : 'smooth',
-        });
+        field.scrollIntoView(scrollOptions);
         target?.focus({ preventScroll: true });
     };
 

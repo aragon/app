@@ -291,6 +291,20 @@ describe('formErrorUtils', () => {
             });
         });
 
+        it('scrolls to the first error message when no field with an error has an element', () => {
+            document.body.innerHTML = `
+                <div role="alert" data-variant="info">A note</div>
+                <div role="alert" data-variant="critical">The date is invalid</div>`;
+
+            formErrorUtils.focusFirstError({
+                startTime: error,
+            } as unknown as FieldErrors);
+
+            expect(scrollIntoView.mock.contexts).toEqual([
+                document.querySelector('[data-variant="critical"]'),
+            ]);
+        });
+
         it('looks only inside the given container, and does nothing when no field with an error is there', () => {
             document.body.innerHTML = `
                 <input name="title" />

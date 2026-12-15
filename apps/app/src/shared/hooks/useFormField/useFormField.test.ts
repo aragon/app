@@ -20,7 +20,11 @@ describe('useFormField hook', () => {
     it('register the form field with the specified name and options and returns the field values', () => {
         const name = 'title';
         const options = { disabled: false, defaultValue: 'My title' };
-        const fieldValues = { field: { value: 'My title' }, fieldState: {} };
+        const fieldValues = {
+            field: { value: 'My title' },
+            formState: { submitCount: 0 },
+            fieldState: {},
+        };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -33,66 +37,69 @@ describe('useFormField hook', () => {
         );
     });
 
-    // Inputs that report their value when they mount must not validate a field the user has not touched.
-    it.each([
-        ['the same value', 'abc', 'abc', false],
-        [
-            'an equal object',
-            { address: '0x1' },
-            { address: '0x1', name: undefined },
-            false,
-        ],
-        ['undefined for an empty field', undefined, undefined, false],
-        ['a new value', 'abc', 'abd', true],
-        ['a new object', { address: '0x1' }, { address: '0x2' }, true],
-        ['another date', new Date(1), new Date(2), true],
-    ])(
-        'on %s, passes the change on only when the rendered value changes',
-        (_, renderedValue, newValue, isChange) => {
-            const onChange = jest.fn();
+    // A field shows its error only once someone could have acted on it.
+    describe('showing an error', () => {
+        const error = { type: 'required' };
+        const mockField = (
+            value: unknown,
+            submitCount: number,
+            isTouched = false,
+        ) =>
             useControllerSpy.mockReturnValue({
-                field: { onChange, value: renderedValue },
-                fieldState: {},
+                field: { value },
+                fieldState: { error, isTouched },
+                formState: { submitCount },
             } as unknown as ReactHookForm.UseControllerReturn);
-            const { result } = renderHook(() =>
-                useFormField<ReactHookForm.FieldValues, string>('receiver', {
-                    fieldPrefix: 'actions.0',
-                }),
+        const render = () =>
+            renderHook(() =>
+                useFormField<ReactHookForm.FieldValues, string>('receiver'),
             );
 
-            result.current.onChange(newValue);
+        it('shows none on a field just added, such as after an earlier submit', () => {
+            mockField(undefined, 1);
+            const { result } = render();
+            expect(result.current.alert).toBeUndefined();
+            expect(result.current.variant).toEqual('default');
+        });
 
-            expect(onChange).toHaveBeenCalledTimes(isChange ? 1 : 0);
-        },
-    );
+        it('keeps none when an input reports the same value, as on mount', () => {
+            mockField({ address: '0x1' }, 1);
+            const { result, rerender } = render();
+            mockField({ address: '0x1', name: undefined }, 1);
+            rerender();
+            expect(result.current.alert).toBeUndefined();
+        });
 
-    it('compares a handler kept from an older render with the latest rendered value', () => {
-        const onChange = jest.fn();
-        const mockField = (value: string) =>
+        it.each([
+            ['the user touched it', { address: '0x1' }, 1, true],
+            ['its value changed', { address: '0x2' }, 1, false],
+            ['a submit ran since it appeared', { address: '0x1' }, 2, false],
+        ])('shows it once %s', (_, value, submitCount, isTouched) => {
+            mockField({ address: '0x1' }, 1);
+            const { result, rerender } = render();
+            mockField(value, submitCount, isTouched);
+            rerender();
+            expect(result.current.variant).toEqual('critical');
+        });
+
+        it('passes changes on as react-hook-form gives them', () => {
+            const onChange = jest.fn();
             useControllerSpy.mockReturnValue({
-                field: { onChange, value },
+                field: { onChange, value: 'abc' },
                 fieldState: {},
+                formState: { submitCount: 0 },
             } as unknown as ReactHookForm.UseControllerReturn);
-        mockField('old');
-        const { result, rerender } = renderHook(() =>
-            useFormField<ReactHookForm.FieldValues, string>('receiver'),
-        );
-        const firstHandler = result.current.onChange;
-
-        mockField('new');
-        rerender();
-
-        firstHandler('new');
-        expect(onChange).not.toHaveBeenCalled();
-
-        firstHandler('old');
-        expect(onChange).toHaveBeenCalledTimes(1);
+            const { result } = render();
+            result.current.onChange('abc');
+            expect(onChange).toHaveBeenCalledWith('abc');
+        });
     });
 
     it("gives react-hook-form the field's element, marked with the field's path for the scroll to errors", () => {
         const fieldRef = jest.fn();
         useControllerSpy.mockReturnValue({
             field: { ref: fieldRef },
+            formState: { submitCount: 0 },
             fieldState: {},
         } as unknown as ReactHookForm.UseControllerReturn);
         const { result } = renderHook(() =>
@@ -109,8 +116,12 @@ describe('useFormField hook', () => {
     });
 
     it('returns critical variant when field has error', () => {
-        const fieldState = { error: 'some-error' };
-        const fieldValues = { field: {}, fieldState };
+        const fieldState = { error: 'some-error', isTouched: true };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -122,7 +133,11 @@ describe('useFormField hook', () => {
 
     it('returns default variant when field has no error', () => {
         const fieldState = { error: undefined };
-        const fieldValues = { field: {}, fieldState };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -134,8 +149,12 @@ describe('useFormField hook', () => {
 
     it('returns correct alert message when field has error', () => {
         const error = { type: 'required' };
-        const fieldState = { error };
-        const fieldValues = { field: {}, fieldState };
+        const fieldState = { error, isTouched: true };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         const label = 'Summary';
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
@@ -153,8 +172,12 @@ describe('useFormField hook', () => {
 
     it('defaults alert message field name to name property when label is not set', () => {
         const error = { type: 'minLength' };
-        const fieldState = { error };
-        const fieldValues = { field: {}, fieldState };
+        const fieldState = { error, isTouched: true };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         const name = 'field-name';
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
@@ -169,7 +192,11 @@ describe('useFormField hook', () => {
 
     it('returns alert set to undefined when field has no errors', () => {
         const fieldState = { error: undefined };
-        const fieldValues = { field: {}, fieldState };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -183,7 +210,11 @@ describe('useFormField hook', () => {
         const name = 'test';
         const fieldPrefix = 'proposalContext';
         const expectedName = `${fieldPrefix}.${name}`;
-        const fieldValues = { field: {}, fieldState: {} };
+        const fieldValues = {
+            field: {},
+            formState: { submitCount: 0 },
+            fieldState: {},
+        };
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
         );
@@ -199,8 +230,12 @@ describe('useFormField hook', () => {
 
     it('uses the min value set on the rule to generate the alert message', () => {
         const error = { type: 'min' };
-        const fieldState = { error };
-        const fieldValues = { field: {}, fieldState };
+        const fieldState = { error, isTouched: true };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         const fieldName = 'amount';
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
@@ -218,8 +253,12 @@ describe('useFormField hook', () => {
 
     it('uses the max value set on the rule to generate the alert message', () => {
         const error = { type: 'max' };
-        const fieldState = { error };
-        const fieldValues = { field: {}, fieldState };
+        const fieldState = { error, isTouched: true };
+        const fieldValues = {
+            field: {},
+            fieldState,
+            formState: { submitCount: 0 },
+        };
         const fieldName = 'tokens';
         useControllerSpy.mockReturnValue(
             fieldValues as unknown as ReactHookForm.UseControllerReturn,
@@ -248,6 +287,7 @@ describe('useFormField hook', () => {
         } as unknown as ReactHookForm.UseControllerReturn['field'];
         useControllerSpy.mockReturnValue({
             field,
+            formState: { submitCount: 0 },
             fieldState: {},
         } as unknown as ReactHookForm.UseControllerReturn);
 
@@ -282,6 +322,7 @@ describe('useFormField hook', () => {
         } as unknown as ReactHookForm.UseControllerReturn['field'];
         useControllerSpy.mockReturnValue({
             field,
+            formState: { submitCount: 0 },
             fieldState: {},
         } as unknown as ReactHookForm.UseControllerReturn);
 
@@ -313,6 +354,7 @@ describe('useFormField hook', () => {
         } as unknown as ReactHookForm.UseControllerReturn['field'];
         useControllerSpy.mockReturnValue({
             field,
+            formState: { submitCount: 0 },
             fieldState: {},
         } as unknown as ReactHookForm.UseControllerReturn);
 
@@ -339,6 +381,7 @@ describe('useFormField hook', () => {
             ({ name }) =>
                 ({
                     field: { onChange: onChangeOf(name) },
+                    formState: { submitCount: 0 },
                     fieldState: {},
                 }) as unknown as ReactHookForm.UseControllerReturn,
         );
