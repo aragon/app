@@ -7,3 +7,5 @@
 Every `AddressInput`, with or without a list, no longer spell checks, autocorrects or capitalises what is typed, and shows its copy button before its explorer link, as `ValueBox` does. On a field with a list, a click on the label or help text no longer focuses the field or opens the list; a plain field keeps the usual label click.
 
 An `Accordion.Item` shows its focus ring for a keyboard focus on its header only: a field inside the item no longer rings the item, only itself. The `WithField` story of `Accordion.Container` shows it.
+
+On a field with a list, an address the field is left with shows as picked, on one line: its name, the full address with its popover (copy and explorer link), and a plain × that clears it. A click beside the address edits it.

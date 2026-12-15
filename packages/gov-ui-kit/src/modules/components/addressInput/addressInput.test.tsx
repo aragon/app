@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { type Address, getAddress } from 'viem';
@@ -615,14 +615,66 @@ describe('<AddressInput /> component', () => {
             await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(unsaved));
         });
 
-        it('shows the name of a picked address above it, in full, once the field is left', async () => {
+        it('shows a picked address as its name and its full address, with a clear button and no copy or explorer button', async () => {
             const user = userEvent.setup();
             renderField();
             await user.click(screen.getByRole('combobox'));
             await user.click(screen.getAllByRole('option')[1]!);
 
             expect(screen.getByText('Treasury ops')).toBeInTheDocument();
+            expect(screen.getByText(treasury)).toBeInTheDocument();
             expect(screen.getByRole('combobox')).toHaveValue(treasury);
+            expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+            expect(screen.queryByRole('link')).not.toBeInTheDocument();
+            expect(
+                screen.getAllByRole('button').find((button) => within(button).queryByTestId(IconType.COPY)),
+            ).toBeUndefined();
+        });
+
+        it('shows a disabled field with an address as a plain disabled input, with nothing to clear it', () => {
+            render(
+                <GukModulesProvider>
+                    <AddressResolutionProvider entries={entries}>
+                        <AddressPickerProvider value={picker}>
+                            <AddressInput chainId={1} disabled={true} value={treasury} />
+                        </AddressPickerProvider>
+                    </AddressResolutionProvider>
+                </GukModulesProvider>,
+            );
+
+            expect(screen.getByRole('combobox')).toBeDisabled();
+            expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+        });
+
+        it('leaves the picked state for the text and the list when the field takes the focus, as a form error does', async () => {
+            const user = userEvent.setup();
+            renderField();
+            const field = screen.getByRole('combobox');
+            await user.click(field);
+            await user.click(screen.getAllByRole('option')[1]!);
+            // The full address shows only in the picked row.
+            expect(screen.getByText(treasury)).toBeInTheDocument();
+
+            act(() => field.focus());
+            expect(screen.queryByText(treasury)).not.toBeInTheDocument();
+            expect(field).toHaveValue(treasury);
+            expect(screen.getByRole('listbox')).toBeInTheDocument();
+        });
+
+        it('clears a picked address with its clear button, and edits it on a click beside the address', async () => {
+            const user = userEvent.setup();
+            const onChange = jest.fn();
+            renderField({ onChange });
+            const field = screen.getByRole('combobox');
+            await user.click(field);
+            await user.click(screen.getAllByRole('option')[1]!);
+
+            await user.click(screen.getByText('Treasury ops'));
+            expect(field).toHaveFocus();
+
+            await user.click(document.body);
+            await user.click(screen.getByRole('button', { name: 'Clear' }));
+            expect(onChange).toHaveBeenLastCalledWith(undefined);
         });
 
         it('picks a row in checksum format, and nothing for a row that is no address', async () => {
