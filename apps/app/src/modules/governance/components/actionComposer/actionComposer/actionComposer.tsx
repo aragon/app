@@ -2,6 +2,7 @@
 
 import {
     AlertInline,
+    addressUtils,
     Button,
     IconType,
     invariant,
@@ -30,7 +31,10 @@ import {
 } from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
-import type { IProposalAction } from '../../../api/governanceService';
+import {
+    type IProposalAction,
+    ProposalActionType,
+} from '../../../api/governanceService';
 import type { ISmartContractAbi } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
 import type { IVerifySmartContractDialogParams } from '../../../dialogs/verifySmartContractDialog';
@@ -464,12 +468,30 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         setUploadError(null);
 
         if (defaultValue != null) {
+            // A transfer to the address in the search starts with that recipient, which the user can still change.
+            const isTransferToAddress = id === ActionItemId.TRANSFER_TO_ADDRESS;
+            const value = isTransferToAddress
+                ? {
+                      ...defaultValue,
+                      receiver: {
+                          address: addressUtils.getChecksum(inputValue.trim()),
+                      },
+                  }
+                : defaultValue;
+            const addedName = isTransferToAddress
+                ? t(
+                      `app.governance.actionComposer.nativeItem.${ProposalActionType.TRANSFER}`,
+                  )
+                : name;
+
             // removed custom action id with crypto.randomUUID(), because it messes the internal RFH id!
-            onAddAction([{ ...defaultValue, daoId, meta }]);
+            onAddAction([{ ...value, daoId, meta }]);
             requestReveal();
             setAddedMessage((previous) => ({
                 id: (previous?.id ?? 0) + 1,
-                text: t('app.governance.actionComposer.actionAdded', { name }),
+                text: t('app.governance.actionComposer.actionAdded', {
+                    name: addedName,
+                }),
             }));
         } else if (id === ActionItemId.ADD_CONTRACT) {
             handleVerifySmartContract(inputValue);

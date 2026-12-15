@@ -125,6 +125,7 @@ describe('actionComposerUtils', () => {
             expect(result.map((item) => item.id)).toEqual([
                 // non-grouped, default items first
                 ActionItemId.ADD_CONTRACT,
+                ActionItemId.TRANSFER_TO_ADDRESS,
                 ProposalActionType.TRANSFER,
                 // DAO group with default Metadata Update action
                 ProposalActionType.METADATA_UPDATE,
@@ -157,9 +158,10 @@ describe('actionComposerUtils', () => {
 
             expect(result.map((item) => item.id)).toEqual([
                 ActionItemId.ADD_CONTRACT,
+                ActionItemId.TRANSFER_TO_ADDRESS,
                 ProposalActionType.TRANSFER,
             ]);
-            expect(result[1].defaultValue).toEqual(
+            expect(result[2].defaultValue).toEqual(
                 expect.objectContaining({
                     type: ProposalActionType.TRANSFER,
                     from: accountAddress,
@@ -201,6 +203,7 @@ describe('actionComposerUtils', () => {
             expect(result.map((item) => item.id)).toEqual([
                 // non-grouped, default items first
                 ActionItemId.ADD_CONTRACT,
+                ActionItemId.TRANSFER_TO_ADDRESS,
                 ProposalActionType.TRANSFER,
                 // imported contract functions with default RAW_CALLDATA action
                 '0xC1-RAW_CALLDATA',
@@ -239,13 +242,14 @@ describe('actionComposerUtils', () => {
             const itemIds = result.map((item) => item.id);
             // Non-grouped items should come first
             expect(itemIds[0]).toBe(ActionItemId.ADD_CONTRACT);
-            expect(itemIds[1]).toBe(ProposalActionType.TRANSFER);
+            expect(itemIds[1]).toBe(ActionItemId.TRANSFER_TO_ADDRESS);
+            expect(itemIds[2]).toBe(ProposalActionType.TRANSFER);
             // Custom items should come next
-            expect(itemIds[2]).toBe('0xCustom1-customFunction-0');
-            expect(itemIds[3]).toBe('0xCustom1-RAW_CALLDATA');
+            expect(itemIds[3]).toBe('0xCustom1-customFunction-0');
+            expect(itemIds[4]).toBe('0xCustom1-RAW_CALLDATA');
             // Native items should come last
-            expect(itemIds[4]).toBe(ProposalActionType.METADATA_UPDATE);
-            expect(itemIds[5]).toBe('native-1');
+            expect(itemIds[5]).toBe(ProposalActionType.METADATA_UPDATE);
+            expect(itemIds[6]).toBe('native-1');
         });
 
         it('merges custom and native items with groupId overlap', () => {
@@ -313,6 +317,38 @@ describe('actionComposerUtils', () => {
             expect(rawCallData.icon).toBe(IconType.BLOCKCHAIN_SMARTCONTRACT);
         });
 
+        it('offers a transfer to an address typed in the search, only for an address, sent as the plain transfer', () => {
+            const accountAddress = '0x3333333333333333333333333333333333333333';
+            const result = actionComposerUtils.getActionItems({
+                t: mockTranslations.tMock,
+                abis: [],
+                nativeItems: [],
+                accountAddress,
+            });
+
+            const transferTo = result.find(
+                (item) => item.id === ActionItemId.TRANSFER_TO_ADDRESS,
+            );
+            const transfer = result.find(
+                (item) => item.id === ProposalActionType.TRANSFER,
+            );
+            expect(transferTo?.defaultValue).toEqual(transfer?.defaultValue);
+            expect(transferTo?.isVisible?.(` ${accountAddress} `)).toBe(true);
+            expect(transferTo?.isVisible?.('0x3333')).toBe(false);
+            // A typo in a checksummed address: one character changed, its mixed case kept.
+            expect(
+                transferTo?.isVisible?.(
+                    '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96046',
+                ),
+            ).toBe(false);
+            expect(
+                transferTo?.isVisible?.(
+                    '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+                ),
+            ).toBe(true);
+            expect(transferTo?.isVisible?.('transfer')).toBe(false);
+        });
+
         it('can filter action items by type', () => {
             const dao = generateDao({ address: '0xDAO' });
             const abis = [
@@ -335,6 +371,11 @@ describe('actionComposerUtils', () => {
                 result.find(
                     (item) =>
                         item.defaultValue?.type === ProposalActionType.TRANSFER,
+                ),
+            ).toBeUndefined();
+            expect(
+                result.find(
+                    (item) => item.id === ActionItemId.TRANSFER_TO_ADDRESS,
                 ),
             ).toBeUndefined();
             expect(

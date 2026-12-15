@@ -74,7 +74,11 @@ export const AutocompleteInput = forwardRef<
     const getProcessedItems = (query: string): IAutocompleteInputItemIndex[] =>
         items
             .filter((item) => !item.hidden)
-            .filter((item) => matchesQuery(item, query) || item.alwaysVisible)
+            .filter((item) =>
+                item.isVisible == null
+                    ? matchesQuery(item, query)
+                    : item.isVisible(query),
+            )
             // Items with no group first, each part in its list order.
             .sort(
                 (itemOne, itemTwo) =>

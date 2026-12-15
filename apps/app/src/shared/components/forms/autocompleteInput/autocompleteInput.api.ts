@@ -50,9 +50,10 @@ export interface IAutocompleteInputItem<TMeta = undefined> {
      */
     hidden?: boolean;
     /**
-     * Always show the item regardless of current input value when set to true.
+     * Decides when the item shows, in place of the search: `() => true` shows it for every query, a test of the query
+     * shows it only for the queries it fits, whatever the item's texts.
      */
-    alwaysVisible?: boolean;
+    isVisible?: (query: string) => boolean;
     /**
      * Closes the menu when the item is selected, even with `keepOpenOnSelect`: for an item that opens something else,
      * such as a dialog or a file picker.
@@ -112,7 +113,7 @@ export interface IAutocompleteInputProps
     keepOpenOnSelect?: boolean;
     /**
      * Makes an item active as soon as the menu opens, so Enter works before anything is typed: the first item, or
-     * after a search the first item that matches it (not an item listed with `alwaysVisible`).
+     * after a search the first item that matches it (not an item shown by its `isVisible`).
      * @default false
      */
     activateFirstMatch?: boolean;

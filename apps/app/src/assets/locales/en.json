@@ -2083,6 +2083,7 @@
         "authorizedSwitchLabel": "Only show allowed actions",
         "customItem": {
           "ADD_CONTRACT": "Add contract address",
+          "TRANSFER_TO_ADDRESS": "Transfer to this address",
           "RAW_CALLDATA": "Enter raw calldata",
           "CONNECT_APP": "WalletConnect",
           "UPLOAD_ACTIONS": "Upload actions from a JSON file"

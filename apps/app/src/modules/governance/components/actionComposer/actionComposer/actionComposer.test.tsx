@@ -1027,6 +1027,50 @@ describe('ActionComposer', () => {
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });
 
+        it('offers a transfer to a pasted address, which starts with that recipient, still editable', async () => {
+            const user = userEvent.setup();
+            const onAddAction = jest.fn();
+            render(createTestComponent({ onAddAction }));
+            const transferTo =
+                'app.governance.actionComposer.customItem.TRANSFER_TO_ADDRESS';
+
+            const input = await openSearch();
+            expect(queryEntry(transferTo)).not.toBeInTheDocument();
+            await user.click(input);
+            await user.paste('0xd8da6bf26964af9d7eed9e03e53415d37aa96045');
+            await user.click(
+                screen.getByRole('option', { name: new RegExp(transferTo) }),
+            );
+
+            expect(onAddAction).toHaveBeenCalledWith([
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    receiver: {
+                        address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+                    },
+                }),
+            ]);
+            expect(onAddAction.mock.calls[0][0][0]).not.toHaveProperty(
+                'lockedReceiver',
+            );
+            expect(
+                screen.getByText(/actionComposer.actionAdded/),
+            ).toHaveTextContent(/nativeItem.Transfer/);
+        });
+
+        it('offers no transfer to an address for a search that is not an address', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            const input = await openSearch();
+            await user.type(input, '0xd8da6bf2');
+            expect(
+                queryEntry(
+                    'app.governance.actionComposer.customItem.TRANSFER_TO_ADDRESS',
+                ),
+            ).not.toBeInTheDocument();
+        });
+
         it('closes on an entry that opens something else', async () => {
             render(createTestComponent());
 

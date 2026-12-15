@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
 import { parseUnits } from 'viem';
+import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import { generateAsset, generateToken } from '@/modules/finance/testUtils';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
@@ -25,20 +26,25 @@ describe('<AssetInput /> component', () => {
 
     let form: UseFormReturn<IAssetInputFormData>;
 
-    const Host: React.FC<IAssetInputProps> = (props) => {
+    const Host: React.FC<IAssetInputProps & { withoutAsset?: boolean }> = (
+        props,
+    ) => {
+        const { withoutAsset, ...inputProps } = props;
         form = useForm<IAssetInputFormData>({
             defaultValues: {
-                asset: generateAsset({
-                    token: generateToken({ decimals: 18 }),
-                    amount: '10',
-                }),
+                asset: withoutAsset
+                    ? undefined
+                    : generateAsset({
+                          token: generateToken({ decimals: 18 }),
+                          amount: '10',
+                      }),
             },
         });
 
         return (
             <GukModulesProvider>
                 <FormProvider {...form}>
-                    <AssetInput {...props} />
+                    <AssetInput {...inputProps} />
                 </FormProvider>
             </GukModulesProvider>
         );
@@ -64,5 +70,29 @@ describe('<AssetInput /> component', () => {
 
         expect(amount).toHaveValue(5);
         expect(form.getValues('amount')).toEqual('5');
+    });
+
+    it('opens the token list on a click on the amount while no token is picked', async () => {
+        const user = userEvent.setup();
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        render(
+            <Host
+                fetchAssetsParams={{
+                    queryParams: { daoId: 'ethereum-mainnet-0x1' },
+                }}
+                withoutAsset={true}
+            />,
+        );
+
+        await user.click(
+            screen.getByPlaceholderText(
+                'app.finance.assetInput.selectTokenFirst',
+            ),
+        );
+        expect(open).toHaveBeenCalledWith(
+            FinanceDialogId.ASSET_SELECTION,
+            expect.anything(),
+        );
     });
 });

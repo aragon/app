@@ -287,14 +287,24 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
             >
                 {renderAssetButton()}
                 <input
-                    className={inputClassName}
-                    disabled={!assetField.value}
+                    className={classNames(inputClassName, {
+                        'cursor-pointer': isWaitingForToken,
+                    })}
+                    // While it waits for the token, picking one is all the user can do: a click on it opens the token
+                    // list. The token button before it is the keyboard's way there.
+                    disabled={assetField.value == null && disableAssetField}
                     onChange={handleAmountFieldChange}
+                    onClick={isWaitingForToken ? handleOpenDialog : undefined}
+                    onMouseDown={
+                        isWaitingForToken ? handleSelectMouseDown : undefined
+                    }
                     placeholder={
                         isWaitingForToken
                             ? t('app.finance.assetInput.selectTokenFirst')
                             : '0'
                     }
+                    readOnly={isWaitingForToken}
+                    tabIndex={isWaitingForToken ? -1 : undefined}
                     type="number"
                     value={isWaitingForToken ? '' : (amountField.value ?? '')}
                 />

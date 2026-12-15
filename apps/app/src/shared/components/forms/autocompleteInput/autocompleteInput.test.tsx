@@ -297,19 +297,33 @@ describe('<AutocompleteInput /> component', () => {
         expect(onChange).toHaveBeenCalledWith(items[1].id, 'bbb');
     });
 
-    it('always renders items regardless of search value when alwaysVisible property is set to true', async () => {
+    it('renders an item for the queries its isVisible returns true for, whatever its texts', async () => {
         const items = [
             {
                 id: '1',
                 name: 'one',
                 icon: IconType.APP_ASSETS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
         ];
         render(createTestComponent({ items }));
         await userEvent.type(screen.getByRole('combobox'), 'two');
         const optionElement = screen.getByRole('option');
         expect(optionElement).toHaveTextContent('one');
+    });
+
+    it('hides an item for the queries its isVisible returns false for, even when its texts match', async () => {
+        const items = [
+            {
+                id: '1',
+                name: 'one',
+                icon: IconType.APP_ASSETS,
+                isVisible: (query: string) => query === 'two',
+            },
+        ];
+        render(createTestComponent({ items }));
+        await userEvent.type(screen.getByRole('combobox'), 'one');
+        expect(screen.queryByRole('option')).not.toBeInTheDocument();
     });
 
     describe('keepOpenOnSelect', () => {
@@ -392,7 +406,7 @@ describe('<AutocompleteInput /> component', () => {
                 id: 'add',
                 name: 'add',
                 icon: IconType.PLUS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
             { id: '0', name: 'item-0', icon: IconType.APP_ASSETS },
             { id: '1', name: 'item-1', icon: IconType.APP_ASSETS },
@@ -437,7 +451,7 @@ describe('<AutocompleteInput /> component', () => {
                 id: '1',
                 name: 'one',
                 icon: IconType.APP_ASSETS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
         ];
         render(createTestComponent({ items, onChange }));

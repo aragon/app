@@ -69,7 +69,7 @@ export const PermissionIdInput: React.FC<IPermissionIdInputProps> = (props) => {
                 id: customItemId,
                 name: t('app.actions.core.permissionActionCreate.customItem'),
                 icon: IconType.PLUS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
             ...permissionNameUtils.getKnownPermissions().map((permission) => ({
                 id: permission.id,
