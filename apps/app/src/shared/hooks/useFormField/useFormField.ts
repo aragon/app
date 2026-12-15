@@ -92,8 +92,9 @@ export const useFormField = <
 
     // A field shows its error only once someone could have acted on it: the user touched it or changed its value, or a
     // submit (Next, Publish, Simulate) ran since the field appeared. A field just added, such as a new action's, shows
-    // none, even when an input reports its value on mount and so validates it. The error itself is kept: a submit still
-    // stops on it and shows it.
+    // none, even when an input reports its value on mount and so validates it. "Changed" compares with the value of the
+    // field's first render, so a value an effect fills right after mount counts as changed. The error itself is kept: a
+    // submit still stops on it and shows it, and a check that another field triggers shows once one of these holds.
     const { submitCount } = formState;
     const appearedRef = useRef({ value: field.value as unknown, submitCount });
     const isErrorShown =
