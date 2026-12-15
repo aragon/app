@@ -5,17 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-<<<<<<< HEAD
-            "sha256": "db1b77bd915daf076947982a3a3cc3248a62b214293b2ee267169d92a46ef6db",
-            "totalRecords": 439,
-            "entryCount": 152,
-            "uiEntryCount": 145,
-=======
-            "sha256": "20f699b434e57ddd92988ed54347e5346da5a9e9f96f5f1015a20c0de2e1dd92",
+            "sha256": "089cafd33b8c18360f8ccf9212914433a0f12946d002bc998e30ce5f3190d8f2",
             "totalRecords": 447,
             "entryCount": 153,
             "uiEntryCount": 146,
->>>>>>> a1b88a9d5 (Address input: a picker over the address book)
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -228,7 +221,7 @@
                 "App AddressesInputItem keeps local raw text state and writes accepted {address,name} into form state for duplicate/custom validation."
             ],
             "references": {
-                "source": "kit:src/modules/components/addressInput/addressInput.tsx:111",
+                "source": "kit:src/modules/components/addressInput/addressInput.tsx:109",
                 "stories": [
                     "kit:src/modules/components/addressInput/addressInput.stories.tsx:1"
                 ]

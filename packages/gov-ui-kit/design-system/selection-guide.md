@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:111`
+- `kit:src/modules/components/addressInput/addressInput.tsx:109`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
