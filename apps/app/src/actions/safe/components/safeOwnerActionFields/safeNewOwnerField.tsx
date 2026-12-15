@@ -58,8 +58,9 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
 
     const { t } = useTranslations();
 
-    // Text typed in the input, read by the rule: an owner not accepted is missing when no text was typed, invalid
-    // otherwise. An owner set before the input renders is accepted already.
+    // Latest text of the input. The form value is empty both when the input is empty and when its text is not a valid
+    // address or ENS name, so the rule reads this to tell them apart: empty is "mandatory", any other text "invalid".
+    // Not set for an owner already in the form on first render: that one has an address, so it is never "empty".
     const inputRef = useRef<string | undefined>(undefined);
 
     const {
