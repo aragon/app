@@ -685,20 +685,25 @@ describe('useProposalActionsField hook', () => {
                 }
             ).receiver;
 
+        // The error messages on the page, as the kit's alerts mark them.
+        const shownErrors = () =>
+            document.querySelectorAll(
+                '[role="alert"][data-variant="critical"]',
+            );
+
         it('shows no errors on actions added after a failed submit', async () => {
             render(<Host />);
             add('first');
             await settle();
             await submit();
             expect(errorOf(0, 'receiver')).toBeDefined();
+            expect(shownErrors()).toHaveLength(1);
 
             add('transfer', 'second');
             await settle();
 
-            expect(errorOf(1, 'receiver')).toBeUndefined();
-            expect(errorOf(1, 'asset')).toBeUndefined();
-            expect(errorOf(1, 'amount')).toBeUndefined();
-            expect(errorOf(2, 'receiver')).toBeUndefined();
+            // Only the first action's error shows: the new ones show theirs once the user acts on them or submits.
+            expect(shownErrors()).toHaveLength(1);
         });
 
         it('still clears and flags an address the user typed then cleared', async () => {
