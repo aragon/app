@@ -12,6 +12,7 @@ import {
     renderSafeOwnerActionList,
     safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
+    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeAddOwnerActionCreate } from '../safeAddOwnerActionCreate';
@@ -258,6 +259,30 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             await waitFor(() =>
                 expect(
                     getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('clears the error of a picked owner that is no longer one when another owner is picked', async () => {
+            const { getForm, getFieldArray } = renderSafeOwnerActionList({
+                actions: [swapAction, removeAction],
+                components,
+            });
+
+            act(() => getFieldArray().swap(0, 1));
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[0].owner').error?.message,
+                ).toEqual(
+                    'app.actions.safe.safeOwnerSelectField.error.notOwner',
+                ),
+            );
+
+            await selectSafeOwner(ownerB);
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[0].owner').error,
                 ).toBeUndefined(),
             );
         });

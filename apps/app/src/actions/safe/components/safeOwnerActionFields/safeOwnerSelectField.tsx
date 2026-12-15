@@ -2,6 +2,7 @@
 
 import { AddressInput, Button, Card, InputContainer } from '@aragon/gov-ui-kit';
 import { useId, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
@@ -73,6 +74,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const { trigger } = useFormContext();
     const containerId = useId();
 
     const { value, onChange, alert } = useFormField<
@@ -103,11 +105,18 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
     const [shown, setShown] = useState<{ owner?: string; text?: string }>();
     const shownValue = shown?.owner === value ? shown?.text : value;
 
+    // The form only validates on change once the field was touched, which a pick in a dialog never does: validate
+    // again so an error of the previous owner does not stay on the new one.
+    const handleOwnerSelected = (owner: string) => {
+        onChange(owner);
+        void trigger(`${fieldPrefix}.${name}`);
+    };
+
     const handleOpenDialog = () => {
         const params: ISafeSelectOwnerDialogParams = {
             title: dialogTitle,
             owners,
-            onOwnerSelected: onChange,
+            onOwnerSelected: handleOwnerSelected,
         };
 
         open(SafeActionDialogId.SELECT_OWNER, { params, stack: true });
