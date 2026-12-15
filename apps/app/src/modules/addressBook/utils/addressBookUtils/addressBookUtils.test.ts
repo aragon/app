@@ -10,11 +10,7 @@ import {
     WorkspaceAccountType,
 } from '@/modules/workspace/api/workspaceService';
 import { Network } from '@/shared/api/daoService';
-import {
-    addressBookUtils,
-    type IEntityName,
-    maxPickerRowsPerWorkspace,
-} from './addressBookUtils';
+import { addressBookUtils, type IEntityName } from './addressBookUtils';
 
 describe('addressBookUtils.buildEntries', () => {
     const a = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
@@ -404,20 +400,20 @@ describe('addressBookUtils.buildPickerGroups', () => {
         expect(group?.rows).toEqual([{ address: a, chainId: 0 }]);
     });
 
-    it(`gives at most ${maxPickerRowsPerWorkspace.toString()} names per workspace, the first A–Z`, () => {
-        const many = Array.from(
-            { length: maxPickerRowsPerWorkspace + 3 },
-            (_, index) =>
-                alias({
-                    address: `0x${(index + 1).toString(16).padStart(40, '0')}`,
-                    name: `Name ${index.toString().padStart(3, '0')}`,
-                }),
+    // The field filters by network and by what is typed before it caps the list: a name past any cut could not be found.
+    it('gives every name of a workspace, however many', () => {
+        const count = 250;
+        const many = Array.from({ length: count }, (_, index) =>
+            alias({
+                address: `0x${(index + 1).toString(16).padStart(40, '0')}`,
+                name: `Name ${index.toString().padStart(3, '0')}`,
+            }),
         );
         const [group] = addressBookUtils.buildPickerGroups([
             workspace('1', many),
         ]);
 
-        expect(group?.rows).toHaveLength(maxPickerRowsPerWorkspace);
+        expect(group?.rows).toHaveLength(count);
         expect(group?.rows[0]?.address).toEqual(
             `0x${(1).toString(16).padStart(40, '0')}`,
         );

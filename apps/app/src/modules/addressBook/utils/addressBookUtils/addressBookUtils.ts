@@ -23,11 +23,6 @@ export interface IEntityName {
     name: string;
 }
 
-/**
- * Most names of one workspace an address field offers: the field reads the name of each, so the list stays bounded.
- */
-export const maxPickerRowsPerWorkspace = 200;
-
 class AddressBookUtils {
     /**
      * Chain id of a stored network, as used in the keys of the address book: `0` for all networks (`null`), undefined
@@ -133,7 +128,7 @@ class AddressBookUtils {
      * The groups an address field offers to pick from: the names of the current workspace, then those of each other
      * workspace, one group per workspace in the order of the registry, each A–Z. Names are read as for the entries:
      * a name that fails the rules, a sentinel or an unknown network is left out. A name for all networks has network 0.
-     * Each group holds the first `maxPickerRowsPerWorkspace` names A–Z.
+     * Every name is given: the field filters them by network and by what is typed, then shows a bounded number.
      */
     buildPickerGroups = (
         workspaces: IWorkspace[],
@@ -159,7 +154,6 @@ class AddressBookUtils {
             isCurrent: workspace === current,
             rows: this.readAliases(workspace)
                 .sort((x, y) => x.name.localeCompare(y.name))
-                .slice(0, maxPickerRowsPerWorkspace)
                 .map((alias) => ({
                     address: alias.address,
                     chainId: this.getChainId(alias.network) ?? 0,

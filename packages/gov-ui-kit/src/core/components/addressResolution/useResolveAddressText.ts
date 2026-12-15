@@ -2,8 +2,9 @@ import { useContext, useMemo } from 'react';
 import { addressUtils } from '../../utils';
 import { formatShortAddress } from './addressLabelUtils';
 import { AddressResolutionContext } from './addressResolutionProvider';
+import type { AddressResolutionStore } from './addressResolutionStore';
 import { checkGivenName, getAddressTitle, type IAddressTitle } from './addressTitle';
-import { type IAddressItem, useResolveAddresses } from './useResolveAddress';
+import { type IAddressItem, type IResolvedAddress, useResolveAddresses } from './useResolveAddress';
 
 export interface IUseResolveAddressTextOptions {
     /**
@@ -36,6 +37,25 @@ export interface IAddressTextItem extends IAddressItem {
 }
 
 /**
+ * The text of one address its caller resolved itself (`useResolveAddresses`), as `useResolveAddressTexts` gives it.
+ */
+export const getResolvedAddressText = (
+    resolved: IResolvedAddress | undefined,
+    item: IAddressTextItem | undefined,
+    store: AddressResolutionStore | null,
+): string | undefined => {
+    const { address, name } = item ?? {};
+    const { title } = getAddressTitle({
+        names: resolved?.names ?? [],
+        given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
+        address,
+        store,
+    });
+
+    return getNameText(title);
+};
+
+/**
  * The names of many addresses as plain text, undefined for an address with none, for places that build text for a list
  * at once (tab labels, select options). Each is the text form of what `AddressOutput` shows (see `getAddressTitle`),
  * left out when it needs a warning.
@@ -47,18 +67,7 @@ export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (str
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: the results and the given names stand for the items.
     return useMemo(
-        () =>
-            results.map((resolved, index) => {
-                const { address, name } = items[index] ?? {};
-                const { title } = getAddressTitle({
-                    names: resolved.names,
-                    given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
-                    address,
-                    store,
-                });
-
-                return getNameText(title);
-            }),
+        () => results.map((resolved, index) => getResolvedAddressText(resolved, items[index], store)),
         [results, names, store],
     );
 };

@@ -187,9 +187,12 @@ class AddressPickerUtils {
             });
         }
 
+        // A row holding the address of the typed ENS name shows whatever its name: it stands for the ENS row it hides.
+        const isEnsAddress = (address: string) => ens != null && isSameAddress(address, ens.address);
+
         for (const group of groups) {
             const items = group.rows
-                .filter((row) => this.matches(row, query))
+                .filter((row) => this.matches(row, query) || isEnsAddress(row.address))
                 .slice(0, maxRowsPerGroup)
                 .map<IAddressPickerItem>((row) => ({
                     key: `${group.id}-${row.address}`,
@@ -201,13 +204,14 @@ class AddressPickerUtils {
             sections.push({ id: group.id, label: group.label, info: group.info, items });
         }
 
-        // No "Add address" for an address the current workspace names already: the typed address, or a piece of one
-        // (0x and 3 or more hex characters) that one of its addresses holds.
+        // No "Add address" for an address the current workspace names already: the typed address, the address of the
+        // typed ENS name, or a piece of an address (0x and 3 or more hex characters) that one of its addresses holds.
         const currentRows = groups.filter((group) => group.isCurrent).flatMap((group) => group.rows);
+        const typedOrEnsAddress = typedAddress ?? ens?.address;
         const isPieceOfAddress = /^0x[0-9a-f]{3,}$/i.test(query.trim());
         const isNamedHere = currentRows.some((row) =>
-            typedAddress != null
-                ? isSameAddress(row.address, typedAddress)
+            typedOrEnsAddress != null
+                ? isSameAddress(row.address, typedOrEnsAddress)
                 : isPieceOfAddress && this.matches(row, query),
         );
 

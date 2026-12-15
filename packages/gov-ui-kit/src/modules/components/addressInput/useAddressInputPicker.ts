@@ -1,6 +1,8 @@
 import { type KeyboardEvent, type RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { addressUtils, useAddressPicker, useResolveAddresses, useResolveAddressTexts } from '../../../core';
+import { addressUtils, useAddressPicker, useResolveAddresses } from '../../../core';
 import { AddressNetworkContext } from '../../../core/components/addressResolution/addressNetworkProvider';
+import { AddressResolutionContext } from '../../../core/components/addressResolution/addressResolutionProvider';
+import { getResolvedAddressText } from '../../../core/components/addressResolution/useResolveAddressText';
 import { useGukModulesContext } from '../gukModulesProvider';
 import { getPickerItemId, type IAddressInputPickerProps } from './addressInputPicker';
 import { addressPickerUtils, type IAddressPickerItem } from './addressPickerUtils';
@@ -78,13 +80,16 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
         ...group,
         rows: pickerChainId == null ? [] : addressPickerUtils.forNetwork(group.rows, pickerChainId),
     }));
-    const itemsToResolve = groups.flatMap((group) =>
-        group.rows.map(({ address }) => ({ address, chainId: pickerChainId })),
-    );
+    // The rows' names are read only while the list is open, once each: a form with many address fields and a full
+    // address book reads none until one opens.
+    const isListOpen = isEnabled && isOpen && isFocused;
+    const itemsToResolve = isListOpen
+        ? groups.flatMap((group) => group.rows.map(({ address }) => ({ address, chainId: pickerChainId })))
+        : [];
     // The names the rows show, read as every name is: the rules of the address book apply to the list too. The text
     // form leaves out another workspace's names; such a row shows that name when it needs no warning (not the same as
     // one of yours, not unsafe), under the title of its workspace.
-    const texts = useResolveAddressTexts(itemsToResolve);
+    const store = useContext(AddressResolutionContext);
     const resolved = useResolveAddresses(itemsToResolve);
     let rowIndex = 0;
     const namedGroups = groups.map((group) => ({
@@ -94,7 +99,8 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
             const otherName = resolved[index]?.names.find(
                 (name) => name.source === 'other-workspace' && name.warnings.length === 0,
             );
-            return { ...row, shownName: texts[index] ?? otherName?.label };
+            const text = getResolvedAddressText(resolved[index], itemsToResolve[index], store);
+            return { ...row, shownName: text ?? otherName?.label };
         }),
     }));
 
@@ -205,8 +211,9 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
             event.preventDefault();
             setIsOpen(true);
             setIsNavigating(true);
-            // The first move shows the active item when none shows yet ("Add address" alone), then moves down.
-            setActiveIndex((index) => Math.min(index + (shownActiveIndex < 0 ? 0 : 1), lastIndex));
+            // The first move shows the active item when none shows yet ("Add address" alone), then moves down. Never
+            // below the first item, even with no items yet (rows may arrive later, as an ENS name resolves).
+            setActiveIndex((index) => Math.max(Math.min(index + (shownActiveIndex < 0 ? 0 : 1), lastIndex), 0));
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             setIsNavigating(true);

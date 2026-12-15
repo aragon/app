@@ -80,6 +80,19 @@ describe('addressPickerUtils', () => {
             expect(ids(build({ groups: [group('own', [a])], query: a, typedAddress: a }))).toEqual(['own']);
         });
 
+        it('shows the saved row of a typed ENS name whose address has another name, and no "Add address" for it', () => {
+            const groups = [group('own', [a], { isCurrent: true })];
+            const sections = build({
+                groups,
+                query: 'vitalik.eth',
+                ens: { name: 'vitalik.eth', address: a },
+                canAdd: true,
+            });
+
+            expect(ids(sections)).toEqual(['own']);
+            expect(sections[0]?.items[0]?.address).toEqual(a);
+        });
+
         it('lists a resolved ENS name no row holds', () => {
             const sections = build({ query: 'vitalik.eth', ens: { name: 'vitalik.eth', address: c } });
             expect(sections[0]?.items[0]).toEqual(
