@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
@@ -20,6 +21,7 @@ import {
     type ICreateProposalFormData,
 } from '../../components/createProposalForm';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import { proposalWizardStartParam } from '../../constants/proposalWizardStart';
 import type {
     IPublishProposalDialogParams,
     PrepareProposalActionFunction,
@@ -27,11 +29,13 @@ import type {
 } from '../../dialogs/publishProposalDialog';
 // Imported directly (not via the dialog barrel) so the guard doesn't pull the dialog into this bundle.
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
+import { useProposalActionsPreset } from '../../hooks/useProposalActionsPreset';
 import { useProposalPermissionCheckGuard } from '../../hooks/useProposalPermissionCheckGuard';
 import { proposalResumeRegistry } from '../../utils/proposalResumeRegistry';
 import { proposalUrlUtils } from '../../utils/proposalUrlUtils';
 import { CreateProposalPageClientSteps } from './createProposalPageClientSteps';
 import {
+    createProposalWizardActionsFirstOrder,
     createProposalWizardId,
     createProposalWizardSteps,
 } from './createProposalPageDefinitions';
@@ -74,6 +78,23 @@ export const CreateProposalPageClient: React.FC<
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
 
+    // The DAO the proposal acts on: the linked account for a plugin of one, as the action composer has it.
+    const proposalDaoId =
+        plugin == null
+            ? daoId
+            : daoUtils.resolvePluginDaoId(daoId, plugin, dao);
+
+    const urlPresetActions = useProposalActionsPreset({
+        daoId: proposalDaoId,
+    });
+    // A process with restricted execution gets no preset: the composer offers it only the authorized actions.
+    const presetActions =
+        plugin?.conditionAddress == null ? urlPresetActions : [];
+
+    // Null outside the App Router, e.g. in tests that do not mock the route.
+    const isActionsFirst =
+        useSearchParams()?.get(proposalWizardStartParam) === 'actions';
+
     useProposalPermissionCheckGuard({
         daoId,
         pluginAddress,
@@ -105,10 +126,18 @@ export const CreateProposalPageClient: React.FC<
         () =>
             createProposalWizardSteps.map((step) => ({
                 ...step,
+                order: isActionsFirst
+                    ? createProposalWizardActionsFirstOrder.indexOf(step.id)
+                    : step.order,
                 meta: { ...step.meta, name: t(step.meta.name) },
             })),
-        [t],
+        [t, isActionsFirst],
     );
+
+    // Started on the actions, the proposal always carries them: the metadata step has no switch to leave them out.
+    const defaultValues: Partial<ICreateProposalFormData> = isActionsFirst
+        ? { actions: presetActions, addActions: true }
+        : { actions: presetActions };
 
     if (plugin == null) {
         const pluginNotFoundError = new AragonBackendServiceError(
@@ -129,9 +158,8 @@ export const CreateProposalPageClient: React.FC<
         );
     }
 
-    // The DAO the proposal is created in: the linked account for a plugin of one.
     const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps(
-        daoUtils.parseDaoId(daoUtils.resolvePluginDaoId(daoId, plugin, dao)),
+        daoUtils.parseDaoId(proposalDaoId),
     );
 
     const handleFormSubmit = (values: ICreateProposalFormData) => {
@@ -223,7 +251,7 @@ export const CreateProposalPageClient: React.FC<
                     props: { pluginInterfaceType: plugin.interfaceType },
                     privateProps: analyticsPrivateProps,
                 }}
-                defaultValues={{ actions: [] }}
+                defaultValues={defaultValues}
                 finalStep={t('app.governance.createProposalPage.finalStep')}
                 id={createProposalWizardId}
                 initialSteps={processedSteps}
@@ -233,6 +261,7 @@ export const CreateProposalPageClient: React.FC<
                 <CreateProposalForm.Provider value={contextValues}>
                     <CreateProposalPageClientSteps
                         daoId={daoId}
+                        isActionsFirst={isActionsFirst}
                         pluginAddress={pluginAddress}
                         steps={processedSteps}
                     />

@@ -326,11 +326,13 @@ beside the DAO card; tests pin this, as the next person to touch a Safe branch w
 
 "New transaction" is `useWorkspaceCreateTransactionAction`, shared with the Safe overview. It opens the wizard of the
 account it is for, on the account's path: `create/execute` for a DAO the wallet can execute on, `create/transaction`
-for a Safe the wallet owns (`useWorkspaceAccountsExecutePermission`). With a `scope` naming an account, or a single
-account in view, it links there directly; with several accounts in view it opens the account selection, an account the
-wallet cannot act on listed as disabled; none while the permissions are read. The link carries `ws` and `scope` and the
-current page as `returnTo` (see "Wizards" under Account scope), and can carry an actions preset (`?actions=transfer`),
-which `useProposalActionsPreset` turns into the actions the Safe and the execute wizards open with.
+for a Safe the wallet owns (`useWorkspaceAccountsExecutePermission`). Any other DAO takes the "New proposal" flow of
+the proposals page (`useWorkspaceCreateProposalFlow`), its wizard started on the actions (`?start=actions`). With a
+`scope` naming an account, or a single account in view, it goes there directly; with several accounts in view it opens
+the account selection, a Safe the wallet does not own listed as disabled; none while the permissions are read. The
+link carries `ws` and `scope` and the current page as `returnTo` (see "Wizards" under Account scope), and can carry an
+actions preset (`?actions=transfer`), which `useProposalActionsPreset` turns into the actions the Safe, execute and
+proposal wizards open with.
 
 The rows (`WorkspaceTransactionListContainer`: the accordion of `WorkspaceTransactionListItem`, the link-to-expand
 of a Safe transaction and the "incomplete" warning) are shared with the queue of the Safe overview, so a queued Safe
@@ -639,7 +641,8 @@ The "New proposal" action asks for the account first (`WorkspaceSelectAccountDia
 not stacked and offers no back action, there being nothing underneath to go back to. Creating a proposal stays a
 single-DAO act: the per-DAO permission check runs through one `usePermissionCheckGuard` instance whose `check` is
 called with the DAO and plugin of the selection, and the flow then opens the workspace create-proposal wizard of that
-account (`/account/{network}/{address}/create/{plugin}/proposal`, see "Wizards" under Account scope).
+account (`/account/{network}/{address}/create/{plugin}/proposal`, see "Wizards" under Account scope). The process
+selection, the check and the navigation are `useWorkspaceCreateProposalFlow`, which "New transaction" shares.
 
 #### Details page
 
@@ -1312,7 +1315,8 @@ src/modules/workspace/
 ├── hooks/{useCurrentWorkspaceId,useResolveWorkspaceAvatar,useTrackWorkspaceSafes,useWorkspaceAccountBreadcrumb,
 │          useWorkspaceAccountInfos,useWorkspaceAccountLookup,useWorkspaceAccountOptions,useWorkspaceAccountSuggestions,
 │          useWorkspaceAccountsExecutePermission,useWorkspaceAddAccountsDialog,useWorkspaceAssetListData,
-│          useWorkspaceAssetStats,useWorkspaceCreateAccountDialog,useWorkspaceCreateTransactionAction,useWorkspaceDaos,
+│          useWorkspaceAssetStats,useWorkspaceCreateAccountDialog,useWorkspaceCreateProposalFlow,
+│          useWorkspaceCreateTransactionAction,useWorkspaceDaos,
 │          useWorkspaceMemberTabs,useWorkspacePlugins,useWorkspaceProposalListData,useWorkspaceProposalTabs,
 │          useWorkspaceSyncingSafes,useWorkspaceTodoData,useWorkspaceTodoListData,useWorkspaceUrlParams}/
 ├── pages/

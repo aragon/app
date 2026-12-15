@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
@@ -356,10 +357,15 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             expect(lastListProps()?.accounts).toEqual([safeAccount]),
         );
     });
-    it('offers no create action when no account in view can be executed on', async () => {
+    it('offers no create action when only a Safe the wallet does not own is in view', async () => {
+        getWorkspaceSpy.mockResolvedValue(
+            buildWorkspace({ accounts: [safeAccount] }),
+        );
         render(createTestComponent());
 
-        await waitFor(() => expect(lastListProps()?.accounts).toHaveLength(2));
+        await waitFor(() =>
+            expect(lastListProps()?.accounts).toEqual([safeAccount]),
+        );
         expect(
             screen.queryByRole('button', { name: createActionName }),
         ).not.toBeInTheDocument();
@@ -478,7 +484,8 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         );
     });
 
-    it('offers no create action under an account scope the wallet cannot execute on', async () => {
+    // Without the execute permission the transaction is a proposal, so the action opens the process selection.
+    it('starts a proposal under the scope of a DAO account the wallet cannot execute on', async () => {
         mockAccountOptions({
             scope: daoAccount.id,
             activeOption: daoOption,
@@ -486,8 +493,16 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
         });
         render(createTestComponent());
 
-        await waitFor(() =>
-            expect(lastListProps()?.accounts).toEqual([daoAccount]),
+        await userEvent.click(
+            await screen.findByRole('button', { name: createActionName }),
+        );
+
+        expect(openMock).toHaveBeenCalledWith(
+            GovernanceDialogId.SELECT_PLUGIN,
+            expect.objectContaining({
+                params: expect.objectContaining({ daoId: daoAccount.id }),
+                stack: false,
+            }),
         );
         expect(
             screen.queryByRole('link', { name: createActionName }),
@@ -559,7 +574,8 @@ describe('<WorkspaceTransactionsPageClient /> component', () => {
             await screen.findByRole('button', { name: createActionName }),
         );
 
-        expect(lastDialogParams()?.disabledAccountIds).toEqual([daoAccount.id]);
+        // A DAO takes a proposal, so only a Safe the wallet does not own would be disabled.
+        expect(lastDialogParams()?.disabledAccountIds).toEqual([]);
 
         lastDialogParams()?.onAccountSelected(safeAccount);
 

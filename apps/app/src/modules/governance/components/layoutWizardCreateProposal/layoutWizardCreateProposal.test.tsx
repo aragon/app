@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import type { ILayoutWizardProps } from '@/modules/application/components/layouts/layoutWizard';
-import { Network } from '@/shared/api/daoService';
+import { daoOptions, Network } from '@/shared/api/daoService';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { mockTranslations } from '@/test/utils';
@@ -121,6 +121,53 @@ describe('<LayoutWizardCreateProposal /> component', () => {
                 /layoutWizardCreateProposal.namePlugin \(plugin=Multisig\)/,
             ),
         ).toBeInTheDocument();
+    });
+
+    describe('process of a linked account', () => {
+        const linkedAccountAddress =
+            '0x0000000000000000000000000000000000000002';
+        const linkedAccountQueryKey = daoOptions({
+            urlParams: {
+                id: `${Network.ETHEREUM_SEPOLIA}-${linkedAccountAddress}`,
+            },
+        }).queryKey;
+        const dao = generateDao({
+            id: `${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
+            address: daoAddress,
+            network: Network.ETHEREUM_SEPOLIA,
+        });
+
+        beforeEach(() => {
+            getDaoPluginsSpy.mockReturnValue([
+                generateDaoPlugin({
+                    address: '0x123',
+                    daoAddress: linkedAccountAddress,
+                    isProcess: true,
+                }),
+            ]);
+        });
+
+        it('fetches the linked account the process acts on', async () => {
+            fetchQuerySpy.mockResolvedValue(dao);
+            render(await createTestComponent());
+
+            expect(fetchQuerySpy).toHaveBeenCalledWith(
+                expect.objectContaining({ queryKey: linkedAccountQueryKey }),
+            );
+        });
+
+        it('renders the error state when the linked account cannot be read', async () => {
+            fetchQuerySpy
+                .mockResolvedValueOnce(dao)
+                .mockRejectedValueOnce(new Error('fetch linked account error'));
+            render(await createTestComponent({ exitPath: '/workspace/exit' }));
+
+            expect(
+                screen.getByRole('link', {
+                    name: /layoutWizardCreateProposal\.error\.action/,
+                }),
+            ).toHaveAttribute('href', '/workspace/exit');
+        });
     });
 
     it('only renders the wizard name when DAO has one process plugin', async () => {

@@ -33,12 +33,20 @@ export interface ICreateProposalPageClientStepsProps {
      * Address of the plugin to create the proposal for.
      */
     pluginAddress: string;
+    /**
+     * Whether the wizard starts on the actions (`proposalWizardStartParam`). The proposal then always carries actions,
+     * at least one.
+     */
+    isActionsFirst?: boolean;
 }
+
+const getStep = (steps: IWizardStepperStep[], id: CreateProposalWizardStep) =>
+    steps.find((step) => step.id === id)!;
 
 export const CreateProposalPageClientSteps: React.FC<
     ICreateProposalPageClientStepsProps
 > = (props) => {
-    const { steps, daoId, pluginAddress } = props;
+    const { steps, daoId, pluginAddress, isActionsFirst = false } = props;
 
     const { t } = useTranslations();
 
@@ -46,8 +54,13 @@ export const CreateProposalPageClientSteps: React.FC<
         name: 'addActions',
         defaultValue: true,
     });
+    const actions = useWatch<ICreateProposalFormData, 'actions'>({
+        name: 'actions',
+    });
 
-    const [metadataStep, actionsStep, settingsStep] = steps;
+    const metadataStep = getStep(steps, CreateProposalWizardStep.METADATA);
+    const actionsStep = getStep(steps, CreateProposalWizardStep.ACTIONS);
+    const settingsStep = getStep(steps, CreateProposalWizardStep.SETTINGS);
 
     const { id: pluginId } = useDaoPlugins({
         daoId,
@@ -81,12 +94,13 @@ export const CreateProposalPageClientSteps: React.FC<
                 )}
                 {...metadataStep}
             >
-                <CreateProposalForm.Metadata />
+                <CreateProposalForm.Metadata hideAddActions={isActionsFirst} />
             </WizardPage.Step>
             <WizardPage.Step
                 description={t(
                     `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.description`,
                 )}
+                disableNext={isActionsFirst && !actions?.length}
                 hidden={addActions === false}
                 nextDropdownItems={simulateDropdownItems}
                 title={t(
