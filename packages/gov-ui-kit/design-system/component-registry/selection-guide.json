@@ -5,10 +5,17 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "92e9885103cd42f50a5f66f51e4f188f191b3cdd775804c65a62425e859e47c2",
-            "totalRecords": 441,
+<<<<<<< HEAD
+            "sha256": "db1b77bd915daf076947982a3a3cc3248a62b214293b2ee267169d92a46ef6db",
+            "totalRecords": 439,
+            "entryCount": 152,
+            "uiEntryCount": 145,
+=======
+            "sha256": "20f699b434e57ddd92988ed54347e5346da5a9e9f96f5f1015a20c0de2e1dd92",
+            "totalRecords": 447,
             "entryCount": 153,
             "uiEntryCount": 146,
+>>>>>>> a1b88a9d5 (Address input: a picker over the address book)
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -208,7 +215,7 @@
                 "When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.",
                 "`onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.",
                 "With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.",
-                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link."
+                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list)."
             ],
             "constraints": [
                 "Uses wagmi hooks and useQueryClient, so it must render under Wagmi and React-Query providers (GukModulesProvider supplies these)",
@@ -221,7 +228,7 @@
                 "App AddressesInputItem keeps local raw text state and writes accepted {address,name} into form state for duplicate/custom validation."
             ],
             "references": {
-                "source": "kit:src/modules/components/addressInput/addressInput.tsx:88",
+                "source": "kit:src/modules/components/addressInput/addressInput.tsx:111",
                 "stories": [
                     "kit:src/modules/components/addressInput/addressInput.stories.tsx:1"
                 ]
@@ -289,29 +296,23 @@
             }
         },
         {
-            "id": "govkit:AddressPair",
+            "id": "govkit:AddressPickerProvider",
             "kind": "component",
-            "name": "AddressPair",
+            "name": "AddressPickerProvider",
             "import": {
                 "package": "@aragon/gov-ui-kit",
-                "name": "AddressPair"
+                "name": "AddressPickerProvider"
             },
             "description": null,
             "useWhen": [],
             "alternatives": [],
             "keyProps": [],
-            "usageNotes": [
-                "Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.",
-                "Captions default to \"From\" and \"To\" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.",
-                "`AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer."
-            ],
+            "usageNotes": [],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/addressPair/addressPair.tsx:43",
-                "stories": [
-                    "kit:src/modules/components/addressPair/addressPair.stories.tsx:1"
-                ]
+                "source": "kit:src/core/components/addressResolution/addressPickerProvider.tsx:97",
+                "stories": []
             }
         },
         {
@@ -532,8 +533,7 @@
             "usageNotes": [
                 "For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.",
                 "The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.",
-                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).",
-                "The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset."
+                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign)."
             ],
             "constraints": [],
             "composition": [],

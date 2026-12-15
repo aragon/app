@@ -172,6 +172,38 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ]);
     });
 
+    // "Add address" in an address field opens the dialog with what was typed, and picks what is saved.
+    it('starts with the given name and tells, once gone, the address it saved', async () => {
+        const onDone = jest.fn();
+        const { unmount } = render(
+            createTestComponent({ address: treasury, name: 'Nadia', onDone }),
+        );
+        await findFixedAddress();
+
+        expect(getNameInput()).toHaveValue('Nadia');
+        await userEvent.click(getSaveButton());
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+
+        unmount();
+        await waitFor(() =>
+            expect(onDone).toHaveBeenCalledWith(
+                addressUtils.getChecksum(treasury),
+            ),
+        );
+    });
+
+    it('tells nothing was saved when closed without saving', async () => {
+        const onDone = jest.fn();
+        const { unmount } = render(
+            createTestComponent({ address: treasury, onDone }),
+        );
+        await findFixedAddress();
+
+        unmount();
+        await waitFor(() => expect(onDone).toHaveBeenCalledWith(undefined));
+        expect(onDone).toHaveBeenCalledTimes(1);
+    });
+
     it('takes an ENS name for a new address and saves the address it resolves to', async () => {
         const useEnsAddressSpy = jest
             .spyOn(Wagmi, 'useEnsAddress')

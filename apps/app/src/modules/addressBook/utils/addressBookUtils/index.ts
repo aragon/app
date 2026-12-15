@@ -1,1 +1,5 @@
-export { addressBookUtils, type IEntityName } from './addressBookUtils';
+export {
+    addressBookUtils,
+    type IEntityName,
+    maxPickerRowsPerWorkspace,
+} from './addressBookUtils';

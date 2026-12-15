@@ -92,6 +92,8 @@ export const PermissionAddressInput: React.FC<IPermissionAddressInputProps> = (
         <AddressInput
             chainId={chainId}
             helpText={helpText}
+            // A condition is a contract, never an account: no address book. Who and where can be accounts or DAOs.
+            hidePicker={isCondition}
             onAccept={handleAccept}
             onChange={handleChange}
             value={inputValue}

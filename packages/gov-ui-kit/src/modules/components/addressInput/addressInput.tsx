@@ -1,6 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames';
-import { type ChangeEvent, type FocusEvent, forwardRef, useEffect, useRef, useState } from 'react';
+import {
+    type ChangeEvent,
+    type FocusEvent,
+    forwardRef,
+    type KeyboardEvent,
+    type MouseEvent,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import type { Address } from 'viem';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
@@ -17,12 +26,15 @@ import {
     Spinner,
     useDebouncedValue,
     useInputProps,
+    useResolveAddressTexts,
 } from '../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../hooks';
 import type { IWeb3ComponentProps } from '../../types';
 import { ensUtils } from '../../utils';
 import { useGukModulesContext } from '../gukModulesProvider';
 import { MemberAvatar } from '../member';
+import { AddressInputPicker } from './addressInputPicker';
+import { useAddressInputPicker } from './useAddressInputPicker';
 
 export interface IAddressInputResolvedValue {
     /**
@@ -63,6 +75,12 @@ export interface IAddressInputProps
      */
     hideControls?: boolean;
     /**
+     * Hides the list to pick an address from, for a field that never holds an account (a contract, a name being given):
+     * the field is a plain input and records nothing as recent.
+     * @default false
+     */
+    hidePicker?: boolean;
+    /**
      * Shows the address in full when the field is not focused too, wrapping instead of truncating it, for a form where
      * the address shows nowhere else.
      * @default false
@@ -83,7 +101,8 @@ export interface IAddressInputProps
  *   `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and
  *   `onAccept` then receives `undefined`.
  * - ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with
- *   an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link.
+ *   an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the
+ *   network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list).
  */
 export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>((props, ref) => {
     const {
@@ -92,14 +111,17 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         onAccept,
         enforceChecksum = true,
         hideControls = false,
+        hidePicker = false,
         showCompleteAddress = false,
         wagmiConfig: wagmiConfigProps,
-        chainId = mainnet.id,
+        chainId: chainIdProp,
         ...otherProps
     } = props;
 
+    const chainId = chainIdProp ?? mainnet.id;
+
     const { containerProps, inputProps } = useInputProps(otherProps);
-    const { onFocus, onBlur, className: inputClassName, ...otherInputProps } = inputProps;
+    const { onFocus, onBlur, onKeyDown, className: inputClassName, ...otherInputProps } = inputProps;
 
     const ensChainId = mainnet.id;
 
@@ -156,8 +178,35 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     const isLoading = isEnsAddressLoading || isEnsNameLoading;
     const [displayMode, setDisplayMode] = useState<'ens' | 'address'>(ensUtils.isEnsName(value) ? 'ens' : 'address');
 
+    const typedEns =
+        isDebouncedValueValidEns && ensAddress != null && debouncedValue === value
+            ? { name: normalize(debouncedValue), address: ensAddress }
+            : undefined;
+
+    const picker = useAddressInputPicker({
+        value,
+        chainId: chainIdProp,
+        fallbackChainId: chainId,
+        hidePicker,
+        enforceChecksum,
+        typedEns,
+        isFocused,
+        inputRef,
+        onPick: (address) => {
+            onChange?.(address);
+            setDebouncedValue(address);
+        },
+    });
+
+    const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        onKeyDown?.(event);
+        picker.handleKeyDown(event);
+    };
+
     const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
         const { value } = event.target;
+        picker.markEdited();
+        picker.open();
 
         if (!enforceChecksum) {
             onChange?.(value);
@@ -193,18 +242,32 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     const handlePasteClick = async () => {
         const text = await clipboardUtils.paste();
 
+        picker.markEdited();
         onChange?.(text);
     };
 
     const handleClearClick = () => onChange?.(undefined);
 
+    // With a list, a click on the label or the help text leaves the field alone: only the field itself takes the focus
+    // and opens the list. The label still names the field. A plain field keeps the label's usual click.
+    const handleContainerClick = (event: MouseEvent<HTMLDivElement>) => {
+        containerProps.onClick?.(event);
+
+        if (picker.isEnabled && (event.target as Element).closest('label') != null) {
+            event.preventDefault();
+        }
+    };
+
     const handleInputFocus = (event: FocusEvent<HTMLTextAreaElement>) => {
         setIsFocused(true);
+        picker.open();
         onFocus?.(event);
     };
 
     const handleInputBlur = (event: FocusEvent<HTMLTextAreaElement>) => {
         setIsFocused(false);
+        picker.handleBlur();
+
         // Trim on blur to avoid false form validation due to spaces/newlines
         const trimmed = value.trim();
         if (trimmed !== value) {
@@ -224,15 +287,26 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         if (ensAddress) {
             // User input is a valid ENS name
             const normalizedEns = normalize(debouncedValue);
+            picker.setAccepted({ address: ensAddress, value: debouncedValue });
             handleAccept?.({ address: ensAddress, name: normalizedEns });
         } else if (isDebouncedValueValidAddress && !hasChecksumError) {
             // User input is a valid address with or without a ENS name linked to it
             const checksumAddress = addressUtils.getChecksum(debouncedValue);
+            picker.setAccepted({ address: checksumAddress, value: debouncedValue });
             handleAccept?.({ address: checksumAddress, name: ensName ?? undefined });
         } else {
+            picker.setAccepted(undefined);
             handleAccept?.(undefined);
         }
-    }, [ensAddress, ensName, debouncedValue, isDebouncedValueValidAddress, hasChecksumError, isLoading]);
+    }, [
+        ensAddress,
+        ensName,
+        debouncedValue,
+        isDebouncedValueValidAddress,
+        hasChecksumError,
+        isLoading,
+        picker.setAccepted,
+    ]);
 
     // Sync displayMode with the current value to ensure button shows the correct toggle state
     useEffect(() => {
@@ -274,12 +348,17 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         }
     }, [queryClient, ensAddress, debouncedValue, isDebouncedValueValidEns, ensNameQueryKey]);
 
-    const alert = hasChecksumError
-        ? { message: copy.addressInput.checksum, variant: 'critical' as const }
-        : containerProps.alert;
+    // While the list is open the person is still choosing: no error until the field is left.
+    const alert = picker.isShown
+        ? undefined
+        : hasChecksumError
+          ? { message: copy.addressInput.checksum, variant: 'critical' as const }
+          : containerProps.alert;
 
-    // Display the address truncated when not focused, unless it must show in full. Do NOT truncate ENS.
-    const displayTruncatedAddress = !showCompleteAddress && addressUtils.isAddress(value) && !isFocused;
+    // Display the address truncated when not focused, unless it must show in full. Do NOT truncate ENS. With the list,
+    // the field shows a picked address in full under its name.
+    const displayTruncatedAddress =
+        !showCompleteAddress && !picker.isEnabled && addressUtils.isAddress(value) && !isFocused;
 
     const addressValue = ensAddress ?? (addressUtils.isAddress(value) ? value : undefined);
     const addressUrl = addressValue
@@ -287,6 +366,12 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         : undefined;
 
     const processedValue = displayTruncatedAddress ? addressUtils.truncateAddress(value) : value;
+
+    // With the list, a picked address shows its name above it when the field is left.
+    const [pickedName] = useResolveAddressTexts(
+        picker.isEnabled ? [{ address: addressValue, chainId: picker.chainId }] : [],
+    );
+    const showPickedName = picker.isEnabled && !isFocused && pickedName != null;
 
     // Fit the textarea to its text whenever the shown text or its wrapping changes, so a full address is never cut.
     // biome-ignore lint/correctness/useExhaustiveDependencies: the height depends on the text and wrapping, read from the DOM.
@@ -302,27 +387,55 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     const canToggleToEns = displayMode === 'address' && ensName != null && !isFocused && !isLoading;
 
     return (
-        <InputContainer {...containerProps} alert={alert}>
+        <InputContainer
+            {...containerProps}
+            alert={alert}
+            onClick={handleContainerClick}
+            wrapperClassName={classNames(containerProps.wrapperClassName, {
+                // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
+                'rounded-b-none border-b-0 border-surface-selected! shadow-primary-lg': picker.isShown,
+            })}
+        >
             <div className="ml-control-md shrink-0">
                 {isLoading && <Spinner size="lg" variant="neutral" />}
                 {!isLoading && <MemberAvatar address={addressValue} chainId={ensChainId} wagmiConfig={wagmiConfig} />}
             </div>
-            <textarea
-                className={classNames(
-                    // min-h-11 is required to prevent placeholder displacement
-                    'min-h-11 resize-none px-control-md!',
-                    { 'whitespace-normal': isFocused || showCompleteAddress },
-                    inputClassName,
+            <div className="flex min-w-0 grow flex-col">
+                {showPickedName && (
+                    <span className="truncate px-control-md pt-inset-tight--fixed-8 type-control text-surface-primary">
+                        {pickedName}
+                    </span>
                 )}
-                onBlur={handleInputBlur}
-                onFocus={handleInputFocus}
-                ref={mergeRefs([ref, inputRef])}
-                rows={1}
-                type="text"
-                {...otherInputProps}
-                onChange={handleInputChange}
-                value={processedValue}
-            />
+                <textarea
+                    {...picker.comboboxProps}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    className={classNames(
+                        // min-h-11 is required to prevent placeholder displacement
+                        'min-h-11 resize-none px-control-md!',
+                        { 'whitespace-normal': isFocused || showCompleteAddress || picker.isEnabled },
+                        inputClassName,
+                    )}
+                    onBlur={handleInputBlur}
+                    onFocus={handleInputFocus}
+                    onKeyDown={handleInputKeyDown}
+                    ref={mergeRefs([ref, inputRef])}
+                    rows={1}
+                    // An address or ENS name is not prose: no spell check, autocorrect or capitals.
+                    spellCheck={false}
+                    type="text"
+                    {...otherInputProps}
+                    onChange={handleInputChange}
+                    value={processedValue}
+                />
+            </div>
+            {picker.isShown && (
+                <AddressInputPicker
+                    {...picker.listProps}
+                    // The bordered box of the field: the parent of the text's column.
+                    anchor={inputRef.current?.parentElement?.parentElement ?? null}
+                />
+            )}
             {!hideControls && (
                 <div className="mr-control-sm flex flex-row gap-related--fixed-8">
                     {canToggleToAddress && (
@@ -337,6 +450,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                     )}
                     {addressValue != null && !isFocused && (
                         <>
+                            <Clipboard copyValue={value} variant="button" />
                             {addressUrl == null ? (
                                 <Button
                                     disabled={true}
@@ -353,7 +467,6 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                                     variant="tertiary"
                                 />
                             )}
-                            <Clipboard copyValue={value} variant="button" />
                         </>
                     )}
                     {value.length > 0 && isFocused && (

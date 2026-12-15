@@ -10,7 +10,11 @@ import {
     WorkspaceAccountType,
 } from '@/modules/workspace/api/workspaceService';
 import { Network } from '@/shared/api/daoService';
-import { addressBookUtils, type IEntityName } from './addressBookUtils';
+import {
+    addressBookUtils,
+    type IEntityName,
+    maxPickerRowsPerWorkspace,
+} from './addressBookUtils';
 
 describe('addressBookUtils.buildEntries', () => {
     const a = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
@@ -309,4 +313,117 @@ describe('addressBookUtils.buildEntries', () => {
     function addressKey() {
         return addressEntryKey(a, 0);
     }
+});
+
+describe('addressBookUtils.buildPickerGroups', () => {
+    const a = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+    const b = '0x1111111111111111111111111111111111111111';
+    const c = '0x2222222222222222222222222222222222222222';
+
+    const alias = (override?: Partial<IWorkspaceAlias>): IWorkspaceAlias => ({
+        address: a,
+        name: 'Treasury',
+        network: null,
+        updatedAt: 1,
+        ...override,
+    });
+    const workspace = (id: string, aliases: unknown[] = []): IWorkspace =>
+        ({
+            id,
+            name: `Workspace ${id}`,
+            description: '',
+            avatar: null,
+            links: [],
+            accounts: [],
+            targets: [],
+            aliases,
+        }) as IWorkspace;
+
+    it('lists the current workspace first, then the others in registry order, each A–Z', () => {
+        const groups = addressBookUtils.buildPickerGroups(
+            [
+                workspace('1', [alias({ address: c, name: 'Zed' })]),
+                workspace('2', [
+                    alias({ address: b, name: 'Ops' }),
+                    alias({ address: a, name: 'Alpha' }),
+                ]),
+                workspace('3', [alias({ name: 'Other' })]),
+            ],
+            '2',
+        );
+
+        expect(
+            groups.map(({ id, isCurrent, rows }) => ({
+                id,
+                isCurrent,
+                addresses: rows.map((row) => row.address),
+            })),
+        ).toEqual([
+            { id: '2', isCurrent: true, addresses: [a, b] },
+            { id: '1', isCurrent: false, addresses: [c] },
+            { id: '3', isCurrent: false, addresses: [a] },
+        ]);
+    });
+
+    it('gives each row the chain id of its network, 0 for all networks', () => {
+        const [group] = addressBookUtils.buildPickerGroups([
+            workspace('1', [
+                alias({ name: 'All' }),
+                alias({
+                    address: b,
+                    name: 'Base',
+                    network: Network.BASE_MAINNET,
+                }),
+            ]),
+        ]);
+
+        expect(group?.rows).toEqual([
+            { address: a, chainId: 0 },
+            { address: b, chainId: 8453 },
+        ]);
+    });
+
+    it('leaves out sentinels, names that fail the rules, unknown networks and garbage', () => {
+        const [group] = addressBookUtils.buildPickerGroups([
+            workspace('1', [
+                alias({ address: zeroAddress, name: 'Zero' }),
+                alias({ address: ANY_ADDR, name: 'Anyone' }),
+                alias({ address: ALLOW_FLAG, name: 'Allow' }),
+                alias({ address: b, name: '0x1111 fake' }),
+                alias({
+                    address: c,
+                    name: 'Lost',
+                    network: 'unknown' as Network,
+                }),
+                { address: 42, name: 'Bad' },
+                null,
+                alias({ name: 'Kept' }),
+            ]),
+        ]);
+
+        expect(group?.rows).toEqual([{ address: a, chainId: 0 }]);
+    });
+
+    it(`gives at most ${maxPickerRowsPerWorkspace.toString()} names per workspace, the first A–Z`, () => {
+        const many = Array.from(
+            { length: maxPickerRowsPerWorkspace + 3 },
+            (_, index) =>
+                alias({
+                    address: `0x${(index + 1).toString(16).padStart(40, '0')}`,
+                    name: `Name ${index.toString().padStart(3, '0')}`,
+                }),
+        );
+        const [group] = addressBookUtils.buildPickerGroups([
+            workspace('1', many),
+        ]);
+
+        expect(group?.rows).toHaveLength(maxPickerRowsPerWorkspace);
+        expect(group?.rows[0]?.address).toEqual(
+            `0x${(1).toString(16).padStart(40, '0')}`,
+        );
+    });
+
+    it('lists nothing without workspaces', () => {
+        expect(addressBookUtils.buildPickerGroups([])).toEqual([]);
+    });
 });

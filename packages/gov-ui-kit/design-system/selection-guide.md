@@ -80,7 +80,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 - When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.
 - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.
 - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.
-- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link.
+- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list).
 
 **Use when**
 
@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:88`
+- `kit:src/modules/components/addressInput/addressInput.tsx:111`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
@@ -158,22 +158,15 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - `kit:src/core/components/addressOutput/addressOutput.tsx:283`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
-### AddressPair
+### AddressPickerProvider
 
-`import { AddressPair } from '@aragon/gov-ui-kit';`
+`import { AddressPickerProvider } from '@aragon/gov-ui-kit';`
 
 
-
-**Usage notes**
-
-- Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.
-- Captions default to "From" and "To" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.
-- `AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer.
 
 **References**
 
-- `kit:src/modules/components/addressPair/addressPair.tsx:43`
-- `kit:src/modules/components/addressPair/addressPair.stories.tsx:1`
+- `kit:src/core/components/addressResolution/addressPickerProvider.tsx:97`
 
 ### AddressResolutionProvider
 
@@ -258,7 +251,6 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 - For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.
 - The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.
 - `assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).
-- The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset.
 
 **Use when**
 

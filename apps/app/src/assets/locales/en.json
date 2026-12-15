@@ -5332,6 +5332,9 @@
         }
       },
       "addressBook": {
+        "addressPicker": {
+          "currentWorkspace": "Current workspace"
+        },
         "allNetworks": "All networks",
         "unknownNetwork": "Unknown network",
         "nameError": {

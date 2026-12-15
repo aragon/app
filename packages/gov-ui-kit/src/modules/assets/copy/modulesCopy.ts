@@ -8,6 +8,13 @@ export const modulesCopy = {
         clear: 'Clear',
         paste: 'Paste',
         checksum: 'Invalid checksum',
+        pickerLabel: 'Addresses',
+        recent: 'Recent',
+        removeRecent: 'Remove from recent',
+        empty: 'No addresses yet.',
+        addAddress: 'Add address',
+        select: 'Select',
+        selectAddress: 'Select address',
     },
     addressPair: {
         from: 'From',
