@@ -102,17 +102,6 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
     // Accounts picked by address stay listed, so unchecking one does not make it disappear.
     const [addedOptions, setAddedOptions] = useState<IAccountOption[]>([]);
 
-    // Read from the whole suggestion list once it is complete, plus the accounts added by address, not from what the
-    // search shows, so typing in the search never sends another request to the paid provider behind it.
-    const { valuations, isPending: isValuationPending } =
-        useWorkspaceSafeValuations({
-            accounts: [
-                ...suggestions.map(({ account }) => account),
-                ...addedOptions.map(({ account }) => account),
-            ],
-            enabled: !isPending,
-        });
-
     const isSelected = (account: IWorkspaceAccount) =>
         value.some((selected) => isSameAccount(selected, account));
     const isInWorkspace = (account: IWorkspaceAccount) =>
@@ -212,6 +201,31 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
         ),
         ...listedOptions,
     ];
+    // The suggestions are read as one group once the list is complete, not from what the search shows, so typing never
+    // sends another request to the paid provider behind it. Every other listed account (added by address, held,
+    // kept) is read as a group of its own, so adding one never changes the key of the suggestions' values.
+    const suggestedValuations = useWorkspaceSafeValuations({
+        accounts: suggestions.map(({ account }) => account),
+        enabled: !isPending,
+    });
+    const otherValuations = useWorkspaceSafeValuations({
+        accounts: options
+            .map(({ account }) => account)
+            .filter(
+                (account) =>
+                    !suggestions.some((suggestion) =>
+                        isSameAccount(suggestion.account, account),
+                    ),
+            ),
+        enabled: !isPending,
+    });
+    const valuations = {
+        ...suggestedValuations.valuations,
+        ...otherValuations.valuations,
+    };
+    const isValuationPending =
+        suggestedValuations.isPending || otherValuations.isPending;
+
     // DAO rows no suggestion describes (held, added by address, just created) read their DAO for name and avatar,
     // from the cache the workspace pages fill. Safes have no avatar source and show the Safe logo.
     const { daos } = useWorkspaceDaos(
