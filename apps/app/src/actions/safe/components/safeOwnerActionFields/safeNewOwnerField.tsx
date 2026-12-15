@@ -1,7 +1,7 @@
 'use client';
 
 import { AddressInput } from '@aragon/gov-ui-kit';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
 import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
@@ -58,6 +58,10 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
 
     const { t } = useTranslations();
 
+    // Text typed in the input, read by the rule: an owner not accepted is missing when no text was typed, invalid
+    // otherwise. An owner set before the input renders is accepted already.
+    const inputRef = useRef<string | undefined>(undefined);
+
     const {
         onChange: onOwnerChange,
         value: owner,
@@ -67,9 +71,13 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         {
             label,
             fieldPrefix,
+            alertValue: { name: label },
             rules: {
-                required: true,
                 validate: (value) => {
+                    if (value?.address == null && !inputRef.current) {
+                        return 'app.shared.formField.error.required';
+                    }
+
                     const owners = getStateBefore()?.owners ?? [];
                     const error = safeOwnerActionUtils.getNewOwnerError(
                         value?.address,
@@ -87,12 +95,17 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         owner?.address,
     );
 
+    const handleInputChange = (input?: string) => {
+        inputRef.current = input;
+        setOwnerInput(input);
+    };
+
     return (
         <AddressInput
             chainId={chainId}
             helpText={helpText}
             onAccept={onOwnerChange}
-            onChange={setOwnerInput}
+            onChange={handleInputChange}
             placeholder={t(`${translationKey}.placeholder`)}
             value={ownerInput}
             {...ownerField}

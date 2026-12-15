@@ -184,6 +184,84 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             );
         });
 
+        it('clears the error of a picked owner once the owner added before it is typed back', async () => {
+            const ownerY = getAddress(
+                '0x00000000000000000000000000000000000000dd',
+            );
+            const addAction = buildSafeOwnerFormAction(
+                SafeActionType.ADD_OWNER,
+                {},
+                {
+                    fieldId: 'add',
+                    owner: { address: ownerX },
+                    threshold: 2,
+                },
+            );
+            const { getForm } = renderSafeOwnerActionList({
+                actions: [addAction, removeAction],
+                components,
+            });
+            await screen.findAllByRole('textbox');
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerY }),
+            );
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error?.message,
+                ).toEqual(
+                    'app.actions.safe.safeOwnerSelectField.error.notOwner',
+                ),
+            );
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerX }),
+            );
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('clears the error of a picked owner once the action before it is fixed', async () => {
+            const addAction = buildSafeOwnerFormAction(
+                SafeActionType.ADD_OWNER,
+                {},
+                {
+                    fieldId: 'add',
+                    owner: { address: ownerX },
+                    threshold: 2,
+                },
+            );
+            const { getForm } = renderSafeOwnerActionList({
+                actions: [addAction, removeAction],
+                components,
+            });
+            await screen.findAllByRole('textbox');
+
+            // The Safe rejects the first action: the second one cannot know its owners.
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerA }),
+            );
+            await screen.findByText(
+                'app.actions.safe.safeOwnersStatus.invalidAction (number=1)',
+            );
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerX }),
+            );
+
+            await screen.findAllByRole('textbox');
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
         it('shows which action to fix first instead of its fields while an action before it cannot run', async () => {
             // Adding an existing owner: the owners after it cannot be known.
             const addExistingOwnerAction = buildSafeOwnerFormAction(

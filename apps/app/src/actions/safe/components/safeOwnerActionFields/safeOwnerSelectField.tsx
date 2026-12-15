@@ -1,7 +1,7 @@
 'use client';
 
 import { AddressInput, Button, Card, InputContainer } from '@aragon/gov-ui-kit';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
@@ -99,6 +99,10 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
         },
     });
 
+    // Text the input shows for the picked owner: its ENS name once resolved, kept for that owner only.
+    const [shown, setShown] = useState<{ owner?: string; text?: string }>();
+    const shownValue = shown?.owner === value ? shown?.text : value;
+
     const handleOpenDialog = () => {
         const params: ISafeSelectOwnerDialogParams = {
             title: dialogTitle,
@@ -123,8 +127,11 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
                         <AddressInput
                             chainId={chainId}
                             disabled={true}
-                            onChange={() => undefined}
-                            value={value}
+                            key={value}
+                            onChange={(text) =>
+                                setShown({ owner: value, text })
+                            }
+                            value={shownValue}
                         />
                         <Button
                             className="shrink-0"
