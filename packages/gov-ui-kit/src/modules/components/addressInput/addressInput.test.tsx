@@ -661,6 +661,18 @@ describe('<AddressInput /> component', () => {
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });
 
+        it('edits a picked address on a click on the address itself', async () => {
+            const user = userEvent.setup();
+            renderField();
+            const field = screen.getByRole('combobox');
+            await user.click(field);
+            await user.click(screen.getAllByRole('option')[1]!);
+
+            await user.click(screen.getByText(treasury));
+            expect(field).toHaveFocus();
+            expect(screen.getByRole('listbox')).toBeInTheDocument();
+        });
+
         it('clears a picked address with its clear button, and edits it on a click beside the address', async () => {
             const user = userEvent.setup();
             const onChange = jest.fn();

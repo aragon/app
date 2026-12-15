@@ -201,10 +201,10 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     });
 
     // With the list, a valid address the field is left with shows as picked: its name, then the full address, whose
-    // popover holds the copy button and the explorer link, and × to clear it. A click elsewhere in the field edits it.
+    // popover (on hover) holds the copy button and the explorer link, and × to clear it. A click on it, as anywhere in the
+    // field, edits it.
     // A disabled field is never picked: it shows as a plain disabled input, which nothing clears or edits.
     const isPicked = picker.isEnabled && !containerProps.disabled && !isFocused && addressUtils.isAddress(value);
-    const pickedAddressRef = useRef<HTMLSpanElement>(null);
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         onKeyDown?.(event);
@@ -263,7 +263,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
 
         if (picker.isEnabled && (event.target as Element).closest('label') != null) {
             event.preventDefault();
-        } else if (isPicked && !pickedAddressRef.current?.contains(event.target as Node)) {
+        } else if (isPicked) {
             inputRef.current?.focus();
         }
     };
@@ -417,10 +417,12 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                 {isPicked && (
                     <div className="flex min-w-0 flex-row items-center gap-related px-control-md py-inset-tight--fixed-8 type-control">
                         {pickedName != null && <span className="shrink-0 text-surface-primary">{pickedName}</span>}
-                        <span className="min-w-0 text-surface-secondary" ref={pickedAddressRef}>
+                        <span className="min-w-0 text-surface-secondary">
                             <AddressOutput
                                 address={value}
                                 chainId={picker.chainId}
+                                // The field is the control: a click edits the address, the popover opens on hover.
+                                hasInteractiveAncestor={true}
                                 mode="address"
                                 showCompleteAddress={true}
                             />

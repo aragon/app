@@ -8,4 +8,4 @@ Every `AddressInput`, with or without a list, no longer spell checks, autocorrec
 
 An `Accordion.Item` shows its focus ring for a keyboard focus on its header only: a field inside the item no longer rings the item, only itself. The `WithField` story of `Accordion.Container` shows it.
 
-On a field with a list, an address the field is left with shows as picked, on one line: its name, the full address with its popover (copy and explorer link), and a plain × that clears it. A click beside the address edits it.
+On a field with a list, an address the field is left with shows as picked, on one line: its name, the full address with its popover on hover (copy and explorer link), and a plain × that clears it. A click on the address, or anywhere else in the field, edits it.
