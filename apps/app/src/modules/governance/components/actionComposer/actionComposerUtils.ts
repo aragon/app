@@ -682,8 +682,13 @@ class ActionComposerUtils {
         ),
         icon: IconType.APP_TRANSACTIONS,
         defaultValue: this.buildDefaultActionTransfer(params),
-        groupId: params.token ?? params.receiver,
-        info: params.token != null ? this.transferSelector : undefined,
+        // In the group of the target its permission names: the recipient of an allowed native send, else the token of
+        // an allowed ERC-20 transfer. Only an ERC-20 transfer calls `transfer`, so only it shows the selector.
+        groupId: params.receiver ?? params.token,
+        info:
+            params.token != null && !addressUtils.isNativeToken(params.token)
+                ? this.transferSelector
+                : undefined,
     });
 
     private buildDefaultActionPluginMetadata = (

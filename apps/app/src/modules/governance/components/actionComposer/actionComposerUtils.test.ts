@@ -455,6 +455,9 @@ describe('actionComposerUtils', () => {
                     lockedReceiver: allowedTarget,
                 }),
             );
+            // In its target's group, with no selector: a native send calls nothing.
+            expect(item.groupId).toEqual(allowedTarget);
+            expect(item.info).toBeUndefined();
             expectTransferRule(call, {
                 receiver: allowedTarget,
                 amount: parseUnits('1', 18),
@@ -483,6 +486,8 @@ describe('actionComposerUtils', () => {
                     lockedToken: allowedTarget,
                 }),
             );
+            expect(item.groupId).toEqual(allowedTarget);
+            expect(item.info).toEqual('0xa9059cbb');
             expectTransferRule(call, {
                 receiver: recipient,
                 amount: parseUnits('2', 6),

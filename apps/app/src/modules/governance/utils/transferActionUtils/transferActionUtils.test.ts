@@ -99,6 +99,8 @@ describe('transferActionUtils', () => {
             ['negative', '-1'],
             ['malformed', '1abc'],
             ['not a number', 'abc'],
+            ['empty', ''],
+            ['more precise than the token', '0.5'],
         ])('builds nothing for an amount that is %s', (_, amount) => {
             expect(
                 transferActionUtils.buildTransfer({
@@ -116,7 +118,7 @@ describe('transferActionUtils', () => {
             ).toBeUndefined();
         });
 
-        it('reads an amount in scientific notation and an empty amount as zero', () => {
+        it('reads an amount in scientific notation, and an explicit zero', () => {
             expectTransferRule(
                 transferActionUtils.buildTransfer({
                     token: native,
@@ -132,7 +134,7 @@ describe('transferActionUtils', () => {
                 transferActionUtils.buildTransfer({
                     token: native,
                     recipient,
-                    amount: '',
+                    amount: '0',
                 })!,
                 {
                     receiver: recipient,
@@ -140,6 +142,24 @@ describe('transferActionUtils', () => {
                 },
             );
         });
+
+        // `parseUnits` would round these: the call would send another amount than the field shows.
+        it.each([
+            ['1.9999999', 6],
+            ['0.0000004', 6],
+            ['0.5', 0],
+        ])(
+            'builds nothing for %s at %d decimals, more precise than the token',
+            (amount, decimals) => {
+                expect(
+                    transferActionUtils.buildTransfer({
+                        token: { ...erc20, decimals },
+                        recipient,
+                        amount,
+                    }),
+                ).toBeUndefined();
+            },
+        );
 
         it.each([
             ['no token', { token: undefined, recipient, amount: '1' }],

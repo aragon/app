@@ -117,6 +117,36 @@ class BigIntUtils {
     };
 
     /**
+     * Like `parseAmount`, for an amount that must be sent exactly as written: `undefined` also for an empty value, and
+     * for one with more decimal places than the token has, which `parseUnits` would round ("1.9999999" at 6 decimals
+     * would send 2). Trailing zeros don't count: "1.50" has one decimal place.
+     */
+    parseExactAmount = (
+        value: string | null | undefined,
+        decimals: number,
+    ): bigint | undefined => {
+        const str = value?.trim() ?? '';
+
+        if (str === '' || this.countDecimalPlaces(str) > decimals) {
+            return undefined;
+        }
+
+        return this.parseAmount(str, decimals);
+    };
+
+    // The decimal places a number string needs, trailing zeros left out: "1.50" needs 1, "5e-3" 3, "1.5e2" and "100e-2"
+    // none. The places of the mantissa, shifted by the exponent, less the zeros its digits end with.
+    private countDecimalPlaces = (str: string): number => {
+        const scientific = str.match(this.scientificNotationRegex);
+        const mantissa = scientific == null ? str : scientific[2];
+        const exponent = scientific == null ? 0 : Number(scientific[3]);
+        const [whole = '', fraction = ''] = mantissa.split('.');
+        const trailingZeros = /0*$/.exec(whole + fraction)?.[0].length ?? 0;
+
+        return Math.max(fraction.length - exponent - trailingZeros, 0);
+    };
+
+    /**
      * Parses a scientific notation string (e.g. "1.5e+25", "-3e10") directly into BigInt
      * without going through Number, preserving full precision for the significant digits.
      * Returns null when the value is not scientific notation or its exponent is out of range.

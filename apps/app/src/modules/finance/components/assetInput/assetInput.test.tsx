@@ -35,6 +35,43 @@ describe('<AssetInput /> component', () => {
         </GukModulesProvider>
     );
 
+    // An amount with more decimal places than the token has would be sent rounded: the field refuses it.
+    it.each([
+        ['refuses', '1.9999999', true],
+        ['accepts', '1.999999', false],
+    ])('%s %s for a token with 6 decimals', async (_, amount, isInvalid) => {
+        const user = userEvent.setup();
+        // Checked on blur, as the actions forms do.
+        const TouchedForm: React.FC = () => {
+            const methods = useForm<IAssetInputFormData>({
+                mode: 'onTouched',
+                defaultValues: {
+                    asset: generateAsset({
+                        token: generateToken({ decimals: 6 }),
+                        amount: '10',
+                    }),
+                },
+            });
+
+            return (
+                <GukModulesProvider>
+                    <FormProvider {...methods}>
+                        <AssetInput />
+                    </FormProvider>
+                </GukModulesProvider>
+            );
+        };
+        render(<TouchedForm />);
+
+        await user.type(screen.getByRole('spinbutton'), amount);
+        await user.tab();
+
+        const errors = document.querySelectorAll(
+            '[role="alert"][data-variant="critical"]',
+        );
+        expect(errors).toHaveLength(isInvalid ? 1 : 0);
+    });
+
     it('says a token must be picked first while none is, its amount read-only', () => {
         render(createTestComponent());
 

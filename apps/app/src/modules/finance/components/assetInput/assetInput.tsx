@@ -97,14 +97,15 @@ export interface IAssetInputProps {
 
 const valuePercentages = ['0', '25', '50', '75', '100'] as const;
 
-// An amount sent on chain is a uint256 in the token's smallest unit: a larger one can't be sent. The max of the field,
-// the balance, may not be known yet to catch it.
-const fitsUint256 = (value?: string, decimals?: number) => {
+// An amount sent on chain is a uint256 in the token's smallest unit, sent exactly as written: one larger, or with more
+// decimal places than the token has (it would be rounded), can't be sent. The max of the field, the balance, may not be
+// known yet to catch it.
+const isSendableAmount = (value?: string, decimals?: number) => {
     if (decimals == null) {
         return true;
     }
 
-    const units = bigIntUtils.parseAmount(value, decimals);
+    const units = bigIntUtils.parseExactAmount(value, decimals);
 
     return units != null && units <= maxUint256;
 };
@@ -154,7 +155,7 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                   min: minAmount,
                   validate: (value) =>
                       Number.parseFloat(value ?? '') > 0 &&
-                      fitsUint256(value, assetField.value?.token.decimals),
+                      isSendableAmount(value, assetField.value?.token.decimals),
               },
         fieldPrefix,
     });

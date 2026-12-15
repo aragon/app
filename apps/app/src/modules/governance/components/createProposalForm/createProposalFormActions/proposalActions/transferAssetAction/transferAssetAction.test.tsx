@@ -533,9 +533,8 @@ describe('<TransferAssetAction /> component', () => {
         );
     });
 
-    it('encodes a zero transfer instead of crashing when the amount field is left cleared', async () => {
-        // viem >= 2.55.13 throws InvalidDecimalNumberError on '' in parseUnits, so a cleared
-        // amount field must fall back to 0 — a `?? '0'` fallback misses the empty string.
+    it('commits nothing, without crashing, when the amount field is left cleared', async () => {
+        // A cleared amount is no amount: the transfer can't be built, so nothing is signed (no `transfer(to, 0)`).
         const composedAction = {
             type: 'Transfer',
             to: tokenAddress,
@@ -568,13 +567,7 @@ describe('<TransferAssetAction /> component', () => {
         await user.type(amountInput, '5');
         await user.clear(amountInput);
 
-        const expectedData = encodeFunctionData({
-            abi: erc20Abi,
-            functionName: 'transfer',
-            args: [receiverAddress, BigInt(0)],
-        });
-
-        expect((await committedCall()).data).toEqual(expectedData);
+        await expect(committedCall()).rejects.toThrow();
     });
 
     // The rule of `expectTransferRule`, checked after every step a user or an import can take. The action is the live
@@ -750,6 +743,41 @@ describe('<TransferAssetAction /> component', () => {
                         .error,
                 ).toBeDefined();
                 // Nothing to commit: publish, simulate and download stop at the field error first.
+                await expect(committed()).rejects.toThrow();
+            },
+        );
+
+        // An amount with more decimal places than the token has would be rounded at commit: the call would send another
+        // amount than the field shows. The field refuses it, and the commit builds nothing.
+        it.each([
+            [
+                'ERC-20 (6 decimals)',
+                { ...erc20Asset, amount: undefined },
+                '1.9999999',
+            ],
+            [
+                'native (18 decimals)',
+                { ...nativeAsset, amount: undefined },
+                `0.${'0'.repeat(18)}1`,
+            ],
+        ])(
+            '%s: refuses an amount more precise than the token and commits nothing',
+            async (_, asset, amount) => {
+                mount(newTransfer());
+                fill('asset', asset);
+                fill('receiver', receiver);
+                fill('amount', amount);
+                rerenderList();
+
+                let isValid = true;
+                await act(async () => {
+                    isValid = await form.trigger();
+                });
+                expect(isValid).toBe(false);
+                expect(
+                    form.getFieldState('actions.[0].amount' as 'actions.0')
+                        .error,
+                ).toBeDefined();
                 await expect(committed()).rejects.toThrow();
             },
         );

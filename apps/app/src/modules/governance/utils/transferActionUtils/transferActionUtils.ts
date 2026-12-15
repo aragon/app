@@ -34,7 +34,8 @@ class TransferActionUtils {
      * Builds the call of a transfer, the only place one is encoded. Native currency (the zero address): `to` is the
      * recipient, `value` the amount, no calldata. ERC-20 token: `to` is the token, no value, calldata
      * `transfer(recipient, amount)`. Returns `undefined`, and never throws, while a part is missing or invalid: no
-     * token, a recipient that is not an address, an amount that is not a number, negative or above uint256.
+     * token, a recipient that is not an address, an amount that is empty, not a number, negative, above uint256 or more
+     * precise than the token's decimals (it would be rounded).
      */
     buildTransfer = (
         params: IBuildTransferParams,
@@ -45,7 +46,7 @@ class TransferActionUtils {
             return undefined;
         }
 
-        const units = bigIntUtils.parseAmount(amount, token.decimals);
+        const units = bigIntUtils.parseExactAmount(amount, token.decimals);
 
         if (units == null || units < BigInt(0) || units > maxUint256) {
             return undefined;
