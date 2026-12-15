@@ -245,7 +245,8 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
             const amount = screen.getByPlaceholderText(
                 'app.finance.assetInput.selectTokenFirst',
             );
-            expect(amount).toBeDisabled();
+            // Read-only, not disabled: a click on it opens the token list.
+            expect(amount).toHaveAttribute('readonly');
             // No value in the way of the hint, such as the amount "0" of a new transfer.
             expect(amount).toHaveValue(null);
         });

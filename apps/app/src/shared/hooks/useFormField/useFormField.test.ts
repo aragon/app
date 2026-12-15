@@ -47,20 +47,16 @@ describe('useFormField hook', () => {
         ['a new object', { address: '0x1' }, { address: '0x2' }, true],
         ['another date', new Date(1), new Date(2), true],
     ])(
-        'on %s, passes the change on only when the live value changes',
-        (_, liveValue, newValue, isChange) => {
+        'on %s, passes the change on only when the rendered value changes',
+        (_, renderedValue, newValue, isChange) => {
             const onChange = jest.fn();
             useControllerSpy.mockReturnValue({
-                field: { onChange },
+                field: { onChange, value: renderedValue },
                 fieldState: {},
             } as unknown as ReactHookForm.UseControllerReturn);
-            const control = {
-                _formValues: { actions: [{ receiver: liveValue }] },
-            } as unknown as ReactHookForm.Control;
             const { result } = renderHook(() =>
                 useFormField<ReactHookForm.FieldValues, string>('receiver', {
                     fieldPrefix: 'actions.0',
-                    control,
                 }),
             );
 
@@ -69,6 +65,29 @@ describe('useFormField hook', () => {
             expect(onChange).toHaveBeenCalledTimes(isChange ? 1 : 0);
         },
     );
+
+    it('compares a handler kept from an older render with the latest rendered value', () => {
+        const onChange = jest.fn();
+        const mockField = (value: string) =>
+            useControllerSpy.mockReturnValue({
+                field: { onChange, value },
+                fieldState: {},
+            } as unknown as ReactHookForm.UseControllerReturn);
+        mockField('old');
+        const { result, rerender } = renderHook(() =>
+            useFormField<ReactHookForm.FieldValues, string>('receiver'),
+        );
+        const firstHandler = result.current.onChange;
+
+        mockField('new');
+        rerender();
+
+        firstHandler('new');
+        expect(onChange).not.toHaveBeenCalled();
+
+        firstHandler('old');
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
 
     it("gives react-hook-form the field's element, marked with the field's path for the scroll to errors", () => {
         const fieldRef = jest.fn();
@@ -323,12 +342,10 @@ describe('useFormField hook', () => {
                     fieldState: {},
                 }) as unknown as ReactHookForm.UseControllerReturn,
         );
-        const control = { _formValues: {} } as unknown as ReactHookForm.Control;
         const { result, rerender } = renderHook(
             ({ prefix }) =>
                 useFormField<ReactHookForm.FieldValues, string>('receiver', {
                     fieldPrefix: prefix,
-                    control,
                 }),
             { initialProps: { prefix: 'actions.0' } },
         );

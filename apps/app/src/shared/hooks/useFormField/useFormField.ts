@@ -1,12 +1,9 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import {
-    type Control,
     type FieldPath,
     type FieldValues,
-    get,
     type Noop,
     useController,
-    useFormContext,
 } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -81,11 +78,6 @@ const isEqualValue = (first: unknown, second: unknown): boolean => {
     );
 };
 
-// The live value of a field. React Hook Form has no public read of the values from a `control` (one can be passed
-// with no form context), so its internal `_formValues` is read on purpose: check it when upgrading the library.
-const getLiveValue = (control: Control | undefined, name: string): unknown =>
-    get(control?._formValues, name);
-
 export const useFormField = <
     TFieldValues extends FieldValues = never,
     TName extends FieldPath<TFieldValues> = never,
@@ -116,27 +108,24 @@ export const useFormField = <
 
     // A change that leaves the value as it is, is not a change: inputs that report their value when they mount (an
     // address input, an amount field) would otherwise validate, and so flag, a field the user has not touched yet once
-    // the form was submitted. Compared with the live value of the form, as a caller may hold an older handler.
-    const formContext = useFormContext<TFieldValues>() as
-        | ReturnType<typeof useFormContext<TFieldValues>>
-        | undefined;
-    const control = otherOptions.control ?? formContext?.control;
+    // the form was submitted. Compared with the field's value of the last committed render, so a handler kept from an
+    // older render compares with the latest value. Limit: two changes in one event, before a render, compare with the
+    // value before both, so a change and its revert in the same event is dropped.
+    const valueRef = useRef<unknown>(field.value);
+    useLayoutEffect(() => {
+        valueRef.current = field.value;
+    }, [field.value]);
     const { onChange: fieldOnChange } = field;
     // Stable for one field, as callers list it in effect dependencies; a new one when the field moves.
     const handleChange = useCallback(
         (...args: unknown[]) => {
-            const liveValue = getLiveValue(
-                control as Control | undefined,
-                processedFieldName,
-            );
-
-            if (isEqualValue(getChangedValue(args[0]), liveValue)) {
+            if (isEqualValue(getChangedValue(args[0]), valueRef.current)) {
                 return;
             }
 
             fieldOnChange(...args);
         },
-        [control, processedFieldName, fieldOnChange],
+        [fieldOnChange],
     );
 
     const handleBlur = (
