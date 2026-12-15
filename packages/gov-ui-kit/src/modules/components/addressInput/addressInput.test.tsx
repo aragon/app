@@ -474,6 +474,8 @@ describe('<AddressInput /> component', () => {
             );
 
         const optionTexts = () => screen.getAllByRole('option').map((option) => option.textContent);
+        // The full address shown in the picked row, not the text of the field (jsdom gives a textarea its value as text).
+        const pickedRowText = { ignore: 'textarea' };
         const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
         it('focuses a plain field on a click on its label, as any field', async () => {
@@ -622,7 +624,7 @@ describe('<AddressInput /> component', () => {
             await user.click(screen.getAllByRole('option')[1]!);
 
             expect(screen.getByText('Treasury ops')).toBeInTheDocument();
-            expect(screen.getByText(treasury)).toBeInTheDocument();
+            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
             expect(screen.getByRole('combobox')).toHaveValue(treasury);
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -653,10 +655,10 @@ describe('<AddressInput /> component', () => {
             await user.click(field);
             await user.click(screen.getAllByRole('option')[1]!);
             // The full address shows only in the picked row.
-            expect(screen.getByText(treasury)).toBeInTheDocument();
+            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
 
             act(() => field.focus());
-            expect(screen.queryByText(treasury)).not.toBeInTheDocument();
+            expect(screen.queryByText(treasury, pickedRowText)).not.toBeInTheDocument();
             expect(field).toHaveValue(treasury);
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });
@@ -668,7 +670,7 @@ describe('<AddressInput /> component', () => {
             await user.click(field);
             await user.click(screen.getAllByRole('option')[1]!);
 
-            await user.click(screen.getByText(treasury));
+            await user.click(screen.getByText(treasury, pickedRowText));
             expect(field).toHaveFocus();
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });

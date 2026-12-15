@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "089cafd33b8c18360f8ccf9212914433a0f12946d002bc998e30ce5f3190d8f2",
-            "totalRecords": 447,
-            "entryCount": 153,
-            "uiEntryCount": 146,
+            "sha256": "4fdfedb172da07e722ff7ab5ad5477d8b27f6222387a41802738f333704be682",
+            "totalRecords": 457,
+            "entryCount": 156,
+            "uiEntryCount": 149,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -2213,6 +2213,26 @@
             }
         },
         {
+            "id": "govkit:KeyHint",
+            "kind": "component",
+            "name": "KeyHint",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "KeyHint"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxFooter.tsx:10",
+                "stories": []
+            }
+        },
+        {
             "id": "govkit:Link",
             "kind": "component",
             "name": "Link",
@@ -2258,6 +2278,46 @@
                 "stories": [
                     "kit:src/core/components/link/linkBase/linkBase.stories.tsx:1"
                 ]
+            }
+        },
+        {
+            "id": "govkit:ListboxFooter",
+            "kind": "component",
+            "name": "ListboxFooter",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ListboxFooter"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxFooter.tsx:40",
+                "stories": []
+            }
+        },
+        {
+            "id": "govkit:ListboxMenu",
+            "kind": "component",
+            "name": "ListboxMenu",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ListboxMenu"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxMenu.tsx:45",
+                "stories": []
             }
         },
         {
@@ -4394,6 +4454,14 @@
                 "'neutral'"
             ],
             "source": "kit:src/core/components/link/link/link.api.ts:3"
+        },
+        {
+            "name": "ListboxMenuPlacement",
+            "values": [
+                "'bottom'",
+                "'top'"
+            ],
+            "source": "kit:src/core/components/listbox/listboxMenu.tsx:6"
         },
         {
             "name": "NumberFormat",

@@ -1,12 +1,18 @@
 'use client';
 
-import { InputText } from '@aragon/gov-ui-kit';
+import {
+    InputText,
+    type ListboxMenuPlacement,
+    mergeRefs,
+    useListbox,
+} from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import {
     type ChangeEvent,
     type FocusEvent,
     forwardRef,
     type KeyboardEvent,
+    useRef,
     useState,
 } from 'react';
 import { sanitizePlainText } from '@/shared/security';
@@ -19,7 +25,6 @@ import type {
 import { AutocompleteInputGroup } from './autocompleteInputGroup';
 import { AutocompleteInputItem } from './autocompleteInputItem';
 import { AutocompleteInputMenu } from './autocompleteInputMenu';
-import { useAutocompleteProps } from './useAutocompleteProps';
 
 const ungroupedKey = '_ungrouped';
 
@@ -33,6 +38,7 @@ export const AutocompleteInput = forwardRef<
         onChange,
         wrapperClassName,
         onFocus,
+        onBlur,
         onKeyDown,
         onOpenChange,
         selectItemLabel,
@@ -47,6 +53,8 @@ export const AutocompleteInput = forwardRef<
     const [isOpen, setIsOpen] = useState(false);
     const [inputValue, setInputValue] = useState(defaultInputValue);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const [placement, setPlacement] = useState<ListboxMenuPlacement>('bottom');
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const getGroupById = (id?: string): IAutocompleteInputGroup | undefined =>
         groups?.find((group) => group.id === id);
@@ -107,6 +115,11 @@ export const AutocompleteInput = forwardRef<
     const updateOpenState = (open: boolean) => {
         setIsOpen(open);
         onOpenChange?.(open);
+
+        // A closed menu has no active item: it opens on the start one again.
+        if (!open) {
+            setActiveIndex(null);
+        }
     };
 
     const keepsMenuOpen = (item: IAutocompleteInputItem) =>
@@ -127,26 +140,6 @@ export const AutocompleteInput = forwardRef<
         onChange?.(item.id, inputValue);
     };
 
-    const {
-        inputProps: autocompleteInputProps,
-        floatingMenuProps,
-        getMenuItemProps,
-        context,
-    } = useAutocompleteProps({
-        isOpen,
-        onOpenChange: updateOpenState,
-        activeIndex: currentIndex,
-        setActiveIndex,
-        inputRef: ref,
-        keepMenuBelow,
-    });
-
-    const {
-        onFocus: onInputFocus,
-        onKeyDown: onInputKeyDown,
-        ...otherAutocompleteInputProps
-    } = autocompleteInputProps;
-
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
         const rawValue = event.target.value;
         const sanitizedValue = sanitizePlainText(rawValue);
@@ -161,12 +154,21 @@ export const AutocompleteInput = forwardRef<
 
     const handleInputFocus = (event: FocusEvent<HTMLInputElement>) => {
         updateOpenState(true);
-        onInputFocus?.(event);
         onFocus?.(event);
     };
 
+    // The focus leaves the input: the menu closes. A press in the menu keeps the focus, unless it selects an item that
+    // closes the menu.
+    const handleInputBlur = (event: FocusEvent<HTMLInputElement>) => {
+        if (isOpen) {
+            updateOpenState(false);
+        }
+
+        onBlur?.(event);
+    };
+
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        onInputKeyDown!(event);
+        listbox.handleKeyDown(event);
         onKeyDown?.(event);
 
         const selectedItem =
@@ -180,12 +182,23 @@ export const AutocompleteInput = forwardRef<
 
     const processedItems = getProcessedItems(inputValue);
 
+    const listbox = useListbox({
+        isOpen,
+        itemCount: processedItems.length,
+        activeIndex: currentIndex ?? -1,
+        onNavigate: setActiveIndex,
+        onOpenChange: updateOpenState,
+        inputRef,
+        loop: true,
+        getItemId: (index) => processedItems[index]?.id ?? '',
+    });
+
     const groupedItems = Object.groupBy(
         processedItems,
         (item) => item.groupId ?? ungroupedKey,
     );
 
-    const isBottomPlacement = context.placement === 'bottom';
+    const isBottomPlacement = placement === 'bottom';
 
     const inputWrapperClassName = classNames(
         {
@@ -205,48 +218,54 @@ export const AutocompleteInput = forwardRef<
         <>
             <InputText
                 autoComplete="off"
+                onBlur={handleInputBlur}
                 onChange={handleInputChange}
                 onFocus={handleInputFocus}
                 onKeyDown={handleInputKeyDown}
+                ref={mergeRefs([inputRef, ref])}
                 value={inputValue}
                 wrapperClassName={inputWrapperClassName}
-                {...otherAutocompleteInputProps}
+                {...listbox.comboboxProps}
                 {...otherProps}
             />
-            <AutocompleteInputMenu
-                context={context}
-                isOpen={isOpen}
-                selectItemLabel={selectItemLabel}
-                {...floatingMenuProps}
-            >
-                {Object.keys(groupedItems).map((groupId) => (
-                    <AutocompleteInputGroup
-                        group={getGroupById(groupId)}
-                        key={groupId}
-                    >
-                        {groupedItems[groupId]?.map((item) => (
-                            <AutocompleteInputItem
-                                isActive={currentIndex === item.index}
-                                item={item}
-                                key={item.id}
-                                // Use onMouseDown instead of onClick to make sure the callback is called before any
-                                // onBlur callback which might hide the autocomplete input and prevent the
-                                // handleItemSelected callback from being fired
-                                {...getMenuItemProps(item.index, {
-                                    onMouseDown: (event) => {
+            {isOpen && (
+                <AutocompleteInputMenu
+                    // The bordered box of the input.
+                    anchor={inputRef.current?.parentElement ?? null}
+                    keepMenuBelow={keepMenuBelow}
+                    listboxProps={listbox.listboxProps}
+                    onPlacementChange={setPlacement}
+                    placement={placement}
+                    selectItemLabel={selectItemLabel}
+                >
+                    {Object.keys(groupedItems).map((groupId) => (
+                        <AutocompleteInputGroup
+                            group={getGroupById(groupId)}
+                            key={groupId}
+                        >
+                            {groupedItems[groupId]?.map((item) => (
+                                <AutocompleteInputItem
+                                    isActive={currentIndex === item.index}
+                                    item={item}
+                                    key={item.id}
+                                    // Use onMouseDown instead of onClick to make sure the callback is called before any
+                                    // onBlur callback which might hide the autocomplete input and prevent the
+                                    // handleItemSelected callback from being fired
+                                    {...listbox.getItemProps(item.index)}
+                                    onMouseDown={(event) => {
                                         // Keeps the focus in the input when the menu stays open.
                                         if (keepsMenuOpen(item)) {
                                             event.preventDefault();
                                         }
 
                                         handleItemSelected(item);
-                                    },
-                                })}
-                            />
-                        ))}
-                    </AutocompleteInputGroup>
-                ))}
-            </AutocompleteInputMenu>
+                                    }}
+                                />
+                            ))}
+                        </AutocompleteInputGroup>
+                    ))}
+                </AutocompleteInputMenu>
+            )}
         </>
     );
 });

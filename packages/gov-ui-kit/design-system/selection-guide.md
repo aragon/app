@@ -1130,6 +1130,16 @@ Time-of-day input field.
 - `kit:src/core/components/forms/inputTime/inputTime.tsx:11`
 - `kit:src/core/components/forms/inputTime/inputTime.stories.tsx:1`
 
+### KeyHint
+
+`import { KeyHint } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:10`
+
 ### Link
 
 `import { Link } from '@aragon/gov-ui-kit';`
@@ -1159,6 +1169,26 @@ Low-level ref-forwarding anchor primitive underlying Link.
 
 - `kit:src/core/components/link/linkBase/linkBase.tsx:6`
 - `kit:src/core/components/link/linkBase/linkBase.stories.tsx:1`
+
+### ListboxFooter
+
+`import { ListboxFooter } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:40`
+
+### ListboxMenu
+
+`import { ListboxMenu } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxMenu.tsx:45`
 
 ### MemberAvatar
 
@@ -2653,6 +2683,10 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 ### LinkVariant
 
 `'primary'`, `'neutral'`
+
+### ListboxMenuPlacement
+
+`'bottom'`, `'top'`
 
 ### NumberFormat
 

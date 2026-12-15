@@ -1,10 +1,10 @@
-import { type KeyboardEvent, type RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { addressUtils, useAddressPicker, useResolveAddresses } from '../../../core';
+import { type KeyboardEvent, type RefObject, useCallback, useContext, useRef, useState } from 'react';
+import { addressUtils, useAddressPicker, useListbox, useResolveAddresses } from '../../../core';
 import { AddressNetworkContext } from '../../../core/components/addressResolution/addressNetworkProvider';
 import { AddressResolutionContext } from '../../../core/components/addressResolution/addressResolutionProvider';
 import { getResolvedAddressText } from '../../../core/components/addressResolution/useResolveAddressText';
 import { useGukModulesContext } from '../gukModulesProvider';
-import { getPickerItemId, type IAddressInputPickerProps } from './addressInputPicker';
+import type { IAddressInputPickerProps } from './addressInputPicker';
 import { addressPickerUtils, type IAddressPickerItem } from './addressPickerUtils';
 
 export interface IUseAddressInputPickerParams {
@@ -64,7 +64,6 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
     const pickerChainId = chainId ?? pageChainId;
     const picker = hidePicker || pickerChainId == null ? undefined : pickerContext;
     const isEnabled = picker != null;
-    const listId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
     // True once the person moves through the list: only then can the "Add address" action be active, so Enter alone
@@ -199,26 +198,25 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
         setIsNavigating(true);
     };
 
-    // The keys of the list. Keys that compose a character (an input method) are not commands.
+    const listbox = useListbox({
+        isOpen: isShown,
+        itemCount: items.length,
+        activeIndex: shownActiveIndex,
+        onNavigate: handleActiveChange,
+        onOpenChange: setIsOpen,
+        inputRef,
+    });
+
+    // The keys of the list: the arrows move through it, Enter picks, Delete removes a recent row. Keys that compose a
+    // character (an input method) are not commands.
     const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         if (!isEnabled || event.defaultPrevented || event.nativeEvent.isComposing) {
             return;
         }
 
-        const lastIndex = items.length - 1;
+        listbox.handleKeyDown(event);
 
-        if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            setIsOpen(true);
-            setIsNavigating(true);
-            // The first move shows the active item when none shows yet ("Add address" alone), then moves down. Never
-            // below the first item, even with no items yet (rows may arrive later, as an ENS name resolves).
-            setActiveIndex((index) => Math.max(Math.min(index + (shownActiveIndex < 0 ? 0 : 1), lastIndex), 0));
-        } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            setIsNavigating(true);
-            setActiveIndex((index) => Math.max(index - 1, 0));
-        } else if (event.key === 'Enter') {
+        if (event.key === 'Enter') {
             // An address is one line: Enter only picks.
             event.preventDefault();
 
@@ -231,26 +229,6 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
             handleRemoveRecent(activeItem);
         }
     };
-
-    // Escape with the list open closes the list only. It is caught on the window, before a dialog around the field
-    // hears it on the document and closes itself.
-    useEffect(() => {
-        if (!isShown) {
-            return;
-        }
-
-        const handleEscape = (event: globalThis.KeyboardEvent) => {
-            if (event.key === 'Escape' && event.target === inputRef.current) {
-                event.stopPropagation();
-                event.preventDefault();
-                setIsOpen(false);
-            }
-        };
-
-        window.addEventListener('keydown', handleEscape, { capture: true });
-
-        return () => window.removeEventListener('keydown', handleEscape, { capture: true });
-    }, [isShown, inputRef]);
 
     // The person typed or pasted in the field.
     const markEdited = () => {
@@ -276,24 +254,14 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
     };
 
     // With the list, the field is a combobox that controls it.
-    const comboboxProps = isEnabled
-        ? {
-              role: 'combobox',
-              'aria-autocomplete': 'list' as const,
-              'aria-expanded': isShown,
-              'aria-controls': isShown ? listId : undefined,
-              'aria-activedescendant':
-                  isShown && shownActiveIndex >= 0 ? getPickerItemId(listId, shownActiveIndex) : undefined,
-          }
-        : {};
+    const comboboxProps = isEnabled ? listbox.comboboxProps : {};
 
     const listProps: Omit<IAddressInputPickerProps, 'anchor'> = {
-        id: listId,
+        listbox,
         sections,
         activeIndex: shownActiveIndex,
         query: value,
         onPick: handlePick,
-        onActiveChange: handleActiveChange,
         onRemoveRecent: handleRemoveRecent,
     };
 

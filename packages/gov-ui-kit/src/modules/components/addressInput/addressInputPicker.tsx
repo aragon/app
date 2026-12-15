@@ -1,17 +1,23 @@
-import { autoUpdate, computePosition, size } from '@floating-ui/dom';
 import classNames from 'classnames';
-import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { addressUtils, Icon, IconType, revealUnsafeCharacters } from '../../../core';
+import {
+    addressUtils,
+    Icon,
+    IconType,
+    KeyHint,
+    ListboxFooter,
+    ListboxMenu,
+    revealUnsafeCharacters,
+    type useListbox,
+} from '../../../core';
 import { useGukModulesContext } from '../gukModulesProvider';
 import { MemberAvatar } from '../member';
 import { addressPickerUtils, type IAddressPickerItem, type IAddressPickerSection } from './addressPickerUtils';
 
 export interface IAddressInputPickerProps {
     /**
-     * Id of the list, for the field that controls it.
+     * The listbox the field controls: its props and the props of its items.
      */
-    id: string;
+    listbox: Pick<ReturnType<typeof useListbox>, 'listboxProps' | 'getItemProps'>;
     /**
      * The bordered box of the field: the list hangs under it, as wide.
      */
@@ -33,28 +39,10 @@ export interface IAddressInputPickerProps {
      */
     onPick: (item: IAddressPickerItem) => void;
     /**
-     * Called when the pointer moves over an item.
-     */
-    onActiveChange: (index: number) => void;
-    /**
      * Called to remove a recent item from the list. Without it, recent items cannot be removed.
      */
     onRemoveRecent?: (item: IAddressPickerItem) => void;
 }
-
-/**
- * The id of an item of the list, for `aria-activedescendant`.
- */
-export const getPickerItemId = (listId: string, index: number) => `${listId}-item-${index.toString()}`;
-
-const keyHintClassName =
-    'flex h-5 min-w-5 items-center justify-center rounded-md border border-surface-secondary bg-surface-primary px-inset-tight--fixed-4 type-caption text-surface-primary';
-
-const KeyHint: React.FC<{ children: ReactNode }> = ({ children }) => (
-    <span aria-hidden={true} className={keyHintClassName}>
-        {children}
-    </span>
-);
 
 const Highlighted: React.FC<{ text: string; search: string }> = ({ text, search }) =>
     addressPickerUtils.splitHit(text, search).map((part, index) =>
@@ -69,52 +57,13 @@ const Highlighted: React.FC<{ text: string; search: string }> = ({ text, search 
         ),
     );
 
-// Mouse down keeps the focus in the field, so picking never blurs it first.
-const keepFocus = (event: MouseEvent) => event.preventDefault();
-
 /**
  * The list of an address field: hangs under the field, in a portal so a card that clips its content does not cut it.
  */
 export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) => {
-    const { id, anchor, sections, activeIndex, query, onPick, onActiveChange, onRemoveRecent } = props;
+    const { listbox, anchor, sections, activeIndex, query, onPick, onRemoveRecent } = props;
 
     const { copy } = useGukModulesContext();
-    const menuRef = useRef<HTMLDivElement>(null);
-    const listRef = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-        const menu = menuRef.current;
-
-        if (anchor == null || menu == null) {
-            return;
-        }
-
-        const place = () =>
-            void computePosition(anchor, menu, {
-                placement: 'bottom-start',
-                strategy: 'fixed',
-                middleware: [
-                    size({
-                        apply: ({ rects }) => {
-                            menu.style.width = `${rects.reference.width.toString()}px`;
-                        },
-                    }),
-                ],
-            }).then(({ x, y }) => {
-                menu.style.left = `${x.toString()}px`;
-                menu.style.top = `${y.toString()}px`;
-            });
-
-        return autoUpdate(anchor, menu, place);
-    }, [anchor]);
-
-    // Keeps the active item in view as the keys move through the list.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the active item is read from the DOM when it changes.
-    useLayoutEffect(() => {
-        const item = listRef.current?.querySelector('[aria-selected="true"]');
-        item?.scrollIntoView?.({ block: 'nearest' });
-    }, [activeIndex]);
-
     const hex = addressPickerUtils.getHexQuery(query);
     const text = query.trim();
     const isEmpty = sections.length === 0;
@@ -152,15 +101,12 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
 
         return (
             <div
-                aria-selected={isActive}
+                {...listbox.getItemProps(itemIndex)}
                 className={itemClassName}
-                id={getPickerItemId(id, itemIndex)}
                 key={item.key}
                 onClick={() => onPick(item)}
                 onKeyDown={undefined}
-                onMouseEnter={() => onActiveChange(itemIndex)}
                 role="option"
-                tabIndex={-1}
             >
                 {content}
                 <span className="flex shrink-0 items-center gap-related--fixed-8">
@@ -185,15 +131,7 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                             }}
                             type="button"
                         >
-                            <span
-                                aria-hidden={true}
-                                className={classNames(
-                                    keyHintClassName,
-                                    'group-hover/remove:hidden pointer-coarse:hidden',
-                                )}
-                            >
-                                ↵
-                            </span>
+                            <KeyHint className="group-hover/remove:hidden pointer-coarse:hidden">↵</KeyHint>
                             <Icon
                                 // Smaller than the smallest icon size, to sit lightly in the place of the hint.
                                 className="hidden size-2.5! group-hover/remove:block pointer-coarse:block"
@@ -209,23 +147,14 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
         );
     };
 
-    const menu = (
-        // biome-ignore lint/a11y/noStaticElementInteractions: the press is only kept from taking the focus.
-        // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the press is only kept from taking the focus.
-        <div
-            // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
-            className="pointer-events-auto fixed z-[var(--guk-dropdown-container-content-z-index)] flex flex-col overflow-hidden rounded-b-xl border-x border-b border-accent-active bg-surface-primary shadow-primary-lg"
-            // A press anywhere in the list, a header, the footer or the scrollbar, keeps the field focused and the list open.
-            onMouseDown={keepFocus}
-            ref={menuRef}
-        >
+    return (
+        <ListboxMenu anchor={anchor}>
             <div
+                {...listbox.listboxProps}
                 aria-label={copy.addressInput.pickerLabel}
                 // The sides are padded per section, so the footer spans the whole width. From md the footer closes the
                 // list, so no bottom padding; the scroll padding keeps a row moved to with the keyboard clear of it.
                 className="flex max-h-72 flex-col gap-related overflow-auto py-inset-tight--fixed-4 md:scroll-pb-11 md:pb-0"
-                id={id}
-                ref={listRef}
                 role="listbox"
             >
                 {isEmpty && (
@@ -260,29 +189,13 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                         {section.items.map(renderItem)}
                     </div>
                 ))}
-                {/* Stays at the bottom over the list, which scrolls under it, blurred. Its key hints repeat what the field
-                    announces, so assistive technology skips it. */}
-                <div
-                    aria-hidden={true}
-                    className="sticky bottom-0 hidden flex-row justify-between px-inset-surface-wide pt-inset-tight--fixed-8 pb-inset-item-flat--fixed-16 type-control backdrop-blur-md gradient-surface-primary-to-t md:flex"
-                >
-                    <div className="flex flex-row items-center gap-tight">
-                        <KeyHint>↑</KeyHint>
-                        <KeyHint>↓</KeyHint>
-                        <p className="text-surface-secondary">{copy.addressInput.select}</p>
-                    </div>
-                    <div className="flex flex-row items-center gap-tight">
-                        <p className="text-surface-secondary">{copy.addressInput.selectAddress}</p>
-                        <KeyHint>↵</KeyHint>
-                    </div>
-                </div>
+                {/* Stays at the bottom over the list, which scrolls under it, blurred. */}
+                <ListboxFooter
+                    className="sticky bottom-0 pt-inset-tight--fixed-8 pb-inset-item-flat--fixed-16 gradient-surface-primary-to-t"
+                    navigateLabel={copy.addressInput.select}
+                    pickLabel={copy.addressInput.selectAddress}
+                />
             </div>
-        </div>
+        </ListboxMenu>
     );
-
-    // Inside a dialog the list mounts in the dialog itself: a click on it is then a click inside the dialog, which a
-    // dialog would otherwise take as an outside click that closes it.
-    const container = anchor?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? document.body;
-
-    return createPortal(menu, container);
 };

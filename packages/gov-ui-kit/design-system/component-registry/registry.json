@@ -6,8 +6,12 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "e1ffede17ea95024e83f326284ad555585ca30a5",
-            "dirty": [],
+            "commit": "e6e29671b82038ec96fdc798c28a945178cd5143",
+            "dirty": [
+                "packages/gov-ui-kit/src/core/components/listbox/listboxMenu.test.tsx",
+                "packages/gov-ui-kit/src/core/components/listbox/listboxMenu.tsx",
+                "packages/gov-ui-kit/src/core/components/listbox/useListbox.test.tsx"
+            ],
             "sourceVersion": "3.2.0",
             "entrypoints": {
                 "js": [
@@ -3888,7 +3892,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "33ab22cc67d03e390eb53f52000c9e83fcf6c118f73182198118346c3c9c9c95"
+                "sha256": "8c12bd105407e839e2f68988885f7fd72bb9eb7e8ef4119b1347fc5007d9b22f"
             },
             "props": [],
             "stories": [],
@@ -10397,6 +10401,58 @@
             }
         },
         {
+            "id": "govkit:getNextListboxIndex",
+            "name": "getNextListboxIndex",
+            "kind": "non-component",
+            "exportNames": [
+                "getNextListboxIndex"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "getNextListboxIndex",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 46,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:GukCoreProvider",
             "name": "GukCoreProvider",
             "kind": "component",
@@ -12126,8 +12182,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 30,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 31,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -17294,6 +17350,51 @@
             }
         },
         {
+            "id": "govkit:IKeyHintProps",
+            "name": "IKeyHintProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IKeyHintProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IKeyHintProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 4,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:ILinkBaseProps",
             "name": "ILinkBaseProps",
             "kind": "non-component",
@@ -17376,6 +17477,103 @@
             "props": [],
             "stories": [],
             "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IListboxFooterProps",
+            "name": "IListboxFooterProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IListboxFooterProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IListboxFooterProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 25,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IListboxMenuProps",
+            "name": "IListboxMenuProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IListboxMenuProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IListboxMenuProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 8,
+                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                }
+            ],
             "docs": [],
             "intent": {
                 "description": null,
@@ -23086,6 +23284,58 @@
             }
         },
         {
+            "id": "govkit:IUseListboxParams",
+            "name": "IUseListboxParams",
+            "kind": "non-component",
+            "exportNames": [
+                "IUseListboxParams"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IUseListboxParams",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 3,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:IUseNumberMaskProps",
             "name": "IUseNumberMaskProps",
             "kind": "non-component",
@@ -23252,8 +23502,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 8,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 9,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -23731,6 +23981,58 @@
             }
         },
         {
+            "id": "govkit:KeyHint",
+            "name": "KeyHint",
+            "kind": "component",
+            "exportNames": [
+                "KeyHint"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "KeyHint",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 10,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxFooter.tsx",
+                    "line": 4,
+                    "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:Link",
             "name": "Link",
             "kind": "component",
@@ -24009,6 +24311,173 @@
             "values": [
                 "'primary'",
                 "'neutral'"
+            ],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxFooter",
+            "name": "ListboxFooter",
+            "kind": "component",
+            "exportNames": [
+                "ListboxFooter"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxFooter",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 40,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxFooter.tsx",
+                    "line": 25,
+                    "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxMenu",
+            "name": "ListboxMenu",
+            "kind": "component",
+            "exportNames": [
+                "ListboxMenu"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxMenu",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 45,
+                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.tsx",
+                    "line": 8,
+                    "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+                }
+            ],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxMenuPlacement",
+            "name": "ListboxMenuPlacement",
+            "kind": "non-component",
+            "exportNames": [
+                "ListboxMenuPlacement"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxMenuPlacement",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 6,
+                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                }
+            ],
+            "docs": [],
+            "values": [
+                "'bottom'",
+                "'top'"
             ],
             "intent": {
                 "description": null,
@@ -33707,6 +34176,58 @@
             }
         },
         {
+            "id": "govkit:useListbox",
+            "name": "useListbox",
+            "kind": "non-component",
+            "exportNames": [
+                "useListbox"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "useListbox",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 70,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:useNumberMask",
             "name": "useNumberMask",
             "kind": "non-component",
@@ -33918,8 +34439,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 70,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 79,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -33963,8 +34484,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 43,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 63,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],

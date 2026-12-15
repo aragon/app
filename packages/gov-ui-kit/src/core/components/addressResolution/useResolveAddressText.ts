@@ -2,9 +2,9 @@ import { useContext, useMemo } from 'react';
 import { addressUtils } from '../../utils';
 import { formatShortAddress } from './addressLabelUtils';
 import { AddressResolutionContext } from './addressResolutionProvider';
-import type { AddressResolutionStore } from './addressResolutionStore';
+import type { AddressResolutionStore, IResolvedAddress } from './addressResolutionStore';
 import { checkGivenName, getAddressTitle, type IAddressTitle } from './addressTitle';
-import { type IAddressItem, type IResolvedAddress, useResolveAddresses } from './useResolveAddress';
+import { type IAddressItem, useResolveAddresses } from './useResolveAddress';
 
 export interface IUseResolveAddressTextOptions {
     /**

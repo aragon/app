@@ -413,7 +413,8 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                 {isLoading && <Spinner size="lg" variant="neutral" />}
                 {!isLoading && <MemberAvatar address={addressValue} chainId={ensChainId} wagmiConfig={wagmiConfig} />}
             </div>
-            <div className="flex min-w-0 grow flex-col">
+            {/* Relative: the hidden field of a picked address stays inside the field, never stretching the page. */}
+            <div className="relative flex min-w-0 grow flex-col">
                 {isPicked && (
                     <div className="flex min-w-0 flex-row items-center gap-related px-control-md py-inset-tight--fixed-8 type-control">
                         {pickedName != null && <span className="shrink-0 text-surface-primary">{pickedName}</span>}
@@ -438,7 +439,8 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                         'min-h-11 resize-none px-control-md!',
                         {
                             'whitespace-normal': isFocused || showCompleteAddress || picker.isEnabled,
-                            'sr-only': isPicked,
+                            // Important: the input's own `size-full` would otherwise make it as tall as the view.
+                            'sr-only!': isPicked,
                         },
                         inputClassName,
                     )}
