@@ -99,16 +99,19 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
     const { t } = useTranslations();
     const { address } = useWalletAccount();
     const { suggestions, isPending } = useWorkspaceAccountSuggestions(address);
-    // Read from the whole suggestion list once it is complete, not from what the search shows, so typing in the search
-    // never sends another request to the paid provider behind it.
-    const { valuations, isPending: isValuationPending } =
-        useWorkspaceSafeValuations({
-            accounts: suggestions.map(({ account }) => account),
-            enabled: !isPending,
-        });
-
     // Accounts picked by address stay listed, so unchecking one does not make it disappear.
     const [addedOptions, setAddedOptions] = useState<IAccountOption[]>([]);
+
+    // Read from the whole suggestion list once it is complete, plus the accounts added by address, not from what the
+    // search shows, so typing in the search never sends another request to the paid provider behind it.
+    const { valuations, isPending: isValuationPending } =
+        useWorkspaceSafeValuations({
+            accounts: [
+                ...suggestions.map(({ account }) => account),
+                ...addedOptions.map(({ account }) => account),
+            ],
+            enabled: !isPending,
+        });
 
     const isSelected = (account: IWorkspaceAccount) =>
         value.some((selected) => isSameAccount(selected, account));
