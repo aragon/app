@@ -45,6 +45,30 @@ describe('<AssetInputToken /> component', () => {
         expect(screen.getByText('POL')).toBeInTheDocument();
     });
 
+    it('names an ERC-20 token with no symbol by its short address', () => {
+        const address = '0x6B175474E89094C44Da98b954EedeAC495271d0F';
+        render(
+            createTestComponent({
+                token: generateToken({ address, symbol: '' }),
+            }),
+        );
+
+        expect(screen.getByText('0x6B17…1d0F')).toBeInTheDocument();
+    });
+
+    it('shows the hidden characters of a symbol, such as a bidi override', () => {
+        render(
+            createTestComponent({
+                token: generateToken({
+                    address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+                    symbol: 'USD\u202EC',
+                }),
+            }),
+        );
+
+        expect(screen.getByText('USD‹U+202E›C')).toBeInTheDocument();
+    });
+
     it('asks to pick a token when none is picked', () => {
         render(createTestComponent());
 
