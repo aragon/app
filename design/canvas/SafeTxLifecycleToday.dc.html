@@ -16,9 +16,10 @@
 <helmet>
 <style>
 body{margin:0}
+/* the panel sits above the dialog's blurred overlay (z 20) and the dialog (z 30), so it stays readable while a dialog is open */
 .lc-shell{display:flex;align-items:stretch;min-height:100vh;background:var(--guk-color-neutral-50, #f7f8fa)}
 .lc-app{flex:1 1 auto;min-width:0}
-.lc-panel{flex:0 0 400px;box-sizing:border-box;max-height:100vh;overflow-y:auto;position:sticky;top:0;align-self:flex-start;padding:20px;background:#fffbe8;border-left:2px dashed #c9a227;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:18px;color:#3a3220}
+.lc-panel{flex:0 0 400px;box-sizing:border-box;z-index:40;max-height:100vh;overflow-y:auto;position:sticky;top:0;align-self:flex-start;padding:20px;background:#fffbe8;border-left:2px dashed #c9a227;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:18px;color:#3a3220}
 .lc-panel h2{margin:0 0 2px;font-size:15px;line-height:22px;font-family:inherit}
 .lc-panel h3{margin:16px 0 6px;font-size:12px;line-height:18px;text-transform:uppercase;letter-spacing:.04em;color:#8a6d12}
 .lc-panel p{margin:0 0 6px}
@@ -45,7 +46,7 @@ body{margin:0}
 .lc-dim__k{color:#8a6d12}
 .lc-dim--on{background:#ffe9a8;font-weight:600}
 .lc-dim--on .lc-dim__k{color:#3a3220}
-@media (max-width: 900px){.lc-shell{flex-direction:column}.lc-panel{flex:none;width:100%;max-height:none;position:static;border-left:0;border-top:2px dashed #c9a227}}
+@media (max-width: 900px){.lc-shell{flex-direction:column}.lc-panel{flex:none;width:100%;max-height:none;position:relative;border-left:0;border-top:2px dashed #c9a227}}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
