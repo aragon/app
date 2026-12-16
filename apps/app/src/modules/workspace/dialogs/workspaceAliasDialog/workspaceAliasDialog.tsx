@@ -21,7 +21,7 @@ import {
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
