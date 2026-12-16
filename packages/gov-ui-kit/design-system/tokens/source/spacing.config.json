@@ -39,6 +39,9 @@
             ":root[data-spacing=\"simple-sio\"], [data-spacing=\"simple-sio\"]": [
                 "modes/spacing.simple-sio.tokens.json"
             ],
+            ":root[data-spacing=\"simple-sio-updated\"], [data-spacing=\"simple-sio-updated\"]": [
+                "modes/spacing.simple-sio-updated.tokens.json"
+            ],
             "@media (pointer: coarse)": {
                 ":root[data-spacing=\"compact\"], [data-spacing=\"compact\"]": [
                     "modes/spacing.compact.coarse.tokens.json"

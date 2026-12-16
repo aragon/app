@@ -36,6 +36,21 @@ describe('spacingStep utils', () => {
         expect(spacingStepUtils.getStep('control-md')).not.toContain('height');
     });
 
+    it('reads the steps of the active Sio preview', () => {
+        document.documentElement.dataset.spacing = 'simple-sio-updated';
+
+        expect(spacingStepUtils.getStep('inset-surface-wide', 'x')).toEqual(
+            'inset-lg',
+        );
+        expect(spacingStepUtils.isPreviewActive()).toBe(true);
+
+        document.documentElement.dataset.spacing = 'simple-sio';
+
+        expect(spacingStepUtils.getStep('inset-surface-wide', 'x')).toEqual(
+            'inset-xl',
+        );
+    });
+
     it('is active only under the preview mode', () => {
         expect(spacingStepUtils.isPreviewActive()).toBe(false);
         document.documentElement.dataset.spacing = 'simple-sio';

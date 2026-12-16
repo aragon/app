@@ -51,12 +51,19 @@ class TokenPreviewUtils {
             attribute: 'spacing',
             cookieName: 'aragon.debug.spacingPreview',
             label: 'Spacing',
-            modes: ['new', 'looser', 'compact', 'simple-sio'],
+            modes: [
+                'new',
+                'looser',
+                'compact',
+                'simple-sio',
+                'simple-sio-updated',
+            ],
             labels: {
                 new: 'Next – Normal',
                 looser: 'Next – Loose',
                 compact: 'Next – Compact',
                 'simple-sio': 'Sio – Normal',
+                'simple-sio-updated': 'Sio – Updated',
             },
         },
     ];
