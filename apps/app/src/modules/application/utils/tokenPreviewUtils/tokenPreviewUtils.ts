@@ -33,8 +33,12 @@ class TokenPreviewUtils {
             attribute: 'theme',
             cookieName: 'aragon.debug.themePreview',
             label: 'Colour theme',
-            modes: ['next', 'dark', 'next-v2', 'dark-v2'],
-            labels: { 'next-v2': 'Next v2', 'dark-v2': 'Dark v2' },
+            modes: ['next', 'dark', 'next-v2', 'dark-v2', 'next-v3-sio'],
+            labels: {
+                'next-v2': 'Next v2',
+                'dark-v2': 'Dark v2',
+                'next-v3-sio': 'Next v3 sio',
+            },
         },
         {
             attribute: 'typography',

@@ -56,6 +56,13 @@
                 "modes/shadows.tokens.json",
                 "modes/semantic.dark.tokens.json",
                 "modes/semantic.dark-v2.tokens.json"
+            ],
+            ":root[data-theme=\"next-v3-sio\"], [data-theme=\"next-v3-sio\"]": [
+                "modes/palette.tokens.json",
+                "modes/primitives.next.tokens.json",
+                "modes/shadows.tokens.json",
+                "modes/semantic.next.tokens.json",
+                "modes/semantic.next-v3-sio.tokens.json"
             ]
         }
     }
