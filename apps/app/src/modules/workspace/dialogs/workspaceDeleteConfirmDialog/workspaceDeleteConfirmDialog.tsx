@@ -82,7 +82,7 @@ export const WorkspaceDeleteConfirmDialog: React.FC<
             nextWorkspaceId = nextWorkspace?.id;
 
             // The workspace query of the deleted one is not invalidated: the page reading it is still mounted until the
-            // navigation below, and refetching it would show the not-found state first. It is removed after navigating.
+            // navigation below, and refetching it would show the not-found state first.
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.workspaceList(),
@@ -100,14 +100,6 @@ export const WorkspaceDeleteConfirmDialog: React.FC<
                           ws: nextWorkspaceId,
                       }),
             );
-            // Removed, not invalidated: removing does not refetch for the page still mounted, and a cached copy would
-            // otherwise reopen the deleted workspace from history (back to `?ws=`) until it goes stale.
-            queryClient.removeQueries({
-                queryKey: workspaceServiceKeys.workspace({
-                    urlParams: { id: workspaceId },
-                }),
-                exact: true,
-            });
         }
     };
 

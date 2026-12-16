@@ -49,7 +49,6 @@ export const WorkspaceAdminDelete: React.FC<IWorkspaceAdminDeleteProps> = (
     return (
         <Page.MainSection
             description={t(`${namespace}.description`)}
-            inset={false}
             title={t(`${namespace}.title`)}
         >
             <Button
