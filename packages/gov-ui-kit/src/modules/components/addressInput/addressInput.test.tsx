@@ -633,6 +633,63 @@ describe('<AddressInput /> component', () => {
             ).toBeUndefined();
         });
 
+        it('clears the text being edited with the same × as the picked state, not a "Clear" text button', async () => {
+            const user = userEvent.setup();
+            renderField();
+            await user.click(screen.getByRole('combobox'));
+            await user.type(screen.getByRole('combobox'), 'abc');
+
+            const clear = screen.getByRole('button', { name: 'Clear' });
+            expect(within(clear).getByTestId(IconType.CLOSE)).toBeInTheDocument();
+            expect(clear).not.toHaveTextContent('Clear');
+
+            await user.click(clear);
+            expect(screen.getByRole('combobox')).toHaveValue('');
+        });
+
+        it('keeps the "Clear" text button on a plain field', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent({ value: 'abc' }));
+            await user.click(screen.getByRole('textbox'));
+            expect(screen.getByRole('button', { name: 'Clear' })).toHaveTextContent('Clear');
+        });
+
+        describe('a typed ENS name', () => {
+            const ensAddress = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+
+            beforeEach(() => {
+                useEnsAddressMock.mockImplementation(
+                    (params) =>
+                        ({
+                            data: params?.name === 'vitalik.eth' ? ensAddress : undefined,
+                            isFetching: false,
+                            queryKey: ['', {}],
+                        }) as unknown as UseEnsAddressReturnType,
+                );
+            });
+
+            it.each([
+                ['accepted with Enter', '{Enter}'],
+                ['left with Tab', '{Tab}'],
+            ])('ends %s in the picked state, as picking its row does', async (_, key) => {
+                const user = userEvent.setup();
+                const onChange = jest.fn();
+                renderField({ onChange });
+                await user.click(screen.getByRole('combobox'));
+                await user.type(screen.getByRole('combobox'), 'vitalik.eth');
+                // The name resolves once the typing settles.
+                await waitFor(() => expect(screen.getAllByRole('option')[0]).toHaveTextContent('vitalik.eth'));
+
+                await user.keyboard(key);
+
+                expect(screen.getByRole('combobox')).not.toHaveFocus();
+                expect(onChange).toHaveBeenLastCalledWith(ensAddress);
+                expect(screen.getByRole('combobox')).toHaveValue(ensAddress);
+                expect(screen.getByText(ensAddress, pickedRowText)).toBeInTheDocument();
+                expect(screen.queryByRole('button', { name: '0x…' })).not.toBeInTheDocument();
+            });
+        });
+
         it('shows a disabled field with an address as a plain disabled input, with nothing to clear it', () => {
             render(
                 <GukModulesProvider>

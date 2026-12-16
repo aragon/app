@@ -90,13 +90,18 @@ export interface IAddressInputProps
     showCompleteAddress?: boolean;
 }
 
+// The × that clears a field with the list: a plain icon, no border, the colour of the secondary text.
+const clearIconClassName =
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-surface-secondary ring-accent-focus focus-ring hover:text-surface-primary';
+
 /**
  * Usage notes:
  *
  * - The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it
  *   with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
- * - When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes
- *   `onChange` with that ENS name.
+ * - Without the address list, when an unfocused valid address resolves to an ENS name, the component switches to ENS
+ *   mode and invokes `onChange` with that ENS name. With the list, a field left with a resolved ENS name invokes
+ *   `onChange` with its address instead, and shows it as picked.
  * - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather
  *   than emitting a transient `undefined` during resolution.
  * - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through
@@ -208,7 +213,21 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         onKeyDown?.(event);
+        const hadActiveItem = picker.hasActiveItem;
         picker.handleKeyDown(event);
+
+        // With the list, Enter with no row moved to accepts what was typed, a valid address or a resolved ENS name: the
+        // field is left and shows it as picked. Keys that compose a character are not commands.
+        const isTypedValid = typedEns != null || addressUtils.isAddress(value, { strict: enforceChecksum });
+        if (
+            event.key === 'Enter' &&
+            !event.nativeEvent.isComposing &&
+            picker.isEnabled &&
+            !hadActiveItem &&
+            isTypedValid
+        ) {
+            inputRef.current?.blur();
+        }
     };
 
     const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -278,6 +297,16 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         setIsFocused(false);
         picker.handleBlur();
 
+        // With the list, a resolved ENS name the field is left with becomes its address, as picking its row does: the
+        // field then shows it as picked, with its name and full address.
+        if (picker.isEnabled && typedEns != null) {
+            const address = addressUtils.getChecksum(typedEns.address);
+            onChange?.(address);
+            setDebouncedValue(address);
+            onBlur?.(event);
+            return;
+        }
+
         // Trim on blur to avoid false form validation due to spaces/newlines
         const trimmed = value.trim();
         if (trimmed !== value) {
@@ -324,9 +353,10 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         setDisplayMode(mode);
     }, [value]);
 
-    // Default to ENS mode on first render if an ENS exists for the provided address
+    // Default to ENS mode on first render if an ENS exists for the provided address. Not with the list: an address shows
+    // as picked, with its name.
     useEffect(() => {
-        if (appliedInitialEnsModeRef.current) {
+        if (appliedInitialEnsModeRef.current || picker.isEnabled) {
             return;
         }
 
@@ -336,7 +366,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             onChange?.(ensName);
             setDebouncedValue(ensName);
         }
-    }, [ensName, value, isFocused, onChange, setDebouncedValue]);
+    }, [ensName, value, isFocused, onChange, setDebouncedValue, picker.isEnabled]);
 
     // Update react-query cache to avoid fetching the ENS address when the ENS name has been successfully resolved.
     // E.g. user types 0x..123 which is resolved into test.eth, therefore set test.eth as resolved ENS name of 0x..123
@@ -480,7 +510,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                         // A plain ×, as in the design: no border, the colour of the secondary text.
                         <button
                             aria-label={copy.addressInput.clear}
-                            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-surface-secondary ring-accent-focus focus-ring hover:text-surface-primary"
+                            className={clearIconClassName}
                             onClick={handlePickedClear}
                             type="button"
                         >
@@ -508,11 +538,23 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                             )}
                         </>
                     )}
-                    {value.length > 0 && isFocused && (
-                        <Button onMouseDown={handleClearClick} size="sm" variant="tertiary">
-                            {copy.addressInput.clear}
-                        </Button>
-                    )}
+                    {value.length > 0 &&
+                        isFocused &&
+                        (picker.isEnabled ? (
+                            // The same × as the picked state.
+                            <button
+                                aria-label={copy.addressInput.clear}
+                                className={clearIconClassName}
+                                onMouseDown={handleClearClick}
+                                type="button"
+                            >
+                                <Icon icon={IconType.CLOSE} size="md" />
+                            </button>
+                        ) : (
+                            <Button onMouseDown={handleClearClick} size="sm" variant="tertiary">
+                                {copy.addressInput.clear}
+                            </Button>
+                        ))}
                     {value.length === 0 && (
                         <Button onClick={handlePasteClick} size="sm" variant="tertiary">
                             {copy.addressInput.paste}

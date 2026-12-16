@@ -268,6 +268,8 @@ export const useAddressInputPicker = (params: IUseAddressInputPickerParams) => {
     return {
         isEnabled,
         isShown,
+        // An item the person moved to, which Enter picks.
+        hasActiveItem: isShown && shownActiveIndex >= 0,
         chainId: pickerChainId,
         comboboxProps,
         listProps,
