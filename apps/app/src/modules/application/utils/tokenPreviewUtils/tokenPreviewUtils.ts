@@ -56,7 +56,7 @@ class TokenPreviewUtils {
                 new: 'Next – Normal',
                 looser: 'Next – Loose',
                 compact: 'Next – Compact',
-                'simple-sio': 'Simple sio',
+                'simple-sio': 'Sio – Normal',
             },
         },
     ];
