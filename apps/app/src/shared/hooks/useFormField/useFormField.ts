@@ -97,6 +97,12 @@ export const useFormField = <
     // submit still stops on it and shows it, and a check that another field triggers shows once one of these holds.
     const { submitCount } = formState;
     const appearedRef = useRef({ value: field.value as unknown, submitCount });
+    // A reset of the submit state, such as a wizard's after each step, counts the submits from 0 again: so does the field.
+    if (submitCount < appearedRef.current.submitCount) {
+        appearedRef.current.submitCount = submitCount;
+    }
+    // Read always, so react-hook-form renders the field again when its error changes, shown or not.
+    const fieldError = fieldState.error;
     const isErrorShown =
         fieldState.isTouched ||
         submitCount > appearedRef.current.submitCount ||
@@ -137,7 +143,7 @@ export const useFormField = <
         [fieldRef, processedFieldName],
     );
 
-    const error = isErrorShown ? fieldState.error : undefined;
+    const error = isErrorShown ? fieldError : undefined;
 
     const inputVariant = error != null ? 'critical' : 'default';
 

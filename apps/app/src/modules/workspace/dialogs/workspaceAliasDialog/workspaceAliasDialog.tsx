@@ -21,7 +21,7 @@ import {
     validateName,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useNameSuggestion } from '@/modules/addressBook/hooks/useNameSuggestion';
 import { addressBookUtils } from '@/modules/addressBook/utils/addressBookUtils';
@@ -245,7 +245,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
     const {
         handleSubmit,
         control,
-        trigger,
         formState: { isSubmitting },
     } = formMethods;
 
@@ -349,13 +348,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         address: isEdit ? undefined : address,
         chainId,
     });
-
-    // A saved name that breaks the rules opens with its reason shown.
-    useEffect(() => {
-        if (isEdit) {
-            void trigger('name');
-        }
-    }, [isEdit, trigger]);
 
     const isValidAddress = addressUtils.isAddress(address);
     // One name per address and network: saving over a saved one replaces it. Names for other networks stay.

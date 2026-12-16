@@ -337,9 +337,9 @@ describe('<PermissionChangesCreate /> component', () => {
         const user = userEvent.setup();
         render(createTestComponent([]));
 
-        // The publish button validates with trigger(), not a form submit.
+        // The proposal form is submitted (Next or Publish).
         await act(async () => {
-            await formMethods?.trigger();
+            await formMethods?.handleSubmit(() => undefined)();
         });
         expect(screen.getByText(/emptyRowsRequired/)).toBeInTheDocument();
 

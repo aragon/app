@@ -386,8 +386,9 @@ describe('<CrossChainControllerForwardMessageAction /> component', () => {
         // The masked input accepts the radix character, so a manually typed fraction gets this far.
         render(createTestComponent(undefined, { gasLimit: '250000.5' }));
 
+        // The proposal form is submitted (Next or Publish).
         await act(async () => {
-            await form?.trigger();
+            await form?.handleSubmit(() => undefined)();
         });
 
         expect(
