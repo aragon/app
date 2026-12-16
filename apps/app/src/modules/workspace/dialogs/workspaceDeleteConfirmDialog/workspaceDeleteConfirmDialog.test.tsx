@@ -10,6 +10,7 @@ import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils'
 import {
     type IWorkspace,
     workspaceService,
+    workspaceServiceKeys,
     workspaceStorageKey,
 } from '../../api/workspaceService';
 import { WorkspaceDeleteConfirmDialog } from './workspaceDeleteConfirmDialog';
@@ -52,8 +53,10 @@ describe('<WorkspaceDeleteConfirmDialog /> component', () => {
         localStorage.clear();
     });
 
+    let queryClient: QueryClient;
+
     const createTestComponent = () => {
-        const queryClient = new QueryClient();
+        queryClient = new QueryClient();
 
         return (
             <ReactQueryWrapper client={queryClient}>
@@ -124,6 +127,19 @@ describe('<WorkspaceDeleteConfirmDialog /> component', () => {
         expect(
             JSON.parse(localStorage.getItem(workspaceStorageKey)!),
         ).not.toHaveProperty(workspace.id);
+    });
+
+    it('removes the cached query of the deleted workspace', async () => {
+        render(createTestComponent());
+        const workspaceKey = workspaceServiceKeys.workspace({
+            urlParams: { id: workspace.id },
+        });
+        queryClient.setQueryData(workspaceKey, workspace);
+
+        await clickDelete();
+
+        await waitFor(() => expect(replaceSpy).toHaveBeenCalled());
+        expect(queryClient.getQueryData(workspaceKey)).toBeUndefined();
     });
 
     it('opens the workspace entry route when none is left', async () => {
