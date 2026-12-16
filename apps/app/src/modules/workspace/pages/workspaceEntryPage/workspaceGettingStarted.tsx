@@ -18,9 +18,12 @@ import { useWalletConnected } from '@/modules/application/hooks/useWalletConnect
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkUtils } from '@/shared/utils/networkUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
+    type IAddWorkspaceAccountsParams,
     type IWorkspace,
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     useAddWorkspaceAccounts,
     workspaceServiceKeys,
 } from '../../api/workspaceService';
@@ -28,8 +31,10 @@ import {
     WorkspaceAccountSelect,
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
+import { useTrackShown } from '../../hooks/useTrackShown';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceOnboardingUtils } from '../../utils/workspaceOnboardingUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
@@ -64,6 +69,10 @@ export const WorkspaceGettingStarted: React.FC<
     } = useWorkspaceAccountSuggestions(address);
 
     const [selected, setSelected] = useState<IWorkspaceAccount[]>([]);
+    // The name and details of the accounts created here, by account ID: saved as their aliases.
+    const [createdDetails, setCreatedDetails] = useState<
+        Record<string, IWorkspaceAccountDetails>
+    >({});
     const [isAddressViewOpen, setIsAddressViewOpen] = useState(false);
     // An account added by address or created stays listed even unchecked, so the list is no longer empty.
     const [hasKeptAccount, setHasKeptAccount] = useState(false);
@@ -88,6 +97,8 @@ export const WorkspaceGettingStarted: React.FC<
     // Prefetched, so a disconnect leaves at once.
     useEffect(() => router.prefetch('/'), [router]);
 
+    useTrackShown('getting_started_start');
+
     // Every disconnect returns to the landing page.
     useEffect(() => {
         if (!isConnected) {
@@ -106,11 +117,21 @@ export const WorkspaceGettingStarted: React.FC<
         }
     };
 
+    // The IDs of the accounts created here, whose adding started in the create dialog.
+    const createdIdsRef = useRef(new Set<string>());
+
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
         openCreateAccount({
-            onCreated: (account) => {
+            onCreated: (account, details) => {
+                createdIdsRef.current.add(account.id);
                 setHasKeptAccount(true);
+                if (details != null) {
+                    setCreatedDetails((current) => ({
+                        ...current,
+                        [account.id]: details,
+                    }));
+                }
                 setSelected((current) =>
                     current.some((selected) =>
                         workspaceUtils.isSameNetworkAddress(selected, account),
@@ -121,7 +142,20 @@ export const WorkspaceGettingStarted: React.FC<
             },
         });
 
-    const handleSuccess = async (workspace: IWorkspace) => {
+    const handleSuccess = async (
+        workspace: IWorkspace,
+        { body: { accounts } }: IAddWorkspaceAccountsParams,
+    ) => {
+        workspaceAnalyticsUtils.trackSelectionAdded(
+            accounts,
+            createdIdsRef.current,
+            workspace.id,
+        );
+        plausibleAnalyticsUtils.track(
+            'getting_started_success',
+            { accountCount: accounts.length },
+            { targetWorkspaceId: workspace.id },
+        );
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspace({
@@ -162,9 +196,13 @@ export const WorkspaceGettingStarted: React.FC<
         }
 
         isAddingRef.current = true;
+        workspaceAnalyticsUtils.trackSelectionAddStart(
+            accounts,
+            createdIdsRef.current,
+        );
         addWorkspaceAccounts({
             urlParams: { id: workspaceId },
-            body: { accounts },
+            body: { accounts, details: createdDetails },
         });
     };
 

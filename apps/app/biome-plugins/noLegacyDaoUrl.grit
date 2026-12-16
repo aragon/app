@@ -1,0 +1,14 @@
+// Links built straight to the legacy `/dao/…` routes; see docs/projectDocs/workspaceRoutingV2.md, "Links".
+language js
+
+or {
+    `daoUtils.getDaoUrl`,
+    `daoUtils.withMemberTab`,
+    JsTemplateExpression() as $template where { $template <: r"(?s)`/dao/.*" },
+    JsStringLiteralExpression() as $string where {
+        $string <: r"(?s)['\"]/dao/.*"
+    },
+    JsxString() as $jsxString where { $jsxString <: r"(?s)['\"]/dao/.*" }
+} as $node where {
+    register_diagnostic(span=$node, message="Legacy DAO URL: it leaves the workspace. Build the link on `useDaoRoute()` (or the `route` prop of a server page) with `workspaceUrlUtils` or `proposalUrlUtils`. A page still on the legacy routes: `biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with <page>`.", severity="error")
+}

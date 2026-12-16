@@ -7,7 +7,6 @@ import {
 } from '@aragon/gov-ui-kit';
 import { type ReactNode, useMemo } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type {
     IGetMemberListParams,
     IMember,
@@ -17,6 +16,7 @@ import {
     useMemberExists,
 } from '@/modules/governance/api/governanceService';
 import { useMemberListData } from '@/modules/governance/hooks/useMemberListData';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDaoPlugin,
     type IPluginSettings,
@@ -24,6 +24,7 @@ import {
     useDao,
 } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface IDaoMemberListDefaultProps<
@@ -75,6 +76,7 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
 
     const { t } = useTranslations();
     const { address: connectedAddress } = useWalletAccount();
+    const route = useDaoRoute();
 
     // Always use the parent DAO for the UI context (member URLs, etc.).
     // The parent DAO is server-side prefetched → always a cache hit.
@@ -163,13 +165,14 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
     const processedLayoutClassNames =
         layoutClassNames ?? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
 
+    // The member page of the account the list belongs to, on the body the list is filtered to: the DAO page on a DAO
+    // route, the workspace one inside a workspace.
     const getMemberLink = (member: IMember): string | undefined =>
-        onMemberClick != null
+        onMemberClick != null || dao == null
             ? undefined
-            : daoUtils.withMemberTab(
-                  daoUtils.getDaoUrl(dao, `members/${member.address}`),
-                  memberSourceId,
-              );
+            : workspaceUrlUtils.getMemberUrl(route, dao, member.address, {
+                  body: memberSourceId,
+              });
 
     return (
         <DataListRoot
@@ -186,7 +189,7 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
                 SkeletonElement={MemberDataListItem.Skeleton}
             >
                 {mergedMemberList?.map((member) => (
-                    <EnsAwareMemberItem
+                    <DaoMemberListItem
                         href={getMemberLink(member)}
                         key={member.address}
                         member={member}
@@ -201,31 +204,19 @@ export const DaoMemberListDefault: React.FC<IDaoMemberListDefaultProps> = (
 };
 
 /**
- * Wrapper component that resolves ENS name and avatar for each member in the list.
- *
- * Extracted from the inline `.map()` because React hooks cannot
- * be called inside a callback — they must be called at the top level of a component.
- * With `batch.multicall` enabled on the viem client, the ENS reads across
- * the rendered list items are auto-batched into RPC multicalls.
+ * One member of the list. The kit names the member through the address book and fetches its avatar by address.
  */
-const EnsAwareMemberItem: React.FC<{
+const DaoMemberListItem: React.FC<{
     member: IMember;
     href?: string;
     onClick?: () => void;
 }> = (props) => {
     const { member, href, onClick } = props;
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-    const { data: displayName } = useEnsName(member.address, {
-        stripAragonRegistrySuffix: true,
-    });
 
     return (
         <MemberDataListItem.Structure
             address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
             className="min-w-0"
-            ensName={displayName ?? undefined}
             href={href}
             onClick={onClick}
         />

@@ -14,7 +14,6 @@ import { ApplicationDialogId } from '@/modules/application/constants/application
 import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
 import { useWizardReturnTo } from '@/modules/application/hooks/useWizardReturnTo';
-import { useEnsName } from '@/modules/ens';
 import type { IDao, ILinkedAccountSummary } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Link } from '@/shared/components/link';
@@ -23,6 +22,7 @@ import {
     Navigation,
 } from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -63,7 +63,10 @@ const resolveDisplayDao = (
     dao?: IDao,
     targetDaoAddress?: string,
 ):
-    | Pick<IDao | ILinkedAccountSummary, 'address' | 'name' | 'avatar'>
+    | Pick<
+          IDao | ILinkedAccountSummary,
+          'address' | 'name' | 'avatar' | 'network'
+      >
     | undefined => {
     if (dao == null) {
         return undefined;
@@ -91,9 +94,6 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const exitHref = useWizardReturnTo() ?? exitPath;
 
     const { address } = useWalletAccount();
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
-    });
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
     const effectiveIsConnected = isMounted && isConnected && address != null;
@@ -104,10 +104,8 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const handleWalletClick = () =>
         effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
-    const walletUser =
-        isMounted && address != null
-            ? { address, name: displayName ?? undefined }
-            : undefined;
+    // No name: the wallet widgets name the address through the address book (ENS included).
+    const walletUser = isMounted && address != null ? { address } : undefined;
     const displayDao = resolveDisplayDao(dao, targetDaoAddress);
     const displayDaoName =
         displayDao != null ? daoUtils.getDaoDisplayName(displayDao) : undefined;
@@ -140,12 +138,18 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
                     </p>
                     {displayDao != null && (
                         <div className="flex items-center gap-x-nav-related">
-                            <AddressOutput
-                                address={displayDao.address}
-                                className="type-supporting--compact-meta text-nowrap text-surface-secondary"
-                                copy={false}
-                                label={displayDao.name?.trim() || undefined}
-                            />
+                            <span className="type-supporting--compact-meta text-nowrap text-surface-secondary">
+                                {displayDao.name?.trim() || (
+                                    <AddressOutput
+                                        address={displayDao.address}
+                                        chainId={
+                                            networkDefinitions[
+                                                displayDao.network
+                                            ].id
+                                        }
+                                    />
+                                )}
+                            </span>
                             <DaoAvatar
                                 name={displayDaoName}
                                 size="sm"

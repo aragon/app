@@ -547,7 +547,7 @@ class ActionComposerUtils {
     }: Pick<ISmartContractAbi, 'address' | 'name'>) => ({
         id: address,
         name,
-        info: addressUtils.truncateAddress(address),
+        address,
         indexData: [address],
     });
 
@@ -594,7 +594,7 @@ class ActionComposerUtils {
             {
                 id: dao.address,
                 name: t('app.governance.actionComposer.nativeGroup.DAO'),
-                info: addressUtils.truncateAddress(dao.address),
+                address: dao.address,
                 indexData: [dao.address],
             },
             ...nativeGroups,
@@ -777,7 +777,7 @@ class ActionComposerUtils {
      * @param token - Token to lock the transfer to, any asset can be picked when omitted.
      * @param from - Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
      */
-    private buildDefaultActionTransfer = (
+    buildDefaultActionTransfer = (
         token?: string,
         from?: string,
     ): IProposalAction => ({

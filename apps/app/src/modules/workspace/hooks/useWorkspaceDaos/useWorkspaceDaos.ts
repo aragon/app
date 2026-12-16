@@ -1,11 +1,13 @@
 'use client';
 
 import { useQueries } from '@tanstack/react-query';
+import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { daoOptions, type IDao } from '@/shared/api/daoService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { workspaceAliasUtils } from '../../utils/workspaceAliasUtils';
 
 export interface IUseWorkspaceDaosReturn {
     /**
@@ -35,6 +37,7 @@ export const useWorkspaceDaos = (
         .map((account) => account.id);
 
     const queries = ids.map((id) => daoOptions({ urlParams: { id } }));
+    const aliases = useCurrentWorkspace()?.aliases;
 
     return useQueries({
         queries,
@@ -46,18 +49,22 @@ export const useWorkspaceDaos = (
 
                 if (result.data != null && id != null) {
                     const dao = result.data;
-                    const workspaceAccountMetadata = accounts.find(
+                    const account = accounts.find(
                         (account) => account.id === id,
-                    )?.metadata;
+                    );
+                    // Your details of the address win; its name is the DAO's own, yours shows first through the
+                    // address book.
+                    const alias = workspaceAliasUtils.find(
+                        aliases,
+                        account?.address,
+                        account?.network,
+                    );
 
                     // Copy instead of mutating: the DAO object is shared with the app-wide daoOptions cache.
                     daos[id] = {
                         ...dao,
-                        avatar: workspaceAccountMetadata?.avatar ?? dao.avatar,
-                        name: workspaceAccountMetadata?.name ?? dao.name,
-                        description:
-                            workspaceAccountMetadata?.description ??
-                            dao.description,
+                        avatar: alias?.avatar ?? dao.avatar,
+                        description: alias?.description ?? dao.description,
                     };
                 }
             });

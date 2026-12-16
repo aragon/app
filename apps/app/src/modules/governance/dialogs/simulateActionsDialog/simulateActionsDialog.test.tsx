@@ -357,4 +357,51 @@ describe('<SimulateActionsDialog /> component', () => {
         expect(close).toHaveBeenCalledWith(GovernanceDialogId.SIMULATE_ACTIONS);
         expect(close).not.toHaveBeenCalledWith();
     });
+
+    describe('onSimulated', () => {
+        it.each(['success', 'failed'] as const)(
+            'reports a simulation result of %s with the actions simulated',
+            (status) => {
+                const onSimulated = jest.fn();
+                useSafeSimulationMock.mockReturnValue(
+                    generateReactQueryMutationResultSuccess({
+                        data: generateSimulationResult({ status }),
+                    }),
+                );
+                const location = createLocation({
+                    target: { type: 'safe', safeAddress: '0xsafe' },
+                    onSimulated,
+                });
+                renderComponent(location);
+
+                expect(onSimulated).toHaveBeenCalledWith({
+                    actions: location.params!.actions,
+                    status,
+                });
+            },
+        );
+
+        it('reports nothing while the simulation runs or when it cannot run', () => {
+            const onSimulated = jest.fn();
+            const { rerender } = renderComponent(
+                createLocation({ onSimulated }),
+            );
+            expect(onSimulated).not.toHaveBeenCalled();
+
+            useProposalSimulationMock.mockReturnValue({
+                isError: true,
+                isPending: false,
+                status: 'error',
+                error: new Error('unavailable'),
+            } as unknown as ReturnType<
+                typeof actionSimulationService.useSimulateProposalActions
+            >);
+            rerender(
+                <SimulateActionsDialog
+                    location={createLocation({ onSimulated })}
+                />,
+            );
+            expect(onSimulated).not.toHaveBeenCalled();
+        });
+    });
 });

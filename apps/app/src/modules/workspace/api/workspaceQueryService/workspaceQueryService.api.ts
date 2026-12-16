@@ -74,6 +74,17 @@ export interface IGetWorkspaceAccountsBody {
 export interface IGetWorkspaceAccountsParams
     extends IRequestBodyParams<IGetWorkspaceAccountsBody> {}
 
+export interface ITrackWorkspaceAccountsBody {
+    /**
+     * Accounts to track, max {@link workspaceAccountsRequestLimit}. Matched back by network and address, as the
+     * backend removes duplicates and checksums the addresses.
+     */
+    accounts: IWorkspaceAccountRef[];
+}
+
+export interface ITrackWorkspaceAccountsParams
+    extends IRequestBodyParams<ITrackWorkspaceAccountsBody> {}
+
 export interface IGetWorkspaceAccountSuggestionsUrlParams {
     /**
      * Wallet to suggest the accounts of.

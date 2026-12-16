@@ -11,6 +11,7 @@ import {
     generateReactQueryInfiniteResultSuccess,
     ReactQueryWrapper,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import * as workspaceQueryService from '../../api/workspaceQueryService';
 import {
     WorkspaceCoverageSource,
@@ -57,7 +58,6 @@ describe('<WorkspaceQueuedTransactionList /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe' },
     };
 
     const queued = (nonce: string) =>
@@ -162,7 +162,10 @@ describe('<WorkspaceQueuedTransactionList /> component', () => {
         return (
             <GukModulesProvider>
                 <ReactQueryWrapper client={new QueryClient()}>
-                    <WorkspaceQueuedTransactionList {...completeProps} />
+                    {/* The name your workspace gives the Safe. */}
+                    <AddressBookWrapper names={{ [address]: 'Grants Safe' }}>
+                        <WorkspaceQueuedTransactionList {...completeProps} />
+                    </AddressBookWrapper>
                 </ReactQueryWrapper>
             </GukModulesProvider>
         );

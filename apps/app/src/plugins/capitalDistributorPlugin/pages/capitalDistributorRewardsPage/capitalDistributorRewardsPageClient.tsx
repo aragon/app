@@ -48,6 +48,7 @@ export const CapitalDistributorRewardsPageClient: React.FC<
     );
 
     if (isRewardsPageHidden) {
+        // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the plugin pages, which have no workspace route yet
         const daoUrl = daoUtils.getDaoUrl(dao, 'dashboard')!;
         return <RedirectToUrl url={daoUrl} />;
     }

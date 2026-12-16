@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 import { useSendTransaction } from 'wagmi';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useBlockNavigationContext } from '@/shared/components/blockNavigationContext';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -15,6 +16,7 @@ import {
     type TransactionStatusState,
 } from '@/shared/components/transactionStatus';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useNetworkSwitch } from '@/shared/hooks/useNetworkSwitch';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
@@ -54,6 +56,7 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
     const { daoId, actions, prepareActions, successUrl } = location.params;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { close } = useDialogContext();
     const { setIsBlocked } = useBlockNavigationContext();
     const { data: dao } = useDao({ urlParams: { id: daoId } });
@@ -94,6 +97,12 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         }),
         [network, requiredChainId, actions.length],
     );
+    // The DAO executing the actions. The dialog completes before the wallet returns a hash, so none is sent.
+    const analyticsPrivateProps = useMemo(
+        () =>
+            plausibleAnalyticsUtils.getPrivateProps(daoUtils.parseDaoId(daoId)),
+        [daoId],
+    );
 
     // Once the transaction is successfully submitted, unblock navigation so that clicking the
     // success link does not trigger the confirm-exit guard of the still-dirty wizard form behind
@@ -113,11 +122,12 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         }
 
         failureTrackedRef.current = true;
-        plausibleAnalyticsUtils.track('transaction_failed', {
-            ...analyticsProps,
-            status: 'send_error',
-        });
-    }, [sendFailed, analyticsProps]);
+        plausibleAnalyticsUtils.track(
+            'transaction_failed',
+            { ...analyticsProps, status: 'send_error' },
+            analyticsPrivateProps,
+        );
+    }, [sendFailed, analyticsProps, analyticsPrivateProps]);
 
     const monitorError = useCallback(
         (error: unknown) =>
@@ -171,16 +181,21 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         withNetworkSwitch(() => {
             // Pin the send to the required chain so wagmi rejects (instead of silently signing) if
             // the wallet is still on the wrong chain after the switch.
-            plausibleAnalyticsUtils.track('transaction_start', analyticsProps);
+            plausibleAnalyticsUtils.track(
+                'transaction_start',
+                analyticsProps,
+                analyticsPrivateProps,
+            );
             sendTransaction(
                 { ...transaction, chainId: requiredChainId },
                 { onError: monitorError },
             );
             setIsSubmitted(true);
-            plausibleAnalyticsUtils.track('transaction_stage', {
-                ...analyticsProps,
-                status: 'submitted',
-            });
+            plausibleAnalyticsUtils.track(
+                'transaction_stage',
+                { ...analyticsProps, status: 'submitted' },
+                analyticsPrivateProps,
+            );
         });
     }, [
         transaction,
@@ -189,6 +204,7 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         monitorError,
         withNetworkSwitch,
         analyticsProps,
+        analyticsPrivateProps,
     ]);
 
     const isPreparing = prepareStatus === 'pending';
@@ -241,7 +257,9 @@ export const ExecuteActionsDialog: React.FC<IExecuteActionsDialogProps> = (
         }))
         .with({ isSubmitted: true }, () => ({
             label: t('app.governance.executeActionsDialog.button.success'),
-            href: successUrl ?? daoUtils.getDaoUrl(dao, 'transactions'),
+            href:
+                successUrl ??
+                workspaceUrlUtils.getDaoSectionUrl(route, 'transactions', dao),
             onClick: () => close(),
         }))
         .with({ prepareFailed: true }, () => ({

@@ -47,12 +47,10 @@ interface IWorkspaceAccount {
     type: WorkspaceAccountType;     // always DAO in v1 (no UI field)
     address: string;
     network: Network;
-    metadata?: {                    // omitted entirely when the user adds none
-        name: string;
-        description?: string;
-        avatar?: string;            // ipfs:// URI
-    };
+    metadataUri?: string;           // IPFS URI of the metadata pinned when the app created the account (a Safe)
 }
+// An account's name, description, avatar and links are the workspace alias of its address on its network
+// (`IWorkspaceAlias`, kept in `aliases`).
 
 // workspaceTarget.ts
 interface IWorkspaceTarget {
@@ -219,7 +217,7 @@ src/app/(workspace)/          route group: every page with the workspace navigat
 │  └─ [...segments]/page.tsx  WorkspaceSectionNotFoundPage
 └─ workspace/[workspaceId]/settings/page.tsx   WorkspaceAdminPage
 src/app/(wizard)/account/[network]/[address]/create/
-├─ [pluginAddress]/proposal/{layout,page}.tsx   LayoutWizardCreateWorkspaceProposal, WorkspaceCreateProposalPage
+├─ [pluginAddress]/{proposal,process,policy}/{layout,page}.tsx   LayoutWizardCreateWorkspace, WorkspaceCreatePage (`wizard` prop)
 ├─ execute/{layout,page}.tsx                    LayoutWizardCreateWorkspaceExecute, WorkspaceCreateExecutePage
 └─ transaction/{layout,page}.tsx                LayoutWizardCreateWorkspaceTransaction, WorkspaceCreateTransactionPage
 ```
@@ -291,8 +289,8 @@ const { scopedAccounts, isPending } = useWorkspaceAccountOptions();
 ```
 
 Going through one endpoint throughout keeps the single accounts summing to the aggregated view, since both come out
-of the same aggregation. Option labels use the same precedence as the overview rows — `metadata.name ?? accounts-API
-name ?? truncated address` — so an option and its row never disagree.
+of the same aggregation. Option labels use the same rule as the overview rows — your name for the address, else the DAO's
+own, else what the address book knows, else the truncated address — so an option and its row never disagree.
 
 Two properties of that lookup are load-bearing:
 
@@ -305,6 +303,10 @@ Two properties of that lookup are load-bearing:
 - **Only a URL without `scope` reads as every account.** Pages take `scopedAccounts` from the hook instead of
   deriving the selection themselves, and it is never widened: an account the hook cannot (yet) name scopes the page
   to nothing (see "External accounts" under Account scope).
+
+The header offers Send and Receive. Send is "New transaction" (see the transactions page) opened with a transfer
+(`actionsPreset: 'transfer'`); Receive opens the Deposit dialog of the single account in view, else the account
+selection first (`variant: 'receive'`). A single account in view also gets the Deposit empty state.
 
 A workspace holding no account keeps the query disabled, and a disabled query reads as pending, so
 `WorkspaceAssetList` resolves the state itself rather than leaving the list on skeletons forever.
@@ -324,10 +326,11 @@ beside the DAO card; tests pin this, as the next person to touch a Safe branch w
 
 "New transaction" is `useWorkspaceCreateTransactionAction`, shared with the Safe overview. It opens the wizard of the
 account it is for, on the account's path: `create/execute` for a DAO the wallet can execute on, `create/transaction`
-for a Safe the wallet owns (`useWorkspaceAccountsExecutePermission`). With a `scope` naming an account it links there
-directly; with several accounts in view it opens the account selection, an account the wallet cannot act on listed as
-disabled; none while the permissions are read. The link carries `ws` and `scope` and the current page as `returnTo`
-(see "Wizards" under Account scope).
+for a Safe the wallet owns (`useWorkspaceAccountsExecutePermission`). With a `scope` naming an account, or a single
+account in view, it links there directly; with several accounts in view it opens the account selection, an account the
+wallet cannot act on listed as disabled; none while the permissions are read. The link carries `ws` and `scope` and the
+current page as `returnTo` (see "Wizards" under Account scope), and can carry an actions preset (`?actions=transfer`),
+which `useProposalActionsPreset` turns into the actions the Safe and the execute wizards open with.
 
 The rows (`WorkspaceTransactionListContainer`: the accordion of `WorkspaceTransactionListItem`, the link-to-expand
 of a Safe transaction and the "incomplete" warning) are shared with the queue of the Safe overview, so a queued Safe
@@ -393,11 +396,10 @@ The shell around the pages:
 Every account becomes an option, a Safe included. `activeOption` is resolved from the scope through
 `workspaceUtils.findAccountById`, so a lowercased address on a shared link still lands on its account instead of
 widening the page to the whole workspace under a URL naming one. The selector renders a Safe like the overview rows
-do: `metadata.avatar`, falling back to the Safe wallet logo, with `metadata.name ?? accounts-API name ?? truncated
-address` as its label. Its DAO branch reaches the same precedence by another route: `useWorkspaceDaos` resolves
-`metadata.avatar ?? dao.avatar` into every DAO it returns, so both branches prefer the owner's chosen avatar and
-fall back — a Safe to the wallet logo, a DAO to its own. The Safe branch exists only because a Safe has no DAO to
-carry its metadata.
+do: the avatar of your alias for it, falling back to the Safe wallet logo, with the option's label. Its DAO branch
+reaches the same precedence by another route: `useWorkspaceDaos` resolves your alias's avatar over `dao.avatar` into
+every DAO it returns, so both branches prefer the owner's chosen avatar and fall back — a Safe to the wallet logo, a
+DAO to its own.
 
 `WorkspaceAccountSelector` links every option, each URL built afresh so the filters of the previous scope are dropped:
 
@@ -658,12 +660,12 @@ It carries the `workspaces` flag gate of its own. Next resolves metadata indepen
 `notFound()` does not stop it: without the gate a probe of the URL would read the proposal and the DAO from the
 backend for a feature that does not exist yet, and could title the 404 document with a real proposal.
 
-Both proposals lists link into it. `workspaceProposalListDefault` builds
-``workspaceUrlUtils.getAccountUrl({ network, address }, `proposals/${slug}`, { ws, scope })`` per row and passes it as
-the `href` of `DaoProposalListDefaultItem` / `SppProposalListItem`, which default to `proposalUtils.getProposalUrl`
-so the DAO pages are unaffected. The account comes from the proposal's own DAO, while `ws` and `scope` stay as the
-list has them: a proposal opened from "All accounts" keeps "All accounts" selected. A proposal whose plugin cannot be
-resolved has no slug, so it gets no href and the row renders unlinked.
+Both proposals lists link into it. The rows (`DaoProposalListDefaultItem`, `SppProposalListItem`) build their `href`
+with `proposalUrlUtils.getProposalUrl(route, proposal, dao, slug)`: on a workspace route it is
+`/account/{network}/{address}/proposals/{slug}`, on a DAO route the DAO proposal page. The account comes from the
+proposal's own DAO, while `ws` and `scope` stay as the list has them: a proposal opened from "All accounts" keeps "All
+accounts" selected. A proposal whose plugin cannot be resolved has no slug, so it gets no href and the row renders
+unlinked.
 
 ### Safe support by route
 
@@ -686,9 +688,9 @@ table says what a Safe gets; `workspaceSectionScopes` decides whether it gets th
 | `/overview?scope={safe}` | the Safe overview (balance, threshold, nonce, queued transactions, assets) | page `switch` |
 | `/members?scope={safe}` | its owners, settings in the aside | page `switch` |
 | `/proposals?scope={safe}` | redirect to `/overview?scope={safe}` | `resolveSectionScope` |
-| `/account/{network}/{safe}/members/{address}` | 404, as every account page a Safe lacks | page `switch` |
+| `/account/{network}/{safe}/members/{address}`, `…/settings/{slug}`, `…/settings/automations/{id}` | 404, as every account page a Safe lacks | `resolveDaoAccount` |
 | `/account/{network}/{safe}/settings` | read-only account and governance details | page `switch` |
-| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal` | 404 | `WorkspaceSectionGuard` |
+| `/account/{network}/{safe}/proposals/{slug}`, `…/permissions`, `…/create/execute`, `…/create/{plugin}/proposal`, `…/create/{plugin}/process`, `…/create/{plugin}/policy` | 404 | `WorkspaceSectionGuard` |
 | `/account/{network}/{safe}/create/transaction` | the Safe transaction wizard (a DAO 404s here) | `WorkspaceSectionGuard` |
 
 - **A Safe is an account option on every section.** Where it lacks the section, the option links to `/overview`; a
@@ -706,7 +708,7 @@ An account page goes through these steps on the server, then the client:
 | 1 | `LayoutWorkspaceAccount` | `notFound()` for a malformed path account (`isValidAccountId`: invalid network or address), before any request |
 | 2 | `LayoutWorkspaceAccount` → `resolveAccountType` | one `POST query/accounts` lookup, read as below, in parallel with the DAO read; a DAO whose DAO read fails throws |
 | 3 | `WorkspaceSectionGuard` | proposal details, permissions, wizards: 404 when the type lacks the page |
-| 4 | page `switch` | member details, settings: Safe branch or DAO branch, exhaustive (`satisfies never`) |
+| 4 | page | settings: Safe branch or DAO branch, exhaustive (`satisfies never`); member, process and policy details: `resolveDaoAccount` 404s a Safe |
 
 A section page resolves its `scope` through the same cached lookup (`resolveSectionScope`), with redirects in place
 of the 404s (see Account scope); `/overview` and `/members` then switch on the type, and the client re-resolves an
@@ -745,6 +747,47 @@ client's external option uses too; `resolveAccountType` turns the state into the
 | Members page, external account | no `WorkspaceAccountStateCard` when the client lookup fails | see Known gaps |
 | DAO pages rendered under workspace routes | some still redirect client-side with `RedirectToUrl` | server `redirect()`, follow-up PR |
 
+### Safe tracking
+
+The backend aggregates the assets and transactions of a Safe only once it *tracks* it, and the registry lives in the
+browser, so the backend never sees a Safe being added to a workspace. `WorkspaceGate` therefore asks it to track the
+Safes of the loaded workspace (`useTrackWorkspaceSafes` → `POST /v2/workspaces/track`), whichever way the workspace
+came to hold them: created, imported, added to, a demo, or a registry from before this existed.
+
+- **Once per session per set of Safes.** The call is a query keyed on the workspace's Safes, cached for good and never
+  refetched on focus, reconnect or remount. Every write to the accounts invalidates the workspace, so adding a Safe
+  changes the set and asks again at once; the Safes already tracked answer `tracked` at no cost.
+- **Idempotent on the backend.** It registers a Safe it does not track yet, which queues its first sync, and repairs
+  one whose first sync never finished. Its contract: `docs/safeWorkspaceRegistration.md` in `app-backend`.
+- **Re-asked only when the backend says so.** A Safe answered `deferred` (the backend's hourly registration cap) or
+  `unavailable` with a `retryAfter` is asked about again after that wait, never sooner than a minute, plus a random
+  delay of up to 5 minutes drawn once per page: a deferred Safe is told to come back at the top of the hour, and the
+  delay keeps every deferred page from racing for the new slots at the same second.
+- **Never in the way.** Nothing renders from it, and a failed request is dropped until the next session, which also
+  covers a backend without the endpoint.
+
+While its first sync runs - usually minutes - a Safe has no rows yet and its coverage is `unverified`, which no list
+warns about. The account lookup tells that state apart, per list (`useWorkspaceSyncingSafes`, reading the same
+request as `useWorkspaceAccountOptions` through `useWorkspaceAccountInfos`): a Safe the backend `tracked` is syncing
+for the asset list until its `assetsIndexed` is set (every balance stored), and for the transaction list until it is
+`indexed`, which waits for the history backfill. The backend reports asset coverage the same way, so a stalled
+backfill (Safe API 404, budget) leaves the assets complete and only the transactions syncing. For such a Safe:
+
+- the asset and transaction lists say its rows are on the way (`workspaceAssetList.syncing`,
+  `workspaceTransactionList.syncing`), single-account copy naming the Safe;
+- the asset card of a single Safe shows its totals as unknown (`-`) rather than `$0`;
+- those lists, and the lookup itself, are read again every 30 s until the Safe is synced for that list, so the rows
+  appear without a reload; the list is read once more when it turns synced. A Safe still syncing 15 minutes after
+  the page first saw it syncing is late - the backend retries a stalled transfer crawl after 1, 5 and 15 minutes, and
+  repairs on the next open at most daily - so the hint says it is taking longer than usual
+  (`syncing.delayedDescription*`) and the reads slow down to every 5 minutes, which still picks up a retry or repair
+  without a reload. A Safe registered while the page is open (added from it, or let in once the backend's hourly cap
+  allows) gets 15 minutes of its own, and the fast reads go on while any syncing Safe of the selection is within its
+  window.
+
+A registration answered by `/track` invalidates the account lookup, which may have been read before it, so the
+syncing state shows at once.
+
 ### Dashboard page
 
 `/overview?scope={account}` serves a DAO and a Safe. `WorkspaceDetailsPage` resolves the scope
@@ -754,8 +797,8 @@ renders `WorkspaceSafeDashboardPageClient` for a Safe and the DAO dashboard othe
 
 The Safe overview is the Safe's own page in the app (there is no standalone Safe page) and mirrors the DAO dashboard:
 
-- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance ·
-  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) · Nonce. The balance is the `totalAmountUsd` of the first
+- **Header** — the option's label as the title, the avatar column kept empty (`reserveAvatarSpace`), and Balance,
+  Threshold ("2 of 3", `safeSettings.thresholdOfOwners`) and Nonce. The balance is the `totalAmountUsd` of the first
   page of the asset list below, read under the list's own query key (`buildWorkspaceAssetListParams`), so it costs no
   request. It reads "-" until it is known (`workspaceCoverageUtils.hasKnownTotals`): while the Safe's assets cannot be
   read, an empty answer from a source that does not cover the Safe (`unverified`) is no "$0". Threshold and nonce
@@ -829,7 +872,7 @@ over the aggregate:
 
 - `WorkspaceSafeMembersAsideCard` — a Safe account tab. `SafeSettingsDetails`: the Safe (address, block-explorer link,
   version), Threshold and Current nonce rows of the Safe body card, with no stats, description or Octav link. Titled
-  by the tab's label, which is the option's label (`metadata.name ?? accounts-API name ?? truncated address`), so an
+  by the tab's label, which is the option's label (your name, else the DAO's own, else the truncated address), so an
   unnamed Safe is titled by its truncated address with no "Safe" prefix.
 - `WorkspaceBodyMembersAsideCard` — a body is selected, or a single body covers the whole list. The
   `SETTINGS_PLUGIN_INFO` slot of the tab's body, with `DaoPluginInfo` (`type=BODY`, on the tab's account) as the
@@ -883,8 +926,8 @@ Neither surface acts in place: a to-do leads to where it is acted on, the propos
 and, for a signature, that transaction among the transactions of the scope. Both keep `ws` and `scope`.
 
 The preview is one card of compact rows (`WorkspaceTodoPreviewItem`), each with the button leading there. A
-proposal row reads "`SLUG · title` / Vote · ends in 5 days" with a primary Vote button; a Safe row reads "Safe
-transaction #nonce / Sign · Treasury · 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
+proposal row reads "`SLUG: title` / Voting ends in 5 days" with a primary Vote button; a Safe row reads "Safe
+transaction #nonce / Treasury, 1 of 2 signatures" with a secondary Sign button. It shows the first 3 to-dos
 and, when there are more, "View all" leads to `/todos` (`ws` kept).
 
 The to-dos page (`WorkspaceTodosPage`) is a data list like the other workspace lists (`DataListRoot` /
@@ -927,9 +970,8 @@ A Safe the backend could not read is reported through the coverage and warned ab
 
 Each account renders as a `WorkspaceAccountItem`. The **type tag comes from the registry**, not from a lookup: it
 was resolved at creation time and decides which APIs the workspace pages query, so the row keeps showing it even
-when the lookup fails. Names are resolved with one batched `useWorkspaceAccounts` call, because the registry does
-not store the DAO name — and the account metadata name wins over it, being what the workspace owner chose to call
-the account.
+when the lookup fails. The DAO's own name comes from one batched `useWorkspaceAccounts` call, because the registry does
+not store it; your alias for the address wins over it, being what the workspace owner chose to call the account.
 
 `WorkspaceAccountAvatar` takes the account's `network` and passes `NetworkBadge` (`shared/components/networkBadge`)
 as the kit `Avatar` badge: the network logo, named and titled by the network (some rows show the network in text,
@@ -1103,12 +1145,13 @@ as `ManageMembershipAddressList` expects), `threshold` and `accountType`. Steps:
 `buildCreateAccountRequest(form, { onCreated, t })` and `buildCreatedAccount(accountType, deployed)` are the one place
 that differs per account type. The request is `{ dialogId, params }`: ARAGON opens `PublishDaoDialog` with the
 multisig `plugin` and labels; SAFE opens `SafeDeployTransactionDialog` with the form's owners, threshold and details. A DAO
-keeps its name, description, logo and links in IPFS metadata, so its account has no `metadata`. A Safe has none
-on-chain, so its account stores the name, description, pinned logo and links in `metadata`, plus `metadataUri`.
+keeps its name, description, logo and links in IPFS metadata, so it gets no alias. A Safe has none on-chain, so
+`onCreated` also returns its name, description, pinned logo and links, which are saved as the alias of its address on
+its network when the account is added.
 
 Both dialogs start with the same "Pin data on IPFS" step (`usePinMetadata`): the logo first when there is one, then
 one JSON shaped by `publishDaoDialogUtils.prepareMetadata` (name, description, links, logo). A DAO references the
-JSON onchain; a Safe keeps its IPFS URI as `metadata.metadataUri`, which export and import carry like the other
+JSON onchain; a Safe account keeps its IPFS URI as `metadataUri`, which export and import carry like the other
 fields. The step is the same with or without a logo, a logo pinned by a failed attempt is not pinned again, and a
 retried preparation or signature pins nothing. A Safe then has four steps (pin, prepare, sign, confirm): it has no
 indexing step yet, since the backend does not index Safes. The Safe
@@ -1239,14 +1282,14 @@ hourly Safe API budget — and the backend caches only a resolved Safe, never a 
 New (tests and `index.ts` barrels left out):
 
 ```
-src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateProposalPageParams.ts}
+src/shared/types/{workspacePageParams.ts,workspaceAccountPageParams.ts,workspaceAccountMemberPageParams.ts,workspaceAccountProposalPageParams.ts,workspaceCreateWizardPageParams.ts}
 
 src/modules/workspace/
 ├── api/workspaceQueryService/          # the whole POST /v2/workspaces/query/* surface
 │   ├── {workspaceQueryService.ts,workspaceQueryService.api.ts,workspaceQueryServiceKeys.ts,workspaceAccountSuggestionsStandIn.ts}
-│   ├── domain/{workspaceAccountInfo,workspaceAccountSuggestion,workspaceAsset,workspaceAssetListResponse,workspaceCoverage,workspaceMember,workspaceProposal,workspaceProposalListResponse,workspaceTodo,workspaceTransaction}.ts
-│   ├── domain/enum/{workspaceAccountInfoStatus,workspaceAccountInfoType,workspaceAccountSuggestionRole,workspaceCoverageSource,workspaceCoverageStatus,workspaceMembershipRole,workspaceTransactionStatus,workspaceTransactionType}.ts
-│   └── queries/{useWorkspaceAccounts,useWorkspaceAccountSuggestionList,useWorkspaceAssetList,useWorkspaceMemberList,useWorkspaceProposalList,useWorkspaceTodo,useWorkspaceTransactions}/
+│   ├── domain/{workspaceAccountInfo,workspaceAccountSuggestion,workspaceAsset,workspaceAssetListResponse,workspaceCoverage,workspaceMember,workspaceProposal,workspaceProposalListResponse,workspaceTodo,workspaceTrackResult,workspaceTransaction}.ts
+│   ├── domain/enum/{workspaceAccountInfoStatus,workspaceAccountInfoType,workspaceAccountSuggestionRole,workspaceCoverageSource,workspaceCoverageStatus,workspaceMembershipRole,workspaceTrackStatus,workspaceTransactionStatus,workspaceTransactionType}.ts
+│   └── queries/{useTrackWorkspaceAccounts,useWorkspaceAccounts,useWorkspaceAccountSuggestionList,useWorkspaceAssetList,useWorkspaceMemberList,useWorkspaceProposalList,useWorkspaceTodo,useWorkspaceTransactions}/
 ├── api/workspaceService/               # the localStorage registry
 │   ├── {workspaceService.ts,workspaceService.api.ts,workspaceServiceKeys.ts}
 │   ├── domain/{workspace,workspaceAccount,workspaceTarget}.ts
@@ -1266,12 +1309,12 @@ src/modules/workspace/
 ├── constants/{workspaceAccountState,workspaceDialogId,workspaceDialogsDefinitions}.ts
 ├── dialogs/{addWorkspaceDialog,workspaceAddAccountsDialog,workspaceCreateAccountDialog,workspaceEditDetailsDialog,workspaceSelectAccountDialog,workspaceWelcomeDialog}/
 ├── fixtures/workspaceDemo.fixture.json
-├── hooks/{useCurrentWorkspaceId,useResolveWorkspaceAvatar,useWorkspaceAccountBreadcrumb,useWorkspaceAccountLookup,
-│          useWorkspaceAccountOptions,useWorkspaceAccountSuggestions,useWorkspaceAccountsExecutePermission,
-│          useWorkspaceAddAccountsDialog,useWorkspaceAssetListData,useWorkspaceAssetStats,useWorkspaceCreateAccountDialog,
-│          useWorkspaceCreateTransactionAction,useWorkspaceDaos,useWorkspaceMemberTabs,useWorkspacePlugins,
-│          useWorkspaceProposalListData,useWorkspaceProposalTabs,useWorkspaceTodoData,useWorkspaceTodoListData,
-│          useWorkspaceUrlParams}/
+├── hooks/{useCurrentWorkspaceId,useResolveWorkspaceAvatar,useTrackWorkspaceSafes,useWorkspaceAccountBreadcrumb,
+│          useWorkspaceAccountInfos,useWorkspaceAccountLookup,useWorkspaceAccountOptions,useWorkspaceAccountSuggestions,
+│          useWorkspaceAccountsExecutePermission,useWorkspaceAddAccountsDialog,useWorkspaceAssetListData,
+│          useWorkspaceAssetStats,useWorkspaceCreateAccountDialog,useWorkspaceCreateTransactionAction,useWorkspaceDaos,
+│          useWorkspaceMemberTabs,useWorkspacePlugins,useWorkspaceProposalListData,useWorkspaceProposalTabs,
+│          useWorkspaceSyncingSafes,useWorkspaceTodoData,useWorkspaceTodoListData,useWorkspaceUrlParams}/
 ├── pages/
 │   ├── workspaceEntryPage/{workspaceEntryPage,workspaceEntryPageClient,workspaceGettingStarted}.tsx
 │   ├── workspaceAdminPage/{workspaceAdminPage,workspaceAdminPageClient,workspaceAdminAccounts}.tsx   # the workspace settings page

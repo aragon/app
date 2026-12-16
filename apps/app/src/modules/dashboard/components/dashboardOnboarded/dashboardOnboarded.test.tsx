@@ -8,10 +8,13 @@ import { userEvent } from '@testing-library/user-event';
 import { type ReactNode, useEffect } from 'react';
 import { FinanceDialogId } from '@/modules/finance/constants/financeDialogId';
 import * as useCreateProposalActionModule from '@/modules/governance/hooks/useCreateProposalAction';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import * as useFeaturedDelegatesPluginModule from '@/plugins/tokenPlugin/hooks/useFeaturedDelegatesPlugin';
 import { type IDaoPlugin, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPluginFilterUrlParamModule from '@/shared/hooks/useDaoPluginFilterUrlParam';
+import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -142,7 +145,10 @@ describe('<DashboardOnboarded /> component', () => {
         createProposalOnClick.mockReset();
     });
 
-    const createTestComponent = (props?: Partial<IDashboardOnboardedProps>) => {
+    const createTestComponent = (
+        props?: Partial<IDashboardOnboardedProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IDashboardOnboardedProps = {
             dao,
             featuredDelegates: [],
@@ -151,7 +157,9 @@ describe('<DashboardOnboarded /> component', () => {
 
         return (
             <GukModulesProvider>
-                <DashboardOnboarded {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <DashboardOnboarded {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -188,17 +196,7 @@ describe('<DashboardOnboarded /> component', () => {
             daoId: dao.id,
             activePlugin: processTab,
             plugins: [processTab],
-            workspaceParams: undefined,
         });
-    });
-
-    it('creates the proposal inside the workspace when the dashboard is a workspace account overview', () => {
-        const workspaceParams = { ws: 'workspace-id', scope: 'scope-id' };
-        render(createTestComponent({ workspaceParams }));
-
-        expect(useCreateProposalActionSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-        );
     });
 
     it('renders the proposal and deposit buttons next to the headings and the view all links when the lists have content', async () => {
@@ -239,6 +237,51 @@ describe('<DashboardOnboarded /> component', () => {
         expect(
             screen.queryByText(/useDepositAction\.emptyState\.heading$/),
         ).not.toBeInTheDocument();
+    });
+
+    describe('inside a workspace', () => {
+        const workspaceRoute: DaoRoute = {
+            kind: 'workspace',
+            ws: 'workspace-id',
+            scope: 'scope-id',
+        };
+        const selection = 'ws=workspace-id&scope=scope-id';
+
+        it('links the view all links to the workspace sections, keeping the selected tabs', () => {
+            render(createTestComponent({}, workspaceRoute));
+
+            const proposalsTabId = workspaceUrlUtils.getProposalTabId(
+                dao.network,
+                processTab.meta,
+            );
+            const viewAllLinks = screen.getAllByRole('link', {
+                name: /page\.viewAll$/,
+            });
+            expect(
+                viewAllLinks.map((link) => link.getAttribute('href')),
+            ).toEqual([
+                `/proposals?${selection}&proposals=${encodeURIComponent(proposalsTabId)}`,
+                `/assets?${selection}`,
+                `/members?${selection}&members=${processTab.uniqueId}`,
+            ]);
+        });
+
+        it('leaves the process out of the proposals link when the group tab is selected', () => {
+            useDaoPluginFilterUrlParamSpy.mockReturnValue({
+                activePlugin: pluginGroupFilter,
+                setActivePlugin: jest.fn(),
+                plugins: [pluginGroupFilter, processTab],
+            });
+            render(createTestComponent({}, workspaceRoute));
+
+            const [proposalsLink] = screen.getAllByRole('link', {
+                name: /page\.viewAll$/,
+            });
+            expect(proposalsLink).toHaveAttribute(
+                'href',
+                `/proposals?${selection}`,
+            );
+        });
     });
 
     it('moves the buttons into the empty states and hides the view all links of empty lists', async () => {

@@ -6,6 +6,7 @@ import {
     generateDaoPlugin,
     generateFilterComponentPlugin,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { DaoVersionInfo, type IDaoVersionInfoProps } from './daoVersionInfo';
 
 describe('<DaoVersionInfo /> component', () => {
@@ -64,6 +65,24 @@ describe('<DaoVersionInfo /> component', () => {
                 /daoVersionInfo.governanceValue \(name=Multisig,release=1,build=3\)/,
             ),
         ).toBeInTheDocument();
+    });
+
+    it('shows a plugin row as its short address: the term already names the plugin, so its name shows once', () => {
+        const address = '0x899d49F22E105C2Be505FC6c19C36ABa285D437c';
+        const plugin = generateDaoPlugin({ address, name: 'Boundless' });
+        const dao = generateDao({ plugins: [plugin] });
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({ meta: plugin }),
+        ]);
+
+        render(
+            <AddressBookWrapper names={{ [address]: 'Boundless' }}>
+                {createTestComponent({ dao })}
+            </AddressBookWrapper>,
+        );
+
+        expect(screen.getAllByText('Boundless')).toHaveLength(1);
+        expect(screen.getByText('0x899d…437c')).toBeInTheDocument();
     });
 
     it('renders the correct governance link', () => {

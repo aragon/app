@@ -1,5 +1,11 @@
 # @aragon/aragon-domain
 
+## 0.4.3
+
+### Patch Changes
+
+- [#1694](https://github.com/aragon/app/pull/1694) [`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Update dependencies (viem 2.58.10, vitest 5.1.2)
+
 ## 0.4.2
 
 ### Patch Changes

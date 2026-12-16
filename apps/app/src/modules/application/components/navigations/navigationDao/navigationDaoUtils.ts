@@ -29,6 +29,7 @@ class NavigationDaoUtils {
         context: NavigationDaoContext,
         navLinksToHide: string[] = [],
     ): INavigationLink[] => {
+        // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO layout
         const baseUrl = daoUtils.getDaoUrl(dao)!;
 
         const defaultLinks = this.getDefaultLinks(dao, baseUrl, context);

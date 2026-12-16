@@ -10,9 +10,9 @@ export interface IAutocompleteInputGroup {
      */
     name: string;
     /**
-     * Additional information of the group.
+     * Address of the contract the group's actions call, shown beside the name.
      */
-    info: string;
+    address: string;
     /**
      * Array of data strings to be used for indexing the group. The group will be displayed on the result list when one
      * of the string matches the current input search value.

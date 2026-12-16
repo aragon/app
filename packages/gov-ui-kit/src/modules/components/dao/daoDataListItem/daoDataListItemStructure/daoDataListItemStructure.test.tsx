@@ -34,14 +34,19 @@ describe('<DaoDataListItemStructure /> component', () => {
         render(createTestComponent({ name: 'Patito DAO', address, ens: 'patito.eth', href: '/dao/patito' }));
 
         const row = screen.getByRole('link');
-        const revealButton = screen.getByRole('button', { name: 'patito.eth' });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
+        const revealButton = screen.getByRole('button', { name: 'patito.eth, show address' });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('patito.eth'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(address);
+    });
+
+    it('shows the address as plain text, with no popover, when addressPopover is off', () => {
+        const address = '0xc6B61B776367b236648399ACF4A0bc5aDe70708F';
+        render(createTestComponent({ name: 'Safe', address, addressPopover: false }));
+        expect(screen.getByText(addressUtils.truncateAddress(address))).toBeInTheDocument();
+        expect(document.querySelector('[data-address-trigger]')).toBeNull();
     });
 
     it('does not render the dao ENS name if it is not provided', () => {

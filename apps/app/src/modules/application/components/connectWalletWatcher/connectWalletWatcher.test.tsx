@@ -1,11 +1,14 @@
 import * as AppKit from '@reown/appkit/react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { connectWalletRequest } from '../../hooks/useConnectWallet';
 import * as UseWalletAccount from '../../hooks/useWalletAccount';
 import * as UseWalletConnected from '../../hooks/useWalletConnected';
 import { ConnectWalletWatcher } from './connectWalletWatcher';
 
 describe('<ConnectWalletWatcher /> component', () => {
+    const appKit = AppKit.modal!;
+    const closeSpy = jest.spyOn(appKit, 'close');
+    const isOpenSpy = jest.spyOn(appKit, 'isOpen');
     const useAppKitStateSpy = jest.spyOn(AppKit, 'useAppKitState');
     const useWalletConnectedSpy = jest.spyOn(
         UseWalletConnected,
@@ -35,13 +38,19 @@ describe('<ConnectWalletWatcher /> component', () => {
             ...values,
         });
 
+    // Lets the closing of the wallet modal, which waits for the modal to load, run to its end.
+    const flushWalletModalClosing = () => act(async () => undefined);
+
     beforeEach(() => {
         setModalOpen(false);
         setWalletAccount();
+        isOpenSpy.mockReturnValue(false);
         useWalletConnectedSpy.mockReturnValue(false);
     });
 
     afterEach(() => {
+        closeSpy.mockReset();
+        isOpenSpy.mockReset();
         useAppKitStateSpy.mockReset();
         useWalletConnectedSpy.mockReset();
         useWalletAccountSpy.mockReset();
@@ -64,6 +73,54 @@ describe('<ConnectWalletWatcher /> component', () => {
         expect(onSuccess).toHaveBeenCalledTimes(1);
         expect(onError).not.toHaveBeenCalled();
         expect(connectWalletRequest.get()).toBeUndefined();
+    });
+
+    it('closes the wallet modal left open when the wallet connects another way', async () => {
+        const onSuccess = jest.fn();
+        connectWalletRequest.start({ onSuccess });
+        const { rerender } = render(<ConnectWalletWatcher />);
+
+        setModalOpen(true);
+        isOpenSpy.mockReturnValue(true);
+        rerender(<ConnectWalletWatcher />);
+        useWalletConnectedSpy.mockReturnValue(true);
+        rerender(<ConnectWalletWatcher />);
+        await flushWalletModalClosing();
+
+        expect(closeSpy).toHaveBeenCalledTimes(1);
+        expect(onSuccess).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes the wallet modal that shows after the wallet connected', async () => {
+        const onSuccess = jest.fn();
+        let showModal: () => void = () => undefined;
+        const request = connectWalletRequest.start({ onSuccess });
+        request.modalOpening = new Promise<void>((resolve) => {
+            showModal = resolve;
+        });
+        const { rerender } = render(<ConnectWalletWatcher />);
+
+        useWalletConnectedSpy.mockReturnValue(true);
+        rerender(<ConnectWalletWatcher />);
+        await flushWalletModalClosing();
+        expect(onSuccess).toHaveBeenCalledTimes(1);
+        expect(closeSpy).not.toHaveBeenCalled();
+
+        isOpenSpy.mockReturnValue(true);
+        showModal();
+        await flushWalletModalClosing();
+        expect(closeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not close a wallet modal that is not open', async () => {
+        connectWalletRequest.start();
+        const { rerender } = render(<ConnectWalletWatcher />);
+
+        useWalletConnectedSpy.mockReturnValue(true);
+        rerender(<ConnectWalletWatcher />);
+        await flushWalletModalClosing();
+
+        expect(closeSpy).not.toHaveBeenCalled();
     });
 
     it('calls onError when the wallet modal closes with no wallet connected', () => {

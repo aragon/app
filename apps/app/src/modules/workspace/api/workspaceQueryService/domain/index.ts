@@ -28,6 +28,7 @@ export type {
     IWorkspaceTodoResponse,
     IWorkspaceTodoTransaction,
 } from './workspaceTodo';
+export type { IWorkspaceTrackResult } from './workspaceTrackResult';
 export type {
     IWorkspaceTransaction,
     IWorkspaceTransactionBase,

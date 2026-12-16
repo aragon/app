@@ -5,7 +5,6 @@ import {
     GukModulesProvider,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import * as ensModule from '@/modules/ens';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { generateMultisigActionChangeMembers } from '@/plugins/multisigPlugin/testUtils';
 import {
@@ -13,6 +12,7 @@ import {
     MultisigProposalActionType,
 } from '@/plugins/multisigPlugin/types';
 import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IMultisigChangeMembersActionDetailsProps,
     MultisigChangeMembersActionDetails,
@@ -20,34 +20,18 @@ import {
 
 describe('<MultisigChangeMembersActionDetails /> component', () => {
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const buildEntityUrl = jest.fn(
         ({ id }: { id?: string }) => `https://explorer.com/address/${id ?? ''}`,
     );
-
-    const mockEnsNames = (names: Record<string, string>) =>
-        useEnsNameSpy.mockImplementation(
-            (address) =>
-                ({ data: names[address ?? ''] ?? null }) as ReturnType<
-                    typeof ensModule.useEnsName
-                >,
-        );
 
     beforeEach(() => {
         useDaoChainSpy.mockReturnValue({
             buildEntityUrl,
         } as unknown as ReturnType<typeof useDaoChainHook.useDaoChain>);
-        mockEnsNames({});
-        useEnsAvatarSpy.mockReturnValue({ data: null } as ReturnType<
-            typeof ensModule.useEnsAvatar
-        >);
     });
 
     afterEach(() => {
         useDaoChainSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         buildEntityUrl.mockClear();
     });
 
@@ -101,18 +85,23 @@ describe('<MultisigChangeMembersActionDetails /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('renders every added member, using the ENS name when the member has one', () => {
+    it('renders every added member, named through the address book when it has a name', () => {
         const members = [
             { address: '0xceB69F6342eCE283b2F5c9088Ff249B5d0Ae66ea' },
             { address: '0x97fb9274ac39bB275AC76f56390e6713A2C417D9' },
         ];
-        mockEnsNames({ [members[0].address]: 'Coinbase Prime' });
         const action = buildAction({
             type: MultisigProposalActionType.MULTISIG_ADD_MEMBERS,
             members,
         });
 
-        render(createTestComponent({ action }));
+        render(
+            <AddressBookWrapper
+                names={{ [members[0].address]: 'Coinbase Prime' }}
+            >
+                {createTestComponent({ action })}
+            </AddressBookWrapper>,
+        );
 
         expect(screen.getByText('Coinbase Prime')).toBeInTheDocument();
         expect(
@@ -131,14 +120,17 @@ describe('<MultisigChangeMembersActionDetails /> component', () => {
             { address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e' },
             { address: '0x8C8D7C46219D9205f056f28fee5950aD564d7465' },
         ];
-        mockEnsNames({ [members[0].address]: 'ensname.eth' });
         const action = buildAction({
             type: MultisigProposalActionType.MULTISIG_REMOVE_MEMBERS,
             members,
             currentMembers: 7,
         });
 
-        render(createTestComponent({ action }));
+        render(
+            <AddressBookWrapper names={{ [members[0].address]: 'ensname.eth' }}>
+                {createTestComponent({ action })}
+            </AddressBookWrapper>,
+        );
 
         expect(screen.getByText('ensname.eth')).toBeInTheDocument();
         expect(
@@ -151,7 +143,7 @@ describe('<MultisigChangeMembersActionDetails /> component', () => {
         expect(screen.queryByText(copyKey('added'))).not.toBeInTheDocument();
     });
 
-    it('passes the resolved ENS name and avatar to each member item', () => {
+    it('gives each member item its address only, with no name or avatar of its own', () => {
         const memberStructureSpy = jest
             .spyOn(GovUiKit.MemberDataListItem, 'Structure')
             .mockReturnValue(null);
@@ -159,37 +151,18 @@ describe('<MultisigChangeMembersActionDetails /> component', () => {
             { address: '0x92e9d0Cd7f5E87a2B2b19661aAa4C2e6D019472F' },
             { address: '0x97fb9274ac39bB275AC76f56390e6713A2C417D9' },
         ];
-        mockEnsNames({ [members[0].address]: 'dzepina.eth' });
-        useEnsAvatarSpy.mockImplementation(
-            (name) =>
-                ({
-                    data:
-                        name === 'dzepina.eth'
-                            ? 'https://avatar.com/dzepina.png'
-                            : null,
-                }) as ReturnType<typeof ensModule.useEnsAvatar>,
-        );
-
         render(createTestComponent({ action: buildAction({ members }) }));
 
-        expect(useEnsNameSpy).toHaveBeenCalledWith(members[0].address);
-        expect(useEnsNameSpy).toHaveBeenCalledWith(members[1].address);
-        expect(memberStructureSpy).toHaveBeenCalledWith(
-            expect.objectContaining({
-                address: members[0].address,
-                ensName: 'dzepina.eth',
-                avatarSrc: 'https://avatar.com/dzepina.png',
-            }),
-            undefined,
-        );
-        expect(memberStructureSpy).toHaveBeenCalledWith(
-            expect.objectContaining({
-                address: members[1].address,
-                ensName: undefined,
-                avatarSrc: undefined,
-            }),
-            undefined,
-        );
+        for (const { address } of members) {
+            expect(memberStructureSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ address }),
+                undefined,
+            );
+        }
+        for (const [props] of memberStructureSpy.mock.calls) {
+            expect(props).not.toHaveProperty('ensName');
+            expect(props).not.toHaveProperty('avatarSrc');
+        }
         memberStructureSpy.mockRestore();
     });
 

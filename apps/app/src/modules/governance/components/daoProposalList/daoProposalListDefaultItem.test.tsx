@@ -11,7 +11,7 @@ import {
 } from '@/shared/testUtils';
 import * as useUserVoteHook from '../../hooks/useUserVote';
 import { generateProposal } from '../../testUtils';
-import { proposalUtils } from '../../utils/proposalUtils';
+import { proposalUrlUtils } from '../../utils/proposalUrlUtils';
 import {
     DaoProposalListDefaultItem,
     type IDaoProposalListDefaultItemProps,
@@ -91,30 +91,20 @@ describe('<DaoProposalListDefaultItem /> component', () => {
         }),
     };
 
-    it('links the row to the given href', () => {
+    it('links the row to the DAO proposal URL in the legacy view', () => {
         render(
-            createTestComponent({
-                ...linkableProps,
-                href: '/workspace/demo/eth-0xAbc/proposals/MUL-4',
-            }),
+            createTestComponent({ ...linkableProps, proposalSlug: 'MUL-4' }),
         );
 
-        expect(rowLink()).toHaveAttribute(
-            'href',
-            '/workspace/demo/eth-0xAbc/proposals/MUL-4',
-        );
-    });
-
-    it('falls back to the DAO proposal URL when no href is given', () => {
-        render(createTestComponent(linkableProps));
-
-        const expectedHref = proposalUtils.getProposalUrl(
+        const expectedHref = proposalUrlUtils.getProposalUrl(
+            { kind: 'dao' },
             linkableProps.proposal,
             linkableProps.dao,
+            'MUL-4',
         );
 
         // A DAO-route URL rather than a workspace one, and the row uses exactly it. The network is left to
-        // `getProposalUrl`, whose own branching has its own tests.
+        // `proposalUrlUtils.getProposalUrl`, whose own branching has its own tests.
         expect(expectedHref).toMatch(/^\/dao\/.+\/proposals\/MUL-4$/);
         expect(rowLink()).toHaveAttribute('href', expectedHref);
     });

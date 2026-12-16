@@ -408,6 +408,81 @@
           "removedCount": "-{{count}} members",
           "summary": "Summary"
         }
+      },
+      "safe": {
+        "composer": {
+          "groupName": "Safe",
+          "addOwnerActionName": "Add owner",
+          "removeOwnerActionName": "Remove owner",
+          "swapOwnerActionName": "Swap owner"
+        },
+        "safeAddOwnerActionCreate": {
+          "owner": "New owner",
+          "ownerHelpText": "The address that is added as an owner of the Safe."
+        },
+        "safeRemoveOwnerActionCreate": {
+          "owner": "Owner to remove",
+          "ownerHelpText": "The owner who will no longer be able to sign for the Safe.",
+          "dialogTitle": "Select owner to remove"
+        },
+        "safeSwapOwnerActionCreate": {
+          "oldOwner": "Owner to replace",
+          "oldOwnerHelpText": "Pick one of the Safe's current owners.",
+          "newOwner": "New owner",
+          "newOwnerHelpText": "The address that takes over this owner's place.",
+          "dialogTitle": "Select owner to replace"
+        },
+        "safeNewOwnerField": {
+          "placeholder": "ENS or 0x…",
+          "error": {
+            "INVALID_ADDRESS": "Address is not valid.",
+            "RESERVED_ADDRESS": "This address can't be an owner of the Safe.",
+            "ALREADY_OWNER": "Address is already an owner of the Safe"
+          }
+        },
+        "safeOwnerSelectField": {
+          "select": "Select owner",
+          "change": "Change",
+          "error": {
+            "lastOwner": "The Safe's last owner can't be removed.",
+            "notOwner": "This address isn't an owner of the Safe at this point of the transaction."
+          }
+        },
+        "safeThresholdField": {
+          "label": "Threshold",
+          "helpText": "At least this many owners will have to sign a transaction to make a decision.",
+          "total": "of {{total}} owners",
+          "totalSingle": "of {{total}} owner",
+          "alert": {
+            "majority": "Decisions will be made by majority",
+            "minority": "Decisions could be made by a minority rather than a majority."
+          }
+        },
+        "safeSelectOwnerDialog": {
+          "entityLabel": "Owners"
+        },
+        "safeOwnersStatus": {
+          "loading": "Loading the Safe's owners…",
+          "error": "The Safe's owners could not be loaded.",
+          "invalidAction": "This action depends on action {{number}}, which the Safe would reject. Fix that action first."
+        },
+        "safeOwnerActionError": {
+          "INCOMPLETE": "Action {{number}} isn't complete.",
+          "NOT_OWNER": "Action {{number}} removes or replaces an address that isn't an owner of the Safe.",
+          "LAST_OWNER": "Action {{number}} removes the Safe's last owner.",
+          "THRESHOLD_OUT_OF_RANGE": "Action {{number}} sets a threshold above the number of owners the Safe has.",
+          "UNTRACKED_OWNER_CALL": "Action {{number}} changes the Safe's owners outside the owner actions. Use the owner actions for all owner changes.",
+          "INVALID_ADDRESS": "Action {{number}} adds an invalid owner address.",
+          "RESERVED_ADDRESS": "Action {{number}} adds an address that can't be an owner of the Safe.",
+          "ALREADY_OWNER": "Action {{number}} adds an address that is already an owner of the Safe."
+        },
+        "safeChangeOwnerActionDetails": {
+          "threshold": "Threshold"
+        },
+        "safeSwapOwnerActionDetails": {
+          "removed": "Remove",
+          "added": "Add"
+        }
       }
     },
     "application": {
@@ -425,6 +500,7 @@
         "title": "Debug"
       },
       "footer": {
+        "analyticsNotice": "We use a cookie for product analytics.",
         "copyright": "© {{year}} Aragon",
         "governed": "Powered by",
         "link": {
@@ -1242,7 +1318,6 @@
             },
             "default": {
               "address": "Address",
-              "ens": "ENS name",
               "safe": "Safe{Wallet}",
               "type": "Type"
             }
@@ -1549,7 +1624,7 @@
           "buttons": {
             "override": "Override vote"
           },
-          "delegateNotVoted": "Hasn't voted yet · delegated your {{amount}} {{symbol}}",
+          "delegateNotVoted": "Hasn't voted yet with your {{amount}} {{symbol}}",
           "delegateOverridden": "No longer votes with your {{amount}} {{symbol}}",
           "delegateTag": "Your delegate",
           "delegateVoted": "Voted with your {{amount}} {{symbol}}",
@@ -1560,7 +1635,7 @@
             "objectionOnly": "You can only vote No during the objection phase"
           },
           "position": {
-            "overrode": "Voting with {{amount}} {{symbol}} · overrode {{delegate}}",
+            "overrode": "Voting with {{amount}} {{symbol}} instead of {{delegate}}",
             "voted": "Voting with {{amount}} {{symbol}}"
           },
           "youTag": "You"
@@ -1929,7 +2004,7 @@
         "description": "Send tokens to this address to fund the account.",
         "name": "Name",
         "network": "Network",
-        "title": "Deposit"
+        "title": "Receive"
       },
       "useDepositAction": {
         "emptyState": {
@@ -2129,7 +2204,6 @@
         "aside": {
           "details": {
             "address": "Address",
-            "ens": "ENS",
             "firstActivity": "First activity",
             "latestActivity": "Latest activity",
             "latestActivityUnit": "{{unit}} ago",
@@ -2711,8 +2785,7 @@
           },
           "fee": {
             "defaultToken": "native assets",
-            "description": "pays the fee to send the message. For this proposal execution to succeed, it will need to have enough {{token}}.",
-            "descriptionStart": "The controller contract",
+            "description": "The controller contract below pays the fee to send the message. For this proposal execution to succeed, it will need to have enough {{token}}.",
             "title": "Cross-chain fees are paid by the controller"
           },
           "gas": {
@@ -3894,7 +3967,7 @@
         "versionHelp": "Safe {{version}}"
       },
       "safeTransactionReviewDialog": {
-        "callTarget": "To {{target}} · {{value}} wei",
+        "callTarget": "Call with {{value}} wei to",
         "codelessDelegateCall": "This transaction delegate-calls an address that holds no code. It will use up a Safe nonce, report success, and run none of the calls listed below. Do not sign or execute it.",
         "unrecognisedDelegateCall": "This transaction delegate-calls an address that is not a known Safe batching contract. A delegate call runs in the Safe's own context and can change its owners, threshold or code. Check the target before signing.",
         "fields": {
@@ -4072,6 +4145,11 @@
       }
     },
     "settings": {
+      "permissionSentinel": {
+        "anyone": "Anyone",
+        "anyContract": "Any contract",
+        "noCondition": "No condition"
+      },
       "daoPluginInfo": {
         "bodyName": "Body name",
         "processKey": "Process key",
@@ -4115,6 +4193,9 @@
           "action": "Uninstall policy",
           "info": "This policy can't be dispatched once it's uninstalled."
         }
+      },
+      "permissionsGraph": {
+        "membersOf": "Members of {{name}}"
       },
       "daoPermissionsPage": {
         "header": {
@@ -4206,7 +4287,8 @@
         "description": "The ExecuteSelectorCondition authorizes the caller to execute actions only on explicitly authorized contract functions.",
         "allowedActions": "Allowed actions",
         "anySelector": "Any selector",
-        "noActions": "No allowed actions"
+        "noActions": "No allowed actions",
+        "unknownContract": "Unknown contract"
       },
       "membershipConditionSlot": {
         "memberOfMultisig": "Member of multisig",
@@ -4489,6 +4571,13 @@
       "governanceBodyInfo": {
         "external": "External address"
       },
+      "networkInput": {
+        "label": "Network",
+        "tag": {
+          "beta": "Beta",
+          "testnet": "Testnet"
+        }
+      },
       "networkSwitchAlert": {
         "body": "Switch to {{networkName}} in your wallet.",
         "title": "Switch network"
@@ -4521,6 +4610,9 @@
           "removeResource": "Remove"
         },
         "title": "Resources"
+      },
+      "tokenOutput": {
+        "nativeToken": "Native token"
       },
       "transactionDialog": {
         "confirmWarning": {
@@ -4637,6 +4729,7 @@
           "cancel": "Cancel"
         },
         "importError": "This file is not a valid workspace export.",
+        "importNameTaken": "You already have a workspace with the name of this one. Rename yours, then import the file again.",
         "createError": "Unable to create the workspace. Try again."
       },
       "createWorkspaceForm": {
@@ -4658,9 +4751,10 @@
       },
       "workspaceAccountItem": {
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         },
+        "editName": "Edit name",
         "menu": "More",
         "remove": "Remove from workspace"
       },
@@ -4692,6 +4786,12 @@
           "description": "The assets of this workspace could not be loaded.",
           "heading": "Unable to load assets"
         },
+        "syncing": {
+          "delayedDescription": "Some Safes of this workspace are taking longer than usual to sync. Their assets will appear here once they are done.",
+          "delayedDescriptionSingle": "This Safe is taking longer than usual to sync. Its assets will appear here once it is done.",
+          "description": "Some Safes of this workspace are being synced. Their assets will appear here shortly.",
+          "descriptionSingle": "This Safe is being synced. Its assets will appear here shortly."
+        },
         "unavailable": {
           "description": "{{count}} of the accounts in this workspace could not be read, so their assets are missing from the totals below.",
           "descriptionSingle": "This account could not be read, so its assets are missing from the totals below.",
@@ -4706,6 +4806,8 @@
       },
       "workspaceAssetsPage": {
         "main": {
+          "receive": "Receive",
+          "send": "Send",
           "title": "Assets"
         }
       },
@@ -4780,7 +4882,7 @@
         },
         "groupTab": "All members",
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceMembersAsideCard": {
         "accounts": "Accounts",
@@ -4805,7 +4907,7 @@
         },
         "item": {
           "receivedAt": "at {{account}}",
-          "rejection": "Onchain rejection · {{date}}",
+          "rejection": "Onchain rejection, {{date}}",
           "sentFrom": "from {{account}}",
           "status": {
             "active": "Active",
@@ -4815,6 +4917,12 @@
         },
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",
         "partialSingle": "This account could not be read in full, so this list may be incomplete.",
+        "syncing": {
+          "delayedDescription": "Some Safes of this workspace are taking longer than usual to sync. Their transactions will appear here once they are done.",
+          "delayedDescriptionSingle": "This Safe is taking longer than usual to sync. Its transactions will appear here once it is done.",
+          "description": "Some Safes of this workspace are being synced. Their transactions will appear here shortly.",
+          "descriptionSingle": "This Safe is being synced. Its transactions will appear here shortly."
+        },
         "typeFilter": {
           "all": "All transactions",
           "executions": "Executions",
@@ -4849,7 +4957,7 @@
           "heading": "Unable to load proposals"
         },
         "groupTab": "All proposals",
-        "pluginTab": "{{dao}} · {{plugin}}"
+        "pluginTab": "{{dao}}: {{plugin}}"
       },
       "workspaceAllProposalsAsideCard": {
         "accounts": "Accounts",
@@ -4873,6 +4981,10 @@
           "description": "Select the account you want to create a proposal for. You pick the process of that account on the next step.",
           "title": "Select an account"
         },
+        "receive": {
+          "description": "Select the account you want to receive assets on.",
+          "title": "Select an account"
+        },
         "transaction": {
           "description": "Select the account you want to create a transaction for.",
           "title": "Select an account"
@@ -4881,7 +4993,7 @@
       "workspaceSelectAccountDialogItem": {
         "notEligible": "Not eligible",
         "type": {
-          "dao": "DAO",
+          "dao": "OSx",
           "safe": "Safe"
         }
       },
@@ -4980,13 +5092,13 @@
       },
       "workspaceTodoPreview": {
         "proposal": {
-          "title": "{{slug}} · {{title}}",
-          "meta": "Vote · ends {{date}}",
+          "title": "{{slug}}: {{title}}",
+          "meta": "Voting ends {{date}}",
           "action": "Vote"
         },
         "transaction": {
           "title": "Safe transaction #{{nonce}}",
-          "meta": "Sign · {{account}} · {{count}} of {{required}} signatures",
+          "meta": "{{account}}, {{count}} of {{required}} signatures",
           "nonceRival": "nonce conflict",
           "action": "Sign"
         }
@@ -5037,6 +5149,20 @@
             "value": "Local only"
           },
           "export": "Export workspace"
+        },
+        "addressBook": {
+          "title": "Address book",
+          "localNote": "Names are saved in this browser only. They are not shared with other devices or people.",
+          "add": "Add address",
+          "search": "Search by name or address",
+          "actions": "Actions for {{name}}",
+          "edit": "Edit name",
+          "remove": "Remove name",
+          "noResults": "No results for “{{search}}”.",
+          "empty": {
+            "heading": "No names yet",
+            "description": "Add a name to see it instead of an address."
+          }
         }
       },
       "workspaceEditDetailsDialog": {
@@ -5048,7 +5174,8 @@
         },
         "error": {
           "title": "Unable to save the details",
-          "description": "Your changes were not saved. Try again."
+          "description": "Your changes were not saved. Try again.",
+          "nameTaken": "You already have a workspace with this name."
         }
       },
       "workspaceAccountSelect": {
@@ -5092,7 +5219,8 @@
           "addMany": "Add {{count}} accounts",
           "createAccount": "Create account"
         },
-        "error": "Unable to add the accounts. Try again."
+        "error": "Unable to add the accounts. Try again.",
+        "secondName": "\"{{newName}}\" will be this account's name on {{network}}. On other networks it stays \"{{oldName}}\"."
       },
       "workspaceCreateAccountDialog": {
         "title": "Create account",
@@ -5180,6 +5308,61 @@
         },
         "note": "Saved on this device only. Teams and confidential workspace sharing is coming soon.",
         "action": "Open workspace"
+      },
+      "workspaceAliasDialog": {
+        "title": {
+          "add": "Add address",
+          "edit": "Edit name"
+        },
+        "address": "Address",
+        "copyAddress": "Copy address",
+        "name": "Name",
+        "network": "Network",
+        "action": {
+          "save": "Save",
+          "cancel": "Cancel"
+        },
+        "warning": {
+          "startsWithHex": "This name starts with 0x. People may take it for an address.",
+          "sameName": "You already use this name for {{address}}. Use another name?",
+          "lookAlike": "This address starts and ends like {{address}} ({{name}}). Check the full address.",
+          "lookAlikeSaved": "Saved as {{name}}",
+          "lookAlikeEntered": "Address you entered"
+        },
+        "note": {
+          "replaces": "This address is already named “{{name}}” for {{network}}. Saving replaces that name.",
+          "otherScope": "This address is already named “{{name}}” for {{network}}. This name is added next to it."
+        },
+        "error": {
+          "address": "Enter a valid address.",
+          "ensNotFound": "No address found for this ENS name.",
+          "save": "Could not save. Try again."
+        },
+        "workspace": "Workspace to save the name in"
+      },
+      "workspaceRemoveAliasDialog": {
+        "title": "Remove {{name}}?",
+        "description": "This name will no longer show for this address.",
+        "error": "Could not remove. Try again.",
+        "action": {
+          "remove": "Remove",
+          "cancel": "Cancel"
+        }
+      },
+      "addressBook": {
+        "allNetworks": "All networks",
+        "unknownNetwork": "Unknown network",
+        "nameError": {
+          "empty": "Enter a name.",
+          "too-long": "Use 40 characters or fewer.",
+          "invalid-characters": "Remove the hidden or special characters from the name.",
+          "extra-spaces": "Remove the spaces at the start, at the end or in a row.",
+          "contains-reserved-character": "Remove the › sign from the name.",
+          "looks-like-address": "This name looks like an address. Choose another name.",
+          "looks-like-short-address": "This name looks like a shortened address, such as 0x12…ab34. Choose another name.",
+          "looks-like-ens": "This name looks like an ENS name. Remove the dot or add a space.",
+          "confusing-word": "This name uses a word such as “official” or “verified”. Choose another name."
+        }
       }
     }
   }

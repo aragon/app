@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import * as ensApi from '@/modules/ens';
 import {
     generateSppProposal,
     generateSppStage,
@@ -7,6 +6,7 @@ import {
 import { Network } from '@/shared/api/daoService';
 import * as safeServiceApi from '@/shared/api/safeService';
 import * as useDaoChainHook from '@/shared/hooks/useDaoChain';
+import { addressDefinition } from '@/shared/testUtils/addressBookTestUtils';
 import { generateSafeInfo } from '../../testUtils';
 import * as settledReportApi from '../useSafeSettledReport';
 import { useSafeMultisigGovernanceSettings } from './useSafeMultisigGovernanceSettings';
@@ -20,7 +20,6 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         settledReportApi,
         'useSafeSettledReport',
     );
-    const useEnsNameSpy = jest.spyOn(ensApi, 'useEnsName');
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
 
     beforeEach(() => {
@@ -36,9 +35,6 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
             isLoading: false,
             isError: false,
         });
-        useEnsNameSpy.mockReturnValue({
-            data: undefined,
-        } as unknown as ReturnType<typeof ensApi.useEnsName>);
     });
 
     afterEach(() => {
@@ -85,7 +81,7 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         expect(terms).toContain(`${key}.safe`);
     });
 
-    it('links the Safe to its address on the block explorer', () => {
+    it('hands the Safe address to the row, whose address output names it, linked to the block explorer', () => {
         const { result } = renderHook(() =>
             useSafeMultisigGovernanceSettings({
                 daoId,
@@ -100,8 +96,8 @@ describe('useSafeMultisigGovernanceSettings hook', () => {
         expect(useDaoChainSpy).toHaveBeenCalledWith({
             network: Network.ETHEREUM_SEPOLIA,
         });
-        expect(safeRow?.link?.href).toEqual(
-            `https://explorer.test/address/${body}`,
+        expect(safeRow?.definition).toEqual(
+            addressDefinition(body, `https://explorer.test/address/${body}`),
         );
     });
 });

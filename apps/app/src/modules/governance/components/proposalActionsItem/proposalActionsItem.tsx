@@ -46,7 +46,6 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
             CustomComponent={customActionView.componentDetails}
             chainId={chainId}
             index={index}
-            readOnly={true}
         />
     ) : (
         <ProposalActions.Item
@@ -54,7 +53,6 @@ export const ProposalActionsItem: React.FC<IProposalActionsItemProps> = (
             actionFunctionSelector={fnSelector}
             chainId={chainId}
             index={index}
-            readOnly={true}
         />
     );
 };

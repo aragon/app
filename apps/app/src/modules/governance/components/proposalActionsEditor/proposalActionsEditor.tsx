@@ -9,7 +9,11 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDownloadProposalActions } from '../../hooks/useDownloadProposalActions';
 import { useProposalActionsField } from '../../hooks/useProposalActionsField';
-import { ActionComposer, actionComposerUtils } from '../actionComposer';
+import {
+    ActionComposer,
+    actionComposerUtils,
+    type IActionComposerAccountActions,
+} from '../actionComposer';
 import type { IProposalActionData } from '../createProposalForm';
 import { coreCustomActionComponents } from '../createProposalForm';
 import { ProposalActionsEditList } from '../proposalActionsEditList';
@@ -33,6 +37,11 @@ export interface IProposalActionsEditorProps {
      * action from this account and connects WalletConnect dApps to it. In DAO context the DAO is that account.
      */
     accountAddress?: string;
+    /**
+     * Actions of the account the actions are executed from outside DAO context, e.g. the owner actions of a Safe:
+     * offered by the composer and rendered with their own components.
+     */
+    accountActions?: IActionComposerAccountActions;
     /**
      * Actions the composer restricts its offering to. Leave undefined to offer every action.
      */
@@ -58,6 +67,7 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
         network,
         excludeActionTypes,
         accountAddress,
+        accountActions,
         allowedActions,
         initialOnlyShowAuthorizedActions,
     } = props;
@@ -111,6 +121,7 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
         ...coreCustomActionComponents,
         ...pluginComponents,
         ...permissionActionComponents,
+        ...accountActions?.components,
     };
 
     // In DAO context the composer needs the DAO to build its plugin and permission actions, outside of
@@ -128,6 +139,7 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
             />
             {showActionComposer ? (
                 <ActionComposer
+                    accountActions={accountActions}
                     accountAddress={accountAddress}
                     allowedActions={allowedActions}
                     daoId={daoId}

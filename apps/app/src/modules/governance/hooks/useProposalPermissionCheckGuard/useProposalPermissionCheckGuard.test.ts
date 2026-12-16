@@ -1,10 +1,12 @@
 import { renderHook } from '@testing-library/react';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
+import { createElement, type ReactNode } from 'react';
 import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as UseDaoPlugins from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -115,6 +117,85 @@ describe('useProposalPermissionCheckGuard hook', () => {
         expect(mockRouter.push).toHaveBeenCalledWith(
             `/dao/${daoNetwork}/${daoAddress}/${redirectTab}`,
         );
+    });
+
+    describe('redirect tab', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const daoNetwork = Network.ETHEREUM_MAINNET;
+        const workspaceRoute: DaoRoute = {
+            kind: 'workspace',
+            ws: 'abc',
+            scope: 'scope-id',
+        };
+
+        // Renders the hook on the given route, fails the permission check and returns where it redirected to.
+        const getRedirect = (
+            redirectTab: 'dashboard' | 'proposals' | 'settings',
+            route: DaoRoute,
+        ) => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: daoAddress.toLowerCase(),
+                        network: daoNetwork,
+                    }),
+                }),
+            );
+            useDaoPluginsSpy.mockReturnValue([
+                generateFilterComponentPlugin({ meta: generateDaoPlugin() }),
+            ]);
+            usePermissionCheckGuardSpy.mockReturnValue({
+                result: false,
+                check: jest.fn(),
+            });
+            const mockRouter = { push: jest.fn() };
+            useRouterSpy.mockReturnValue(
+                mockRouter as unknown as AppRouterInstance,
+            );
+            const wrapper = ({ children }: { children: ReactNode }) =>
+                createElement(
+                    DaoRouteContext.Provider,
+                    { value: route },
+                    children,
+                );
+
+            renderHook(
+                () =>
+                    useProposalPermissionCheckGuard({
+                        daoId: 'dao-id',
+                        pluginAddress: 'plugin-address',
+                        redirectTab,
+                    }),
+                { wrapper },
+            );
+            usePermissionCheckGuardSpy.mock.calls[0][0].onError!();
+
+            return mockRouter.push.mock.calls[0][0];
+        };
+
+        it('redirects to the dashboard of the DAO on a DAO route', () => {
+            expect(getRedirect('dashboard', { kind: 'dao' })).toEqual(
+                `/dao/${daoNetwork}/${daoAddress.toLowerCase()}/dashboard`,
+            );
+        });
+
+        it('redirects to the overview of the workspace selection inside a workspace', () => {
+            expect(getRedirect('dashboard', workspaceRoute)).toEqual(
+                '/overview?ws=abc&scope=scope-id',
+            );
+        });
+
+        it('redirects to the proposals of the workspace selection inside a workspace', () => {
+            expect(getRedirect('proposals', workspaceRoute)).toEqual(
+                '/proposals?ws=abc&scope=scope-id',
+            );
+        });
+
+        it('redirects to the settings of the workspace account inside a workspace', () => {
+            expect(getRedirect('settings', workspaceRoute)).toEqual(
+                `/account/${daoNetwork}/${daoAddress}/settings?ws=abc&scope=scope-id`,
+            );
+        });
     });
 
     it('redirects to the exit path instead of the DAO tab when permission check fails', () => {

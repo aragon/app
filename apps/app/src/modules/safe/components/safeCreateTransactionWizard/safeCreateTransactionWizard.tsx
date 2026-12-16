@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
+import { safeActionComposerUtils } from '@/actions/safe';
 import {
     CreateExecuteActionsForm,
     type IExecuteActionsFormData,
@@ -11,7 +12,11 @@ import type {
     PrepareProposalActionFunction,
     PrepareProposalActionMap,
 } from '@/modules/governance/dialogs/publishProposalDialog';
-import type { SimulateActionsTarget } from '@/modules/governance/dialogs/simulateActionsDialog';
+import type {
+    ISimulatedActions,
+    SimulateActionsTarget,
+} from '@/modules/governance/dialogs/simulateActionsDialog';
+import { useProposalActionsPreset } from '@/modules/governance/hooks/useProposalActionsPreset';
 import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -55,6 +60,10 @@ interface ISafeCreateTransactionWizardActionsStepProps {
      * Address of the Safe, the account the actions are executed from.
      */
     safeAddress: string;
+    /**
+     * Called with the result of each simulation run.
+     */
+    onSimulated: (simulation: ISimulatedActions) => void;
 }
 
 /**
@@ -63,13 +72,19 @@ interface ISafeCreateTransactionWizardActionsStepProps {
 const SafeCreateTransactionWizardActionsStep: React.FC<
     ISafeCreateTransactionWizardActionsStepProps
 > = (props) => {
-    const { network, safeAddress } = props;
+    const { network, safeAddress, onSimulated } = props;
 
     const { t } = useTranslations();
     const actions = useWatch<
         Record<string, IExecuteActionsFormData['actions']>
     >({ name: 'actions' });
     const [actionsStep] = safeCreateTransactionWizardSteps;
+
+    // The Safe's own actions, e.g. the ones changing its owners, only run on the Safe the transaction is created on.
+    const accountActions = useMemo(
+        () => safeActionComposerUtils.getActions({ safeAddress, t }),
+        [safeAddress, t],
+    );
 
     // The Safe runs the actions from one of its owners, so the simulation needs no connected wallet.
     const simulationTarget = useMemo<SimulateActionsTarget>(
@@ -80,6 +95,7 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
         network,
         target: simulationTarget,
         formId: safeCreateTransactionWizardId,
+        onSimulated,
     });
 
     return (
@@ -95,8 +111,9 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
             {...actionsStep}
         >
             {/* Without a DAO the composer offers the actions any account can run: transfers from the Safe, contract calls,
-            raw calldata and WalletConnect requests made as the Safe. */}
+            raw calldata and WalletConnect requests made as the Safe. It adds the Safe's own owner actions. */}
             <ProposalActionsEditor
+                accountActions={accountActions}
                 accountAddress={safeAddress}
                 network={network}
             />
@@ -116,6 +133,9 @@ export const SafeCreateTransactionWizard: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const presetActions = useProposalActionsPreset({
+        accountAddress: safeAddress,
+    });
 
     const [prepareActions, setPrepareActions] =
         useState<PrepareProposalActionMap>({});
@@ -134,18 +154,31 @@ export const SafeCreateTransactionWizard: React.FC<
         [prepareActions, addPrepareAction],
     );
 
+    // The latest simulation: the create dialog checks it ran the actions submitted.
+    const simulationRef = useRef<ISimulatedActions>(undefined);
+    const handleSimulated = useCallback((simulation: ISimulatedActions) => {
+        simulationRef.current = simulation;
+    }, []);
+
+    const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps({
+        network,
+        address: safeAddress,
+    });
+
     const handleFormSubmit = (values: IExecuteActionsFormData) => {
         const params: ISafeCreateTransactionDialogParams = {
             network,
             safeAddress,
             actions: values.actions,
             prepareActions,
+            simulation: simulationRef.current,
             onCreated,
         };
-        plausibleAnalyticsUtils.track('wizard_submit', {
-            flow: analyticsFlow,
-            actionCount: values.actions.length,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_submit',
+            { flow: analyticsFlow, actionCount: values.actions.length },
+            analyticsPrivateProps,
+        );
         open(SafeDialogId.CREATE_TRANSACTION, { params });
     };
 
@@ -161,8 +194,11 @@ export const SafeCreateTransactionWizard: React.FC<
     return (
         <Page.Main fullWidth={true}>
             <WizardPage.Container
-                analytics={{ flow: analyticsFlow }}
-                defaultValues={{ actions: [] }}
+                analytics={{
+                    flow: analyticsFlow,
+                    privateProps: analyticsPrivateProps,
+                }}
+                defaultValues={{ actions: presetActions }}
                 id={safeCreateTransactionWizardId}
                 initialSteps={processedSteps}
                 onSubmit={handleFormSubmit}
@@ -171,6 +207,7 @@ export const SafeCreateTransactionWizard: React.FC<
                 <CreateExecuteActionsForm.Provider value={contextValues}>
                     <SafeCreateTransactionWizardActionsStep
                         network={network}
+                        onSimulated={handleSimulated}
                         safeAddress={safeAddress}
                     />
                 </CreateExecuteActionsForm.Provider>

@@ -6,6 +6,7 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { WizardPage } from '@/shared/components/wizards/wizardPage';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IExecuteActionsFormData } from '../../components/createExecuteActionsForm';
 import { CreateExecuteActionsForm } from '../../components/createExecuteActionsForm';
@@ -16,6 +17,7 @@ import type {
     PrepareProposalActionMap,
 } from '../../dialogs/publishProposalDialog';
 import { useExecutePermissionCheckGuard } from '../../hooks/useExecutePermissionCheckGuard';
+import { useProposalActionsPreset } from '../../hooks/useProposalActionsPreset';
 import { CreateExecuteActionsPageClientSteps } from './createExecuteActionsPageClientSteps';
 import {
     createExecuteActionsWizardId,
@@ -41,6 +43,7 @@ export const CreateExecuteActionsPageClient: React.FC<
     const { t } = useTranslations();
     const { open } = useDialogContext();
     const returnTo = useWizardReturnTo();
+    const presetActions = useProposalActionsPreset({ daoId });
 
     useExecutePermissionCheckGuard({ daoId, exitPath });
 
@@ -61,6 +64,10 @@ export const CreateExecuteActionsPageClient: React.FC<
         [prepareActions, addPrepareAction],
     );
 
+    const analyticsPrivateProps = plausibleAnalyticsUtils.getPrivateProps(
+        daoUtils.parseDaoId(daoId),
+    );
+
     const handleFormSubmit = (values: IExecuteActionsFormData) => {
         const params: IExecuteActionsDialogParams = {
             daoId,
@@ -70,10 +77,14 @@ export const CreateExecuteActionsPageClient: React.FC<
             // the transactions of the DAO.
             successUrl: returnTo ?? exitPath,
         };
-        plausibleAnalyticsUtils.track('wizard_submit', {
-            flow: 'direct_execute_actions',
-            actionCount: values.actions.length,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_submit',
+            {
+                flow: 'direct_execute_actions',
+                actionCount: values.actions.length,
+            },
+            analyticsPrivateProps,
+        );
         open(GovernanceDialogId.EXECUTE_ACTIONS, { params });
     };
 
@@ -89,8 +100,11 @@ export const CreateExecuteActionsPageClient: React.FC<
     return (
         <Page.Main fullWidth={true}>
             <WizardPage.Container
-                analytics={{ flow: 'direct_execute_actions' }}
-                defaultValues={{ actions: [] }}
+                analytics={{
+                    flow: 'direct_execute_actions',
+                    privateProps: analyticsPrivateProps,
+                }}
+                defaultValues={{ actions: presetActions }}
                 id={createExecuteActionsWizardId}
                 initialSteps={processedSteps}
                 onSubmit={handleFormSubmit}

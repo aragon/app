@@ -1,3 +1,4 @@
+export { generateWorkspace } from './workspace';
 export { generateWorkspaceAccount } from './workspaceAccount';
 export {
     generateWorkspaceMember,

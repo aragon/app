@@ -1,5 +1,6 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
@@ -9,6 +10,9 @@ import {
     generateSafeInfo,
     generateSafeTransaction,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
+import { testLogger } from '@/test/utils';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -37,6 +41,8 @@ describe('<WorkspaceTodoListItem /> component', () => {
     });
 
     const dao = generateDao({
+        network,
+        address: daoAddress,
         name: 'Demo DAO',
         plugins: [
             generateDaoPlugin({
@@ -52,7 +58,6 @@ describe('<WorkspaceTodoListItem /> component', () => {
         type: WorkspaceAccountType.SAFE,
         network,
         address: safeAddress,
-        metadata: { name: 'Treasury Safe' },
     };
 
     const buildProposalTodo = (
@@ -81,6 +86,7 @@ describe('<WorkspaceTodoListItem /> component', () => {
         account: safeAccount,
         safeInfo: generateSafeInfo({ threshold: 2 }),
         transaction: generateSafeTransaction({
+            safeTxHash: `0x${'1'.repeat(64)}`,
             nonce: '12',
             confirmations: [
                 { owner: '0xOwner', signature: '0x', submissionDate: '' },
@@ -115,7 +121,9 @@ describe('<WorkspaceTodoListItem /> component', () => {
 
         return (
             <GukModulesProvider>
-                <WorkspaceTodoListItem {...completeProps} />
+                <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                    <WorkspaceTodoListItem {...completeProps} />
+                </AddressBookWrapper>
             </GukModulesProvider>
         );
     };
@@ -190,6 +198,19 @@ describe('<WorkspaceTodoListItem /> component', () => {
             expect(screen.getByText('TS-12')).toBeInTheDocument();
         });
 
+        it('titles an unnamed account with its address as a popover trigger', () => {
+            render(
+                <GukModulesProvider>
+                    <WorkspaceTodoListItem todo={buildTransactionTodo()} />
+                </GukModulesProvider>,
+            );
+
+            const title = screen.getByText(
+                addressUtils.truncateAddress(safeAddress),
+            );
+            expect(title.closest('[data-address-trigger]')).not.toBeNull();
+        });
+
         it('counts the signatures against the threshold read from the Safe', () => {
             render(createTestComponent({ todo: buildTransactionTodo() }));
 
@@ -239,6 +260,32 @@ describe('<WorkspaceTodoListItem /> component', () => {
                     todo.transaction.safeTxHash,
                     { ws: 'my-workspace', scope: daoAccountId },
                 ),
+            );
+        });
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+            testLogger.suppressErrors(); // suppress navigation not implemented error
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks a to-do opened from the list', async () => {
+            render(createTestComponent());
+
+            await userEvent.click(screen.getByRole('link'));
+
+            expect(trackSpy).toHaveBeenCalledTimes(1);
+            expect(trackSpy).toHaveBeenCalledWith(
+                'todo_click',
+                { todoType: 'proposal', source: 'list' },
+                { targetNetwork: dao.network, targetAddress: dao.address },
             );
         });
     });

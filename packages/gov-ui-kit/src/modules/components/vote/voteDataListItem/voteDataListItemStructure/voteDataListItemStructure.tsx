@@ -70,9 +70,6 @@ export const VoteDataListItemStructure: React.FC<IVoteDataListItemStructureProps
 
     const isCurrentUser = hasMounted && isConnected && addressUtils.isAddressEqual(currentUserAddress, voter.address);
 
-    const resolvedUserHandle =
-        voter.name != null && voter.name.length > 0 ? voter.name : addressUtils.truncateAddress(voter.address);
-
     const formattedTokenNumber = formatterUtils.formatNumber(votingPower, { format: NumberFormat.TOKEN_AMOUNT_SHORT });
     const formattedTokenVote =
         formattedTokenNumber != null && tokenSymbol != null ? `${formattedTokenNumber} ${tokenSymbol}` : undefined;
@@ -87,16 +84,10 @@ export const VoteDataListItemStructure: React.FC<IVoteDataListItemStructureProps
             className={classNames('flex items-center gap-x-related--12-16 py-inset-item', className)}
             {...otherProps}
         >
-            <MemberAvatar
-                address={voter.address}
-                avatarSrc={voter.avatarSrc}
-                ensName={voter.name}
-                responsiveSize={{ md: 'md' }}
-                size="sm"
-            />
+            <MemberAvatar address={voter.address} avatarSrc={voter.avatarSrc} responsiveSize={{ md: 'md' }} size="sm" />
             <div className={centerInfoClassNames}>
                 <span className="flex items-center gap-x-tight--4-6 type-title-item--framework-leading text-surface-primary">
-                    <AddressOutput address={voter.address} className="truncate" label={resolvedUserHandle} />
+                    <AddressOutput address={voter.address} className="truncate" />
                     {isDelegate && !isCurrentUser && (
                         <Tag label={copy.voteDataListItemStructure.yourDelegate} variant="primary" />
                     )}

@@ -2,7 +2,6 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as useWalletAccountHook from '@/modules/application/hooks/useWalletAccount';
-import * as ensModule from '@/modules/ens';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import type { IVoteDialogParams } from '@/modules/governance/dialogs/voteDialog';
 import * as useUserVoteHook from '@/modules/governance/hooks/useUserVote';
@@ -44,8 +43,6 @@ describe('<AlchemixSubmitVote /> component', () => {
     const useDaoPluginsSpy = jest.spyOn(useDaoPluginsHook, 'useDaoPlugins');
     const useDaoChainSpy = jest.spyOn(useDaoChainHook, 'useDaoChain');
     const useUserVoteSpy = jest.spyOn(useUserVoteHook, 'useUserVote');
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useAlchemixOverrideStatusSpy = jest.spyOn(
         useAlchemixOverrideStatusHook,
         'useAlchemixOverrideStatus',
@@ -90,14 +87,6 @@ describe('<AlchemixSubmitVote /> component', () => {
                 id != null ? `https://explorer.test/tx/${id}` : undefined,
         } as unknown as ReturnType<typeof useDaoChainHook.useDaoChain>);
         useUserVoteSpy.mockReturnValue(undefined);
-        useEnsNameSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useAlchemixOverrideStatusSpy.mockReturnValue(buildOverrideStatus());
     });
 
@@ -107,8 +96,6 @@ describe('<AlchemixSubmitVote /> component', () => {
         useDaoPluginsSpy.mockReset();
         useDaoChainSpy.mockReset();
         useUserVoteSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useAlchemixOverrideStatusSpy.mockReset();
     });
 

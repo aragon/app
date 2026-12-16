@@ -82,8 +82,14 @@ export const PermissionsGraph: React.FC<IPermissionsGraphProps> = (props) => {
             return { nodes: [], edges: [] };
         }
 
-        return buildPermissionGraph({ rows, dao, daoPlugins, accountRefs });
-    }, [rows, dao, daoPlugins, accountRefs]);
+        return buildPermissionGraph({
+            rows,
+            dao,
+            daoPlugins,
+            accountRefs,
+            t,
+        });
+    }, [rows, dao, daoPlugins, accountRefs, t]);
 
     const anchorId = (activeAccountAddress ?? dao?.address ?? '').toLowerCase();
     const visibleNodeIds = new Set(

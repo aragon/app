@@ -5,6 +5,7 @@ import * as Wagmi from 'wagmi';
 import { Network } from '@/shared/api/daoService';
 import * as IpfsMutations from '@/shared/api/ipfsService/mutations';
 import { TransactionDialog } from '@/shared/components/transactionDialog';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateReactQueryMutationResultIdle,
     generateReactQueryMutationResultSuccess,
@@ -204,11 +205,45 @@ describe('<PublishDaoDialog /> component', () => {
         expect(getTransactionDialogProps().preventCloseWhileBusy).toBe(false);
     });
 
-    it('links to the DAO page when onCreated is not set', () => {
-        renderDialog();
-        const { successLink } = getTransactionDialogProps();
-        expect(successLink.onClick).toBeUndefined();
-        expect(typeof successLink.href).toBe('function');
+    describe('success link', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const getSuccessHref = () => {
+            const { successLink } = getTransactionDialogProps();
+            expect(successLink.onClick).toBeUndefined();
+            const buildHref = successLink.href as (params: {
+                receipt: TransactionReceipt;
+            }) => string;
+
+            return buildHref({ receipt: {} as TransactionReceipt });
+        };
+
+        beforeEach(() => {
+            getDaoAddressSpy.mockReturnValue(daoAddress);
+        });
+
+        it('links to the dashboard of the new DAO when onCreated is not set', () => {
+            renderDialog({ values: { ...values, ens: 'kestrel' } });
+
+            expect(getSuccessHref()).toEqual(
+                `/dao/${Network.ETHEREUM_SEPOLIA}/kestrel.dao.eth/dashboard`,
+            );
+        });
+
+        it('opens the new DAO as an account of the workspace it was created from', () => {
+            render(
+                <DaoRouteContext.Provider
+                    value={{ kind: 'workspace', ws: 'abc' }}
+                >
+                    <PublishDaoDialog
+                        location={{ id: 'PUBLISH_DAO', params: { values } }}
+                    />
+                </DaoRouteContext.Provider>,
+            );
+
+            expect(getSuccessHref()).toEqual(
+                `/overview?ws=abc&scope=${Network.ETHEREUM_SEPOLIA}-${daoAddress}`,
+            );
+        });
     });
 
     it('shows the given labels', () => {

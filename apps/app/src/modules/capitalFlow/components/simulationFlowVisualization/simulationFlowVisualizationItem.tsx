@@ -106,7 +106,6 @@ const ItemAddress: React.FC<IItemAddressProps> = ({
                 className="w-fit"
                 href={addressHref}
                 isExternal={true}
-                label={item.ens ?? undefined}
             />
         )}
 

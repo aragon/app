@@ -1974,7 +1974,9 @@
 .app-cfoot__eagle { transition: color 150ms ease; }
 .app-cfoot__governed:hover .app-cfoot__eagle { color: var(--guk-icon-brand-primary); }
 .app-cfoot__links { display: flex; flex-wrap: wrap; column-gap: var(--guk-space-gap-nav-related--fixed-12); }
-.app-cfoot__legal { margin: 0 0 0 auto; }
+.app-cfoot__legal { display: flex; flex-wrap: wrap; column-gap: var(--guk-space-gap-nav-group); row-gap: var(--guk-space-gap-nav-tight); margin: 0 0 0 auto; }
+.app-cfoot__legal p { margin: 0; }
+.app-cfoot__meta { display: flex; column-gap: var(--guk-space-gap-nav-related--fixed-12); }
 
 /* Dashboard headers: the account avatar is hidden but keeps its space, so the title, description and stats keep their indent */
 .page-header__avatar { visibility: hidden; }

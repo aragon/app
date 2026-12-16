@@ -69,12 +69,12 @@ describe('<WorkspaceTransactionsAsideCard /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address: safeAddress,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe' },
     };
 
     const daoOption: IWorkspaceAccountOption = {
         id: daoAccount.id,
         label: 'Demo DAO',
+        hasName: true,
         account: daoAccount,
         isAllAccounts: false,
         isExternal: false,
@@ -83,6 +83,7 @@ describe('<WorkspaceTransactionsAsideCard /> component', () => {
     const safeOption: IWorkspaceAccountOption = {
         id: safeAccount.id,
         label: 'Grants Safe',
+        hasName: true,
         account: safeAccount,
         isAllAccounts: false,
         isExternal: false,

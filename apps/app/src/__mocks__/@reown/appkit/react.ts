@@ -1,6 +1,7 @@
 const createAppKit = jest.fn();
 const modal = {
     open: jest.fn(),
+    close: jest.fn(),
     isOpen: jest.fn(() => false),
     switchNetwork: jest.fn(),
 };

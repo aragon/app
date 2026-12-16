@@ -31,6 +31,7 @@ import {
     useWorkspaceAccountLookup,
 } from '../../hooks/useWorkspaceAccountLookup';
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
+import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
@@ -252,12 +253,22 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
         return undefined;
     };
 
+    // What each option is called, for the search, as its row names it: your name, else the DAO's own, else the
+    // address book's.
+    const optionTexts = useWorkspaceAccountNames(
+        options.map((option) => ({
+            ...option.account,
+            name: workspaceUtils.getDaoName(option.accountInfo, getDao(option)),
+        })),
+    );
+    const optionTextOf = new Map(
+        options.map((option, index) => [option, optionTexts[index]]),
+    );
+
     const filterOption = (option: IAccountOption, search: string) => {
-        const { account, accountInfo } = option;
+        const { account } = option;
         const lowerSearch = search.toLowerCase();
-        const name =
-            getDao(option)?.name ??
-            workspaceUtils.getAccountName(account, accountInfo);
+        const name = optionTextOf.get(option);
 
         return (
             (name?.toLowerCase().includes(lowerSearch) ?? false) ||

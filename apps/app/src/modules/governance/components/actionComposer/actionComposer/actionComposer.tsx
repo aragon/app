@@ -6,6 +6,7 @@ import {
     Dropdown,
     IconType,
     invariant,
+    type ProposalActionComponent,
     Switch,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -16,6 +17,7 @@ import {
     useDao,
 } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
 import type { IProposalAction } from '../../../api/governanceService';
@@ -36,6 +38,24 @@ import {
 } from '../actionComposerInput';
 import { actionComposerUtils } from '../actionComposerUtils';
 import { ActionItemId } from '../actionComposerUtils.api';
+
+/**
+ * Actions the composer offers for the account the actions are executed from, e.g. the owner actions of a Safe.
+ */
+export interface IActionComposerAccountActions {
+    /**
+     * Composer items of the account actions.
+     */
+    items: IActionComposerInputItem[];
+    /**
+     * Composer groups the account action items belong to.
+     */
+    groups: IAutocompleteInputGroup[];
+    /**
+     * Components rendering the account actions in edit mode, keyed by action type.
+     */
+    components: Record<string, ProposalActionComponent<IProposalActionData>>;
+}
 
 export interface IActionComposerProps
     extends Pick<IActionComposerInputProps, 'excludeActionTypes'> {
@@ -63,6 +83,10 @@ export interface IActionComposerProps
      * action from this account and connects WalletConnect dApps to it. In DAO context the DAO is that account.
      */
     accountAddress?: string;
+    /**
+     * Actions of the account the actions are executed from, offered next to the DAO actions.
+     */
+    accountActions?: Pick<IActionComposerAccountActions, 'items' | 'groups'>;
     /**
      * Allowed actions to show instead of default actions. An empty list restricts the composer to no
      * action at all, leave it undefined to offer every action. Only read on mount, so it must be
@@ -113,6 +137,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         excludeActionTypes,
         hideWalletConnect = false,
         accountAddress,
+        accountActions,
         allowedActions,
         hasActions = false,
         onDownloadActions,
@@ -149,11 +174,13 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const { t } = useTranslations();
     const { open } = useDialogContext();
 
-    const { items, groups } = actionComposerUtils.getDaoActions({
+    const daoActions = actionComposerUtils.getDaoActions({
         dao,
         permissions: daoPermissions,
         t,
     });
+    const items = [...daoActions.items, ...(accountActions?.items ?? [])];
+    const groups = [...daoActions.groups, ...(accountActions?.groups ?? [])];
 
     const autocompleteInputRef = useRef<HTMLInputElement | null>(null);
     const fileUploadInputRef = useRef<HTMLInputElement | null>(null);

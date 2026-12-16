@@ -92,6 +92,26 @@
             ]
         },
         {
+            // Legacy DAO links (docs/projectDocs/workspaceRoutingV2.md, "Links"). workspaceUrlUtils holds the only
+            // legacy branch, so it is left out.
+            "includes": [
+                "src/**",
+                "!**/*.test.ts",
+                "!**/*.test.tsx",
+                "!**/*.stories.tsx",
+                "!src/test/**",
+                "!src/__mocks__/**",
+                "!src/shared/testUtils/**",
+                "!src/modules/workspace/utils/workspaceUrlUtils/workspaceUrlUtils.ts"
+            ],
+            "plugins": [
+                {
+                    "path": "./biome-plugins/noLegacyDaoUrl.grit",
+                    "resolutionKind": "config"
+                }
+            ]
+        },
+        {
             // Biome reads tsconfig path aliases shaped like package names (@e2e/*, @aragon/gov-ui-kit-original) as packages.
             "includes": [
                 "e2e/**",

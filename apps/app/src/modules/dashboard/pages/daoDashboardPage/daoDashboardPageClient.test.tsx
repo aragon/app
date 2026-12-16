@@ -2,10 +2,8 @@ import {
     addressUtils,
     clipboardUtils,
     GukModulesProvider,
-    IconType,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
 import * as useProposalListDataModule from '@/modules/governance/hooks/useProposalListData';
 import * as daoService from '@/shared/api/daoService';
@@ -14,21 +12,22 @@ import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
 import * as useDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoMetrics,
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { DashboardOnboarded } from '../../components/dashboardOnboarded';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
 } from './daoDashboardPageClient';
 
 jest.mock('../../components/dashboardOnboarded', () => ({
-    DashboardOnboarded: jest.fn(() => <p>dashboard-onboarded</p>),
+    DashboardOnboarded: () => <p>dashboard-onboarded</p>,
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
@@ -41,6 +40,7 @@ describe('<DaoDashboardPageClient /> component', () => {
         useProposalListDataModule,
         'useProposalListData',
     );
+    const hasSupportedPluginsSpy = jest.spyOn(daoUtils, 'hasSupportedPlugins');
     const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const useAdminStatusSpy = jest.spyOn(
         useAdminStatusModule,
@@ -74,6 +74,7 @@ describe('<DaoDashboardPageClient /> component', () => {
     afterEach(() => {
         useDaoSpy.mockReset();
         useProposalListDataSpy.mockReset();
+        hasSupportedPluginsSpy.mockReset();
         clipboardCopySpy.mockReset();
         useAdminStatusSpy.mockReset();
         useConnectionSpy.mockReset();
@@ -81,6 +82,7 @@ describe('<DaoDashboardPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoDashboardPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoDashboardPageClientProps = {
             daoId: 'dao-id',
@@ -91,7 +93,9 @@ describe('<DaoDashboardPageClient /> component', () => {
         return (
             <GukModulesProvider>
                 <FeatureFlagsProvider>
-                    <DaoDashboardPageClient {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <DaoDashboardPageClient {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </FeatureFlagsProvider>
             </GukModulesProvider>
         );
@@ -117,9 +121,62 @@ describe('<DaoDashboardPageClient /> component', () => {
         );
     });
 
+    it('shows the DAO address row as the short address, its name only in the popover, and the ENS row as the ENS name', () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const dao = generateDao({
+            address,
+            ens: 'somedao.dao.eth',
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        const addressRow = screen
+            .getByText(/daoDashboardPage.aside.details.address$/)
+            .closest('dl > *, div') as HTMLElement;
+        expect(addressRow).toHaveTextContent(
+            addressUtils.truncateAddress(address),
+        );
+        expect(addressRow).not.toHaveTextContent('Treasury');
+        expect(screen.getByText('somedao.dao.eth')).toBeInTheDocument();
+    });
+
+    it('links the permissions to the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: /daoDashboardPage.aside.details.permissions/,
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/permissions?ws=abc&scope=scope-id`,
+        );
+    });
+
     it('fetches and renders the dao name and description, without its avatar', () => {
         const daoId = 'test-id';
         const dao = generateDao({
+            address: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
             name: 'Dao name',
             description: 'Dao description',
             avatar: 'ipfs://avatar-cid',
@@ -184,16 +241,6 @@ describe('<DaoDashboardPageClient /> component', () => {
         expect(screen.getByText('dashboard-onboarded')).toBeInTheDocument();
     });
 
-    it('hands the sections the workspace selection of the page', () => {
-        const workspaceParams = { ws: 'abc', scope: 'scope-id' };
-        render(createTestComponent({ workspaceParams }));
-
-        expect(DashboardOnboarded).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams }),
-            undefined,
-        );
-    });
-
     it('renders the dao information', () => {
         const dao = generateDao({
             network: Network.POLYGON_MAINNET,
@@ -252,24 +299,6 @@ describe('<DaoDashboardPageClient /> component', () => {
             'href',
             expect.stringMatching(dao.transactionHash),
         );
-    });
-
-    it('copies the DAO address from address and ENS rows', async () => {
-        const dao = generateDao({
-            address: '0xeed34C7B9B9A7B16B26125650C0f7202D4018620',
-            ens: 'test-dao.dao.eth',
-        });
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: dao }),
-        );
-        render(createTestComponent());
-        const clipboards = screen.getAllByTestId(IconType.COPY);
-        expect(clipboards.length).toBe(2);
-        await userEvent.click(clipboards[0]);
-        expect(clipboardCopySpy).toHaveBeenCalledWith(dao.address);
-        await userEvent.click(clipboards[1]);
-        expect(clipboardCopySpy).toHaveBeenCalledTimes(2);
-        expect(clipboardCopySpy).toHaveBeenLastCalledWith(dao.address);
     });
 
     it('renders the dao links', () => {

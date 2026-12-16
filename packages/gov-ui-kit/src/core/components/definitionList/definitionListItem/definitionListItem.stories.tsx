@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
+import { AddressOutput } from '../../addressOutput';
 import { DefinitionList, type IDefinitionListItemProps } from '../index';
 
 const ComponentWrapper = (Story: ComponentType) => (
@@ -99,14 +100,12 @@ export const WithCopyValue: Story = {
 };
 
 /**
- * Set `link.isOnchainEntity` with a string value to render it as an address output owning its link, reveal and copy
- * interactions.
+ * An address is shown with an `<AddressOutput />` child, which names it, links it and copies it from its popover.
  */
-export const WithOnchainAddress: Story = {
+export const WithAddress: Story = {
     args: {
-        children: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
-        link: { href: 'https://app.aragon.org', isExternal: true, isOnchainEntity: true },
-        term: 'On-chain address',
+        children: <AddressOutput address="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" href="https://etherscan.io" />,
+        term: 'Address',
     },
 };
 

@@ -2,10 +2,10 @@
 
 import { invariant } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import type { Address } from 'viem';
 import { ensAvatarKey, ensTransactionUtils } from '@/modules/ens';
+import { useWorkspaceMemberUrl } from '@/modules/workspace/hooks/useWorkspaceMemberUrl';
 import { Network } from '@/shared/api/daoService';
 import { usePinFile } from '@/shared/api/ipfsService/mutations';
 import {
@@ -60,16 +60,7 @@ export const AragonProfileUpdateTransactionDialog: React.FC<
     const { t } = useTranslations();
     const { close } = useDialogContext();
     const queryClient = useQueryClient();
-
-    const { network, addressOrEns } = useParams<{
-        network?: string;
-        addressOrEns?: string;
-    }>();
-
-    const profileHref =
-        network != null && addressOrEns != null
-            ? `/dao/${network}/${addressOrEns}/members/${address}`
-            : undefined;
+    const profileHref = useWorkspaceMemberUrl(address);
 
     const stepper = useStepper<
         ITransactionDialogStepMeta,

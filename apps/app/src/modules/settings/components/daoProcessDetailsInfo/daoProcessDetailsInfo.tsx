@@ -1,4 +1,9 @@
-import { Button, ChainEntityType, DefinitionList } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    Button,
+    ChainEntityType,
+    DefinitionList,
+} from '@aragon/gov-ui-kit';
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -124,17 +129,15 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
                 {hasLinkedAccounts && targetAddress != null && (
                     <DefinitionList.Item
                         description={targetName}
-                        link={{
-                            href: buildEntityUrl({
-                                type: ChainEntityType.ADDRESS,
-                                id: targetAddress,
-                            }),
-                            isExternal: true,
-                            isOnchainEntity: true,
-                        }}
                         term={t('app.settings.daoPolicyDetailsInfo.target')}
                     >
-                        {targetAddress}
+                        <AddressOutput
+                            address={targetAddress}
+                            href={buildEntityUrl({
+                                type: ChainEntityType.ADDRESS,
+                                id: targetAddress,
+                            })}
+                        />
                     </DefinitionList.Item>
                 )}
 

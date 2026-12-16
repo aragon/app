@@ -6,9 +6,8 @@ export interface IMember {
      */
     address: string;
     /**
-     * ENS name linked to the member address.
-     * @deprecated Prefer `useEnsName(address)` from `@/modules/ens` for real-time resolution.
-     * This field is still returned by the backend but is no longer used for display.
+     * ENS name linked to the member address, as the backend returns it. Not used for display: the address widgets name
+     * the member through the address book.
      */
     ens: string | null;
     /**

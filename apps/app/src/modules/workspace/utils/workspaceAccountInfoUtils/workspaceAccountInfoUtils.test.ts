@@ -258,6 +258,37 @@ describe('workspaceAccountInfo utils', () => {
         });
     });
 
+    describe('resolveDaoAccount', () => {
+        const notFoundMock = notFound as jest.MockedFunction<typeof notFound>;
+        const resolveAccountTypeSpy = jest.spyOn(
+            workspaceAccountInfoUtils,
+            'resolveAccountType',
+        );
+
+        afterEach(() => {
+            resolveAccountTypeSpy.mockReset();
+            notFoundMock.mockClear();
+        });
+
+        it('resolves for a DAO account', async () => {
+            resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.DAO);
+
+            await expect(
+                workspaceAccountInfoUtils.resolveDaoAccount(accountId),
+            ).resolves.toBeUndefined();
+            expect(resolveAccountTypeSpy).toHaveBeenCalledWith(accountId);
+            expect(notFoundMock).not.toHaveBeenCalled();
+        });
+
+        it('fails the route with notFound() for a Safe account', async () => {
+            resolveAccountTypeSpy.mockResolvedValue(WorkspaceAccountType.SAFE);
+
+            await expect(
+                workspaceAccountInfoUtils.resolveDaoAccount(accountId),
+            ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+        });
+    });
+
     describe('resolveSectionScope', () => {
         const redirectMock = redirect as jest.MockedFunction<typeof redirect>;
         // The lookup itself is covered by `resolveAccount` above.

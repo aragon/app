@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 
 export interface IGovernanceProcessRequiredDialogParams {
     /**
@@ -44,16 +45,18 @@ export const GovernanceProcessRequiredDialog: React.FC<
 
     const router = useRouter();
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const { close } = useDialogContext();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
-    const createProcessUrl = daoUtils.getDaoUrl(
+    const createProcessUrl = workspaceUrlUtils.getDaoAccountUrl(
+        route,
         dao,
         `create/${plugin.address}/process`,
-    )!;
+    );
 
     const handlePermissionGuardSuccess = useCallback(() => {
-        router.push(createProcessUrl);
+        router.push(createProcessUrl!);
         close();
     }, [router, createProcessUrl, close]);
 

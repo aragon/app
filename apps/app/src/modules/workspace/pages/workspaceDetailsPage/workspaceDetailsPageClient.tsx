@@ -21,6 +21,7 @@ import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
@@ -50,8 +51,14 @@ export const WorkspaceDetailsPageClient: React.FC<
 
     const queryClient = useQueryClient();
     const { mutate: addWorkspaceAccount } = useAddWorkspaceAccount({
-        onSuccess: () =>
-            Promise.all([
+        onSuccess: (workspace, { body: { account } }) => {
+            workspaceAnalyticsUtils.trackAccountAdded(
+                account,
+                'create',
+                workspace.id,
+            );
+
+            return Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.workspace({
                         urlParams: { id: workspaceId },
@@ -60,7 +67,8 @@ export const WorkspaceDetailsPageClient: React.FC<
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.workspaceList(),
                 }),
-            ]),
+            ]);
+        },
     });
 
     // The created account joins the workspace at once: nothing else is listed here to confirm it with.

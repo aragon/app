@@ -1,5 +1,6 @@
 export * from './action';
 export * from './addressInput';
+export * from './addressPair';
 export * from './asset';
 export * from './dao';
 export * from './gukModulesProvider';

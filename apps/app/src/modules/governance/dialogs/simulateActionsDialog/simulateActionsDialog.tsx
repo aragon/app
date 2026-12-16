@@ -26,6 +26,20 @@ export type SimulateActionsTarget =
     | { type: 'dao'; daoAddress: string; from: string }
     | { type: 'safe'; safeAddress: string };
 
+/**
+ * Result of a simulation and the actions it ran.
+ */
+export interface ISimulatedActions {
+    /**
+     * Actions simulated, as prepared.
+     */
+    actions: IProposalCreateAction[];
+    /**
+     * Whether the actions ran or reverted.
+     */
+    status: 'success' | 'failed';
+}
+
 export interface ISimulateActionsDialogParams {
     /**
      * Network the actions run on.
@@ -43,6 +57,10 @@ export interface ISimulateActionsDialogParams {
      * ID of the form to trigger the submit for.
      */
     formId?: string;
+    /**
+     * Called with the result once the simulation ran. Not called when it could not run.
+     */
+    onSimulated?: (simulation: ISimulatedActions) => void;
 }
 
 export interface ISimulateActionsDialogProps
@@ -57,7 +75,7 @@ export const SimulateActionsDialog: React.FC<ISimulateActionsDialogProps> = (
         location.params != null,
         'SimulateActionsDialog: params must be set for the dialog to work correctly',
     );
-    const { actions, network, target, formId } = location.params;
+    const { actions, network, target, formId, onSimulated } = location.params;
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
@@ -120,7 +138,14 @@ export const SimulateActionsDialog: React.FC<ISimulateActionsDialogProps> = (
         safeSimulation.mutate,
     ]);
 
-    const hasSimulationFailed = isError || data?.status === 'failed';
+    const simulationStatus = data?.status;
+    useEffect(() => {
+        if (simulationStatus != null) {
+            onSimulated?.({ actions, status: simulationStatus });
+        }
+    }, [simulationStatus, actions, onSimulated]);
+
+    const hasSimulationFailed = isError || simulationStatus === 'failed';
     const lastSimulation =
         data != null ? { ...data, timestamp: data.runAt } : undefined;
 

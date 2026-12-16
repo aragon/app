@@ -4,6 +4,7 @@ import {
     Breadcrumbs,
     Collapsible,
     Heading,
+    type IAddressName,
     type IBreadcrumbsProps,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -22,9 +23,14 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      */
     breadcrumbsTag?: IBreadcrumbsProps['tag'];
     /**
-     * Title of the page.
+     * Title of the page. An address shows as the address widget, with its name and popover.
      */
     title?: string;
+    /**
+     * The own name of the entity whose address is the title (a DAO's name), with where it comes from, given to the
+     * address widget as `name`.
+     */
+    titleName?: IAddressName;
     /**
      * Description of the page.
      */
@@ -46,6 +52,7 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
 export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
     const {
         title,
+        titleName,
         description,
         stats,
         avatar,
@@ -80,7 +87,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                                 addressUtils.isAddress(title) ? (
                                     <AddressOutput
                                         address={title}
-                                        copy={false}
+                                        name={titleName}
                                     />
                                 ) : (
                                     title

@@ -1,4 +1,10 @@
-import { GukModulesProvider, type ICompositeAddress } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    GukModulesProvider,
+    type ICompositeAddress,
+} from '@aragon/gov-ui-kit';
 import type * as GovUiKit from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -322,6 +328,56 @@ describe('<NavigationDao /> component', () => {
 
         afterEach(() => {
             useConnectedUserSpy.mockReset();
+        });
+
+        const daoAddress = '0x1234567890123456789012345678901234567890';
+        // The address book knows the DAO by its name, as it does for every DAO the app has loaded.
+        const renderWithDaoName = (dao: ReturnType<typeof generateDao>) =>
+            render(
+                <AddressResolutionProvider
+                    entries={
+                        new Map([
+                            [
+                                addressEntryKey(dao.address, 0),
+                                [
+                                    {
+                                        label: 'Boundless',
+                                        source: 'dao' as const,
+                                    },
+                                ],
+                            ],
+                        ])
+                    }
+                >
+                    {createTestComponent({ dao, withSidebar: true })}
+                </AddressResolutionProvider>,
+            );
+        // The sidebar: the navigation holding the account card.
+        const getSidebar = () =>
+            within(
+                screen
+                    .getByRole('button', {
+                        name: /navigationSidebarAccount.connect/,
+                    })
+                    .closest('nav')!,
+            );
+
+        it('shows a named DAO once in the sidebar header, its short address under it', () => {
+            const dao = generateDao({ address: daoAddress, name: 'Boundless' });
+            renderWithDaoName(dao);
+            const sidebar = getSidebar();
+
+            expect(sidebar.getAllByText('Boundless')).toHaveLength(1);
+            expect(
+                sidebar.getByText(addressUtils.truncateAddress(dao.address)),
+            ).toBeInTheDocument();
+        });
+
+        it('shows an unnamed DAO in the sidebar header by its address, named by the address book', () => {
+            const dao = generateDao({ address: daoAddress, name: '' });
+            renderWithDaoName(dao);
+
+            expect(getSidebar().getByText('Boundless')).toBeInTheDocument();
         });
 
         it('connects the wallet from the sidebar connect button', async () => {

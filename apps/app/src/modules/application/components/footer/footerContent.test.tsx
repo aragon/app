@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import * as useApplicationVersion from '@/shared/hooks/useApplicationVersion';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { FooterContent, type IFooterContentProps } from './footerContent';
 import { ARAGON_WEBSITE_URL, footerLinks } from './footerLinks';
 
@@ -8,6 +9,7 @@ describe('<FooterContent /> component', () => {
         useApplicationVersion,
         'useApplicationVersion',
     );
+    const isStoreEnabledSpy = jest.spyOn(analyticsUtils, 'isStoreEnabled');
 
     const createTestComponent = (props?: Partial<IFooterContentProps>) => {
         const completeProps: IFooterContentProps = { ...props };
@@ -22,6 +24,7 @@ describe('<FooterContent /> component', () => {
     afterEach(() => {
         jest.useRealTimers();
         useApplicationVersionSpy.mockReset();
+        isStoreEnabledSpy.mockReset();
     });
 
     it('renders a footer landmark', () => {
@@ -51,12 +54,27 @@ describe('<FooterContent /> component', () => {
         });
     });
 
-    it('renders the copyright with the application version as text', () => {
+    it('renders the copyright and the application version as text', () => {
         jest.setSystemTime(new Date(2026, 2, 1));
         useApplicationVersionSpy.mockReturnValue('v1.44.0');
         render(createTestComponent());
         expect(
-            screen.getByText(/footer.copyright \(year=2026\) · v1.44.0/),
+            screen.getByText('app.application.footer.copyright (year=2026)'),
         ).toBeInTheDocument();
+        expect(screen.getByText('v1.44.0')).toBeInTheDocument();
+    });
+
+    it('renders the analytics notice when the events store is enabled', () => {
+        isStoreEnabledSpy.mockReturnValue(true);
+        render(createTestComponent());
+        expect(screen.getByText(/footer.analyticsNotice/)).toBeInTheDocument();
+    });
+
+    it('does not render the analytics notice when the events store is disabled', () => {
+        isStoreEnabledSpy.mockReturnValue(false);
+        render(createTestComponent());
+        expect(
+            screen.queryByText(/footer.analyticsNotice/),
+        ).not.toBeInTheDocument();
     });
 });

@@ -1,14 +1,16 @@
 'use client';
 
 import {
+    AddressOutput,
     Button,
     ChainEntityType,
     DateFormat,
     DefinitionList,
     formatterUtils,
     IconType,
+    revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IFeaturedDelegates } from '@/shared/api/cmsService';
 import {
     type Network,
@@ -22,6 +24,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useAdminStatus } from '@/shared/hooks/useAdminStatus';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useIsMounted } from '@/shared/hooks/useIsMounted';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -40,10 +43,6 @@ export interface IDaoDashboardPageClientProps {
      * Featured delegates config from CMS.
      */
     featuredDelegates: IFeaturedDelegates[];
-    /**
-     * Workspace selection of the page, set when the dashboard is the overview of a workspace account.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export const daoDashboardPageMembersFilterParam = 'members';
@@ -52,9 +51,10 @@ export const daoDashboardPageProposalsFilterParam = 'proposals';
 export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
     props,
 ) => {
-    const { daoId, featuredDelegates, workspaceParams } = props;
+    const { daoId, featuredDelegates } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const { data: dao } = useDao({ urlParams: { id: daoId } });
 
@@ -103,6 +103,12 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
         id: dao.transactionHash,
     });
 
+    const permissionsUrl = workspaceUrlUtils.getDaoAccountUrl(
+        route,
+        dao,
+        'permissions',
+    );
+
     return (
         <>
             {!isOnboarding && (
@@ -121,7 +127,6 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                         <DashboardOnboarded
                             dao={dao}
                             featuredDelegates={featuredDelegates}
-                            workspaceParams={workspaceParams}
                         />
                     )}
                 </Page.Main>
@@ -142,28 +147,25 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                                 </p>
                             </DefinitionList.Item>
                             <DefinitionList.Item
-                                link={{
-                                    href: daoAddressLink,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.dashboard.daoDashboardPage.aside.details.address',
                                 )}
                             >
-                                {dao.address}
+                                <AddressOutput
+                                    address={dao.address}
+                                    href={daoAddressLink}
+                                    mode="address"
+                                />
                             </DefinitionList.Item>
                             {daoEns != null && (
                                 <DefinitionList.Item
-                                    copyValue={dao.address}
-                                    link={{
-                                        href: daoAddressLink,
-                                        isOnchainEntity: true,
-                                    }}
+                                    // The ENS name as is: the row above shows the address and its names.
+                                    link={{ href: daoAddressLink }}
                                     term={t(
                                         'app.dashboard.daoDashboardPage.aside.details.ens',
                                     )}
                                 >
-                                    {daoEns}
+                                    {revealUnsafeCharacters(daoEns)}
                                 </DefinitionList.Item>
                             )}
                             <DefinitionList.Item
@@ -177,7 +179,7 @@ export const DaoDashboardPageClient: React.FC<IDaoDashboardPageClientProps> = (
                         </DefinitionList.Container>
                         <Button
                             className="w-full"
-                            href={daoUtils.getDaoUrl(dao, 'permissions')}
+                            href={permissionsUrl}
                             iconRight={IconType.CHEVRON_RIGHT}
                             size="md"
                             variant="tertiary"
