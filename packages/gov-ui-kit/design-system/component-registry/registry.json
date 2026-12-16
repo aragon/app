@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "10f2c092d916d6575d76cf956e54e2f7afe4fbfe",
+            "commit": "0d07dd9db8cca79c582d459bb1d90c4a26eb6732",
             "dirty": [],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -24439,7 +24439,7 @@
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
                 "line": 6,
-                "sha256": "0703e523d3e226f3399ffce0af0210c4fd537452f5ba856e49efe63b1a5abfd5"
+                "sha256": "dbe17b9c071d1e0cf8a00b0b8010a5010e6989bf361efdc019563928c8129c52"
             },
             "props": [],
             "stories": [],
@@ -24483,8 +24483,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
-                "line": 207,
-                "sha256": "0703e523d3e226f3399ffce0af0210c4fd537452f5ba856e49efe63b1a5abfd5"
+                "line": 208,
+                "sha256": "dbe17b9c071d1e0cf8a00b0b8010a5010e6989bf361efdc019563928c8129c52"
             },
             "props": [],
             "stories": [],
@@ -25049,7 +25049,7 @@
                         "repository": "kit",
                         "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
                         "line": 23,
-                        "sha256": "3307d91a64c3de16169eb348e80c294869f56551c09a255e5acf2e5965b3fd50"
+                        "sha256": "f0bdc77f7ccc06c2544ec5d41e3abd1ae8935a5460707cdf60d285841643d150"
                     },
                     "props": [
                         {
@@ -25084,7 +25084,7 @@
                             "repository": "kit",
                             "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.test.tsx",
                             "line": 1,
-                            "sha256": "e24505a6d843862cd2f78f4d514c993c8362493b251a79485b02ee906d0f9311"
+                            "sha256": "81785d764e3a356e60c9a58879b004d37d62b6c5df51098f8a4fcd2368760e71"
                         }
                     ],
                     "docs": []
@@ -25479,7 +25479,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
                 "line": 23,
-                "sha256": "3307d91a64c3de16169eb348e80c294869f56551c09a255e5acf2e5965b3fd50"
+                "sha256": "f0bdc77f7ccc06c2544ec5d41e3abd1ae8935a5460707cdf60d285841643d150"
             },
             "props": [
                 {
@@ -25514,7 +25514,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.test.tsx",
                     "line": 1,
-                    "sha256": "e24505a6d843862cd2f78f4d514c993c8362493b251a79485b02ee906d0f9311"
+                    "sha256": "81785d764e3a356e60c9a58879b004d37d62b6c5df51098f8a4fcd2368760e71"
                 }
             ],
             "docs": [],
@@ -25547,7 +25547,7 @@
                         "path": "src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
                         "status": "changed",
                         "expectedSha256": "b07ebf0de5b00244a9ba9c86821c8d9257b84955e59ff52cb92cc055f270a50d",
-                        "actualSha256": "3307d91a64c3de16169eb348e80c294869f56551c09a255e5acf2e5965b3fd50"
+                        "actualSha256": "f0bdc77f7ccc06c2544ec5d41e3abd1ae8935a5460707cdf60d285841643d150"
                     }
                 ],
                 "review": {
