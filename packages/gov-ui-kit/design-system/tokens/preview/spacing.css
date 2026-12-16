@@ -105,6 +105,8 @@
     --guk-space-md-gap-tight--fixed-6: 4px;
     --guk-space-gap-tight--fixed-8: 4px;
     --guk-space-md-gap-tight--fixed-8: 4px;
+    --guk-space-y-inset-dialog--fixed-8: 12px;
+    --guk-space-md-y-inset-dialog--fixed-8: 12px;
     --guk-space-md-y-inset-item--12-16: 20px;
     --guk-space-x-inset-item--12-24: 16px;
     --guk-space-md-y-inset-item--12-24: 20px;
@@ -229,6 +231,9 @@
     --guk-space-md-y-inset-surface-flat: 16px;
     --guk-space-y-inset-surface-wide: 32px;
     --guk-space-md-y-inset-surface-wide: 32px;
+    --guk-space-md-x-inset-dialog: 32px;
+    --guk-space-y-inset-dialog: 20px;
+    --guk-space-md-y-inset-dialog: 32px;
     --guk-space-gap-tight: 6px;
     --guk-space-md-gap-tight: 6px;
     --guk-space-md-gap-related: 16px;
@@ -309,6 +314,10 @@
     --guk-space-gap-tight--4-8: 6px;
     --guk-space-gap-tight--fixed-2: 6px;
     --guk-space-md-gap-tight--fixed-2: 6px;
+    --guk-space-y-inset-dialog--fixed-12: 16px;
+    --guk-space-md-y-inset-dialog--fixed-12: 16px;
+    --guk-space-y-inset-dialog--fixed-8: 16px;
+    --guk-space-md-y-inset-dialog--fixed-8: 16px;
     --guk-space-md-y-inset-item--12-16: 24px;
     --guk-space-x-inset-item--12-24: 16px;
     --guk-space-md-x-inset-item--12-24: 32px;
@@ -434,6 +443,10 @@
     --guk-space-md-x-inset-surface-wide: 20px;
     --guk-space-y-inset-surface-wide: 20px;
     --guk-space-md-y-inset-surface-wide: 20px;
+    --guk-space-x-inset-dialog: 12px;
+    --guk-space-md-x-inset-dialog: 20px;
+    --guk-space-y-inset-dialog: 12px;
+    --guk-space-md-y-inset-dialog: 20px;
     --guk-space-gap-tight: 2px;
     --guk-space-md-gap-tight: 2px;
     --guk-space-gap-related: 6px;
@@ -524,6 +537,8 @@
     --guk-space-md-gap-tight--fixed-6: 2px;
     --guk-space-gap-tight--fixed-8: 2px;
     --guk-space-md-gap-tight--fixed-8: 2px;
+    --guk-space-y-inset-dialog--fixed-12: 8px;
+    --guk-space-md-y-inset-dialog--fixed-12: 8px;
     --guk-space-y-inset-item--12-16: 8px;
     --guk-space-md-x-inset-item--12-24: 20px;
     --guk-space-y-inset-item--12-24: 8px;
@@ -559,8 +574,8 @@
 }
 
 :root[data-spacing="simple-sio"], [data-spacing="simple-sio"] {
-    --guk-space-y-inset-page: 16px;
-    --guk-space-md-y-inset-page: 24px;
+    --guk-space-y-inset-page: 40px;
+    --guk-space-md-y-inset-page: 48px;
     --guk-space-md-gap-section-stepped: 24px;
     --guk-space-md-gap-layout: 48px;
     --guk-space-x-control-lg--fixed-20: 24px;
@@ -578,6 +593,8 @@
     --guk-space-md-gap-group--fixed-14: 16px;
     --guk-space-gap-group-stepped--12-24: 16px;
     --guk-space-md-gap-group-stepped--12-24: 16px;
+    --guk-space-md-gap-layout--40-64: 48px;
+    --guk-space-md-gap-layout--fixed-40: 48px;
     --guk-space-gap-nav-group--12-16: 16px;
     --guk-space-gap-nav-group--fixed-14: 16px;
     --guk-space-md-gap-nav-group--fixed-14: 16px;
@@ -605,6 +622,15 @@
     --guk-space-md-x-inset-nav-bar--fixed-32: 24px;
     --guk-space-y-inset-nav-bar--fixed-32: 24px;
     --guk-space-md-y-inset-nav-bar--fixed-32: 24px;
+    --guk-space-md-y-inset-page--40-80: 48px;
+    --guk-space-y-inset-page--fixed-24: 40px;
+    --guk-space-md-y-inset-page--fixed-24: 48px;
+    --guk-space-x-inset-page--fixed-40: 16px;
+    --guk-space-md-x-inset-page--fixed-40: 24px;
+    --guk-space-y-inset-page--fixed-80: 40px;
+    --guk-space-md-y-inset-page--fixed-80: 48px;
+    --guk-space-md-x-inset-surface--16-48: 16px;
+    --guk-space-md-y-inset-surface--16-48: 16px;
     --guk-space-md-x-inset-surface-flat--12-16: 12px;
     --guk-space-x-inset-surface-flat--fixed-14: 16px;
     --guk-space-md-x-inset-surface-flat--fixed-14: 16px;
@@ -612,6 +638,7 @@
     --guk-space-md-y-inset-surface-flat--fixed-14: 16px;
     --guk-space-md-x-inset-surface-wide--24-32: 24px;
     --guk-space-md-y-inset-surface-wide--24-32: 24px;
+    --guk-space-x-inset-surface-wide--48-24: 24px;
     --guk-space-x-inset-surface-wide--fixed-20: 24px;
     --guk-space-md-x-inset-surface-wide--fixed-20: 24px;
     --guk-space-y-inset-surface-wide--fixed-20: 24px;
@@ -622,6 +649,8 @@
     --guk-space-md-x-inset-surface-wide--fixed-32: 24px;
     --guk-space-y-inset-surface-wide--fixed-32: 24px;
     --guk-space-md-y-inset-surface-wide--fixed-32: 24px;
+    --guk-space-y-inset-surface-wide--fixed-40: 24px;
+    --guk-space-md-y-inset-surface-wide--fixed-40: 24px;
     --guk-space-md-y-inset-tight--4-8: 4px;
     --guk-space-x-inset-tight: 8px;
     --guk-space-md-x-inset-tight: 8px;
@@ -633,6 +662,8 @@
     --guk-space-md-y-inset-surface: 16px;
     --guk-space-y-inset-surface-flat: 16px;
     --guk-space-md-y-inset-surface-flat: 16px;
+    --guk-space-x-inset-dialog: 24px;
+    --guk-space-y-inset-dialog: 24px;
     --guk-space-gap-related: 8px;
     --guk-space-md-gap-related: 8px;
     --guk-space-md-gap-group-stepped: 16px;
@@ -664,8 +695,7 @@
     --guk-space-md-gap-phrase--4-6: 4px;
     --guk-space-gap-phrase--fixed-2: 4px;
     --guk-space-md-gap-phrase--fixed-2: 4px;
-    --guk-space-gap-related--12-16: 8px;
-    --guk-space-md-gap-related--12-16: 8px;
+    --guk-space-gap-related--12-16: 16px;
     --guk-space-md-gap-related--8-10: 8px;
     --guk-space-md-gap-related--8-12: 8px;
     --guk-space-md-gap-related--8-16: 8px;
@@ -677,6 +707,8 @@
     --guk-space-md-gap-section--24-32: 24px;
     --guk-space-gap-section--fixed-32: 24px;
     --guk-space-md-gap-section--fixed-32: 24px;
+    --guk-space-gap-tight--2-16: 4px;
+    --guk-space-md-gap-tight--2-16: 4px;
     --guk-space-gap-tight--2-4: 4px;
     --guk-space-md-gap-tight--4-6: 4px;
     --guk-space-md-gap-tight--4-8: 4px;
@@ -708,8 +740,7 @@
 }
 
 :root[data-spacing="simple-sio-updated"], [data-spacing="simple-sio-updated"] {
-    --guk-space-y-inset-page: 16px;
-    --guk-space-md-y-inset-page: 24px;
+    --guk-space-y-inset-page: 32px;
     --guk-space-md-gap-section-stepped: 24px;
     --guk-space-gap-layout: 32px;
     --guk-space-md-gap-layout: 40px;
@@ -728,6 +759,9 @@
     --guk-space-md-gap-group--fixed-14: 16px;
     --guk-space-gap-group-stepped--12-24: 16px;
     --guk-space-md-gap-group-stepped--12-24: 16px;
+    --guk-space-gap-layout--40-64: 32px;
+    --guk-space-md-gap-layout--40-64: 40px;
+    --guk-space-gap-layout--fixed-40: 32px;
     --guk-space-gap-nav-group--12-16: 16px;
     --guk-space-gap-nav-group--fixed-14: 16px;
     --guk-space-md-gap-nav-group--fixed-14: 16px;
@@ -759,6 +793,18 @@
     --guk-space-md-x-inset-nav-bar--fixed-32: 24px;
     --guk-space-y-inset-nav-bar--fixed-32: 24px;
     --guk-space-md-y-inset-nav-bar--fixed-32: 24px;
+    --guk-space-y-inset-page--40-48: 32px;
+    --guk-space-md-y-inset-page--40-48: 40px;
+    --guk-space-y-inset-page--40-80: 32px;
+    --guk-space-md-y-inset-page--40-80: 40px;
+    --guk-space-y-inset-page--fixed-24: 32px;
+    --guk-space-md-y-inset-page--fixed-24: 40px;
+    --guk-space-x-inset-page--fixed-40: 16px;
+    --guk-space-md-x-inset-page--fixed-40: 24px;
+    --guk-space-y-inset-page--fixed-80: 32px;
+    --guk-space-md-y-inset-page--fixed-80: 40px;
+    --guk-space-md-x-inset-surface--16-48: 16px;
+    --guk-space-md-y-inset-surface--16-48: 16px;
     --guk-space-x-inset-surface-flat--12-16: 16px;
     --guk-space-x-inset-surface-flat--fixed-12: 16px;
     --guk-space-md-x-inset-surface-flat--fixed-12: 16px;
@@ -772,6 +818,8 @@
     --guk-space-md-x-inset-surface-wide--24-32: 16px;
     --guk-space-y-inset-surface-wide--24-32: 16px;
     --guk-space-md-y-inset-surface-wide--24-32: 16px;
+    --guk-space-x-inset-surface-wide--48-24: 16px;
+    --guk-space-md-x-inset-surface-wide--48-24: 16px;
     --guk-space-x-inset-surface-wide--fixed-20: 16px;
     --guk-space-md-x-inset-surface-wide--fixed-20: 16px;
     --guk-space-y-inset-surface-wide--fixed-20: 16px;
@@ -782,6 +830,8 @@
     --guk-space-md-x-inset-surface-wide--fixed-32: 16px;
     --guk-space-y-inset-surface-wide--fixed-32: 16px;
     --guk-space-md-y-inset-surface-wide--fixed-32: 16px;
+    --guk-space-y-inset-surface-wide--fixed-40: 16px;
+    --guk-space-md-y-inset-surface-wide--fixed-40: 16px;
     --guk-space-md-y-inset-tight--4-8: 4px;
     --guk-space-x-inset-tight: 8px;
     --guk-space-md-x-inset-tight: 8px;
@@ -797,6 +847,8 @@
     --guk-space-md-x-inset-surface-wide: 16px;
     --guk-space-y-inset-surface-wide: 16px;
     --guk-space-md-y-inset-surface-wide: 16px;
+    --guk-space-x-inset-dialog: 24px;
+    --guk-space-y-inset-dialog: 24px;
     --guk-space-gap-related: 8px;
     --guk-space-md-gap-related: 8px;
     --guk-space-md-gap-group-stepped: 16px;
@@ -828,8 +880,7 @@
     --guk-space-md-gap-phrase--4-6: 4px;
     --guk-space-gap-phrase--fixed-2: 4px;
     --guk-space-md-gap-phrase--fixed-2: 4px;
-    --guk-space-gap-related--12-16: 8px;
-    --guk-space-md-gap-related--12-16: 8px;
+    --guk-space-gap-related--12-16: 16px;
     --guk-space-md-gap-related--8-10: 8px;
     --guk-space-md-gap-related--8-12: 8px;
     --guk-space-md-gap-related--8-16: 8px;
@@ -841,6 +892,8 @@
     --guk-space-md-gap-section--24-32: 24px;
     --guk-space-gap-section--fixed-32: 24px;
     --guk-space-md-gap-section--fixed-32: 24px;
+    --guk-space-gap-tight--2-16: 4px;
+    --guk-space-md-gap-tight--2-16: 4px;
     --guk-space-gap-tight--2-4: 4px;
     --guk-space-md-gap-tight--4-6: 4px;
     --guk-space-md-gap-tight--4-8: 4px;

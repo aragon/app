@@ -26,7 +26,7 @@ export const DialogHeader: React.FC<IDialogHeaderProps> = (props) => {
     const headerClassNames = classNames(
         'relative flex w-full items-start rounded-t-xl backdrop-blur-md gradient-surface-primary-to-b', // Layout
         // biome-ignore lint/plugin/noPrimitiveSpacing: room for the absolute close button, and its frame
-        'pt-inset-surface pr-14 pb-inset-tight--6-8 pl-inset-surface md:pr-16', // Spacings (pr: room for the close button)
+        'pt-inset-dialog pr-14 pb-inset-tight--6-8 pl-inset-dialog md:pr-16', // Spacings (pr: room for the close button)
         className,
     );
 
@@ -55,7 +55,7 @@ export const DialogHeader: React.FC<IDialogHeaderProps> = (props) => {
                 </Close>
             </div>
             {description && (
-                <Description className="px-inset-surface pb-group--12-16 type-body-compact--unstepped text-surface-secondary">
+                <Description className="px-inset-dialog pb-group--12-16 type-body-compact--unstepped text-surface-secondary">
                     {description}
                 </Description>
             )}

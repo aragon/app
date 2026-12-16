@@ -391,6 +391,36 @@
                         "unit": "px"
                     }
                 }
+            },
+            "inset-dialog": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 12,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 20,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 12,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 20,
+                            "unit": "px"
+                        }
+                    }
+                }
             }
         },
         "size": {
@@ -576,6 +606,34 @@
                 "md": {
                     "$value": {
                         "value": 24,
+                        "unit": "px"
+                    }
+                }
+            },
+            "gap-layout--40-64": {
+                "base": {
+                    "$value": {
+                        "value": 40,
+                        "unit": "px"
+                    }
+                },
+                "md": {
+                    "$value": {
+                        "value": 64,
+                        "unit": "px"
+                    }
+                }
+            },
+            "gap-layout--fixed-40": {
+                "base": {
+                    "$value": {
+                        "value": 40,
+                        "unit": "px"
+                    }
+                },
+                "md": {
+                    "$value": {
+                        "value": 40,
                         "unit": "px"
                     }
                 }
@@ -773,6 +831,52 @@
                     "$value": {
                         "value": 24,
                         "unit": "px"
+                    }
+                }
+            },
+            "gap-tight--2-16": {
+                "base": {
+                    "$value": {
+                        "value": 2,
+                        "unit": "px"
+                    }
+                },
+                "md": {
+                    "$value": {
+                        "value": 16,
+                        "unit": "px"
+                    }
+                }
+            },
+            "inset-dialog--fixed-12": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-dialog--fixed-8": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
                     }
                 }
             },
@@ -1036,6 +1140,102 @@
                     }
                 }
             },
+            "inset-page--40-48": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--40-80": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 80,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--fixed-112": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 112,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 112,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--fixed-24": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--fixed-40": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--fixed-80": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 80,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 80,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-surface--16-24": {
                 "x": {
                     "base": {
@@ -1047,6 +1247,68 @@
                     "md": {
                         "$value": {
                             "value": 24,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-surface--16-48": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-surface-wide--48-24": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-surface-wide--fixed-40": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 40,
                             "unit": "px"
                         }
                     }

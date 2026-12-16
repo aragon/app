@@ -28,6 +28,10 @@
     --guk-space-md-x-inset-surface-wide: 24px;
     --guk-space-y-inset-surface-wide: 24px;
     --guk-space-md-y-inset-surface-wide: 24px;
+    --guk-space-x-inset-dialog: 16px;
+    --guk-space-md-x-inset-dialog: 24px;
+    --guk-space-y-inset-dialog: 16px;
+    --guk-space-md-y-inset-dialog: 24px;
     --guk-space-x-inset-flush: 0px;
     --guk-space-md-x-inset-flush: 0px;
     --guk-space-y-inset-flush: 0px;
@@ -144,6 +148,8 @@
     --guk-space-md-gap-section--fixed-24: 24px;
     --guk-space-gap-section--fixed-32: 32px;
     --guk-space-md-gap-section--fixed-32: 32px;
+    --guk-space-gap-tight--2-16: 2px;
+    --guk-space-md-gap-tight--2-16: 16px;
     --guk-space-gap-tight--2-4: 2px;
     --guk-space-md-gap-tight--2-4: 4px;
     --guk-space-gap-tight--4-6: 4px;
@@ -156,6 +162,10 @@
     --guk-space-md-gap-tight--fixed-6: 6px;
     --guk-space-gap-tight--fixed-8: 8px;
     --guk-space-md-gap-tight--fixed-8: 8px;
+    --guk-space-y-inset-dialog--fixed-12: 12px;
+    --guk-space-md-y-inset-dialog--fixed-12: 12px;
+    --guk-space-y-inset-dialog--fixed-8: 8px;
+    --guk-space-md-y-inset-dialog--fixed-8: 8px;
     --guk-space-y-inset-flush--0-24: 0px;
     --guk-space-md-y-inset-flush--0-24: 24px;
     --guk-space-y-inset-item--12-16: 12px;

@@ -78,10 +78,7 @@ export const RadioCard = forwardRef<HTMLButtonElement, IRadioCardProps>((props, 
         >
             <div className="flex size-full items-center gap-x-group--12-16">
                 {avatar && <Avatar responsiveSize={{ md: 'md' }} size="sm" src={avatar} />}
-                <div
-                    // biome-ignore lint/plugin/noPrimitiveSpacing: label to tag gap 2 px, 16 px from md: no role has this pair
-                    className={classNames('flex min-w-0 flex-1 gap-x-0.5 md:gap-x-4', { 'items-center': !description })}
-                >
+                <div className={classNames('flex min-w-0 flex-1 gap-x-tight--2-16', { 'items-center': !description })}>
                     <div className="flex min-w-0 flex-1 flex-col gap-y-tight--2-4">
                         <p className={labelClasses} id={labelId}>
                             {label}

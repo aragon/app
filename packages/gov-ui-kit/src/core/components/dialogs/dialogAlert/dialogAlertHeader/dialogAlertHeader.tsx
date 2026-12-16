@@ -33,7 +33,7 @@ export const DialogAlertHeader: React.FC<IDialogAlertHeaderProps> = (props) => {
     const { variant } = useDialogAlertContext();
 
     const headerClassNames = classNames(
-        'flex w-full items-center gap-x-group rounded-t-xl px-inset-surface pt-inset-surface pb-inset-surface-flat--fixed-8 backdrop-blur-md gradient-surface-primary-to-b',
+        'flex w-full items-center gap-x-group rounded-t-xl px-inset-dialog pt-inset-dialog pb-inset-dialog--fixed-8 backdrop-blur-md gradient-surface-primary-to-b',
         className,
     );
 
