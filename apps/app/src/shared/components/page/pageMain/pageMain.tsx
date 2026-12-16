@@ -46,8 +46,7 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
                 'flex min-w-0 flex-col',
                 { 'w-full': !fullWidth },
                 {
-                    // biome-ignore lint/plugin/noPrimitiveSpacing: page main top and bottom padding and its lg gutter: no role has them
-                    'm-auto h-full max-w-[1024px] px-inset-page pt-6 pb-10 md:pb-20 lg:px-28':
+                    'm-auto h-full max-w-[1024px] px-inset-page pt-inset-page--fixed-24 pb-inset-page--40-80 lg:px-inset-page--fixed-112':
                         fullWidth,
                 },
                 { 'gap-section-wide--fixed-48': title == null },

@@ -47,8 +47,7 @@ export const NavigationSidebarAccount: React.FC<
 
     return (
         <button
-            // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the account avatar button
-            className="flex w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-2 text-left ring-accent-focus focus-ring transition-all hover:border-surface-hover active:bg-surface-active-control"
+            className="flex w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-inset-tight--fixed-8 text-left ring-accent-focus focus-ring transition-all hover:border-surface-hover active:bg-surface-active-control"
             onClick={onClick}
             type="button"
         >

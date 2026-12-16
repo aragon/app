@@ -35,8 +35,7 @@ export const WizardDetailsDialog: React.FC<IWizardDetailsDialogProps> = (
 
     return (
         <Dialog.Content
-            // biome-ignore lint/plugin/noPrimitiveSpacing: wizard intro dialog inset: no role has it
-            className="flex flex-col gap-y-section px-12 py-10 md:px-6"
+            className="flex flex-col gap-y-section px-inset-surface-wide--48-24 py-inset-surface-wide--fixed-40"
             noInset={true}
         >
             <div className="flex flex-col gap-y-related">
