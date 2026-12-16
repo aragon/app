@@ -404,7 +404,7 @@ describe('addressBookUtils.buildPickerGroups', () => {
     it('gives every name of a workspace, however many', () => {
         const count = 250;
         // Past the reserved addresses (the zero address, OSx's flags), which are never listed.
-        const first = 0x1000;
+        const first = 0x10_00;
         const many = Array.from({ length: count }, (_, index) =>
             alias({
                 address: `0x${(index + first).toString(16).padStart(40, '0')}`,

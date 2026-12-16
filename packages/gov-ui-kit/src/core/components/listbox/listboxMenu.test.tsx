@@ -81,6 +81,21 @@ describe('<ListboxMenu /> component', () => {
         expect((await applySize({}, 300)).maxHeight).toBe('');
     });
 
+    it('reports where it opens on each mount, after a menu that was above the field', async () => {
+        const onPlacementChange = jest.fn();
+        computePositionMock.mockResolvedValue({ x: 0, y: 0, placement: 'top-start' } as Awaited<
+            ReturnType<typeof computePosition>
+        >);
+        await renderMenu({ canFlip: true, onPlacementChange });
+        cleanup();
+
+        computePositionMock.mockResolvedValue({ x: 0, y: 0, placement: 'bottom-start' } as Awaited<
+            ReturnType<typeof computePosition>
+        >);
+        await renderMenu({ canFlip: true, onPlacementChange });
+        expect(onPlacementChange).toHaveBeenLastCalledWith('bottom');
+    });
+
     it('reports a move above the field', async () => {
         const onPlacementChange = jest.fn();
         computePositionMock.mockResolvedValue({ x: 0, y: 0, placement: 'top-start' } as Awaited<

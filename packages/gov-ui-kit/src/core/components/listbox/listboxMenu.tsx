@@ -21,7 +21,7 @@ export interface IListboxMenuProps extends ComponentProps<'div'> {
      */
     minHeight?: number;
     /**
-     * Called when the menu moves above or below the field.
+     * Called with where the menu opens, above or below the field, and again whenever it moves.
      */
     onPlacementChange?: (placement: ListboxMenuPlacement) => void;
 }
@@ -47,7 +47,8 @@ export const ListboxMenu: React.FC<IListboxMenuProps> = (props) => {
 
     const menuRef = useRef<HTMLDivElement>(null);
     const [placement, setPlacement] = useState<ListboxMenuPlacement>('bottom');
-    const placementRef = useRef(placement);
+    // None at first, so each mount reports where it opens, even where an earlier menu of the same field was.
+    const placementRef = useRef<ListboxMenuPlacement | undefined>(undefined);
     const onPlacementChangeRef = useRef(onPlacementChange);
     onPlacementChangeRef.current = onPlacementChange;
 
