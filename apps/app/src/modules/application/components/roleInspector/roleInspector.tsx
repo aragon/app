@@ -182,6 +182,7 @@ export const RoleInspector: React.FC = () => {
                     />
                     {editing == null ? (
                         <RoleInspectorLabel
+                            element={inspected}
                             flag={inspectedFlag}
                             onFlag={() =>
                                 setEditing({

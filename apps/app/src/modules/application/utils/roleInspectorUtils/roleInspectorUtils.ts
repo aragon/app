@@ -81,6 +81,42 @@ const spacingPrefixes = Object.keys(spacingUtilities).toSorted(byLength);
 
 const layers: RoleLayer[] = ['colour', 'text', 'spacing'];
 
+export interface IFormatLayerOptions {
+    /**
+     * Step of the spacing model a spacing role maps to, undefined to keep today's name.
+     */
+    stepOf?: (entry: IRoleEntry) => string | undefined;
+    /**
+     * Rendered value of a spacing entry (`16px`), undefined to leave it out.
+     */
+    pxOf?: (entry: IRoleEntry) => string | undefined;
+}
+
+// The computed properties a spacing entry renders as, by its `property`; two values are shown when they differ.
+const spacingStyleProperties: Record<string, (keyof CSSStyleDeclaration)[]> = {
+    padding: ['paddingTop', 'paddingLeft'],
+    'padding x': ['paddingLeft'],
+    'padding y': ['paddingTop'],
+    'padding top': ['paddingTop'],
+    'padding bottom': ['paddingBottom'],
+    'padding left': ['paddingLeft'],
+    'padding right': ['paddingRight'],
+    'padding start': ['paddingInlineStart'],
+    'margin x': ['marginLeft'],
+    'margin y': ['marginTop'],
+    'margin top': ['marginTop'],
+    'margin bottom': ['marginBottom'],
+    'margin left': ['marginLeft'],
+    'margin right': ['marginRight'],
+    'margin start': ['marginInlineStart'],
+    gap: ['rowGap', 'columnGap'],
+    'column gap': ['columnGap'],
+    'row gap': ['rowGap'],
+    height: ['height'],
+    'min height': ['minHeight'],
+    width: ['width'],
+};
+
 const emptyRoles = (): IElementRoles => ({ colour: [], text: [], spacing: [] });
 
 class RoleInspectorUtils {
@@ -208,12 +244,24 @@ class RoleInspectorUtils {
 
     /**
      * Formats the roles of one layer as lines of `property: role`; the text layer falls back to the inherited role,
-     * then to "no role".
+     * then to "no role". For spacing, `stepOf` names a role by the step of the spacing model it maps to instead of
+     * today's token, and `pxOf` adds the value the element renders (`gap: gap-md · 16px`).
      */
-    formatLayer = (roles: IElementRoles, layer: RoleLayer): string[] => {
-        const lines = roles[layer].map(
-            (entry) => `${entry.property}: ${this.formatEntry(entry)}`,
-        );
+    formatLayer = (
+        roles: IElementRoles,
+        layer: RoleLayer,
+        options: IFormatLayerOptions = {},
+    ): string[] => {
+        const { stepOf, pxOf } = options;
+        const lines = roles[layer].map((entry) => {
+            const isSpacing = layer === 'spacing';
+            const name =
+                (isSpacing ? stepOf?.(entry) : undefined) ??
+                this.formatEntry(entry);
+            const px = isSpacing ? pxOf?.(entry) : undefined;
+
+            return `${entry.property}: ${name}${px == null ? '' : ` · ${px}`}`;
+        });
 
         if (layer !== 'text' || this.hasTypeRole(roles.text)) {
             return lines;
@@ -225,6 +273,39 @@ class RoleInspectorUtils {
                 : `type: ${this.formatEntry(roles.inheritedText.entry)} (inherited)`;
 
         return [inherited, ...lines];
+    };
+
+    /**
+     * Returns the value a spacing entry renders on the element (`16px`, `16px / 12px` for two axes that differ), read
+     * from its computed style; a space-between role reads the margin of the element's second child.
+     */
+    getSpacingPx = (
+        element: Element,
+        entry: IRoleEntry,
+    ): string | undefined => {
+        const between: Record<string, keyof CSSStyleDeclaration> = {
+            'space between (x)': 'marginLeft',
+            'space between (y)': 'marginTop',
+        };
+        const child = element.children[1];
+        const values =
+            entry.property in between
+                ? child == null
+                    ? []
+                    : [getComputedStyle(child)[between[entry.property]]]
+                : (spacingStyleProperties[entry.property] ?? []).map(
+                      (property) => getComputedStyle(element)[property],
+                  );
+        const rounded = [
+            ...new Set(
+                values
+                    .map((value) => Number.parseFloat(String(value)))
+                    .filter((value) => !Number.isNaN(value))
+                    .map((value) => `${Math.round(value * 10) / 10}px`),
+            ),
+        ];
+
+        return rounded.length === 0 ? undefined : rounded.join(' / ');
     };
 
     /**

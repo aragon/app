@@ -1,6 +1,7 @@
 import { Button } from '@aragon/gov-ui-kit';
 import type { CSSProperties } from 'react';
 import { roleInspectorUtils } from '../../../utils/roleInspectorUtils';
+import { spacingStepUtils } from '../../../utils/spacingStepUtils';
 import {
     roleInspectorLayerLabels,
     roleInspectorLayers,
@@ -38,7 +39,7 @@ const getPosition = (
 export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     props,
 ) => {
-    const { roles, targetRect, flag, onFlag, onRemoveFlag } = props;
+    const { roles, element, targetRect, flag, onFlag, onRemoveFlag } = props;
 
     const position = getPosition(
         targetRect,
@@ -57,7 +58,28 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
         >
             <dl className="flex flex-col gap-tight">
                 {roleInspectorLayers.map((layer) => {
-                    const lines = roleInspectorUtils.formatLayer(roles, layer);
+                    const lines = roleInspectorUtils.formatLayer(roles, layer, {
+                        stepOf: spacingStepUtils.isPreviewActive()
+                            ? (entry) =>
+                                  // A height or width is a size, not a space: it keeps its name.
+                                  /height|width/.test(entry.property)
+                                      ? undefined
+                                      : spacingStepUtils.getStep(
+                                            entry.role,
+                                            spacingStepUtils.getDimension(
+                                                entry.property,
+                                            ),
+                                        )
+                            : undefined,
+                        pxOf:
+                            element == null
+                                ? undefined
+                                : (entry) =>
+                                      roleInspectorUtils.getSpacingPx(
+                                          element,
+                                          entry,
+                                      ),
+                    });
 
                     return (
                         <div className="flex flex-col" key={layer}>

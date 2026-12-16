@@ -11,8 +11,13 @@ import {
     roleInspectorControlName,
     useRoleInspector,
 } from '../../hooks/useRoleInspector';
+import {
+    spacingOverlayControlName,
+    useSpacingOverlay,
+} from '../../hooks/useSpacingOverlay';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
 import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
+import { SpacingOverlayLazy } from '../spacingOverlay/lazySpacingOverlay';
 import { DebugPanelControl } from './debugPanelControl';
 import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
@@ -20,6 +25,9 @@ import { WorkspaceRegistryControls } from './workspaceRegistryControls';
 // users.
 import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/nextTypographyFonts.css';
 import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview/index.css';
+
+// Name of the Spacing select of useTokenPreview.
+const spacingPreviewControlName = 'tokenPreview:spacing';
 
 const groupOrder: Record<string, number> = {
     Global: 0,
@@ -34,6 +42,7 @@ export const DebugPanel: React.FC = () => {
     useAddressImpersonation();
     useTokenPreview();
     const isRoleInspectorOn = useRoleInspector();
+    const isSpacingOverlayOn = useSpacingOverlay();
     const { t } = useTranslations();
     const { snapshot: featureFlagsSnapshot, setOverride } = useFeatureFlags();
 
@@ -99,11 +108,21 @@ export const DebugPanel: React.FC = () => {
             {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
             <div className="flex flex-col gap-2">
                 {groupedControls[group]
-                    ?.toSorted(
-                        (left, right) =>
-                            Number(right.name === roleInspectorControlName) -
-                            Number(left.name === roleInspectorControlName),
-                    )
+                    ?.map((control, index) => ({
+                        control,
+                        // "Show roles" leads its group; "Show spacing" follows the Spacing preview it visualises.
+                        rank:
+                            control.name === roleInspectorControlName
+                                ? -1
+                                : control.name === spacingOverlayControlName
+                                  ? (groupedControls[group]?.findIndex(
+                                        ({ name }) =>
+                                            name === spacingPreviewControlName,
+                                    ) ?? index) + 0.5
+                                  : index,
+                    }))
+                    .toSorted((left, right) => left.rank - right.rank)
+                    .map(({ control }) => control)
                     .map((control) => (
                         <Fragment key={control.name}>
                             <DebugPanelControl control={control} />
@@ -129,6 +148,7 @@ export const DebugPanel: React.FC = () => {
     return (
         <>
             {isRoleInspectorOn && <RoleInspectorLazy />}
+            {isSpacingOverlayOn && <SpacingOverlayLazy />}
             <Button
                 className="fixed right-4.5 bottom-18"
                 data-debug-panel=""

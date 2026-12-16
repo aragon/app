@@ -7,6 +7,10 @@ export interface IRoleInspectorLabelProps {
      */
     roles: IElementRoles;
     /**
+     * Element the roles belong to, to show the values its spacing roles render.
+     */
+    element?: Element;
+    /**
      * Box of the hovered element in the viewport, in px.
      */
     targetRect: Pick<DOMRect, 'top' | 'bottom' | 'left'>;
