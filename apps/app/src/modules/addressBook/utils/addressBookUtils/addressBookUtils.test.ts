@@ -403,9 +403,11 @@ describe('addressBookUtils.buildPickerGroups', () => {
     // The field filters by network and by what is typed before it caps the list: a name past any cut could not be found.
     it('gives every name of a workspace, however many', () => {
         const count = 250;
+        // Past the reserved addresses (the zero address, OSx's flags), which are never listed.
+        const first = 0x1000;
         const many = Array.from({ length: count }, (_, index) =>
             alias({
-                address: `0x${(index + 1).toString(16).padStart(40, '0')}`,
+                address: `0x${(index + first).toString(16).padStart(40, '0')}`,
                 name: `Name ${index.toString().padStart(3, '0')}`,
             }),
         );
@@ -415,7 +417,7 @@ describe('addressBookUtils.buildPickerGroups', () => {
 
         expect(group?.rows).toHaveLength(count);
         expect(group?.rows[0]?.address).toEqual(
-            `0x${(1).toString(16).padStart(40, '0')}`,
+            `0x${first.toString(16).padStart(40, '0')}`,
         );
     });
 
