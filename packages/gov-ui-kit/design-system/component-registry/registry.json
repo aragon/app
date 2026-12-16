@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "109b4289318ef2651d4336935ebde91ab4e9f5f0",
+            "commit": "2d801ec6ed8e1b24d4cd339af0cdd0b6e998b633",
             "dirty": [],
             "sourceVersion": "3.2.0",
             "entrypoints": {
@@ -3908,7 +3908,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "24f3cd938139e9dfcd6f3cd8ecbb22a783d8344105d9f1e55a35787b6dcd1245"
+                "sha256": "87836acd01bfd5c8bb73d97ff840fdaef86e2ebe42a128b5caa85033f3f3f5ee"
             },
             "props": [],
             "stories": [],
