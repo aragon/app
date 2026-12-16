@@ -44,8 +44,8 @@ class TokenPreviewUtils {
             attribute: 'typography',
             cookieName: 'aragon.debug.typographyPreview',
             label: 'Typography',
-            modes: ['next', 'next-v2'],
-            labels: { 'next-v2': 'Next v2' },
+            modes: ['next', 'next-v2', 'next-v3-sio'],
+            labels: { 'next-v2': 'Next v2', 'next-v3-sio': 'Next v3 sio' },
         },
         {
             attribute: 'spacing',

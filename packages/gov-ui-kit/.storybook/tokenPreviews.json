@@ -22,10 +22,12 @@
         "icon": "paragraph",
         "modes": [
             "next",
-            "next-v2"
+            "next-v2",
+            "next-v3-sio"
         ],
         "labels": {
-            "next-v2": "Next v2"
+            "next-v2": "Next v2",
+            "next-v3-sio": "Next v3 sio"
         }
     },
     {

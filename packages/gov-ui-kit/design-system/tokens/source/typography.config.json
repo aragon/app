@@ -34,6 +34,17 @@
                     "type.exception.*--*": "type.role.$1"
                 },
                 "--guk-type-numeric: tabular-nums;"
+            ],
+            ":root[data-typography=\"next-v3-sio\"], [data-typography=\"next-v3-sio\"]": [
+                "modes/typography.next.tokens.json",
+                "modes/typography.next-v3-sio.tokens.json",
+                {
+                    "type.exception.supporting--body-size": "type.role.body",
+                    "type.exception.caption--definition-description": "type.role.body-compact",
+                    "type.exception.*--*": "type.role.$1"
+                },
+                "--guk-type-numeric: tabular-nums;",
+                "--font-sans: \"Inter Display\", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";"
             ]
         }
     }
