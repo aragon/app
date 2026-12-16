@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "4c06cc72831c84d2d971f86549e4f504f25e1a71",
+            "commit": "0ec2f77cd0dab9782eca69a9415c7eb1cd44cd21",
             "dirty": [],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -17689,7 +17689,7 @@
                 "repository": "kit",
                 "path": "src/core/components/listbox/listboxMenu.tsx",
                 "line": 8,
-                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
             },
             "props": [],
             "stories": [],
@@ -17698,7 +17698,7 @@
                     "repository": "kit",
                     "path": "src/core/components/listbox/listboxMenu.test.tsx",
                     "line": 1,
-                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
                 }
             ],
             "docs": [],
@@ -24530,14 +24530,14 @@
                 "repository": "kit",
                 "path": "src/core/components/listbox/listboxMenu.tsx",
                 "line": 45,
-                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/listbox/listboxMenu.tsx",
                     "line": 8,
-                    "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+                    "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
                 }
             ],
             "stories": [],
@@ -24546,7 +24546,7 @@
                     "repository": "kit",
                     "path": "src/core/components/listbox/listboxMenu.test.tsx",
                     "line": 1,
-                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
                 }
             ],
             "docs": [],
@@ -24589,7 +24589,7 @@
                 "repository": "kit",
                 "path": "src/core/components/listbox/listboxMenu.tsx",
                 "line": 6,
-                "sha256": "a81abf1c4409c898f2428c94a8194a231ad7f09aa81e275098d182243af3effc"
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
             },
             "props": [],
             "stories": [],
@@ -24598,7 +24598,7 @@
                     "repository": "kit",
                     "path": "src/core/components/listbox/listboxMenu.test.tsx",
                     "line": 1,
-                    "sha256": "0055e2903a011c920a002b34400fba268c463e5dd0ce653f195070fc4ee421ef"
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
                 }
             ],
             "docs": [],
