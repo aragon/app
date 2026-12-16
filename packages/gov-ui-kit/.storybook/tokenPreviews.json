@@ -35,12 +35,14 @@
         "modes": [
             "new",
             "looser",
-            "compact"
+            "compact",
+            "simple-sio"
         ],
         "labels": {
             "new": "Next – Normal",
             "looser": "Next – Loose",
-            "compact": "Next – Compact"
+            "compact": "Next – Compact",
+            "simple-sio": "Simple sio"
         }
     }
 ]

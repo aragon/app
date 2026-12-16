@@ -287,6 +287,7 @@ const previewModes = (dir, file = 'colors') =>
     );
 const NEXT = ':root[data-theme="next"], [data-theme="next"]';
 const NEXT_V2 = ':root[data-theme="next-v2"], [data-theme="next-v2"]';
+const NEXT_V3_SIO = ':root[data-theme="next-v3-sio"], [data-theme="next-v3-sio"]';
 const NEXT_TYPOGRAPHY = ':root[data-typography="next"], [data-typography="next"]';
 
 test('in a mode, an exception follows its role by the rule, and a CSS line is written as is', (context) => {
@@ -317,12 +318,16 @@ test('a mode override adds exactly its declaration to its mode in the preview', 
         ['--guk-bg-surface-primary: #112233;'],
     );
     assert.equal(after[NEXT].length, before[NEXT].length + 1);
-    // Next v2 is Next with its own overrides on top, so it inherits the change; every other mode stays the same.
-    assert.deepEqual(
-        after[NEXT_V2].filter((line) => !before[NEXT_V2].includes(line)),
-        ['--guk-bg-surface-primary: #112233;'],
-    );
-    assert.deepEqual({ ...after, [NEXT]: [], [NEXT_V2]: [] }, { ...before, [NEXT]: [], [NEXT_V2]: [] });
+    // Next v2 and Next v3 sio are Next with their own overrides on top, so they inherit the change; every other mode
+    // stays the same.
+    for (const mode of [NEXT_V2, NEXT_V3_SIO]) {
+        assert.deepEqual(
+            after[mode].filter((line) => !before[mode].includes(line)),
+            ['--guk-bg-surface-primary: #112233;'],
+        );
+    }
+    const inheriting = { [NEXT]: [], [NEXT_V2]: [], [NEXT_V3_SIO]: [] };
+    assert.deepEqual({ ...after, ...inheriting }, { ...before, ...inheriting });
 });
 
 test('a token a mode leaves at its default value is not written', (context) => {
