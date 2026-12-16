@@ -1758,7 +1758,7 @@
                     "org.aragon.sio": {
                         "step": {
                             "x": "inset-lg",
-                            "y": "inset-md"
+                            "y": "inset-lg"
                         }
                     }
                 },
@@ -1779,13 +1779,13 @@
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -1842,7 +1842,7 @@
                     "org.aragon.sio": {
                         "step": {
                             "x": "inset-lg",
-                            "y": "inset-md"
+                            "y": "inset-lg"
                         }
                     }
                 },
@@ -1863,13 +1863,13 @@
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -1918,7 +1918,7 @@
                     "org.aragon.sio": {
                         "step": {
                             "x": "inset-lg",
-                            "y": "inset-xl"
+                            "y": "inset-lg"
                         }
                     }
                 },
@@ -1939,13 +1939,13 @@
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 24,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 24,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -2075,6 +2075,44 @@
                     }
                 },
                 "x": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-surface--24-48": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "inset-lg",
+                            "y": "inset-lg"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
                     "base": {
                         "$value": {
                             "value": 16,
@@ -2219,6 +2257,44 @@
                     }
                 }
             },
+            "inset-tight--fixed-10": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "inset-sm",
+                            "y": "inset-sm"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-tight--fixed-4": {
                 "$extensions": {
                     "org.aragon.sio": {
@@ -2262,7 +2338,7 @@
                     "org.aragon.sio": {
                         "step": {
                             "x": "inset-sm",
-                            "y": "inset-xs"
+                            "y": "inset-sm"
                         }
                     }
                 },
@@ -2283,13 +2359,13 @@
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 4,
+                            "value": 8,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 4,
+                            "value": 8,
                             "unit": "px"
                         }
                     }
@@ -2503,6 +2579,27 @@
                 "md": {
                     "$value": {
                         "value": 16,
+                        "unit": "px"
+                    }
+                }
+            },
+            "gap-group--24-12": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "value": "gap-lg"
+                        }
+                    }
+                },
+                "base": {
+                    "$value": {
+                        "value": 24,
+                        "unit": "px"
+                    }
+                },
+                "md": {
+                    "$value": {
+                        "value": 24,
                         "unit": "px"
                     }
                 }
@@ -2971,6 +3068,44 @@
                     }
                 }
             },
+            "inset-nav--6-8": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "inset-sm",
+                            "y": "inset-sm"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-nav--fixed-16": {
                 "$extensions": {
                     "org.aragon.sio": {
@@ -3188,6 +3323,105 @@
                     "md": {
                         "$value": {
                             "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--20-48": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "y": "layout-region"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 32,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--24-0": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "layout-margin",
+                            "y": "layout-region"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 32,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 40,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--24-48": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "layout-margin",
+                            "y": "layout-region"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 16,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 32,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 40,
                             "unit": "px"
                         }
                     }
@@ -3633,6 +3867,44 @@
                     "org.aragon.sio": {
                         "step": {
                             "y": "inset-xs"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 4,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 4,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-tight--fixed-3": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "x": "inset-xs",
+                            "y": "inset-xs"
+                        }
+                    }
+                },
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 4,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 4,
+                            "unit": "px"
                         }
                     }
                 },

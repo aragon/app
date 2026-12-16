@@ -127,8 +127,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                     <button
                         aria-expanded={isDialogOpen}
                         aria-haspopup="dialog"
-                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the workspace avatar button and the overlap of the stacked chevrons
-                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-lg border border-surface-default bg-surface-default py-1.5 pr-control-sm--8-12 pl-1.5 text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl md:py-2 md:pl-2"
+                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-lg border border-surface-default bg-surface-default py-inset-nav--6-8 pr-control-sm--8-12 pl-inset-nav--6-8 text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl"
                         onClick={() => handleDialogOpenChange(true)}
                         type="button"
                     >

@@ -105,8 +105,7 @@ export const LandingPage: React.FC = () => {
             className="grid min-h-dvh grid-rows-[auto_auto] overflow-x-hidden bg-surface-primary text-surface-primary md:h-dvh md:grid-cols-2 md:grid-rows-1 md:overflow-hidden"
             data-ftue-landing=""
         >
-            {/* biome-ignore lint/plugin/noPrimitiveSpacing: landing gutters at the viewport edges: no role has them */}
-            <section className="flex flex-col items-center gap-section px-6 pt-6 pb-5 text-center md:items-stretch md:justify-between md:px-12 md:py-12 md:text-left xl:px-[72px]">
+            <section className="flex flex-col items-center gap-section px-inset-page--24-48 pt-inset-page--24-48 pb-inset-page--20-48 text-center md:items-stretch md:justify-between md:text-left xl:px-inset-page--fixed-72">
                 <AragonLogo size="md" />
 
                 <div className="flex w-full max-w-[560px] flex-col items-center gap-section--24-32 md:items-start">
@@ -190,8 +189,7 @@ export const LandingPage: React.FC = () => {
                 </footer>
             </section>
 
-            {/* biome-ignore lint/plugin/noPrimitiveSpacing: landing gutters at the viewport edges: no role has them */}
-            <section className="relative flex flex-col items-center justify-start gap-section overflow-hidden bg-brand-solid px-6 pt-6 md:min-h-0 md:items-start md:justify-center md:px-0 md:pt-0 md:pl-12 xl:pl-[72px]">
+            <section className="relative flex flex-col items-center justify-start gap-section overflow-hidden bg-brand-solid pt-inset-page--24-0 pr-inset-page--24-0 pl-inset-page--24-48 md:min-h-0 md:items-start md:justify-center xl:pl-inset-page--fixed-72">
                 <Image
                     alt=""
                     aria-hidden="true"

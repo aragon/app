@@ -165,6 +165,18 @@ describe('spacingOverlay utils', () => {
             ]);
         });
 
+        it('follows the visual order, not the document order', () => {
+            const regions = spacingOverlayUtils.getGapRegions(
+                gap,
+                rect(0, 0, 232, 20),
+                [rect(116, 0, 100, 20), rect(0, 0, 100, 20)],
+            );
+
+            expect(regions).toEqual([
+                expect.objectContaining({ rect: rect(100, 0, 16, 20), px: 16 }),
+            ]);
+        });
+
         it('draws row gaps of a vertical stack, and only the axis the class sets', () => {
             const children = [rect(0, 0, 100, 20), rect(0, 28, 100, 20)];
 

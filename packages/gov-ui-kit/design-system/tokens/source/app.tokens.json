@@ -2323,6 +2323,20 @@
                     }
                 }
             },
+            "gap-group--24-12": {
+                "base": {
+                    "$value": {
+                        "value": 24,
+                        "unit": "px"
+                    }
+                },
+                "md": {
+                    "$value": {
+                        "value": 12,
+                        "unit": "px"
+                    }
+                }
+            },
             "gap-group--fixed-12": {
                 "base": {
                     "$value": {
@@ -2633,6 +2647,36 @@
                     }
                 }
             },
+            "inset-nav--6-8": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 6,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 6,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-nav--fixed-16": {
                 "x": {
                     "base": {
@@ -2791,6 +2835,82 @@
                     }
                 }
             },
+            "inset-page--20-48": {
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 20,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--24-0": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--24-48": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-page--40-48": {
                 "y": {
                     "base": {
@@ -2866,6 +2986,22 @@
                     "md": {
                         "$value": {
                             "value": 40,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-page--fixed-72": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 72,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 72,
                             "unit": "px"
                         }
                     }
@@ -3142,6 +3278,36 @@
                     "md": {
                         "$value": {
                             "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-tight--fixed-3": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 3,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 3,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 3,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 3,
                             "unit": "px"
                         }
                     }

@@ -158,8 +158,7 @@ export const LayoutWorkspaceContent: React.FC<ILayoutWorkspaceContentProps> = (
     if (isInstallingDemo) {
         return (
             <LayoutSidebar navigation={null}>
-                {/* biome-ignore lint/plugin/noPrimitiveSpacing: loading placeholder, 80 px above and below the spinner */}
-                <div className="flex grow items-center justify-center py-20">
+                <div className="flex grow items-center justify-center py-inset-page--fixed-80">
                     <Spinner size="lg" variant="neutral" />
                 </div>
             </LayoutSidebar>

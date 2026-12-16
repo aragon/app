@@ -1498,6 +1498,36 @@
                     }
                 }
             },
+            "inset-surface--24-48": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 24,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 48,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "inset-surface-flat--8-12": {
                 "y": {
                     "base": {
@@ -1587,6 +1617,36 @@
                     "md": {
                         "$value": {
                             "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "inset-tight--fixed-10": {
+                "x": {
+                    "base": {
+                        "$value": {
+                            "value": 10,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 10,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 10,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 10,
                             "unit": "px"
                         }
                     }

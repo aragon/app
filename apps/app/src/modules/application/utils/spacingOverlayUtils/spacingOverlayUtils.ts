@@ -254,7 +254,7 @@ class SpacingOverlayUtils {
     };
 
     /**
-     * Regions of the gaps between the children of a container, from their rectangles in document order: a column gap
+     * Regions of the gaps between the children of a container, from their rectangles in visual order: a column gap
      * between neighbours on one line, a row gap across the container between two lines (flex wrap, grid rows, a
      * vertical stack).
      */
@@ -271,12 +271,15 @@ class SpacingOverlayUtils {
             }
         };
 
-        const [first] = children;
+        // Visual order, not document order (`order-*`, grid placement, reversed flex): lines top to bottom, each
+        // left to right.
+        const ordered = this.sortVisually(children);
+        const [first] = ordered;
         let lineBottom = first == null ? 0 : first.y + first.height;
 
-        for (let index = 1; index < children.length; index++) {
-            const previous = children[index - 1];
-            const current = children[index];
+        for (let index = 1; index < ordered.length; index++) {
+            const previous = ordered[index - 1];
+            const current = ordered[index];
             const previousRight = previous.x + previous.width;
             const currentBottom = current.y + current.height;
             const top = Math.max(previous.y, current.y);
@@ -481,6 +484,32 @@ class SpacingOverlayUtils {
         );
     };
 
+    private readonly sortVisually = (rects: ISpacingRect[]): ISpacingRect[] => {
+        const lines: { top: number; bottom: number; rects: ISpacingRect[] }[] =
+            [];
+        for (const rect of rects.toSorted((left, right) => left.y - right.y)) {
+            const bottom = rect.y + rect.height;
+            const line = lines.find(
+                (item) =>
+                    Math.min(item.bottom, bottom) - Math.max(item.top, rect.y) >
+                    0.5,
+            );
+            if (line == null) {
+                lines.push({ top: rect.y, bottom, rects: [rect] });
+            } else {
+                line.rects.push(rect);
+                line.top = Math.min(line.top, rect.y);
+                line.bottom = Math.max(line.bottom, bottom);
+            }
+        }
+
+        return lines
+            .toSorted((left, right) => left.top - right.top)
+            .flatMap((line) =>
+                line.rects.toSorted((left, right) => left.x - right.x),
+            );
+    };
+
     private readonly getVariantWeight = (className: string): number => {
         const variant = className.split(':').at(-2);
 
@@ -499,9 +528,14 @@ class SpacingOverlayUtils {
     };
 
     // The in-flow children laid out by the container, in document order.
+    // A `display: contents` wrapper has no box: its children are laid out by the container, so they count instead.
     private readonly getChildRects = (element: Element): ISpacingRect[] =>
-        [...element.children].flatMap((child) => {
+        [...element.children].flatMap((child): ISpacingRect[] => {
             const { position, display } = getComputedStyle(child);
+            if (display === 'contents') {
+                return this.getChildRects(child);
+            }
+
             const box = child.getBoundingClientRect();
 
             return position === 'absolute' ||
