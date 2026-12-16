@@ -45,6 +45,7 @@ export const plausibleAnalyticsEventNames = [
     'address_book_contact_edit',
     'address_book_contact_remove',
     'workspace_export',
+    'workspace_delete',
 ] as const;
 
 export type PlausibleAnalyticsEventName =

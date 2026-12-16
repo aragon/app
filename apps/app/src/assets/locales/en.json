@@ -5162,6 +5162,29 @@
             "heading": "No names yet",
             "description": "Add a name to see it instead of an address."
           }
+        },
+        "delete": {
+          "title": "Delete workspace",
+          "description": "Deletes this workspace from this browser, including its account list and contact list. The accounts themselves aren’t affected.",
+          "action": "Delete workspace"
+        }
+      },
+      "workspaceDeleteExportDialog": {
+        "title": "Export before deleting?",
+        "description": "This workspace exists only in this browser. Exporting it gives you a copy you can import later or send to another device.",
+        "error": "Could not export. Try again.",
+        "action": {
+          "export": "Export and continue",
+          "skip": "Skip"
+        }
+      },
+      "workspaceDeleteConfirmDialog": {
+        "title": "Delete {{name}}?",
+        "description": "This workspace will be deleted from this browser. This action cannot be undone.",
+        "error": "Could not delete. Try again.",
+        "action": {
+          "delete": "Delete workspace",
+          "cancel": "Cancel"
         }
       },
       "workspaceEditDetailsDialog": {
