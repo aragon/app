@@ -103,17 +103,20 @@ class TransferActionUtils {
     };
 
     /**
-     * The transfer action as shown before it is committed: with the call it commits to, or an empty one while it
-     * can't be built. For display only, never written back to the form.
+     * The transfer action as shown before it is committed: with the call it commits to, or, while it can't be built,
+     * no call yet but always a transfer. For display only, never written back to the form.
      */
     withTransferCall = <TAction extends ITransferActionData>(
         action: TAction,
     ): TAction & ITransferCall => {
-        // A native transfer that can't be built yet still has no calldata, so its header reads as a native send.
-        const isNative = action.asset?.token.address === zeroAddress;
+        // A transfer that can't be built yet keeps its header a transfer: with no token or the native one it has no
+        // calldata, so it reads as a native send; with a token it names that token's contract, with no calldata yet.
+        const token = action.asset?.token;
+        const isTokenTransfer = token != null && token.address !== zeroAddress;
         const call = this.buildTransferCall(action) ?? {
             ...this.emptyCall,
-            data: isNative ? '0x' : '',
+            to: isTokenTransfer ? token.address : '',
+            data: isTokenTransfer ? '' : '0x',
         };
         const isTokenCall = call.data !== '0x' && call.data !== '';
         const parameters = isTokenCall

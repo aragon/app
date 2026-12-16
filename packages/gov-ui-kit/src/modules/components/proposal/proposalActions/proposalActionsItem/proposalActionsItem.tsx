@@ -85,6 +85,8 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
     // value", for the view modes: a native transfer has no decoded view.
     const isNativeSend = action.data === '0x' && !action.inputData?.parameters.length;
     const isNativeTransfer = isNativeSend && isSendingValue;
+    // A send with no value set yet, such as a transfer whose token is not picked: titled as a plain transfer.
+    const isUnsetSend = isNativeSend && action.value.trim() === '';
     // The selector of a contract call: the first 4 bytes of its calldata, what is signed.
     const functionSelector = /^0x[0-9a-fA-F]{8}/.test(action.data) ? action.data.slice(0, 10).toLowerCase() : undefined;
     const supportsDecodedView = isAbiAvailable && !isRawCalldataAction && !isNativeTransfer;
@@ -174,7 +176,7 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
                 {isNativeSend ? (
                     // No function, selector or contract: the recipient and the amount are in the body.
                     <p className="type-title-item--picker-row text-surface-primary">
-                        {copy.proposalActionsItem.nativeTransfer}
+                        {isUnsetSend ? copy.proposalActionsItem.transfer : copy.proposalActionsItem.nativeTransfer}
                     </p>
                 ) : (
                     <SmartContractFunctionDataListItem.Structure

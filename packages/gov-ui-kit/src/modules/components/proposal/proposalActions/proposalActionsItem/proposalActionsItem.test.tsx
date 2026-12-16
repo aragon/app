@@ -96,6 +96,17 @@ describe('<ProposalActionsItem /> component', () => {
         expect(screen.queryByText(/^0x[0-9a-f]{8}$/)).not.toBeInTheDocument();
     });
 
+    it('titles a send with no value set yet as a plain transfer', () => {
+        const action = generateProposalAction({
+            data: '0x',
+            value: '',
+            inputData: { function: 'transfer', contract: '', parameters: [] },
+        });
+        render(createTestComponent({ action }));
+        expect(screen.getByText(modulesCopy.proposalActionsItem.transfer)).toBeInTheDocument();
+        expect(screen.queryByText(modulesCopy.proposalActionsItem.nativeTransfer)).not.toBeInTheDocument();
+    });
+
     it('shows the selector of a contract call in lowercase, whatever the case of its calldata', () => {
         const action = generateProposalAction({ data: '0xA9059CBB00' });
         render(createTestComponent({ action }));

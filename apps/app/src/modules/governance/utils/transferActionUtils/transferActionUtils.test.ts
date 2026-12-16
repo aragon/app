@@ -298,10 +298,10 @@ describe('transferActionUtils', () => {
             );
         });
 
-        it('shows an empty call, not an old one, when the transfer cannot be built', () => {
+        it('shows no old call when the transfer cannot be built, only the token it will call', () => {
             const shown = transferActionUtils.withTransferCall(
                 transferAction({
-                    to: tokenAddress,
+                    to: recipient,
                     value: '7',
                     data: '0xa9059cbb',
                     receiver: { address: 'bob' },
@@ -309,7 +309,21 @@ describe('transferActionUtils', () => {
             );
 
             expect(shown).toEqual(
-                expect.objectContaining({ to: '', value: '', data: '' }),
+                expect.objectContaining({
+                    to: tokenAddress,
+                    value: '',
+                    data: '',
+                }),
+            );
+        });
+
+        it('keeps no calldata (0x) for a transfer with no token picked yet, so it shows as a transfer', () => {
+            const shown = transferActionUtils.withTransferCall(
+                transferAction({ asset: undefined }) as never,
+            );
+
+            expect(shown).toEqual(
+                expect.objectContaining({ to: '', value: '', data: '0x' }),
             );
         });
 

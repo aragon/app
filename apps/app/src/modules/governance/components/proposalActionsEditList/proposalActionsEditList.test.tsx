@@ -313,6 +313,32 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
         },
     );
 
+    it('titles a transfer with no token picked yet "Transfer", not a call to an unknown contract', () => {
+        render(<FormHost />);
+        act(() => list.handleAddAction([newTransfer()]));
+
+        expect(screen.getByText('Transfer')).toBeInTheDocument();
+        expect(
+            screen.queryByText('Unverified contract'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows an ERC-20 transfer that cannot be built yet as a transfer of its token', () => {
+        render(<FormHost />);
+        addTransfer();
+        fill(0, { receiver: '', amount: '', asset: erc20Asset });
+
+        expect(
+            screen.queryByText('Unverified contract'),
+        ).not.toBeInTheDocument();
+        expect(screen.getByText('transfer')).toBeInTheDocument();
+        // The header names the token's contract, not an empty address.
+        expect(screen.getByRole('link')).toHaveAttribute(
+            'href',
+            expect.stringContaining(tokenAddress),
+        );
+    });
+
     it('shows no call for a transfer that cannot be built yet, rather than an old one', async () => {
         const user = userEvent.setup();
         render(<FormHost />);
