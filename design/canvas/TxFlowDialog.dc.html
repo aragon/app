@@ -29,7 +29,7 @@ body{margin:0}
         <x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" status="DRAFT" title="{{summary.title}}" summary="{{summary.summary}}" publisher="{{publisher}}"></x-import>
       </sc-if>
       <sc-if value="{{showDao}}" hint-placeholder-val="{{no}}">
-        <x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="{{summary.name}}" description="{{summary.description}}" network="{{summary.network}}"></x-import>
+        <x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="{{summary.name}}" description="{{summary.description}}" network="{{summary.network}}" address="{{summary.address}}" logo-src="{{summary.logoSrc}}"></x-import>
       </sc-if>
       <ul class="tx-steps">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="5">
@@ -49,7 +49,7 @@ body{margin:0}
             <sc-if value="{{row.wallet}}" hint-placeholder-val="{{no}}">
               <div class="tx-step__addon">
                 <p class="tx-step__addon-label">Wallet</p>
-                <x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_WALLET" size="md" class-name="text-surface-disabled"></x-import>
+                <x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_WALLET" size="md" class-name="icon-surface-default"></x-import>
               </div>
             </sc-if>
             <sc-if value="{{row.details}}" hint-placeholder-val="{{no}}">
@@ -81,7 +81,7 @@ body{margin:0}
 //                      "Done"). Default: "View DAO" if the title mentions a DAO, "View proposal" for proposal/vote, else "Done".
 //   summary            optional object drawn above the steps like the dialog `children` in the app:
 //                      { type: 'vote', proposalId, proposalTitle, voteIndicator: 'yes'|'no'|'abstain', voteIndicatorDescription }
-//                      or { type: 'proposal', title, summary } or { type: 'dao', name, description, network }.
+//                      or { type: 'proposal', title, summary } or { type: 'dao', name, description, network, address?, logoSrc? } (DaoDataListItem.Structure).
 //   simulateRejection  bool (tweak): the wallet rejects the signature -> "Rejected by wallet" and primary "Resend to wallet".
 //                      Retry repeats it while the tweak is on; switch it off and retry to reach success.
 //   onClose            function, called by Close, Escape and a click on the overlay. (Without it the part resets itself.)

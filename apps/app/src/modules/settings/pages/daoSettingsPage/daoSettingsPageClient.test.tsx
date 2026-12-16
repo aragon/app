@@ -1,13 +1,28 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import * as NextNavigation from 'next/navigation';
+import { CapitalFlowDialogId } from '@/modules/capitalFlow/constants/capitalFlowDialogId';
+import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
+import * as usePermissionCheckGuardModule from '@/modules/governance/hooks/usePermissionCheckGuard';
 import * as DaoService from '@/shared/api/daoService';
-import { PluginInterfaceType } from '@/shared/api/daoService';
+import {
+    type IDaoPolicy,
+    Network,
+    PluginInterfaceType,
+    PolicyInterfaceType,
+    PolicyStrategyType,
+} from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import * as UseDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
+    generateDialogContext,
     generateFilterComponentPlugin,
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
@@ -55,6 +70,7 @@ describe('<DaoSettingsPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IDaoSettingsPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoSettingsPageClientProps = {
             daoId: 'test',
@@ -65,7 +81,9 @@ describe('<DaoSettingsPageClient /> component', () => {
             <GukModulesProvider>
                 <FeatureFlagsProvider>
                     <DialogProvider>
-                        <DaoSettingsPageClient {...completeProps} />
+                        <DaoRouteContext.Provider value={route}>
+                            <DaoSettingsPageClient {...completeProps} />
+                        </DaoRouteContext.Provider>
                     </DialogProvider>
                 </FeatureFlagsProvider>
             </GukModulesProvider>
@@ -145,5 +163,186 @@ describe('<DaoSettingsPageClient /> component', () => {
         expect(
             screen.queryByText(/daoSettingsPage.main.title/),
         ).not.toBeInTheDocument();
+    });
+    describe('links into the account pages', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const network = Network.ETHEREUM_MAINNET;
+        const workspaceRoute: DaoRoute = {
+            kind: 'workspace',
+            ws: 'abc',
+            scope: 'scope-id',
+        };
+        const legacyBase = `/dao/${network}/${daoAddress.toLowerCase()}`;
+        const workspaceBase = `/account/${network}/${daoAddress}`;
+        const selection = '?ws=abc&scope=scope-id';
+
+        const process = generateDaoPlugin({
+            interfaceType: PluginInterfaceType.MULTISIG,
+            address: '0x123',
+            slug: 'multisig',
+        });
+        const policy: IDaoPolicy = {
+            address: '0x0000000000000000000000000000000000000042',
+            interfaceType: PolicyInterfaceType.ROUTER,
+            strategy: { type: PolicyStrategyType.ROUTER },
+            release: '1',
+            build: '1',
+            blockTimestamp: 0,
+            transactionHash: '0x1',
+        };
+
+        const useDaoPoliciesSpy = jest.spyOn(DaoService, 'useDaoPolicies');
+        const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
+        const usePermissionCheckGuardSpy = jest.spyOn(
+            usePermissionCheckGuardModule,
+            'usePermissionCheckGuard',
+        );
+        const useDialogContextSpy = jest.spyOn(
+            dialogProvider,
+            'useDialogContext',
+        );
+        const push = jest.fn();
+        const open = jest.fn();
+
+        beforeEach(() => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: daoAddress.toLowerCase(),
+                        network,
+                        version: '1.4.0',
+                    }),
+                }),
+            );
+            hasSupportedPluginsSpy.mockReturnValue(true);
+            useDaoPluginsSpy.mockReturnValue([
+                generateFilterComponentPlugin({ uniqueId: '1', meta: process }),
+            ]);
+            useDaoPoliciesSpy.mockReturnValue(
+                generateReactQueryResultSuccess({ data: [policy] }),
+            );
+            useRouterSpy.mockReturnValue({
+                push,
+            } as unknown as AppRouterInstance);
+            // The guard lets the flow through, as for a member allowed to create proposals.
+            usePermissionCheckGuardSpy.mockReturnValue({
+                check: ({ onSuccess }: { onSuccess?: () => void }) =>
+                    onSuccess?.(),
+                result: true,
+            } as unknown as ReturnType<
+                typeof usePermissionCheckGuardModule.usePermissionCheckGuard
+            >);
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+        });
+
+        afterEach(() => {
+            useDaoPoliciesSpy.mockReset();
+            useRouterSpy.mockReset();
+            usePermissionCheckGuardSpy.mockReset();
+            useDialogContextSpy.mockReset();
+            push.mockReset();
+            open.mockReset();
+        });
+
+        const getHrefs = () =>
+            screen
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href'));
+
+        // Runs the "get started" action of the details dialog the section action opens.
+        const startFlow = async (
+            actionLabel: RegExp,
+            dialogId: string,
+        ): Promise<void> => {
+            await userEvent.click(
+                screen.getByRole('button', { name: actionLabel }),
+            );
+            const [, options] = open.mock.calls.find(
+                ([id]) => id === dialogId,
+            )!;
+            options.params.onActionClick();
+        };
+
+        it('links the processes and policies to the DAO pages on a DAO route', () => {
+            render(createTestComponent({ isAutomationEnabled: true }));
+
+            expect(getHrefs()).toEqual(
+                expect.arrayContaining([
+                    `${legacyBase}/settings/multisig`,
+                    `${legacyBase}/settings/automations/${policy.address}`,
+                ]),
+            );
+        });
+
+        it('links the processes and policies to the workspace account pages inside a workspace', () => {
+            render(
+                createTestComponent(
+                    { isAutomationEnabled: true },
+                    workspaceRoute,
+                ),
+            );
+
+            expect(getHrefs()).toEqual(
+                expect.arrayContaining([
+                    `${workspaceBase}/settings/multisig${selection}`,
+                    `${workspaceBase}/settings/automations/${policy.address}${selection}`,
+                ]),
+            );
+        });
+
+        it('opens the create-process wizard of the DAO on a DAO route', async () => {
+            render(createTestComponent());
+            await startFlow(
+                /main\.governanceAction/,
+                CreateDaoDialogId.CREATE_PROCESS_DETAILS,
+            );
+
+            expect(push).toHaveBeenCalledWith(
+                `${legacyBase}/create/0x123/process`,
+            );
+        });
+
+        it('opens the create-process wizard of the workspace account inside a workspace', async () => {
+            render(createTestComponent(undefined, workspaceRoute));
+            await startFlow(
+                /main\.governanceAction/,
+                CreateDaoDialogId.CREATE_PROCESS_DETAILS,
+            );
+
+            expect(push).toHaveBeenCalledWith(
+                `${workspaceBase}/create/0x123/process${selection}`,
+            );
+        });
+
+        it('opens the create-policy wizard of the DAO on a DAO route', async () => {
+            render(createTestComponent({ isAutomationEnabled: true }));
+            await startFlow(
+                /main\.automationAction/,
+                CapitalFlowDialogId.CREATE_POLICY_DETAILS,
+            );
+
+            expect(push).toHaveBeenCalledWith(
+                `${legacyBase}/create/0x123/policy`,
+            );
+        });
+
+        it('opens the create-policy wizard of the workspace account inside a workspace', async () => {
+            render(
+                createTestComponent(
+                    { isAutomationEnabled: true },
+                    workspaceRoute,
+                ),
+            );
+            await startFlow(
+                /main\.automationAction/,
+                CapitalFlowDialogId.CREATE_POLICY_DETAILS,
+            );
+
+            expect(push).toHaveBeenCalledWith(
+                `${workspaceBase}/create/0x123/policy${selection}`,
+            );
+        });
     });
 });

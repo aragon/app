@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add accounts dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-description="Add accounts to this workspace">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Add accounts" description="Safes and Aragon DAOs your wallet created or belongs to." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col gap-group pb-group">
+    <dc-import name="WsAccountPicker" selected="{{selected}}" extra="{{kept}}" in-workspace="{{inWorkspace}}" framed="{{no}}" show-create="{{no}}" on-change="{{pick}}" on-created="{{keep}}" hint-size="100%,600px"></dc-import>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+<dc-import name="WsCreateAccountDialog" open="{{createOpen}}" on-close="{{closeCreate}}" on-created="{{created}}" hint-size="1px,1px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"added":{"editor":null},"workspaceAccounts":{"editor":null},"onClose":{"editor":null},"onAdd":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// WsAddAccountsDialog: "Add account" in the workspace account menu (apps/app: modules/workspace/dialogs/workspaceAddAccountsDialog,
+// components/workspaceAccountSelect, workspaceSelectAccountDialogItem). Copy from en.json (app.workspace.workspaceAddAccountsDialog).
+// Body: WsAccountPicker bare (the app's WorkspaceAccountSelect): search, + Add address, the wallet's Safes and DAOs; the workspace's own
+// accounts are checked and locked with "In workspace". Footer: "Add accounts" (disabled until one is picked) / "Add 1 account" / "Add N accounts",
+// and "Create account", which opens WsCreateAccountDialog on top (this dialog hides meanwhile).
+// Props: open, added (ids already added in this session: shown as In workspace), workspaceAccounts (ids of the open workspace's own accounts,
+//   shown as In workspace; default Meridian Ecosystem's four, [] in a new workspace), onClose(), onAdd(accounts) with
+//   accounts = [{ id, name, address (short), avatar, network, type: 'dao' | 'safe' }] (picked rows, or the one just created).
+// Not built: search, "Add by address" and the loading / error states of the app's list.
+const WALLET_ACCOUNTS = [
+  { id: 'meridian', name: 'Meridian DAO', networkName: 'Ethereum', short: '0xC8C3…BCde', avatar: 'assets/mock/avatar/meridian.svg', inWorkspace: true, type: 'dao' },
+  { id: 'atlas', name: 'Atlas Grants Council', networkName: 'Ethereum', short: '0x3115…d368', avatar: 'assets/mock/avatar/atlas.svg', inWorkspace: true, type: 'dao' },
+  { id: 'northstar', name: 'Northstar Protocol', networkName: 'Ethereum', short: '0xA767…A063', avatar: 'assets/mock/avatar/northstar.svg', inWorkspace: true, type: 'dao' },
+  { id: 'safe', name: 'Northstar Council Safe', networkName: 'Ethereum', short: '0x515f…02e2', avatar: 'assets/safeWallet.png', inWorkspace: true, type: 'safe' },
+  { id: 'kestrel', name: 'Kestrel DAO', networkName: 'Base', short: '0x7e1f…9a2b', avatar: undefined, type: 'dao' },
+  { id: 'ops-safe', name: 'Ops Safe', networkName: 'Ethereum', short: '0x218a…130d', avatar: 'assets/safeWallet.png', type: 'safe' }
+];
+class Component extends DCLogic {
+  state = { selected: [], kept: [], creating: false };
+  componentDidUpdate(prev) { if (prev.open !== this.props.open && this.props.open) this.setState({ selected: [], kept: [], creating: false }); }
+  close() { if (this.props.onClose) this.props.onClose(); }
+  renderVals() {
+    const s = this.state, p = this.props;
+    const added = Array.isArray(p.added) ? p.added : [];
+    const own = Array.isArray(p.workspaceAccounts) ? p.workspaceAccounts : WALLET_ACCOUNTS.filter((a) => a.inWorkspace).map((a) => a.id);
+    const inWorkspace = own.concat(added);
+    const known = s.kept.concat(WALLET_ACCOUNTS);
+    const n = s.selected.length;
+    const label = n === 0 ? 'Add accounts' : n === 1 ? 'Add 1 account' : 'Add ' + n + ' accounts';
+    const add = (list) => { if (p.onAdd) p.onAdd(list); };
+    return {
+      yes: true, no: false, selected: s.selected, kept: s.kept, inWorkspace,
+      pick: (ids) => this.setState({ selected: ids }),
+      keep: (a) => this.setState((st) => ({ kept: [a].concat(st.kept), selected: st.selected.concat([a.id]) })),
+      isOpen: !!p.open && !s.creating,
+      createOpen: !!p.open && s.creating,
+      noFocus: (e) => e.preventDefault(),
+      openChange: (o) => { if (!o && !s.creating) this.close(); },
+      close: () => this.close(),
+      primary: { label, disabled: n === 0, onClick: () => add(known.filter((a) => s.selected.includes(a.id)).map((a) => ({ id: a.id, name: a.name, address: a.short, avatar: a.avatar, network: a.networkName, type: a.type || 'dao' }))) },
+      secondary: { label: 'Create account', onClick: () => this.setState({ creating: true }) },
+      closeCreate: () => this.setState({ creating: false }),
+      created: (c) => { const hex = Math.random().toString(16).slice(2, 10); add([{ id: 'new-' + hex, name: c.name, address: '0x' + hex.slice(0, 4) + '…' + hex.slice(4, 8), avatar: c.avatar, network: c.networkName, type: c.type === 'safe' ? 'safe' : 'dao' }]); }
+    };
+  }
+}
+</script>
+</body>
+</html>

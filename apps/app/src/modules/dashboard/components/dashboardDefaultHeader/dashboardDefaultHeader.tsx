@@ -1,10 +1,8 @@
-import { DaoAvatar, formatterUtils, NumberFormat } from '@aragon/gov-ui-kit';
+import { addressName, formatterUtils, NumberFormat } from '@aragon/gov-ui-kit';
 import { useDaoProposalsCount } from '@/modules/governance/hooks/useDaoProposalsCount';
 import type { IDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { daoUtils } from '@/shared/utils/daoUtils';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
 export interface IDashboardDefaultHeaderProps {
     /**
@@ -17,7 +15,6 @@ export const DashboardDefaultHeader: React.FC<IDashboardDefaultHeaderProps> = (
     props,
 ) => {
     const { dao } = props;
-    const daoDisplayName = daoUtils.getDaoDisplayName(dao);
 
     const { t } = useTranslations();
 
@@ -49,16 +46,11 @@ export const DashboardDefaultHeader: React.FC<IDashboardDefaultHeaderProps> = (
 
     return (
         <Page.Header
-            avatar={
-                <DaoAvatar
-                    name={daoDisplayName}
-                    size="2xl"
-                    src={ipfsUtils.cidToSrc(dao.avatar)}
-                />
-            }
             description={dao.description}
+            reserveAvatarSpace={true}
             stats={stats}
-            title={dao.name?.trim() || dao.address}
+            title={dao.address}
+            titleName={addressName(dao.name?.trim(), 'osx')}
         />
     );
 };

@@ -4,6 +4,7 @@ import {
     Button,
     Card,
     DefinitionList,
+    HashOutput,
     IconType,
     InputContainer,
     InputText,
@@ -292,12 +293,13 @@ export const CapitalDistributorCreateCampaignActionCreateForm: React.FC<
                                     )}
                                 </DefinitionList.Item>
                                 <DefinitionList.Item
-                                    link={{ isOnchainEntity: true }}
                                     term={t(
                                         'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionCreateForm.jsonUpload.alert.merkleRootTerm',
                                     )}
                                 >
-                                    {merkleTreeInfo.merkleRoot}
+                                    <HashOutput
+                                        value={merkleTreeInfo.merkleRoot}
+                                    />
                                 </DefinitionList.Item>
                             </DefinitionList.Container>
                         </Card>

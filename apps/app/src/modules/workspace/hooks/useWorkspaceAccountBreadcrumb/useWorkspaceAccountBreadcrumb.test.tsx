@@ -2,7 +2,9 @@ import { addressUtils } from '@aragon/gov-ui-kit';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { Network } from '@/shared/api/daoService';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import { generateDao, ReactQueryWrapper } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     type IWorkspace,
     WorkspaceAccountType,
@@ -43,19 +45,35 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
         ...workspace,
     });
 
+    // The hook reads the route of the page: a workspace route with the given selection, the DAO route without one;
+    // `names` is what the address book holds.
     const renderBreadcrumbHook = (
         params: IUseWorkspaceAccountBreadcrumbParams,
+        workspaceParams?: IWorkspaceUrlParams,
         workspaceId: string | null = 'abc',
-    ) =>
-        renderHook(() => useWorkspaceAccountBreadcrumb(params), {
+        names: Record<string, string> = {},
+    ) => {
+        const route: DaoRoute =
+            workspaceParams == null
+                ? { kind: 'dao' }
+                : { kind: 'workspace', ...workspaceParams };
+
+        return renderHook(() => useWorkspaceAccountBreadcrumb(params), {
             wrapper: ({ children }: { children?: ReactNode }) => (
                 <ReactQueryWrapper>
-                    <CurrentWorkspaceIdContext.Provider value={workspaceId}>
-                        {children}
-                    </CurrentWorkspaceIdContext.Provider>
+                    <AddressBookWrapper names={names}>
+                        <DaoRouteContext.Provider value={route}>
+                            <CurrentWorkspaceIdContext.Provider
+                                value={workspaceId}
+                            >
+                                {children}
+                            </CurrentWorkspaceIdContext.Provider>
+                        </DaoRouteContext.Provider>
+                    </AddressBookWrapper>
                 </ReactQueryWrapper>
             ),
         });
+    };
 
     const getAvatarProps = (avatar: unknown) =>
         (avatar as ReactElement<IWorkspaceAccountAvatarProps>).props;
@@ -69,7 +87,7 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
     });
 
     it('returns undefined outside a workspace without reading the registry', () => {
-        const { result } = renderBreadcrumbHook({ dao }, null);
+        const { result } = renderBreadcrumbHook({ dao }, undefined, null);
 
         expect(result.current).toBeUndefined();
         expect(getWorkspaceSpy).not.toHaveBeenCalled();
@@ -77,25 +95,20 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
 
     it('returns undefined on a selection scoped to an account', () => {
         const workspaceParams: IWorkspaceUrlParams = { ws: 'abc', scope };
-        const { result } = renderBreadcrumbHook({ dao, workspaceParams });
+        const { result } = renderBreadcrumbHook({ dao }, workspaceParams);
 
         expect(result.current).toBeUndefined();
         expect(getWorkspaceSpy).not.toHaveBeenCalled();
     });
 
     it('returns undefined while the DAO loads', () => {
-        const { result } = renderBreadcrumbHook({
-            workspaceParams: { ws: 'abc' },
-        });
+        const { result } = renderBreadcrumbHook({}, { ws: 'abc' });
 
         expect(result.current).toBeUndefined();
     });
 
     it('links to the dashboard of the account, scoping the selector to it and keeping the workspace', () => {
-        const { result } = renderBreadcrumbHook({
-            dao,
-            workspaceParams: { ws: 'abc' },
-        });
+        const { result } = renderBreadcrumbHook({ dao }, { ws: 'abc' });
 
         expect(result.current?.href).toEqual(
             `/overview?ws=abc&scope=${network}-${address}`,
@@ -107,15 +120,25 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
             id: scope,
             network,
             address,
-            metadata: { name: 'Aragon X Treasury', avatar: 'metadata-avatar' },
         });
         getWorkspaceSpy.mockResolvedValue(
-            generateWorkspace({ accounts: [account] }),
+            generateWorkspace({
+                accounts: [account],
+                aliases: [
+                    {
+                        address,
+                        network,
+                        name: 'Aragon X Treasury',
+                        avatar: 'metadata-avatar',
+                        updatedAt: 1,
+                    },
+                ],
+            }),
         );
 
-        const { result } = renderBreadcrumbHook({
-            dao,
-            workspaceParams: { ws: 'abc' },
+        // The workspace's names reach the hook through the address book.
+        const { result } = renderBreadcrumbHook({ dao }, { ws: 'abc' }, 'abc', {
+            [address]: 'Aragon X Treasury',
         });
 
         await waitFor(() =>
@@ -124,12 +147,15 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
         expect(getWorkspaceSpy).toHaveBeenCalledWith({
             urlParams: { id: 'abc' },
         });
-        expect(getAvatarProps(result.current?.avatar)).toEqual(
-            expect.objectContaining({
-                avatar: 'metadata-avatar',
-                name: 'Aragon X Treasury',
-                type: WorkspaceAccountType.DAO,
-            }),
+        // The avatar comes with the workspace read.
+        await waitFor(() =>
+            expect(getAvatarProps(result.current?.avatar)).toEqual(
+                expect.objectContaining({
+                    avatar: 'metadata-avatar',
+                    name: 'Aragon X Treasury',
+                    type: WorkspaceAccountType.DAO,
+                }),
+            ),
         );
     });
 
@@ -142,10 +168,7 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
             }),
         );
 
-        const { result } = renderBreadcrumbHook({
-            dao,
-            workspaceParams: { ws: 'abc' },
-        });
+        const { result } = renderBreadcrumbHook({ dao }, { ws: 'abc' });
 
         await waitFor(() => expect(getWorkspaceSpy).toHaveBeenCalled());
         expect(result.current?.label).toEqual('Indexed name');
@@ -155,10 +178,10 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
     });
 
     it('labels the account with the truncated address when it has no name', () => {
-        const { result } = renderBreadcrumbHook({
-            dao: { ...dao, name: '' },
-            workspaceParams: { ws: 'abc' },
-        });
+        const { result } = renderBreadcrumbHook(
+            { dao: { ...dao, name: '' } },
+            { ws: 'abc' },
+        );
 
         expect(result.current?.label).toEqual(
             addressUtils.truncateAddress(dao.address),
@@ -166,10 +189,7 @@ describe('useWorkspaceAccountBreadcrumb hook', () => {
     });
 
     it('reads the workspace provided by the gate when the URL names none, leaving the workspace off the link', async () => {
-        const { result } = renderBreadcrumbHook(
-            { dao, workspaceParams: {} },
-            'default',
-        );
+        const { result } = renderBreadcrumbHook({ dao }, {}, 'default');
 
         await waitFor(() =>
             expect(getWorkspaceSpy).toHaveBeenCalledWith({

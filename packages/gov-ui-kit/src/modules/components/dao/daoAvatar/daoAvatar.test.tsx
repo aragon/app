@@ -18,10 +18,15 @@ describe('<DaoAvatar/> component', () => {
         expect(screen.getByText(name.toUpperCase())).toBeInTheDocument();
     });
 
-    it('inherits fallback text sizing from Avatar', () => {
-        render(createTestComponent({ name: 'ab', size: 'xs' }));
+    it.each([
+        ['xs', 'text-[8px]'],
+        ['sm', 'text-xs'],
+    ] as const)('sizes the initials of a %s avatar as the avatar does, so two letters fit', (size, textClass) => {
+        render(createTestComponent({ name: 'My workspace', size }));
 
-        expect(screen.getByText('AB').parentElement?.parentElement).toHaveClass('text-[8px]');
+        const initials = screen.getByText('MW');
+        expect(initials.parentElement?.parentElement).toHaveClass(textClass);
+        expect(initials.className).not.toMatch(/(^|\s)text-(xs|sm|base|lg|xl|2xl|md|\[)/);
     });
 
     it('renders the first letter of the first and second words of the daoName when it contains multiple words separated by a space', () => {

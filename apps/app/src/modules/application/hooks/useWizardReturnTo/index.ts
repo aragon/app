@@ -1,1 +1,5 @@
-export { useWizardReturnTo, wizardReturnToParam } from './useWizardReturnTo';
+export {
+    useWizardReturnTo,
+    useWizardReturnToQuery,
+    wizardReturnToParam,
+} from './useWizardReturnTo';

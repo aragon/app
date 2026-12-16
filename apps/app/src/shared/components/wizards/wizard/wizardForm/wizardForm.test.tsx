@@ -94,6 +94,7 @@ describe('<WizardForm /> component', () => {
                 analytics: {
                     flow: 'create_dao',
                     props: { network: 'ethereum-mainnet' },
+                    privateProps: { targetNetwork: 'ethereum-mainnet' },
                 },
                 hasNext: true,
             }),
@@ -106,6 +107,7 @@ describe('<WizardForm /> component', () => {
 
         await userEvent.click(screen.getByRole('button'));
 
+        // The private props go apart from the props, which stay as they were.
         expect(trackAnalyticsSpy).toHaveBeenCalledWith(
             'wizard_validation_blocked',
             {
@@ -116,6 +118,7 @@ describe('<WizardForm /> component', () => {
                 attempt: 'next',
                 errorCount: 2,
             },
+            { targetNetwork: 'ethereum-mainnet' },
         );
     });
 

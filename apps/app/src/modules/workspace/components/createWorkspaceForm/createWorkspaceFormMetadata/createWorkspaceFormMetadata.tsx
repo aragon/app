@@ -3,7 +3,8 @@ import { AvatarInput } from '@/shared/components/forms/avatarInput';
 import { ResourcesInput } from '@/shared/components/forms/resourcesInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
-import type { ICreateWorkspaceFormData } from '../createWorkspaceFormDefinitions';
+import { workspaceAliasUtils } from '../../../utils/workspaceAliasUtils';
+import type { ICreateWorkspaceFormMetadataData } from '../createWorkspaceFormDefinitions';
 
 export interface ICreateWorkspaceFormMetadataProps {
     /**
@@ -16,8 +17,11 @@ export interface ICreateWorkspaceFormMetadataProps {
     isStacked?: boolean;
 }
 
-const nameMaxLength = 128;
-const descriptionMaxLength = 480;
+// The store's limits, from one place.
+const {
+    maxDisplayNameLength: nameMaxLength,
+    maxDescriptionLength: descriptionMaxLength,
+} = workspaceAliasUtils;
 
 export const CreateWorkspaceFormMetadata: React.FC<
     ICreateWorkspaceFormMetadataProps
@@ -26,16 +30,19 @@ export const CreateWorkspaceFormMetadata: React.FC<
 
     const { t } = useTranslations();
 
-    const nameField = useFormField<ICreateWorkspaceFormData, 'name'>('name', {
-        label: t('app.workspace.createWorkspaceForm.metadata.name.label'),
-        fieldPrefix,
-        rules: { required: true, maxLength: nameMaxLength },
-        trimOnBlur: true,
-        defaultValue: '',
-    });
+    const nameField = useFormField<ICreateWorkspaceFormMetadataData, 'name'>(
+        'name',
+        {
+            label: t('app.workspace.createWorkspaceForm.metadata.name.label'),
+            fieldPrefix,
+            rules: { required: true, maxLength: nameMaxLength },
+            trimOnBlur: true,
+            defaultValue: '',
+        },
+    );
 
     const descriptionField = useFormField<
-        ICreateWorkspaceFormData,
+        ICreateWorkspaceFormMetadataData,
         'description'
     >('description', {
         label: t(

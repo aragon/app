@@ -58,7 +58,7 @@ body{margin:0}
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Harbor (HBR)</x-import>
               <x-import component-from-global-scope="GovUiKit.Tabs.Root" value="{{tab}}" on-value-change="{{setTab}}">
-                <x-import component-from-global-scope="GovUiKit.Tabs.List" class-name="pb-inset-surface-flat--fixed-16">
+                <x-import component-from-global-scope="GovUiKit.Tabs.List" class-name="pb-group">
                   <x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Wrap" value="wrap"></x-import>
                   <x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Delegation" value="delegate"></x-import>
                 </x-import>

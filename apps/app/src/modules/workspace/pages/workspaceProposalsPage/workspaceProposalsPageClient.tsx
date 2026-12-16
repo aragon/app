@@ -1,16 +1,18 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
+import { useRouter } from 'next/navigation';
+import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
 import { TelegramSubscriptionCard } from '@/modules/dashboard/components/telegramSubscriptionCard';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import type { ISelectPluginDialogParams } from '@/modules/governance/dialogs/selectPluginDialog';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -22,8 +24,6 @@ import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
 import { useWorkspaceProposalTabs } from '../../hooks/useWorkspaceProposalTabs';
-import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
-import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
 export interface IWorkspaceProposalsPageClientProps {
     /**
@@ -54,13 +54,10 @@ export const WorkspaceProposalsPageClient: React.FC<
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const { ws, scope } = useWorkspaceUrlParams();
+    const route = useDaoRoute();
 
     // The wizard exits back to this page, scope and filters included.
-    const query = searchParams.toString();
-    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
+    const returnToQuery = useWizardReturnToQuery();
 
     // `scopedAccounts` holds every account of the workspace, or just the one the scope names, held by the workspace
     // or not. `activeOption` resolves the scope by network and address, so any casing of the ID lands on it.
@@ -118,11 +115,11 @@ export const WorkspaceProposalsPageClient: React.FC<
             daoId: account.id,
             onSuccess: () =>
                 router.push(
-                    workspaceUrlUtils.getAccountUrl(
+                    proposalUrlUtils.getCreateProposalUrl(
+                        route,
                         account,
-                        `create/${plugin.address}/proposal`,
-                        { ws, scope },
-                        { [wizardReturnToParam]: returnTo },
+                        plugin.address,
+                        returnToQuery,
                     ),
                 ),
         });

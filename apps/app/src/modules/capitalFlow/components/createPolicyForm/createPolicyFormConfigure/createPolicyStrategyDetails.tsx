@@ -1,9 +1,9 @@
 import {
-    addressUtils,
     Button,
     DefinitionList,
     Dropdown,
     IconType,
+    useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -39,6 +39,10 @@ export const CreatePolicyStrategyDetails: React.FC<
         { urlParams: { id: strategy.sourceVault } },
         { enabled: Boolean(strategy.sourceVault) },
     );
+    // The description slot is text only: the vault's address book or ENS name, else its short address.
+    const sourceVaultDescription = useResolveAddressText(
+        sourceVaultDao?.address,
+    );
 
     if (strategy.type !== StrategyType.CAPITAL_ROUTER || !sourceVaultDao) {
         return null;
@@ -65,9 +69,6 @@ export const CreatePolicyStrategyDetails: React.FC<
         'asset' in distribution ? distribution.asset : undefined;
 
     const sourceVaultLabel = sourceVaultDao.name;
-    const sourceVaultDescription =
-        sourceVaultDao.ens ??
-        addressUtils.truncateAddress(sourceVaultDao.address);
 
     const renderRecipients = () => {
         if (strategy.routerType === RouterType.MULTI_DISPATCH) {

@@ -11,7 +11,8 @@ export interface IDropdownItemProps extends Omit<ComponentProps<'div'>, 'onSelec
     selected?: boolean;
     /**
      * Icon displayed beside the item label. Defaults to LinkExternal when the item is a link opening in a new tab
-     * (`target="_blank"`), otherwise to Checkmark when the selected property is set to true.
+     * (`target="_blank"`), otherwise to Checkmark when the selected property is set to true. The checkmark of a
+     * selected item takes the accent colour.
      */
     icon?: IconType;
     /**
@@ -96,6 +97,8 @@ export const DropdownItem: React.FC<IDropdownItemProps> = (props) => {
     const opensNewTab = renderLink && target === '_blank';
     const defaultIcon = opensNewTab ? IconType.LINK_EXTERNAL : selected ? IconType.CHECKMARK : undefined;
     const processedIcon = icon ?? defaultIcon;
+    const iconClassName =
+        selected && processedIcon === IconType.CHECKMARK ? 'icon-accent-selected' : 'icon-surface-default';
 
     return (
         <RadixDropdown.Item
@@ -117,8 +120,8 @@ export const DropdownItem: React.FC<IDropdownItemProps> = (props) => {
             {...otherProps}
         >
             <ItemWrapper {...itemWrapperProps}>
-                <p className="truncate">{children}</p>
-                {processedIcon != null && <Icon className="icon-surface-default" icon={processedIcon} size="md" />}
+                <div className="grow truncate">{children}</div>
+                {processedIcon != null && <Icon className={iconClassName} icon={processedIcon} size="md" />}
             </ItemWrapper>
         </RadixDropdown.Item>
     );

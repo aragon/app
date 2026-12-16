@@ -15,8 +15,8 @@ export interface IWorkspaceDetailsPageProps {
 }
 
 /**
- * `/overview`: the overview of the workspace on "All accounts" (its metadata, the accounts it aggregates and its
- * targets), the dashboard of the account otherwise (`WorkspaceAccountOverviewPage`). The scope is resolved here, as a
+ * `/overview`: the overview of the workspace on "All accounts" (`WorkspaceDetailsPageClient`), the dashboard of the
+ * account otherwise (`WorkspaceAccountOverviewPage`). The scope is resolved here, as a
  * layout cannot read the search parameters (`workspaceAccountInfoUtils.resolveSectionScope`).
  *
  * Nothing is prefetched for "All accounts": the page renders the workspace itself, which only exists in the
@@ -31,9 +31,10 @@ export const WorkspaceDetailsPage: React.FC<
         notFound();
     }
 
+    const pageSearchParams = await searchParams;
     const scopeAccount = await workspaceAccountInfoUtils.resolveSectionScope(
         'overview',
-        await searchParams,
+        pageSearchParams,
     );
 
     if (scopeAccount != null) {

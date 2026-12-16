@@ -16,10 +16,12 @@ jest.mock('@/modules/finance/components/assetList/assetListDefault', () => ({
 jest.mock('@/shared/components/pluginFilterComponent', () => ({
     PluginFilterComponent: (props: {
         plugins?: unknown[];
+        emptyState?: { heading: string };
         children?: React.ReactNode;
     }) => (
         <div data-testid="plugin-filter-component">
             Plugins: {props.plugins?.length ?? 0}
+            {props.emptyState?.heading}
             {props.children}
         </div>
     ),
@@ -158,6 +160,11 @@ describe('<AssetList.Container /> component', () => {
 
         // Should have 3 plugins: group filter + 2 unique linked accounts (plugin2 is deduplicated)
         expect(screen.getByText(/Plugins: 3/)).toBeInTheDocument();
+    });
+
+    it('hands the empty state to the lists of the tabs', () => {
+        render(createTestComponent({ emptyState: { heading: 'No assets' } }));
+        expect(screen.getByText(/No assets/)).toBeInTheDocument();
     });
 
     it('uses the group filter label for the "All" tab', () => {

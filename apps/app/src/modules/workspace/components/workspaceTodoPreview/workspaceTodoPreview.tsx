@@ -1,13 +1,7 @@
 'use client';
 
-import {
-    AlertInline,
-    Button,
-    Card,
-    CardEmptyState,
-    IconType,
-} from '@aragon/gov-ui-kit';
-import { useTranslations } from '@/shared/components/translationsProvider';
+import { AlertInline, Card, CardEmptyState } from '@aragon/gov-ui-kit';
+import { Page } from '@/shared/components/page';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceTodoListData } from '../../hooks/useWorkspaceTodoListData';
 import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
@@ -41,8 +35,6 @@ export const WorkspaceTodoPreview: React.FC<IWorkspaceTodoPreviewProps> = (
 ) => {
     const { accounts, previewSize, viewAllHref } = props;
 
-    const { t } = useTranslations();
-
     const { todoList, state, emptyState, errorState, partialMessage } =
         useWorkspaceTodoListData({ accounts });
 
@@ -75,15 +67,7 @@ export const WorkspaceTodoPreview: React.FC<IWorkspaceTodoPreviewProps> = (
                     ))}
                 </Card>
                 {todoList.length > previewSize && (
-                    <Button
-                        className="self-start"
-                        href={viewAllHref}
-                        iconRight={IconType.CHEVRON_RIGHT}
-                        size="md"
-                        variant="tertiary"
-                    >
-                        {t('app.workspace.workspaceTodoPreview.viewAll')}
-                    </Button>
+                    <Page.ViewAllLink href={viewAllHref} />
                 )}
             </>
         );

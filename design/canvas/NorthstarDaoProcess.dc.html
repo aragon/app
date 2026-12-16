@@ -60,7 +60,7 @@ body{margin:0}
                     <p class="stage-number">Stage 1</p>
                   </div>
                 </div>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Voting bodies" help-text="These bodies will decide whether this stage passes." id="bodies1" use-custom-wrapper="{{yes}}" class-name="flex flex-col gap-related--fixed-8">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Voting bodies" help-text="These bodies will decide whether this stage passes." id="bodies1" use-custom-wrapper="{{yes}}" class-name="flex flex-col">
               <div class="stage-list">
                     <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" default-value="{{open_council}}">
                       <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="council">
@@ -104,7 +104,7 @@ body{margin:0}
                     </x-import>
               </div>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related" id="stageSettings1">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related!" id="stageSettings1">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container" class-name="stage-settings">
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Approval threshold" children="1"></x-import></div>
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Stage duration" children="5 days"></x-import></div>
@@ -121,7 +121,7 @@ body{margin:0}
                     <p class="stage-number">Stage 2</p>
                   </div>
                 </div>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Vetoing bodies" help-text="These bodies will decide whether this stage passes." id="bodies2" use-custom-wrapper="{{yes}}" class-name="flex flex-col gap-related--fixed-8">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Vetoing bodies" help-text="These bodies will decide whether this stage passes." id="bodies2" use-custom-wrapper="{{yes}}" class-name="flex flex-col">
               <div class="stage-list">
                     <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" default-value="{{open_nsp}}">
                       <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="nsp">
@@ -171,7 +171,7 @@ body{margin:0}
                     </x-import>
               </div>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related" id="stageSettings2">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related!" id="stageSettings2">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container" class-name="stage-settings">
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Veto threshold" children="1"></x-import></div>
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Stage duration" children="7 days"></x-import></div>

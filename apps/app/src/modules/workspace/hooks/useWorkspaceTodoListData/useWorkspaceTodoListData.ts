@@ -1,13 +1,11 @@
 'use client';
 
-import {
-    type DataListState,
-    IconType,
-    type IDataListContainerState,
+import type {
+    DataListState,
+    IDataListContainerState,
 } from '@aragon/gov-ui-kit';
-import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import {
@@ -24,6 +22,11 @@ export interface IUseWorkspaceTodoListDataParams {
      * Keeps the list in its loading state while the accounts are still being resolved.
      */
     isPending?: boolean;
+    /**
+     * Whether the list is scoped to a single account, which the copy asking to connect then names instead of the
+     * accounts of the workspace.
+     */
+    isSingleAccount?: boolean;
 }
 
 /**
@@ -67,11 +70,11 @@ export interface IUseWorkspaceTodoListDataResult {
 export const useWorkspaceTodoListData = (
     params: IUseWorkspaceTodoListDataParams,
 ): IUseWorkspaceTodoListDataResult => {
-    const { accounts, isPending } = params;
+    const { accounts, isPending, isSingleAccount } = params;
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const {
         todos,
@@ -96,13 +99,14 @@ export const useWorkspaceTodoListData = (
 
     const connectState: IWorkspaceTodoListState = {
         heading: t('app.workspace.workspaceTodoList.connect.heading'),
-        description: t('app.workspace.workspaceTodoList.connect.description'),
+        description: t(
+            `app.workspace.workspaceTodoList.connect.${isSingleAccount ? 'descriptionSingle' : 'description'}`,
+        ),
         objectIllustration: { object: 'WALLET' },
         isStacked: false,
-        primaryButton: {
+        secondaryButton: {
             label: t('app.workspace.workspaceTodoList.connect.action'),
-            iconLeft: IconType.BLOCKCHAIN_WALLET,
-            onClick: () => open(ApplicationDialogId.CONNECT_WALLET),
+            onClick: () => connect(),
         },
     };
 

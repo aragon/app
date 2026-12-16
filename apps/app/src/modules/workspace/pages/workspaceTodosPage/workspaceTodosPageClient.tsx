@@ -20,8 +20,9 @@ export const WorkspaceTodosPageClient: React.FC<
     const { t } = useTranslations();
 
     // Every account of the workspace, or just the one the scope names, held by the workspace or not.
-    const { activeOption, scopedAccounts, isPending } =
+    const { activeOption, scopedAccounts, isPending, isAllAccounts } =
         useWorkspaceAccountOptions();
+    const activeOptionText = activeOption?.label ?? '';
 
     return (
         <Page.Content>
@@ -29,6 +30,7 @@ export const WorkspaceTodosPageClient: React.FC<
                 <WorkspaceTodoList
                     accounts={scopedAccounts}
                     isPending={isPending}
+                    isSingleAccount={!isAllAccounts}
                     pageSize={workspaceTodosCount}
                 />
             </Page.Main>
@@ -39,7 +41,7 @@ export const WorkspaceTodosPageClient: React.FC<
                         title={
                             activeOption?.account == null
                                 ? undefined
-                                : activeOption.label
+                                : activeOptionText
                         }
                     />
                 )}

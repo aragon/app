@@ -79,6 +79,10 @@ export interface IGetSafeTransactionHistoryParams
 export interface IGetSafeTransactionActionsParams
     extends IRequestUrlParams<ISafeTransactionUrlParams> {}
 
+/** Names the transaction the backend reads from the Safe transaction service and stores. */
+export interface ISyncSafeTransactionParams
+    extends IRequestUrlParams<ISafeTransactionUrlParams> {}
+
 export interface IGetSafeBalancesParams
     extends IRequestUrlParams<ISafeUrlParams> {}
 

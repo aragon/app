@@ -115,14 +115,24 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:82`
+- `kit:src/modules/components/addressInput/addressInput.tsx:88`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
+
+### AddressNetworkProvider
+
+`import { AddressNetworkProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressNetworkProvider.tsx:13`
 
 ### AddressOutput
 
 `import { AddressOutput } from '@aragon/gov-ui-kit';`
 
-Displays an address or hash with an optional caller-supplied label or link, copy control and reveal tooltip. Valid addresses are checksummed for copy/reveal; other values are preserved.
+Displays an address, named through the AddressResolutionProvider: its name inline, else the short address. A popover, titled with your saved name, else the given name, else the first resolved name and its source, then, below a divider, lists the other names of the address, each with its source muted, and holds the full address with the only copy button, then its explorer button. An unnamed address has no title, or, when the provider sets onEdit, a muted "Unnamed address" with the pencil. The own name of a DAO, a plugin or an account shows alone; its popover source reads "from OSx metadata". An optional name is the name the caller knows (a token symbol, a contract name), given as { label, source } so the popover says where it comes from: it shows first, inline and as the popover title, unless you have a saved name for the address (then it is listed in the popover), and when it reads like a resolved name it is that name, with its source; with mode="address" the inline text is the short address and the name only titles the popover. A value that is not an address belongs in HashOutput; one passed here anyway is handed to HashOutput, with a warning for developers.
 
 **Use when**
 
@@ -136,14 +146,54 @@ Displays an address or hash with an optional caller-supplied label or link, copy
 
 **Constraints**
 
-- showCompleteAddress is ignored when label is set
-- A truthy href makes the component link-like (a tap navigates and the copy control turns primary); the URL is whatever the caller supplies
-- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) copy defaults off and the reveal trigger becomes passive; callers can still force copy on
+- showCompleteAddress is ignored when a name shows; the full address wraps, never cut
+- A truthy href makes the label a link: a tap navigates and the popover opens on hover; the URL is whatever the caller supplies
+- Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
+- There is no inline copy button: copy is in the popover
+- A given name gets the checks and warnings of a resolved name, same-name-as-yours included
+- With onEdit on the provider, every popover has the pencil, "Edit name", whether you have a name for the address or not; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:61`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:283`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
+
+### AddressPair
+
+`import { AddressPair } from '@aragon/gov-ui-kit';`
+
+
+
+**Usage notes**
+
+- Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.
+- Captions default to "From" and "To" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.
+- `AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer.
+
+**References**
+
+- `kit:src/modules/components/addressPair/addressPair.tsx:43`
+- `kit:src/modules/components/addressPair/addressPair.stories.tsx:1`
+
+### AddressResolutionProvider
+
+`import { AddressResolutionProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressResolutionProvider.tsx:71`
+
+### AddressWarningIcon
+
+`import { AddressWarningIcon } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressOutput/addressWarningIcon.tsx:13`
 
 ### AlertCard
 
@@ -208,6 +258,7 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 - For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.
 - The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.
 - `assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).
+- The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset.
 
 **Use when**
 
@@ -215,7 +266,7 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 
 **References**
 
-- `kit:src/modules/components/asset/assetTransfer/assetTransfer.tsx:54`
+- `kit:src/modules/components/asset/assetTransfer/assetTransfer.tsx:53`
 - `kit:src/modules/components/asset/assetTransfer/assetTransfer.stories.tsx:1`
 
 ### Avatar
@@ -508,6 +559,7 @@ Avatar specialized for a DAO (name + image with fallback).
 **Usage notes**
 
 - Without a usable `src`, the avatar shows a primary-colored initials fallback instead of an empty image.
+- The initials take the text size of the avatar, so two letters fit inside it at every size.
 - The fallback initials are uppercase: a short name is kept whole, a longer single word uses its first two characters, and a multi-word name uses the first character of its first two words.
 
 **Use when**
@@ -516,7 +568,7 @@ Avatar specialized for a DAO (name + image with fallback).
 
 **References**
 
-- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:83`
+- `kit:src/modules/components/dao/daoAvatar/daoAvatar.tsx:25`
 - `kit:src/modules/components/dao/daoAvatar/daoAvatar.stories.tsx:1`
 
 ### DaoDataListItem.Skeleton
@@ -538,7 +590,7 @@ DaoDataListItemStructure: presentational item structure driven by props of the D
 
 **References**
 
-- `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx:45`
+- `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx:52`
 - `kit:src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.stories.tsx:1`
 
 ### DataList.ActionItem
@@ -626,7 +678,7 @@ DefinitionListItem: individual item element of the DefinitionList compound (Comp
 
 **References**
 
-- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:25`
+- `kit:src/core/components/definitionList/definitionListItem/definitionListItem.tsx:24`
 - `kit:src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx:1`
 
 ### DialogAlert.Content
@@ -779,7 +831,7 @@ DropdownItem: individual item element of the Dropdown compound (Compound dropdow
 
 **References**
 
-- `kit:src/core/components/dropdown/dropdownItem/dropdownItem.tsx:48`
+- `kit:src/core/components/dropdown/dropdownItem/dropdownItem.tsx:49`
 - `kit:src/core/components/dropdown/dropdownItem/dropdownItem.stories.tsx:1`
 
 ### EmptyState
@@ -856,6 +908,26 @@ Bundles WagmiProvider + QueryClientProvider (default chains/query client) and Gu
 **References**
 
 - `kit:src/modules/components/gukModulesProvider/gukModulesProvider.tsx:68`
+
+### HashOutput
+
+`import { HashOutput } from '@aragon/gov-ui-kit';`
+
+Displays a value that is not an address, such as a transaction hash, a permission id or a 32-byte value, in its short form. Its popover, titled with the short form, holds the full value and a copy button. It is never looked up.
+
+**Use when**
+
+- Showing a transaction hash, a permission id, a merkle root or another 32-byte value read-only
+
+**Constraints**
+
+- Never resolves a name: for an address use AddressOutput
+- A truthy href links the short form; the popover then opens on hover
+
+**References**
+
+- `kit:src/core/components/hashOutput/hashOutput.tsx:34`
+- `kit:src/core/components/hashOutput/hashOutput.stories.tsx:1`
 
 ### Heading
 
@@ -1104,7 +1176,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **Usage notes**
 
-- Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement.
+- Render it inside `GukModulesProvider`: its three wagmi ENS hooks are always mounted and need the provider's wagmi and React Query context. Passing `avatarSrc` disables every ENS query but does not remove that requirement. An empty string counts too: no lookup, and the blockies identicon shows.
 - If the image is unavailable after lookup, its fallback is a deterministic blockies identicon seeded from the resolved address, generated only client-side (not during SSR).
 
 **Use when**
@@ -1123,7 +1195,7 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **References**
 
-- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:35`
+- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:38`
 - `kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1`
 
 ### MemberDataListItem.Skeleton
@@ -1145,7 +1217,7 @@ MemberDataListItemStructure: presentational item structure driven by props of th
 
 **References**
 
-- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:52`
+- `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx:48`
 - `kit:src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.stories.tsx:1`
 
 ### Progress
@@ -1198,7 +1270,7 @@ ProposalActionsItem: individual item element of the ProposalActions compound (Co
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:44`
+- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23`
 - `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1`
 
 ### ProposalActions.ItemSkeleton
@@ -1242,7 +1314,7 @@ ProposalDataListItemStructure: presentational item structure driven by props of 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:26`
+- `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx:24`
 - `kit:src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.stories.tsx:1`
 
 ### ProposalVoting.BodyContent
@@ -1472,7 +1544,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:53`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:58`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner
@@ -1761,6 +1833,21 @@ Renders the executed-by/summary rows of an execution detail; label/address/href/
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:7`
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx:1`
 
+### ValueBox
+
+`import { ValueBox } from '@aragon/gov-ui-kit';`
+
+Shows a full address or hash on one line in a grey box, with its copy button, then an optional button to its page, as the popover of AddressOutput and HashOutput ends with it.
+
+**Use when**
+
+- Showing a fixed or resolved address in full, read-only, where the user must see it (a form that saves it)
+
+**References**
+
+- `kit:src/core/components/addressOutput/valueBox.tsx:45`
+- `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
+
 ### VoteDataListItem.Skeleton
 
 `import { VoteDataListItem } from '@aragon/gov-ui-kit';`
@@ -1813,8 +1900,9 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle (name / ENS / truncated address) is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
-- Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context. The ENS lookup runs only for a connected `user` without `name`.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
+- Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
 **Use when**
 
@@ -1827,7 +1915,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:31`
+- `kit:src/modules/components/wallet/wallet.tsx:42`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components
@@ -2054,7 +2142,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 - Each `ProposalActions.Item` action must include `from`, `to`, `data`, `value`, `type`, and nullable `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.
 - Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's zero-based `index`, and an item rendered without it throws.
-- `editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a provider without watching form values.
+- `editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form.
 
 **Use when**
 
@@ -2080,7 +2168,7 @@ Compound decoded proposal-actions list (ProposalActions.Root/Container/Item/Item
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/index.ts:17`
+- `kit:src/modules/components/proposal/proposalActions/index.ts:16`
 
 ### ProposalDataListItem
 
@@ -2300,7 +2388,7 @@ Ethereum address and hash validation, truncation, checksum and equality helpers.
 
 **References**
 
-- `kit:src/core/utils/addressUtils/addressUtils.ts:56`
+- `kit:src/core/utils/addressUtils/addressUtils.ts:63`
 
 ### clipboardUtils
 
@@ -2449,6 +2537,22 @@ External URL normalization helper that adds a safe default protocol for host-lik
 ## Allowed values
 
 Enum props take a member (`icon={IconType.PLUS}`); string-union props take the quoted value (`object="ACTION"`).
+
+### AddressNameError
+
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-reserved-character'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+
+### AddressNameSource
+
+`'token'`, `'contract'`, `'ens'`, `'osx'`, `'gauge'`, `'profile'`
+
+### AddressSource
+
+`'workspace'`, `'other-workspace'`, `'dao'`, `'ens'`
+
+### AddressWarning
+
+`'looks-like-address'`, `'invalid-label'`, `'address-like-name'`, `'same-name-as-yours'`
 
 ### AlertVariant
 

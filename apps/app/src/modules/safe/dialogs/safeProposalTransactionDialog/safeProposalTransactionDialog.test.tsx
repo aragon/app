@@ -41,6 +41,7 @@ import {
     generateSafeNextNonceResponse,
 } from '@/shared/testUtils';
 import { pendingTransactionManager } from '@/shared/utils/pendingTransactionManager';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { ISafeProposalTransactionDialogParams } from './safeProposalTransactionDialog';
 import { SafeProposalTransactionDialog } from './safeProposalTransactionDialog';
 
@@ -1737,5 +1738,482 @@ describe('SafeProposalTransactionDialog', () => {
         expect(reportLog().topics[1]).toBe(
             '0x0000000000000000000000000000000000000000000000000000000000000000',
         );
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+        const getProps = (status: string) => ({
+            flow: 'safe_proposal_result',
+            network,
+            status,
+            proposalStage: 0,
+        });
+
+        beforeEach(() => {
+            trackSpy.mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('sends the Safe and the Safe transaction with the signature the service accepted, leaving the props as they are', async () => {
+            const existing = makeTransaction({
+                confirmations: [
+                    generateSafeConfirmation({
+                        owner: secondOwner,
+                        signature: `0x${'4'.repeat(130)}`,
+                    }),
+                ],
+                confirmationsRequired: 3,
+            });
+            serviceTransaction = existing;
+            confirmMutateAsync.mockImplementation(() => {
+                serviceTransaction = {
+                    ...existing,
+                    confirmations: [
+                        ...existing.confirmations,
+                        generateSafeConfirmation({
+                            owner,
+                            signature: signatureData,
+                        }),
+                    ],
+                };
+                return Promise.resolve();
+            });
+
+            renderDialog({
+                bundleExecution: false,
+                pendingTransaction: existing,
+            });
+            await waitForSignStep();
+            await clickPrimary(actionLabels.signSubmit);
+
+            await waitFor(() =>
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'transaction_end',
+                    getProps('service_accepted'),
+                    {
+                        targetNetwork: network,
+                        targetAddress: safeAddress,
+                        safeTxHash,
+                    },
+                ),
+            );
+            expect(trackSpy).toHaveBeenCalledWith(
+                'transaction_stage',
+                getProps('sign'),
+                {
+                    targetNetwork: network,
+                    targetAddress: safeAddress,
+                    safeTxHash,
+                },
+            );
+        });
+
+        it('sends the hash of the execution with its events once known', async () => {
+            configureThresholdOne();
+            jest.mocked(
+                WagmiActions.waitForTransactionReceipt,
+            ).mockResolvedValue(successfulReceipt());
+            renderDialog();
+            const action = await screen.findByRole('button', {
+                name: actionLabels.execute,
+            });
+            await waitFor(() => expect(action).toBeEnabled());
+            await userEvent.click(action);
+
+            await waitFor(() =>
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'transaction_stage',
+                    getProps('executed'),
+                    {
+                        targetNetwork: network,
+                        targetAddress: safeAddress,
+                        safeTxHash,
+                        transactionHash: submittedHash,
+                    },
+                ),
+            );
+            // The start of the execution precedes its hash.
+            expect(trackSpy).toHaveBeenCalledWith(
+                'transaction_stage',
+                getProps('execute'),
+                {
+                    targetNetwork: network,
+                    targetAddress: safeAddress,
+                    safeTxHash,
+                },
+            );
+        });
+
+        describe('Safe signature and execution events', () => {
+            const transactionPrivateProps = {
+                targetNetwork: network,
+                targetAddress: safeAddress,
+                safeTxHash,
+            };
+            const executionPrivateProps = {
+                ...transactionPrivateProps,
+                transactionHash: submittedHash,
+            };
+            const ownerSignature = generateSafeConfirmation({
+                owner,
+                signature: signatureData,
+            });
+            const secondOwnerSignature = generateSafeConfirmation({
+                owner: secondOwner,
+                signature: `0x${'4'.repeat(130)}`,
+            });
+            const getEventNames = () =>
+                trackSpy.mock.calls.map(([event]) => event);
+
+            it('reports the signature the service accepted, with the confirmations before it', async () => {
+                const existing = makeTransaction({
+                    confirmations: [secondOwnerSignature],
+                });
+                serviceTransaction = existing;
+                confirmMutateAsync.mockImplementation(() => {
+                    serviceTransaction = {
+                        ...existing,
+                        confirmations: [secondOwnerSignature, ownerSignature],
+                    };
+                    return Promise.resolve();
+                });
+
+                renderDialog({
+                    bundleExecution: false,
+                    pendingTransaction: existing,
+                });
+                await waitForSignStep();
+                await clickPrimary(actionLabels.signSubmit);
+
+                const signProps = {
+                    network,
+                    confirmations: 1,
+                    confirmationsRequired: 2,
+                };
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_sign_success',
+                        signProps,
+                        transactionPrivateProps,
+                    ),
+                );
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'safe_transaction_sign_start',
+                    signProps,
+                    transactionPrivateProps,
+                );
+                expect(getEventNames()).not.toContain(
+                    'safe_transaction_sign_failed',
+                );
+            });
+
+            it('reports a signature rejected in the wallet as failed at the sign step', async () => {
+                const rejection = Object.assign(
+                    new Error('User rejected the request'),
+                    { code: 4001 },
+                );
+                protocolKit.signTypedData.mockRejectedValueOnce(rejection);
+
+                renderDialog();
+                await waitForSignStep();
+                await clickPrimary(actionLabels.signSubmit);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_sign_failed',
+                        {
+                            network,
+                            confirmations: 0,
+                            confirmationsRequired: 2,
+                            status: 'wallet_rejected',
+                            step: 'sign',
+                        },
+                        transactionPrivateProps,
+                    ),
+                );
+            });
+
+            it('reports an owner who signed elsewhere since the review as already confirmed', async () => {
+                const existing = makeTransaction({
+                    confirmations: [secondOwnerSignature],
+                });
+                serviceTransaction = existing;
+
+                renderDialog({
+                    bundleExecution: false,
+                    pendingTransaction: existing,
+                });
+                await waitForSignStep();
+                serviceTransaction = {
+                    ...existing,
+                    confirmations: [secondOwnerSignature, ownerSignature],
+                };
+                await clickPrimary(actionLabels.signSubmit);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_sign_failed',
+                        {
+                            network,
+                            confirmations: 1,
+                            confirmationsRequired: 2,
+                            step: 'check',
+                            status: 'already_confirmed',
+                        },
+                        transactionPrivateProps,
+                    ),
+                );
+                expect(protocolKit.signTypedData).not.toHaveBeenCalled();
+            });
+
+            it('reports a signature the execution would carry instead as not made', async () => {
+                configureThresholdOne({
+                    nonce: 7,
+                    currentNonce: 6,
+                    nextNonce: 7,
+                });
+
+                renderDialog();
+                await waitForSignStep();
+                getSafeNextNonceSpy.mockResolvedValue(
+                    generateSafeNextNonceResponse({
+                        nextNonce: '7',
+                        currentNonce: '7',
+                    }),
+                );
+                await clickPrimary(actionLabels.signSubmit);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_sign_failed',
+                        expect.objectContaining({
+                            step: 'check',
+                            status: 'executor_approval',
+                        }),
+                        transactionPrivateProps,
+                    ),
+                );
+                expect(protocolKit.signTypedData).not.toHaveBeenCalled();
+            });
+
+            it('keeps a signature with an unknown service answer open, then reports it once the service shows it', async () => {
+                proposeMutateAsync.mockRejectedValue(
+                    new safeServiceApi.SafeServiceError(
+                        safeServiceApi.SafeServiceErrorCode.UPSTREAM_ERROR,
+                        'service unavailable',
+                        500,
+                    ),
+                );
+
+                renderDialog();
+                await waitForSignStep();
+                await clickPrimary(actionLabels.signSubmit);
+                expect(
+                    await screen.findByText('service unavailable'),
+                ).toBeInTheDocument();
+                expect(getEventNames()).not.toContain(
+                    'safe_transaction_sign_failed',
+                );
+
+                serviceTransaction = makeTransaction({
+                    confirmations: [ownerSignature],
+                });
+                await clickPrimary(actionLabels.retry);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_sign_success',
+                        { network, confirmations: 0, confirmationsRequired: 2 },
+                        transactionPrivateProps,
+                    ),
+                );
+                expect(
+                    getEventNames().filter(
+                        (event) => event === 'safe_transaction_sign_start',
+                    ),
+                ).toHaveLength(1);
+                expect(getEventNames()).not.toContain(
+                    'safe_transaction_sign_failed',
+                );
+            });
+
+            it('reports an execution carrying the owner approval with no signature event', async () => {
+                configureThresholdOne();
+                jest.mocked(
+                    WagmiActions.waitForTransactionReceipt,
+                ).mockResolvedValue(successfulReceipt());
+
+                renderDialog();
+                await waitForExecuteStep();
+                await clickPrimary(actionLabels.execute);
+
+                const executeProps = { network, executorApproval: true };
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_execute_success',
+                        executeProps,
+                        executionPrivateProps,
+                    ),
+                );
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'safe_transaction_execute_start',
+                    executeProps,
+                    transactionPrivateProps,
+                );
+                expect(
+                    getEventNames().filter((event) =>
+                        event.startsWith('safe_transaction_sign'),
+                    ),
+                ).toEqual([]);
+            });
+
+            it('leaves the owner approval out of an execution with the signatures already on the service', async () => {
+                const existing = makeTransaction({
+                    confirmations: [ownerSignature],
+                    confirmationsRequired: 1,
+                });
+                safeInfo.threshold = 1;
+                protocolKit.getThreshold.mockResolvedValue(1);
+                serviceTransaction = existing;
+                jest.mocked(
+                    WagmiActions.waitForTransactionReceipt,
+                ).mockResolvedValue(successfulReceipt());
+
+                renderDialog({ pendingTransaction: existing });
+                await waitForExecuteStep();
+                await clickPrimary(actionLabels.execute);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_execute_success',
+                        { network },
+                        executionPrivateProps,
+                    ),
+                );
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'safe_transaction_execute_start',
+                    { network },
+                    transactionPrivateProps,
+                );
+            });
+
+            it.each([
+                {
+                    case: 'an outer revert',
+                    receipt: () => receiptWithLogs([], 'reverted'),
+                    status: 'outer_revert',
+                },
+                {
+                    case: 'an inner call failure',
+                    receipt: () =>
+                        receiptWithLogs([safeExecutionLog(safeTxHash, true)]),
+                    status: 'execution_failure',
+                },
+                {
+                    case: 'no report effect',
+                    receipt: () => successfulReceipt(false),
+                    status: 'effect_missing',
+                },
+            ])(
+                'reports $case with the hash of the execution',
+                async ({ receipt, status }) => {
+                    configureThresholdOne();
+                    jest.mocked(
+                        WagmiActions.waitForTransactionReceipt,
+                    ).mockResolvedValue(receipt());
+
+                    renderDialog();
+                    await waitForExecuteStep();
+                    await clickPrimary(actionLabels.execute);
+
+                    await waitFor(() =>
+                        expect(trackSpy).toHaveBeenCalledWith(
+                            'safe_transaction_execute_failed',
+                            { network, executorApproval: true, status },
+                            executionPrivateProps,
+                        ),
+                    );
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'transaction_failed',
+                        getProps('EXECUTE'),
+                        executionPrivateProps,
+                    );
+                },
+            );
+
+            it('reports an execution rejected in the wallet as failed', async () => {
+                configureThresholdOne();
+                const rejection = Object.assign(
+                    new Error('User rejected the request'),
+                    { code: 4001 },
+                );
+                jest.mocked(WagmiActions.sendTransaction).mockRejectedValueOnce(
+                    rejection,
+                );
+
+                renderDialog();
+                await waitForExecuteStep();
+                await clickPrimary(actionLabels.execute);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_execute_failed',
+                        {
+                            network,
+                            executorApproval: true,
+                            status: 'wallet_rejected',
+                        },
+                        transactionPrivateProps,
+                    ),
+                );
+            });
+
+            it('reports a check failing before the execution is set up as a started and failed execution', async () => {
+                configureThresholdOne();
+                renderDialog();
+                await waitForExecuteStep();
+                protocolKit.getOwners.mockResolvedValue([secondOwner]);
+                await clickPrimary(actionLabels.execute);
+
+                await waitFor(() =>
+                    expect(trackSpy).toHaveBeenCalledWith(
+                        'safe_transaction_execute_failed',
+                        { network, errorClass: expect.any(String) },
+                        transactionPrivateProps,
+                    ),
+                );
+                expect(trackSpy).toHaveBeenCalledWith(
+                    'safe_transaction_execute_start',
+                    { network },
+                    transactionPrivateProps,
+                );
+            });
+
+            it('keeps an execution with an unknown submission open', async () => {
+                configureThresholdOne();
+                jest.mocked(WagmiActions.sendTransaction).mockRejectedValueOnce(
+                    new Error('transport failed'),
+                );
+
+                renderDialog();
+                await waitForExecuteStep();
+                await clickPrimary(actionLabels.execute);
+
+                expect(
+                    await screen.findByText(
+                        'app.plugins.safeMultisig.safeMultisigSubmitVote.executionSubmissionUnknown',
+                    ),
+                ).toBeInTheDocument();
+                expect(getEventNames()).toContain(
+                    'safe_transaction_execute_start',
+                );
+                expect(getEventNames()).not.toContain(
+                    'safe_transaction_execute_failed',
+                );
+            });
+        });
     });
 });

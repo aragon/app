@@ -46,7 +46,8 @@ Today every page sits under `/workspace/{workspaceId}/{accountId | all}/{section
 Internal links to these pages carry the current `ws` and `scope` query params (the workspace page only `scope`, as
 its workspace is in the path).
 
-- **Note:** legacy routes (`/`, `/dao/…`, `/safe/…`) must stay unchanged for now. Account routes are prefixed with
+- **Note:** legacy routes (`/`, `/dao/…`) must stay unchanged for now. There is no `/safe/…` route: a Safe's page is
+  its overview inside the workspace. Account routes are prefixed with
   `/account/` (see open question 6); section routes are static names no legacy route uses, so they stay at the root.
 - Adding people to a workspace is a separate flow with its own URL, outside this record.
 - The current `/workspace/{workspaceId}/…` routes are removed without redirects. Workspaces have been on in OCC
@@ -125,14 +126,29 @@ workspace and "All accounts". All internal links are built through one helper so
   never adds the default `ws`.
 - A scope change keeps the pathname. Anything that resets on a pathname change (the mobile navigation dialog, error
   boundaries, dialogs) also has to react to `scope`, and page state such as tabs and filters is keyed by it.
-- Links inside shared DAO pages and wizards still build `/dao/…` URLs and leave the workspace. That is
-  [APP-1451](https://linear.app/aragon/issue/APP-1451), not part of this change.
+- Shared DAO pages and wizards render inside the workspace as they are, so they build links on the route they run
+  on ([Links](#links), [APP-1451](https://linear.app/aragon/issue/APP-1451)).
+
+## Links
+
+The `/dao/…` routes are being phased out. Until then (and while the `workspaces` flag can be off), shared components
+run on both route families, so they never build `/dao/…` URLs directly.
+
+- **Route.** `useDaoRoute()` returns `{ kind: 'dao', account? }` or `{ kind: 'workspace', ws, scope, account? }`,
+  `account` being the account the page's path names. Pages read it from the URL, dialogs keep the route they were
+  opened on, and server pages get it as a `route` prop (`workspaceUrlUtils.getWorkspaceRoute`).
+- **Helpers.** `workspaceUrlUtils` and `proposalUrlUtils` turn a route into a URL and hold the only legacy branch.
+  Account paths mirror the legacy ones, so a workspace page is a thin wrapper around the DAO page
+  (`WorkspaceProposalDetailsPage`).
+- **Lint.** `lint/plugin/noLegacyDaoUrl` flags direct `/dao/…` URLs. Pages not yet migrated suppress it with
+  `legacy route, migrates with <page>`, so `grep noLegacyDaoUrl` lists the backlog.
 
 ## Open questions
 
-1. **Account type in account URLs.** Keep `/dao/…` and `/safe/…`, or use one `/{network}/{address}/…`?
+1. **Account type in account URLs.** Keep one route per type (`/dao/…`, `/safe/…`), or use one `/{network}/{address}/…`?
    - Keep: the route picks the layout without a lookup, and mirrors the legacy `/dao/…` shape.
-     A `/safe/…` URL with a DAO address must be redirected or rejected.
+     A `/safe/…` URL with a DAO address must be redirected or rejected. (The standalone `/safe/…` route no longer
+     exists.)
    - Drop: one route tree. The type comes from `POST /v2/workspaces/query/accounts` (one request per server render,
      already paid today by `LayoutWorkspaceAccount`).
    - DECISION: Drop the account type, long term we want to abstract away account-type specifics. Each page would need to resolve account type and to validate it, and to decide if given page is supported for the given type.

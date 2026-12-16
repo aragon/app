@@ -1,6 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { generateAsset } from '@/modules/finance/testUtils';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
@@ -8,9 +8,11 @@ import {
     type IWorkspaceAssetListResponse,
     WorkspaceCoverageSource,
     WorkspaceCoverageStatus,
+    WorkspaceQueryServiceKey,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
 import * as useWorkspaceAssetListDataHook from '../../hooks/useWorkspaceAssetListData';
+import * as useWorkspaceSyncingSafesHook from '../../hooks/useWorkspaceSyncingSafes';
 import {
     type IWorkspaceAssetListProps,
     WorkspaceAssetList,
@@ -140,6 +142,188 @@ describe('<WorkspaceAssetList /> component', () => {
         expect(
             screen.queryByText(/workspaceAssetList\.unavailable\.title$/),
         ).not.toBeInTheDocument();
+    });
+
+    it('renders the given empty state once every account was read', async () => {
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+    });
+
+    // An unread account's assets are unknown, not missing: the warning says so above the given empty state.
+    it('renders the given empty state under the warning while an account could not be read', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNAVAILABLE)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+        expect(
+            screen.getByText(/workspaceAssetList\.unavailable\.title$/),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(
+                /workspaceAssetList\.emptyState\.unknownHeading$/,
+            ),
+        ).not.toBeInTheDocument();
+    });
+
+    // The index returns no row for an address it does not hold (a Safe it does not index), every Safe today.
+    it('renders the given empty state when an unverified account returned no row', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                coverage: [buildCoverage(WorkspaceCoverageStatus.UNVERIFIED)],
+                partial: true,
+            }),
+        );
+        render(
+            createTestComponent({
+                emptyState: {
+                    heading: 'No assets found',
+                    description: 'Fund it.',
+                },
+            }),
+        );
+
+        expect(await screen.findByText('No assets found')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/workspaceAssetList\.emptyState\.heading$/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('reports the total number of assets', async () => {
+        getAssetListSpy.mockResolvedValue(
+            buildResponse({
+                data: [],
+                metadata: {
+                    page: 1,
+                    pageSize: 20,
+                    totalPages: 1,
+                    totalRecords: 7,
+                },
+            }),
+        );
+        const onItemsCountChange = jest.fn();
+        render(createTestComponent({ onItemsCountChange }));
+
+        await waitFor(() =>
+            expect(onItemsCountChange).toHaveBeenLastCalledWith(7),
+        );
+    });
+
+    describe('while a Safe of the selection is being synced', () => {
+        // Spied per test and restored after it, so the other tests of the file keep the real hook.
+        let useWorkspaceSyncingSafesSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            useWorkspaceSyncingSafesSpy = jest.spyOn(
+                useWorkspaceSyncingSafesHook,
+                'useWorkspaceSyncingSafes',
+            );
+        });
+
+        afterEach(() => {
+            useWorkspaceSyncingSafesSpy.mockRestore();
+            jest.useRealTimers();
+        });
+
+        it('says the assets of the Safe are on the way and reads them again until they arrive', async () => {
+            jest.useFakeTimers();
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: false,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.descriptionSingle$/,
+                ),
+            ).toBeInTheDocument();
+            // Its assets wait for the transfers alone, not for the history backfill.
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                expect.any(Array),
+                WorkspaceQueryServiceKey.ASSET_LIST,
+            );
+            await waitFor(() =>
+                expect(getAssetListSpy).toHaveBeenCalledTimes(1),
+            );
+
+            await act(() => jest.advanceTimersByTimeAsync(30_000));
+            await waitFor(() =>
+                expect(getAssetListSpy).toHaveBeenCalledTimes(2),
+            );
+        });
+
+        it('names the workspace rather than one Safe when the selection holds several accounts', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: false,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent({ accounts: [nextAccount(), account] }));
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.description$/,
+                ),
+            ).toBeInTheDocument();
+        });
+
+        it('says the Safe is taking longer than usual once it is late', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: true,
+                refetchInterval: 300_000,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.syncing\.delayedDescriptionSingle$/,
+                ),
+            ).toBeInTheDocument();
+        });
+
+        it('says nothing once every Safe is synced', async () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [],
+                isSyncing: false,
+                isDelayed: false,
+                refetchInterval: false,
+            });
+            render(createTestComponent());
+
+            expect(
+                await screen.findByText(
+                    /workspaceAssetList\.emptyState\.heading$/,
+                ),
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByText(/workspaceAssetList\.syncing\./),
+            ).not.toBeInTheDocument();
+        });
     });
 
     describe('pagination', () => {

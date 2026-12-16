@@ -4,7 +4,7 @@ import { Page } from '@/shared/components/page';
 import { StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IWorkspaceAssetListMetadata } from '../../api/workspaceQueryService';
-import { useWorkspaceAssetStats } from './useWorkspaceAssetStats';
+import { useWorkspaceAssetStats } from '../../hooks/useWorkspaceAssetStats';
 
 export interface IWorkspaceAllAssetsAsideCardProps {
     /**
@@ -26,7 +26,7 @@ export const WorkspaceAllAssetsAsideCard: React.FC<
 
     const { t } = useTranslations();
 
-    const stats = useWorkspaceAssetStats(metadata);
+    const { stats } = useWorkspaceAssetStats(metadata);
 
     return (
         <Page.AsideCard

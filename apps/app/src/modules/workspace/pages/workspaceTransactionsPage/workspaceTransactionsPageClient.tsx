@@ -1,23 +1,12 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { wizardReturnToParam } from '@/modules/application/hooks/useWizardReturnTo';
-import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import {
-    type IWorkspaceAccount,
-    WorkspaceAccountType,
-} from '../../api/workspaceService';
 import { WorkspaceAccountStateCard } from '../../components/workspaceAccountStateCard';
 import { WorkspaceTransactionList } from '../../components/workspaceTransactionList';
 import { WorkspaceTransactionsAsideCard } from '../../components/workspaceTransactionsAsideCard';
-import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
-import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
-import { useWorkspaceAccountsExecutePermission } from '../../hooks/useWorkspaceAccountsExecutePermission';
-import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
-import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
+import { useWorkspaceCreateTransactionAction } from '../../hooks/useWorkspaceCreateTransactionAction';
 
 export interface IWorkspaceTransactionsPageClientProps {
     /**
@@ -39,15 +28,6 @@ export const WorkspaceTransactionsPageClient: React.FC<
     const { pageSize } = props;
 
     const { t } = useTranslations();
-    const { open, close } = useDialogContext();
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const { ws, scope } = useWorkspaceUrlParams();
-
-    // The wizard exits back to this page, scope and filters included.
-    const query = searchParams.toString();
-    const returnTo = query !== '' ? `${pathname}?${query}` : pathname;
 
     // Every account of the workspace, or just the one the scope names, held by the workspace or not.
     const {
@@ -63,62 +43,10 @@ export const WorkspaceTransactionsPageClient: React.FC<
         activeOption.account == null &&
         !isScopePending;
 
-    const selectedAccount = activeOption?.account;
-
-    const { permissions, isPending } =
-        useWorkspaceAccountsExecutePermission(accountsToDisplay);
-
-    const getCreateTransactionUrl = (account: IWorkspaceAccount) =>
-        workspaceUrlUtils.getAccountUrl(
-            account,
-            account.type === WorkspaceAccountType.DAO
-                ? 'create/execute'
-                : 'create/transaction',
-            { ws, scope },
-            { [wizardReturnToParam]: returnTo },
-        );
-
-    const canCreateTransactionFor = (account: IWorkspaceAccount) =>
-        permissions[account.id] === true;
-
-    const handleAccountSelected = (account: IWorkspaceAccount) => {
-        close(WorkspaceDialogId.SELECT_ACCOUNT);
-        router.push(getCreateTransactionUrl(account));
-    };
-
-    const handleCreateTransaction = () => {
-        const params: IWorkspaceSelectAccountDialogParams = {
-            accounts: accountsToDisplay,
-            onAccountSelected: handleAccountSelected,
-            variant: 'transaction',
-            disabledAccountIds: accountsToDisplay
-                .filter((account) => !canCreateTransactionFor(account))
-                .map((account) => account.id),
-        };
-        open(WorkspaceDialogId.SELECT_ACCOUNT, { params });
-    };
-
-    const actionLabel = t(
-        'app.workspace.workspaceTransactionsPage.main.action',
-    );
-
-    const scopedCreateUrl =
-        selectedAccount != null && canCreateTransactionFor(selectedAccount)
-            ? getCreateTransactionUrl(selectedAccount)
-            : undefined;
-
-    const scopedAction =
-        scopedCreateUrl != null
-            ? { label: actionLabel, href: scopedCreateUrl }
-            : undefined;
-
-    const aggregatedAction = accountsToDisplay.some((account) =>
-        canCreateTransactionFor(account),
-    )
-        ? { label: actionLabel, onClick: handleCreateTransaction }
-        : undefined;
-
-    const action = selectedAccount != null ? scopedAction : aggregatedAction;
+    const createTransactionAction = useWorkspaceCreateTransactionAction({
+        accounts: accountsToDisplay,
+        selectedAccount: activeOption?.account,
+    });
 
     if (isUnresolvedExternal) {
         return (
@@ -139,7 +67,7 @@ export const WorkspaceTransactionsPageClient: React.FC<
     return (
         <Page.Content>
             <Page.Main
-                action={isPending ? undefined : action}
+                action={createTransactionAction}
                 title={t('app.workspace.workspaceTransactionsPage.main.title')}
             >
                 <WorkspaceTransactionList

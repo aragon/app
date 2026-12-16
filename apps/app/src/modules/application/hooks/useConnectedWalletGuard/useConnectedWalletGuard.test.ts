@@ -1,25 +1,26 @@
 import { renderHook } from '@testing-library/react';
-import * as DialogProvider from '@/shared/components/dialogProvider';
-import { generateDialogContext } from '@/shared/testUtils';
-import { ApplicationDialogId } from '../../constants/applicationDialogId';
+import * as UseConnectWallet from '../useConnectWallet';
 import * as UseWalletConnected from '../useWalletConnected';
 import { useConnectedWalletGuard } from './useConnectedWalletGuard';
 
 describe('useConnectedWalletGuard hook', () => {
-    const useDialogContextSpy = jest.spyOn(DialogProvider, 'useDialogContext');
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
     const useWalletConnectedSpy = jest.spyOn(
         UseWalletConnected,
         'useWalletConnected',
     );
 
     afterEach(() => {
-        useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
         useWalletConnectedSpy.mockReset();
     });
 
     describe('result', () => {
         it('reflects the connection state from useWalletConnected', () => {
-            useDialogContextSpy.mockReturnValue(generateDialogContext());
+            useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
             useWalletConnectedSpy.mockReturnValue(true);
             const { result } = renderHook(() => useConnectedWalletGuard());
             expect(result.current.result).toBe(true);
@@ -27,47 +28,37 @@ describe('useConnectedWalletGuard hook', () => {
     });
 
     describe('check', () => {
-        it('calls onSuccess and does not open the dialog when connected', () => {
-            const open = jest.fn();
+        it('calls onSuccess and does not connect when connected', () => {
+            const connect = jest.fn();
             const onSuccess = jest.fn();
-            useDialogContextSpy.mockReturnValue(
-                generateDialogContext({ open }),
-            );
+            useConnectWalletSpy.mockReturnValue({ connect });
             useWalletConnectedSpy.mockReturnValue(true);
             const { result } = renderHook(() =>
                 useConnectedWalletGuard({ onSuccess }),
             );
             result.current.check();
             expect(onSuccess).toHaveBeenCalledTimes(1);
-            expect(open).not.toHaveBeenCalled();
+            expect(connect).not.toHaveBeenCalled();
         });
 
-        it('opens the connect wallet dialog when disconnected', () => {
-            const open = jest.fn();
+        it('connects the wallet with the callbacks when disconnected', () => {
+            const connect = jest.fn();
             const onSuccess = jest.fn();
             const onError = jest.fn();
-            useDialogContextSpy.mockReturnValue(
-                generateDialogContext({ open }),
-            );
+            useConnectWalletSpy.mockReturnValue({ connect });
             useWalletConnectedSpy.mockReturnValue(false);
             const { result } = renderHook(() =>
                 useConnectedWalletGuard({ onSuccess, onError }),
             );
             result.current.check();
             expect(onSuccess).not.toHaveBeenCalled();
-            expect(open).toHaveBeenCalledWith(
-                ApplicationDialogId.CONNECT_WALLET,
-                { params: { onError, onSuccess } },
-            );
+            expect(connect).toHaveBeenCalledWith({ onError, onSuccess });
         });
 
         it('prefers per-call callbacks over hook-level callbacks', () => {
-            const open = jest.fn();
             const hookOnSuccess = jest.fn();
             const callOnSuccess = jest.fn();
-            useDialogContextSpy.mockReturnValue(
-                generateDialogContext({ open }),
-            );
+            useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
             useWalletConnectedSpy.mockReturnValue(true);
             const { result } = renderHook(() =>
                 useConnectedWalletGuard({ onSuccess: hookOnSuccess }),
@@ -75,6 +66,22 @@ describe('useConnectedWalletGuard hook', () => {
             result.current.check({ onSuccess: callOnSuccess });
             expect(callOnSuccess).toHaveBeenCalledTimes(1);
             expect(hookOnSuccess).not.toHaveBeenCalled();
+        });
+
+        it('passes per-call callbacks over hook-level callbacks to connect', () => {
+            const connect = jest.fn();
+            const hookOnError = jest.fn();
+            const callOnError = jest.fn();
+            useConnectWalletSpy.mockReturnValue({ connect });
+            useWalletConnectedSpy.mockReturnValue(false);
+            const { result } = renderHook(() =>
+                useConnectedWalletGuard({ onError: hookOnError }),
+            );
+            result.current.check({ onError: callOnError });
+            expect(connect).toHaveBeenCalledWith({
+                onError: callOnError,
+                onSuccess: undefined,
+            });
         });
     });
 });

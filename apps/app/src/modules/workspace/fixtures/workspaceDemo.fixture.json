@@ -15,22 +15,30 @@
                 "id": "ethereum-mainnet-0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482",
                 "type": "DAO",
                 "address": "0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482",
-                "network": "ethereum-mainnet",
-                "metadata": {
-                    "name": "Aragon X (Mainnet)"
-                }
+                "network": "ethereum-mainnet"
             },
             {
                 "id": "polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
                 "type": "SAFE",
                 "address": "0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
-                "network": "polygon-mainnet",
-                "metadata": {
-                    "name": "Polygon Safe"
-                }
+                "network": "polygon-mainnet"
             }
         ],
-        "targets": []
+        "targets": [],
+        "aliases": [
+            {
+                "address": "0x9c25a6b1bf3F6Fd2F68a62169c043045C2460482",
+                "name": "Aragon X (Mainnet)",
+                "network": "ethereum-mainnet",
+                "updatedAt": 0
+            },
+            {
+                "address": "0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
+                "name": "Polygon Safe",
+                "network": "polygon-mainnet",
+                "updatedAt": 0
+            }
+        ]
     },
     "xmaquina-demo": {
         "id": "xmaquina-demo",
@@ -48,21 +56,29 @@
                 "id": "base-mainnet-0xfEA21e0500022F34dE0a02Ae3A7D04dF923Ed020",
                 "type": "DAO",
                 "address": "0xfEA21e0500022F34dE0a02Ae3A7D04dF923Ed020",
-                "network": "base-mainnet",
-                "metadata": {
-                    "name": "XMAQUINA"
-                }
+                "network": "base-mainnet"
             },
             {
                 "id": "polygon-mainnet-0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
                 "type": "SAFE",
                 "address": "0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
-                "network": "polygon-mainnet",
-                "metadata": {
-                    "name": "Polygon Safe"
-                }
+                "network": "polygon-mainnet"
             }
         ],
-        "targets": []
+        "targets": [],
+        "aliases": [
+            {
+                "address": "0xfEA21e0500022F34dE0a02Ae3A7D04dF923Ed020",
+                "name": "XMAQUINA",
+                "network": "base-mainnet",
+                "updatedAt": 0
+            },
+            {
+                "address": "0x311Ff044882bf953cA3A70867f5B1836C2a9b76B",
+                "name": "Polygon Safe",
+                "network": "polygon-mainnet",
+                "updatedAt": 0
+            }
+        ]
     }
 }

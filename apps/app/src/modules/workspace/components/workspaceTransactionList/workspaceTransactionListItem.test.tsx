@@ -12,6 +12,7 @@ import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils'
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import {
     generateWorkspaceAccount,
@@ -155,13 +156,72 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         );
     });
 
-    it('renders an execution without proposal by its executor alone, next to its executed status', () => {
+    it('labels a received transfer with the name of the account it reached', () => {
+        const transaction = generateWorkspaceTransaction({
+            side: TransactionSide.DEPOSIT,
+        });
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
+
+        render(
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
+        );
+
+        expect(
+            screen.getByRole('button', {
+                name: /^Received app\.workspace\.workspaceTransactionList\.item\.receivedAt \(account=Treasury Safe\)/,
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('labels a sent transfer of a DAO account with the name of its DAO', () => {
+        const transaction = generateWorkspaceTransaction({
+            side: TransactionSide.WITHDRAW,
+        });
+
+        render(
+            createTestComponent({
+                transaction,
+                account: generateWorkspaceAccount(),
+                dao: generateDao({ name: 'Meridian DAO' }),
+            }),
+        );
+
+        expect(
+            screen.getByRole('button', {
+                name: /^Sent app\.workspace\.workspaceTransactionList\.item\.sentFrom \(account=Meridian DAO\)/,
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('labels a transfer of an account without a name with its truncated address', () => {
+        const transaction = generateWorkspaceTransaction({
+            side: TransactionSide.DEPOSIT,
+            account: {
+                network: Network.ETHEREUM_MAINNET,
+                address: '0x4E1b7a9C3D52f0e8A6c94B27d1F03e5A8b6c9D21',
+            },
+        });
+
+        render(createTestComponent({ transaction }));
+
+        expect(
+            screen.getByRole('button', {
+                name: /receivedAt \(account=0x4E1b…9D21\)/,
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('titles a DAO execution without proposal by its DAO alone, next to its executed status', () => {
         const plugin = generateDaoPlugin({
             interfaceType: PluginInterfaceType.MULTISIG,
             subdomain: 'multisig',
             name: 'Core council',
         });
-        const dao = generateDao({ plugins: [plugin] });
+        const dao = generateDao({ name: 'Meridian DAO', plugins: [plugin] });
         const transaction = generateWorkspaceTransaction({
             side: TransactionSide.EXECUTION,
             source: 'multisig',
@@ -171,7 +231,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         render(createTestComponent({ transaction, dao }));
 
         const header = screen.getByRole('button', { name: /status\.executed/ });
-        expect(header).toHaveTextContent('Core council');
+        expect(header).toHaveTextContent('Meridian DAO');
         expect(header).toHaveTextContent(
             'app.workspace.workspaceTransactionList.item.status.executed',
         );
@@ -179,18 +239,40 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         expect(header).not.toHaveTextContent('2 actions');
     });
 
-    it('titles a DAO execution with the proposal slug of the row', () => {
-        const transaction = generateWorkspaceTransaction({
-            side: TransactionSide.EXECUTION,
-            proposalIndex: '2',
-            proposalSlug: 'token-12',
-        });
+    it('titles the executions of a DAO with its name and the proposal key, which tells its processes apart', () => {
+        const dao = generateDao({ name: 'Meridian DAO' });
+        const buildExecution = (id: string, proposalSlug: string) =>
+            generateWorkspaceTransaction({
+                id,
+                side: TransactionSide.EXECUTION,
+                source: 'multisig',
+                proposalSlug,
+            });
 
-        render(createTestComponent({ transaction, dao: generateDao() }));
+        render(
+            <GovUiKit.GukModulesProvider>
+                <GovUiKit.Accordion.Container isMulti={true}>
+                    <WorkspaceTransactionListItem
+                        dao={dao}
+                        index={0}
+                        transaction={buildExecution('first', 'multisig-3')}
+                        value="first"
+                    />
+                    <WorkspaceTransactionListItem
+                        dao={dao}
+                        index={1}
+                        transaction={buildExecution('second', 'council-3')}
+                        value="second"
+                    />
+                </GovUiKit.Accordion.Container>
+            </GovUiKit.GukModulesProvider>,
+        );
 
-        // The executor comes first, followed by the proposal slug.
         expect(
-            screen.getByRole('button', { name: /router TOKEN-12/ }),
+            screen.getByRole('button', { name: /^Meridian DAO MULTISIG-3/ }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: /^Meridian DAO COUNCIL-3/ }),
         ).toBeInTheDocument();
     });
 
@@ -201,14 +283,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             nonce: '21',
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {
@@ -228,14 +309,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             confirmationsRequired: 2,
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {
@@ -535,7 +615,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState();
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -543,7 +623,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     transaction: { ...transaction, confirmations: 2 },
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -559,7 +639,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
             // The Safe sync drops the rival before the execution of the row is indexed.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -568,7 +648,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState('onRejectionSigned');
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -577,12 +657,12 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     nonceRivalsState: '0xdef:1',
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             // The rival leaving the list brings the row back to the state it was awaited from.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -592,7 +672,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             await expandAndChangeSafeState();
 
             act(() => jest.advanceTimersByTime(5 * 60_000));
-            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(24);
+            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(60);
         });
     });
 });

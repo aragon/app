@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
-import { useDialogContext } from '@/shared/components/dialogProvider';
-import { ApplicationDialogId } from '../../constants/applicationDialogId';
+import { useConnectWallet } from '../useConnectWallet';
 import { useWalletConnected } from '../useWalletConnected';
 
 export interface IUseConnectedWalletGuardParams {
@@ -20,20 +19,20 @@ export const useConnectedWalletGuard = (
     const { onSuccess, onError } = params ?? {};
 
     const isConnected = useWalletConnected();
-    const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const checkWalletConnected = useCallback(
         (functionParams?: Partial<IUseConnectedWalletGuardParams>) => {
-            const dialogParams = { onError, onSuccess, ...functionParams };
+            const callbacks = { onError, onSuccess, ...functionParams };
 
             if (isConnected) {
-                dialogParams.onSuccess?.();
+                callbacks.onSuccess?.();
                 return;
             }
 
-            open(ApplicationDialogId.CONNECT_WALLET, { params: dialogParams });
+            connect(callbacks);
         },
-        [open, onSuccess, onError, isConnected],
+        [connect, onSuccess, onError, isConnected],
     );
 
     return { check: checkWalletConnected, result: isConnected };

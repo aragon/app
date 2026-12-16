@@ -100,6 +100,17 @@ describe('<WorkspaceAccountOverviewPage /> component', () => {
             });
         });
 
+        it('hands the dashboard no selection, its links reading the route on the client', () => {
+            render(createTestComponent());
+
+            expect(daoDashboardPageMock).toHaveBeenCalledWith(
+                expect.not.objectContaining({
+                    workspaceParams: expect.anything(),
+                }),
+                undefined,
+            );
+        });
+
         it('keys the dashboard by the account, so it starts over when the scope changes', () => {
             const element = WorkspaceAccountOverviewPage({
                 account: buildAccount(WorkspaceAccountType.DAO),

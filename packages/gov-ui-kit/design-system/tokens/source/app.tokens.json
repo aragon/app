@@ -112,12 +112,6 @@
             }
         },
         "icon": {
-            "accent": {
-                "selected-nav": {
-                    "$value": "{color.neutral.800}",
-                    "$description": "Navigation link icon, current page. Component alias of icon-accent-selected."
-                }
-            },
             "success": {
                 "primary-chat": {
                     "$value": "{color.success.600}",

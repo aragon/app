@@ -14,33 +14,8 @@
 <body>
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<sc-if value="{{isDialog}}" hint-placeholder-val="{{true}}">
-<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="Connect wallet" hidden-description="Connect your wallet to Aragon">
-<x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-section);padding:var(--guk-space-gap-section--fixed-32) var(--guk-space-x-inset-surface-wide) var(--guk-space-gap-section--fixed-32) var(--guk-space-x-inset-surface-wide)">
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group)">
-<dc-import name="AragonLogo" size="lg" hint-size="123px,40px"></dc-import>
-<p style="margin:0;font-size:20px;line-height:1.25;font-weight:400;color:var(--guk-text-surface-secondary)">wants to connect to your wallet</p>
-</div>
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta);font-weight:400;color:var(--guk-text-surface-secondary)">
-<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)">
-<x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="CHECKMARK" size="sm" variant="primary"></x-import>
-<p style="margin:0;font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta)">View-only permissions</p>
-</div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="APP_MEMBERS" size="sm" variant="primary"></x-import>
-<p style="margin:0;font-size:var(--guk-type-font-size-supporting--compact-meta);line-height:var(--guk-type-line-height-supporting--compact-meta)">Trusted by 7,500+ DAOs and $27B+</p>
-</div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:var(--guk-space-gap-related)"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" size="sm" variant="primary"></x-import>
-<x-import component-from-global-scope="GovUiKit.Link" href="https://github.com/aragon/osx/blob/main/audits/Halborn_AragonOSx_v1_4_Smart_Contract_Security_Assessment_Report_2025_01_03.pdf" is-external="{{yes}}"><span style="font-size:var(--guk-type-font-size-body-compact--unstepped)">Audited smart contracts</span></x-import>
-</div>
-</div>
-</div>
-</x-import>
-<x-import component-from-global-scope="GovUiKit.Dialog.Footer" dc-props="{{footerProps}}"></x-import>
-</x-import>
-</sc-if>
 
-<sc-if value="{{isAppkit}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{isAppkit}}" hint-placeholder-val="{{true}}">
 <div class="wc-scrim" onClick="{{close}}">
   <div class="wc-modal" role="dialog" aria-label="Connect Wallet" onClick="{{stop}}">
     <div class="wc-modal__head">
@@ -67,12 +42,12 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"on-close":{"editor":null},"on-pick":{"editor":null},"start":{"editor":null},"$preview":{"width":480,"height":400}}'>
 // Props: onClose() (dismiss without connecting), onPick() (a wallet was chosen: the shell sets wallet to connected).
-// Step 1 = the app's connect wallet dialog (connectWalletDialog.tsx); "Connect" opens step 2 = the wallet SDK modal
-// (Reown AppKit, third-party markup) where choosing any wallet connects. Mount only while open.
-// start="appkit" skips step 1: the landing page opens the wallet SDK modal directly.
+// Connect goes straight to the wallet SDK modal (Reown AppKit, third-party markup), where choosing any wallet connects.
+// The app's own pre-dialog (connectWalletDialog.tsx: Aragon logo, "wants to connect to your wallet") is not shown. Mount only while open.
+// start is kept for callers that pass start="appkit"; every caller now gets the modal directly.
 class Component extends DCLogic {
   state = { step: '' };
-  step = () => this.state.step || (this.props.start === 'appkit' ? 'appkit' : 'dialog');
+  step = () => 'appkit';
   // The wallet SDK modal (step 2) is not a kit dialog: give it the Escape key a real modal has.
   onKey = (e) => { if (e.key === 'Escape' && this.step() === 'appkit' && this.props.onClose) this.props.onClose(); };
   componentDidMount() { document.addEventListener('keydown', this.onKey); }
@@ -86,11 +61,6 @@ class Component extends DCLogic {
       yes: true,
       isDialog: step === 'dialog', isAppkit: step === 'appkit',
       close, stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
-      rootProps: { onOpenAutoFocus: (e) => e.preventDefault(), onOpenChange: (o) => { if (!o) close(); } },
-      footerProps: {
-        primaryAction: { iconLeft: 'BLOCKCHAIN_WALLET', label: 'Connect', onClick: () => this.setState({ step: 'appkit' }) },
-        secondaryAction: { label: 'Cancel', onClick: close }
-      },
       wallets: [
         w('MetaMask', '#f9a870', 'INSTALLED', '#bfe8cf', '#26b562'),
         w('WalletConnect', '#3b99fc', 'QR CODE', '#d6e4ff', '#3396ff'),

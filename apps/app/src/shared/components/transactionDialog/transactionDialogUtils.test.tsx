@@ -88,6 +88,21 @@ describe('transactionDialog utils', () => {
         });
     });
 
+    describe('getErrorClass', () => {
+        it('returns the name of an error, never its message', () => {
+            const error = new TypeError('secret detail');
+            expect(transactionDialogUtils.getErrorClass(error)).toEqual(
+                'TypeError',
+            );
+        });
+
+        it('returns unknown for a value that is not an error', () => {
+            expect(transactionDialogUtils.getErrorClass('failure')).toEqual(
+                'unknown',
+            );
+        });
+    });
+
     describe('monitorTransactionError', () => {
         const logErrorSpy = jest.spyOn(monitoringUtils, 'logError');
 

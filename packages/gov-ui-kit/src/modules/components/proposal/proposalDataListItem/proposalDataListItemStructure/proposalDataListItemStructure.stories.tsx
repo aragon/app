@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { ProposalDataListItem, ProposalStatus } from '../../index';
 
 const meta: Meta<typeof ProposalDataListItem.Structure> = {
@@ -41,12 +42,37 @@ export const MultiBody: Story = {
             'This is round 1 of our community engagement and building gamfi strategy with our marketing team partnership.',
         id: 'PIP-1',
         publisher: [
-            { address: '0x17366cae2b9c6C3055e9e3C78936a69006BE5409', name: 'cgero.eth', link: undefined },
-            { address: '0x9d0920D3D7c9F28baF0abed7f2E26A5126cc0786', name: 'Bob the Builder', link: undefined },
-            { address: '0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5', name: 'sio.eth' },
+            { address: '0x17366cae2b9c6C3055e9e3C78936a69006BE5409' },
+            { address: '0x9d0920D3D7c9F28baF0abed7f2E26A5126cc0786' },
+            { address: '0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5' },
             { address: '0xbC7f20ebB9AeDe6DF4965eCAAcfBb24927Ae16E7' },
         ],
     },
+    // Names come from the address resolution service, as in an app that mounts the provider.
+    decorators: [
+        (Story) => (
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey('0x17366cae2b9c6C3055e9e3C78936a69006BE5409', 0),
+                            [{ label: 'cgero.eth', source: 'ens' }],
+                        ],
+                        [
+                            addressEntryKey('0x9d0920D3D7c9F28baF0abed7f2E26A5126cc0786', 0),
+                            [{ label: 'Bob the Builder', source: 'workspace' }],
+                        ],
+                        [
+                            addressEntryKey('0xd5fb864ACfD6BB2f72939f122e89fF7F475924f5', 0),
+                            [{ label: 'sio.eth', source: 'ens' }],
+                        ],
+                    ])
+                }
+            >
+                <Story />
+            </AddressResolutionProvider>
+        ),
+    ],
 };
 
 /**

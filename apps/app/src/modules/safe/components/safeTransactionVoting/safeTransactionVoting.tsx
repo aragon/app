@@ -240,7 +240,6 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             ? []
             : safeMultisigSettingsUtils.parseSettings({
                   address: safeAddress,
-                  safeName: addressUtils.truncateAddress(safeAddress),
                   safeHref: buildEntityUrl({
                       type: ChainEntityType.ADDRESS,
                       id: safeAddress,

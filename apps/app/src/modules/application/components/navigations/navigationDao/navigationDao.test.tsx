@@ -1,9 +1,16 @@
-import { GukModulesProvider, type ICompositeAddress } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    addressUtils,
+    GukModulesProvider,
+    type ICompositeAddress,
+} from '@aragon/gov-ui-kit';
 import type * as GovUiKit from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
+import * as UseConnectWallet from '@/modules/application/hooks/useConnectWallet';
 import * as UseWalletConnected from '@/modules/application/hooks/useWalletConnected';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
@@ -16,6 +23,7 @@ import {
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { ApplicationDialogId } from '../../../constants/applicationDialogId';
+import * as useConnectedUserModule from '../../../hooks/useConnectedUser';
 import { type INavigationDaoProps, NavigationDao } from './navigationDao';
 
 jest.mock('@aragon/gov-ui-kit', () => ({
@@ -76,12 +84,18 @@ describe('<NavigationDao /> component', () => {
         UseWalletConnected,
         'useWalletConnected',
     );
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
+    const connect = jest.fn();
 
     beforeEach(() => {
         usePathnameSpy.mockReturnValue('');
         useConnectionSpy.mockReturnValue({} as wagmi.UseConnectionReturnType);
         useWalletConnectedSpy.mockReturnValue(false);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect });
     });
 
     afterEach(() => {
@@ -90,6 +104,8 @@ describe('<NavigationDao /> component', () => {
         useDialogContextSpy.mockReset();
         useConnectionSpy.mockReset();
         useWalletConnectedSpy.mockReset();
+        useConnectWalletSpy.mockReset();
+        connect.mockReset();
     });
 
     const createTestComponent = (props?: Partial<INavigationDaoProps>) => {
@@ -184,6 +200,16 @@ describe('<NavigationDao /> component', () => {
         expect(screen.getByTestId('icon-APP_PERMISSIONS')).toBeInTheDocument();
     });
 
+    it('renders no link to explore all DAOs in the dao dialog menu', async () => {
+        render(createTestComponent());
+        await userEvent.click(screen.getByTestId('nav-trigger-mock'));
+
+        const dialog = within(screen.getByRole('dialog'));
+        expect(
+            dialog.queryByRole('link', { name: /explore/i }),
+        ).not.toBeInTheDocument();
+    });
+
     it.each([
         { bar: 'collapsed', width: 0, dialogCount: 1 },
         { bar: 'expanded', width: 600, dialogCount: 0 },
@@ -254,14 +280,15 @@ describe('<NavigationDao /> component', () => {
         expect(dialog.queryByRole('link', assets)).not.toBeInTheDocument();
     });
 
-    it('renders a connect button opening the connect-wallet dialog', async () => {
+    it('renders a connect button connecting the wallet', async () => {
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
         render(createTestComponent());
         const button = screen.getByRole('button', { name: 'connect-mock' });
         expect(button).toBeInTheDocument();
         await userEvent.click(button);
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
+        expect(open).not.toHaveBeenCalled();
     });
 
     it('renders the user avatar on a button opening the user dialog', async () => {
@@ -277,5 +304,116 @@ describe('<NavigationDao /> component', () => {
         expect(button).toBeInTheDocument();
         await userEvent.click(button);
         expect(open).toHaveBeenCalledWith(ApplicationDialogId.USER);
+    });
+
+    describe('with the sidebar', () => {
+        const useConnectedUserSpy = jest.spyOn(
+            useConnectedUserModule,
+            'useConnectedUser',
+        );
+        const address = '0x097d5e2325C2a98d3Adb0FE771ef66584698c59e';
+
+        beforeEach(() => {
+            useConnectedUserSpy.mockReturnValue({
+                address,
+                ensName: undefined,
+                displayName: undefined,
+                avatarSrc: undefined,
+                addressLink: undefined,
+                profileMode: undefined,
+                openProfile: jest.fn(),
+                disconnect: jest.fn(),
+            });
+        });
+
+        afterEach(() => {
+            useConnectedUserSpy.mockReset();
+        });
+
+        const daoAddress = '0x1234567890123456789012345678901234567890';
+        // The address book knows the DAO by its name, as it does for every DAO the app has loaded.
+        const renderWithDaoName = (dao: ReturnType<typeof generateDao>) =>
+            render(
+                <AddressResolutionProvider
+                    entries={
+                        new Map([
+                            [
+                                addressEntryKey(dao.address, 0),
+                                [
+                                    {
+                                        label: 'Boundless',
+                                        source: 'dao' as const,
+                                    },
+                                ],
+                            ],
+                        ])
+                    }
+                >
+                    {createTestComponent({ dao, withSidebar: true })}
+                </AddressResolutionProvider>,
+            );
+        // The sidebar: the navigation holding the account card.
+        const getSidebar = () =>
+            within(
+                screen
+                    .getByRole('button', {
+                        name: /navigationSidebarAccount.connect/,
+                    })
+                    .closest('nav')!,
+            );
+
+        it('shows a named DAO once in the sidebar header, its short address under it', () => {
+            const dao = generateDao({ address: daoAddress, name: 'Boundless' });
+            renderWithDaoName(dao);
+            const sidebar = getSidebar();
+
+            expect(sidebar.getAllByText('Boundless')).toHaveLength(1);
+            expect(
+                sidebar.getByText(addressUtils.truncateAddress(dao.address)),
+            ).toBeInTheDocument();
+        });
+
+        it('shows an unnamed DAO in the sidebar header by its address, named by the address book', () => {
+            const dao = generateDao({ address: daoAddress, name: '' });
+            renderWithDaoName(dao);
+
+            expect(getSidebar().getByText('Boundless')).toBeInTheDocument();
+        });
+
+        it('connects the wallet from the sidebar connect button', async () => {
+            render(createTestComponent({ withSidebar: true }));
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: /navigationSidebarAccount.connect/,
+                }),
+            );
+
+            expect(connect).toHaveBeenCalledWith();
+        });
+
+        it('opens the user menu without a To do item from the account card', async () => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            useConnectionSpy.mockReturnValue({
+                address,
+            } as unknown as wagmi.UseConnectionReturnType);
+            useWalletConnectedSpy.mockReturnValue(true);
+            render(createTestComponent({ withSidebar: true }));
+
+            await userEvent.click(
+                screen.getByRole('button', { name: /0x097d…c59e/ }),
+            );
+
+            expect(screen.getByRole('menu')).toBeInTheDocument();
+            expect(
+                screen.queryByRole('menuitem', {
+                    name: /navigationUserMenu.todos/,
+                }),
+            ).not.toBeInTheDocument();
+            expect(open).not.toHaveBeenCalled();
+        });
     });
 });

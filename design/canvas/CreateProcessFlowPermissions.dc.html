@@ -47,7 +47,7 @@ body{margin:0}
                 <div class="autocomplete-group__header"><p class="autocomplete-group__name">{{g.name}}</p><hr class="autocomplete-group__rule"><p class="autocomplete-group__info">{{g.info}}</p><hr class="autocomplete-group__rule autocomplete-group__rule--end"></div>
                 <sc-for list="{{g.items}}" as="it" hint-placeholder-count="1">
                   <div class="autocomplete-item" role="option" aria-selected="false" onClick="{{it.onSelect}}">
-                    <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="text-surface-disabled"></x-import><p class="autocomplete-item__name">{{it.name}}</p></span>
+                    <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="icon-surface-default"></x-import><p class="autocomplete-item__name">{{it.name}}</p></span>
                     <span class="autocomplete-item__trail"><span class="autocomplete-item__info">{{it.selector}}</span></span>
                   </div>
                 </sc-for>

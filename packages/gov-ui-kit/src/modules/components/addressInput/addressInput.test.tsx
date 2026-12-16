@@ -205,6 +205,28 @@ describe('<AddressInput /> component', () => {
         expect(screen.getByDisplayValue(value)).toBeInTheDocument();
     });
 
+    it('displays the complete address when not focused with showCompleteAddress', () => {
+        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
+        render(createTestComponent({ value, showCompleteAddress: true }));
+        expect(screen.getByDisplayValue(value)).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('0xeefB…251d')).not.toBeInTheDocument();
+    });
+
+    it('fits its height to the text whenever the shown value changes, so a full address is never cut', () => {
+        // jsdom has no layout: the text height here grows with the text length.
+        const scrollHeight = jest
+            .spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get')
+            .mockImplementation(function (this: HTMLTextAreaElement) {
+                return this.value.length;
+            });
+        const { rerender } = render(createTestComponent({ value: '0x12', showCompleteAddress: true }));
+        expect(screen.getByRole('textbox').style.height).toBe('4px');
+        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
+        rerender(createTestComponent({ value, showCompleteAddress: true }));
+        expect(screen.getByRole('textbox').style.height).toBe(`${value.length.toString()}px`);
+        scrollHeight.mockRestore();
+    });
+
     it('does not truncate ENS name when input is not focused', async () => {
         const value = 'longensname.eth';
         isAddressMock.mockReturnValue(false);

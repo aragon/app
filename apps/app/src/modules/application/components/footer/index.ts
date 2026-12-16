@@ -1,2 +1,2 @@
 export { Footer, type IFooterProps } from './footer';
-export { FooterSidebar } from './footerSidebar';
+export { FooterContent, type IFooterContentProps } from './footerContent';

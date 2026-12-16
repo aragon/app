@@ -9,6 +9,10 @@
                     "title": "Landing"
                 },
                 {
+                    "file": "WsGettingStarted.dc.html",
+                    "title": "Getting started"
+                },
+                {
                     "file": "Explore.dc.html",
                     "title": "Explore"
                 }
@@ -19,15 +23,15 @@
             "artboards": [
                 {
                     "file": "Dao.dc.html",
-                    "title": "Meridian DAO · token voting"
+                    "title": "Meridian DAO: token voting"
                 },
                 {
                     "file": "AtlasDao.dc.html",
-                    "title": "Atlas Grants Council · multisig"
+                    "title": "Atlas Grants Council: multisig"
                 },
                 {
                     "file": "NorthstarDao.dc.html",
-                    "title": "Northstar Protocol · multi-stage"
+                    "title": "Northstar Protocol: multi-stage"
                 }
             ]
         },
@@ -36,7 +40,7 @@
             "artboards": [
                 {
                     "file": "Workspace.dc.html",
-                    "title": "Workspace · three DAOs and a Safe"
+                    "title": "Workspace: three DAOs and a Safe"
                 },
                 {
                     "file": "SafeFlow.dc.html",
@@ -54,10 +58,6 @@
                 {
                     "file": "CreateDaoFlow.dc.html",
                     "title": "Create a DAO"
-                },
-                {
-                    "file": "CreateWorkspaceFlow.dc.html",
-                    "title": "Create a workspace"
                 },
                 {
                     "file": "CreateProposalFlow.dc.html",
@@ -110,7 +110,8 @@
             "id": "parts-workspace",
             "name": "Workspace",
             "prototypes": [
-                "Workspace.dc.html"
+                "Workspace.dc.html",
+                "WsGettingStarted.dc.html"
             ],
             "reuses": true
         },
@@ -120,14 +121,14 @@
             "prototypes": [
                 "SafeFlow.dc.html",
                 "SafeTransactionFlow.dc.html"
-            ]
+            ],
+            "reuses": true
         },
         {
             "id": "parts-create",
-            "name": "Create DAO and workspace",
+            "name": "Create DAO",
             "prototypes": [
-                "CreateDaoFlow.dc.html",
-                "CreateWorkspaceFlow.dc.html"
+                "CreateDaoFlow.dc.html"
             ]
         },
         {

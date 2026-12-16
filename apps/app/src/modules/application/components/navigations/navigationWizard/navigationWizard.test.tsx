@@ -1,12 +1,19 @@
 import type * as GovUiKit from '@aragon/gov-ui-kit';
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressResolutionProvider,
+    addressEntryKey,
+    GukModulesProvider,
+} from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import * as NextNavigation from 'next/navigation';
 import * as wagmi from 'wagmi';
+import * as UseConnectWallet from '@/modules/application/hooks/useConnectWallet';
 import * as UseWalletConnected from '@/modules/application/hooks/useWalletConnected';
+import { Network } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao, generateDialogContext } from '@/shared/testUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { ApplicationDialogId } from '../../../constants/applicationDialogId';
@@ -50,6 +57,10 @@ describe('<NavigationWizard /> component', () => {
         'useWalletConnected',
     );
     const confirmSpy = jest.spyOn(window, 'confirm');
+    const useConnectWalletSpy = jest.spyOn(
+        UseConnectWallet,
+        'useConnectWallet',
+    );
 
     const setSearchParams = (params?: Record<string, string>) =>
         useSearchParamsSpy.mockReturnValue(
@@ -70,6 +81,7 @@ describe('<NavigationWizard /> component', () => {
         } as unknown as wagmi.UseConnectionReturnType);
         useWalletConnectedSpy.mockReturnValue(true);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useConnectWalletSpy.mockReturnValue({ connect: jest.fn() });
         confirmSpy.mockReset();
     });
 
@@ -80,6 +92,7 @@ describe('<NavigationWizard /> component', () => {
         useConnectionSpy.mockReset();
         useWalletConnectedSpy.mockReset();
         useDialogContextSpy.mockReset();
+        useConnectWalletSpy.mockReset();
         confirmSpy.mockReset();
     });
 
@@ -188,8 +201,8 @@ describe('<NavigationWizard /> component', () => {
     });
 
     it('renders connect wallet button when user is not connected', async () => {
-        const open = jest.fn();
-        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const connect = jest.fn();
+        useConnectWalletSpy.mockReturnValue({ connect });
         useConnectionSpy.mockReturnValue({
             address: null,
         } as unknown as wagmi.UseConnectionReturnType);
@@ -201,6 +214,32 @@ describe('<NavigationWizard /> component', () => {
         expect(walletButton).toBeInTheDocument();
 
         await userEvent.click(walletButton);
-        expect(open).toHaveBeenCalledWith(ApplicationDialogId.CONNECT_WALLET);
+        expect(connect).toHaveBeenCalledWith();
+    });
+
+    it('names an unnamed DAO by the address book, on the network of the DAO', () => {
+        const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
+        const dao = generateDao({
+            name: '',
+            address,
+            network: Network.ETHEREUM_SEPOLIA,
+        });
+        // Bound to the DAO's network: it only resolves when the widget gets that network.
+        const entries = new Map([
+            [
+                addressEntryKey(
+                    address,
+                    networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
+                ),
+                [{ label: 'Treasury', source: 'workspace' as const }],
+            ],
+        ]);
+        render(
+            <AddressResolutionProvider entries={entries}>
+                {createTestComponent({ dao })}
+            </AddressResolutionProvider>,
+        );
+
+        expect(screen.getByText('Treasury')).toBeInTheDocument();
     });
 });

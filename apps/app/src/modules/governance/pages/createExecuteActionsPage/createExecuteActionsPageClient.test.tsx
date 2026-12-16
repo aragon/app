@@ -3,9 +3,12 @@ import { userEvent } from '@testing-library/user-event';
 import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as executePermissionGuard from '@/modules/governance/hooks/useExecutePermissionCheckGuard';
 import * as DialogProvider from '@/shared/components/dialogProvider';
+import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { generateDialogContext } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import * as useProposalActionsPreset from '../../hooks/useProposalActionsPreset';
+import { generateProposalAction } from '../../testUtils';
 import { CreateExecuteActionsPageClient } from './createExecuteActionsPageClient';
 
 const executeFormValues = {
@@ -35,15 +38,17 @@ jest.mock('@/shared/components/wizards/wizardPage', () => {
                 analytics?: {
                     flow: string;
                     props?: Record<string, string | number | boolean>;
+                    privateProps?: Record<string, string>;
                 };
                 children: React.ReactNode;
                 onSubmit: (values: typeof executeFormValues) => void;
             }) => {
                 if (analytics != null) {
-                    plausibleAnalyticsUtils.track('wizard_start', {
-                        ...analytics.props,
-                        flow: analytics.flow,
-                    });
+                    plausibleAnalyticsUtils.track(
+                        'wizard_start',
+                        { ...analytics.props, flow: analytics.flow },
+                        analytics.privateProps,
+                    );
                 }
 
                 return (
@@ -80,9 +85,16 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         UseWizardReturnTo,
         'useWizardReturnTo',
     );
+    const useProposalActionsPresetSpy = jest.spyOn(
+        useProposalActionsPreset,
+        'useProposalActionsPreset',
+    );
+    // Calls through to the mock above, recording the props it gets.
+    const containerSpy = jest.spyOn(WizardPage, 'Container');
 
     beforeEach(() => {
         useWizardReturnToSpy.mockReturnValue(undefined);
+        useProposalActionsPresetSpy.mockReturnValue([]);
         useDialogContextSpy.mockReturnValue(generateDialogContext());
         useExecutePermissionCheckGuardSpy.mockImplementation(() => undefined);
         trackAnalyticsSpy.mockImplementation(() => undefined);
@@ -93,15 +105,43 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         useExecutePermissionCheckGuardSpy.mockReset();
         trackAnalyticsSpy.mockReset();
         useWizardReturnToSpy.mockReset();
+        useProposalActionsPresetSpy.mockReset();
+        // Cleared, not reset: a reset would drop the call through to the mock.
+        containerSpy.mockClear();
     });
 
-    it('tracks direct-execute wizard start on render', async () => {
-        render(<CreateExecuteActionsPageClient daoId="dao-id" />);
+    const daoAddress = '0x0000000000000000000000000000000000000001';
+    const daoId = `ethereum-mainnet-${daoAddress}`;
+    const daoPrivateProps = {
+        targetNetwork: 'ethereum-mainnet',
+        targetAddress: daoAddress,
+    };
+
+    it('tracks direct-execute wizard start on render, with the DAO as private props', async () => {
+        render(<CreateExecuteActionsPageClient daoId={daoId} />);
 
         await waitFor(() =>
-            expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_start', {
-                flow: 'direct_execute_actions',
+            expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+                'wizard_start',
+                { flow: 'direct_execute_actions' },
+                daoPrivateProps,
+            ),
+        );
+    });
+
+    it('opens with the actions of the preset the URL names, for the DAO', () => {
+        const presetActions = [
+            { ...generateProposalAction({ from: '' }), daoId, meta: undefined },
+        ];
+        useProposalActionsPresetSpy.mockReturnValue(presetActions);
+        render(<CreateExecuteActionsPageClient daoId={daoId} />);
+
+        expect(useProposalActionsPresetSpy).toHaveBeenCalledWith({ daoId });
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                defaultValues: { actions: presetActions },
             }),
+            undefined,
         );
     });
 
@@ -120,16 +160,20 @@ describe('<CreateExecuteActionsPageClient /> component', () => {
         const open = jest.fn();
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
 
-        render(<CreateExecuteActionsPageClient daoId="dao-id" />);
+        render(<CreateExecuteActionsPageClient daoId={daoId} />);
         await userEvent.click(screen.getByTestId('submit'));
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'direct_execute_actions',
-            actionCount: executeFormValues.actions.length,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            {
+                flow: 'direct_execute_actions',
+                actionCount: executeFormValues.actions.length,
+            },
+            daoPrivateProps,
+        );
         expect(open).toHaveBeenCalledWith(GovernanceDialogId.EXECUTE_ACTIONS, {
             params: {
-                daoId: 'dao-id',
+                daoId,
                 actions: executeFormValues.actions,
                 prepareActions: {},
             },

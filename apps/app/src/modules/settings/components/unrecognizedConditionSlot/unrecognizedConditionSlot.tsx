@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     ChainEntityType,
     DefinitionList,
     useBlockExplorer,
@@ -31,18 +32,16 @@ export const UnrecognizedConditionSlot: React.FC<
         <div data-testid="unrecognized-condition">
             <DefinitionList.Container>
                 <DefinitionList.Item
-                    link={
-                        conditionUrl != null
-                            ? {
-                                  href: conditionUrl,
-                                  isExternal: true,
-                                  isOnchainEntity: true,
-                              }
-                            : undefined
-                    }
                     term={t('app.settings.permissionsList.details.condition')}
                 >
-                    {conditionAddress ?? '-'}
+                    {conditionAddress == null ? (
+                        '-'
+                    ) : (
+                        <AddressOutput
+                            address={conditionAddress}
+                            href={conditionUrl}
+                        />
+                    )}
                 </DefinitionList.Item>
             </DefinitionList.Container>
         </div>

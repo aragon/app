@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as Wagmi from 'wagmi';
 import { CreateDaoDialogId } from '@/modules/createDao/constants/createDaoDialogId';
+import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import * as CmsService from '@/shared/api/cmsService';
 import { Network } from '@/shared/api/daoService';
 import * as useDialogContext from '@/shared/components/dialogProvider';
@@ -112,6 +113,25 @@ describe('<ExploreDaosPageClient /> component', () => {
                 name: 'app.explore.exploreDaosPage.createWorkspace.actionLabel',
             }),
         ).toBeInTheDocument();
+    });
+
+    it('opens the add workspace dialog from the create workspace call to action', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useFeatureFlagsSpy.mockReturnValue({
+            snapshot: [],
+            isEnabled: (key) => key === 'workspaces',
+            setOverride: jest.fn(),
+        });
+
+        render(createTestComponent());
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.explore.exploreDaosPage.createWorkspace.actionLabel',
+            }),
+        );
+
+        expect(open).toHaveBeenCalledWith(WorkspaceDialogId.ADD_WORKSPACE);
     });
 
     it('opens the create DAO dialog without firing the seed click event', async () => {

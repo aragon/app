@@ -1,16 +1,24 @@
 'use client';
 
-import { AlertCard, Dialog, invariant } from '@aragon/gov-ui-kit';
+import {
+    AlertCard,
+    addressUtils,
+    Dialog,
+    invariant,
+    revealUnsafeCharacters,
+} from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     useAddWorkspaceAccount,
     useWorkspace,
     workspaceServiceKeys,
@@ -20,6 +28,7 @@ import {
     WorkspaceAccountSelectStatusAlert,
 } from '../../components/workspaceAccountSelect';
 import { useWorkspaceCreateAccountDialog } from '../../hooks/useWorkspaceCreateAccountDialog';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAddAccountsDialogParams {
@@ -54,6 +63,10 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const { mutateAsync: addWorkspaceAccount } = useAddWorkspaceAccount();
 
     const [selected, setSelected] = useState<IWorkspaceAccount[]>([]);
+    // The name and details of the accounts created here, by account ID: saved as their aliases.
+    const [createdDetails, setCreatedDetails] = useState<
+        Record<string, IWorkspaceAccountDetails>
+    >({});
 
     // The suggestions belong to the wallet, so another wallet starts from an empty selection.
     const { address } = useWalletAccount();
@@ -67,11 +80,21 @@ export const WorkspaceAddAccountsDialog: React.FC<
 
     const handleClose = () => close(location.id);
 
+    // The IDs of the accounts created here, whose adding started in the create dialog.
+    const createdIdsRef = useRef(new Set<string>());
+
     const openCreateAccount = useWorkspaceCreateAccountDialog();
     const handleCreateAccount = () =>
         openCreateAccount(
             {
-                onCreated: (account) =>
+                onCreated: (account, details) => {
+                    createdIdsRef.current.add(account.id);
+                    if (details != null) {
+                        setCreatedDetails((current) => ({
+                            ...current,
+                            [account.id]: details,
+                        }));
+                    }
                     setSelected((current) =>
                         current.some((selected) =>
                             workspaceUtils.isSameNetworkAddress(
@@ -81,7 +104,8 @@ export const WorkspaceAddAccountsDialog: React.FC<
                         )
                             ? current
                             : [...current, account],
-                    ),
+                    );
+                },
             },
             { stack: true },
         );
@@ -89,14 +113,24 @@ export const WorkspaceAddAccountsDialog: React.FC<
     const handleAdd = async () => {
         setIsAdding(true);
         setHasError(false);
+        let isAdded = false;
+        workspaceAnalyticsUtils.trackSelectionAddStart(
+            selected,
+            createdIdsRef.current,
+        );
 
         try {
             // One at a time: each write reads the stored workspace, so the accounts add up.
             for (const account of selected) {
                 await addWorkspaceAccount({
                     urlParams: { id: workspaceId },
-                    body: { account },
+                    body: { account, details: createdDetails[account.id] },
                 });
+                workspaceAnalyticsUtils.trackSelectionAdded(
+                    [account],
+                    createdIdsRef.current,
+                    workspaceId,
+                );
                 // Leaves the selection once held, so a retry after a failure counts and adds only the rest.
                 setSelected((current) =>
                     current.filter(
@@ -109,7 +143,7 @@ export const WorkspaceAddAccountsDialog: React.FC<
                 );
             }
 
-            handleClose();
+            isAdded = true;
         } catch {
             setHasError(true);
         } finally {
@@ -126,7 +160,33 @@ export const WorkspaceAddAccountsDialog: React.FC<
             ]);
             setIsAdding(false);
         }
+
+        if (isAdded) {
+            handleClose();
+        }
     };
+
+    // A named account whose address already has your name for all networks gets a second name, for its network.
+    const secondNames = selected.flatMap((account) => {
+        const allNetworksName = workspace?.aliases?.find(
+            (alias) =>
+                alias.network == null &&
+                addressUtils.isAddressEqual(alias.address, account.address),
+        )?.name;
+        const newName = createdDetails[account.id]?.name;
+
+        return allNetworksName == null || newName == null
+            ? []
+            : [
+                  {
+                      id: account.id,
+                      network: networkDefinitions[account.network].name,
+                      newName,
+                      // A stored name can fail the rules: its hidden characters show as codes.
+                      oldName: revealUnsafeCharacters(allNetworksName),
+                  },
+              ];
+    });
 
     const addLabel =
         selected.length === 0
@@ -156,6 +216,16 @@ export const WorkspaceAddAccountsDialog: React.FC<
                         workspaceAccounts={workspace.accounts}
                     />
                 )}
+                {secondNames.map(({ id, ...names }) => (
+                    <AlertCard
+                        key={id}
+                        message={t(
+                            'app.workspace.workspaceAddAccountsDialog.secondName',
+                            names,
+                        )}
+                        variant="info"
+                    />
+                ))}
                 {hasError && (
                     <AlertCard
                         message={t(

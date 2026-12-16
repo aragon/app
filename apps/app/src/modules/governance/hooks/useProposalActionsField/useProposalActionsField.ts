@@ -2,6 +2,7 @@ import type { IProposalActionsArrayControls } from '@aragon/gov-ui-kit';
 import { useCallback, useEffect } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useWizardAnalytics } from '@/shared/components/wizards/wizard';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import type {
     ICreateProposalFormData,
@@ -42,6 +43,8 @@ const resolveActionCategory = (action: IProposalActionData) => {
 
 export const useProposalActionsField = () => {
     const { t } = useTranslations();
+    // The account of the wizard the actions are composed in, none in a dialog outside one.
+    const wizardAnalytics = useWizardAnalytics();
 
     const { control, subscribe } = useFormContext<ICreateProposalFormData>();
 
@@ -138,6 +141,7 @@ export const useProposalActionsField = () => {
                 actionCategory,
                 count: newActions.length === 1 ? undefined : newActions.length,
             },
+            wizardAnalytics?.privateProps,
         );
         append(actionsWithId);
     };

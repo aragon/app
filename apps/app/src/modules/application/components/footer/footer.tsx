@@ -5,10 +5,10 @@ import classNames from 'classnames';
 import type { ComponentProps } from 'react';
 import { AragonLogo } from '@/shared/components/aragonLogo';
 import { Container } from '@/shared/components/container';
-import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { Link } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useApplicationVersion } from '@/shared/hooks/useApplicationVersion';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { footerLinks } from './footerLinks';
 
 export interface IFooterProps extends ComponentProps<'footer'> {}
@@ -20,8 +20,6 @@ export const Footer: React.FC<IFooterProps> = (props) => {
     const { className, ...otherProps } = props;
 
     const { t } = useTranslations();
-    const { isEnabled } = useFeatureFlags();
-    const exploreHref = isEnabled('workspaces') ? '/explore' : '/';
 
     const year = new Date().getFullYear();
 
@@ -64,7 +62,7 @@ export const Footer: React.FC<IFooterProps> = (props) => {
                     {footerLinks.map(({ link, label, target }) => (
                         <Link
                             className={linkClassNames}
-                            href={label === 'explore' ? exploreHref : link}
+                            href={link}
                             key={label}
                             target={target}
                         >
@@ -75,6 +73,12 @@ export const Footer: React.FC<IFooterProps> = (props) => {
                 <p className="truncate type-caption--footnote text-surface-secondary [grid-area:copyright] lg:justify-self-end max-md:pt-inset-nav-item--fixed-24 max-md:pb-inset-nav-item">
                     {t('app.application.footer.copyright', { year })}
                 </p>
+                {/* No named area: auto-placed in a full-width row after the three areas. */}
+                {analyticsUtils.isStoreEnabled() && (
+                    <p className="col-span-full type-caption--footnote text-surface-secondary">
+                        {t('app.application.footer.analyticsNotice')}
+                    </p>
+                )}
             </Container>
         </footer>
     );

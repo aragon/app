@@ -1,0 +1,1 @@
+export { ConnectWalletWatcher } from './connectWalletWatcher';

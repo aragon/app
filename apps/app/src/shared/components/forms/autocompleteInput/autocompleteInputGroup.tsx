@@ -1,3 +1,4 @@
+import { useResolveAddressText } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import type { ComponentProps } from 'react';
 import type { IAutocompleteInputGroup } from './autocompleteInput.api';
@@ -14,6 +15,9 @@ export const AutocompleteInputGroup: React.FC<IAutocompleteInputGroupProps> = (
 ) => {
     const { group, className, children, ...otherProps } = props;
 
+    // Text only: a menu header has no room for the address widget and its popover.
+    const addressText = useResolveAddressText(group?.address);
+
     return (
         <div className={classNames('flex flex-col', className)} {...otherProps}>
             {group && (
@@ -23,7 +27,7 @@ export const AutocompleteInputGroup: React.FC<IAutocompleteInputGroupProps> = (
                     </p>
                     <hr className="h-[1px] w-full border-surface-secondary" />
                     <p className="shrink-0 type-supporting--compact-detail text-surface-secondary">
-                        {group.info}
+                        {addressText}
                     </p>
                     <hr className="h-[1px] w-5 border-surface-secondary" />
                 </div>

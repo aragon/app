@@ -4,6 +4,7 @@ import {
     Breadcrumbs,
     Collapsible,
     Heading,
+    type IAddressName,
     type IBreadcrumbsProps,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -22,9 +23,14 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      */
     breadcrumbsTag?: IBreadcrumbsProps['tag'];
     /**
-     * Title of the page.
+     * Title of the page. An address shows as the address widget, with its name and popover.
      */
     title?: string;
+    /**
+     * The own name of the entity whose address is the title (a DAO's name), with where it comes from, given to the
+     * address widget as `name`.
+     */
+    titleName?: IAddressName;
     /**
      * Description of the page.
      */
@@ -37,14 +43,20 @@ export interface IPageHeaderProps extends ComponentProps<'header'> {
      * Optional avatar of the header.
      */
     avatar?: ReactNode;
+    /**
+     * Keeps the empty avatar column when no avatar is set, so the content keeps the width it has next to an avatar.
+     */
+    reserveAvatarSpace?: boolean;
 }
 
 export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
     const {
         title,
+        titleName,
         description,
         stats,
         avatar,
+        reserveAvatarSpace,
         breadcrumbs,
         breadcrumbsTag,
         children,
@@ -75,7 +87,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                                 addressUtils.isAddress(title) ? (
                                     <AddressOutput
                                         address={title}
-                                        copy={false}
+                                        name={titleName}
                                     />
                                 ) : (
                                     title
@@ -108,10 +120,17 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                             </div>
                         )}
                     </div>
-                    {avatar && (
+                    {avatar ? (
                         <div className="hidden w-[400px] shrink-0 lg:block">
                             {avatar}
                         </div>
+                    ) : (
+                        reserveAvatarSpace && (
+                            <div
+                                aria-hidden={true}
+                                className="invisible hidden w-[400px] shrink-0 lg:block"
+                            />
+                        )
                     )}
                 </div>
                 {children}

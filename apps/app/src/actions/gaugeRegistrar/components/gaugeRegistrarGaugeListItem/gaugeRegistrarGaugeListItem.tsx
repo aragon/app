@@ -1,6 +1,7 @@
 import {
     AddressOutput,
     Avatar,
+    addressName,
     Button,
     DataList,
     IconType,
@@ -30,6 +31,8 @@ export const GaugeRegistrarGaugeListItem: React.FC<
 > = (props) => {
     const { gauge, isActive, onRemove, className, ...otherProps } = props;
     const gaugeName = gauge.name ?? 'NA';
+    // A named gauge shows its short address under its name; a blank name counts as none.
+    const ownName = gauge.name?.trim() || undefined;
     const avatarSrc = ipfsUtils.cidToSrc(gauge.avatar);
     const avatarFallback = (
         <span className="flex size-full items-center justify-center bg-accent-solid text-accent-inverse">
@@ -63,7 +66,8 @@ export const GaugeRegistrarGaugeListItem: React.FC<
                         <p className="type-supporting--compact-detail text-surface-secondary">
                             <AddressOutput
                                 address={gauge.gaugeAddress}
-                                copy={false}
+                                mode={ownName != null ? 'address' : 'auto'}
+                                name={addressName(ownName, 'gauge')}
                             />
                         </p>
                     </div>

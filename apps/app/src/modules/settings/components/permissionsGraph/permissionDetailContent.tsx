@@ -1,11 +1,11 @@
 'use client';
 
-import { addressUtils, Toggle, ToggleGroup } from '@aragon/gov-ui-kit';
+import { Toggle, ToggleGroup } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
 import type { IDao, IDaoPermission } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { ALLOW_FLAG, ANY_ADDR } from '../../constants/permissionSentinels';
 import { conditionTypeUtils } from '../../utils/conditionTypeUtils';
+import { permissionEntityUtils } from '../../utils/permissionEntityUtils';
 import { PermissionCondition } from '../permissionCondition';
 import { PermissionDetailsList } from '../permissionsList/permissionDetailsList';
 import type { IPermissionDetailsEntity } from '../permissionsList/permissionEntityListItem';
@@ -28,17 +28,13 @@ export interface IPermissionDetailContentProps {
 
 type PermissionDetailsTab = 'permission' | 'condition';
 
-const isSentinelAddress = (address: string): boolean =>
-    addressUtils.isAddressEqual(address.toLowerCase(), ANY_ADDR) ||
-    addressUtils.isAddressEqual(address.toLowerCase(), ALLOW_FLAG);
-
 const toDetailsEntity = (
     address: string,
     detail?: IPermissionDetailEntity,
 ): IPermissionDetailsEntity => ({
     address,
     label: detail?.label,
-    isSentinel: isSentinelAddress(address),
+    isSentinel: permissionEntityUtils.getSentinel(address) != null,
     detailName: detail?.versionName ?? detail?.label,
 });
 

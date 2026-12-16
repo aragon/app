@@ -2,6 +2,7 @@
 
 import {
     AddressOutput,
+    addressName,
     ChainEntityType,
     DaoAvatar,
     Tooltip,
@@ -10,8 +11,8 @@ import {
 import classNames from 'classnames';
 import { useEffect, useRef, useState } from 'react';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
+import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
-import { useEnsName } from '@/modules/ens';
 import { useDaoOverrides } from '@/shared/api/cmsService';
 import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
@@ -26,8 +27,8 @@ import { daoUtils } from '@/shared/utils/daoUtils';
 import { daoVisibilityUtils } from '@/shared/utils/daoVisibilityUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { useWalletAccount } from '../../../hooks/useWalletAccount';
-import { FooterSidebar } from '../../footer';
 import { SupportChatTrigger } from '../../supportChat';
+import { NavigationBarWallet } from '../navigationBarWallet';
 import { NavigationSidebarAccount } from '../navigationSidebarAccount';
 import { NavigationDaoHome } from './navigationDaoHome';
 import { navigationDaoUtils } from './navigationDaoUtils';
@@ -48,6 +49,8 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
     const { dao, withSidebar, className, containerClasses, ...otherProps } =
         props;
     const daoDisplayName = daoUtils.getDaoDisplayName(dao);
+    // A named DAO shows its name above its short address; an unnamed one shows its address, named by the address book.
+    const hasDaoName = dao.name != null && dao.name.trim() !== '';
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -74,13 +77,11 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
-    });
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
     const effectiveIsConnected = isMounted && isConnected && address != null;
     const { open } = useDialogContext();
+    const { connect } = useConnectWallet();
 
     const { buildEntityUrl } = useDaoChain({ network: dao.network });
     const addressLink = buildEntityUrl({
@@ -106,17 +107,12 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
         daoOverride?.navLinksToHide,
     );
 
-    const handleWalletClick = () => {
-        const dialog = effectiveIsConnected
-            ? ApplicationDialogId.USER
-            : ApplicationDialogId.CONNECT_WALLET;
-        open(dialog);
-    };
+    const handleConnect = () => connect();
+    const handleWalletClick = () =>
+        effectiveIsConnected ? open(ApplicationDialogId.USER) : connect();
 
-    const walletUser =
-        isMounted && address != null
-            ? { address, name: displayName ?? undefined }
-            : undefined;
+    // No name: the wallet widgets name the address through the address book (ENS included).
+    const walletUser = isMounted && address != null ? { address } : undefined;
     const daoAvatar = ipfsUtils.cidToSrc(dao.avatar);
 
     const openDialog = () => setIsDialogOpen(true);
@@ -138,9 +134,14 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                 <AddressOutput
                     address={dao.address}
                     className="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"
-                    copy={false}
                     href={addressLink}
                     isExternal={true}
+                    mode={hasDaoName ? 'address' : 'auto'}
+                    name={
+                        hasDaoName
+                            ? addressName(daoDisplayName, 'osx')
+                            : undefined
+                    }
                 />
             </div>
         </>
@@ -151,13 +152,10 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
             {withSidebar && (
                 <Navigation.Sidebar
                     footer={
-                        <>
-                            <NavigationSidebarAccount
-                                onClick={handleWalletClick}
-                                user={walletUser}
-                            />
-                            <FooterSidebar />
-                        </>
+                        <NavigationSidebarAccount
+                            onConnect={handleConnect}
+                            user={walletUser}
+                        />
                     }
                     header={
                         <div className="flex flex-col gap-nav-related--fixed-12 px-inset-nav-item pt-inset-nav-item--fixed-8">
@@ -187,7 +185,17 @@ export const NavigationDao: React.FC<INavigationDaoProps> = (props) => {
                         />
                     )}
                     <div className="flex items-center gap-x-nav-related lg:gap-x-nav-related--fixed-12">
-                        <Wallet onClick={handleWalletClick} user={walletUser} />
+                        {withSidebar ? (
+                            <NavigationBarWallet
+                                onConnect={handleConnect}
+                                user={walletUser}
+                            />
+                        ) : (
+                            <Wallet
+                                onClick={handleWalletClick}
+                                user={walletUser}
+                            />
+                        )}
                         <Navigation.Trigger
                             className="md:hidden"
                             onClick={openDialog}

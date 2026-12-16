@@ -5,7 +5,7 @@ import { monitoringUtils } from '../monitoringUtils';
 /**
  * Entry point that ran the check, reported as the `source` attribute of the detection counter.
  */
-export type BotIdSource = 'pin' | 'backend' | 'rpc';
+export type BotIdSource = 'pin' | 'backend' | 'rpc' | 'activity';
 
 /**
  * What the automated request carried, reported as the `stage` attribute of the detection counter: `no-challenge`
@@ -14,6 +14,11 @@ export type BotIdSource = 'pin' | 'backend' | 'rpc';
  * browser.
  */
 export type BotIdStage = 'no-challenge' | 'rejected';
+
+/**
+ * Outcome of `botIdUtils.check`.
+ */
+export type BotIdVerdict = 'allowed' | 'allowed-automated' | 'rejected';
 
 export interface IBotIdCheckOptions {
     /**
@@ -48,16 +53,17 @@ class BotIdUtils {
     };
 
     /**
-     * Returns true when the request must be refused: Vercel BotID classifies it as automated and the options do
-     * not let its stage through. Every automated verdict is counted by source, stage and action. Browsers that ran
-     * the client challenge (see instrumentation-client.ts) pass, curl-style requests and headless tools fail.
-     * Always false in local development, where BotID is bypassed. A failure of the check itself is logged as an
-     * error and resolved by `onError`.
+     * Classifies the request with Vercel BotID: `rejected` when it is automated and the options do not let its stage
+     * through, `allowed-automated` when it is automated and they do, `allowed` otherwise. Every automated verdict is
+     * counted by source, stage and action. Browsers that ran the client challenge (see instrumentation-client.ts)
+     * pass, curl-style requests and headless tools fail. Always `allowed` in local development, where BotID is
+     * bypassed. A failure of the check itself is logged as an error and resolved by `onError` (`allowed` or
+     * `rejected`).
      */
-    shouldReject = async (
+    check = async (
         source: BotIdSource,
         options: IBotIdCheckOptions,
-    ): Promise<boolean> => {
+    ): Promise<BotIdVerdict> => {
         let isBot: boolean;
 
         try {
@@ -67,11 +73,11 @@ class BotIdUtils {
                 context: { module: 'botIdUtils', source },
             });
 
-            return options.onError === 'reject';
+            return options.onError === 'reject' ? 'rejected' : 'allowed';
         }
 
         if (!isBot) {
-            return false;
+            return 'allowed';
         }
 
         const stage = await this.getStage();
@@ -84,8 +90,16 @@ class BotIdUtils {
             action: isAllowed ? 'allowed' : 'blocked',
         });
 
-        return !isAllowed;
+        return isAllowed ? 'allowed-automated' : 'rejected';
     };
+
+    /**
+     * Returns true when the request must be refused (`check` returns `rejected`).
+     */
+    shouldReject = async (
+        source: BotIdSource,
+        options: IBotIdCheckOptions,
+    ): Promise<boolean> => (await this.check(source, options)) === 'rejected';
 
     /**
      * Throws when the request is automated or the check fails, for server actions that spend paid services and

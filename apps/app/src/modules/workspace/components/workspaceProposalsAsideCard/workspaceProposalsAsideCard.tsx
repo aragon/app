@@ -44,6 +44,8 @@ export const WorkspaceProposalsAsideCard: React.FC<
 > = (props) => {
     const { activeOption, activeTab, accounts, pageSize } = props;
 
+    const label = activeOption?.label ?? '';
+
     const account = activeOption?.account;
 
     if (activeTab != null) {
@@ -54,7 +56,7 @@ export const WorkspaceProposalsAsideCard: React.FC<
         return (
             <WorkspaceDaoProposalsAsideCard
                 account={account}
-                label={activeOption.label}
+                label={label}
                 pageSize={pageSize}
             />
         );
@@ -65,7 +67,7 @@ export const WorkspaceProposalsAsideCard: React.FC<
         <WorkspaceAllProposalsAsideCard
             accounts={accounts}
             pageSize={pageSize}
-            title={activeOption?.label}
+            title={activeOption == null ? undefined : label}
         />
     );
 };

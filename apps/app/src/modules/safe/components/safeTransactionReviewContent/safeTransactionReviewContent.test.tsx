@@ -1,6 +1,6 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import {
     concatHex,
     encodeFunctionData,
@@ -182,9 +182,14 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.fields.safe',
             ),
         ).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /0x5afe/i })).toHaveAttribute(
+        // The address, still linking to the Safe app.
+        expect(
+            screen.getByRole('link', {
+                name: new RegExp(addressUtils.truncateAddress(safeAddress)),
+            }),
+        ).toHaveAttribute(
             'href',
-            `https://app.safe.global/home?safe=eth:${safeAddress}`,
+            `https://etherscan.io/address/${safeAddress}`,
         );
         expect(
             screen.getByText(
@@ -198,6 +203,35 @@ describe('<SafeTransactionReviewContent /> component', () => {
                 'app.safe.safeTransactionReviewDialog.operation.call',
             ),
         ).toBeInTheDocument();
+        // The gas token shows as the raw zero address, which the signer compares with the wallet.
+        const gasToken = screen.getByText(
+            'app.safe.safeTransactionReviewDialog.fields.gasToken',
+        ).nextElementSibling as HTMLElement;
+        expect(within(gasToken).getByText('0x0000…0000')).toBeInTheDocument();
+        expect(
+            screen.queryByText(/tokenOutput.nativeToken/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('fills every placeholder of the call line, so no raw {{placeholder}} reaches the screen', () => {
+        render(createTestComponent());
+
+        // This suite renders keys with their values, `key (name=value)`: fill the English text with them.
+        const line =
+            screen.getByText(/safeTransactionReviewDialog\.callTarget/)
+                .textContent ?? '';
+        const values = Object.fromEntries(
+            (/\((.*)\)$/.exec(line)?.[1] ?? '')
+                .split(',')
+                .map((pair) => pair.split('=')),
+        ) as Record<string, string>;
+        const text =
+            locales.app.safe.safeTransactionReviewDialog.callTarget.replace(
+                /\{\{\s*(\w+)\s*\}\}/g,
+                (placeholder, name: string) => values[name] ?? placeholder,
+            );
+
+        expect(text).not.toContain('{{');
     });
 
     it('warns that a transaction with a gas price pays a refund out of the Safe', () => {

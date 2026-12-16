@@ -6,6 +6,7 @@ import { PageError } from './pageError';
 import { PageHeader } from './pageHeader';
 import { PageMain } from './pageMain';
 import { PageMainSection } from './pageMainSection';
+import { PageViewAllLink } from './pageViewAllLink';
 
 export const Page = {
     Container: PageContainer,
@@ -16,6 +17,7 @@ export const Page = {
     Aside: PageAside,
     MainSection: PageMainSection,
     AsideCard: PageAsideCard,
+    ViewAllLink: PageViewAllLink,
 };
 
 export * from './pageAside';
@@ -26,3 +28,4 @@ export * from './pageError';
 export * from './pageHeader';
 export * from './pageMain';
 export * from './pageMainSection';
+export * from './pageViewAllLink';

@@ -23,7 +23,14 @@ export const useBlockExplorer = (params?: IUseBlockExplorerParams): IUseBlockExp
 
     const buildEntityUrl = useCallback(
         ({ type, chainId, id }: IBuildEntityUrlParams) => {
-            const blockExplorer = getBlockExplorer(chainId ?? hookChainId);
+            const processedChainId = chainId ?? hookChainId;
+
+            // Chain id 0 stands for all networks (a name saved for every network): there is no one explorer to link.
+            if (processedChainId === 0) {
+                return undefined;
+            }
+
+            const blockExplorer = getBlockExplorer(processedChainId);
             const baseUrl = blockExplorer?.url;
 
             return baseUrl != null && id != null ? `${baseUrl}/${type}/${id}` : undefined;

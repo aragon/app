@@ -1,6 +1,7 @@
 import {
     AddressOutput,
     Avatar,
+    addressName,
     addressUtils,
     Button,
     DataList,
@@ -161,17 +162,23 @@ export const GaugeVoterGaugeListItemStructure: React.FC<
                     size="md"
                     src={avatarSrc}
                 />
+                {/* A named gauge shows its name and its address only: resolving that address would repeat a name. An
+                 * unnamed one shows its address once, named by the address book. */}
                 <div className="flex min-w-0 flex-1 flex-col gap-tight">
                     <p className="truncate type-title-item--framework-leading text-surface-primary">
-                        <AddressOutput
-                            address={gauge.address}
-                            copy={false}
-                            label={gauge.name ?? undefined}
-                        />
+                        {gauge.name ?? (
+                            <AddressOutput address={gauge.address} />
+                        )}
                     </p>
-                    <p className="truncate type-supporting--compact-detail text-surface-secondary">
-                        <AddressOutput address={gauge.address} />
-                    </p>
+                    {gauge.name != null && (
+                        <p className="truncate type-supporting--compact-detail text-surface-secondary">
+                            <AddressOutput
+                                address={gauge.address}
+                                mode="address"
+                                name={addressName(gauge.name, 'gauge')}
+                            />
+                        </p>
+                    )}
                 </div>
             </div>
 

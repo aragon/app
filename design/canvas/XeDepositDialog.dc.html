@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deposit dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="Deposit" hidden-description="Network and address to send tokens to">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Deposit" description="{{description}}" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="sf-dialog-body">
+      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+        <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Name"><span class="xe-network"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{accountName}}" src="{{accountAvatar}}" size="sm"></x-import><span>{{accountName}}</span></span></x-import></div>
+        <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Network"><span class="xe-network"><img class="xe-network__logo" src="assets/networks/ethereum.svg" alt=""><span>{{network}}</span></span></x-import>
+      </x-import>
+      <div class="xe-address-box">
+        <p class="xe-address-box__label">Address</p>
+        <div class="xe-address-box__row"><span class="xe-address">{{address}}</span><x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{address}}"></x-import></div>
+      </div>
+    </div>
+  </x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"accountName":{"editor":"text","default":"Kestrel DAO"},"accountAvatar":{"editor":"text","default":""},"network":{"editor":"text","default":"Ethereum"},"address":{"editor":"text","default":"0x7e1f9a2b44c0d3a85e6b19f2c7d48a03e5b6c912"},"onClose":{"editor":null},"$preview":{"width":1280,"height":800}}'>
+// Read-only Deposit dialog, opened by every Deposit button (empty Assets sections and the Assets section header).
+// Kit only: Dialog.Header (title, description, close) + DefinitionList; the Address item's copy-value is the kit's copy-to-clipboard button; the address sits outside the definition list, in its own neutral box with the kit's Clipboard, on one line at the default dialog width and the network shows its logo.
+// No footer and no form: it only shows where to send tokens. Props: open, accountName, accountAvatar (DaoAvatar shows initials without one), network, address, onClose() (X, Escape, outside click).
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const onClose = () => { if (typeof p.onClose === 'function') p.onClose(); };
+    const network = p.network || 'Ethereum';
+    return {
+      isOpen: p.open === undefined ? true : !!p.open,
+      network,
+      accountName: p.accountName || 'Kestrel DAO',
+      accountAvatar: p.accountAvatar || '',
+      address: p.address || '0x7e1f9a2b44c0d3a85e6b19f2c7d48a03e5b6c912',
+      description: 'Send tokens to this address to fund the account.',
+      close: onClose,
+      openChange: (o) => { if (!o) onClose(); },
+      noFocus: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

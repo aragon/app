@@ -1,7 +1,9 @@
 'use client';
 
 import { EmptyState } from '@aragon/gov-ui-kit';
+import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 
 /**
  * Rendered by `WorkspaceGate` in place of the page when the link names a workspace the registry does not hold: it
@@ -12,6 +14,7 @@ import { useTranslations } from '@/shared/components/translationsProvider';
  */
 export const WorkspaceGateNotFound: React.FC = () => {
     const { t } = useTranslations();
+    const { open } = useDialogContext();
 
     return (
         <div className="flex grow items-center justify-center">
@@ -26,10 +29,8 @@ export const WorkspaceGateNotFound: React.FC = () => {
                     href: '/workspace',
                 }}
                 secondaryButton={{
-                    label: t(
-                        'app.workspace.workspaceGateNotFound.action.create',
-                    ),
-                    href: '/create/workspace',
+                    label: t('app.workspace.workspaceGateNotFound.action.add'),
+                    onClick: () => open(WorkspaceDialogId.ADD_WORKSPACE),
                 }}
             />
         </div>

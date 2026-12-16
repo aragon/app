@@ -715,9 +715,6 @@
                 },
                 "active-action": {
                     "$value": "{semantic.icon.accent.active}"
-                },
-                "selected-nav": {
-                    "$value": "{semantic.icon.accent.selected}"
                 }
             },
             "success": {

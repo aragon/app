@@ -1,5 +1,6 @@
 'use client';
 
+import type { IDataListContainerState } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
 import { PluginFilterComponent } from '@/shared/components/pluginFilterComponent';
@@ -48,6 +49,10 @@ export interface IDaoFilterComponentProps<
      * Hide pagination.
      */
     hidePagination?: boolean;
+    /**
+     * Empty state replacing the default one of the list.
+     */
+    emptyState?: IDataListContainerState;
     /**
      * Children to render.
      */

@@ -1,5 +1,8 @@
 import type { Translations } from '@/shared/utils/translationsUtils';
 
+// Aragon website, linked from the "Powered by" logo.
+export const ARAGON_WEBSITE_URL = 'https://aragon.org';
+
 // External support portal, linked from the footer help entry.
 export const SUPPORT_PORTAL_URL =
     'https://aragonassociation.atlassian.net/servicedesk/customer/portal/3';
@@ -20,7 +23,6 @@ export interface IFooterLink {
 }
 
 export const footerLinks: IFooterLink[] = [
-    { label: 'explore', link: '/' },
     {
         label: 'help',
         link: SUPPORT_PORTAL_URL,

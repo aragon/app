@@ -11,8 +11,7 @@ import { ProposalActionsRoot } from './proposalActionsRoot';
  *   `inputData`. The kit has no built-in action views: pass a `CustomComponent` to render an action's basic view.
  * - Render `ProposalActions.Item` as a child of `ProposalActions.Container`: the container injects each item's
  *   zero-based `index`, and an item rendered without it throws.
- * - `editMode` requires a `react-hook-form` `FormProvider`; set `readOnly` when an item must render outside a
- *   provider without watching form values.
+ * - `editMode` requires a `react-hook-form` `FormProvider`; outside edit mode an item needs no form.
  */
 export const ProposalActions = {
     Root: ProposalActionsRoot,

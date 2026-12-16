@@ -1,13 +1,9 @@
-import type * as GovUiKit from '@aragon/gov-ui-kit';
 import {
     addressUtils,
     clipboardUtils,
     GukModulesProvider,
-    IconType,
 } from '@aragon/gov-ui-kit';
-import { render, screen, within } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
 import * as wagmi from 'wagmi';
 import * as useProposalListDataModule from '@/modules/governance/hooks/useProposalListData';
 import * as daoService from '@/shared/api/daoService';
@@ -16,46 +12,22 @@ import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useAdminStatusModule from '@/shared/hooks/useAdminStatus';
 import * as useDaoPluginsModule from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoMetrics,
     generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import {
     DaoDashboardPageClient,
     type IDaoDashboardPageClientProps,
 } from './daoDashboardPageClient';
 
-jest.mock('@aragon/gov-ui-kit', () => ({
-    ...jest.requireActual<typeof GovUiKit>('@aragon/gov-ui-kit'),
-    DaoAvatar: (props: { src: string }) => (
-        <div data-src={props.src} data-testid="dao-avatar-mock" />
-    ),
-}));
-
-jest.mock('@/modules/governance/components/daoProposalList', () => ({
-    DaoProposalList: (props: { children: ReactNode }) => (
-        <div data-testid="proposal-list-mock">{props.children}</div>
-    ),
-}));
-
-jest.mock('@/modules/governance/components/daoMemberList', () => ({
-    DaoMemberList: {
-        Container: (props: { children: ReactNode }) => (
-            <div data-testid="member-list-mock">{props.children}</div>
-        ),
-    },
-}));
-
-jest.mock('@/modules/finance/components/assetList', () => ({
-    AssetList: {
-        Default: (props: { children: ReactNode }) => (
-            <div data-testid="asset-list-mock">{props.children}</div>
-        ),
-    },
+jest.mock('../../components/dashboardOnboarded', () => ({
+    DashboardOnboarded: () => <p>dashboard-onboarded</p>,
 }));
 
 jest.mock('../../components/dashboardOnboarding', () => ({
@@ -68,8 +40,8 @@ describe('<DaoDashboardPageClient /> component', () => {
         useProposalListDataModule,
         'useProposalListData',
     );
-    const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const hasSupportedPluginsSpy = jest.spyOn(daoUtils, 'hasSupportedPlugins');
+    const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const useAdminStatusSpy = jest.spyOn(
         useAdminStatusModule,
         'useAdminStatus',
@@ -102,14 +74,15 @@ describe('<DaoDashboardPageClient /> component', () => {
     afterEach(() => {
         useDaoSpy.mockReset();
         useProposalListDataSpy.mockReset();
-        clipboardCopySpy.mockReset();
         hasSupportedPluginsSpy.mockReset();
+        clipboardCopySpy.mockReset();
         useAdminStatusSpy.mockReset();
         useConnectionSpy.mockReset();
     });
 
     const createTestComponent = (
         props?: Partial<IDaoDashboardPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: IDaoDashboardPageClientProps = {
             daoId: 'dao-id',
@@ -120,7 +93,9 @@ describe('<DaoDashboardPageClient /> component', () => {
         return (
             <GukModulesProvider>
                 <FeatureFlagsProvider>
-                    <DaoDashboardPageClient {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <DaoDashboardPageClient {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </FeatureFlagsProvider>
             </GukModulesProvider>
         );
@@ -146,9 +121,62 @@ describe('<DaoDashboardPageClient /> component', () => {
         );
     });
 
-    it('fetches and renders the dao name, description and avatar', () => {
+    it('shows the DAO address row as the short address, its name only in the popover, and the ENS row as the ENS name', () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const dao = generateDao({
+            address,
+            ens: 'somedao.dao.eth',
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            <AddressBookWrapper names={{ [address]: 'Treasury' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
+
+        const addressRow = screen
+            .getByText(/daoDashboardPage.aside.details.address$/)
+            .closest('dl > *, div') as HTMLElement;
+        expect(addressRow).toHaveTextContent(
+            addressUtils.truncateAddress(address),
+        );
+        expect(addressRow).not.toHaveTextContent('Treasury');
+        expect(screen.getByText('somedao.dao.eth')).toBeInTheDocument();
+    });
+
+    it('links the permissions to the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({
+            address: address.toLowerCase(),
+            network: Network.ETHEREUM_MAINNET,
+        });
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: dao }),
+        );
+        render(
+            createTestComponent(
+                {},
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: /daoDashboardPage.aside.details.permissions/,
+            }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/permissions?ws=abc&scope=scope-id`,
+        );
+    });
+
+    it('fetches and renders the dao name and description, without its avatar', () => {
         const daoId = 'test-id';
         const dao = generateDao({
+            address: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
             name: 'Dao name',
             description: 'Dao description',
             avatar: 'ipfs://avatar-cid',
@@ -161,10 +189,7 @@ describe('<DaoDashboardPageClient /> component', () => {
         expect(useDaoSpy).toHaveBeenCalledWith({ urlParams: { id: daoId } });
         expect(screen.getByText(dao.name)).toBeInTheDocument();
         expect(screen.getByText(dao.description)).toBeInTheDocument();
-
-        const daoAvatar = screen.getByTestId('dao-avatar-mock');
-        expect(daoAvatar).toBeInTheDocument();
-        expect(daoAvatar.dataset.src).toEqual(ipfsUtils.cidToSrc(dao.avatar));
+        expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 
     it('returns empty container on dao fetch error', () => {
@@ -211,98 +236,9 @@ describe('<DaoDashboardPageClient /> component', () => {
         expect(screen.getByText('$4.73T')).toBeInTheDocument();
     });
 
-    it('renders the DAO proposal list with a button to redirect to the proposals page when DAO has supported plugins', () => {
-        hasSupportedPluginsSpy.mockReturnValue(true);
-        const daoId = 'my-dao';
-        const daoNetwork = Network.ETHEREUM_MAINNET;
-        const daoAddress = '0x12345';
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: generateDao({ address: daoAddress, network: daoNetwork }),
-            }),
-        );
-
-        render(createTestComponent({ daoId }));
-
-        const proposalList = screen.getByTestId('proposal-list-mock');
-        expect(proposalList).toBeInTheDocument();
-        const proposalPageLink = within(
-            proposalList,
-        ).getByRole<HTMLAnchorElement>('link', {
-            name: /daoDashboardPage.main.viewAll/,
-        });
-        expect(proposalPageLink).toBeInTheDocument();
-        expect(proposalPageLink.href).toMatch(
-            new RegExp(`dao/${daoNetwork}/${daoAddress}/proposals`),
-        );
-    });
-
-    it('does not render the DAO proposal list when DAO has no supported plugins', () => {
-        hasSupportedPluginsSpy.mockReturnValue(false);
+    it('renders the sections of an onboarded DAO', () => {
         render(createTestComponent());
-        expect(
-            screen.queryByTestId('proposal-list-mock'),
-        ).not.toBeInTheDocument();
-    });
-
-    it('renders the DAO asset list with a button to redirect to the asset page', () => {
-        const daoId = 'my-dao';
-        const daoNetwork = Network.ETHEREUM_MAINNET;
-        const daoAddress = '0x12345';
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: generateDao({ address: daoAddress, network: daoNetwork }),
-            }),
-        );
-
-        render(createTestComponent({ daoId }));
-        const assetList = screen.getByTestId('asset-list-mock');
-        expect(assetList).toBeInTheDocument();
-        const assetPageLink = within(assetList).getByRole<HTMLAnchorElement>(
-            'link',
-            {
-                name: /daoDashboardPage.main.viewAll/,
-            },
-        );
-        expect(assetPageLink).toBeInTheDocument();
-        expect(assetPageLink.href).toMatch(
-            new RegExp(`dao/${daoNetwork}/${daoAddress}/assets`),
-        );
-    });
-
-    it('renders the DAO member list with a button to redirect to the members page when DAO has supported plugins', () => {
-        hasSupportedPluginsSpy.mockReturnValue(true);
-        const daoId = 'my-dao';
-        const daoNetwork = Network.ETHEREUM_MAINNET;
-        const daoAddress = '0x12345';
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({
-                data: generateDao({ address: daoAddress, network: daoNetwork }),
-            }),
-        );
-
-        render(createTestComponent({ daoId }));
-
-        const memberList = screen.getByTestId('member-list-mock');
-        expect(memberList).toBeInTheDocument();
-        const memberPageLink = within(memberList).getByRole<HTMLAnchorElement>(
-            'link',
-            {
-                name: /daoDashboardPage.main.viewAll/,
-            },
-        );
-        expect(memberPageLink).toBeInTheDocument();
-        expect(memberPageLink.href).toMatch(
-            new RegExp(`dao/${daoNetwork}/${daoAddress}/members`),
-        );
-    });
-
-    it('does not render the DAO member list when DAO has no supported plugins', () => {
-        hasSupportedPluginsSpy.mockReturnValue(false);
-        render(createTestComponent());
-        expect(
-            screen.queryByTestId('member-list-mock'),
-        ).not.toBeInTheDocument();
+        expect(screen.getByText('dashboard-onboarded')).toBeInTheDocument();
     });
 
     it('renders the dao information', () => {
@@ -365,24 +301,6 @@ describe('<DaoDashboardPageClient /> component', () => {
         );
     });
 
-    it('copies the DAO address from address and ENS rows', async () => {
-        const dao = generateDao({
-            address: '0xeed34C7B9B9A7B16B26125650C0f7202D4018620',
-            ens: 'test-dao.dao.eth',
-        });
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: dao }),
-        );
-        render(createTestComponent());
-        const clipboards = screen.getAllByTestId(IconType.COPY);
-        expect(clipboards.length).toBe(2);
-        await userEvent.click(clipboards[0]);
-        expect(clipboardCopySpy).toHaveBeenCalledWith(dao.address);
-        await userEvent.click(clipboards[1]);
-        expect(clipboardCopySpy).toHaveBeenCalledTimes(2);
-        expect(clipboardCopySpy).toHaveBeenLastCalledWith(dao.address);
-    });
-
     it('renders the dao links', () => {
         const links = [
             { name: 'link-1', url: 'link-1-url' },
@@ -432,13 +350,7 @@ describe('<DaoDashboardPageClient /> component', () => {
                 screen.getByTestId('dashboard-onboarding-mock'),
             ).toBeInTheDocument();
             expect(
-                screen.queryByTestId('proposal-list-mock'),
-            ).not.toBeInTheDocument();
-            expect(
-                screen.queryByTestId('member-list-mock'),
-            ).not.toBeInTheDocument();
-            expect(
-                screen.queryByTestId('asset-list-mock'),
+                screen.queryByText('dashboard-onboarded'),
             ).not.toBeInTheDocument();
         });
 

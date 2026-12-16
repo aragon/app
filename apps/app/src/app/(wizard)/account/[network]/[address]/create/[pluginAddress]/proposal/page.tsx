@@ -1,3 +1,10 @@
-import { WorkspaceCreateProposalPage } from '@/modules/workspace/pages/workspaceCreateProposalPage';
+import {
+    type IWorkspaceCreatePageProps,
+    WorkspaceCreatePage,
+} from '@/modules/workspace/pages/workspaceCreatePage';
 
-export default WorkspaceCreateProposalPage;
+const Page = (props: Omit<IWorkspaceCreatePageProps, 'wizard'>) => (
+    <WorkspaceCreatePage {...props} wizard="proposal" />
+);
+
+export default Page;

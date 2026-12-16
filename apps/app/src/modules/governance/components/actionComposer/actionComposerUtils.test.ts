@@ -37,8 +37,8 @@ describe('actionComposerUtils', () => {
         it('returns only native groups if no abis', () => {
             const dao = generateDao({ address: '0xDAO' });
             const nativeGroups = [
-                { id: '0xN1', name: 'Native1', info: 'info1' },
-                { id: '0xN2', name: 'Native2', info: 'info2' },
+                { id: '0xN1', name: 'Native1', address: '0xN1' },
+                { id: '0xN2', name: 'Native2', address: '0xN2' },
             ];
             const result = actionComposerUtils.getActionGroups({
                 t: mockTranslations.tMock,
@@ -69,8 +69,8 @@ describe('actionComposerUtils', () => {
         it('filters out custom groups that match native group ids or dao address', () => {
             const dao = generateDao({ address: '0xDAO' });
             const nativeGroups = [
-                { id: '0xN1', name: 'Native1', info: 'info1' },
-                { id: '0xN2', name: 'Native2', info: 'info2' },
+                { id: '0xN1', name: 'Native1', address: '0xN1' },
+                { id: '0xN2', name: 'Native2', address: '0xN2' },
             ];
             const abisWithOverlap = [
                 generateSmartContractAbi({
@@ -447,7 +447,7 @@ describe('actionComposerUtils', () => {
                 groupId: 'group',
                 defaultValue: { to: '0xA' } as IProposalAction,
             };
-            const group = { id: 'group', name: 'Group', info: '' };
+            const group = { id: 'group', name: 'Group', address: '0x0' };
             const component = () => null;
             getSlotFunctionSpy.mockImplementation(({ pluginId }) =>
                 pluginId === PluginInterfaceType.MULTISIG
@@ -537,7 +537,13 @@ describe('actionComposerUtils', () => {
                         requiredPermissionId: permissionId,
                     }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -567,7 +573,13 @@ describe('actionComposerUtils', () => {
                         requiredPermissionId: permissionId,
                     }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -595,7 +607,13 @@ describe('actionComposerUtils', () => {
                         requiredPermissionId: permissionId,
                     }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -623,7 +641,13 @@ describe('actionComposerUtils', () => {
                         requiredPermissionId: permissionId,
                     }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -645,7 +669,13 @@ describe('actionComposerUtils', () => {
         it('keeps items without a requiredPermissionId regardless of permissions', () => {
             getDaoPluginActionsSpy.mockReturnValue({
                 pluginItems: [buildPluginItem({ id: 'i1' })],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -667,7 +697,13 @@ describe('actionComposerUtils', () => {
                     }),
                     buildPluginItem({ id: 'ungated' }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 
@@ -700,8 +736,12 @@ describe('actionComposerUtils', () => {
                     }),
                 ],
                 pluginGroups: [
-                    { id: pluginAddress, name: 'Plugin', info: '' },
-                    { id: otherAddress, name: 'Other', info: '' },
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                    { id: otherAddress, name: 'Other', address: otherAddress },
                 ],
                 pluginComponents: {},
             });
@@ -732,7 +772,13 @@ describe('actionComposerUtils', () => {
                         requiredPermissionId: '0xABCDEF',
                     }),
                 ],
-                pluginGroups: [{ id: pluginAddress, name: 'Plugin', info: '' }],
+                pluginGroups: [
+                    {
+                        id: pluginAddress,
+                        name: 'Plugin',
+                        address: pluginAddress,
+                    },
+                ],
                 pluginComponents: {},
             });
 

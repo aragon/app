@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import * as useWalletConnected from '@/modules/application/hooks/useWalletConnected';
-import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
 import * as useApplicationVersion from '@/shared/hooks/useApplicationVersion';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
+import { Footer, type IFooterProps } from './footer';
 import { footerLinks } from './footerLinks';
-import { Footer, FooterSidebar, type IFooterProps } from './index';
 
 jest.mock('../../../../shared/components/aragonLogo', () => ({
     AragonLogo: () => <div data-testid="aragon-logo-mock" />,
@@ -14,41 +13,22 @@ describe('<Footer /> component', () => {
         useApplicationVersion,
         'useApplicationVersion',
     );
-    const useWalletConnectedSpy = jest.spyOn(
-        useWalletConnected,
-        'useWalletConnected',
-    );
+    const isStoreEnabledSpy = jest.spyOn(analyticsUtils, 'isStoreEnabled');
 
-    const createTestComponent = (
-        props?: Partial<IFooterProps>,
-        workspacesEnabled = false,
-    ) => {
+    const createTestComponent = (props?: Partial<IFooterProps>) => {
         const completeProps: IFooterProps = { ...props };
 
-        return (
-            <FeatureFlagsProvider
-                initialSnapshot={[
-                    {
-                        key: 'workspaces',
-                        name: 'Workspaces',
-                        description: '',
-                        enabled: workspacesEnabled,
-                    },
-                ]}
-            >
-                <Footer {...completeProps} />
-            </FeatureFlagsProvider>
-        );
+        return <Footer {...completeProps} />;
     };
 
     beforeEach(() => {
         jest.useFakeTimers();
-        useWalletConnectedSpy.mockReturnValue(false);
     });
 
     afterEach(() => {
         jest.useRealTimers();
-        useWalletConnectedSpy.mockReset();
+        useApplicationVersionSpy.mockReset();
+        isStoreEnabledSpy.mockReset();
     });
 
     it('renders the aragon logo', () => {
@@ -76,38 +56,25 @@ describe('<Footer /> component', () => {
         });
     });
 
-    it('routes Explore to its dedicated page when workspaces are enabled', () => {
-        render(createTestComponent(undefined, true));
-
-        expect(
-            screen.getByRole('link', {
-                name: /footer.link.explore/,
-            }),
-        ).toHaveAttribute('href', '/explore');
-    });
-
-    it.each([
-        [false, '/'],
-        [true, '/explore'],
-    ])(
-        'routes the sidebar branding for wallet connection %s',
-        (isConnected, href) => {
-            useWalletConnectedSpy.mockReturnValue(isConnected);
-            render(<FooterSidebar />);
-
-            expect(
-                screen.getByRole('link', {
-                    name: /footer.governed/,
-                }),
-            ).toHaveAttribute('href', href);
-        },
-    );
-
     it('renders the copyright info', () => {
         jest.setSystemTime(new Date(2021, 2, 1));
         render(createTestComponent());
         expect(
             screen.getByText(/footer.copyright \(year=2021\)/),
         ).toBeInTheDocument();
+    });
+
+    it('renders the analytics notice when the events store is enabled', () => {
+        isStoreEnabledSpy.mockReturnValue(true);
+        render(createTestComponent());
+        expect(screen.getByText(/footer.analyticsNotice/)).toBeInTheDocument();
+    });
+
+    it('does not render the analytics notice when the events store is disabled', () => {
+        isStoreEnabledSpy.mockReturnValue(false);
+        render(createTestComponent());
+        expect(
+            screen.queryByText(/footer.analyticsNotice/),
+        ).not.toBeInTheDocument();
     });
 });

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
+import { AddressResolutionProvider, addressEntryKey } from '../../../../../core';
 import { type IMemberDataListItemProps, MemberDataListItemStructure } from './memberDataListItemStructure';
 
 jest.mock('../../memberAvatar', () => ({ MemberAvatar: () => <div data-testid="member-avatar-mock" /> }));
@@ -26,6 +27,13 @@ describe('<MemberDataListItem /> component', () => {
         return <MemberDataListItemStructure {...completeProps} />;
     };
 
+    // Names come from the address resolution service.
+    const withName = (address: string, name: string, node: React.ReactNode) => (
+        <AddressResolutionProvider entries={new Map([[addressEntryKey(address, 0), [{ label: name, source: 'ens' }]]])}>
+            {node}
+        </AddressResolutionProvider>
+    );
+
     it('renders the member avatar', () => {
         render(createTestComponent());
         const avatar = screen.getByTestId('member-avatar-mock');
@@ -38,11 +46,10 @@ describe('<MemberDataListItem /> component', () => {
         expect(screen.getByText('Your Delegate')).toBeInTheDocument();
     });
 
-    it('renders the member ENS user handle instead of address if provided', () => {
-        const ensName = 'testUserHandle';
+    it('renders the name the address resolution service gives the member instead of the address', () => {
         const address = '0x000000633b68f5D8D3a86593ebB815b4663BCBe0';
-        render(createTestComponent({ ensName }));
-        expect(screen.getByRole('heading', { name: ensName })).toBeInTheDocument();
+        render(withName(address, 'testUserHandle', createTestComponent({ address })));
+        expect(screen.getByRole('heading', { name: 'testUserHandle' })).toBeInTheDocument();
         expect(screen.queryByRole('heading', { name: address })).not.toBeInTheDocument();
     });
 
@@ -50,35 +57,35 @@ describe('<MemberDataListItem /> component', () => {
         const user = userEvent.setup();
         const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
-            createTestComponent({
+            withName(
                 address,
-                ensName: 'vitalik.eth',
-                href: '/members/vitalik.eth',
-                onClick: jest.fn(),
-            }),
+                'vitalik.eth',
+                createTestComponent({ address, href: '/members/vitalik.eth', onClick: jest.fn() }),
+            ),
         );
 
         const row = screen.getByRole('link');
-        const revealButton = screen.getByRole('button', { name: 'vitalik.eth' });
-        const copyButton = screen.getByRole('button', { name: 'Copy' });
+        const revealButton = screen.getByRole('button', { name: /vitalik\.eth, show address/ });
         expect(row).not.toContainElement(revealButton);
-        expect(row).not.toContainElement(copyButton);
 
         await user.hover(screen.getByText('vitalik.eth'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(address);
     });
 
-    it('keeps the copy control available for a long ENS name', () => {
+    it('keeps the copy button of the popover available for a long ENS name', async () => {
+        const user = userEvent.setup();
+        const address = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
         render(
-            createTestComponent({
-                ensName: 'michiganblockchain.eth',
-                href: '/members/michiganblockchain.eth',
-            }),
+            withName(
+                address,
+                'michiganblockchain.eth',
+                createTestComponent({ address, href: '/members/michiganblockchain.eth' }),
+            ),
         );
 
-        expect(screen.getByText('michiganblockchain.eth')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+        await user.hover(screen.getByText('michiganblockchain.eth'));
+        expect(await screen.findByRole('button', { name: 'Copy address' })).toBeInTheDocument();
     });
 
     it('renders and formats the delegation count of the member when defined', () => {

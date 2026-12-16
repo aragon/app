@@ -5,7 +5,11 @@ import {
     generateWorkspaceTransaction,
 } from '../../testUtils';
 import type { IWorkspaceAssetListResponse } from './domain';
-import { WorkspaceAccountInfoStatus, WorkspaceAccountInfoType } from './domain';
+import {
+    WorkspaceAccountInfoStatus,
+    WorkspaceAccountInfoType,
+    WorkspaceTrackStatus,
+} from './domain';
 import { workspaceQueryService } from './workspaceQueryService';
 import type {
     IGetWorkspaceAssetListParams,
@@ -44,6 +48,26 @@ describe('workspaceQuery service', () => {
                 { method: 'POST' },
             );
             expect(result).toEqual([accountInfo]);
+        });
+    });
+
+    describe('trackAccounts', () => {
+        it('posts the accounts to the v2 workspace track endpoint and unwraps the response', async () => {
+            const trackResult = {
+                ...account,
+                status: WorkspaceTrackStatus.REGISTERED,
+            };
+            requestSpy.mockResolvedValue({ data: [trackResult] });
+
+            const params = { body: { accounts: [account] } };
+            const result = await workspaceQueryService.trackAccounts(params);
+
+            expect(requestSpy).toHaveBeenCalledWith(
+                '/v2/workspaces/track',
+                params,
+                { method: 'POST' },
+            );
+            expect(result).toEqual([trackResult]);
         });
     });
 

@@ -1,4 +1,3 @@
-import { IconType } from '@aragon/gov-ui-kit';
 import { WorkspaceAccountType } from '@/modules/workspace/api/workspaceService';
 import { navigationWorkspaceUtils } from './navigationWorkspaceUtils';
 
@@ -97,62 +96,6 @@ describe('navigationWorkspace utils', () => {
                 '/assets?scope=overview',
                 '/members?scope=overview',
             ]);
-        });
-    });
-
-    describe('buildInboxLinks', () => {
-        it('hides the to-dos link without a connected wallet', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                {},
-                { isConnected: false, count: 0 },
-            );
-
-            expect(link.hidden).toBeTruthy();
-        });
-
-        it('carries the selection on the to-dos link and badges it with the count waiting', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                { ws: workspaceId, scope },
-                { isConnected: true, count: 5 },
-            );
-
-            expect(link.link).toEqual(`/todos?${query}`);
-            expect(link.hidden).toBeFalsy();
-            expect(link.badge).toEqual('5');
-        });
-
-        it('shows no badge when nothing is waiting', () => {
-            const [link] = navigationWorkspaceUtils.buildInboxLinks(
-                {},
-                { isConnected: true, count: 0 },
-            );
-
-            expect(link.link).toEqual('/todos');
-            expect(link.badge).toBeUndefined();
-        });
-    });
-
-    describe('buildWorkspaceLinks', () => {
-        it('links the workspace to its settings page, carrying the scope', () => {
-            const links = navigationWorkspaceUtils.buildWorkspaceLinks(
-                workspaceId,
-                scope,
-            );
-
-            expect(links).toEqual([
-                expect.objectContaining({
-                    label: 'app.application.navigationWorkspace.link.admin',
-                    link: `/workspace/demo/settings?scope=${scope}`,
-                    icon: IconType.SETTINGS,
-                }),
-            ]);
-        });
-
-        it('links the workspace settings page without a scope on "All accounts"', () => {
-            const [link] =
-                navigationWorkspaceUtils.buildWorkspaceLinks(workspaceId);
-
-            expect(link.link).toEqual('/workspace/demo/settings');
         });
     });
 });

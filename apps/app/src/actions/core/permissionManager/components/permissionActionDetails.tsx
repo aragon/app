@@ -54,17 +54,19 @@ export const PermissionActionDetails: React.FC<
                 {renderEntity(
                     t('app.actions.core.permissionManager.whoTerm'),
                     who,
+                    'who',
                 )}
                 {renderEntity(
                     t('app.actions.core.permissionManager.whereTerm'),
                     where,
+                    'where',
                 )}
                 <PermissionIdItem permissionId={permissionId} />
                 {condition != null &&
                     renderEntity(
                         t('app.actions.core.permissionManager.conditionTerm'),
                         condition,
-                        true,
+                        'condition',
                     )}
             </DefinitionList.Container>
         </div>

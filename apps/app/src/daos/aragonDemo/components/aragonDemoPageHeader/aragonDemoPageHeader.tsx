@@ -9,13 +9,16 @@ import {
 import classNames from 'classnames';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
 import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
 import { useDaoProposalsCount } from '@/modules/governance/hooks/useDaoProposalsCount';
 import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { Container } from '@/shared/components/container';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
-import { daoUtils, type IDaoPageHeaderProps } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
+import type { IDaoPageHeaderProps } from '@/shared/utils/daoUtils';
 import AragonDemoHeader from '../../assets/aragonDemoHeader.jpg';
 import { AragonDemoPageHeaderStat } from './aragonDemoPageHeaderStat';
 
@@ -27,6 +30,8 @@ export const AragonDemoPageHeader: React.FC<IAragonDemoPageHeaderProps> = (
     const { dao, className, ...otherProps } = props;
 
     const router = useRouter();
+    const route = useDaoRoute();
+    const returnToQuery = useWizardReturnToQuery();
     const { t } = useTranslations();
 
     const { name: title, description, id: daoId, metrics } = dao;
@@ -51,10 +56,13 @@ export const AragonDemoPageHeader: React.FC<IAragonDemoPageHeaderProps> = (
 
     const plugin = useDaoPlugins({ daoId })![0];
 
-    const createProposalUrl = daoUtils.getDaoUrl(
+    // The wizard of the workspace account inside a workspace, returning to this page, the DAO one otherwise.
+    const createProposalUrl = proposalUrlUtils.getCreateProposalUrl(
+        route,
         dao,
-        `create/${plugin.meta.address}/proposal`,
-    )!;
+        plugin.meta.address,
+        returnToQuery,
+    );
 
     const { check: createProposalGuard, result: canCreateProposal } =
         usePermissionCheckGuard({

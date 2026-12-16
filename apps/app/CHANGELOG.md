@@ -1,5 +1,57 @@
 # @aragon/app
 
+## 1.48.0
+
+### Minor Changes
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Replace the Create workspace wizard with an Add workspace dialog that creates an empty workspace or imports one from a file, opened from the workspace menu, the workspace-not-found states and Explore. Retitle Getting started "Set up your workspace", label every create-account button "Create account", and say "create" instead of "deploy" in the account creation copy.
+
+- [#1634](https://github.com/aragon/app/pull/1634) [`d12210e`](https://github.com/aragon/app/commit/d12210ef3de2b08b809884fc3fe3a702429d8efa) Thanks [@brickpop](https://github.com/brickpop)! - Add the address book: names for addresses, saved per workspace and network. Every address in the app shows its name, and its popover lists all its names with where each comes from (your workspace, other workspaces, DAOs and their plugins, ENS), the full address and a link to the block explorer. Name an address from the pencil in its popover, or manage names in the new "Address book" section of the workspace settings. Workspace accounts take their names from the address book, so adding a Safe asks for no name. Workspace names are now unique. Workspace exports move to version 3: earlier files no longer import, and names saved on accounts before are dropped.
+
+- [#1686](https://github.com/aragon/app/pull/1686) [`aefe10f`](https://github.com/aragon/app/commit/aefe10f24e4ae26f30059b14669a6f2414e22f51) Thanks [@brickpop](https://github.com/brickpop)! - Every name says where it comes from, such as ENS, OSx metadata or a verified contract. Native-token rows read "Native token" instead of an address. The user menu has a button to copy your wallet address.
+
+- [#1687](https://github.com/aragon/app/pull/1687) [`1c31c1b`](https://github.com/aragon/app/commit/1c31c1b0b6a4ead874aa84431dc849ad58bfd2fa) Thanks [@brickpop](https://github.com/brickpop)! - Names from another workspace are never shown as an address's name: they are listed in its popover, with their workspace. The address popover of a workspace account shows the account's avatar: its own, else the initials of a DAO or the Safe logo.
+
+- [#1675](https://github.com/aragon/app/pull/1675) [`3268f31`](https://github.com/aragon/app/commit/3268f31bcb486a676c1c8641a1774cc104ed19d0) Thanks [@tyhonchik](https://github.com/tyhonchik)! - OCC also writes every analytics event, plus page views, wallet connects and returns to an open tab, to our own Postgres through `/api/activity`, with a persistent visitor ID, the country Vercel derives from the IP (the IP itself is not stored), the connected wallet, the workspace and selected account, and the Safe and transaction an event is about. Test and bot traffic is flagged, not dropped, and the footers show a one-line notice about the analytics cookie. Plausible receives the same events as before but never those identifiers; prop values that look like an address or a hash are dropped before they reach it. Its endpoint `/api/analytics` now cuts the page URL and the referrer of every event to origin and path, with addresses and hashes masked and only Plausible's attribution parameters kept from the query. It forwards the event with the client IP and the browser headers Plausible's bot filter reads, no longer the browser's cookies, and Sentry no longer receives request cookies.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Rework the DAO and workspace dashboards: no header avatar, a total balance stat on the workspace overview, new To do and empty-state copy, Proposal and Deposit buttons on the DAO dashboard and a new Deposit dialog
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Simplify the sidebar: one list of section links, a user menu on the account card with To do and its count, 320px workspace and account menus with Workspace settings, and the Aragon footer as one line at the end of the page. Remove the links to Explore from the footer and the DAO navigation dialog.
+
+- [#1688](https://github.com/aragon/app/pull/1688) [`6ee5578`](https://github.com/aragon/app/commit/6ee557898d69997e69466962b6b5948ea8db06a0) Thanks [@evanaronson](https://github.com/evanaronson)! - Give OCC its own link previews, titled "Aragon | {page}" or "{DAO name} | {page}". Every page now sends its own URL as `og:url`, and a DAO without an avatar shows the default share image.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Make the workspace Safe overview the Safe's page (balance, queued transactions to sign, New transaction, Deposit), remove the standalone Safe page, link Safes to the block explorer and pin a new Safe's details on IPFS as its first step
+
+### Patch Changes
+
+- [#1672](https://github.com/aragon/app/pull/1672) [`bd679c5`](https://github.com/aragon/app/commit/bd679c51537704dfd2aa1efbf8b9ed0d0612e632) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Demo workspace links opened in a new tab show account names instead of addresses, and nested Aragon registry names such as `vitalik.eth.aragon.eth` show in full.
+
+- [#1674](https://github.com/aragon/app/pull/1674) [`1f2d68c`](https://github.com/aragon/app/commit/1f2d68c27757686819f954ca096c9a6958ec56e0) Thanks [@milosh86](https://github.com/milosh86)! - Show a newly created or confirmed Safe transaction in the workspace transactions list right away.
+
+- [#1637](https://github.com/aragon/app/pull/1637) [`400f355`](https://github.com/aragon/app/commit/400f3552a419850b68570c76cedc99b7c99fa4e8) Thanks [@milosh86](https://github.com/milosh86)! - Always open workspace pages with a workspace: create an empty "My workspace" on the first visit, give workspaces globally unique IDs, and have Getting started add the picked accounts to that default workspace
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Keep the breadcrumbs of the workspace proposal and member details inside the workspace, led by the account on "All accounts"
+
+- [#1677](https://github.com/aragon/app/pull/1677) [`36c836d`](https://github.com/aragon/app/commit/36c836d694dc2f21b8d549e87259d9135f489e0e) Thanks [@tyhonchik](https://github.com/tyhonchik)! - The wallet modal closes once the wallet is connected, also when the connection did not come from the modal itself, such as the wallet reconnecting after a page load.
+
+- [#1653](https://github.com/aragon/app/pull/1653) [`fa4e3de`](https://github.com/aragon/app/commit/fa4e3ded3e60aaf50c22a44d61d58a8a16d04231) Thanks [@milosh86](https://github.com/milosh86)! - Keep the workspace proposal and execute wizards inside the workspace when the permission guard redirects, and on the not-found, indexing fallback, execute success and "View proposal" links
+
+- [#1659](https://github.com/aragon/app/pull/1659) [`e5c7dd8`](https://github.com/aragon/app/commit/e5c7dd8fb088c25c558794dd8db02c4f336fe182) Thanks [@milosh86](https://github.com/milosh86)! - Register the Safes of a workspace for tracking when the workspace is opened, so their assets and transactions show up in the workspace lists, and say on the asset and transaction lists when a Safe's data is still being synced
+
+- [#1681](https://github.com/aragon/app/pull/1681) [`0e7b34b`](https://github.com/aragon/app/commit/0e7b34b4296d850fd2acde9acc4ef6b60ed8de53) Thanks [@tyhonchik](https://github.com/tyhonchik)! - The OCC events store now records the workspace on the first page view of a demo workspace, and flags requests from headless Chrome as automated.
+
+- [#1685](https://github.com/aragon/app/pull/1685) [`3579529`](https://github.com/aragon/app/commit/3579529c4ea709bf25643651a305b4f8be4264f6) Thanks [@milosh86](https://github.com/milosh86)! - Show an approved or executed Safe transaction in the workspace transactions list sooner after the change.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Every Connect button opens the wallet modal directly, without the Aragon connect-wallet dialog before it.
+
+- [#1683](https://github.com/aragon/app/pull/1683) [`b5c03e8`](https://github.com/aragon/app/commit/b5c03e816593365c6659f8e358a3dd7bd3ef0bf7) Thanks [@tyhonchik](https://github.com/tyhonchik)! - The footer at the end of the content column keeps its links apart from its plain text: the analytics notice sits with the copyright and the version at the end of the line. The app no longer uses middle dots as separators: the copyright and the version, the workspace tabs ("DAO: process"), the to-do rows, the onchain rejection rows and the Alchemix delegate vote lines read without them.
+
+- [#1694](https://github.com/aragon/app/pull/1694) [`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Update dependencies (Next.js 16.5, viem 2.58.10, wagmi 3.7.12, Reown AppKit 2, @xyflow/react 13, framer-motion 15, React Query 5.108, assistant-ui 0.15.38, ai 7.1, botid 1.5.14) and rebuild the advisory floors
+
+- [#1671](https://github.com/aragon/app/pull/1671) [`91bbb0e`](https://github.com/aragon/app/commit/91bbb0ec1dd83dc941a76caff3832de3e53d6875) Thanks [@milosh86](https://github.com/milosh86)! - Keep proposal, member, voter, publisher and Safe-blocker links, the process and policy pages and their wizards, and the permission-guard and error-page fallbacks inside the selected workspace. A member's other DAOs, and a newly created DAO, open as accounts of the workspace. A voter's member page opens on the body the vote was cast with, and switching the tab of a member's voting activity no longer changes the body the workspace member page reports.
+- Updated dependencies [[`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd)]:
+    - @aragon/assistant-chat@0.5.8
+
 ## 1.47.0
 
 ### Minor Changes

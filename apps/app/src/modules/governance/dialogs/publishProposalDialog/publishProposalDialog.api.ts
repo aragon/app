@@ -1,12 +1,27 @@
-import type { IWorkspaceUrlParams } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
 import type { ITransactionInfo } from '@/shared/components/transactionStatus';
 import type { IProposal, IProposalAction } from '../../api/governanceService';
 
+export interface IPrepareProposalActionContext<
+    TAction extends IProposalCreateAction = IProposalCreateAction,
+> {
+    /**
+     * All actions being prepared, in execution order, as they were before any of them was prepared.
+     */
+    actions: TAction[];
+    /**
+     * Index of the action being prepared in `actions`.
+     */
+    index: number;
+}
+
 export type PrepareProposalActionFunction<
     TAction extends IProposalCreateAction = IProposalCreateAction,
-> = (action: TAction) => Promise<string>;
+> = (
+    action: TAction,
+    context: IPrepareProposalActionContext<TAction>,
+) => Promise<string>;
 
 export type PrepareProposalActionMap<
     TAction extends IProposalCreateAction = IProposalCreateAction,
@@ -68,11 +83,6 @@ export interface IPublishProposalDialogParams<
      * Page the reader can proceed to while the new proposal is being indexed. Defaults to the proposals of the DAO.
      */
     indexingFallbackUrl?: string;
-    /**
-     * Workspace selection of the wizard the dialog was opened from. When set, the success link opens the new proposal
-     * on its account page inside the workspace instead of the DAO page.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 export interface IPublishProposalDialogProps

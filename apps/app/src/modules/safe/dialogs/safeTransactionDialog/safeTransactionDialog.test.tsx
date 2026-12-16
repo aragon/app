@@ -17,17 +17,21 @@ import {
     SafeServiceError,
     SafeServiceErrorCode,
 } from '@/shared/api/safeService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
 import * as translationsProvider from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
+import { SafeDialogId } from '../../constants/safeDialogId';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
 import {
     SafeExecutionPendingError,
     SafeExecutionResult,
 } from '../../hooks/useSafeTransactionExecution';
+import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
 import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
 import { SafeTransactionDialog } from './safeTransactionDialog';
 import type { ISafeTransactionDialogParams } from './safeTransactionDialog.api';
@@ -45,17 +49,30 @@ jest.mock('@safe-global/protocol-kit', () => ({
     EthSafeSignature: jest.fn(),
 }));
 
-// The review content verifies the payload on its own; the dialog only consumes its verdict.
+// The review content verifies the payload on its own; the dialog only consumes its verdict. It shows the Safe address,
+// to check how an address shows inside the dialog.
 jest.mock('../../components/safeTransactionReviewContent', () => ({
     SafeTransactionReviewContent: ({
         onGateChange,
+        safeAddress,
     }: {
         onGateChange: (isBlocked: boolean) => void;
-    }) => (
-        <button onClick={() => onGateChange(false)} type="button">
-            confirm-review
-        </button>
-    ),
+        safeAddress: string;
+    }) => {
+        const { AddressOutput } =
+            jest.requireActual<typeof import('@aragon/gov-ui-kit')>(
+                '@aragon/gov-ui-kit',
+            );
+
+        return (
+            <>
+                <AddressOutput address={safeAddress} />
+                <button onClick={() => onGateChange(false)} type="button">
+                    confirm-review
+                </button>
+            </>
+        );
+    },
 }));
 
 describe('<SafeTransactionDialog /> component', () => {
@@ -104,6 +121,10 @@ describe('<SafeTransactionDialog /> component', () => {
     const confirmSafeTransactionSpy = jest.spyOn(
         safeServiceApi.safeTransactionService,
         'confirmSafeTransaction',
+    );
+    const syncSafeTransactionSpy = jest.spyOn(
+        safeServiceApi.safeService,
+        'syncSafeTransaction',
     );
     const findTransactionSpy = jest.spyOn(
         safeTransactionLookupUtils,
@@ -206,6 +227,7 @@ describe('<SafeTransactionDialog /> component', () => {
             resume: jest.fn(),
         } as never);
         confirmSafeTransactionSpy.mockResolvedValue({});
+        syncSafeTransactionSpy.mockResolvedValue(undefined);
         monitorTransactionErrorSpy.mockImplementation(() => undefined);
     });
 
@@ -214,6 +236,7 @@ describe('<SafeTransactionDialog /> component', () => {
         getSafeInfoSpy.mockReset();
         findTransactionSpy.mockReset();
         confirmSafeTransactionSpy.mockReset();
+        syncSafeTransactionSpy.mockReset();
         localStorage.clear();
     });
 
@@ -274,10 +297,24 @@ describe('<SafeTransactionDialog /> component', () => {
 
     it('signs the reviewed transaction and submits the confirmation to the Safe transaction service', async () => {
         const onSafeStateChange = jest.fn();
+        let finishSync: (() => void) | undefined;
+        syncSafeTransactionSpy.mockReturnValue(
+            new Promise<void>((resolve) => {
+                finishSync = resolve;
+            }),
+        );
         mockSafe({});
         render(createTestComponent({ onSafeStateChange }));
 
         await userEvent.click(await confirmReview('confirm'));
+
+        await waitFor(() =>
+            expect(syncSafeTransactionSpy.mock.calls[0]?.[0]).toEqual({
+                urlParams: { network, address: safeAddress, safeTxHash },
+            }),
+        );
+        expect(onSafeStateChange).not.toHaveBeenCalled();
+        finishSync?.();
 
         expect(
             await screen.findByText(`${translationKey}.confirmed`),
@@ -419,6 +456,40 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(protocolKit.signTypedData).not.toHaveBeenCalled();
         expect(confirmSafeTransactionSpy).not.toHaveBeenCalled();
     });
+
+    it.each(['onSuccess', 'onError'] as const)(
+        'opens again with its params once the wallet modal is done (%s)',
+        async (outcome) => {
+            const checkWalletConnection = jest.fn();
+            useConnectedWalletGuardSpy.mockReturnValue({
+                result: false,
+                check: checkWalletConnection,
+            });
+            const open = jest.fn();
+            const useDialogContextSpy = jest
+                .spyOn(dialogProvider, 'useDialogContext')
+                .mockReturnValue({
+                    open,
+                    close: jest.fn(),
+                    updateOptions: jest.fn(),
+                } as unknown as ReturnType<
+                    typeof dialogProvider.useDialogContext
+                >);
+            const onSafeStateChange = jest.fn();
+            mockSafe({});
+            render(createTestComponent({ onSafeStateChange }));
+
+            await userEvent.click(await confirmReview('confirm'));
+            expect(open).not.toHaveBeenCalled();
+
+            checkWalletConnection.mock.calls[0][0][outcome]();
+
+            expect(open).toHaveBeenCalledWith(SafeDialogId.TRANSACTION, {
+                params: { network, safeAddress, safeTxHash, onSafeStateChange },
+            });
+            useDialogContextSpy.mockRestore();
+        },
+    );
 
     it('returns to the approval after a signature rejected in the wallet, so it can be retried', async () => {
         mockSafe({});
@@ -579,6 +650,7 @@ describe('<SafeTransactionDialog /> component', () => {
         confirmSafeTransactionSpy.mockRejectedValue(
             new Error('request timeout'),
         );
+        syncSafeTransactionSpy.mockRejectedValue(new Error('Sync unavailable'));
         render(createTestComponent());
 
         await userEvent.click(await confirmReview('confirm'));
@@ -602,6 +674,7 @@ describe('<SafeTransactionDialog /> component', () => {
         ).toBeInTheDocument();
         expect(protocolKit.signTypedData).toHaveBeenCalledTimes(1);
         expect(confirmSafeTransactionSpy).toHaveBeenCalledTimes(1);
+        expect(syncSafeTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it('follows a broadcast execution with an unknown outcome instead of sending it again', async () => {
@@ -853,6 +926,308 @@ describe('<SafeTransactionDialog /> component', () => {
             flow: 'safe_transaction',
             step: 'confirm',
             network,
+        });
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        // Exact props: the Safe and the hashes reach the private props only.
+        const privateProps = {
+            targetNetwork: network,
+            targetAddress: safeAddress,
+            safeTxHash,
+        };
+        const signProps = {
+            network,
+            confirmations: 1,
+            confirmationsRequired: 2,
+        };
+        const executeProps = { network };
+
+        const getEvents = () => trackSpy.mock.calls.map(([event]) => event);
+
+        const mockPartlySigned = () =>
+            mockSafe({
+                transaction: generateTransaction({
+                    confirmations: [
+                        generateSafeConfirmation({
+                            owner: otherOwner,
+                            signature,
+                        }),
+                    ],
+                }),
+            });
+
+        const mockReadyToExecute = () =>
+            mockSafe({
+                transaction: generateTransaction({
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                        generateSafeConfirmation({
+                            owner: otherOwner,
+                            signature,
+                        }),
+                    ],
+                }),
+            });
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks a signature and its submission once, with the confirmations before it', async () => {
+            mockPartlySigned();
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('confirm'));
+            await screen.findByText(`${translationKey}.confirmed`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_sign_start',
+                signProps,
+                privateProps,
+            );
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                2,
+                'safe_transaction_sign_success',
+                signProps,
+                privateProps,
+            );
+        });
+
+        it('settles the attempt as failed with no error class when the owner had already confirmed', async () => {
+            mockSafe({
+                transaction: generateTransaction({
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                    ],
+                }),
+            });
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('confirm'));
+            await screen.findByText(`${translationKey}.confirmed`);
+
+            const [[, startProps]] = trackSpy.mock.calls;
+            expect(trackSpy.mock.calls).toEqual([
+                ['safe_transaction_sign_start', startProps, privateProps],
+                [
+                    'safe_transaction_sign_failed',
+                    {
+                        ...startProps,
+                        step: 'check',
+                        status: 'already_confirmed',
+                    },
+                    privateProps,
+                ],
+            ]);
+        });
+
+        it.each([
+            {
+                part: 'the wallet',
+                arrange: () =>
+                    protocolKit.signTypedData.mockRejectedValue(
+                        new UserRejectedRequestError(
+                            new Error('User rejected.'),
+                        ),
+                    ),
+                failure: { status: 'wallet_rejected' },
+                step: 'sign',
+            },
+            {
+                part: 'the Safe transaction service',
+                arrange: () =>
+                    confirmSafeTransactionSpy.mockRejectedValue(
+                        new SafeServiceError(
+                            SafeServiceErrorCode.UPSTREAM_ERROR,
+                            'Upstream error',
+                            422,
+                        ),
+                    ),
+                failure: { errorClass: 'Error' },
+                step: 'submit',
+            },
+            {
+                part: 'the checks',
+                arrange: () =>
+                    protocolKit.getOwners.mockResolvedValue([otherOwner]),
+                failure: { errorClass: 'Error' },
+                step: 'check',
+            },
+        ])(
+            'tracks a signature refused by $part as failed once',
+            async ({ arrange, failure, step }) => {
+                mockPartlySigned();
+                arrange();
+                render(createTestComponent());
+
+                await userEvent.click(await confirmReview('confirm'));
+                await waitFor(() => expect(trackSpy).toHaveBeenCalledTimes(2));
+
+                expect(trackSpy).toHaveBeenLastCalledWith(
+                    'safe_transaction_sign_failed',
+                    { ...signProps, ...failure, step },
+                    privateProps,
+                );
+            },
+        );
+
+        it('tracks a confirmation without an answer as a success once the re-check finds it, never as failed', async () => {
+            mockPartlySigned();
+            confirmSafeTransactionSpy.mockRejectedValue(
+                new Error('request timeout'),
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('confirm'));
+            const recheckButton = await screen.findByRole('button', {
+                name: `${translationKey}.actions.recheck`,
+            });
+            expect(getEvents()).toEqual(['safe_transaction_sign_start']);
+
+            findTransactionSpy.mockResolvedValue(
+                generateTransaction({
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                    ],
+                }),
+            );
+            await userEvent.click(recheckButton);
+            await screen.findByText(`${translationKey}.confirmed`);
+
+            expect(getEvents()).toEqual([
+                'safe_transaction_sign_start',
+                'safe_transaction_sign_success',
+            ]);
+        });
+
+        it('tracks an execution and its onchain transaction once', async () => {
+            mockReadyToExecute();
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('execute'));
+            await screen.findByText(`${translationKey}.executed`);
+
+            expect(trackSpy).toHaveBeenCalledTimes(2);
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                1,
+                'safe_transaction_execute_start',
+                executeProps,
+                privateProps,
+            );
+            expect(trackSpy).toHaveBeenNthCalledWith(
+                2,
+                'safe_transaction_execute_success',
+                executeProps,
+                { ...privateProps, transactionHash: executionHash },
+            );
+        });
+
+        it.each([
+            {
+                outcome: 'a refusal',
+                result: { result: SafeExecutionResult.AUTHORITY_CHANGED },
+                status: 'authority_changed',
+                outcomePrivateProps: {},
+            },
+            {
+                outcome: 'a revert',
+                result: {
+                    result: SafeExecutionResult.FAILED,
+                    hash: executionHash,
+                    outcome: SafeExecutionOutcome.OUTER_REVERT,
+                },
+                status: 'outer_revert',
+                outcomePrivateProps: { transactionHash: executionHash },
+            },
+        ])(
+            'tracks an execution ending in $outcome as failed with its status',
+            async ({ result, status, outcomePrivateProps }) => {
+                executeSafeTransaction.mockResolvedValue(result);
+                mockReadyToExecute();
+                render(createTestComponent());
+
+                await userEvent.click(await confirmReview('execute'));
+                await waitFor(() => expect(trackSpy).toHaveBeenCalledTimes(2));
+
+                expect(trackSpy).toHaveBeenLastCalledWith(
+                    'safe_transaction_execute_failed',
+                    { ...executeProps, status },
+                    { ...privateProps, ...outcomePrivateProps },
+                );
+            },
+        );
+
+        it('tracks an execution rejected in the wallet as failed with the wallet_rejected status', async () => {
+            executeSafeTransaction.mockRejectedValue(
+                new UserRejectedRequestError(new Error('User rejected.')),
+            );
+            mockReadyToExecute();
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('execute'));
+            await screen.findByText(`${translationKey}.executionRejected`);
+
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_execute_failed',
+                { ...executeProps, status: 'wallet_rejected' },
+                privateProps,
+            );
+        });
+
+        it('settles an execution with an unknown outcome once it is known, and an execution sent before the dialog opened without a start', async () => {
+            const resumeSafeTransaction = jest.fn().mockResolvedValue({
+                result: SafeExecutionResult.EXECUTED,
+                hash: executionHash,
+            });
+            executeSafeTransaction.mockRejectedValue(
+                new SafeExecutionPendingError(executionHash),
+            );
+            useSafeTransactionExecutionSpy.mockReturnValue({
+                execute: executeSafeTransaction,
+                resume: resumeSafeTransaction,
+            } as never);
+            mockReadyToExecute();
+
+            const { unmount } = render(createTestComponent());
+            await userEvent.click(await confirmReview('execute'));
+            await screen.findByRole('button', {
+                name: `${translationKey}.actions.recheck`,
+            });
+            expect(getEvents()).toEqual(['safe_transaction_execute_start']);
+            unmount();
+
+            render(createTestComponent());
+            await userEvent.click(await confirmReview('recheck'));
+            await screen.findByText(`${translationKey}.executed`);
+
+            expect(getEvents()).toEqual([
+                'safe_transaction_execute_start',
+                'safe_transaction_execute_success',
+            ]);
+            expect(trackSpy).toHaveBeenLastCalledWith(
+                'safe_transaction_execute_success',
+                executeProps,
+                { ...privateProps, transactionHash: executionHash },
+            );
+        });
+
+        it('tracks nothing when the transaction cannot be loaded', async () => {
+            getSafeInfoSpy.mockResolvedValue(generateSafeInfoResponse());
+            findTransactionSpy.mockResolvedValue(undefined);
+            render(createTestComponent());
+
+            await screen.findByText(`${translationKey}.transactionUnavailable`);
+
+            expect(trackSpy).not.toHaveBeenCalled();
         });
     });
 });

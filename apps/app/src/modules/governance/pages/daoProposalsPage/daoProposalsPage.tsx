@@ -59,6 +59,7 @@ export const DaoProposalsPage: React.FC<IDaoProposalsPageProps> = async (
     );
 
     if (!processPlugins.length) {
+        // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO proposals page
         const daoUrl = daoUtils.getDaoUrl(dao, 'dashboard')!;
         return <RedirectToUrl url={daoUrl} />;
     }

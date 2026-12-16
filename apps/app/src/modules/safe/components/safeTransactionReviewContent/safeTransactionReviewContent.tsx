@@ -4,7 +4,7 @@ import {
     AddressOutput,
     AlertCard,
     AlertInline,
-    addressUtils,
+    ChainEntityType,
     Collapsible,
     Link as KitLink,
     Tag,
@@ -14,15 +14,15 @@ import {
     getMultiSendDeployments,
 } from '@safe-global/safe-deployments';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { Hex } from 'viem';
 import { usePublicClient, useReadContract } from 'wagmi';
-import { safeAppAccountUrl } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
 import type { Network } from '@/shared/api/daoService';
 import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { safeCalldataUtils } from '../../utils/safeCalldataUtils';
 import {
     type ISafeCall,
@@ -175,6 +175,7 @@ export const SafeTransactionReviewContent: React.FC<
         onGateChange,
     } = props;
     const { t } = useTranslations();
+    const { buildEntityUrl } = useDaoChain({ network });
     const [detailsOpen, setDetailsOpen] = useState(false);
 
     const envelope = safeTransactionEnvelopeUtils.getEnvelope(transaction);
@@ -438,21 +439,19 @@ export const SafeTransactionReviewContent: React.FC<
                 />
             )}
             <dl className="flex flex-col gap-related pt-group">
-                <div className="flex flex-row items-center justify-between gap-group">
-                    <dt className="type-supporting--framework-leading text-surface-secondary">
-                        {t(`${translationKey}.fields.safe`)}
-                    </dt>
-                    <dd className="type-body-compact--transaction-review text-surface-primary">
+                <SafeTransactionReviewRow
+                    label={t(`${translationKey}.fields.safe`)}
+                    value={
                         <AddressOutput
                             address={safeAddress}
-                            href={safeAppAccountUrl({
-                                address: safeAddress,
-                                network,
+                            href={buildEntityUrl({
+                                type: ChainEntityType.ADDRESS,
+                                id: safeAddress,
                             })}
                             isExternal={true}
                         />
-                    </dd>
-                </div>
+                    }
+                />
                 <SafeTransactionReviewRow
                     label={t(`${translationKey}.fields.network`)}
                     value={networkDefinitions[network].name}
@@ -506,17 +505,22 @@ export const SafeTransactionReviewContent: React.FC<
                             />
                             <SafeTransactionReviewRow
                                 label={t(`${translationKey}.fields.gasToken`)}
-                                value={addressUtils.truncateAddress(
-                                    envelope.gasToken,
-                                )}
+                                value={
+                                    // The raw address the signer compares with the wallet: the zero address for the native token.
+                                    <AddressOutput
+                                        address={envelope.gasToken}
+                                    />
+                                }
                             />
                             <SafeTransactionReviewRow
                                 label={t(
                                     `${translationKey}.fields.refundReceiver`,
                                 )}
-                                value={addressUtils.truncateAddress(
-                                    envelope.refundReceiver,
-                                )}
+                                value={
+                                    <AddressOutput
+                                        address={envelope.refundReceiver}
+                                    />
+                                }
                             />
                         </dl>
                         {/*
@@ -631,12 +635,10 @@ export const SafeTransactionReviewContent: React.FC<
                                         )}
                                     <span className="type-supporting--compact-detail text-surface-secondary">
                                         {t(`${translationKey}.callTarget`, {
-                                            target: addressUtils.truncateAddress(
-                                                call.to,
-                                            ),
                                             value: call.value.toString(),
                                         })}
                                     </span>
+                                    <AddressOutput address={call.to} />
                                     <span className="type-caption--unstepped type-mono break-all text-surface-secondary">
                                         {call.data ?? '0x'}
                                     </span>
@@ -652,7 +654,7 @@ export const SafeTransactionReviewContent: React.FC<
 
 const SafeTransactionReviewRow: React.FC<{
     label: string;
-    value: string;
+    value: ReactNode;
 }> = (props) => {
     const { label, value } = props;
 
@@ -661,7 +663,7 @@ const SafeTransactionReviewRow: React.FC<{
             <dt className="type-supporting--framework-leading text-surface-secondary">
                 {label}
             </dt>
-            <dd className="truncate type-body-compact--transaction-review text-surface-primary">
+            <dd className="min-w-0 text-right type-body-compact--transaction-review text-surface-primary">
                 {value}
             </dd>
         </div>

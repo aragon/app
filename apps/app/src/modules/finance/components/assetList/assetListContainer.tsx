@@ -1,5 +1,6 @@
 'use client';
 
+import type { IDataListContainerState } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
 import { DaoFilterComponent } from '@/shared/components/daoFilterComponent';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -21,6 +22,10 @@ export interface IAssetListContainerProps {
      * Hides the pagination when set to true.
      */
     hidePagination?: boolean;
+    /**
+     * Empty state replacing the default one of the list.
+     */
+    emptyState?: IDataListContainerState;
     /**
      * Children of the component.
      */

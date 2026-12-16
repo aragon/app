@@ -70,6 +70,10 @@ export interface ISetupBodyFormExternal
      */
     type: BodyType.EXTERNAL;
     /**
+     * Name of the body, kept in step with the process name in a basic governance process.
+     */
+    name?: string;
+    /**
      * Is given address a Safe multisig address.
      */
     isSafe: boolean;

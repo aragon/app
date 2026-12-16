@@ -25,7 +25,7 @@ const buildRow = (partial: Partial<IDaoPermission>): IDaoPermission =>
     generateDaoPermission({
         permissionId: EXECUTE_PERMISSION_ID,
         whoAddress: ANY_ADDR,
-        whereAddress: ALLOW_FLAG,
+        whereAddress: ANY_ADDR,
         conditionAddress: ALLOW_FLAG,
         condition: undefined,
         conditionEntity: undefined,
@@ -104,8 +104,14 @@ describe('<PermissionsList /> component', () => {
         expect(
             screen.getAllByText('EXECUTE_PERMISSION').length,
         ).toBeGreaterThan(0);
-        expect(screen.getAllByText('Anyone').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Any Address').length).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText('app.settings.permissionSentinel.anyone')
+                .length,
+        ).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText('app.settings.permissionSentinel.noCondition')
+                .length,
+        ).toBeGreaterThan(0);
         expect(
             screen.getAllByText(/permissionsList.header.condition/).length,
         ).toBeGreaterThan(0);
@@ -149,7 +155,7 @@ describe('<PermissionsList /> component', () => {
         {
             name: 'the members icon for Anyone entities',
             row: buildRow({ permissionId: ROOT_PERMISSION_ID }),
-            expectedTexts: ['Anyone'],
+            expectedTexts: ['app.settings.permissionSentinel.anyone'],
             expectedLabels: ['Members'],
             absentText: undefined,
         },
@@ -238,6 +244,20 @@ describe('<PermissionsList /> component', () => {
         );
     });
 
+    it('says "No condition" to a screen reader where the condition column shows a dash', () => {
+        render(createTestComponent({ rows: [buildRow({})] }));
+
+        const words = screen.getByText(
+            'app.settings.permissionSentinel.noCondition',
+        );
+        expect(words).toHaveClass('sr-only');
+        expect(words.previousElementSibling).toHaveAttribute(
+            'aria-hidden',
+            'true',
+        );
+        expect(words.previousElementSibling).toHaveTextContent('-');
+    });
+
     it('renders the inline card and accordion arrangements with ordered field labels', () => {
         const rows: IDaoPermission[] = [
             buildRow({
@@ -259,8 +279,8 @@ describe('<PermissionsList /> component', () => {
         expect(rowHeader!.closest('[class~="md:block"]')).not.toBeNull();
 
         const fieldValues = [
-            'Anyone',
-            'Any Address',
+            'app.settings.permissionSentinel.anyone',
+            'app.settings.permissionSentinel.anyContract',
             'EXECUTE_PERMISSION',
             'VotingPower',
         ];
@@ -334,9 +354,11 @@ describe('<PermissionsList /> component', () => {
         for (const permissionHash of permissionHashes) {
             expect(permissionHash.closest('a')).toBeNull();
         }
-        for (const copyIcon of screen.getAllByTestId(IconType.COPY)) {
-            await userEvent.click(copyIcon);
-        }
+        // A permission id is not an address: its popover holds the full value and its copy button.
+        await userEvent.hover(permissionHashes[0]);
+        await userEvent.click(
+            await screen.findByRole('button', { name: 'Copy' }),
+        );
         expect(clipboardCopySpy).toHaveBeenCalledWith(EXECUTE_PERMISSION_ID);
         expect(
             container.querySelector(`a[href*="${EXECUTE_PERMISSION_ID}"]`),

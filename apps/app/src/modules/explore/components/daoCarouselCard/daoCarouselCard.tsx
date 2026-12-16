@@ -26,6 +26,7 @@ export const DaoCarouselCard: React.FC<IDaoCarouselCardProps> = (props) => {
                 description={description}
                 href={
                     overrideUrl ??
+                    // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the explore page
                     `/dao/${network!}/${ens ?? address!}/dashboard`
                 }
                 isExternal={!!overrideUrl}

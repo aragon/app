@@ -13,12 +13,12 @@
 <body>
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<nav class="app-sidebar" aria-label="DAO navigation">
+<nav class="{{sidebarClass}}" aria-label="DAO navigation">
   <div class="app-sidebar__header">
     <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="xl"></x-import>
     <div class="app-sidebar__dao">
       <p class="app-sidebar__dao-name">{{daoName}}</p>
-      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"></x-import>
+      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
     </div>
   </div>
 
@@ -33,32 +33,41 @@
 
   <div class="app-sidebar__footer">
     <sc-if value="{{disconnected}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
     </sc-if>
     <sc-if value="{{connected}}">
-      <a class="app-account" href="#" onClick="{{userClick}}">
+      <div class="um-wrap">
+      <a class="app-account" href="#" onClick="{{userClick}}" aria-haspopup="menu" aria-expanded="{{userMenuOpen}}">
         <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
         <span class="app-account__text">
           <span class="app-account__name">{{user.name}}</span>
           <span class="app-account__address">{{user.short}}</span>
         </span>
+        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="shrink-0 text-surface-secondary"></x-import>
       </a>
+        <sc-if value="{{userMenuOpen}}" hint-placeholder-val="{{false}}">
+        <div class="um-scrim" onClick="{{closeUserMenu}}"></div>
+        <div class="um-menu um-menu--up" role="menu" aria-label="Connected user">
+          <div class="um-identity">
+            <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
+            <span class="um-identity__text">
+              <span class="um-identity__name">{{user.name}}</span>
+              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+            </span>
+          </div>
+          <div class="um-sep"></div>
+          <div role="menuitem" tabindex="0" class="um-item" onClick="{{editProfile}}">
+            <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="PEN" size="md" class-name="icon-surface-default"></x-import></span>
+            <span class="um-item__label">Edit profile</span>
+          </div>
+          <div role="menuitem" tabindex="0" class="um-item" onClick="{{disconnectClick}}">
+            <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="LOGOUT" size="md" class-name="icon-surface-default"></x-import></span>
+            <span class="um-item__label">Disconnect</span>
+          </div>
+        </div>
+      </sc-if>
+      </div>
     </sc-if>
-    <div class="app-sidebar__meta">
-      <a class="app-sidebar__governed" href="Explore.dc.html">
-        <span style="white-space: nowrap;">Governed on</span>
-        <dc-import name="AragonLogo" size="sm" hint-size="97px,24px"></dc-import>
-      </a>
-      <div class="app-sidebar__links">
-        <a href="https://aragonassociation.atlassian.net/servicedesk/customer/portal/3">Support</a>
-        <a href="https://aragon.org/privacy-policy">Privacy</a>
-        <a href="https://aragon.org/terms-and-conditions">Terms of Service</a>
-      </div>
-      <div class="app-sidebar__copyright">
-        <p>© 2026 Aragon</p>
-        <x-import component-from-global-scope="GovUiKit.Tag" label="v1.46.0" variant="primary" class-name="shrink-0"></x-import>
-      </div>
-    </div>
   </div>
 </nav>
 
@@ -70,7 +79,29 @@
         <p class="app-topbar__home-name">{{daoName}}</p>
       </a>
       <div class="app-topbar__actions">
-        <x-import component-from-global-scope="GovUiKit.Wallet" user="{{user}}" on-click="{{walletClick}}"></x-import>
+        <span class="um-wrap um-wrap--top"><x-import component-from-global-scope="GovUiKit.Wallet" user="{{user}}" on-click="{{walletClick}}"></x-import>
+          <sc-if value="{{userMenuOpen}}" hint-placeholder-val="{{false}}">
+        <div class="um-scrim" onClick="{{closeUserMenu}}"></div>
+        <div class="um-menu um-menu--down" role="menu" aria-label="Connected user">
+          <div class="um-identity">
+            <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
+            <span class="um-identity__text">
+              <span class="um-identity__name">{{user.name}}</span>
+              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+            </span>
+          </div>
+          <div class="um-sep"></div>
+          <div role="menuitem" tabindex="0" class="um-item" onClick="{{editProfile}}">
+            <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="PEN" size="md" class-name="icon-surface-default"></x-import></span>
+            <span class="um-item__label">Edit profile</span>
+          </div>
+          <div role="menuitem" tabindex="0" class="um-item" onClick="{{disconnectClick}}">
+            <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="LOGOUT" size="md" class-name="icon-surface-default"></x-import></span>
+            <span class="um-item__label">Disconnect</span>
+          </div>
+        </div>
+      </sc-if>
+        </span>
         <a class="app-topbar__trigger" href="#" onClick="{{openNav}}" aria-label="Open menu">
           <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="MENU" size="lg"></x-import>
         </a>
@@ -85,8 +116,8 @@
 <div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
 <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="lg"></x-import>
 <div class="app-sidebar__dao">
-<p class="app-sidebar__dao-name" style="font-size:var(--guk-type-font-size-title-item--picker-row);line-height:28px;margin:0">{{daoName}}</p>
-<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--sm-step-label text-surface-secondary sm:type-supporting--sm-step-label-wide"></x-import>
+<p class="app-sidebar__dao-name" style="font-size:18px;line-height:28px;margin:0">{{daoName}}</p>
+<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
 </div>
 </div>
 <div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:0 16px">
@@ -95,8 +126,6 @@
 <a class="app-nav-link" href="#" onClick="{{l.go}}" aria-current="{{l.current}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{l.icon}}" class-name="{{l.iconClass}}"></x-import>{{l.label}}</a>
 </sc-for>
 </div>
-<div style="padding:0 16px"><div style="border-top:1px solid var(--guk-border-surface-secondary)"></div></div>
-<a class="app-nav-link" href="Explore.dc.html" style="justify-content:space-between">Explore all DAOs<x-import component-from-global-scope="GovUiKit.Icon" icon="APP_EXPLORE" class-name="text-surface-disabled"></x-import></a>
 </div>
 </div>
 </x-import>
@@ -105,11 +134,11 @@
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"daoName":{"editor":null},"daoAvatar":{"editor":null},"daoAddress":{"editor":null},"active":{"editor":"enum","options":["dashboard","proposals","transactions","assets","members","permissions","settings"],"default":"dashboard"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-nav":{"editor":null},"on-connect":{"editor":null},"on-user":{"editor":null},"$preview":{"width":1024,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"daoName":{"editor":null},"daoAvatar":{"editor":null},"daoAddress":{"editor":null},"active":{"editor":"enum","options":["dashboard","proposals","transactions","assets","members","permissions","settings"],"default":"dashboard"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-nav":{"editor":null},"on-connect":{"editor":null},"on-user":{"editor":null},"on-disconnect":{"editor":null},"$preview":{"width":1024,"height":900}}'>
 // Props: active (highlighted item), onNav(target), wallet ('connected' | ''), onConnect() opens the connect dialog, onUser() opens the user dialog. Sidebar from lg, top bar + navigation dialog below lg (state navOpen is local).
 // Mirrors navigationDao.tsx, navigationSidebar.tsx, navigationDialog in apps/app. Props dao-name, dao-avatar, dao-address pick the DAO (default: Meridian DAO); the visitor is nadia.eth when wallet is connected.
 class Component extends DCLogic {
-  state = { navOpen: false };
+  state = { userMenu: false, navOpen: false };
   renderVals() {
     const active = this.props.active ?? 'dashboard';
     const address = this.props.daoAddress || '0xc8c322384903ee8f11f511b71d0504237886bcde';
@@ -117,7 +146,7 @@ class Component extends DCLogic {
     const link = (id, label, icon) => ({
       label, icon,
       current: id === active ? 'page' : undefined,
-      iconClass: id === active ? 'text-surface-primary' : 'text-surface-disabled',
+      iconClass: id === active ? 'icon-accent-selected' : 'icon-surface-default',
       go: (e) => {
         stop(e);
         this.setState({ navOpen: false });
@@ -126,9 +155,15 @@ class Component extends DCLogic {
     });
     const connected = this.props.wallet === 'connected';
     const connectClick = (e) => { stop(e); this.setState({ navOpen: false }); if (this.props.onConnect) this.props.onConnect(); };
-    const userClick = (e) => { stop(e); this.setState({ navOpen: false }); if (this.props.onUser) this.props.onUser(); };
+    const userClick = (e) => { stop(e); this.setState({ navOpen: false, userMenu: !this.state.userMenu }); };
     const open = (e) => { stop(e); this.setState({ navOpen: true }); };
     return {
+      sidebarClass: 'app-sidebar' + (this.state.userMenu ? ' app-sidebar--menu-open' : ''),
+      userMenuOpen: !!this.state.userMenu,
+      closeUserMenu: (e) => { stop(e); this.setState({ userMenu: false }); },
+      editProfile: (e) => { stop(e); this.setState({ userMenu: false }); },
+      disconnectClick: (e) => { stop(e); this.setState({ userMenu: false }); if (typeof this.props.onDisconnect === 'function') this.props.onDisconnect(); },
+      userExplorer: 'https://etherscan.io/address/0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A',
       user: connected ? { address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth', short: '0x9CB2…D98A' } : undefined,
       connected, disconnected: !connected,
       connectClick, userClick, walletClick: (e) => { if (connected) userClick(e); else connectClick(e); },

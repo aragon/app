@@ -1,32 +1,45 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     Button,
-    type ICompositeAddress,
+    Icon,
+    IconType,
+    type IWalletUser,
     MemberAvatar,
 } from '@aragon/gov-ui-kit';
+import classNames from 'classnames';
+import { navigationMenuTriggerClassNames } from '@/shared/components/navigation';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { NavigationTodoCount } from '../navigationTodoCount';
+import {
+    type INavigationUserMenuTodos,
+    NavigationUserMenu,
+} from '../navigationUserMenu';
 
 export interface INavigationSidebarAccountProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress;
+    user?: IWalletUser;
     /**
-     * Opens the user dialog when connected, the connect-wallet dialog otherwise.
+     * Opens the connect-wallet flow while no wallet is connected.
      */
-    onClick: () => void;
+    onConnect: () => void;
+    /**
+     * To do item of the user menu and count on the avatar, on the workspace pages only.
+     */
+    todos?: INavigationUserMenuTodos;
 }
 
 /**
- * Wallet entry of the side navigation: a full-width account row once connected, a full-width connect button before.
- * The navigation bar keeps the gov-ui-kit `Wallet` pill, which is sized for a horizontal bar.
+ * Wallet entry of the side navigation: a full-width account card opening the user menu once connected, a full-width
+ * connect button before. The navigation bar keeps the gov-ui-kit `Wallet` pill, which is sized for a horizontal bar.
  */
 export const NavigationSidebarAccount: React.FC<
     INavigationSidebarAccountProps
 > = (props) => {
-    const { user, onClick } = props;
+    const { user, onConnect, todos } = props;
 
     const { t } = useTranslations();
 
@@ -34,38 +47,58 @@ export const NavigationSidebarAccount: React.FC<
         return (
             <Button
                 className="w-full"
-                onClick={onClick}
+                onClick={onConnect}
                 size="md"
-                variant="secondary"
+                variant="primary"
             >
                 {t('app.application.navigationSidebarAccount.connect')}
             </Button>
         );
     }
 
-    const truncatedAddress = addressUtils.truncateAddress(user.address);
-
     return (
-        <button
-            className="flex w-full cursor-pointer items-center gap-nav-related--fixed-12 rounded-xl border border-surface-default bg-surface-default p-inset-tight--fixed-8 text-left ring-accent-focus focus-ring transition-all hover:border-surface-hover active:bg-surface-active-control"
-            onClick={onClick}
-            type="button"
-        >
-            <MemberAvatar
-                address={user.address}
-                ensName={user.name}
-                size="md"
-            />
-            <span className="flex min-w-0 grow flex-col">
-                <span className="truncate type-control--tall-line text-surface-primary">
-                    {user.name ?? truncatedAddress}
-                </span>
-                {user.name != null && (
-                    <span className="truncate type-supporting--compact-detail text-surface-secondary">
-                        {truncatedAddress}
-                    </span>
+        <NavigationUserMenu todos={todos}>
+            <button
+                className={classNames(
+                    navigationMenuTriggerClassNames,
+                    'text-left',
                 )}
-            </span>
-        </button>
+                type="button"
+            >
+                <span className="relative flex shrink-0">
+                    <MemberAvatar address={user.address} size="md" />
+                    {todos != null && (
+                        <NavigationTodoCount count={todos.count} />
+                    )}
+                </span>
+                <span className="flex min-w-0 grow flex-col">
+                    <span className="truncate type-control--tall-line text-surface-primary">
+                        {user.name ?? (
+                            <AddressOutput
+                                address={user.address}
+                                hasInteractiveAncestor={true}
+                                popover={false}
+                            />
+                        )}
+                    </span>
+                    {user.name != null && (
+                        <span className="truncate type-supporting--compact-detail text-surface-secondary">
+                            <AddressOutput
+                                address={user.address}
+                                hasInteractiveAncestor={true}
+                                mode="address"
+                                popover={false}
+                            />
+                        </span>
+                    )}
+                </span>
+                <Icon
+                    aria-hidden={true}
+                    className="transition-transform group-data-[state=open]:rotate-180"
+                    icon={IconType.CHEVRON_DOWN}
+                    size="md"
+                />
+            </button>
+        </NavigationUserMenu>
     );
 };

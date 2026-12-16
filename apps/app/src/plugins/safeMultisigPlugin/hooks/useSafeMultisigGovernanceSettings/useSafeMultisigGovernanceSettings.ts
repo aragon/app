@@ -1,11 +1,7 @@
 'use client';
 
-import { addressUtils, type IDefinitionSetting } from '@aragon/gov-ui-kit';
-import {
-    safeAppAccountUrl,
-    safeShortNameFromNetwork,
-} from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
-import { useEnsName } from '@/modules/ens';
+import { ChainEntityType, type IDefinitionSetting } from '@aragon/gov-ui-kit';
+import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
 import type { IUseGovernanceSettingsParams } from '@/modules/settings/types';
 import {
     type ISppProposal,
@@ -15,6 +11,7 @@ import {
 import { sppStageUtils } from '@/plugins/sppPlugin/utils/sppStageUtils';
 import { useSafeInfo } from '@/shared/api/safeService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { safeMultisigSettingsUtils } from '../../utils/safeMultisigSettingsUtils';
 import { useSafeSettledReport } from '../useSafeSettledReport';
@@ -34,7 +31,7 @@ export const useSafeMultisigGovernanceSettings = (
     const { data: safeInfo } = useSafeInfo({
         urlParams: { network, address: pluginAddress },
     });
-    const { data: ensName } = useEnsName(pluginAddress);
+    const { buildEntityUrl } = useDaoChain({ network });
 
     /**
      * A native body's settings are snapshotted onto its sub-proposal at creation, so its Settings
@@ -84,8 +81,10 @@ export const useSafeMultisigGovernanceSettings = (
         safeInfo,
         address: safeInfo.address,
         version: safeInfo.version,
-        safeName: ensName ?? addressUtils.truncateAddress(pluginAddress),
-        safeHref: safeAppAccountUrl({ network, address: pluginAddress }),
+        safeHref: buildEntityUrl({
+            type: ChainEntityType.ADDRESS,
+            id: pluginAddress,
+        }),
         isDecided,
         settledTransaction: settledReport?.transaction,
         t,

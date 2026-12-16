@@ -98,7 +98,7 @@ describe('<WorkspaceTodoPreview /> component', () => {
     };
 
     const queryViewAll = () =>
-        screen.queryByRole('link', { name: /workspaceTodoPreview\.viewAll$/ });
+        screen.queryByRole('link', { name: /page\.viewAll$/ });
 
     it('reads the to-dos of the accounts', () => {
         render(createTestComponent());

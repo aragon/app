@@ -9,6 +9,10 @@ export const modulesCopy = {
         paste: 'Paste',
         checksum: 'Invalid checksum',
     },
+    addressPair: {
+        from: 'From',
+        to: 'To',
+    },
     assetDataListItemStructure: {
         unknown: 'Unknown',
     },
@@ -96,6 +100,7 @@ export const modulesCopy = {
     proposalDataListItemStructure: {
         by: 'by',
         creators: 'creators',
+        you: 'You',
     },
     proposalVotingTabs: {
         BREAKDOWN: 'Breakdown',

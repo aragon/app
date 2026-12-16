@@ -16,6 +16,19 @@ describe('<Page.Header /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('renders an address title as the address widget, named by titleName, opening its popover', () => {
+        render(
+            createTestComponent({
+                title: '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5',
+                titleName: { label: 'Treasury DAO', source: 'osx' },
+            }),
+        );
+
+        const heading = screen.getByRole('heading', { level: 1 });
+        expect(heading).toHaveTextContent('Treasury DAO');
+        expect(heading.querySelector('[data-address-trigger]')).not.toBeNull();
+    });
+
     it('renders breadcrumbs when provided', () => {
         const breadcrumbs = [{ label: 'daos', link: '/daos' }];
         render(createTestComponent({ breadcrumbs }));
@@ -52,5 +65,17 @@ describe('<Page.Header /> component', () => {
         const avatar = 'test-avatar';
         render(createTestComponent({ avatar }));
         expect(screen.getByText(avatar)).toBeInTheDocument();
+    });
+
+    it('keeps the 400px avatar column empty and hidden when reserveAvatarSpace is set without an avatar', () => {
+        render(createTestComponent({ reserveAvatarSpace: true }));
+        expect(screen.getByRole('banner')).toContainHTML(
+            '<div aria-hidden="true" class="invisible hidden w-[400px] shrink-0 lg:block"></div>',
+        );
+    });
+
+    it('renders no avatar column without an avatar or reserveAvatarSpace', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('banner').innerHTML).not.toContain('w-[400px]');
     });
 });

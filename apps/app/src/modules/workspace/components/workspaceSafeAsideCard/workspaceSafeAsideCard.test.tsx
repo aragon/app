@@ -1,11 +1,13 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import * as useCurrentWorkspaceModule from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { generateWorkspace } from '../../testUtils';
 import {
     type IWorkspaceSafeAsideCardProps,
     WorkspaceSafeAsideCard,
@@ -19,7 +21,6 @@ describe('<WorkspaceSafeAsideCard /> component', () => {
         type: WorkspaceAccountType.SAFE,
         address: safeAddress,
         network: Network.ETHEREUM_SEPOLIA,
-        metadata: { name: 'Grants Safe' },
     };
 
     const createTestComponent = (
@@ -57,14 +58,26 @@ describe('<WorkspaceSafeAsideCard /> component', () => {
         expect(screen.getByText('1 day ago')).toBeInTheDocument();
     });
 
-    it('renders the description of the Safe when set', () => {
-        const account = {
-            ...safeAccount,
-            metadata: { name: 'Grants Safe', description: 'Funds grants' },
-        };
-        render(createTestComponent({ account }));
+    it('renders the description your workspace keeps for the Safe', () => {
+        const spy = jest
+            .spyOn(useCurrentWorkspaceModule, 'useCurrentWorkspace')
+            .mockReturnValue(
+                generateWorkspace({
+                    aliases: [
+                        {
+                            address: safeAddress,
+                            network: Network.ETHEREUM_SEPOLIA,
+                            name: 'Grants Safe',
+                            description: 'Funds grants',
+                            updatedAt: 1,
+                        },
+                    ],
+                }),
+            );
+        render(createTestComponent());
 
         expect(screen.getByText('Funds grants')).toBeInTheDocument();
+        spy.mockRestore();
     });
 
     it('renders the chain and the address of the Safe', () => {

@@ -65,18 +65,20 @@ export const PermissionChangeCard: React.FC<IPermissionChangeCardProps> = (
                 {renderEntity(
                     t('app.actions.core.permissionManager.whoTerm'),
                     change.who,
+                    'who',
                 )}
                 {showWhere &&
                     renderEntity(
                         t('app.actions.core.permissionManager.whereTerm'),
                         change.where,
+                        'where',
                     )}
                 <PermissionIdItem permissionId={change.permissionId} />
                 {change.condition != null &&
                     renderEntity(
                         t('app.actions.core.permissionManager.conditionTerm'),
                         change.condition,
-                        true,
+                        'condition',
                     )}
             </DefinitionList.Container>
         </li>

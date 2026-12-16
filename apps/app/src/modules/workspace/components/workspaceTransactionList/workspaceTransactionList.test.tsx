@@ -19,12 +19,14 @@ import * as workspaceQueryService from '../../api/workspaceQueryService';
 import {
     WorkspaceCoverageSource,
     WorkspaceCoverageStatus,
+    WorkspaceQueryServiceKey,
     WorkspaceTransactionType,
 } from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import * as useWorkspaceSyncingSafesHook from '../../hooks/useWorkspaceSyncingSafes';
 import {
     generateWorkspacePendingTransaction,
     generateWorkspaceQueryResponse,
@@ -303,6 +305,96 @@ describe('<WorkspaceTransactionList /> component', () => {
         ).toBeInTheDocument();
     });
 
+    describe('while a Safe of the selection is being synced', () => {
+        // Spied per test and restored after it, so the other tests of the file keep the real hook.
+        let useWorkspaceSyncingSafesSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            useWorkspaceSyncingSafesSpy = jest.spyOn(
+                useWorkspaceSyncingSafesHook,
+                'useWorkspaceSyncingSafes',
+            );
+        });
+
+        afterEach(() => {
+            useWorkspaceSyncingSafesSpy.mockRestore();
+        });
+
+        it('says its transactions are on the way and reads every list again until they arrive', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: false,
+                refetchInterval: 30_000,
+            });
+            render(createTestComponent({ accounts: [buildAccount()] }));
+
+            expect(
+                screen.getByText(
+                    'app.workspace.workspaceTransactionList.syncing.descriptionSingle',
+                ),
+            ).toBeInTheDocument();
+            expect(useWorkspaceSyncingSafesSpy).toHaveBeenCalledWith(
+                [account],
+                WorkspaceQueryServiceKey.TRANSACTIONS,
+            );
+            // The three type checks and the list itself.
+            expect(useWorkspaceTransactionsSpy).toHaveBeenCalledTimes(4);
+            for (const [, options] of useWorkspaceTransactionsSpy.mock.calls) {
+                expect(options).toEqual(
+                    expect.objectContaining({ refetchInterval: 30_000 }),
+                );
+            }
+        });
+
+        it('says the Safes are taking longer than usual once they are late', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [account],
+                isSyncing: true,
+                isDelayed: true,
+                refetchInterval: 300_000,
+            });
+            render(
+                createTestComponent({
+                    accounts: [
+                        buildAccount(),
+                        buildAccount({
+                            id: `${Network.ETHEREUM_SEPOLIA}-${otherAddress}`,
+                            address: otherAddress,
+                        }),
+                    ],
+                }),
+            );
+
+            expect(
+                screen.getByText(
+                    'app.workspace.workspaceTransactionList.syncing.delayedDescription',
+                ),
+            ).toBeInTheDocument();
+        });
+
+        it('says nothing and reads nothing again once every Safe is synced', () => {
+            useWorkspaceSyncingSafesSpy.mockReturnValue({
+                syncingAccounts: [],
+                isSyncing: false,
+                isDelayed: false,
+                refetchInterval: false,
+            });
+            render(createTestComponent());
+
+            expect(
+                screen.queryByText(
+                    /workspaceTransactionList\.syncing\.description/,
+                ),
+            ).not.toBeInTheDocument();
+            for (const [, options] of useWorkspaceTransactionsSpy.mock.calls) {
+                expect(options).toEqual(
+                    expect.objectContaining({ refetchInterval: false }),
+                );
+            }
+        });
+    });
+
     // A single-account view is the account, so saying "some accounts" would only raise the question of which one.
     it('warns about the account itself when it is the only one of the selection', () => {
         mockTransactions([generateWorkspaceTransaction({ account })], {
@@ -351,7 +443,7 @@ describe('<WorkspaceTransactionList /> component', () => {
 
         render(createTestComponent());
 
-        const header = await screen.findByRole('button', { name: /router/ });
+        const header = await screen.findByRole('button', { name: /Test DAO/ });
         await userEvent.click(header);
 
         expect(screen.getByText('execution-detail')).toBeInTheDocument();
@@ -531,13 +623,13 @@ describe('<WorkspaceTransactionList /> component', () => {
 
         render(createTestComponent());
 
-        expect(screen.queryByText('router')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Test DAO/)).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
 
-        resolveDao(generateDao({ ...account }));
+        resolveDao(generateDao({ ...account, name: 'Test DAO' }));
 
         expect(
-            await screen.findByRole('button', { name: /router/ }),
+            await screen.findByRole('button', { name: /Test DAO/ }),
         ).toBeInTheDocument();
     });
 });

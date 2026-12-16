@@ -89,10 +89,14 @@ describe('<WorkspaceDetailsPage /> component', () => {
         expect(accountOverviewMock).not.toHaveBeenCalled();
     });
 
-    it('renders the dashboard of the account in scope', async () => {
+    it('renders the dashboard of the account in scope, with the workspace selection', async () => {
         resolveSectionScopeSpy.mockResolvedValue(scopeAccount);
 
-        render(await createTestComponent());
+        render(
+            await createTestComponent({
+                searchParams: Promise.resolve({ ws: 'abc', scope: accountId }),
+            }),
+        );
 
         expect(screen.getByTestId('account-overview-mock')).toBeInTheDocument();
         expect(accountOverviewMock).toHaveBeenCalledWith(

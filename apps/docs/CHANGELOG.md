@@ -1,5 +1,11 @@
 # @aragon/docs
 
+## 0.1.5
+
+### Patch Changes
+
+- [#1694](https://github.com/aragon/app/pull/1694) [`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Update dependencies (fumadocs 16.19, Next.js 16.5)
+
 ## 0.1.4
 
 ### Patch Changes

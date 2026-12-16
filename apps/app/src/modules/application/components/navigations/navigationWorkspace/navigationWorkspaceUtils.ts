@@ -7,40 +7,7 @@ import {
 import { workspaceUtils } from '@/modules/workspace/utils/workspaceUtils';
 import type { INavigationLink } from '@/shared/components/navigation';
 
-export interface INavigationWorkspaceTodos {
-    /**
-     * Whether a wallet is connected. To-dos belong to the wallet, so the link is hidden without one.
-     */
-    isConnected: boolean;
-    /**
-     * Number of to-dos waiting on the wallet, shown as the badge of the link when above zero.
-     */
-    count: number;
-}
-
 class NavigationWorkspaceUtils {
-    /**
-     * Links of the wallet's inbox in a workspace: its to-dos, scoped like the section links. To-dos belong to the
-     * connected wallet, so the link is hidden without one, which hides the whole group, and carries the number
-     * waiting as its badge.
-     * @param params - Workspace selection of the current URL, carried by the link.
-     * @param todos - Connection state and number of to-dos waiting.
-     * @returns The navigation links.
-     */
-    buildInboxLinks = (
-        params: IWorkspaceUrlParams,
-        todos: INavigationWorkspaceTodos,
-    ): INavigationLink[] => [
-        {
-            label: 'app.application.navigationWorkspace.link.todos',
-            link: workspaceUrlUtils.getSectionUrl('todos', params),
-            icon: IconType.CHECKMARK,
-            order: 100,
-            hidden: !todos.isConnected,
-            badge: todos.count > 0 ? todos.count.toString() : undefined,
-        },
-    ];
-
     /**
      * Navigation links of the scope: the sections, aggregated over it, and the pages of the account in scope.
      *
@@ -133,29 +100,6 @@ class NavigationWorkspaceUtils {
             },
         ];
     };
-
-    /**
-     * Navigation links of the workspace itself, rather than of the scope. They carry the scope, so going back to a
-     * section from them keeps it.
-     * @param workspaceId - ID of the workspace to build the links for.
-     * @param scope - Scope of the current URL, if any.
-     * @returns The navigation links.
-     */
-    buildWorkspaceLinks = (
-        workspaceId: string,
-        scope?: string,
-    ): INavigationLink[] => [
-        {
-            label: 'app.application.navigationWorkspace.link.admin',
-            link: workspaceUrlUtils.getWorkspacePageUrl(
-                workspaceId,
-                'settings',
-                { scope },
-            ),
-            icon: IconType.SETTINGS,
-            order: 100,
-        },
-    ];
 }
 
 export const navigationWorkspaceUtils = new NavigationWorkspaceUtils();

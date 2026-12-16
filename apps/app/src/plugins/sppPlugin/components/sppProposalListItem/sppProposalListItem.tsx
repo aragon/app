@@ -1,13 +1,12 @@
 'use client';
 
 import { ProposalDataListItem } from '@aragon/gov-ui-kit';
-import { useEnsName } from '@/modules/ens';
 import type { IDaoProposalListDefaultItemProps } from '@/modules/governance/components/daoProposalList';
 import { ProposalMetadataAlert } from '@/modules/governance/components/proposalMetadataAlert';
-import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { sppProposalUtils } from '@/plugins/sppPlugin/utils/sppProposalUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import type { ISppProposal } from '../../types';
 import { sppStageUtils } from '../../utils/sppStageUtils';
 
@@ -17,7 +16,7 @@ export interface ISppProposalListItemProps
 export const SppProposalListItem: React.FC<ISppProposalListItemProps> = (
     props,
 ) => {
-    const { proposal, dao, proposalSlug, tag, href } = props;
+    const { proposal, dao, proposalSlug, tag } = props;
     const { id, summary, stageIndex, settings, executed, creator } = proposal;
 
     const { t } = useTranslations();
@@ -38,9 +37,19 @@ export const SppProposalListItem: React.FC<ISppProposalListItemProps> = (
             ? (currentStage.name ?? defaultStageName)
             : undefined;
 
-    const proposalLink = href ?? proposalUtils.getProposalUrl(proposal, dao);
-    const publisherLink = daoUtils.getDaoUrl(dao, `members/${creator.address}`);
-    const { data: publisherEnsName } = useEnsName(creator.address);
+    const route = useDaoRoute();
+    const proposalLink = proposalUrlUtils.getProposalUrl(
+        route,
+        proposal,
+        dao,
+        proposalSlug,
+    );
+    const publisherLink = proposalUrlUtils.getPublisherUrl(
+        route,
+        proposal,
+        dao,
+        creator.address,
+    );
 
     return (
         <ProposalDataListItem.Structure
@@ -51,7 +60,6 @@ export const SppProposalListItem: React.FC<ISppProposalListItemProps> = (
             key={id}
             publisher={{
                 address: creator.address,
-                name: publisherEnsName ?? undefined,
                 link: publisherLink,
             }}
             status={proposalStatus}

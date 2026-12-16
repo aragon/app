@@ -29,14 +29,18 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
             return;
         }
 
-        plausibleAnalyticsUtils.track('wizard_validation_blocked', {
-            ...analytics.props,
-            flow: analytics.flow,
-            stepKey: activeStep,
-            stepIndex: activeStepIndex,
-            attempt: hasNext ? 'next' : 'submit',
-            errorCount: Object.keys(errors).length,
-        });
+        plausibleAnalyticsUtils.track(
+            'wizard_validation_blocked',
+            {
+                ...analytics.props,
+                flow: analytics.flow,
+                stepKey: activeStep,
+                stepIndex: activeStepIndex,
+                attempt: hasNext ? 'next' : 'submit',
+                errorCount: Object.keys(errors).length,
+            },
+            analytics.privateProps,
+        );
     };
 
     const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {

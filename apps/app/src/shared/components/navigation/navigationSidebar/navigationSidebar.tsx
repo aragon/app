@@ -1,28 +1,19 @@
 import classNames from 'classnames';
 import type { ComponentProps, ReactNode } from 'react';
-import type { INavigationLink, INavigationLinkGroup } from '../navigationLinks';
-import { NavigationLinks, NavigationLinksGroup } from '../navigationLinks';
+import type { INavigationLink } from '../navigationLinks';
+import { NavigationLinks } from '../navigationLinks';
 
 export interface INavigationSidebarProps extends ComponentProps<'nav'> {
     /**
-     * Labelled groups of links, rendered first (e.g. the inbox of the wallet, then the sections of the workspace).
-     */
-    groups?: INavigationLinkGroup[];
-    /**
      * Links of the sidebar, rendered as a column.
      */
-    links?: INavigationLink[];
-    /**
-     * Links rendered below the main ones, apart behind a divider (e.g. the settings of the workspace, below the
-     * sections of the account it is scoped to).
-     */
-    secondaryLinks?: INavigationLink[];
+    links: INavigationLink[];
     /**
      * Content above the links (e.g. the DAO or workspace selector).
      */
     header?: ReactNode;
     /**
-     * Content pinned to the bottom of the sidebar (e.g. the wallet and the footer).
+     * Content pinned to the bottom of the sidebar (e.g. the wallet).
      */
     footer?: ReactNode;
 }
@@ -32,15 +23,7 @@ export interface INavigationSidebarProps extends ComponentProps<'nav'> {
  * dialog take over. Render it beside the page content through `LayoutSidebar`.
  */
 export const NavigationSidebar: React.FC<INavigationSidebarProps> = (props) => {
-    const {
-        groups,
-        links,
-        secondaryLinks,
-        header,
-        footer,
-        className,
-        ...otherProps
-    } = props;
+    const { links, header, footer, className, ...otherProps } = props;
 
     return (
         <nav
@@ -53,25 +36,7 @@ export const NavigationSidebar: React.FC<INavigationSidebarProps> = (props) => {
             {header != null && (
                 <div className="flex flex-col gap-nav-related">{header}</div>
             )}
-            <div className="flex flex-col gap-nav-group">
-                {groups?.map((group) => (
-                    <NavigationLinksGroup group={group} key={group.id} />
-                ))}
-                {links != null && (
-                    <NavigationLinks links={links} variant="column" />
-                )}
-                {secondaryLinks != null && (
-                    <>
-                        <div className="w-full px-inset-nav-item">
-                            <div className="border-t border-surface-secondary" />
-                        </div>
-                        <NavigationLinks
-                            links={secondaryLinks}
-                            variant="column"
-                        />
-                    </>
-                )}
-            </div>
+            <NavigationLinks links={links} variant="column" />
             {footer != null && (
                 <div className="mt-auto flex flex-col gap-nav-group">
                     {footer}

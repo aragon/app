@@ -65,7 +65,7 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.InputText" label="Name" help-text="This is used to identify the stage the proposal is in. For example: Community Review, Guardian Veto, or Founder Signoff" max-length="{{d40}}" value="{{stage.name}}" on-change="{{stage.onName}}" on-blur="{{stage.onNameBlur}}" alert="{{stage.nameAlert}}"></x-import>
             </div>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="{{stage.bodiesLabel}}" help-text="These bodies will decide whether this stage passes." id="{{stage.bodiesId}}" use-custom-wrapper="{{yes}}" class-name="flex flex-col gap-related--fixed-8" alert="{{stage.bodiesAlert}}">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="{{stage.bodiesLabel}}" help-text="These bodies will decide whether this stage passes." id="{{stage.bodiesId}}" use-custom-wrapper="{{yes}}" class-name="flex flex-col" alert="{{stage.bodiesAlert}}">
               <sc-if value="{{stage.noBodies}}" hint-placeholder-val="{{yes}}">
                 <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="No voting bodies" description="Without bodies, the stage will be a timelock so proposals pass automatically when it ends." is-stacked="{{no}}" object-illustration="{{timelockIllustration}}" secondary-button="{{stage.addBodyButton}}"></x-import>
               </sc-if>
@@ -78,7 +78,7 @@ body{margin:0}
                 </div>
               </sc-if>
             </x-import>
-            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related" id="{{stage.settingsId}}">
+            <x-import component-from-global-scope="GovUiKit.InputContainer" label="Settings" use-custom-wrapper="{{yes}}" class-name="flex flex-col items-start gap-related!" id="{{stage.settingsId}}">
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container" class-name="stage-settings">
                 <sc-for list="{{stage.settings}}" as="row" hint-placeholder-count="4">
                   <div class="{{row.wrap}}">

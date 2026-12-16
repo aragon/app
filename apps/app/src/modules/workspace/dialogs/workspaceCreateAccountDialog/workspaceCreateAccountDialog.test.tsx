@@ -10,8 +10,10 @@ import { multisigPlugin } from '@/plugins/multisigPlugin/constants/multisigPlugi
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspaceAccount,
+    type IWorkspaceAccountDetails,
     WorkspaceAccountType,
     workspaceService,
 } from '../../api/workspaceService';
@@ -19,6 +21,7 @@ import { workspaceUtils } from '../../utils/workspaceUtils';
 import {
     buildCreateAccountRequest,
     buildCreatedAccount,
+    buildCreatedAccountDetails,
     type IWorkspaceCreateAccountDialogProps,
     WorkspaceCreateAccountDialog,
 } from './workspaceCreateAccountDialog';
@@ -335,6 +338,7 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
                 name: 'My account',
                 description: '',
                 avatar: undefined,
+                resources: [],
                 owners: [address],
                 threshold: 1,
                 onCreated: expect.any(Function),
@@ -348,17 +352,21 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
         params.onCreated({
             network: Network.ETHEREUM_SEPOLIA,
             address: safeAddress,
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
-        expect(onCreated).toHaveBeenCalledWith({
-            id: workspaceUtils.buildAccountId({
-                network: Network.ETHEREUM_SEPOLIA,
+        expect(onCreated).toHaveBeenCalledWith(
+            {
+                id: workspaceUtils.buildAccountId({
+                    network: Network.ETHEREUM_SEPOLIA,
+                    address: safeAddress,
+                }),
+                type: WorkspaceAccountType.SAFE,
                 address: safeAddress,
-            }),
-            type: WorkspaceAccountType.SAFE,
-            address: safeAddress,
-            network: Network.ETHEREUM_SEPOLIA,
-            metadata: { name: 'My account' },
-        });
+                network: Network.ETHEREUM_SEPOLIA,
+                metadataUri: 'ipfs://QmSafeMetadata',
+            },
+            { name: 'My account' },
+        );
         expect(close).toHaveBeenCalledWith('WORKSPACE_CREATE_ACCOUNT');
     });
 
@@ -477,12 +485,19 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
         const daoAddress = '0x1F01e6fe406295c9fe42189A2ef999636a04132a';
         params.onCreated?.({ address: daoAddress, network });
 
-        expect(onCreated).toHaveBeenCalledWith({
-            id: workspaceUtils.buildAccountId({ network, address: daoAddress }),
-            type: WorkspaceAccountType.DAO,
-            address: daoAddress,
-            network,
-        });
+        // A DAO keeps its own metadata: no details for an alias.
+        expect(onCreated).toHaveBeenCalledWith(
+            {
+                id: workspaceUtils.buildAccountId({
+                    network,
+                    address: daoAddress,
+                }),
+                type: WorkspaceAccountType.DAO,
+                address: daoAddress,
+                network,
+            },
+            undefined,
+        );
         expect(close).toHaveBeenCalledWith('WORKSPACE_CREATE_ACCOUNT');
     });
 
@@ -494,6 +509,19 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
             }),
         );
         expect(close).toHaveBeenCalledWith('WORKSPACE_CREATE_ACCOUNT');
+    });
+
+    it('tracks the start of adding a created account when shown', () => {
+        const trackSpy = jest
+            .spyOn(plausibleAnalyticsUtils, 'track')
+            .mockImplementation(() => undefined);
+        render(createTestComponent());
+
+        expect(trackSpy).toHaveBeenCalledWith('account_add_start', {
+            method: 'create',
+            count: 1,
+        });
+        trackSpy.mockRestore();
     });
 });
 
@@ -590,6 +618,7 @@ describe('buildCreateAccountRequest util', () => {
             network: form.network,
             name: form.name,
             avatar,
+            resources: form.resources,
             owners: form.members.map(({ address }) => address),
             threshold: form.threshold,
         });
@@ -600,22 +629,26 @@ describe('buildCreateAccountRequest util', () => {
             network: form.network,
             address,
             avatarUri: 'ipfs://QmSafeLogo',
+            metadataUri: 'ipfs://QmSafeMetadata',
         });
-        expect(onCreated).toHaveBeenCalledWith({
-            id: workspaceUtils.buildAccountId({
-                network: form.network,
+        expect(onCreated).toHaveBeenCalledWith(
+            {
+                id: workspaceUtils.buildAccountId({
+                    network: form.network,
+                    address,
+                }),
+                type: WorkspaceAccountType.SAFE,
                 address,
-            }),
-            type: WorkspaceAccountType.SAFE,
-            address,
-            network: form.network,
-            metadata: {
+                network: form.network,
+                metadataUri: 'ipfs://QmSafeMetadata',
+            },
+            {
                 name: form.name,
                 description: form.description,
                 links: form.resources,
                 avatar: 'ipfs://QmSafeLogo',
             },
-        });
+        );
     });
 
     it.each([
@@ -623,9 +656,12 @@ describe('buildCreateAccountRequest util', () => {
         ['aragon.org?from=app#docs', 'https://aragon.org?from=app#docs'],
         ['http://aragon.org', 'http://aragon.org'],
     ])(
-        'saves %s as a Safe link that survives export and import',
+        'saves %s as a Safe link that survives export and import, with the metadata URI',
         async (url, savedUrl) => {
-            const onCreated = jest.fn<void, [IWorkspaceAccount]>();
+            const onCreated = jest.fn<
+                void,
+                [IWorkspaceAccount, IWorkspaceAccountDetails?]
+            >();
             const request = buildCreateAccountRequest(
                 {
                     ...form,
@@ -640,27 +676,29 @@ describe('buildCreateAccountRequest util', () => {
             request.params.onCreated({
                 network: form.network,
                 address: '0x1F01e6fe406295c9fe42189A2ef999636a04132a',
+                metadataUri: 'ipfs://QmSafeMetadata',
             });
-            const [account] = onCreated.mock.calls[0];
-            const created = await workspaceService.createWorkspace({
+            const [account, details] = onCreated.mock.calls[0];
+            const { workspace } =
+                await workspaceService.ensureDefaultWorkspace();
+            const created = await workspaceService.addWorkspaceAccounts({
+                urlParams: { id: workspace.id },
                 body: {
-                    name: 'Workspace',
-                    description: '',
-                    avatar: null,
-                    links: [],
                     accounts: [account],
-                    targets: [],
+                    details: details == null ? {} : { [account.id]: details },
                 },
             });
             const exported = await workspaceService.exportWorkspace({
                 urlParams: { id: created.id },
             });
+            // Imported into an empty registry: two workspaces never share a name.
+            localStorage.clear();
             const imported = await workspaceService.importWorkspace(exported);
 
-            expect(account.metadata?.links).toEqual([
+            expect(imported.accounts).toEqual([account]);
+            expect(imported.aliases?.[0]?.links).toEqual([
                 { name: 'Site', url: savedUrl },
             ]);
-            expect(imported.accounts).toEqual([account]);
         },
     );
 });
@@ -691,18 +729,25 @@ describe('buildCreatedAccount util', () => {
             });
         },
     );
+});
 
-    it('keeps the given details as the account metadata', () => {
-        const account = buildCreatedAccount(
-            WorkspaceCreateAccountType.SAFE,
-            { address, network, avatarUri: 'ipfs://QmSafeLogo' },
-            {
-                name: 'Treasury',
-                description: 'Main treasury',
-                resources: [{ name: 'Site', url: 'aragon.org' }],
-            },
-        );
-        expect(account.metadata).toEqual({
+describe('buildCreatedAccountDetails util', () => {
+    const deployed = {
+        network: Network.ETHEREUM_SEPOLIA,
+        address: '0x1F01e6fe406295c9fe42189A2ef999636a04132a',
+    };
+
+    it('keeps the form details for the alias, links with a protocol', () => {
+        expect(
+            buildCreatedAccountDetails(
+                {
+                    name: 'Treasury',
+                    description: 'Main treasury',
+                    resources: [{ name: 'Site', url: 'aragon.org' }],
+                },
+                { ...deployed, avatarUri: 'ipfs://QmSafeLogo' },
+            ),
+        ).toEqual({
             name: 'Treasury',
             description: 'Main treasury',
             links: [{ name: 'Site', url: 'https://aragon.org' }],
@@ -710,12 +755,12 @@ describe('buildCreatedAccount util', () => {
         });
     });
 
-    it('leaves empty details out of the account metadata', () => {
-        const account = buildCreatedAccount(
-            WorkspaceCreateAccountType.SAFE,
-            { address, network },
-            { name: 'Treasury', description: '', resources: [] },
-        );
-        expect(account.metadata).toEqual({ name: 'Treasury' });
+    it('leaves empty details out', () => {
+        expect(
+            buildCreatedAccountDetails(
+                { name: 'Treasury', description: '', resources: [] },
+                deployed,
+            ),
+        ).toEqual({ name: 'Treasury' });
     });
 });

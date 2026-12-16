@@ -26,7 +26,6 @@
     --guk-text-critical-primary-message: var(--color-critical-600);
     --guk-text-critical-primary-tx-error: var(--color-critical-700);
     --guk-text-critical-hover-attachment: var(--color-critical-600);
-    --guk-icon-accent-selected-nav: var(--color-neutral-800);
     --guk-icon-success-primary-chat: var(--color-success-600);
     --guk-icon-critical-primary-chat: var(--color-critical-600);
 }

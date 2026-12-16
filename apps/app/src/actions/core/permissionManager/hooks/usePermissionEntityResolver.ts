@@ -3,10 +3,12 @@
 import { useCallback, useMemo } from 'react';
 import {
     type IPermissionEntity,
+    type PermissionEntityRole,
     permissionEntityUtils,
 } from '@/modules/settings/utils/permissionEntityUtils';
 import { useDao } from '@/shared/api/daoService';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
+import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
@@ -27,12 +29,13 @@ export interface IUsePermissionEntityResolverParams {
  */
 export const usePermissionEntityResolver = (
     params: IUsePermissionEntityResolverParams,
-): ((address: string) => IPermissionEntity) => {
+): ((address: string, role?: PermissionEntityRole) => IPermissionEntity) => {
     const { daoId } = params;
 
     const hasDao = daoId != null;
 
     const { isEnabled } = useFeatureFlags();
+    const { t } = useTranslations();
 
     const { data: dao } = useDao(
         { urlParams: { id: daoId ?? '' } },
@@ -78,11 +81,13 @@ export const usePermissionEntityResolver = (
     }, [dao, isEnabled]);
 
     return useCallback(
-        (address: string) =>
+        (address: string, role?: PermissionEntityRole) =>
             permissionEntityUtils.resolvePermissionEntity(address, {
                 accounts,
                 daoPlugins,
+                t,
+                role,
             }),
-        [accounts, daoPlugins],
+        [accounts, daoPlugins, t],
     );
 };

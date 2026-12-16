@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     Avatar,
     ChainEntityType,
     DefinitionList,
@@ -113,12 +114,14 @@ export const GaugeRegistrarRegisterGaugeActionDetails: React.FC<
                 </DefinitionList.Item>
             )}
             <DefinitionList.Item
-                link={{ href: qiTokenAddressLink, isOnchainEntity: true }}
                 term={t(
                     'app.actions.gaugeRegistrar.gaugeRegistrarRegisterGaugeActionDetails.qiTokenTerm',
                 )}
             >
-                {qiTokenAddress}
+                <AddressOutput
+                    address={qiTokenAddress}
+                    href={qiTokenAddressLink}
+                />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(
@@ -130,15 +133,14 @@ export const GaugeRegistrarRegisterGaugeActionDetails: React.FC<
                     : 'Borrow'}
             </DefinitionList.Item>
             <DefinitionList.Item
-                link={{
-                    href: rewardControllerAddressLink,
-                    isOnchainEntity: true,
-                }}
                 term={t(
                     'app.actions.gaugeRegistrar.gaugeRegistrarRegisterGaugeActionDetails.rewardControllerTerm',
                 )}
             >
-                {rewardControllerAddress}
+                <AddressOutput
+                    address={rewardControllerAddress}
+                    href={rewardControllerAddressLink}
+                />
             </DefinitionList.Item>
         </DefinitionList.Container>
     );

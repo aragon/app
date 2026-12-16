@@ -2,6 +2,8 @@ import type * as GovUiKit from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { Translations } from '@/shared/utils/translationsUtils';
+import * as analyticsContextSyncModule from '../analyticsContextSync';
+import * as connectWalletWatcherModule from '../connectWalletWatcher';
 import * as desyncWatcherModule from '../desyncWatcher';
 import { type IProvidersProps, Providers } from './providers';
 
@@ -23,6 +25,11 @@ jest.mock('@/shared/components/dialogProvider', () => ({
     DialogProvider: (props: { children: ReactNode }) => (
         <div data-testid="dialog-provider-mock">{props.children}</div>
     ),
+}));
+
+// It reads wagmi, the feature flags and the dialog context, whose providers are mocked out here.
+jest.mock('@/modules/addressBook/components/addressBookProvider', () => ({
+    AddressBookProvider: (props: { children: ReactNode }) => props.children,
 }));
 
 jest.mock('@/shared/components/dialogRoot', () => ({
@@ -51,15 +58,29 @@ jest.mock('@tanstack/react-query', () => ({
 
 describe('<Providers /> component', () => {
     const desyncWatcherSpy = jest.spyOn(desyncWatcherModule, 'DesyncWatcher');
+    const connectWalletWatcherSpy = jest.spyOn(
+        connectWalletWatcherModule,
+        'ConnectWalletWatcher',
+    );
+    const analyticsContextSyncSpy = jest.spyOn(
+        analyticsContextSyncModule,
+        'AnalyticsContextSync',
+    );
 
     beforeEach(() => {
+        analyticsContextSyncSpy.mockImplementation(() => null);
         desyncWatcherSpy.mockImplementation(() => (
             <div data-testid="desync-watcher-mock" />
+        ));
+        connectWalletWatcherSpy.mockImplementation(() => (
+            <div data-testid="connect-wallet-watcher-mock" />
         ));
     });
 
     afterEach(() => {
         desyncWatcherSpy.mockReset();
+        connectWalletWatcherSpy.mockReset();
+        analyticsContextSyncSpy.mockReset();
     });
 
     const createTestComponent = (props?: Partial<IProvidersProps>) => {
@@ -108,5 +129,12 @@ describe('<Providers /> component', () => {
     it('mounts the desync watcher', () => {
         render(createTestComponent());
         expect(screen.getByTestId('desync-watcher-mock')).toBeInTheDocument();
+    });
+
+    it('mounts the connect wallet watcher', () => {
+        render(createTestComponent());
+        expect(
+            screen.getByTestId('connect-wallet-watcher-mock'),
+        ).toBeInTheDocument();
     });
 });

@@ -1,14 +1,14 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { getAddress } from 'viem';
 import * as walletAccountApi from '@/modules/application/hooks/useWalletAccount';
-import type { IUseEnsNameReturn } from '@/modules/ens';
-import * as ensModule from '@/modules/ens';
 import {
     generateSppProposal,
     generateSppStage,
 } from '@/plugins/sppPlugin/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import * as useDaoPluginsApi from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDaoPlugin,
     generateFilterComponentPlugin,
@@ -26,8 +26,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         walletAccountApi,
         'useWalletAccount',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useSafeBodyStateSpy = jest.spyOn(
         safeBodyStateApi,
         'useSafeMultisigBodyState',
@@ -47,11 +45,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         isStale: false,
     });
 
-    const unresolved = {
-        data: null,
-        isLoading: false,
-    } as unknown as IUseEnsNameReturn;
-
     beforeEach(() => {
         useWalletAccountSpy.mockReturnValue({
             address: viewer,
@@ -60,10 +53,6 @@ describe('<SafeMultisigVoteList /> component', () => {
             isReconnecting: false,
         });
         useSafeBodyStateSpy.mockReturnValue(bodyState);
-        useEnsNameSpy.mockReturnValue(unresolved);
-        useEnsAvatarSpy.mockReturnValue(
-            unresolved as unknown as ReturnType<typeof ensModule.useEnsAvatar>,
-        );
         useDaoPluginsSpy.mockImplementation(({ pluginAddress }) => [
             generateFilterComponentPlugin({
                 id: PluginInterfaceType.SAFE,
@@ -80,14 +69,13 @@ describe('<SafeMultisigVoteList /> component', () => {
 
     afterEach(() => {
         useWalletAccountSpy.mockReset();
-        useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useSafeBodyStateSpy.mockReset();
         useDaoPluginsSpy.mockReset();
     });
 
     const createTestComponent = (
         props?: Partial<ISafeMultisigVoteListProps>,
+        route: DaoRoute = { kind: 'dao' },
     ) => {
         const completeProps: ISafeMultisigVoteListProps = {
             proposal: generateSppProposal({
@@ -102,7 +90,9 @@ describe('<SafeMultisigVoteList /> component', () => {
 
         return (
             <GukModulesProvider>
-                <SafeMultisigVoteList {...completeProps} />
+                <DaoRouteContext.Provider value={route}>
+                    <SafeMultisigVoteList {...completeProps} />
+                </DaoRouteContext.Provider>
             </GukModulesProvider>
         );
     };
@@ -153,6 +143,29 @@ describe('<SafeMultisigVoteList /> component', () => {
         expect(screen.getAllByRole('link')[0]).toHaveAttribute(
             'href',
             `/dao/ethereum-mainnet/${daoAddress}/members/${viewer}?members=${body}-safe`,
+        );
+    });
+
+    it('links a Safe signer to their workspace member profile inside a workspace', () => {
+        const daoAddress = '0x1111111111111111111111111111111111111111';
+        const body = '0x2222222222222222222222222222222222222222';
+
+        render(
+            createTestComponent(
+                {
+                    proposal: generateSppProposal({
+                        network: Network.ETHEREUM_MAINNET,
+                        daoAddress,
+                    }),
+                    body,
+                },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(screen.getAllByRole('link')[0]).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${daoAddress}/members/${getAddress(viewer)}?ws=abc&scope=scope-id&members=${body}-safe`,
         );
     });
 

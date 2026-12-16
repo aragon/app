@@ -1,6 +1,5 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { addressUtils } from '@aragon/gov-ui-kit';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { Network } from '@/shared/api/daoService';
 import {
@@ -15,7 +14,6 @@ import {
 } from '../../api/workspaceService';
 import { WorkspaceAccountState } from '../../constants/workspaceAccountState';
 import {
-    type IWorkspaceNetworkAddress,
     type IWorkspaceSectionScope,
     type WorkspaceAccountSection,
     workspaceAccountSections,
@@ -115,6 +113,20 @@ describe('workspace utils', () => {
         });
     });
 
+    describe('getAccountCountKey', () => {
+        it('returns the singular key for one account and the plural key otherwise', () => {
+            expect(workspaceUtils.getAccountCountKey(1)).toEqual(
+                'app.workspace.workspaceAccountSelector.account',
+            );
+            expect(workspaceUtils.getAccountCountKey(0)).toEqual(
+                'app.workspace.workspaceAccountSelector.accounts',
+            );
+            expect(workspaceUtils.getAccountCountKey(3)).toEqual(
+                'app.workspace.workspaceAccountSelector.accounts',
+            );
+        });
+    });
+
     describe('isSectionServed', () => {
         const all = { isAllAccounts: true };
         const dao = {
@@ -193,6 +205,20 @@ describe('workspace utils', () => {
         );
 
         it.each<{ scope: IWorkspaceSectionScope; expected: boolean }>([
+            { scope: { ...dao, subsection: 'process' }, expected: true },
+            { scope: { ...safe, subsection: 'process' }, expected: false },
+            { scope: { ...dao, subsection: 'policy' }, expected: true },
+            { scope: { ...safe, subsection: 'policy' }, expected: false },
+        ])(
+            'returns $expected for the create/{pluginAddress}/process and /policy wizards on $scope',
+            ({ scope, expected }) => {
+                expect(workspaceUtils.isSectionServed('create', scope)).toBe(
+                    expected,
+                );
+            },
+        );
+
+        it.each<{ scope: IWorkspaceSectionScope; expected: boolean }>([
             { scope: { ...safe, subsection: 'transaction' }, expected: true },
             { scope: { ...dao, subsection: 'transaction' }, expected: false },
             { scope: { ...all, subsection: 'transaction' }, expected: false },
@@ -245,6 +271,8 @@ describe('workspace utils', () => {
         it('returns the routes a section restricts under it', () => {
             expect(workspaceUtils.getSubsections('create')).toEqual([
                 'execute',
+                'policy',
+                'process',
                 'proposal',
                 'transaction',
             ]);
@@ -292,48 +320,6 @@ describe('workspace utils', () => {
         status: WorkspaceAccountInfoStatus.AVAILABLE,
         indexed: true,
         ...accountInfo,
-    });
-
-    describe('validateAccountInfo', () => {
-        it('returns true while the lookup has not resolved yet', () => {
-            expect(workspaceUtils.validateAccountInfo(undefined)).toBeTruthy();
-        });
-
-        it.each([WorkspaceAccountInfoType.DAO, WorkspaceAccountInfoType.SAFE])(
-            'returns true for an available %s account',
-            (type) => {
-                const accountInfo = buildAccountInfo({
-                    type,
-                    status: WorkspaceAccountInfoStatus.AVAILABLE,
-                });
-
-                expect(
-                    workspaceUtils.validateAccountInfo(accountInfo),
-                ).toBeTruthy();
-            },
-        );
-
-        it('returns an error for an address that is neither a DAO nor a Safe', () => {
-            const accountInfo = buildAccountInfo({
-                type: WorkspaceAccountInfoType.UNKNOWN,
-                status: WorkspaceAccountInfoStatus.UNSUPPORTED,
-            });
-
-            expect(workspaceUtils.validateAccountInfo(accountInfo)).toEqual(
-                'app.workspace.createWorkspaceForm.error.unsupportedAccount',
-            );
-        });
-
-        it('returns a retryable error when the source could not be read', () => {
-            const accountInfo = buildAccountInfo({
-                type: WorkspaceAccountInfoType.UNKNOWN,
-                status: WorkspaceAccountInfoStatus.UNAVAILABLE,
-            });
-
-            expect(workspaceUtils.validateAccountInfo(accountInfo)).toEqual(
-                'app.workspace.createWorkspaceForm.error.unverifiedAccount',
-            );
-        });
     });
 
     describe('getAccountType', () => {
@@ -444,69 +430,6 @@ describe('workspace utils', () => {
         });
     });
 
-    const buildAccount = (
-        account?: Partial<IWorkspaceAccount>,
-    ): IWorkspaceAccount => ({
-        id: `ethereum-mainnet-${addressOne}`,
-        type: WorkspaceAccountType.DAO,
-        address: addressOne,
-        network: Network.ETHEREUM_MAINNET,
-        ...account,
-    });
-
-    describe('getAccountName', () => {
-        it('prefers the account metadata name, it is what the owner called the account', () => {
-            const account = buildAccount({
-                metadata: { name: 'Main treasury' },
-            });
-
-            expect(
-                workspaceUtils.getAccountName(
-                    account,
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Main treasury');
-        });
-
-        it('falls back to the name resolved by the accounts API', () => {
-            expect(
-                workspaceUtils.getAccountName(
-                    buildAccount(),
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Demo DAO');
-        });
-
-        it('returns undefined when neither source names the account', () => {
-            expect(
-                workspaceUtils.getAccountName(buildAccount()),
-            ).toBeUndefined();
-            expect(
-                workspaceUtils.getAccountName(
-                    buildAccount(),
-                    buildAccountInfo({ name: null }),
-                ),
-            ).toBeUndefined();
-        });
-    });
-
-    describe('getAccountLabel', () => {
-        it('labels an account with its name', () => {
-            expect(
-                workspaceUtils.getAccountLabel(
-                    buildAccount(),
-                    buildAccountInfo({ name: 'Demo DAO' }),
-                ),
-            ).toEqual('Demo DAO');
-        });
-
-        it('falls back to the truncated address for an account with no name', () => {
-            expect(workspaceUtils.getAccountLabel(buildAccount())).toEqual(
-                addressUtils.truncateAddress(addressOne),
-            );
-        });
-    });
-
     describe('findAccountInfo', () => {
         it('matches by network and address regardless of casing and order', () => {
             const accountInfos = [
@@ -575,81 +498,6 @@ describe('workspace utils', () => {
             );
 
             expect(result).toBeFalsy();
-        });
-    });
-
-    describe('validateNetworkAddress', () => {
-        it('returns an error when the address is not valid', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: '0x123' },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 0),
-            ).toEqual('app.workspace.createWorkspaceForm.error.invalidAddress');
-        });
-
-        it('returns an error when the network and address pair is already used by a previous entry', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                {
-                    network: Network.ETHEREUM_MAINNET,
-                    address: addressOne.toLowerCase(),
-                },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toEqual(
-                'app.workspace.createWorkspaceForm.error.duplicateAddress',
-            );
-        });
-
-        it('returns true for the same address used on a different network', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                { network: Network.POLYGON_MAINNET, address: addressOne },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
-        });
-
-        it('returns an error instead of throwing when the list is not set yet', () => {
-            // The field validator reads the list off the live form state, which is undefined until the
-            // field-array is seeded.
-            expect(workspaceUtils.validateNetworkAddress(undefined, 0)).toEqual(
-                'app.workspace.createWorkspaceForm.error.invalidAddress',
-            );
-        });
-
-        it('returns an error instead of throwing when the index is out of range', () => {
-            expect(workspaceUtils.validateNetworkAddress([], 0)).toEqual(
-                'app.workspace.createWorkspaceForm.error.invalidAddress',
-            );
-        });
-
-        it('ignores empty slots of a partially filled list', () => {
-            const networkAddresses = [
-                undefined,
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-            ] as unknown as IWorkspaceNetworkAddress[];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
-        });
-
-        it('returns true for distinct valid addresses', () => {
-            const networkAddresses = [
-                { network: Network.ETHEREUM_MAINNET, address: addressOne },
-                { network: Network.ETHEREUM_MAINNET, address: addressTwo },
-            ];
-
-            expect(
-                workspaceUtils.validateNetworkAddress(networkAddresses, 1),
-            ).toBeTruthy();
         });
     });
 });

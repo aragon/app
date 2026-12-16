@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
+import * as useProposalActionsPreset from '@/modules/governance/hooks/useProposalActionsPreset';
 import * as useSimulateActionsDropdown from '@/modules/governance/hooks/useSimulateActionsDropdown';
 import { generateProposalAction } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
@@ -28,10 +30,18 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         useSimulateActionsDropdown,
         'useSimulateActionsDropdown',
     );
+    const useProposalActionsPresetSpy = jest.spyOn(
+        useProposalActionsPreset,
+        'useProposalActionsPreset',
+    );
 
     const safeAddress = '0x0000000000000000000000000000000000000001';
     const network = Network.ETHEREUM_SEPOLIA;
     const actions = [generateProposalAction()];
+    const safePrivateProps = {
+        targetNetwork: network,
+        targetAddress: safeAddress,
+    };
 
     const openMock = jest.fn();
 
@@ -60,6 +70,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         stepSpy.mockImplementation((props) => <div>{props.children}</div>);
         trackSpy.mockImplementation(() => undefined);
         useSimulateActionsDropdownSpy.mockReturnValue(undefined);
+        useProposalActionsPresetSpy.mockReturnValue([]);
         mockContainer();
     });
 
@@ -70,6 +81,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         stepSpy.mockReset();
         trackSpy.mockReset();
         useSimulateActionsDropdownSpy.mockReset();
+        useProposalActionsPresetSpy.mockReset();
         openMock.mockReset();
     });
 
@@ -95,9 +107,25 @@ describe('<SafeCreateTransactionWizard /> component', () => {
 
         expect(screen.getByText('actions editor')).toBeInTheDocument();
         expect(proposalActionsEditorSpy).toHaveBeenCalledWith(
-            { network, accountAddress: safeAddress },
+            expect.objectContaining({ network, accountAddress: safeAddress }),
             undefined,
         );
+    });
+
+    it('offers the actions of the Safe itself', () => {
+        render(createTestComponent());
+
+        const { accountActions } = proposalActionsEditorSpy.mock.calls[0][0];
+        expect(accountActions?.groups).toEqual([
+            expect.objectContaining({ id: safeAddress, address: safeAddress }),
+        ]);
+        expect(
+            accountActions?.items.map(({ defaultValue }) => defaultValue?.type),
+        ).toEqual([
+            SafeActionType.ADD_OWNER,
+            SafeActionType.REMOVE_OWNER,
+            SafeActionType.SWAP_OWNER,
+        ]);
     });
 
     it('offers no next step until there is an action', () => {
@@ -122,6 +150,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
             network,
             target: { type: 'safe', safeAddress },
             formId: safeCreateTransactionWizardId,
+            onSimulated: expect.any(Function),
         });
         expect(stepSpy).toHaveBeenLastCalledWith(
             expect.objectContaining({ nextDropdownItems: dropdownItems }),
@@ -154,12 +183,71 @@ describe('<SafeCreateTransactionWizard /> component', () => {
                 safeAddress,
                 actions,
                 prepareActions: {},
+                simulation: undefined,
                 onCreated,
             },
         });
-        expect(trackSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'safe_create_transaction',
-            actionCount: actions.length,
+        expect(trackSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            { flow: 'safe_create_transaction', actionCount: actions.length },
+            safePrivateProps,
+        );
+    });
+
+    it('gives the wizard events the Safe as private props', () => {
+        render(createTestComponent());
+
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                analytics: {
+                    flow: 'safe_create_transaction',
+                    privateProps: safePrivateProps,
+                },
+            }),
+            undefined,
+        );
+    });
+
+    it('opens with the actions of the preset the URL names, sent from the Safe', () => {
+        const presetActions = [
+            {
+                ...generateProposalAction({ from: safeAddress }),
+                meta: undefined,
+            },
+        ];
+        useProposalActionsPresetSpy.mockReturnValue(presetActions);
+        render(createTestComponent());
+
+        expect(useProposalActionsPresetSpy).toHaveBeenCalledWith({
+            accountAddress: safeAddress,
+        });
+        expect(containerSpy).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                defaultValues: { actions: presetActions },
+            }),
+            undefined,
+        );
+    });
+
+    it('hands the latest simulation to the create dialog', async () => {
+        render(createTestComponent(undefined, actions));
+        const { onSimulated } = useSimulateActionsDropdownSpy.mock.lastCall![0];
+        const first = {
+            actions: [{ to: '0x1', data: '0x' as const, value: '0' }],
+            status: 'failed' as const,
+        };
+        const latest = { ...first, status: 'success' as const };
+        onSimulated?.(first);
+        onSimulated?.(latest);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.submitLabel',
+            }),
+        );
+
+        expect(openMock).toHaveBeenCalledWith(SafeDialogId.CREATE_TRANSACTION, {
+            params: expect.objectContaining({ simulation: latest }),
         });
     });
 });

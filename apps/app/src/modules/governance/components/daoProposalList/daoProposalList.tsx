@@ -14,13 +14,20 @@ import { PluginType } from '@/shared/types';
 import type { NestedOmit } from '@/shared/types/nestedOmit';
 import type { IGetProposalListParams } from '../../api/governanceService';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
-import { DaoProposalListDefault } from './daoProposalListDefault';
+import {
+    DaoProposalListDefault,
+    type IDaoProposalListDefaultProps,
+} from './daoProposalListDefault';
 
 export interface IDaoProposalListProps
     extends Pick<
-        IPluginFilterComponentProps<IDaoPlugin>,
-        'value' | 'onValueChange'
-    > {
+            IPluginFilterComponentProps<IDaoPlugin>,
+            'value' | 'onValueChange'
+        >,
+        Pick<
+            IDaoProposalListDefaultProps,
+            'emptyState' | 'onItemsCountChange'
+        > {
     /**
      * Parameters to use for fetching the proposal list.
      */

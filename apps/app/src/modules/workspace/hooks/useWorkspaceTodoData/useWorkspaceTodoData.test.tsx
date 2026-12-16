@@ -50,7 +50,6 @@ describe('useWorkspaceTodoData hook', () => {
         type: WorkspaceAccountType.SAFE,
         network,
         address: safeAddress,
-        metadata: { name: 'Treasury' },
     };
     const dao = generateDao({ id: daoAccount.id, name: 'Demo DAO' });
 

@@ -2,7 +2,6 @@
 
 import {
     AddressOutput,
-    addressUtils,
     Button,
     Card,
     ChainEntityType,
@@ -13,12 +12,12 @@ import {
     Switch,
     Tag,
     type TagVariant,
+    useResolveAddressText,
     type VoteIndicator,
 } from '@aragon/gov-ui-kit';
 import { useEffect, useState } from 'react';
 import { formatUnits } from 'viem';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
 import type { IVoteDialogParams } from '@/modules/governance/dialogs/voteDialog';
 import { useUserVote } from '@/modules/governance/hooks/useUserVote';
@@ -96,10 +95,8 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
         enabled: !isObjection,
     });
 
-    const { data: delegateeEnsName } = useEnsName(delegatee);
-    const { data: delegateeEnsAvatar } = useEnsAvatar(delegateeEnsName);
-    const { data: userEnsName } = useEnsName(address);
-    const { data: userEnsAvatar } = useEnsAvatar(userEnsName);
+    // The delegate as text, for the sentence about the user's position; the delegate row shows the full address.
+    const delegateeName = useResolveAddressText(delegatee);
 
     const latestVote = useUserVote<ITokenVote>({ proposal, network });
 
@@ -176,8 +173,6 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
         formatUnits(userVoteRecord?.votingPower ?? BigInt(0), token.decimals),
         { format: NumberFormat.TOKEN_AMOUNT_SHORT },
     );
-    const delegateeName =
-        delegateeEnsName ?? addressUtils.truncateAddress(delegatee);
 
     const disabledOptions: IDisabledVotingOption[] = [];
 
@@ -285,20 +280,12 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
 
     const delegateeInfo = (
         <div className="flex items-center gap-related">
-            <MemberAvatar
-                address={delegatee}
-                avatarSrc={delegateeEnsAvatar ?? undefined}
-                size="md"
-            />
+            <MemberAvatar address={delegatee} size="md" />
             <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
                 <div className="flex items-center gap-related--fixed-8">
-                    <p className="truncate type-title-item--compact-card type-strong text-surface-primary">
+                    <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
                         {delegatee != null && (
-                            <AddressOutput
-                                address={delegatee}
-                                copy={false}
-                                label={delegateeEnsName ?? undefined}
-                            />
+                            <AddressOutput address={delegatee} />
                         )}
                     </p>
                     <Tag
@@ -332,20 +319,12 @@ export const AlchemixSubmitVote: React.FC<IAlchemixSubmitVoteProps> = (
             {delegateeInfo}
             {hasPosition && !showOptions && (
                 <div className="flex items-center gap-related border-t border-surface-secondary pt-inset-surface-flat--fixed-16">
-                    <MemberAvatar
-                        address={address}
-                        avatarSrc={userEnsAvatar ?? undefined}
-                        size="md"
-                    />
+                    <MemberAvatar address={address} size="md" />
                     <div className="flex min-w-0 grow flex-col gap-tight--fixed-2">
                         <div className="flex items-center gap-related--fixed-8">
-                            <p className="truncate type-title-item--compact-card type-strong text-surface-primary">
+                            <p className="min-w-0 type-title-item--compact-card type-strong text-surface-primary">
                                 {address != null && (
-                                    <AddressOutput
-                                        address={address}
-                                        copy={false}
-                                        label={userEnsName ?? undefined}
-                                    />
+                                    <AddressOutput address={address} />
                                 )}
                             </p>
                             <Tag

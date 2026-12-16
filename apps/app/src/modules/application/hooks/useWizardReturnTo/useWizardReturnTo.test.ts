@@ -1,6 +1,10 @@
 import { renderHook } from '@testing-library/react';
 import * as NextNavigation from 'next/navigation';
-import { useWizardReturnTo, wizardReturnToParam } from './useWizardReturnTo';
+import {
+    useWizardReturnTo,
+    useWizardReturnToQuery,
+    wizardReturnToParam,
+} from './useWizardReturnTo';
 
 describe('useWizardReturnTo hook', () => {
     const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
@@ -50,4 +54,39 @@ describe('useWizardReturnTo hook', () => {
 
         expect(result.current).toBeUndefined();
     });
+});
+
+describe('useWizardReturnToQuery hook', () => {
+    const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
+    const useSearchParamsSpy = jest.spyOn(NextNavigation, 'useSearchParams');
+
+    beforeEach(() => {
+        usePathnameSpy.mockReturnValue('/proposals');
+    });
+
+    afterEach(() => {
+        usePathnameSpy.mockReset();
+        useSearchParamsSpy.mockReset();
+    });
+
+    it.each([
+        {
+            query: 'ws=abc&proposals=active',
+            returnTo: '/proposals?ws=abc&proposals=active',
+        },
+        { query: '', returnTo: '/proposals' },
+    ])(
+        'returns the current page, query included, for the query "$query"',
+        ({ query, returnTo }) => {
+            useSearchParamsSpy.mockReturnValue(
+                new URLSearchParams(query) as unknown as ReturnType<
+                    typeof NextNavigation.useSearchParams
+                >,
+            );
+
+            const { result } = renderHook(() => useWizardReturnToQuery());
+
+            expect(result.current).toEqual({ [wizardReturnToParam]: returnTo });
+        },
+    );
 });

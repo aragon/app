@@ -42,7 +42,9 @@
         "version"
     ],
     "globalDependencies": [
-        "biome.json"
+        "biome.json",
+        "jest.config.base.js",
+        "tsconfig.base.json"
     ],
     "agentGuidance": false,
     "tasks": {

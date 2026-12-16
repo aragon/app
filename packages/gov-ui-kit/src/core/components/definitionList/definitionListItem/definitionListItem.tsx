@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import type { ComponentPropsWithRef } from 'react';
-import { AddressOutput } from '../../addressOutput';
 import { Clipboard } from '../../clipboard';
 import { DefinitionListItemContent, type IDefinitionListItemContentProps } from './definitionListItemContent';
 
@@ -12,8 +11,8 @@ export interface IDefinitionListItemProps
      */
     term: string;
     /**
-     * Renders an icon to copy the defined value on the clipboard when set. For on-chain entity items, it overrides
-     * the children as the copied and revealed value.
+     * Renders an icon to copy the defined value on the clipboard when set. An address is shown with an
+     * `<AddressOutput />` child instead, which copies it from its popover.
      */
     copyValue?: string;
     /**
@@ -25,21 +24,7 @@ export interface IDefinitionListItemProps
 export const DefinitionListItem: React.FC<IDefinitionListItemProps> = (props) => {
     const { term, link, copyValue, description, className, children, ...otherProps } = props;
 
-    const onchainValue = link?.isOnchainEntity
-        ? (copyValue ?? (typeof children === 'string' ? children : undefined))
-        : undefined;
-
-    const definitionContent =
-        onchainValue == null ? (
-            <DefinitionListItemContent link={link}>{children}</DefinitionListItemContent>
-        ) : (
-            <AddressOutput
-                address={onchainValue}
-                href={link?.href}
-                isExternal={link?.isExternal}
-                label={typeof children === 'string' && children !== onchainValue ? children : undefined}
-            />
-        );
+    const definitionContent = <DefinitionListItemContent link={link}>{children}</DefinitionListItemContent>;
 
     return (
         <div
@@ -55,7 +40,7 @@ export const DefinitionListItem: React.FC<IDefinitionListItemProps> = (props) =>
                     'flex flex-col gap-y-tight--2-4': description != null,
                 })}
             >
-                {copyValue == null || onchainValue != null ? (
+                {copyValue == null ? (
                     definitionContent
                 ) : (
                     <Clipboard copyValue={copyValue}>{definitionContent}</Clipboard>

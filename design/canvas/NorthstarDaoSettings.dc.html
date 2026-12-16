@@ -64,7 +64,7 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
             </div>
-            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:nsp" class-name="px-inset-item-flat py-inset-item-flat md:p-6">
+            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:nsp" class-name="px-inset-item py-inset-item--12-24">
               <div class="process-item">
                 <div class="process-item__title">
                   <p class="process-item__name">Northstar Staged Governance</p>
@@ -100,7 +100,7 @@ body{margin:0}
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null}}'>
-// PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect. Links carry href="#nav:<target>": the Governance process item opens the process detail, "View all permissions" the permissions page.
+// PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect. Links carry href="#nav:<target>": the Governance process item opens the process detail, "View all permissions" the permissions page, the Council Safe row (Safe 0x515f…02e2) its Safe page.
 // DAO settings (apps/app: modules/settings/pages/daoSettingsPage/daoSettingsPageClient.tsx). linkedAccount flag on, so
 // the Account section is DaoHierarchy (a Card with DaoInfo; Northstar has no linked accounts); no Automation section
 // (capitalFlowAutomation off, as on new.app.aragon.org). Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
@@ -125,7 +125,8 @@ class Component extends DCLogic {
       link_65bc: { href: 'https://etherscan.io/address/0x65bcf0e7d2a74d45fe702135d19f954d59658f36', isOnchainEntity: true },
       link_5668: { href: 'https://etherscan.io/address/0x566805a83e872e67a32d84596b81d16faa7ba6a2', isOnchainEntity: true },
       link_ff1f: { href: 'https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', isOnchainEntity: true },
-      link_515f: { href: 'https://etherscan.io/address/0x515fec2e8f6553948b1d57c14c1243a1405c02e2', isOnchainEntity: true },
+      // The Council Safe opens its account page inside the DAO (settings/safe/<address> in the app).
+      link_515f: { href: '#nav:safe', isExternal: false, isOnchainEntity: true },
       link_f361: { href: 'https://etherscan.io/address/0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e', isOnchainEntity: true }
     };
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressNetworkProvider,
     DataListContainer,
     DataListPagination,
     DataListRoot,
@@ -12,14 +13,13 @@ import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import type { IDao } from '@/shared/api/daoService';
 import { PluginSingleComponent } from '@/shared/components/pluginSingleComponent';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import type {
     IGetWorkspaceProposalListParams,
     IWorkspaceProposalListFilters,
 } from '../../api/workspaceQueryService';
 import type { IWorkspaceAccount } from '../../api/workspaceService';
 import { useWorkspaceProposalListData } from '../../hooks/useWorkspaceProposalListData';
-import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
-import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 /**
@@ -101,9 +101,6 @@ export const WorkspaceProposalListDefault: React.FC<
     } = props;
 
     const { t } = useTranslations();
-    // Rows link to the proposal page of their account, keeping the selection of the list.
-    const { ws, scope } = useWorkspaceUrlParams();
-
     const isSingleAccount = accounts.length === 1;
 
     const {
@@ -155,32 +152,25 @@ export const WorkspaceProposalListDefault: React.FC<
                         dao,
                     );
 
-                    const href =
-                        proposalSlug == null
-                            ? undefined
-                            : workspaceUrlUtils.getAccountUrl(
-                                  {
-                                      network: proposal.network,
-                                      address: proposal.daoAddress,
-                                  },
-                                  `proposals/${proposalSlug}`,
-                                  { ws, scope },
-                              );
-
+                    // The list mixes the accounts of several networks: each row names its publisher on the
+                    // proposal's own network.
                     return (
-                        <PluginSingleComponent
-                            dao={dao}
-                            Fallback={DaoProposalListDefaultItem}
-                            href={href}
+                        <AddressNetworkProvider
+                            chainId={networkDefinitions[proposal.network].id}
                             key={proposal.id}
-                            pluginId={proposal.pluginInterfaceType}
-                            proposal={proposal}
-                            proposalSlug={proposalSlug}
-                            slotId={
-                                GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
-                            }
-                            tag={isSingleAccount ? undefined : dao.name}
-                        />
+                        >
+                            <PluginSingleComponent
+                                dao={dao}
+                                Fallback={DaoProposalListDefaultItem}
+                                pluginId={proposal.pluginInterfaceType}
+                                proposal={proposal}
+                                proposalSlug={proposalSlug}
+                                slotId={
+                                    GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
+                                }
+                                tag={isSingleAccount ? undefined : dao.name}
+                            />
+                        </AddressNetworkProvider>
                     );
                 })}
             </DataListContainer>

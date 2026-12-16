@@ -23,6 +23,7 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { LockToVotePluginDialogId } from '../../constants/lockToVotePluginDialogId';
 import type { ILockToVoteSubmitVoteFeedbackDialogParams } from '../../dialogs/lockToVoteSubmitVoteFeedbackDialog';
 import { useLockToVoteData } from '../../hooks/useLockToVoteData';
@@ -62,6 +63,9 @@ export const LockToVoteSubmitVote: React.FC<ILockToVoteSubmitVoteProps> = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    // Bound when the vote is started: the vote dialog can open later, after a token approval or from the feedback
+    // dialog, when the URL may have changed, and its links must stay on the route the vote was started on.
+    const route = useDaoRoute();
 
     const latestVote = useUserVote<ITokenVote>({ proposal, network });
     const plugins = useDaoPlugins({
@@ -115,7 +119,7 @@ export const LockToVoteSubmitVote: React.FC<ILockToVoteSubmitVoteProps> = (
             target: plugin.lockManagerAddress,
         };
 
-        open(GovernanceDialogId.VOTE, { params });
+        open(GovernanceDialogId.VOTE, { params, route });
     };
 
     const { check: submitVoteGuard, result: canSubmitVote } =

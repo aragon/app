@@ -14,7 +14,9 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 
 jest.mock('./daoDashboardPageClient', () => ({
-    DaoDashboardPageClient: () => <div data-testid="page-client-mock" />,
+    DaoDashboardPageClient: jest.fn(() => (
+        <div data-testid="page-client-mock" />
+    )),
 }));
 
 describe('<DaoDashboardPage /> component', () => {

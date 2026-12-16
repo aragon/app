@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressOutput,
     addressUtils,
     ChainEntityType,
     DefinitionList,
@@ -68,18 +69,13 @@ export const VotingPowerConditionSlot: React.FC<
     return (
         <DefinitionList.Container>
             <DefinitionList.Item
-                link={
-                    tokenUrl != null
-                        ? {
-                              href: tokenUrl,
-                              isExternal: true,
-                              isOnchainEntity: true,
-                          }
-                        : undefined
-                }
                 term={t('app.settings.votingPowerConditionSlot.token')}
             >
-                {tokenAddress ?? EMPTY_VALUE}
+                {tokenAddress == null ? (
+                    EMPTY_VALUE
+                ) : (
+                    <AddressOutput address={tokenAddress} href={tokenUrl} />
+                )}
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t('app.settings.votingPowerConditionSlot.minVotingPower')}

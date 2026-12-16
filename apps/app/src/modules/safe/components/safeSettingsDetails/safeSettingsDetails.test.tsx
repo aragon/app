@@ -67,13 +67,25 @@ describe('<SafeSettingsDetails /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('links the Safe to the Safe app', () => {
-        render(createTestComponent());
+    it('links the Safe to its address on the block explorer', () => {
+        const address = '0x1c8Cae0e29e1a0dc65f0f0E4C74DCE9f9C9F4a2B';
+        render(createTestComponent({ address }));
 
-        const link = screen
+        const hrefs = screen
             .getAllByRole('link')
-            .find((l) => l.getAttribute('href')?.includes('safe=sep:'));
-        expect(link).toBeInTheDocument();
+            .map((link) => link.getAttribute('href'));
+        expect(hrefs).toContain(
+            `https://sepolia.etherscan.io/address/${address}`,
+        );
+    });
+
+    it('wraps text values in a paragraph but never the Safe address', () => {
+        const { container } = render(createTestComponent());
+
+        expect(screen.getByText('15').closest('p')).not.toBeNull();
+        expect(
+            container.querySelector('[data-address-trigger]')?.closest('p'),
+        ).toBeNull();
     });
 
     it('renders the Safe row alone while the Safe is not read', () => {
@@ -105,10 +117,6 @@ describe('<SafeSettingsDetails /> component', () => {
         expect(
             screen.queryByText(/safeSettings\.threshold$/),
         ).not.toBeInTheDocument();
-        const hrefs = screen
-            .getAllByRole('link')
-            .map((l) => l.getAttribute('href'));
-        expect(hrefs.some((h) => h?.includes('safe='))).toBe(false);
-        expect(hrefs.length).toBeGreaterThan(0);
+        expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
     });
 });

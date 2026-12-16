@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import type { ILayoutWizardProps } from '@/modules/application/components/layouts/layoutWizard';
 import { Network } from '@/shared/api/daoService';
 import {
@@ -35,5 +36,34 @@ describe('<LayoutWizardCreateProcess /> component', () => {
         expect(
             screen.getByText(/layoutWizardCreateProcess.name/),
         ).toBeInTheDocument();
+    });
+
+    // The layout is an async server component, so its element is inspected for the props it hands the wizard layout.
+    const getWizardProps = async (
+        props?: Partial<ILayoutWizardCreateProcessProps>,
+    ) =>
+        ((await createTestComponent(props)) as ReactElement<ILayoutWizardProps>)
+            .props;
+
+    it('exits the wizard to the settings of the DAO by default', async () => {
+        const wizardProps = await getWizardProps();
+
+        expect(wizardProps.exitPath).toEqual(
+            `/dao/${Network.ETHEREUM_SEPOLIA}/test-dao-address/settings`,
+        );
+    });
+
+    it('exits the wizard to the given exit path, e.g. the settings of a workspace account', async () => {
+        const exitPath = '/account/ethereum-sepolia/0x123/settings?scope=x';
+        const wizardProps = await getWizardProps({ exitPath });
+
+        expect(wizardProps.exitPath).toEqual(exitPath);
+    });
+
+    it('renders the page inside the wizard layout', async () => {
+        const children = <div data-testid="page-mock" />;
+        const wizardProps = await getWizardProps({ children });
+
+        expect(wizardProps.children).toBe(children);
     });
 });

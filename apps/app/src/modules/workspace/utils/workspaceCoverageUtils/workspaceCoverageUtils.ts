@@ -42,6 +42,32 @@ class WorkspaceCoverageUtils {
                 item.status === WorkspaceCoverageStatus.UNAVAILABLE ||
                 item.status === WorkspaceCoverageStatus.PARTIAL,
         ) ?? false;
+
+    /**
+     * Whether the totals of a response (e.g. the value of the assets) can be stated, so that an unknown total is
+     * never shown as a zero. Not before the response is read, nor while an account could not be read, nor when the
+     * response holds no row and an account is `unverified`: the index answers nothing for an address it does not hold
+     * (a Safe it does not index), whether or not that address holds anything.
+     */
+    hasKnownTotals = (
+        coverage?: IWorkspaceCoverage[],
+        totalRecords?: number,
+    ): boolean => {
+        if (
+            coverage == null ||
+            totalRecords == null ||
+            this.hasUnreadableAccounts(coverage)
+        ) {
+            return false;
+        }
+
+        return (
+            totalRecords > 0 ||
+            coverage.every(
+                (item) => item.status !== WorkspaceCoverageStatus.UNVERIFIED,
+            )
+        );
+    };
 }
 
 export const workspaceCoverageUtils = new WorkspaceCoverageUtils();

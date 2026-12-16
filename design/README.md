@@ -15,7 +15,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (112 files) |
+| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (114 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
@@ -40,7 +40,8 @@ The prototypes:
   detail, assets, transactions, settings, permissions, governance process detail. Connect wallet and the user menu;
   voting, simulating and executing a proposal; delegation; transaction type tabs and the transaction detail dialog.
 - `CreateDaoFlow.dc.html`: the create DAO wizard, with validation and a simulated publish transaction.
-- `CreateWorkspaceFlow.dc.html`: the create workspace wizard, including adding accounts.
+- `WsGettingStarted.dc.html`: Getting started, the first-time path after connecting with no workspace: picking the
+  accounts to start with, or creating one.
 - `CreateProposalFlow.dc.html`: the create proposal wizard for the token-voting DAO: describe, add a transfer action,
   simulate, settings, publish.
 - `SafeFlow.dc.html`: a Safe account page: balances, owners, pending transactions, review, approve and execute.
