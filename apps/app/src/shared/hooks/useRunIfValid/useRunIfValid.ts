@@ -7,6 +7,25 @@ import {
 } from 'react-hook-form';
 import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 
+// The paths of the fields that hold an error in an error tree, such as `actions.1.receiver`. An error of a whole list
+// (`root`) belongs to no field.
+const getErrorPaths = (error: unknown, path: string): string[] => {
+    if (error == null || typeof error !== 'object') {
+        return [];
+    }
+
+    // A field's error has a type; a node of the tree may hold a field named `type`.
+    if (typeof (error as { type?: unknown }).type === 'string') {
+        return [path];
+    }
+
+    return Object.entries(error)
+        .filter(([key]) => key !== 'root')
+        .flatMap(([key, value]) =>
+            getErrorPaths(value, path === '' ? key : `${path}.${key}`),
+        );
+};
+
 export interface IRunIfValidParams<TFormData extends FieldValues> {
     /**
      * Fields to check, such as `['actions']` for downloading or simulating the actions. The whole form is checked as on
@@ -35,7 +54,7 @@ export interface IRunIfValidParams<TFormData extends FieldValues> {
 export const useRunIfValid = <
     TFormData extends FieldValues = FieldValues,
 >() => {
-    const { handleSubmit, trigger, getValues, getFieldState } =
+    const { handleSubmit, trigger, getValues, getFieldState, setValue } =
         useFormContext<TFormData>();
 
     return useCallback(
@@ -65,8 +84,18 @@ export const useRunIfValid = <
             const errors = Object.fromEntries(
                 fields.map((field) => [field, getFieldState(field).error]),
             ) as FieldErrors<TFormData>;
+
+            // A check the user asked for counts as acting on the fields with an error, as a submit does: they show it.
+            // Each keeps its value.
+            for (const path of getErrorPaths(
+                errors,
+                '',
+            ) as FieldPath<TFormData>[]) {
+                setValue(path, getValues(path), { shouldTouch: true });
+            }
+
             showErrors(errors);
         },
-        [handleSubmit, trigger, getValues, getFieldState],
+        [handleSubmit, trigger, getValues, getFieldState, setValue],
     );
 };
