@@ -187,7 +187,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
-    const { names, title, givenName, ownName, network } = useNames(address, chainId, given, 'full');
+    const { names, title, givenName, network } = useNames(address, chainId, given, 'full');
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
     const headerSource = sourceTextOf(title, texts);
@@ -205,8 +205,6 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
         ),
     ].map(([key, name]) => ({ key, name }));
 
-    // Every popover lets you name the address, or rename your name for it here.
-    const editText = ownName == null ? texts.nameThisAddress : texts.rename;
     const handleEdit = () => {
         close();
         onEdit?.(checksumAddress, network);
@@ -234,15 +232,15 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     </span>
                 ))}
             </span>
-            {/* The pen renames your name for the address here; the plus names it. */}
+            {/* The pen edits your name for the address here, or gives it one. */}
             {onEdit != null && (
                 <Button
-                    aria-label={editText}
+                    aria-label={texts.editName}
                     className="shrink-0"
-                    iconLeft={ownName == null ? IconType.PLUS : IconType.PEN}
+                    iconLeft={IconType.PEN}
                     onClick={handleEdit}
                     size="sm"
-                    title={editText}
+                    title={texts.editName}
                     variant="tertiary"
                 />
             )}

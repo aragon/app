@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "186d82d5071ae1bc88a614d9bef44e114c8177660cfcd121dd76fd0f1591aa6c",
+            "sha256": "02a2d5980bdb62bc11489eb0c8a4fea4ae199ba1aeff57646a77ec7e8755e9e7",
             "totalRecords": 441,
             "entryCount": 153,
             "uiEntryCount": 146,
@@ -278,11 +278,11 @@
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                 "There is no inline copy button: copy is in the popover",
                 "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
-                "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
+                "With onEdit on the provider, every popover has the pencil, \"Edit name\", whether you have a name for the address or not; none for an address its canEdit refuses"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:285",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:283",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]

@@ -28,6 +28,8 @@ const shortAddressExceptions = [
     'modules/workspace/dialogs/workspaceSelectAccountDialog/workspaceSelectAccountDialogItem.tsx',
     'modules/workspace/dialogs/workspaceAliasDialog/workspaceAliasDialog.tsx',
     'modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogSourceVault/setupStrategyDialogSourceVault.tsx',
+    // Inside a button, where a popover trigger can't nest: the token of an asset field with no symbol.
+    'modules/finance/components/assetInput/assetInputToken.tsx',
     // A comparison, not a display: whether a label is only the short address.
     'actions/core/permissionManager/components/permissionEntityItem.tsx',
 ];

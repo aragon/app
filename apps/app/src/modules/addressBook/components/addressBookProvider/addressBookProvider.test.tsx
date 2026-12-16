@@ -316,7 +316,7 @@ describe('<AddressBookProvider /> component', () => {
         await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
         expect(
             within(await openPopover()).queryByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         ).not.toBeInTheDocument();
     });
@@ -336,7 +336,7 @@ describe('<AddressBookProvider /> component', () => {
         expect(within(popover).getByText('in Mine')).toBeInTheDocument();
         expect(
             within(popover).queryByRole('button', {
-                name: /^(Rename|Name this address)$/,
+                name: 'Edit name',
             }),
         ).not.toBeInTheDocument();
     });
@@ -353,7 +353,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
@@ -388,7 +388,7 @@ describe('<AddressBookProvider /> component', () => {
 
             expect(
                 within(popover).queryAllByRole('button', {
-                    name: 'Name this address',
+                    name: 'Edit name',
                 }),
             ).toHaveLength(hasPencil ? 1 : 0);
         },
@@ -403,7 +403,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
@@ -425,7 +425,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
