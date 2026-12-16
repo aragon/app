@@ -10,13 +10,13 @@ import type { ReactNode } from 'react';
 export interface IWorkspaceMenuItemProps
     extends Omit<IDropdownItemProps, 'icon' | 'iconPosition' | 'children'> {
     /**
-     * Label of the item.
+     * Label of the item: phrasing content, as a menu item renders its children inside a paragraph.
      */
-    label: string;
+    label: ReactNode;
     /**
-     * Second line of a choice.
+     * Second line of a choice, phrasing content too.
      */
-    description?: string;
+    description?: ReactNode;
     /**
      * Avatar of a choice (a workspace, an account, All accounts).
      */

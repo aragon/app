@@ -1,15 +1,31 @@
 'use client';
 
-import { useAppKitState } from '@reown/appkit/react';
+import { modal, useAppKitState } from '@reown/appkit/react';
 import { useEffect } from 'react';
-import { connectWalletRequest } from '../../hooks/useConnectWallet';
+import {
+    connectWalletRequest,
+    type IConnectWalletRequest,
+} from '../../hooks/useConnectWallet';
 import { useWalletAccount } from '../../hooks/useWalletAccount';
 import { useWalletConnected } from '../../hooks/useWalletConnected';
 
 /**
+ * Closes the wallet modal of a request the wallet has connected for. AppKit closes the modal only after a
+ * connection made in it. One that arrives another way, e.g. the wallet reconnecting after a page load, leaves the
+ * modal open, or still loading and about to show.
+ */
+const closeWalletModal = async (request: IConnectWalletRequest) => {
+    await request.modalOpening;
+
+    if (modal?.isOpen()) {
+        await modal.close();
+    }
+};
+
+/**
  * Settles the request of `useConnectWallet`: `onSuccess` once the wallet connects, `onError` once the wallet modal
- * has opened and closed again with no wallet connected. Mounted once in the providers, so a request outlives the
- * component that started it.
+ * has opened and closed again with no wallet connected. A connected wallet leaves no wallet modal behind. Mounted
+ * once in the providers, so a request outlives the component that started it.
  */
 export const ConnectWalletWatcher: React.FC = () => {
     const { open: isModalOpen } = useAppKitState();
@@ -29,6 +45,7 @@ export const ConnectWalletWatcher: React.FC = () => {
 
         if (isConnected) {
             connectWalletRequest.clear();
+            void closeWalletModal(request);
             request.onSuccess?.();
             return;
         }

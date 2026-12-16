@@ -1,4 +1,4 @@
-import { DefinitionList } from '@aragon/gov-ui-kit';
+import { DefinitionList, HashOutput } from '@aragon/gov-ui-kit';
 import type { IDaoPermission } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
@@ -44,10 +44,9 @@ export const PermissionDetailsList: React.FC<IPermissionDetailsListProps> = (
             />
             <DefinitionList.Item
                 description={permissionName}
-                link={{ isOnchainEntity: true }}
                 term={t('app.settings.permissionsList.details.permission')}
             >
-                {row.permissionId}
+                <HashOutput value={row.permissionId} />
             </DefinitionList.Item>
             {hasCondition ? (
                 <PermissionAddressListItem

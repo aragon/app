@@ -8,7 +8,6 @@ import {
     type IProposalActionComponentProps,
     MemberDataListItem,
 } from '@aragon/gov-ui-kit';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import {
     type IMultisigActionChangeMembers,
@@ -110,21 +109,17 @@ interface IMultisigChangeMembersActionMemberProps {
 }
 
 /**
- * Member item that resolves the member's ENS name and avatar.
+ * Member item. The kit names the member through the address book and fetches its avatar by address.
  */
 const MultisigChangeMembersActionMember: React.FC<
     IMultisigChangeMembersActionMemberProps
 > = (props) => {
     const { member, href } = props;
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
 
     return (
         <MemberDataListItem.Structure
             address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
             className="grow basis-60"
-            ensName={ensName ?? undefined}
             href={href}
             target="_blank"
         />

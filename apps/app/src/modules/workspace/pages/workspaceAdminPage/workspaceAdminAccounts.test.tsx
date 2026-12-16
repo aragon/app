@@ -3,7 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type IDao, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { workspaceQueryService } from '../../api/workspaceQueryService';
 import {
     type IWorkspace,
@@ -11,6 +13,7 @@ import {
     workspaceService,
 } from '../../api/workspaceService';
 import { WorkspaceAccountAvatar } from '../../components/workspaceAccountAvatar';
+import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import * as useWorkspaceAddAccountsDialogModule from '../../hooks/useWorkspaceAddAccountsDialog';
 import * as useWorkspaceDaosModule from '../../hooks/useWorkspaceDaos';
 import {
@@ -54,7 +57,6 @@ describe('<WorkspaceAdminAccounts /> component', () => {
                 type: WorkspaceAccountType.SAFE,
                 address: safeAddress,
                 network: Network.ETHEREUM_SEPOLIA,
-                metadata: { name: 'Treasury Safe' },
             },
         ],
         targets: [],
@@ -91,8 +93,12 @@ describe('<WorkspaceAdminAccounts /> component', () => {
         </ReactQueryWrapper>
     );
 
-    it('displays one row per account of the workspace', () => {
-        render(createTestComponent());
+    it('displays one row per account of the workspace, named by the address book', () => {
+        render(
+            <AddressBookWrapper names={{ [safeAddress]: 'Treasury Safe' }}>
+                {createTestComponent()}
+            </AddressBookWrapper>,
+        );
 
         expect(screen.getByText('Treasury Safe')).toBeInTheDocument();
         expect(getMenuButtons()).toHaveLength(2);
@@ -151,6 +157,27 @@ describe('<WorkspaceAdminAccounts /> component', () => {
                 body: { accountId: workspace.accounts[1].id },
             }),
         );
+    });
+
+    it('opens the name dialog for the address and network of an account', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        render(createTestComponent());
+
+        await userEvent.click(getMenuButtons()[1]);
+        await userEvent.click(
+            await screen.findByRole('menuitem', {
+                name: 'app.workspace.workspaceAccountItem.editName',
+            }),
+        );
+
+        expect(open).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {
+            params: {
+                workspaceId: 'demo',
+                address: safeAddress,
+                chainId: networkDefinitions[Network.ETHEREUM_SEPOLIA].id,
+            },
+        });
     });
 
     it('displays the avatar of each DAO account, read from the DAO', () => {

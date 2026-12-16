@@ -6,17 +6,17 @@ import {
 import { render, screen } from '@testing-library/react';
 import { act, type ReactNode } from 'react';
 import * as Wagmi from 'wagmi';
-import * as ensModule from '@/modules/ens';
 import * as governanceService from '@/modules/governance/api/governanceService';
 import { generateProposal } from '@/modules/governance/testUtils';
 import { externalPluginId } from '@/plugins/safeMultisigPlugin/constants';
 import * as DaoService from '@/shared/api/daoService';
-import { PluginInterfaceType } from '@/shared/api/daoService';
+import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import type { IDialogLocation } from '@/shared/components/dialogProvider';
 import {
     type ITransactionDialogProps,
     TransactionDialog,
 } from '@/shared/components/transactionDialog';
+import { DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import * as useSlotSingleFunction from '@/shared/hooks/useSlotSingleFunction';
 import {
     generateDao,
@@ -24,6 +24,7 @@ import {
     generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import {
     generateSppPluginSettings,
     generateSppProposal,
@@ -51,6 +52,7 @@ jest.mock('@/shared/components/transactionDialog', () => {
 });
 
 jest.mock('next/navigation', () => ({
+    ...jest.requireActual('next/navigation'),
     useRouter: jest.fn(() => ({ refresh: jest.fn() })),
     useParams: jest.fn(() => ({})),
 }));
@@ -70,12 +72,8 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         sppProposalUtils.sppProposalUtils,
         'getProposalStatus',
     );
-    const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
 
     beforeEach(() => {
-        useEnsNameSpy.mockReturnValue({ data: null } as ReturnType<
-            typeof ensModule.useEnsName
-        >);
         useConnectionSpy.mockReturnValue({
             address: '0xAdvancer',
         } as unknown as Wagmi.UseConnectionReturnType);
@@ -99,7 +97,6 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         useProposalBySlugSpy.mockReset();
         useSlotSingleFunctionSpy.mockReset();
         getProposalStatusSpy.mockReset();
-        useEnsNameSpy.mockReset();
         (TransactionDialog as jest.Mock).mockClear();
     });
 
@@ -220,23 +217,23 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
         expect(fetchedWithLocalSlug).toBe(true);
     });
 
-    it('shows the resolved ENS name of the proposal creator', () => {
+    it('names the proposal creator through the address book', () => {
         const creator = {
             address: '0x92e9d0Cd7f5E87a2B2b19661aAa4C2e6D019472F',
             ens: null,
             avatar: null,
         };
-        useEnsNameSpy.mockReturnValue({ data: 'creator.eth' } as ReturnType<
-            typeof ensModule.useEnsName
-        >);
         const location = generateDialogLocation({
             proposal: generateSppProposal({ creator }),
         });
 
-        render(createTestComponent({ location }));
+        render(
+            <AddressBookWrapper names={{ [creator.address]: 'creator.eth' }}>
+                {createTestComponent({ location })}
+            </AddressBookWrapper>,
+        );
 
-        expect(useEnsNameSpy).toHaveBeenCalledWith(creator.address);
-        expect(screen.getByText(/creator\.eth/)).toBeInTheDocument();
+        expect(screen.getByText('creator.eth')).toBeInTheDocument();
     });
 
     describe('queued Safe report forfeiture warning', () => {
@@ -284,6 +281,69 @@ describe('<SppAdvanceStageDialog /> proposal card status after indexing', () => 
             render(createTestComponent({ location }));
 
             expect(screen.queryByText(warningKey)).not.toBeInTheDocument();
+        });
+    });
+
+    describe('indexing fallback', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const pluginAddress = '0x1c8Cae0e29e1a0dc65f0f0E4C74DCE9f9C9F4a2B';
+        const plugin = generateDaoPlugin({
+            address: pluginAddress,
+            slug: 'multisig',
+            interfaceType: PluginInterfaceType.MULTISIG,
+        });
+        const dao = generateDao({
+            address: daoAddress,
+            network: Network.ETHEREUM_MAINNET,
+            plugins: [plugin],
+        });
+        const workspaceRoute = {
+            kind: 'workspace' as const,
+            ws: 'workspace-id',
+            scope: 'scope-id',
+        };
+
+        const getIndexingFallbackUrl = () =>
+            (
+                (TransactionDialog as jest.Mock).mock.calls.at(
+                    -1,
+                )[0] as ITransactionDialogProps
+            ).indexingFallbackUrl;
+
+        beforeEach(() => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({ data: dao }),
+            );
+        });
+        const proposal = generateSppProposal({
+            pluginAddress,
+            incrementalId: 3,
+            daoAddress,
+            network: Network.ETHEREUM_MAINNET,
+        });
+
+        it('leads to the proposal on the DAO page outside a workspace', () => {
+            render(
+                createTestComponent({
+                    location: generateDialogLocation({ proposal }),
+                }),
+            );
+            expect(getIndexingFallbackUrl()).toEqual(
+                `/dao/${Network.ETHEREUM_MAINNET}/${daoAddress}/proposals/MULTISIG-3`,
+            );
+        });
+
+        it('leads to the proposal on its account page inside the workspace the dialog was opened in', () => {
+            render(
+                <DaoRouteContext.Provider value={workspaceRoute}>
+                    {createTestComponent({
+                        location: generateDialogLocation({ proposal }),
+                    })}
+                </DaoRouteContext.Provider>,
+            );
+            expect(getIndexingFallbackUrl()).toEqual(
+                `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/proposals/MULTISIG-3?ws=workspace-id&scope=scope-id`,
+            );
         });
     });
 });

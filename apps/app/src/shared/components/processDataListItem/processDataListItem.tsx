@@ -1,7 +1,9 @@
 import { DataList, type IDataListItemProps, Link } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { DaoTargetIndicator } from '@/shared/components/daoTargetIndicator';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { useTranslations } from '../translationsProvider';
 
@@ -49,8 +51,15 @@ export const ProcessDataListItem: React.FC<IProcessDataListItemProps> = (
     } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const { address, description, slug } = process;
+
+    // The eligibility section of the process page, of the workspace account inside a workspace.
+    const processEligibilityUrl =
+        dao == null
+            ? undefined
+            : `${workspaceUrlUtils.getDaoAccountUrl(route, dao, `settings/${slug}`)}#${proposalCreationEligibilityAnchor}`;
 
     const processDescription =
         description != null && description.length > 0 ? description : undefined;
@@ -92,13 +101,7 @@ export const ProcessDataListItem: React.FC<IProcessDataListItemProps> = (
                 {showNotEligibleHelpText && (
                     <div className="type-supporting--framework-leading text-surface-tertiary-hint">
                         {t('app.shared.processDataListItem.notEligible')} •{' '}
-                        <Link
-                            href={daoUtils.getDaoUrl(
-                                dao,
-                                `settings/${slug}#${proposalCreationEligibilityAnchor}`,
-                            )}
-                            isExternal={true}
-                        >
+                        <Link href={processEligibilityUrl} isExternal={true}>
                             {t(
                                 'app.shared.processDataListItem.viewRequirements',
                             )}

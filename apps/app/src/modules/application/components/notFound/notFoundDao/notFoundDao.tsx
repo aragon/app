@@ -12,6 +12,7 @@ export const NotFoundDao: React.FC<INotFoundDaoProps> = async (props) => {
     const { params } = props;
     const { network, addressOrEns } = await params;
 
+    // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the DAO layout
     const dashboardUrl = `/dao/${network}/${addressOrEns}/dashboard`;
 
     return (

@@ -269,7 +269,7 @@ body{margin:0}
         <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}">The 3-of-5 council Safe of Northstar. It holds the ecosystem treasury and executes the transactions the council approves.</x-import>
         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
           <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
-          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address" copy-value="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" link="{{addressLink}}" children="0x515feC2E8F6553948b1D57C14c1243a1405C02e2"></x-import>
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" href="{{addressLink.href}}" is-external="{{yes}}"></x-import></x-import>
         </x-import>
         <div class="flex flex-col items-center gap-y-related pt-group">
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="https://pro.octav.fi/?addresses=0x515feC2E8F6553948b1D57C14c1243a1405C02e2" target="_blank" class-name="w-full">View on Octav</x-import>
@@ -411,7 +411,7 @@ class Component extends DCLogic {
     const row = this.safeRow(t, 0);
     return Object.assign({}, voteRows, {
       identifier: 'NCS-' + t.nonce,
-      description: 'Onchain rejection · ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
+      description: 'Onchain rejection, ' + kit.formatterUtils.formatDate(rej.at, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: count >= t.required ? 'Executable' : 'Active',
       progress: (count / owners) * 100, threshold: (t.required / owners) * 100, showStatus: count < t.required,
       progressDescription: { value: count, text: 'of ' + owners + ' members' },

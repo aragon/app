@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useConnectWallet } from '@/modules/application/hooks/useConnectWallet';
 import { useWalletConnected } from '@/modules/application/hooks/useWalletConnected';
-import { useEnsName } from '@/modules/ens';
 import { useWorkspace } from '@/modules/workspace/api/workspaceService';
 import { WorkspaceAccountSelector } from '@/modules/workspace/components/workspaceAccountSelector';
 import { WorkspaceSelector } from '@/modules/workspace/components/workspaceSelector';
@@ -60,9 +59,6 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
 
     const { t } = useTranslations();
     const { address } = useWalletAccount();
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
-    });
     const isConnected = useWalletConnected();
     const isMounted = useIsMounted();
     const effectiveIsConnected = isMounted && isConnected && address != null;
@@ -76,10 +72,8 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
 
     const handleConnect = () => connect();
 
-    const walletUser =
-        isMounted && address != null
-            ? { address, name: displayName ?? undefined }
-            : undefined;
+    // No name: the wallet widgets name the address through the address book (ENS included).
+    const walletUser = isMounted && address != null ? { address } : undefined;
 
     // The to-dos of the wallet in the current scope, read under the same query as the To do page and the overview,
     // so the count matches the rows of the page at no extra request.

@@ -327,6 +327,8 @@ describe('<SafeDeployTransactionDialog /> component', () => {
         await act(() => lastDialogProps()!.prepareTransaction());
 
         expect(screen.getByText(shortAddress)).toBeInTheDocument();
+        // The address does not exist yet: it opens no popover.
+        expect(document.querySelector('[data-address-trigger]')).toBeNull();
     });
 
     // Pin, prepare, sign and confirm: no transaction type, so no indexing step.

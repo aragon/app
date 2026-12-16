@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
+import { ANY_ADDR } from '../../constants/permissionSentinels';
 import { PermissionNodeDetailPanel } from './permissionNodeDetailPanel';
 
 describe('<PermissionNodeDetailPanel /> component', () => {
@@ -31,4 +32,32 @@ describe('<PermissionNodeDetailPanel /> component', () => {
             ),
         ).toBeInTheDocument();
     });
+
+    it.each([
+        ['who', true],
+        ['where', false],
+    ] as const)(
+        'explains Anyone only for ANY_ADDR as the party (%s)',
+        (role, isAnyone) => {
+            render(
+                <GukModulesProvider>
+                    <PermissionNodeDetailPanel
+                        node={{
+                            id: `${ANY_ADDR}-${role}`,
+                            address: ANY_ADDR,
+                            kind: 'actor',
+                            label: role === 'who' ? 'Anyone' : 'Any contract',
+                            role,
+                        }}
+                        onClose={jest.fn()}
+                    />
+                </GukModulesProvider>,
+            );
+
+            const explanation = screen.queryByText(
+                'app.settings.daoPermissionsPage.graphView.detail.anyone.title',
+            );
+            expect(explanation != null).toBe(isAnyone);
+        },
+    );
 });

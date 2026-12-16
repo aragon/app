@@ -11,6 +11,7 @@ import {
     PluginInterfaceType,
 } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -134,8 +135,6 @@ describe('<WorkspaceProposalList /> component', () => {
         });
     });
 
-    // Each row renders its own anchor plus the publisher's. The publisher's still points at the DAO member page,
-    // which is deliberately deferred, so the row links are the ones that are not member links.
     const rowLinks = () =>
         screen
             .getAllByRole('link')
@@ -145,6 +144,7 @@ describe('<WorkspaceProposalList /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IWorkspaceProposalListProps>,
+        route: DaoRoute = { kind: 'workspace' },
     ) => {
         const completeProps: IWorkspaceProposalListProps = {
             accounts: [buildAccount(nextAddress())],
@@ -163,7 +163,9 @@ describe('<WorkspaceProposalList /> component', () => {
         return (
             <ReactQueryWrapper client={client}>
                 <GukModulesProvider queryClient={client}>
-                    <WorkspaceProposalList {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <WorkspaceProposalList {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </GukModulesProvider>
             </ReactQueryWrapper>
         );
@@ -298,7 +300,10 @@ describe('<WorkspaceProposalList /> component', () => {
         );
 
         render(
-            createTestComponent({ accounts: [firstAccount, secondAccount] }),
+            createTestComponent(
+                { accounts: [firstAccount, secondAccount] },
+                { kind: 'workspace', ws: 'demo' },
+            ),
         );
 
         await screen.findAllByRole('link');
@@ -522,6 +527,11 @@ describe('<WorkspaceProposalList /> component', () => {
             interfaceType: PluginInterfaceType.TOKEN_VOTING,
             isProcess: true,
         });
+        // A plugin belongs to one DAO, so the second DAO's token voting has an address of its own.
+        const secondTokenVoting = generateDaoPlugin({
+            ...tokenVoting,
+            address: '0xSecondTokenVoting',
+        });
         const body = generateDaoPlugin({ address: '0xBody', isBody: true });
         const subPlugin = generateDaoPlugin({
             address: '0xSub',
@@ -555,7 +565,7 @@ describe('<WorkspaceProposalList /> component', () => {
                           address: secondAddress,
                           network,
                           name: 'Second',
-                          plugins: [tokenVoting, hidden, linked],
+                          plugins: [secondTokenVoting, hidden, linked],
                           linkedAccounts: [
                               generateDao({ address: '0xLinkedAccount' }),
                           ],
@@ -572,7 +582,10 @@ describe('<WorkspaceProposalList /> component', () => {
         } as never);
 
         render(
-            createTestComponent({ accounts: [firstAccount, secondAccount] }),
+            createTestComponent(
+                { accounts: [firstAccount, secondAccount] },
+                { kind: 'workspace', ws: 'demo' },
+            ),
         );
 
         const pluginTab = 'app.workspace.workspaceProposalList.pluginTab';
@@ -591,7 +604,10 @@ describe('<WorkspaceProposalList /> component', () => {
                         { network, address: firstAddress },
                         { network, address: secondAddress },
                     ],
-                    filters: { network, pluginAddress: '0xTokenVoting' },
+                    filters: {
+                        network,
+                        pluginAddress: '0xSecondTokenVoting',
+                    },
                     pagination: { pageSize: 10 },
                 },
             }),
@@ -668,7 +684,10 @@ describe('<WorkspaceProposalList /> component', () => {
         );
 
         render(
-            createTestComponent({ accounts: [firstAccount, secondAccount] }),
+            createTestComponent(
+                { accounts: [firstAccount, secondAccount] },
+                { kind: 'workspace', ws: 'demo' },
+            ),
         );
 
         await waitFor(() => expect(getProposalListSpy).toHaveBeenCalled());

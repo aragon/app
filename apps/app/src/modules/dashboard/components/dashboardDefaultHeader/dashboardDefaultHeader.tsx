@@ -1,4 +1,4 @@
-import { formatterUtils, NumberFormat } from '@aragon/gov-ui-kit';
+import { addressName, formatterUtils, NumberFormat } from '@aragon/gov-ui-kit';
 import { useDaoProposalsCount } from '@/modules/governance/hooks/useDaoProposalsCount';
 import type { IDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
@@ -49,7 +49,8 @@ export const DashboardDefaultHeader: React.FC<IDashboardDefaultHeaderProps> = (
             description={dao.description}
             reserveAvatarSpace={true}
             stats={stats}
-            title={dao.name?.trim() || dao.address}
+            title={dao.address}
+            titleName={addressName(dao.name?.trim(), 'osx')}
         />
     );
 };

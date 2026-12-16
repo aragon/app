@@ -93,7 +93,7 @@
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"scope":{"editor":null},"safe":{"editor":null},"$preview":{"width":1100,"height":1100}}'>
 // PART of the workspace prototype (mounted by Workspace.dc.html). Props: onNav(target), wallet, onConnect (unused), scope ('all', or 'safe' for the Safe account's own Members page: the Safe's five owners, no dropdown, and the Safe settings card as aside), safe (the Safe's state, for the nonce).
 // All-accounts members (apps/app: modules/workspace/pages/workspaceMembersPage, components workspaceMemberList (PluginFilterComponent, variant "dropdown": "All members" +
-// one entry per body, "<DAO> · <body>", and a Safe account's own entry), workspaceMemberListDefault (rows without voting power; page size 18), workspaceMembersAsideCard).
+// one entry per body, "<DAO>: <body>", and a Safe account's own entry), workspaceMemberListDefault (rows without voting power; page size 18), workspaceMembersAsideCard).
 // 17 distinct members of the four accounts (data.cjs / data-spp.cjs), merged by address. A row opens account:<id>:member:<address> of the first DAO that has the member
 // (under a body's filter, of that body's DAO). Safe owners are members of the workspace too: under the Safe account's own entry their rows link to the block explorer, as in the
 // app (only DAO accounts have a member page). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
@@ -114,12 +114,12 @@ class Component extends DCLogic {
     const A = ADDR;
     // bodies: key, dropdown label, account id, member indexes
     const BODIES = [
-      { key: 'mer', label: 'Meridian DAO · Meridian Token Voting', acc: 'meridian', idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
-      { key: 'atl', label: 'Atlas Grants Council · Grants Council Multisig', acc: 'atlas', idx: [0, 2, 4, 5, 8] },
-      { key: 'nstv', label: 'Northstar Protocol · NSP Token Holders', acc: 'northstar', idx: [0, 1, 2, 12, 4, 3, 13, 5, 14, 8] },
-      { key: 'nscore', label: 'Northstar Protocol · Core Team', acc: 'northstar', idx: [0, 4, 5] },
-      { key: 'nscouncil', label: 'Northstar Protocol · Safe 0x515f…02e2', acc: 'northstar', idx: [0, 1, 2, 12, 13] },
-      { key: 'nsguard', label: 'Northstar Protocol · Safe 0xf361…465e', acc: 'northstar', idx: [8, 15, 16, 2] },
+      { key: 'mer', label: 'Meridian DAO: Meridian Token Voting', acc: 'meridian', idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+      { key: 'atl', label: 'Atlas Grants Council: Grants Council Multisig', acc: 'atlas', idx: [0, 2, 4, 5, 8] },
+      { key: 'nstv', label: 'Northstar Protocol: NSP Token Holders', acc: 'northstar', idx: [0, 1, 2, 12, 4, 3, 13, 5, 14, 8] },
+      { key: 'nscore', label: 'Northstar Protocol: Core Team', acc: 'northstar', idx: [0, 4, 5] },
+      { key: 'nscouncil', label: 'Northstar Protocol: Safe 0x515f…02e2', acc: 'northstar', idx: [0, 1, 2, 12, 13] },
+      { key: 'nsguard', label: 'Northstar Protocol: Safe 0xf361…465e', acc: 'northstar', idx: [8, 15, 16, 2] },
       { key: 'safe', label: 'Northstar Council Safe', acc: 'safe', idx: [0, 1, 2, 12, 13], explorer: true }
     ];
     const cur = BODIES.find((b) => b.key === f);

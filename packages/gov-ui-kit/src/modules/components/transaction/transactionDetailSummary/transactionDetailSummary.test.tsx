@@ -88,8 +88,8 @@ describe('<TransactionDetailSummary /> component', () => {
         expect(link).toHaveAttribute('href', `https://etherscan.io/${transactionHash}`);
     });
 
-    it('does not nest interactive controls in on-chain rows', () => {
+    it('does not nest interactive controls in on-chain rows: a link copies from its popover', () => {
         render(createTestComponent());
-        expect(screen.getAllByRole('button')).toHaveLength(2);
+        expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 });

@@ -73,8 +73,8 @@ describe('<AutocompleteInput /> component', () => {
             { id: '4', name: 'item-4', icon: IconType.APP_ASSETS },
         ];
         const groups = [
-            { id: 'group-0', name: 'group-0', info: '' },
-            { id: 'group-1', name: 'group-1', info: '' },
+            { id: 'group-0', name: 'group-0', address: '0x0' },
+            { id: 'group-1', name: 'group-1', address: '0x1' },
         ];
         render(createTestComponent({ items, groups }));
         await userEvent.click(screen.getByRole('combobox'));
@@ -126,16 +126,20 @@ describe('<AutocompleteInput /> component', () => {
             {
                 id: 'g-0',
                 name: 'group-0',
-                info: 'group-info-0',
+                address: '0xa000000000000000000000000000000000000000',
                 indexData: ['index-0-0', 'index-0-1'],
             },
             {
                 id: 'g-1',
                 name: 'group-1',
-                info: 'group-info-1',
+                address: '0xb000000000000000000000000000000000000000',
                 indexData: ['index-1-0'],
             },
-            { id: 'g-2', name: 'group-2', info: 'group-info-2' },
+            {
+                id: 'g-2',
+                name: 'group-2',
+                address: '0xc000000000000000000000000000000000000000',
+            },
         ];
 
         render(createTestComponent({ items, groups }));
@@ -162,7 +166,7 @@ describe('<AutocompleteInput /> component', () => {
         expect(screen.getAllByRole('option').length).toEqual(1);
 
         await userEvent.clear(inputElement);
-        await userEvent.type(inputElement, 'group-info-2');
+        await userEvent.type(inputElement, '0xc000');
         expect(screen.getAllByRole('option').length).toEqual(1);
 
         await userEvent.clear(inputElement);

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ICompositeAddress, Wallet } from '@aragon/gov-ui-kit';
+import { type IWalletUser, Wallet } from '@aragon/gov-ui-kit';
 import { NavigationTodoCount } from '../navigationTodoCount';
 import {
     type INavigationUserMenuTodos,
@@ -11,7 +11,7 @@ export interface INavigationBarWalletProps {
     /**
      * Connected user, undefined while no wallet is connected.
      */
-    user?: ICompositeAddress;
+    user?: IWalletUser;
     /**
      * Opens the connect-wallet flow while no wallet is connected.
      */

@@ -1,30 +1,55 @@
 import classNames from 'classnames';
-import { type PointerEvent as ReactPointerEvent, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { type ClipboardEvent, useContext, useRef } from 'react';
+import type { CoreCopy } from '../../assets';
 import { addressUtils } from '../../utils';
-import { Clipboard } from '../clipboard';
+import {
+    type AddressWarning,
+    canBeTitle,
+    formatShortAddress,
+    type IAddressName,
+    warnNotAnAddress,
+} from '../addressResolution/addressLabelUtils';
+import { AddressNetworkContext } from '../addressResolution/addressNetworkProvider';
+import { AddressPopoverContext, AddressResolutionContext } from '../addressResolution/addressResolutionProvider';
+import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from '../addressResolution/addressTitle';
+import { useResolveAddress } from '../addressResolution/useResolveAddress';
+import { Button } from '../button';
+import { useGukCoreContext } from '../gukCoreProvider';
+import { HashOutput } from '../hashOutput';
+import { Icon, IconType } from '../icon';
 import { Link } from '../link';
-import { Tooltip } from '../tooltip';
+import { AddressWarningIcon } from './addressWarningIcon';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
+import { ValueBox } from './valueBox';
+import { PopoverLayout, PopoverTitle, ValuePopover } from './valuePopover';
 
 export interface IAddressOutputProps {
     /**
-     * Address to display, always the source of truth of the component. The copied and revealed value is this address
+     * Address to display, always the source of truth of the component. The copied value, and the one in the popover, is this address
      * in its EIP-55 checksummed format, regardless of the label rendered.
      */
     address: string;
     /**
-     * Display label for the address, e.g. an ENS name, a profile name or the literal `You`. Defaults to the
-     * truncated address when not set.
+     * The name the caller knows for the address, such as a token symbol or a contract name, with where it comes from
+     * (`source`), shown after it in the popover; a name the app writes itself has no source and shows none. Leave it
+     * unset normally: names come from the `AddressResolutionProvider`. When set, it shows inline and titles the popover,
+     * unless you have a saved name for the address here, which then shows with `name` listed in the popover. It is used
+     * only if it passes the checks of a saved name (safe to show, not looking like an address).
      */
-    label?: string;
+    name?: IAddressName;
     /**
-     * Renders the full checksummed address instead of the truncated one. Ignored when `label` is set.
+     * Network of the address, to look up names saved for one network. Defaults to the one of the nearest
+     * `AddressNetworkProvider`.
+     */
+    chainId?: number;
+    /**
+     * Renders the full checksummed address instead of the truncated one. Ignored when a name shows.
      * @default false
      */
     showCompleteAddress?: boolean;
     /**
-     * URL the label links to, typically a block explorer. A truthy value also marks the address as link-like: a tap
-     * navigates instead of opening the reveal and the copy control turns primary.
+     * URL the label links to, typically a block explorer. The address is copied from the popover, which opens on hover
+     * while a tap follows the link.
      */
     href?: string;
     /**
@@ -33,177 +58,368 @@ export interface IAddressOutputProps {
      */
     isExternal?: boolean;
     /**
-     * Renders an inline copy control that copies the full checksummed address. Defaults to `false` when
-     * `hasInteractiveAncestor` is set, since a copy button cannot nest inside another interactive element.
+     * Shows the popover on hover, keyboard focus and tap: the name with its source and warnings, the full address with
+     * its copy button and, when the provider sets `onEdit`, the pencil that names or renames it. Set it to false where
+     * the name is given or fixed, such as a connected wallet: that turns off the popover and everything in it. Its
+     * trigger has a dotted underline and no cursor of its own: the browser default, the pointer on a link (`href`) and
+     * in a `DataList.Item` that is a link or a button. Keyboard focus and tap fall away when `hasInteractiveAncestor` is
+     * set, leaving the hover.
      * @default true
      */
-    copy?: boolean;
+    popover?: boolean;
     /**
-     * Reveals the full checksummed address on hover, keyboard focus and tap. Keyboard focus and tap fall away when
-     * `hasInteractiveAncestor` is set, leaving the hover reveal.
-     * @default true
-     */
-    reveal?: boolean;
-    /**
-     * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The reveal then
-     * hangs off a non-focusable trigger and the copy control defaults away, so the component never nests an
+     * Set by containers that are themselves interactive, such as a link, a button or a clickable row. The popover then
+     * hangs off a non-focusable trigger, so the component never nests an
      * interactive control inside another one, adds a tab stop, or competes for the container's click. Defaults to the
      * nearest `InteractiveAncestorContext` value, so wrapper components can set it once for a whole subtree.
      * @default false
      */
     hasInteractiveAncestor?: boolean;
     /**
+     * What shows inline: `auto`, the first name, else the truncated address; `address`, the truncated address, next
+     * to its entity's own name (a DAO card, a gauge). The popover is the same in both, titled by `name` if given,
+     * unless you have a saved name for the address.
+     * @default auto
+     */
+    mode?: 'auto' | 'address';
+    /**
      * Additional class names for the component root.
      */
     className?: string;
 }
 
+const warningTextKey = {
+    'looks-like-address': 'looksLikeAddress',
+    'invalid-label': 'invalidLabel',
+    'address-like-name': 'addressLikeName',
+    'same-name-as-yours': 'sameNameAsYours',
+} as const;
+
+/**
+ * The names of an address and the one it shows first (see `getAddressTitle`).
+ */
+const useNames = (
+    address: string | undefined,
+    chainId: number | undefined,
+    givenName: IAddressName | undefined,
+    // `full`: every name (the popover). `unlessGiven`: the first name, asking the resolver only when there is none,
+    // and not once a given name shows (the inline text).
+    lookup: 'full' | 'unlessGiven',
+) => {
+    const store = useContext(AddressResolutionContext);
+    const contextChainId = useContext(AddressNetworkContext);
+    const given = checkGivenName(givenName, 'AddressOutput');
+    const resolved = useResolveAddress(address, chainId, {
+        full: lookup === 'full',
+        localOnly: lookup === 'unlessGiven' && given != null,
+    });
+    const network = chainId ?? contextChainId;
+
+    return { ...resolved, ...getAddressTitle({ names: resolved.names, given, address, store }), network };
+};
+
+// `same-name-as-yours` is the one that matters most when a name is not yours, so it comes first.
+const sortWarnings = (warnings: AddressWarning[]) =>
+    [...warnings].sort((a, b) => Number(b === 'same-name-as-yours') - Number(a === 'same-name-as-yours'));
+
+// One icon for each warning, each with its text as name and title.
+const WarningIcons: React.FC<{ warnings: AddressWarning[]; texts: CoreCopy['addressOutput'] }> = ({
+    warnings,
+    texts,
+}) =>
+    sortWarnings(warnings).map((warning) => (
+        <AddressWarningIcon key={warning} label={texts[warningTextKey[warning]]} />
+    ));
+
+// The icon before a warning text: an item of its own, centred on the text block next to it, whatever its lines.
+const WarningLineIcon: React.FC = () => <Icon className="shrink-0" icon={IconType.WARNING} size="sm" />;
+
+// A name that looks like an address loses its start, never its end: the domain (`.eth`) always shows.
+const EndKeptName: React.FC<{ name: string; ref: React.Ref<HTMLElement> }> = ({ name, ref }) => {
+    const dot = name.lastIndexOf('.');
+    const [start, end] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+
+    return (
+        <bdi className="flex min-w-0" dir="ltr" ref={ref}>
+            {/* Right to left, so the ellipsis falls at the start; the text inside keeps its own order. */}
+            <span className="truncate" dir="rtl">
+                <bdi dir="ltr">{start}</bdi>
+            </span>
+            <span className="shrink-0">{end}</span>
+        </bdi>
+    );
+};
+
+// Where a name comes from, muted after it: "in" and its workspace, "on ENS", "from OSx metadata" for the own name of a
+// DAO, a plugin or an account, and for a name the caller gives, the source it gave. None for a placeholder, nor for a
+// given name with no source.
+const sourceTextOf = (name: IAddressTitle | undefined, texts: CoreCopy['addressOutput']) => {
+    if (name == null) {
+        return undefined;
+    }
+
+    if (!isResolvedName(name)) {
+        return name.givenSource == null ? undefined : texts.nameSource[name.givenSource];
+    }
+
+    const sourceText = {
+        // The name of the workspace, or the generic text when it has none.
+        workspace: name.sourceLabel ? texts.inWorkspace(name.sourceLabel) : texts.sourceWorkspace,
+        'other-workspace': texts.inWorkspace(name.sourceLabel ?? ''),
+        dao: texts.nameSource.osx,
+        ens: texts.nameSource.ens,
+    };
+
+    return sourceText[name.source];
+};
+
+interface IAddressPopoverBodyProps extends Pick<IAddressOutputProps, 'address' | 'chainId' | 'name'> {
+    close: () => void;
+}
+
+// The popover of an address: its avatar, title, source and edit button, the warnings, every other name with its scope,
+// then the full address. Opening it asks for the full list, so names hidden behind the first one load.
+const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
+    const { address, chainId, name: given, close } = props;
+    const popover = useContext(AddressPopoverContext);
+    // No edit button for an address the app says cannot be named.
+    const onEdit = popover.canEdit?.(address) === false ? undefined : popover.onEdit;
+    const { copy: copyTexts } = useGukCoreContext();
+    const texts = copyTexts.addressOutput;
+
+    const { names, title, givenName, network } = useNames(address, chainId, given, 'full');
+    const warnings = title?.warnings ?? [];
+    const checksumAddress = addressUtils.getChecksum(address);
+    const headerSource = sourceTextOf(title, texts);
+    // The full address links to its explorer page on its network, when the app can build one.
+    const explorerUrl = network == null ? undefined : popover.buildExplorerUrl?.(checksumAddress, network);
+    // A name that reads like the title adds nothing, unless it comes from another workspace: that name is never the
+    // title, so it is evidence of its own. Nor does one shown already with the same scope, ignoring case.
+    const rowKeyOf = (name: IAddressTitle) =>
+        `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
+    const otherRows = [
+        ...new Map(
+            [...(givenName == null ? [] : [givenName]), ...names]
+                .filter((name) => !canBeTitle(name) || name.label.toLowerCase() !== title?.label.toLowerCase())
+                .map((name) => [rowKeyOf(name), name] as const),
+        ),
+    ].map(([key, name]) => ({ key, name }));
+
+    const handleEdit = () => {
+        close();
+        onEdit?.(checksumAddress, network);
+    };
+
+    // An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder titles
+    // it instead.
+    const header = (title != null || onEdit != null) && (
+        <span className="flex items-center gap-related">
+            {popover.renderAvatar?.(checksumAddress, network)}
+            <span className="flex min-w-0 grow flex-col gap-tight">
+                <PopoverTitle isPlaceholder={title == null}>{title?.label ?? texts.unnamedAddress}</PopoverTitle>
+                {headerSource != null && (
+                    <bdi className="truncate type-body-compact--unstepped text-surface-secondary">{headerSource}</bdi>
+                )}
+                {/* The warnings are about the title: they stay with it, above the divider. */}
+                {sortWarnings(warnings).map((warning) => (
+                    <span
+                        // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
+                        className="flex items-center gap-tight--fixed-6 text-xs text-warning-primary"
+                        key={warning}
+                    >
+                        <WarningLineIcon />
+                        <span className="min-w-0 grow">{texts[warningTextKey[warning]]}</span>
+                    </span>
+                ))}
+            </span>
+            {/* The pen edits your name for the address here, or gives it one. */}
+            {onEdit != null && (
+                <Button
+                    aria-label={texts.editName}
+                    className="shrink-0"
+                    iconLeft={IconType.PEN}
+                    onClick={handleEdit}
+                    size="sm"
+                    title={texts.editName}
+                    variant="tertiary"
+                />
+            )}
+        </span>
+    );
+
+    // The other names of the address, best first, each on its own line: the name, then where it comes from.
+    const otherNames = otherRows.length > 0 && (
+        <span className="flex flex-col gap-related--fixed-8 type-body-compact--unstepped">
+            {otherRows.map(({ key, name }) => {
+                const sourceText = sourceTextOf(name, texts);
+
+                return (
+                    <span className="flex min-w-0 items-center gap-x-tight" key={key}>
+                        <WarningIcons texts={texts} warnings={name.warnings} />
+                        <bdi className="truncate">
+                            <bdi className="type-strong text-surface-primary">{name.label}</bdi>{' '}
+                            <bdi className="text-surface-secondary">{sourceText}</bdi>
+                        </bdi>
+                    </span>
+                );
+            })}
+        </span>
+    );
+
+    return (
+        <PopoverLayout
+            header={header === false ? undefined : header}
+            names={otherNames === false ? undefined : otherNames}
+            value={<ValueBox copyLabel={texts.copyAddress} href={explorerUrl} value={checksumAddress} />}
+        />
+    );
+};
+
+/**
+ * Shows an address, named from the `AddressResolutionProvider`. A value that is not an address shows through
+ * `HashOutput`, with a warning for developers: it keeps `href`, `popover` and `hasInteractiveAncestor`, and its link
+ * always opens in a new tab.
+ */
 export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
     const inheritedInteractiveAncestor = useContext(InteractiveAncestorContext);
+    const { copy: copyTexts } = useGukCoreContext();
+    const texts = copyTexts.addressOutput;
 
     const {
         address,
-        label,
+        name,
+        chainId,
         showCompleteAddress = false,
         href,
         isExternal = true,
         hasInteractiveAncestor = inheritedInteractiveAncestor,
-        copy = !hasInteractiveAncestor,
-        reveal = true,
+        popover = true,
+        mode = 'auto',
         className,
     } = props;
 
+    // Inline, no name shows in `address` mode.
+    const { title } = useNames(
+        mode === 'address' ? undefined : address,
+        chainId,
+        mode === 'address' ? undefined : name,
+        'unlessGiven',
+    );
     const isLink = href != null && href.length > 0;
+    const warnings = title?.warnings ?? [];
 
-    // A link label and an interactive container both rule out a focusable trigger of our own.
-    const usePassiveTrigger = isLink || hasInteractiveAncestor;
+    const rootRef = useRef<HTMLSpanElement>(null);
+    const labelRef = useRef<HTMLElement>(null);
 
-    const [isOpen, setIsOpen] = useState(false);
+    // A value that is not an address has no name: it shows as a hash, so bad data never breaks the page. It keeps the
+    // popover switch and the interactive container of the caller.
+    if (!addressUtils.isAddress(address)) {
+        warnNotAnAddress(address);
 
-    const isPinnedRef = useRef(false);
-
-    const triggerRef = useRef<HTMLElement | null>(null);
-
-    const setTriggerRef = useCallback((element: HTMLElement | null) => {
-        triggerRef.current = element;
-    }, []);
-
-    const close = useCallback(() => {
-        isPinnedRef.current = false;
-        setIsOpen(false);
-    }, []);
-
-    const handleOpenChange = useCallback((open: boolean) => {
-        if (!open && isPinnedRef.current) {
-            return;
-        }
-
-        setIsOpen(open);
-    }, []);
-
-    // Radix ignores touch pointers on its tooltip trigger, so tap-to-open is driven through the controlled open state.
-    const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
-        if (event.pointerType !== 'touch') {
-            return;
-        }
-
-        // A tap belongs to the link label or to the surrounding container, never to the reveal. The tooltip already
-        // refuses the open that the tap-induced focus asks for, so nothing has to be suppressed here.
-        if (usePassiveTrigger) {
-            return;
-        }
-
-        if (isPinnedRef.current) {
-            close();
-            return;
-        }
-
-        isPinnedRef.current = true;
-        setIsOpen(true);
-    };
-
-    useEffect(() => {
-        if (!isOpen) {
-            return;
-        }
-
-        const handleOutsidePress = (event: PointerEvent) => {
-            if (!triggerRef.current?.contains(event.target as Node)) {
-                close();
-            }
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                close();
-            }
-        };
-
-        document.addEventListener('pointerdown', handleOutsidePress);
-        document.addEventListener('keydown', handleKeyDown);
-
-        return () => {
-            document.removeEventListener('pointerdown', handleOutsidePress);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [isOpen, close]);
-
-    const checksumAddress = addressUtils.isAddress(address) ? addressUtils.getChecksum(address) : address;
-    const truncatedValue = addressUtils.truncateHash(addressUtils.truncateAddress(address));
-    const displayLabel = label ?? (showCompleteAddress ? checksumAddress : truncatedValue);
-
-    const text = <span className="block max-w-full min-w-0 truncate">{displayLabel}</span>;
-
-    const labelElement =
-        href == null ? (
-            text
+        return popover ? (
+            <InteractiveAncestorContext.Provider value={hasInteractiveAncestor}>
+                <HashOutput className={className} href={href} value={address} />
+            </InteractiveAncestorContext.Provider>
         ) : (
-            <Link className="min-w-0" href={href} isExternal={isExternal}>
-                {text}
-            </Link>
-        );
-
-    let output = labelElement;
-
-    if (reveal) {
-        output = (
-            <Tooltip content={checksumAddress} onOpenChange={handleOpenChange} open={isOpen} triggerAsChild={true}>
-                {usePassiveTrigger ? (
-                    <span
-                        className={classNames('inline-flex min-w-0 items-center', {
-                            'cursor-pointer': isLink,
-                            'cursor-help': !isLink,
-                        })}
-                        onPointerDown={handlePointerDown}
-                        ref={setTriggerRef}
-                    >
-                        {labelElement}
-                    </span>
-                ) : (
-                    <button
-                        className="inline-flex min-w-0 cursor-help items-center text-left"
-                        onPointerDown={handlePointerDown}
-                        ref={setTriggerRef}
-                        type="button"
-                    >
-                        {labelElement}
-                    </button>
-                )}
-            </Tooltip>
+            <span className={className}>{addressUtils.truncateHash(address)}</span>
         );
     }
 
-    // The copy control matches the label: primary circle on a link, neutral circle on plain text. The root is a span
-    // so the component stays valid phrasing content inside paragraphs and headings.
+    const checksumAddress = addressUtils.getChecksum(address);
+    const shortAddress = formatShortAddress(address);
+
+    const label = title?.label;
+
+    let content: React.ReactNode;
+    if (label != null) {
+        content = (
+            <>
+                <WarningIcons texts={texts} warnings={warnings} />
+                {warnings.includes('address-like-name') ? (
+                    <EndKeptName name={label} ref={labelRef} />
+                ) : (
+                    <bdi className="truncate" ref={labelRef}>
+                        {label}
+                    </bdi>
+                )}
+            </>
+        );
+    } else {
+        // The full address wraps rather than being cut: every character of it counts.
+        content = showCompleteAddress ? (
+            <span className="break-all">{checksumAddress}</span>
+        ) : (
+            <span className="truncate">{shortAddress}</span>
+        );
+    }
+
+    const nameElement = <span className="flex max-w-full min-w-0 items-center gap-x-tight">{content}</span>;
+
+    const labelElement =
+        href == null ? (
+            nameElement
+        ) : (
+            <Link className="min-w-0" href={href} isExternal={isExternal}>
+                {nameElement}
+            </Link>
+        );
+
+    const popoverContent = (close: () => void) => (
+        <AddressPopoverBody address={address} chainId={chainId} close={close} name={name} />
+    );
+
+    // The name says what to check, since it replaces the content of the trigger.
+    const triggerName =
+        label != null
+            ? texts.showAddress([
+                  label,
+                  ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
+              ])
+            : undefined;
+    const output = popover ? (
+        <ValuePopover
+            content={popoverContent}
+            hasInteractiveAncestor={hasInteractiveAncestor}
+            isLink={isLink}
+            triggerName={triggerName}
+        >
+            {labelElement}
+        </ValuePopover>
+    ) : (
+        labelElement
+    );
+
+    // A name is never copied alone: the full address goes with it.
+    // Only for a selection inside this component that touches the label, so no label goes alone. A selection that
+    // spans several addresses is left to the browser.
+    const handleCopyEvent = (event: ClipboardEvent<HTMLElement>) => {
+        const selection = window.getSelection();
+        const selected = selection?.toString() ?? '';
+        const isInside =
+            selection != null &&
+            selection.rangeCount > 0 &&
+            rootRef.current?.contains(selection.getRangeAt(0).commonAncestorContainer);
+        const touchesLabel =
+            labelRef.current != null &&
+            selection != null &&
+            selection.rangeCount > 0 &&
+            selection.getRangeAt(0).intersectsNode(labelRef.current);
+
+        if (isInside && touchesLabel && !selected.includes(checksumAddress)) {
+            event.clipboardData.setData('text/plain', `${selected} (${checksumAddress})`);
+            event.preventDefault();
+        }
+    };
+
+    // The root is a span so the component stays valid phrasing content inside paragraphs and headings. Copy lives in
+    // the popover.
     return (
-        <span className={classNames('inline-flex max-w-full min-w-0 items-center', className)}>
-            {copy ? (
-                <Clipboard copyValue={checksumAddress} size="sm" variant={isLink ? 'avatar' : 'avatar-neutral'}>
-                    {output}
-                </Clipboard>
-            ) : (
-                output
-            )}
+        <span
+            className={classNames('inline-flex max-w-full min-w-0 items-center', className)}
+            onCopy={handleCopyEvent}
+            ref={rootRef}
+        >
+            {output}
         </span>
     );
 };

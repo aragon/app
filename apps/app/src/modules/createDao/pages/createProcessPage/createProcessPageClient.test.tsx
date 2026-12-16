@@ -2,8 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as proposalPermissionGuard from '@/modules/governance/hooks/useProposalPermissionCheckGuard';
 import * as daoService from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import * as useDaoPlugins from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDialogContext,
@@ -49,15 +51,17 @@ jest.mock('@/shared/components/wizards/wizardPage', () => {
                 analytics?: {
                     flow: string;
                     props?: Record<string, string | number | boolean>;
+                    privateProps?: Record<string, string>;
                 };
                 children: React.ReactNode;
                 onSubmit: (values: typeof processFormValues) => void;
             }) => {
                 if (analytics != null) {
-                    plausibleAnalyticsUtils.track('wizard_start', {
-                        ...analytics.props,
-                        flow: analytics.flow,
-                    });
+                    plausibleAnalyticsUtils.track(
+                        'wizard_start',
+                        { ...analytics.props, flow: analytics.flow },
+                        analytics.privateProps,
+                    );
                 }
 
                 return (
@@ -111,18 +115,32 @@ describe('<CreateProcessPageClient /> component', () => {
         trackAnalyticsSpy.mockReset();
     });
 
-    const renderPage = () =>
+    const daoAddress = '0x0000000000000000000000000000000000000001';
+    const daoId = `ethereum-mainnet-${daoAddress}`;
+    const daoPrivateProps = {
+        targetNetwork: 'ethereum-mainnet',
+        targetAddress: daoAddress,
+    };
+
+    const renderPage = (route: DaoRoute = { kind: 'dao' }) =>
         render(
-            <CreateProcessPageClient daoId="dao-id" pluginAddress="0xPlugin" />,
+            <DaoRouteContext.Provider value={route}>
+                <CreateProcessPageClient
+                    daoId={daoId}
+                    pluginAddress="0xPlugin"
+                />
+            </DaoRouteContext.Provider>,
         );
 
-    it('tracks governance-designer wizard start on render', async () => {
+    it('tracks governance-designer wizard start on render, with the DAO as private props', async () => {
         renderPage();
 
         await waitFor(() =>
-            expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_start', {
-                flow: 'governance_designer',
-            }),
+            expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+                'wizard_start',
+                { flow: 'governance_designer' },
+                daoPrivateProps,
+            ),
         );
     });
 
@@ -133,14 +151,18 @@ describe('<CreateProcessPageClient /> component', () => {
         renderPage();
         await userEvent.click(screen.getByTestId('submit'));
 
-        expect(trackAnalyticsSpy).toHaveBeenCalledWith('wizard_submit', {
-            flow: 'governance_designer',
-            setupMode: 'advanced',
-            stageCount: 1,
-        });
+        expect(trackAnalyticsSpy).toHaveBeenCalledWith(
+            'wizard_submit',
+            {
+                flow: 'governance_designer',
+                setupMode: 'advanced',
+                stageCount: 1,
+            },
+            daoPrivateProps,
+        );
         expect(open).toHaveBeenCalledWith(CreateDaoDialogId.PREPARE_PROCESS, {
             params: {
-                daoId: 'dao-id',
+                daoId,
                 pluginAddress: '0xPlugin',
                 values: processFormValues,
             },
@@ -158,5 +180,38 @@ describe('<CreateProcessPageClient /> component', () => {
             ),
         ).toBeInTheDocument();
         expect(screen.queryByTestId('submit')).not.toBeInTheDocument();
+    });
+    describe('not-found link back to the settings', () => {
+        const daoAddress = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+
+        beforeEach(() => {
+            useDaoPluginsSpy.mockReturnValue([]);
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: generateDao({
+                        address: daoAddress.toLowerCase(),
+                        network: Network.ETHEREUM_MAINNET,
+                    }),
+                }),
+            );
+        });
+
+        it('links to the settings of the DAO on a DAO route', () => {
+            renderPage();
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/dao/${Network.ETHEREUM_MAINNET}/${daoAddress.toLowerCase()}/settings`,
+            );
+        });
+
+        it('links to the settings of the workspace account inside a workspace', () => {
+            renderPage({ kind: 'workspace', ws: 'abc', scope: 'scope-id' });
+
+            expect(screen.getByRole('link')).toHaveAttribute(
+                'href',
+                `/account/${Network.ETHEREUM_MAINNET}/${daoAddress}/settings?ws=abc&scope=scope-id`,
+            );
+        });
     });
 });

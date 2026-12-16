@@ -1,4 +1,5 @@
 export {
+    type IWorkspaceMemberUrlOptions,
     type IWorkspaceUrlParams,
     scopeParam,
     type WorkspacePage,

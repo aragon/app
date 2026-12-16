@@ -12,6 +12,7 @@ import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils'
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import {
     generateWorkspaceAccount,
@@ -161,10 +162,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         });
         const account = generateWorkspaceAccount({
             type: WorkspaceAccountType.SAFE,
-            metadata: { name: 'Treasury Safe' },
         });
 
-        render(createTestComponent({ transaction, account }));
+        render(
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
+        );
 
         expect(
             screen.getByRole('button', {
@@ -279,14 +283,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             nonce: '21',
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {
@@ -306,14 +309,13 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             confirmationsRequired: 2,
         });
 
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
         render(
-            createTestComponent({
-                transaction,
-                account: generateWorkspaceAccount({
-                    type: WorkspaceAccountType.SAFE,
-                    metadata: { name: 'Treasury Safe' },
-                }),
-            }),
+            <AddressBookWrapper names={{ [account.address]: 'Treasury Safe' }}>
+                {createTestComponent({ transaction, account })}
+            </AddressBookWrapper>,
         );
 
         const header = screen.getByRole('button', {
@@ -613,7 +615,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState();
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -621,7 +623,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     transaction: { ...transaction, confirmations: 2 },
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -637,7 +639,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
             // The Safe sync drops the rival before the execution of the row is indexed.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -646,7 +648,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             const { rerender } = render(createTestComponent({ transaction }));
             await expandAndChangeSafeState('onRejectionSigned');
 
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             rerender(
@@ -655,12 +657,12 @@ describe('<WorkspaceTransactionListItem /> component', () => {
                     nonceRivalsState: '0xdef:1',
                 }),
             );
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
 
             // The rival leaving the list brings the row back to the state it was awaited from.
             rerender(createTestComponent({ transaction }));
-            act(() => jest.advanceTimersByTime(10_000));
+            act(() => jest.advanceTimersByTime(4000));
             expect(invalidateQueriesSpy).toHaveBeenCalledTimes(2);
         });
 
@@ -670,7 +672,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
             await expandAndChangeSafeState();
 
             act(() => jest.advanceTimersByTime(5 * 60_000));
-            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(24);
+            expect(invalidateQueriesSpy).toHaveBeenCalledTimes(60);
         });
     });
 });

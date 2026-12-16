@@ -28,6 +28,36 @@ export const coreCopy = {
     clipboard: {
         copy: 'Copy',
     },
+    hashOutput: {
+        // The popover title of a value. The kit does not know what kind of value it is.
+        title: 'Value',
+        // The popover title of a value that the caller's link shows as a transaction.
+        transactionTitle: 'Transaction',
+    },
+    addressOutput: {
+        looksLikeAddress: 'This name starts with 0x. Check the address below.',
+        invalidLabel: 'This name may not be safe. Check the address.',
+        addressLikeName: 'This name looks like an address. Check the address.',
+        sameNameAsYours: 'You saved this name for a different address. Check the address below.',
+        warning: 'Warning',
+        sourceWorkspace: 'Your workspace',
+        inWorkspace: (name: string) => `in ${name}`,
+        // Where a name comes from, after it: the resolver's DAO and ENS names, and the sources a caller gives.
+        nameSource: {
+            token: 'from token metadata',
+            contract: 'from verified contract',
+            ens: 'on ENS',
+            osx: 'from OSx metadata',
+            gauge: 'from gauge metadata',
+            profile: 'from Aragon profile',
+        },
+        showAddress: (parts: string[]) => `${parts.join(', ')}, show address`,
+        unnamedAddress: 'Unnamed address',
+        editName: 'Edit name',
+        copyAddress: 'Copy address',
+        openInExplorer: 'Open in block explorer',
+        copied: 'Copied',
+    },
 };
 
 export type CoreCopy = typeof coreCopy;

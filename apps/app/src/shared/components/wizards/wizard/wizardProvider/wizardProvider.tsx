@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { IUseStepperReturn } from '@/shared/hooks/useStepper';
+import type { IAnalyticsPrivateProps } from '@/shared/utils/analyticsUtils';
 import type { PlausibleAnalyticsProps } from '@/shared/utils/plausibleAnalyticsUtils';
 import type { IStepperStep } from '@/shared/utils/stepperUtils';
 
@@ -22,6 +23,10 @@ export interface IWizardAnalytics {
      * Low-cardinality, privacy-safe event properties shared by wizard events.
      */
     props?: PlausibleAnalyticsProps;
+    /**
+     * Account the wizard acts on, sent with wizard events to the events store only.
+     */
+    privateProps?: IAnalyticsPrivateProps;
 }
 
 export interface IWizardContext
@@ -55,3 +60,8 @@ export const useWizardContext = () => {
 
     return values;
 };
+
+/**
+ * Analytics metadata of the wizard around, if any: unlike `useWizardContext`, safe to call outside a wizard.
+ */
+export const useWizardAnalytics = () => useContext(wizardContext)?.analytics;

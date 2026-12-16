@@ -1,20 +1,16 @@
 'use client';
 
 import {
-    addressUtils,
+    AddressOutput,
     ChainEntityType,
     DateFormat,
     DefinitionList,
     formatterUtils,
     MemberAvatar,
+    useResolveAddressText,
 } from '@aragon/gov-ui-kit';
 import { useBlock } from 'wagmi';
-import {
-    ensRecordKeys,
-    useEnsAvatar,
-    useEnsName,
-    useEnsProfileRecords,
-} from '@/modules/ens';
+import { ensRecordKeys, useEnsName, useEnsProfileRecords } from '@/modules/ens';
 import { DaoList } from '@/modules/explore/components/daoList';
 import { useEfpStats } from '@/modules/governance/api/efpService';
 import { EfpCard } from '@/modules/governance/components/efpCard';
@@ -23,22 +19,20 @@ import {
     MemberLinksCard,
 } from '@/modules/governance/components/memberLinksCard';
 import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
-import {
-    type IWorkspaceUrlParams,
-    workspaceUrlUtils,
-} from '@/modules/workspace/utils/workspaceUrlUtils';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDao } from '@/shared/api/daoService';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { bigIntUtils } from '@/shared/utils/bigIntUtils';
-import { daoUtils } from '@/shared/utils/daoUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import EfpLogo from '../../../../assets/images/efp-logo.svg';
 import { type IMember, useMember } from '../../api/governanceService';
 import { DaoProposalList } from '../../components/daoProposalList';
 import { DelegationSection } from '../../components/delegationSection';
 import { VoteList } from '../../components/voteList';
+import { daoMembersPageFilterParam } from '../daoMembersPage';
 
 export interface IDaoMemberDetailsPageClientProps {
     /**
@@ -69,11 +63,6 @@ export interface IDaoMemberDetailsPageClientProps {
      * Network of the DAO.
      */
     network?: string;
-    /**
-     * Workspace selection of the page, set when the page runs inside a workspace. The breadcrumbs then lead to the
-     * workspace members instead of the DAO ones.
-     */
-    workspaceParams?: IWorkspaceUrlParams;
 }
 
 const memberProposalsCount = 3;
@@ -91,10 +80,10 @@ export const DaoMemberDetailsPageClient: React.FC<
         network,
         pluginAddress,
         tokenAddress,
-        workspaceParams,
     } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const efpParams = { urlParams: { address } };
     const { data: efpStats } = useEfpStats(efpParams);
@@ -104,7 +93,6 @@ export const DaoMemberDetailsPageClient: React.FC<
 
     const accountBreadcrumb = useWorkspaceAccountBreadcrumb({
         dao,
-        workspaceParams,
     });
 
     const memberUrlParams = { address };
@@ -175,10 +163,13 @@ export const DaoMemberDetailsPageClient: React.FC<
     );
 
     const { data: ensName } = useEnsName(address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
     const { data: ensRecords } = useEnsProfileRecords(ensName);
-    const { data: displayName } = useEnsName(address, {
-        stripAragonRegistrySuffix: true,
+    // The name of the member from the address book (ENS with the Aragon registry suffix stripped). The ENS name above,
+    // given only when its forward record points back to the address, keys the profile records: the address book has none.
+    // Without a name, the breadcrumb shows the short address and the title the full one.
+    const memberName = useResolveAddressText(address);
+    const title = useResolveAddressText(address, undefined, {
+        showCompleteAddress: true,
     });
     const memberLinks = {
         github: ensRecords?.[ensRecordKeys.github],
@@ -206,21 +197,20 @@ export const DaoMemberDetailsPageClient: React.FC<
     };
     const memberData = member ?? fallbackMember;
 
-    const truncatedAddress = addressUtils.truncateAddress(address);
-    const memberName = displayName ?? truncatedAddress;
-
     const addressUrl = buildEntityUrl({
         type: ChainEntityType.ADDRESS,
         id: address,
     });
 
-    const membersUrl =
-        workspaceParams == null
-            ? daoUtils.withMemberTab(
-                  daoUtils.getDaoUrl(dao, 'members'),
-                  memberSourceId,
-              )
-            : workspaceUrlUtils.getSectionUrl('members', workspaceParams);
+    // The members of the workspace selection inside a workspace, of the DAO on the member's body otherwise.
+    const membersUrl = workspaceUrlUtils.getDaoSectionUrl(
+        route,
+        'members',
+        dao,
+        route.kind === 'dao'
+            ? { [daoMembersPageFilterParam]: memberSourceId }
+            : undefined,
+    );
     const pageBreadcrumbs = [
         ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
@@ -264,17 +254,10 @@ export const DaoMemberDetailsPageClient: React.FC<
     return (
         <>
             <Page.Header
-                avatar={
-                    <MemberAvatar
-                        address={address}
-                        avatarSrc={ensAvatar ?? undefined}
-                        ensName={ensName ?? undefined}
-                        size="2xl"
-                    />
-                }
+                avatar={<MemberAvatar address={address} size="2xl" />}
                 breadcrumbs={pageBreadcrumbs}
                 description={ensRecords?.description ?? undefined}
-                title={displayName ?? address}
+                title={title}
             />
             <Page.Content>
                 <Page.Main>
@@ -325,30 +308,16 @@ export const DaoMemberDetailsPageClient: React.FC<
                     >
                         <DefinitionList.Container>
                             <DefinitionList.Item
-                                link={{
-                                    href: addressUrl,
-                                    isOnchainEntity: true,
-                                }}
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.address',
                                 )}
                             >
-                                {address}
+                                <AddressOutput
+                                    address={address}
+                                    href={addressUrl}
+                                    mode="address"
+                                />
                             </DefinitionList.Item>
-                            {ensName && addressUrl && (
-                                <DefinitionList.Item
-                                    copyValue={address}
-                                    link={{
-                                        href: addressUrl,
-                                        isOnchainEntity: true,
-                                    }}
-                                    term={t(
-                                        'app.governance.daoMemberDetailsPage.aside.details.ens',
-                                    )}
-                                >
-                                    {ensName}
-                                </DefinitionList.Item>
-                            )}
                             <DefinitionList.Item
                                 term={t(
                                     'app.governance.daoMemberDetailsPage.aside.details.firstActivity',

@@ -1,7 +1,13 @@
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { IDao } from '@/shared/api/daoService';
-import { daoUtils, type IDaoHeaderAction } from '@/shared/utils/daoUtils';
+import type { DaoRoute } from '@/shared/hooks/useDaoRoute';
+import type { IDaoHeaderAction } from '@/shared/utils/daoUtils';
 
-export const getActions = (dao: IDao): IDaoHeaderAction[] => [
+/**
+ * Actions of the page header. The internal ones lead to the lists of the DAO: its pages on a DAO route, the sections of
+ * the workspace, scoped to the DAO by the carried selection, inside a workspace.
+ */
+export const getActions = (dao: IDao, route: DaoRoute): IDaoHeaderAction[] => [
     {
         title: 'app.daos.cryptex.cryptexPageHeader.actions.getCtx.title',
         description:
@@ -13,14 +19,14 @@ export const getActions = (dao: IDao): IDaoHeaderAction[] => [
         title: 'app.daos.cryptex.cryptexPageHeader.actions.stake.title',
         description:
             'app.daos.cryptex.cryptexPageHeader.actions.stake.description',
-        href: daoUtils.getDaoUrl(dao, 'members') ?? '',
+        href: workspaceUrlUtils.getDaoSectionUrl(route, 'members', dao) ?? '',
         isExternal: false,
     },
     {
         title: 'app.daos.cryptex.cryptexPageHeader.actions.govern.title',
         description:
             'app.daos.cryptex.cryptexPageHeader.actions.govern.description',
-        href: daoUtils.getDaoUrl(dao, 'proposals') ?? '',
+        href: workspaceUrlUtils.getDaoSectionUrl(route, 'proposals', dao) ?? '',
         isExternal: false,
     },
 ];

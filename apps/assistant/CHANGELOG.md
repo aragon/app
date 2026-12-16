@@ -1,5 +1,11 @@
 # @aragon/assistant
 
+## 0.3.5
+
+### Patch Changes
+
+- [#1694](https://github.com/aragon/app/pull/1694) [`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Update dependencies (@linear/sdk 104, ai 7.1, hono 4.13.23, @hono/node-server 2.1.11)
+
 ## 0.3.4
 
 ### Patch Changes

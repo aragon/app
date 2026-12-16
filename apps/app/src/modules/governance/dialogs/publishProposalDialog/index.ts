@@ -4,6 +4,7 @@ export const PublishProposalDialog = dynamic(() =>
     import('./publishProposalDialog').then((mod) => mod.PublishProposalDialog),
 );
 export type {
+    IPrepareProposalActionContext,
     IProposalCreate,
     IProposalCreateAction,
     IPublishProposalDialogParams,

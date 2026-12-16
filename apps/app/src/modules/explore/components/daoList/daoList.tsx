@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressNetworkProvider,
     DaoDataListItem,
     DataListContainer,
     DataListFilter,
@@ -10,8 +11,10 @@ import {
     useDebouncedValue,
 } from '@aragon/gov-ui-kit';
 import { useState } from 'react';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { dataListUtils } from '@/shared/utils/dataListUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
@@ -45,6 +48,8 @@ export interface IDaoListProps {
 export const DaoList: React.FC<IDaoListProps> = (props) => {
     const { initialParams, memberParams, layoutClassNames, showSearch } = props;
     const { t } = useTranslations();
+    // Inside a workspace a DAO opens as an account of it, external when the workspace does not hold it.
+    const route = useDaoRoute();
 
     invariant(
         initialParams != null || memberParams != null,
@@ -130,17 +135,25 @@ export const DaoList: React.FC<IDaoListProps> = (props) => {
                 }
                 SkeletonElement={DaoDataListItem.Skeleton}
             >
+                {/* The list mixes networks: each DAO shows its address on its own network. */}
                 {daoList?.map((dao) => (
-                    <DaoDataListItem.Structure
-                        address={dao.address}
-                        description={dao.description}
-                        ens={daoUtils.getDaoEns(dao)}
-                        href={daoUtils.getDaoUrl(dao, 'dashboard')}
+                    <AddressNetworkProvider
+                        chainId={networkDefinitions[dao.network].id}
                         key={dao.id}
-                        logoSrc={ipfsUtils.cidToSrc(dao.avatar)}
-                        name={daoUtils.getDaoDisplayName(dao)}
-                        network={networkDefinitions[dao.network].name}
-                    />
+                    >
+                        <DaoDataListItem.Structure
+                            address={dao.address}
+                            description={dao.description}
+                            ens={daoUtils.getDaoEns(dao)}
+                            href={workspaceUrlUtils.getDaoOverviewUrl(
+                                route,
+                                dao,
+                            )}
+                            logoSrc={ipfsUtils.cidToSrc(dao.avatar)}
+                            name={daoUtils.getDaoDisplayName(dao)}
+                            network={networkDefinitions[dao.network].name}
+                        />
+                    </AddressNetworkProvider>
                 ))}
             </DataListContainer>
             <DataListPagination />

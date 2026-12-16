@@ -21,6 +21,10 @@ export interface IUseWorkspaceAssetListDataOptions {
      * cannot describe different selections.
      */
     isSingleAccount?: boolean;
+    /**
+     * Interval to read the assets again at, e.g. while a Safe of the selection is being synced. Off by default.
+     */
+    refetchInterval?: number | false;
 }
 
 /**
@@ -34,10 +38,10 @@ export const useWorkspaceAssetListData = (
 ) => {
     const { t } = useTranslations();
 
-    const { enabled, isSingleAccount } = options ?? {};
+    const { enabled, isSingleAccount, refetchInterval } = options ?? {};
 
     const { data, status, fetchStatus, isFetchingNextPage, fetchNextPage } =
-        useWorkspaceAssetList(params, { enabled });
+        useWorkspaceAssetList(params, { enabled, refetchInterval });
 
     const assetList: IWorkspaceAsset[] = [];
 

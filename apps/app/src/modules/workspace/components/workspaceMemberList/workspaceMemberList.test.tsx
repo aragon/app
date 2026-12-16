@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -251,9 +251,7 @@ describe('<WorkspaceMemberList /> component', () => {
         expect(tabs.map((tab) => tab.textContent)).toEqual([
             'app.workspace.workspaceMemberList.groupTab',
             'app.workspace.workspaceMemberList.pluginTab (dao=Only DAO,plugin=Body)',
-            workspaceUtils.getAccountLabel(
-                buildAccount(safeAddress, WorkspaceAccountType.SAFE),
-            ),
+            addressUtils.truncateAddress(safeAddress),
         ]);
     });
 
@@ -316,6 +314,11 @@ describe('<WorkspaceMemberList /> component', () => {
             interfaceType: PluginInterfaceType.TOKEN_VOTING,
             isBody: true,
         });
+        // A plugin belongs to one DAO, so the second DAO's token voting has an address of its own.
+        const secondTokenVoting = generateDaoPlugin({
+            ...tokenVoting,
+            address: '0xSecondTokenVoting',
+        });
         const process = generateDaoPlugin({
             address: '0xProcess',
             isProcess: true,
@@ -347,7 +350,7 @@ describe('<WorkspaceMemberList /> component', () => {
                           address: secondAddress,
                           network,
                           name: 'Second',
-                          plugins: [tokenVoting, hidden, linked],
+                          plugins: [secondTokenVoting, hidden, linked],
                           linkedAccounts: [
                               generateDao({ address: '0xLinkedAccount' }),
                           ],
@@ -384,7 +387,10 @@ describe('<WorkspaceMemberList /> component', () => {
                         { network, address: firstAddress },
                         { network, address: secondAddress },
                     ],
-                    filters: { network, governanceAddress: '0xTokenVoting' },
+                    filters: {
+                        network,
+                        governanceAddress: '0xSecondTokenVoting',
+                    },
                     pagination: { pageSize: 18 },
                 },
             }),

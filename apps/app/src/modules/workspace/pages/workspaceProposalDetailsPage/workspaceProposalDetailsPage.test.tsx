@@ -100,7 +100,7 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
         });
     });
 
-    it('hands the details page the workspace selection of the URL', async () => {
+    it('hands the details page the workspace route of the URL', async () => {
         const scope = `${Network.ETHEREUM_SEPOLIA}-${address}`;
         render(
             await createTestComponent({
@@ -109,16 +109,18 @@ describe('<WorkspaceProposalDetailsPage /> component', () => {
         );
 
         expect(detailsPageMock).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams: { ws: 'abc', scope } }),
+            expect.objectContaining({
+                route: { kind: 'workspace', ws: 'abc', scope },
+            }),
             undefined,
         );
     });
 
-    it('hands the details page an empty workspace selection on "All accounts" of the default workspace', async () => {
+    it('hands the details page a workspace route without selection on "All accounts" of the default workspace', async () => {
         render(await createTestComponent());
 
         expect(detailsPageMock).toHaveBeenCalledWith(
-            expect.objectContaining({ workspaceParams: {} }),
+            expect.objectContaining({ route: { kind: 'workspace' } }),
             undefined,
         );
     });

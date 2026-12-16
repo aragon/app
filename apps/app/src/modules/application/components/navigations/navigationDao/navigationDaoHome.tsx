@@ -37,10 +37,7 @@ export const NavigationDaoHome: React.FC<INavigationDaoHome> = (props) => {
                 <DaoAvatar name={daoDisplayName} size="lg" src={daoAvatar} />
                 {/* The cap sits on the name, so a roomier frame around it does not shorten it. */}
                 <p className="hidden max-w-37.5 grow truncate text-left type-control text-surface-primary md:block xl:max-w-49.5">
-                    <AddressOutput
-                        address={dao.address}
-                        label={daoName || undefined}
-                    />
+                    {daoName || <AddressOutput address={dao.address} />}
                 </p>
             </InteractiveAncestorContext.Provider>
         </button>

@@ -65,7 +65,6 @@ export const CrossChainControllerNestedActionsList: React.FC<
                             chainId={chainId}
                             // biome-ignore lint/suspicious/noArrayIndexKey: actions have no id and are never reordered
                             key={index}
-                            readOnly={true}
                         />
                     );
                 })}

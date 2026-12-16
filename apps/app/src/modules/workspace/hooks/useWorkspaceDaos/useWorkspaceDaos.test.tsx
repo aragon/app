@@ -1,12 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import * as useCurrentWorkspaceModule from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { daoOptions, daoService, Network } from '@/shared/api/daoService';
 import { generateDao, ReactQueryWrapper } from '@/shared/testUtils';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
+import { generateWorkspace } from '../../testUtils';
 import { useWorkspaceDaos } from './useWorkspaceDaos';
 
 describe('useWorkspaceDaos hook', () => {
@@ -56,13 +58,29 @@ describe('useWorkspaceDaos hook', () => {
         expect(result.current.daos).toEqual({ [daoAccount.id]: dao });
     });
 
-    it('overrides the DAO metadata with the workspace account metadata without mutating the cached DAO', async () => {
-        const metadata = {
-            name: 'Workspace name',
-            avatar: 'workspace-avatar',
-            description: 'Workspace description',
-        };
-        const account = generateAccount({ metadata });
+    it('shows your avatar and description of the DAO, keeps its own name, and leaves the cached DAO as it is', async () => {
+        const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
+        const account = generateAccount({
+            id: `${Network.ETHEREUM_MAINNET}-${address}`,
+            address,
+        });
+        const avatar = 'ipfs://QmX4q3fu1QkSfdVFUAmSUWziCmnXtitp2TVKLbrFVBcPvv';
+        const useCurrentWorkspaceSpy = jest
+            .spyOn(useCurrentWorkspaceModule, 'useCurrentWorkspace')
+            .mockReturnValue(
+                generateWorkspace({
+                    aliases: [
+                        {
+                            address,
+                            network: Network.ETHEREUM_MAINNET,
+                            name: 'Your name',
+                            avatar,
+                            description: 'Your description',
+                            updatedAt: 1,
+                        },
+                    ],
+                }),
+            );
         const dao = generateDao({
             id: account.id,
             name: 'Indexed name',
@@ -79,7 +97,8 @@ describe('useWorkspaceDaos hook', () => {
         await waitFor(() => expect(result.current.isPending).toBeFalsy());
         expect(result.current.daos[account.id]).toEqual({
             ...dao,
-            ...metadata,
+            avatar,
+            description: 'Your description',
         });
         expect(
             client.getQueryData(
@@ -92,5 +111,6 @@ describe('useWorkspaceDaos hook', () => {
                 description: 'Indexed description',
             }),
         );
+        useCurrentWorkspaceSpy.mockRestore();
     });
 });

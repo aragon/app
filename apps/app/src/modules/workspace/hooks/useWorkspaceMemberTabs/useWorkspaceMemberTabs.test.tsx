@@ -1,20 +1,17 @@
+import { addressUtils } from '@aragon/gov-ui-kit';
 import { renderHook } from '@testing-library/react';
 import { useSearchParams } from 'next/navigation';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
 import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
+import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import type { IWorkspaceAccountInfo } from '../../api/workspaceQueryService';
 import * as workspaceQueryServiceModule from '../../api/workspaceQueryService';
-import {
-    type IWorkspaceAccountInfo,
-    WorkspaceAccountInfoStatus,
-    WorkspaceAccountInfoType,
-} from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { workspaceUtils } from '../../utils/workspaceUtils';
 import type { IWorkspaceDaoPlugins } from '../useWorkspacePlugins';
 import * as useWorkspacePluginsModule from '../useWorkspacePlugins';
 import {
@@ -264,32 +261,31 @@ describe('useWorkspaceMemberTabs hook', () => {
         expect(result.current.hasTabs).toBeTruthy();
     });
 
-    // Same labelling as the account selector, so the tab and the option of one Safe never disagree.
-    it('labels a Safe tab as the account selector does', () => {
+    it('labels a Safe tab with the name the address book gives it', () => {
         const safeAccount = buildSafeAccount();
-        const safeInfo: IWorkspaceAccountInfo = {
-            network,
-            address: safeAddress,
-            type: WorkspaceAccountInfoType.SAFE,
-            status: WorkspaceAccountInfoStatus.AVAILABLE,
-            indexed: false,
-            name: 'Treasury',
-        };
-        mockAccountInfos([safeInfo]);
-        const { result } = renderTabs([buildAccount(daoAddress), safeAccount]);
+        const { result } = renderHook(
+            () =>
+                useWorkspaceMemberTabs({
+                    accounts: [buildAccount(daoAddress), safeAccount],
+                }),
+            {
+                wrapper: ({ children }) => (
+                    <AddressBookWrapper names={{ [safeAddress]: 'Treasury' }}>
+                        {children}
+                    </AddressBookWrapper>
+                ),
+            },
+        );
 
         expect(bodyTabs(result.current)[2].label).toEqual('Treasury');
-        expect(bodyTabs(result.current)[2].label).toEqual(
-            workspaceUtils.getAccountLabel(safeAccount, safeInfo),
-        );
     });
 
-    it('labels a Safe tab with its truncated address while its info is unknown', () => {
+    it('labels a Safe tab with its truncated address when it has no name', () => {
         const safeAccount = buildSafeAccount();
         const { result } = renderTabs([buildAccount(daoAddress), safeAccount]);
 
         expect(bodyTabs(result.current)[2].label).toEqual(
-            workspaceUtils.getAccountLabel(safeAccount),
+            addressUtils.truncateAddress(safeAddress),
         );
     });
 

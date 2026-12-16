@@ -8,6 +8,7 @@ import { GovernanceDialogId } from '@/modules/governance/constants/governanceDia
 import * as usePermissionCheckGuardModule from '@/modules/governance/hooks/usePermissionCheckGuard';
 import { daoService, type IDaoPlugin, Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -246,6 +247,7 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
 
     const createTestComponent = (
         props?: Partial<IWorkspaceProposalsPageClientProps>,
+        route: DaoRoute = { kind: 'workspace' },
     ) => {
         const completeProps: IWorkspaceProposalsPageClientProps = {
             pageSize: 10,
@@ -255,7 +257,9 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
         return (
             <GukModulesProvider>
                 <ReactQueryWrapper client={new QueryClient(queryClientConfig)}>
-                    <WorkspaceProposalsPageClient {...completeProps} />
+                    <DaoRouteContext.Provider value={route}>
+                        <WorkspaceProposalsPageClient {...completeProps} />
+                    </DaoRouteContext.Provider>
                 </ReactQueryWrapper>
             </GukModulesProvider>
         );
@@ -381,7 +385,13 @@ describe('<WorkspaceProposalsPageClient /> component', () => {
             });
         mockAccountScope();
         mockSearchParams(`ws=demo&scope=${daoAccount.id}`);
-        render(createTestComponent());
+        render(
+            createTestComponent(undefined, {
+                kind: 'workspace',
+                ws: 'demo',
+                scope: daoAccount.id,
+            }),
+        );
 
         await userEvent.click(
             await screen.findByRole('button', {

@@ -6,6 +6,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
+import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
 import { type IDaoPlugin, useDao } from '@/shared/api/daoService';
 import { TransactionType } from '@/shared/api/transactionService';
 import type { IDialogComponentProps } from '@/shared/components/dialogProvider';
@@ -15,8 +16,9 @@ import {
     TransactionDialogStep,
 } from '@/shared/components/transactionDialog';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { useStepper } from '@/shared/hooks/useStepper';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     GovernanceServiceKey,
     type IProposal,
@@ -83,6 +85,7 @@ export const VoteDialog: React.FC<IVoteDialogProps> = (props) => {
     const { location } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const router = useRouter();
 
     invariant(
@@ -138,11 +141,20 @@ export const VoteDialog: React.FC<IVoteDialogProps> = (props) => {
             analytics={{
                 flow: 'proposal_vote',
                 transactionTypeEvent: 'governance_proposal_vote',
+                privateProps: plausibleAnalyticsUtils.getPrivateProps({
+                    network: proposal.network,
+                    address: proposal.daoAddress,
+                }),
             }}
             description={t('app.governance.voteDialog.description')}
             indexingFallbackUrl={
                 slug != null
-                    ? daoUtils.getDaoUrl(dao, `proposals/${slug}`)
+                    ? proposalUrlUtils.getProposalUrl(
+                          route,
+                          proposal,
+                          dao,
+                          slug,
+                      )
                     : undefined
             }
             network={proposal.network}

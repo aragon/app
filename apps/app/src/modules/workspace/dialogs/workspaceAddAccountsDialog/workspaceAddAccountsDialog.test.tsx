@@ -1,10 +1,12 @@
 import { Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext, ReactQueryWrapper } from '@/shared/testUtils';
+import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import {
     type IWorkspace,
     type IWorkspaceAccount,
@@ -60,6 +62,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         'useWorkspaceCreateAccountDialog',
     );
     const openCreateAccountMock = jest.fn();
+    const updateOptionsSpy = jest.fn();
     const mockIncomplete = (isIncomplete: boolean) =>
         useSuggestionsSpy.mockReturnValue({
             suggestions: [],
@@ -76,7 +79,10 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         mockIncomplete(false);
         useCreateAccountDialogSpy.mockReturnValue(openCreateAccountMock);
         useDialogContextSpy.mockReturnValue(
-            generateDialogContext({ close: closeSpy }),
+            generateDialogContext({
+                close: closeSpy,
+                updateOptions: updateOptionsSpy,
+            }),
         );
         // Stands in for the selector: one button per selection it can report.
         selectSpy.mockImplementation(({ onChange }) => (
@@ -109,6 +115,7 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
         useSuggestionsSpy.mockReset();
         useCreateAccountDialogSpy.mockReset();
         openCreateAccountMock.mockReset();
+        updateOptionsSpy.mockReset();
         closeSpy.mockClear();
         localStorage.clear();
     });
@@ -124,9 +131,12 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
             ...props,
         };
 
+        // One client per render for both providers, so no test reads a workspace cached by another.
+        const queryClient = new QueryClient();
+
         return (
-            <ReactQueryWrapper>
-                <GukModulesProvider>
+            <ReactQueryWrapper client={queryClient}>
+                <GukModulesProvider queryClient={queryClient}>
                     <Dialog.Root open={true}>
                         <WorkspaceAddAccountsDialog {...completeProps} />
                     </Dialog.Root>
@@ -271,5 +281,144 @@ describe('<WorkspaceAddAccountsDialog /> component', () => {
             undefined,
         );
         expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('says a created account gets its own name when its address has your name for all networks, and adds both', async () => {
+        const created = buildAccount(
+            '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+        );
+        await workspaceService.upsertWorkspaceAlias({
+            urlParams: { id: workspace.id },
+            body: {
+                address: created.address,
+                name: 'Everywhere',
+                network: null,
+            },
+        });
+        render(createTestComponent());
+
+        await userEvent.click(
+            await screen.findByRole('button', {
+                name: 'app.workspace.workspaceAddAccountsDialog.action.createAccount',
+            }),
+        );
+        const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+        act(() => onCreated(created, { name: 'Ops Safe' }));
+
+        expect(
+            await screen.findByText(
+                /workspaceAddAccountsDialog\.secondName.*newName=Ops Safe.*oldName=Everywhere/,
+            ),
+        ).toBeInTheDocument();
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(closeSpy).toHaveBeenCalledWith('WORKSPACE_ADD_ACCOUNTS'),
+        );
+        const stored = await workspaceService.getWorkspace({
+            urlParams: { id: workspace.id },
+        });
+        expect(stored.accounts).toEqual([held, created]);
+        expect(
+            stored.aliases?.map(({ name, network }) => [name, network]),
+        ).toEqual([
+            ['Everywhere', null],
+            ['Ops Safe', Network.ETHEREUM_MAINNET],
+        ]);
+    });
+
+    it('closes once the accounts are added, opening no naming dialog for the Safes', async () => {
+        const openSpy = jest.fn();
+        useDialogContextSpy.mockReturnValue(
+            generateDialogContext({ open: openSpy, close: closeSpy }),
+        );
+        render(createTestComponent());
+
+        await userEvent.click(await screen.findByText('pick two'));
+        await userEvent.click(getAddButton());
+
+        await waitFor(() =>
+            expect(closeSpy).toHaveBeenCalledWith('WORKSPACE_ADD_ACCOUNTS'),
+        );
+        expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    describe('analytics', () => {
+        const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
+
+        const getSuccess = (
+            account: IWorkspaceAccount,
+            method: 'existing' | 'create',
+        ) => [
+            'account_add_success',
+            {
+                method,
+                accountType: account.type.toLowerCase(),
+                network: account.network,
+            },
+            {
+                targetNetwork: account.network,
+                targetAddress: account.address,
+                targetWorkspaceId: workspace.id,
+            },
+        ];
+
+        beforeEach(() => {
+            trackSpy.mockClear().mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            trackSpy.mockReset();
+        });
+
+        it('tracks the start of the adding, then each account added, created ones by their own method', async () => {
+            const created = buildAccount(
+                '0x9cE7B2b1F8a1A7d2dF0E43a4f7C2B1a3E5d6C7b8',
+            );
+            render(createTestComponent());
+
+            await userEvent.click(await screen.findByText('pick one'));
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: 'app.workspace.workspaceAddAccountsDialog.action.createAccount',
+                }),
+            );
+            const [{ onCreated }] = openCreateAccountMock.mock.calls[0];
+            act(() => onCreated(created));
+            await userEvent.click(getAddButton());
+            await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+
+            expect(trackSpy.mock.calls).toEqual([
+                ['account_add_start', { method: 'existing', count: 1 }],
+                getSuccess(first, 'existing'),
+                getSuccess(created, 'create'),
+            ]);
+        });
+
+        it('tracks only the accounts added before a failure, and the retry as a new start', async () => {
+            addWorkspaceAccountSpy
+                .mockResolvedValueOnce(workspace)
+                .mockRejectedValueOnce(new Error('storage'));
+            render(createTestComponent());
+
+            await userEvent.click(await screen.findByText('pick two'));
+            await userEvent.click(getAddButton());
+            await screen.findByText(
+                'app.workspace.workspaceAddAccountsDialog.error',
+            );
+
+            expect(trackSpy.mock.calls).toEqual([
+                ['account_add_start', { method: 'existing', count: 2 }],
+                getSuccess(first, 'existing'),
+            ]);
+
+            await userEvent.click(getAddButton());
+            await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+
+            expect(trackSpy.mock.calls.slice(2)).toEqual([
+                ['account_add_start', { method: 'existing', count: 1 }],
+                getSuccess(second, 'existing'),
+            ]);
+        });
     });
 });

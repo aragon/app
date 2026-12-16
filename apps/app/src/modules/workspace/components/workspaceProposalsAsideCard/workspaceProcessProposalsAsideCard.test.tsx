@@ -21,7 +21,7 @@ describe('<WorkspaceProcessProposalsAsideCard /> component', () => {
             accountId,
             id: 'multisig',
             uniqueId: `${Network.ETHEREUM_SEPOLIA}-0xMultisig-mul`,
-            label: 'Demo DAO · Multisig',
+            label: 'Demo DAO: Multisig',
             meta: plugin,
             props: {},
             ...tab,
@@ -68,7 +68,7 @@ describe('<WorkspaceProcessProposalsAsideCard /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.getByText('Demo DAO · Multisig (MUL)'),
+            screen.getByText('Demo DAO: Multisig (MUL)'),
         ).toBeInTheDocument();
     });
 
@@ -78,6 +78,6 @@ describe('<WorkspaceProcessProposalsAsideCard /> component', () => {
         });
         render(createTestComponent({ tab }));
 
-        expect(screen.getByText('Demo DAO · Multisig')).toBeInTheDocument();
+        expect(screen.getByText('Demo DAO: Multisig')).toBeInTheDocument();
     });
 });

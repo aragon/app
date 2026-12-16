@@ -1,13 +1,17 @@
 'use client';
 
 import {
+    AddressOutput,
     AvatarIcon,
+    addressName,
     Card,
     ChainEntityType,
     DataList,
     DefinitionList,
     IconType,
 } from '@aragon/gov-ui-kit';
+import { useWorkspaceAccountBreadcrumb } from '@/modules/workspace/hooks/useWorkspaceAccountBreadcrumb';
+import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import {
     type IDaoPolicy,
     type Network,
@@ -18,7 +22,7 @@ import {
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import { DaoPluginInfoMetadata } from '../../components/daoPluginInfo/daoPluginInfoMetadata';
 import { DaoPolicyDetailsInfo } from '../../components/daoPolicyDetailsInfo';
 import { daoPolicyDetailsClientUtils } from './daoPolicyDetailsClientUtils';
@@ -40,6 +44,7 @@ export const DaoPolicyDetailsPageClient: React.FC<
     const { address, daoId } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
 
     const daoUrlParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoUrlParams });
@@ -60,6 +65,8 @@ export const DaoPolicyDetailsPageClient: React.FC<
         (p) => p.address.toLowerCase() === address.toLowerCase(),
     );
 
+    const accountBreadcrumb = useWorkspaceAccountBreadcrumb({ dao });
+
     if (!policy || !dao) {
         return null;
     }
@@ -68,8 +75,9 @@ export const DaoPolicyDetailsPageClient: React.FC<
     const policyKey = policy.policyKey?.toUpperCase();
 
     const pageBreadcrumbs = [
+        ...(accountBreadcrumb == null ? [] : [accountBreadcrumb]),
         {
-            href: daoUtils.getDaoUrl(dao, 'settings'),
+            href: workspaceUrlUtils.getDaoAccountUrl(route, dao, 'settings'),
             label: t(
                 'app.settings.daoPolicyDetailsPage.header.breadcrumb.settings',
             ),
@@ -120,39 +128,34 @@ export const DaoPolicyDetailsPageClient: React.FC<
                     >
                         <Card className="px-inset-surface-wide py-inset-surface-flat">
                             <DefinitionList.Container>
-                                {policySettings.map((setting) => {
-                                    const addressLink =
-                                        setting.address != null
-                                            ? getAddressLink(setting.address)
-                                            : undefined;
-
-                                    return (
-                                        <DefinitionList.Item
-                                            copyValue={setting.copyValue}
-                                            description={setting.description}
-                                            key={setting.term}
-                                            link={
-                                                addressLink != null
-                                                    ? {
-                                                          ...setting.link,
-                                                          href:
-                                                              setting.link
-                                                                  ?.href ??
-                                                              addressLink,
-                                                          isExternal:
-                                                              setting.link
-                                                                  ?.isExternal ??
-                                                              true,
-                                                          isOnchainEntity: true,
-                                                      }
-                                                    : setting.link
-                                            }
-                                            term={setting.term}
-                                        >
-                                            {setting.value}
-                                        </DefinitionList.Item>
-                                    );
-                                })}
+                                {policySettings.map((setting) => (
+                                    <DefinitionList.Item
+                                        description={setting.description}
+                                        key={setting.term}
+                                        term={setting.term}
+                                    >
+                                        {setting.address == null ? (
+                                            setting.value
+                                        ) : (
+                                            <AddressOutput
+                                                address={setting.address}
+                                                href={getAddressLink(
+                                                    setting.address,
+                                                )}
+                                                // Only the source row names its address: the DAO's own name.
+                                                name={
+                                                    setting.value ===
+                                                    setting.address
+                                                        ? undefined
+                                                        : addressName(
+                                                              setting.value,
+                                                              'osx',
+                                                          )
+                                                }
+                                            />
+                                        )}
+                                    </DefinitionList.Item>
+                                ))}
                             </DefinitionList.Container>
                         </Card>
                         {isMultiDispatch && subRouterPolicies.length > 0 && (
@@ -208,10 +211,12 @@ const SubRouterCard: React.FC<ISubRouterCardProps> = (props) => {
     const { policy, index, total, dao } = props;
 
     const { t } = useTranslations();
+    const route = useDaoRoute();
     const policyName = daoPolicyDetailsClientUtils.getPolicyName(policy, t);
     const policyKey = policy.policyKey?.toUpperCase();
 
-    const href = daoUtils.getDaoUrl(
+    const href = workspaceUrlUtils.getDaoAccountUrl(
+        route,
         dao,
         `settings/automations/${policy.address}`,
     );

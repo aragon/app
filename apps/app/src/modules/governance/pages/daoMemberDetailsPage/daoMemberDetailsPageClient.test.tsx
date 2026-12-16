@@ -1,14 +1,13 @@
 import {
+    AddressResolutionProvider,
+    addressEntryKey,
     addressUtils,
-    clipboardUtils,
     DateFormat,
     formatterUtils,
     GukModulesProvider,
-    IconType,
 } from '@aragon/gov-ui-kit';
 import type * as ReactQuery from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
 import * as wagmi from 'wagmi';
 import * as ensModule from '@/modules/ens';
 import { ensRecordKeys } from '@/modules/ens';
@@ -18,6 +17,7 @@ import * as UseWorkspaceAccountBreadcrumb from '@/modules/workspace/hooks/useWor
 import * as daoService from '@/shared/api/daoService';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import { FeatureFlagsProvider } from '@/shared/components/featureFlagsProvider';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
@@ -27,6 +27,7 @@ import {
 import { networkUtils } from '@/shared/utils/networkUtils';
 import { timeUtils } from '@/test/utils';
 import * as governanceService from '../../api/governanceService';
+import * as daoProposalListModule from '../../components/daoProposalList';
 import { VoteList } from '../../components/voteList';
 import { generateMember } from '../../testUtils';
 import {
@@ -56,11 +57,9 @@ jest.mock('@/modules/governance/components/voteList', () => ({
 describe('<DaoMemberDetailsPageClient /> component', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useMemberSpy = jest.spyOn(governanceService, 'useMember');
-    const clipboardCopySpy = jest.spyOn(clipboardUtils, 'copy');
     const useEfpStatsSpy = jest.spyOn(efpService, 'useEfpStats');
     const useBlockSpy = jest.spyOn(wagmi, 'useBlock');
     const useEnsNameSpy = jest.spyOn(ensModule, 'useEnsName');
-    const useEnsAvatarSpy = jest.spyOn(ensModule, 'useEnsAvatar');
     const useEnsProfileRecordsSpy = jest.spyOn(
         ensModule,
         'useEnsProfileRecords',
@@ -68,6 +67,10 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     const useWorkspaceAccountBreadcrumbSpy = jest.spyOn(
         UseWorkspaceAccountBreadcrumb,
         'useWorkspaceAccountBreadcrumb',
+    );
+    const daoProposalListSpy = jest.spyOn(
+        daoProposalListModule,
+        'DaoProposalList',
     );
 
     const defaultPlugin = generateDaoPlugin({
@@ -77,6 +80,9 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
     beforeEach(() => {
         useWorkspaceAccountBreadcrumbSpy.mockReturnValue(undefined);
+        daoProposalListSpy.mockReturnValue(
+            <div data-testid="proposal-list-mock" />,
+        );
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateDao({ plugins: [defaultPlugin] }),
@@ -95,10 +101,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             data: null,
             isLoading: false,
         } as ReturnType<typeof ensModule.useEnsName>);
-        useEnsAvatarSpy.mockReturnValue({
-            data: null,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsAvatar>);
         useEnsProfileRecordsSpy.mockReturnValue({
             data: {},
             isLoading: false,
@@ -108,18 +110,20 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
     afterEach(() => {
         useDaoSpy.mockReset();
         useMemberSpy.mockReset();
-        clipboardCopySpy.mockReset();
         useEfpStatsSpy.mockReset();
         useBlockSpy.mockReset();
         useEnsNameSpy.mockReset();
-        useEnsAvatarSpy.mockReset();
         useEnsProfileRecordsSpy.mockReset();
         useWorkspaceAccountBreadcrumbSpy.mockReset();
+        daoProposalListSpy.mockReset();
         (DaoList as jest.Mock).mockClear();
     });
 
+    // The page reads its route from `route`; the member's name comes from the address book: `name` is what it holds for the member's address.
     const createTestComponent = (
         props?: Partial<IDaoMemberDetailsPageClientProps>,
+        route: DaoRoute = { kind: 'dao' },
+        name?: string,
     ) => {
         const completeProps: IDaoMemberDetailsPageClientProps = {
             daoId: 'dao-id',
@@ -127,12 +131,26 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
             pluginAddress: defaultPlugin.address,
             ...props,
         };
+        const entries = new Map(
+            name == null
+                ? []
+                : [
+                      [
+                          addressEntryKey(completeProps.address, 0),
+                          [{ label: name, source: 'ens' as const }],
+                      ],
+                  ],
+        );
 
         return (
             <GukModulesProvider>
-                <FeatureFlagsProvider>
-                    <DaoMemberDetailsPageClient {...completeProps} />
-                </FeatureFlagsProvider>
+                <AddressResolutionProvider entries={entries}>
+                    <FeatureFlagsProvider>
+                        <DaoRouteContext.Provider value={route}>
+                            <DaoMemberDetailsPageClient {...completeProps} />
+                        </DaoRouteContext.Provider>
+                    </FeatureFlagsProvider>
+                </AddressResolutionProvider>
             </GukModulesProvider>
         );
     };
@@ -162,11 +180,15 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         } as ReturnType<typeof ensModule.useEnsName>);
 
         render(
-            createTestComponent({
-                address,
-                daoId: dao.id,
-                pluginAddress: plugin.address,
-            }),
+            createTestComponent(
+                {
+                    address,
+                    daoId: dao.id,
+                    pluginAddress: plugin.address,
+                },
+                undefined,
+                ens,
+            ),
         );
 
         expect(useMemberSpy).toHaveBeenCalledWith({
@@ -197,38 +219,12 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('copies the member address from address and ENS rows', async () => {
-        const ens = 'member.eth';
-        const address = '0x1234567890123456789012345678901234567890';
-        const member = generateMember({ address });
-        useMemberSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: member }),
-        );
-        useEnsNameSpy.mockReturnValue({
-            data: ens,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
-        render(createTestComponent({ address }));
-        const clipboards = screen.getAllByTestId(IconType.COPY);
-        expect(clipboards.length).toBe(2);
-        await userEvent.click(clipboards[0]);
-        expect(clipboardCopySpy).toHaveBeenCalledWith(address);
-        await userEvent.click(clipboards[1]);
-        expect(clipboardCopySpy).toHaveBeenCalledTimes(2);
-        expect(clipboardCopySpy).toHaveBeenLastCalledWith(address);
-    });
-
     it('renders the member information', () => {
-        const ens = 'member.eth';
         const address = '0x1234567890123456789012345678901234567890';
         const member = generateMember({ address });
         useMemberSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: member }),
         );
-        useEnsNameSpy.mockReturnValue({
-            data: ens,
-            isLoading: false,
-        } as ReturnType<typeof ensModule.useEnsName>);
         render(createTestComponent({ address }));
 
         expect(
@@ -244,16 +240,6 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
         expect(memberAddressLink).toBeInTheDocument();
         expect(memberAddressLink).toHaveAttribute(
-            'href',
-            expect.stringMatching(member.address),
-        );
-
-        expect(
-            screen.getByText(/daoMemberDetailsPage.aside.details.ens/),
-        ).toBeInTheDocument();
-        const memberEnsLink = screen.getByRole('link', { name: ens });
-        expect(memberEnsLink).toBeInTheDocument();
-        expect(memberEnsLink).toHaveAttribute(
             'href',
             expect.stringMatching(member.address),
         );
@@ -283,16 +269,15 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
     it('links the members breadcrumb to the workspace members of the unchanged selection inside a workspace', () => {
         const dao = generateDao({ plugins: [defaultPlugin] });
-        const workspaceParams = { ws: 'workspace-id' };
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: dao }),
         );
 
         render(
-            createTestComponent({
-                memberSourceId: 'multisig',
-                workspaceParams,
-            }),
+            createTestComponent(
+                { memberSourceId: 'multisig' },
+                { kind: 'workspace', ws: 'workspace-id' },
+            ),
         );
 
         const membersLink = screen.getByRole('link', {
@@ -301,10 +286,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         expect(membersLink.getAttribute('href')).toEqual(
             '/members?ws=workspace-id',
         );
-        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({
-            dao,
-            workspaceParams,
-        });
+        expect(useWorkspaceAccountBreadcrumbSpy).toHaveBeenCalledWith({ dao });
     });
 
     it('leads the breadcrumbs with the account breadcrumb of the workspace when set', () => {
@@ -314,7 +296,7 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         };
         useWorkspaceAccountBreadcrumbSpy.mockReturnValue(accountBreadcrumb);
 
-        render(createTestComponent({ workspaceParams: {} }));
+        render(createTestComponent(undefined, { kind: 'workspace' }));
 
         const links = within(screen.getByRole('navigation')).getAllByRole(
             'link',
@@ -334,31 +316,47 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('shows the shortened aragon name in the header but keeps the full ENS in the aside', () => {
+    it('never shows a name read from a reverse record alone, which the address may not own', () => {
         const address = '0x1234567890123456789012345678901234567890';
         useMemberSpy.mockReturnValue(
             generateReactQueryResultSuccess({
                 data: generateMember({ address }),
             }),
         );
-        useEnsNameSpy.mockImplementation(
-            (_address, options) =>
-                ({
-                    data: options?.stripAragonRegistrySuffix
-                        ? 'alice'
-                        : 'alice.aragon.eth',
-                    isLoading: false,
-                }) as ReturnType<typeof ensModule.useEnsName>,
-        );
+        // The page never shows a name taken from the reverse record.
+        useEnsNameSpy.mockReturnValue({
+            data: 'vitalik.eth',
+            isLoading: false,
+        } as ReturnType<typeof ensModule.useEnsName>);
 
         render(createTestComponent({ address }));
+
+        expect(screen.queryByText(/vitalik\.eth/)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/daoMemberDetailsPage\.aside\.details\.ens/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows the shortened aragon name in the header, and the address in the aside', () => {
+        const address = '0x1234567890123456789012345678901234567890';
+        useMemberSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateMember({ address }),
+            }),
+        );
+        // The address book holds the name with the suffix stripped (see `resolveAddress`); the aside reads the full
+        // ENS name itself.
+        useEnsNameSpy.mockReturnValue({
+            data: 'alice.aragon.eth',
+            isLoading: false,
+        } as ReturnType<typeof ensModule.useEnsName>);
+
+        render(createTestComponent({ address }, undefined, 'alice'));
 
         expect(
             screen.getByRole('heading', { level: 1, name: 'alice' }),
         ).toBeInTheDocument();
-        expect(
-            screen.getByRole('link', { name: 'alice.aragon.eth' }),
-        ).toBeInTheDocument();
+        expect(screen.queryByText('alice.aragon.eth')).not.toBeInTheDocument();
     });
 
     it('renders bio and ENS links when records are present', () => {
@@ -563,6 +561,24 @@ describe('<DaoMemberDetailsPageClient /> component', () => {
 
         expect(VoteList).toHaveBeenCalledWith(
             expect.objectContaining({ defaultPluginId: 'x' }),
+            undefined,
+        );
+    });
+    it('leaves the route to the lists, which read it themselves inside a workspace', () => {
+        (VoteList as jest.Mock).mockClear();
+
+        render(
+            createTestComponent(undefined, {
+                kind: 'workspace',
+                ws: 'workspace-id',
+                scope: 'scope-id',
+            }),
+        );
+
+        expect(VoteList).toHaveBeenCalledWith(
+            expect.not.objectContaining({
+                workspaceParams: expect.anything(),
+            }),
             undefined,
         );
     });

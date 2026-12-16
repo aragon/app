@@ -7,6 +7,7 @@ import {
     DateFormat,
     DefinitionList,
     formatterUtils,
+    HashOutput,
     type IProposalAction,
     type IProposalActionComponentProps,
     NumberFormat,
@@ -15,6 +16,7 @@ import { formatUnits, type Hex, zeroAddress, zeroHash } from 'viem';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm';
 import { useDao } from '@/shared/api/daoService';
 import { ResourceLink } from '@/shared/components/resourceLink';
+import { TokenOutput } from '@/shared/components/tokenOutput';
 import {
     type TranslationFunction,
     useTranslations,
@@ -185,13 +187,16 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 </DefinitionList.Item>
             )}
             <DefinitionList.Item
-                copyValue={tokenSymbol ? payoutTokenAddress : undefined}
-                link={{ href: payoutTokenLink, isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.assetTerm',
                 )}
             >
-                {tokenSymbol ?? payoutTokenAddress}
+                <TokenOutput
+                    address={payoutTokenAddress}
+                    href={payoutTokenLink}
+                    network={dao?.network}
+                    symbol={tokenSymbol}
+                />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(
@@ -201,12 +206,11 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                 {t(payoutTypeKey)}
             </DefinitionList.Item>
             <DefinitionList.Item
-                link={{ isOnchainEntity: true }}
                 term={t(
                     'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.merkleRootTerm',
                 )}
             >
-                {merkleRoot}
+                <HashOutput value={merkleRoot} />
             </DefinitionList.Item>
             <DefinitionList.Item
                 term={t(

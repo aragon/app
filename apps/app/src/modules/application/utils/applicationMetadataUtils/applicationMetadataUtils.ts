@@ -15,11 +15,16 @@ export interface IGenerateDaoMetadataParams {
      * Path parameters of DAO pages.
      */
     params: Promise<IDaoPageParams>;
+    /**
+     * Name of the page within the DAO, titling the card `{DAO name} | {page}`. The DAO name alone when not set.
+     */
+    pageName?: string;
 }
 
 class ApplicationMetadataUtils {
     generateDaoMetadata = async ({
         params,
+        pageName,
     }: IGenerateDaoMetadataParams): Promise<Metadata> => {
         try {
             const daoPageParams = await params;
@@ -54,7 +59,8 @@ class ApplicationMetadataUtils {
             const dao = await daoService.getDao({ urlParams: { id: daoId } });
 
             const image = ipfsUtils.cidToSrc(dao.avatar);
-            const title = dao.name;
+            const title =
+                pageName != null ? `${dao.name} | ${pageName}` : dao.name;
             const description = dao.description;
             const siteName = `${dao.name} | Governed on Aragon`;
 

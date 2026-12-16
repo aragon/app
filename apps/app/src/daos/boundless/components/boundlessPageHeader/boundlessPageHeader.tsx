@@ -1,12 +1,13 @@
 'use client';
 
+import { useResolveAddressText } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import { useMemo } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
-import { useEnsName } from '@/modules/ens';
 import { Carousel } from '@/shared/components/carousel';
 import { Container } from '@/shared/components/container';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import type { IDaoPageHeaderProps } from '@/shared/utils/daoUtils';
 import { getActions } from '../../constants/actions';
 import { BoundlessActionItem } from './boundlessActionItem';
@@ -18,10 +19,12 @@ export const BoundlessPageHeader: React.FC<IBoundlessPageHeaderProps> = (
 ) => {
     const { dao, className, ...otherProps } = props;
     const { address } = useWalletAccount();
-    const { data: ensName } = useEnsName(address);
+    // The address book or ENS name of the user, else the short address; empty with no wallet connected.
+    const userName = useResolveAddressText(address);
 
     const { t } = useTranslations();
-    const actions = useMemo(() => getActions(dao), [dao]);
+    const route = useDaoRoute();
+    const actions = useMemo(() => getActions(dao, route), [dao, route]);
 
     return (
         <header
@@ -47,8 +50,8 @@ export const BoundlessPageHeader: React.FC<IBoundlessPageHeaderProps> = (
                 <div className="flex max-w-[720px] flex-col gap-related--6-12 text-center md:text-left">
                     <p className="type-display text-[#000000]">
                         {t('app.daos.boundless.boundlessPageHeader.welcome')}{' '}
-                        {ensName && (
-                            <span className="text-[#537263]">{ensName}</span>
+                        {userName && (
+                            <span className="text-[#537263]">{userName}</span>
                         )}
                         <br />
                         {t('app.daos.boundless.boundlessPageHeader.to')}

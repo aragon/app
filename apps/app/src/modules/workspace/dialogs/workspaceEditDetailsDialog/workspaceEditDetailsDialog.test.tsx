@@ -152,6 +152,37 @@ describe('<WorkspaceEditDetailsDialog /> component', () => {
         expect(closeSpy).not.toHaveBeenCalled();
     });
 
+    it('says on the name field that another workspace has the name, and stays open', async () => {
+        await workspaceService.createWorkspace({
+            body: {
+                name: 'Ops',
+                description: '',
+                avatar: null,
+                links: [],
+                accounts: [],
+                targets: [],
+            },
+        });
+        render(createTestComponent());
+
+        const nameInput = await getNameInput();
+        await userEvent.clear(nameInput);
+        await userEvent.type(nameInput, ' ops ');
+        await userEvent.click(getSaveButton());
+
+        expect(
+            await screen.findByText(
+                'app.workspace.workspaceEditDetailsDialog.error.nameTaken',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(
+                'app.workspace.workspaceEditDetailsDialog.error.title',
+            ),
+        ).not.toBeInTheDocument();
+        expect(closeSpy).not.toHaveBeenCalled();
+    });
+
     it('disables saving while the avatar is being uploaded', async () => {
         const useResolveWorkspaceAvatarSpy = jest
             .spyOn(useResolveWorkspaceAvatarModule, 'useResolveWorkspaceAvatar')

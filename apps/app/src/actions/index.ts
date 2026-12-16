@@ -7,6 +7,8 @@ import { gaugeRegistrarDialogsDefinitions } from './gaugeRegistrar/constants/gau
 import { initGaugeVoterActionViews } from './gaugeVoter';
 import { gaugeVoterDialogsDefinitions } from './gaugeVoter/constants/gaugeVoterDialogsDefinitions';
 import { initMultisigActionViews } from './multisig';
+import { initSafeActionViews } from './safe';
+import { safeActionDialogsDefinitions } from './safe/constants/safeActionDialogsDefinitions';
 import { initTokenActionViews } from './token';
 
 export const initActionViewRegistry = () => {
@@ -16,6 +18,7 @@ export const initActionViewRegistry = () => {
     initGaugeVoterActionViews();
     initCapitalDistributorActionViews();
     initMultisigActionViews();
+    initSafeActionViews();
     initTokenActionViews();
 };
 
@@ -23,4 +26,5 @@ export const actionsDialogsDefinitions = {
     ...gaugeRegistrarDialogsDefinitions,
     ...gaugeVoterDialogsDefinitions,
     ...capitalDistributorDialogsDefinitions,
+    ...safeActionDialogsDefinitions,
 };

@@ -43,6 +43,8 @@ export const WorkspaceTransactionsAsideCard: React.FC<
 > = (props) => {
     const { accounts, activeOption, pageSize } = props;
 
+    const label = activeOption?.label ?? '';
+
     const { isEnabled } = useFeatureFlags();
     const isAutomationEnabled = isEnabled('capitalFlowAutomation');
 
@@ -52,7 +54,7 @@ export const WorkspaceTransactionsAsideCard: React.FC<
                 <>
                     <WorkspaceDaoTransactionsAsideCard
                         account={activeOption.account}
-                        label={activeOption.label}
+                        label={label}
                         pageSize={pageSize}
                     />
                     {isAutomationEnabled && (
@@ -67,7 +69,7 @@ export const WorkspaceTransactionsAsideCard: React.FC<
             return (
                 <WorkspaceSafeTransactionsAsideCard
                     account={activeOption.account}
-                    label={activeOption.label}
+                    label={label}
                     pageSize={pageSize}
                 />
             );

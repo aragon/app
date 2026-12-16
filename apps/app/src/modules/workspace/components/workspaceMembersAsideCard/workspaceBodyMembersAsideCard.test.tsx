@@ -28,7 +28,7 @@ describe('<WorkspaceBodyMembersAsideCard /> component', () => {
             accountId,
             id: 'multisig',
             uniqueId: `${Network.ETHEREUM_SEPOLIA}-0xMultisig-mul`,
-            label: 'Demo DAO · Multisig',
+            label: 'Demo DAO: Multisig',
             meta: plugin,
             props: {},
             ...tab,
@@ -85,6 +85,6 @@ describe('<WorkspaceBodyMembersAsideCard /> component', () => {
     it('titles the card with the tab label', () => {
         render(createTestComponent());
 
-        expect(screen.getByText('Demo DAO · Multisig')).toBeInTheDocument();
+        expect(screen.getByText('Demo DAO: Multisig')).toBeInTheDocument();
     });
 });

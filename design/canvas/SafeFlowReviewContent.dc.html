@@ -57,7 +57,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
               <span class="sf-call__name">{{tx.fn}}</span>
             </div>
-            <span class="sf-muted">To {{toShort}} · {{tx.value}} wei</span>
+            <span class="sf-muted">To {{toShort}}, {{tx.value}} wei</span>
             <span class="sf-mono">{{tx.data}}</span>
           </li>
         </ol>

@@ -93,6 +93,10 @@ export class ProxyBackendUtils {
         const body =
             method.toUpperCase() === 'POST' ? await request.text() : undefined;
 
+        // Keep the client IP headers Vercel sets (`x-vercel-forwarded-for`, `x-forwarded-for`): the backend
+        // counts per-IP limits on them, e.g. new Safe registrations from /v2/workspaces/track. It reads
+        // `x-vercel-forwarded-for` first and falls back to the left-most `x-forwarded-for` entry; without
+        // either, every user shares a single limit.
         const processedHeaders = new Headers(headers);
 
         for (const header of this.hopByHopHeaders) {

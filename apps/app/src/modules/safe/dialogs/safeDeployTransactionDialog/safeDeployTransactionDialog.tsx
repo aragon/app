@@ -269,8 +269,10 @@ export const SafeDeployTransactionDialog: React.FC<
             }}
             title={t(`${translationKey}.title`)}
         >
+            {/* The predicted address does not exist yet: nothing to name or explore, so no popover. */}
             <DaoDataListItem.Structure
                 address={predictedAddress}
+                addressPopover={false}
                 description={description}
                 logoSrc={avatar?.url ?? safeWallet.src}
                 name={name}

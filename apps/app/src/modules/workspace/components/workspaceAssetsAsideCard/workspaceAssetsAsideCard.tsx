@@ -31,12 +31,14 @@ export const WorkspaceAssetsAsideCard: React.FC<
 > = (props) => {
     const { activeOption, metadata } = props;
 
+    const label = activeOption?.label ?? '';
+
     switch (activeOption?.account?.type) {
         case WorkspaceAccountType.DAO:
             return (
                 <WorkspaceDaoAssetsAsideCard
                     account={activeOption.account}
-                    label={activeOption.label}
+                    label={label}
                     metadata={metadata}
                 />
             );
@@ -44,7 +46,7 @@ export const WorkspaceAssetsAsideCard: React.FC<
             return (
                 <WorkspaceSafeAssetsAsideCard
                     account={activeOption.account}
-                    label={activeOption.label}
+                    label={label}
                     metadata={metadata}
                 />
             );

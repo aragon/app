@@ -98,7 +98,8 @@ body{margin:0}
 // decides which rows render. Rows are written out one by one at the start of the line, each in its own <sc-if> (a false
 // <sc-if> renders nothing, a true one is one child): the kit's pagination counts the list's direct children, so the
 // "x of y" text follows the filter (a loop or indentation would break the count, see BRIEF.md pitfall 3).
-// Clicking an execution row opens the transaction detail dialog (DaoTransactionDetailDialog); a deposit or withdrawal row
+// An execution row expands in place to its details, as the workspace list does (the app's own DAO transactions page still
+// opens a detail dialog there, which is not prototyped); a deposit or withdrawal row
 // is a link to the block explorer, as in the app. Transaction dates are absolute, so they are fixed local times copied
 // from the reference. "Last activity" is relative to now, so it is an offset from now: "2 days ago" on any day.
 class Component extends DCLogic {

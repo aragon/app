@@ -80,7 +80,31 @@ describe('<NavigationUserMenu /> component', () => {
         expect(
             menu.getByText(addressUtils.truncateAddress(address)),
         ).toBeInTheDocument();
+        // The connected wallet opens no popover inside the menu.
+        expect(
+            screen.getByRole('menu').querySelector('[data-address-trigger]'),
+        ).toBeNull();
     });
+
+    it.each([
+        ['with a name', 'vitalik.eth'],
+        ['without a name', undefined],
+    ])(
+        'copies the full address of the wallet %s from the button beside it',
+        async (_, displayName) => {
+            const user = userEvent.setup();
+            mockConnectedUser({ displayName });
+            render(createTestComponent());
+            await user.click(screen.getByRole('button', { name: 'trigger' }));
+
+            await user.click(
+                within(screen.getByRole('menu')).getByRole('button', {
+                    name: 'Copy',
+                }),
+            );
+            expect(await navigator.clipboard.readText()).toBe(address);
+        },
+    );
 
     it('shows the address alone for a wallet without a name', async () => {
         render(createTestComponent());
@@ -91,6 +115,9 @@ describe('<NavigationUserMenu /> component', () => {
                 addressUtils.truncateAddress(address),
             ),
         ).toHaveLength(1);
+        expect(
+            screen.getByRole('menu').querySelector('[data-address-trigger]'),
+        ).toBeNull();
     });
 
     it('links the To do item to the page of the current scope with the count waiting', async () => {
@@ -175,7 +202,8 @@ describe('<NavigationUserMenu /> component', () => {
             await user.keyboard('{Enter}');
         };
 
-        it('moves through the explorer link, the copy button and the menu items with Tab and Shift+Tab', async () => {
+        // The address is a link to the explorer with a copy button beside it, and no popover.
+        it('moves through the explorer link and the menu items with Tab and Shift+Tab', async () => {
             const user = userEvent.setup();
             mockConnectedUser({ profileMode: 'edit' });
             render(createTestComponent());
@@ -198,20 +226,6 @@ describe('<NavigationUserMenu /> component', () => {
             expect(profileItem).toHaveFocus();
             await user.tab({ shift: true });
             expect(copyButton).toHaveFocus();
-        });
-
-        it('copies the address with Enter on the copy button', async () => {
-            const user = userEvent.setup();
-            render(createTestComponent());
-            await openMenuWithKeyboard(user);
-
-            await user.tab();
-            await user.tab();
-            await user.keyboard('{Enter}');
-
-            await expect(navigator.clipboard.readText()).resolves.toEqual(
-                address,
-            );
         });
 
         it('keeps the arrow keys, Enter and Escape of the menu', async () => {

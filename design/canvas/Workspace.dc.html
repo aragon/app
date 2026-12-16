@@ -341,7 +341,7 @@ class Component extends DCLogic {
     if (!ov.veto6) prop('northstar', 'Northstar Protocol', 'assets/mock/avatar/northstar.svg', 'NSP-6', 'Launch the Northstar Ecosystem Grants round 3', now + 4 * day + hour);
     safe.txs.filter((t) => !t.executed && !t.signedByMe && t.count < t.required).sort((a, b) => a.nonce - b.nonce).forEach((t) => list.push({
       acct: 'safe', isDao: false, isSafe: true, account: 'Northstar Council Safe', avatar: '', title: 'Northstar Council Safe',
-      identifier: '#' + t.nonce + (t.tag ? ' · ' + t.tag : ''), description: t.count + ' of ' + t.required + ' signatures',
+      identifier: '#' + t.nonce + (t.tag ? ', ' + t.tag : ''), description: t.count + ' of ' + t.required + ' signatures',
       nonce: t.nonce, count: t.count, required: t.required, action: 'Sign', tagVariant: 'neutral', href: '#nav:account:safe:transactions'
     }));
     return list;

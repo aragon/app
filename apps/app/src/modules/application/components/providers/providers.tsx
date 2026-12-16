@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import type { State } from 'wagmi';
 import { initActionViewRegistry } from '@/actions';
 import { initPluginRegistry } from '@/initPluginRegistry';
+import { AddressBookProvider } from '@/modules/addressBook/components/addressBookProvider';
 import { ImportedContractAbisProvider } from '@/modules/governance/components/importedContractAbisProvider';
 import { BlockNavigationContextProvider } from '@/shared/components/blockNavigationContext';
 import { DebugContextProvider } from '@/shared/components/debugProvider/debugProvider';
@@ -22,10 +23,12 @@ import { Link } from '@/shared/components/link';
 import { initTransactionLogging } from '@/shared/components/transactionDialog/transactionLoggingSubscriber';
 import { TranslationsProvider } from '@/shared/components/translationsProvider';
 import type { FeatureFlagSnapshot } from '@/shared/featureFlags';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import type { Translations } from '@/shared/utils/translationsUtils';
 import { ensureAppKit, wagmiConfig } from '../../constants/wagmi';
 import { fetchInterceptorUtils } from '../../utils/fetchInterceptorUtils';
 import { queryClientUtils } from '../../utils/queryClientUtils';
+import { AnalyticsContextSync } from '../analyticsContextSync';
 import { ConnectWalletWatcher } from '../connectWalletWatcher';
 import { DesyncWatcher } from '../desyncWatcher';
 import { SentryUserSync } from '../sentryUserSync';
@@ -99,18 +102,28 @@ export const Providers: React.FC<IProvidersProps> = (props) => {
                                     initialSnapshot={featureFlagsSnapshot}
                                 >
                                     <DialogProvider>
-                                        {/* Wraps the dialog root too, so an action composer rendered
+                                        {/* Inside the dialog provider, so the edit button beside an address opens
+                                        the dialog that names it, and above the dialog root, so dialogs show
+                                        names too. */}
+                                        <AddressBookProvider>
+                                            {/* Wraps the dialog root too, so an action composer rendered
                                             inside a dialog shares the imported contracts. */}
-                                        <ImportedContractAbisProvider>
-                                            <DesyncWatcher />
-                                            <ConnectWalletWatcher />
-                                            <SentryUserSync />
-                                            {children}
-                                            <DialogRoot
-                                                dialogs={providersDialogs}
-                                            />
-                                            <ReactQueryDevtools />
-                                        </ImportedContractAbisProvider>
+                                            <ImportedContractAbisProvider>
+                                                <DesyncWatcher />
+                                                <ConnectWalletWatcher />
+                                                <SentryUserSync />
+                                                {children}
+                                                {/* Only where the events store is on, after the pages, so
+                                                their effects run before the page view is recorded. */}
+                                                {analyticsUtils.isStoreEnabled() && (
+                                                    <AnalyticsContextSync />
+                                                )}
+                                                <DialogRoot
+                                                    dialogs={providersDialogs}
+                                                />
+                                                <ReactQueryDevtools />
+                                            </ImportedContractAbisProvider>
+                                        </AddressBookProvider>
                                     </DialogProvider>
                                 </FeatureFlagsProvider>
                             </GukModulesProvider>

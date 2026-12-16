@@ -2,6 +2,7 @@
 
 import {
     AddressOutput,
+    Clipboard,
     Dropdown,
     Icon,
     IconType,
@@ -49,8 +50,8 @@ export interface INavigationUserMenuProps {
 const itemClassName =
     'px-inset-item-flat--fixed-12! py-inset-item-flat--fixed-8!';
 
-// Radix menus cancel Tab and move between menu items only, which would leave the copy button and the explorer link of
-// the address out of reach: Tab and Shift+Tab move through every tab stop of the menu instead, wrapping at the ends.
+// Radix menus cancel Tab and move between menu items only, which would leave the explorer link of the address out of
+// reach: Tab and Shift+Tab move through every tab stop of the menu instead, wrapping at the ends.
 const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Tab') {
         return;
@@ -82,7 +83,6 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
     const {
         address,
         displayName,
-        ensName,
         avatarSrc,
         addressLink,
         profileMode,
@@ -119,27 +119,35 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                         <MemberAvatar
                             address={address}
                             avatarSrc={avatarSrc}
-                            ensName={ensName}
                             size="md"
                         />
+                        {/* No popover here: a copy button beside the address copies it. */}
                         {displayName == null ? (
-                            <AddressOutput
-                                address={address}
-                                className="type-control text-surface-primary"
-                                href={addressLink}
-                                isExternal={true}
-                            />
+                            <Clipboard copyValue={address}>
+                                <AddressOutput
+                                    address={address}
+                                    className="type-control text-surface-primary"
+                                    href={addressLink}
+                                    isExternal={true}
+                                    popover={false}
+                                />
+                            </Clipboard>
                         ) : (
                             <div className="flex min-w-0 flex-col gap-tight--fixed-2">
                                 <p className="truncate type-control text-surface-primary">
                                     {displayName}
                                 </p>
-                                <AddressOutput
-                                    address={address}
-                                    className="type-supporting--compact-detail text-surface-secondary"
-                                    href={addressLink}
-                                    isExternal={true}
-                                />
+                                {/* The address only: the name above is its ENS name. */}
+                                <Clipboard copyValue={address}>
+                                    <AddressOutput
+                                        address={address}
+                                        className="type-supporting--compact-detail text-surface-secondary"
+                                        href={addressLink}
+                                        isExternal={true}
+                                        mode="address"
+                                        popover={false}
+                                    />
+                                </Clipboard>
                             </div>
                         )}
                     </div>

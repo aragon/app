@@ -2,6 +2,7 @@ import * as formatterUtilsModule from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import * as daoService from '@/shared/api/daoService';
 import * as pluginHooks from '@/shared/hooks/useDaoPlugins';
+import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateFilterComponentPlugin,
@@ -39,13 +40,20 @@ describe('<ProposalListStats /> component', () => {
         'formatDate',
     );
 
-    const createTestComponent = (props?: Partial<IProposalListStatsProps>) => {
+    const createTestComponent = (
+        props?: Partial<IProposalListStatsProps>,
+        route: DaoRoute = { kind: 'dao' },
+    ) => {
         const completeProps: IProposalListStatsProps = {
             dao: generateDao(),
             initialParams: { queryParams: { daoId: 'dao-id' } },
             ...props,
         };
-        return <ProposalListStats {...completeProps} />;
+        return (
+            <DaoRouteContext.Provider value={route}>
+                <ProposalListStats {...completeProps} />
+            </DaoRouteContext.Provider>
+        );
     };
 
     beforeEach(() => {
@@ -132,6 +140,25 @@ describe('<ProposalListStats /> component', () => {
         expect(button).toHaveAttribute(
             'href',
             `/dao/ethereum-mainnet/${address}/settings#governance`,
+        );
+    });
+
+    it('links the settings button to the settings of the workspace account inside a workspace', () => {
+        const address = '0xA941b1C1D9aDC88C9241aA3ACA59E8B8f0386419';
+        const dao = generateDao({ address: address.toLowerCase() });
+
+        render(
+            createTestComponent(
+                { dao },
+                { kind: 'workspace', ws: 'abc', scope: 'scope-id' },
+            ),
+        );
+
+        expect(
+            screen.getByRole('link', { name: /proposalListStats.button/ }),
+        ).toHaveAttribute(
+            'href',
+            `/account/ethereum-mainnet/${address}/settings?ws=abc&scope=scope-id#governance`,
         );
     });
 });

@@ -38,6 +38,7 @@ class SitemapUtils {
         lastModified: Date,
     ): MetadataRoute.Sitemap =>
         this.daoPageRoutes.map((daoPageRoute) => ({
+            // biome-ignore lint/plugin/noLegacyDaoUrl: legacy route, migrates with the public DAO pages (their indexing is still to decide)
             url: daoUtils.getDaoUrl(dao, daoPageRoute)!,
             changeFrequency: 'daily',
             priority: 0.8,

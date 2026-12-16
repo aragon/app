@@ -1,6 +1,5 @@
 // The `next/navigation` alias points to the client-hooks wrapper, which cannot re-export server functions.
 import { notFound, redirect } from 'next/navigation-original';
-import { voteListFilterParam } from '@/modules/governance/components/voteList/voteListConstants';
 import { DaoMemberDetailsPage } from '@/modules/governance/pages/daoMemberDetailsPage/daoMemberDetailsPage';
 import { featureFlags } from '@/shared/featureFlags';
 import type {
@@ -11,7 +10,6 @@ import {
     type IWorkspaceAccountRef,
     workspaceQueryService,
 } from '../../api/workspaceQueryService';
-import { WorkspaceAccountType } from '../../api/workspaceService';
 import { workspaceAccountInfoUtils } from '../../utils/workspaceAccountInfoUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 
@@ -55,8 +53,8 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
      */
     params: Promise<IWorkspaceAccountMemberPageParams>;
     /**
-     * Search parameters of the page: the workspace selection, carried on a redirect, and `voteListFilterParam`, the
-     * body the reader was linked through.
+     * Search parameters of the page: the workspace selection, carried on a redirect, and `members`, the body the
+     * reader was linked through, as on the DAO member page.
      */
     searchParams?: Promise<IPageSearchParams>;
 }
@@ -64,14 +62,14 @@ export interface IWorkspaceAccountMemberDetailsPageProps {
 /**
  * `/account/{network}/{address}/members/{memberAddress}`: details of one member of one account.
  *
- * Switches on `workspaceAccountInfoUtils.resolveAccountType`: a Safe has no member page, so it is a 404 before the member
+ * Goes through `workspaceAccountInfoUtils.resolveDaoAccount`: a Safe has no member page, so it is a 404 before the member
  * lookup, as any account page an account type does not have is (ADR Q1). A member the DAO does not have is a stale
  * link rather than a wrong page, so it redirects to `/members`, keeping `ws` and `scope`, i.e. the members of the
  * scope the reader is on.
  *
  * The DAO branch is unchanged: the DAO member page is rendered as is and only the shape of the route parameters is
- * adapted. Its address-validation fallbacks (invalid address, non-checksummed redirect) build `/dao/…` URLs, so the
- * links to this page always carry the checksummed address.
+ * adapted. The workspace selection is passed on, so its address-validation fallbacks (invalid address,
+ * non-checksummed redirect) stay inside the workspace.
  */
 export const WorkspaceAccountMemberDetailsPage: React.FC<
     IWorkspaceAccountMemberDetailsPageProps
@@ -95,20 +93,10 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
         workspaceParams,
     );
 
-    const accountType =
-        await workspaceAccountInfoUtils.resolveAccountType(accountId);
+    // A Safe has no member page: a 404, like any account page its type does not have.
+    await workspaceAccountInfoUtils.resolveDaoAccount(accountId);
 
-    switch (accountType) {
-        case WorkspaceAccountType.SAFE:
-            // An account page the account type does not have, like a Safe's proposal (`WorkspaceSectionGuard`).
-            return notFound();
-        case WorkspaceAccountType.DAO:
-            break;
-        default:
-            return accountType satisfies never;
-    }
-
-    const bodyParam = memberSearchParams[voteListFilterParam];
+    const bodyParam = memberSearchParams.members;
     const linkedBodyId = typeof bodyParam === 'string' ? bodyParam : undefined;
 
     // Only asked when the URL leaves the body open; the redirect below goes with it.
@@ -136,8 +124,8 @@ export const WorkspaceAccountMemberDetailsPage: React.FC<
                 addressOrEns: address,
                 address: memberAddress,
             })}
+            route={{ kind: 'workspace', ...workspaceParams }}
             searchParams={Promise.resolve({ members: bodyPluginId })}
-            workspaceParams={workspaceParams}
         />
     );
 };

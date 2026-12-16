@@ -71,6 +71,14 @@ describe('useConnectWallet hook', () => {
         });
     });
 
+    it('keeps the opening of the wallet modal on the request', () => {
+        const modalOpening = Promise.resolve();
+        openSpy.mockReturnValue(modalOpening);
+        const { result } = renderHook(() => useConnectWallet());
+        result.current.connect();
+        expect(connectWalletRequest.get()?.modalOpening).toBe(modalOpening);
+    });
+
     it('replaces the pending request on a new connect', () => {
         const firstOnSuccess = jest.fn();
         const secondOnSuccess = jest.fn();

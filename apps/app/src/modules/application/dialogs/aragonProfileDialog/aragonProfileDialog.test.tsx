@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import * as NextNavigation from 'next/navigation';
 import * as ensModule from '@/modules/ens';
+import * as useWorkspaceMemberUrlModule from '@/modules/workspace/hooks/useWorkspaceMemberUrl';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { generateDialogContext } from '@/shared/testUtils';
 import * as useWalletAccountHook from '../../hooks/useWalletAccount';
@@ -47,7 +48,10 @@ describe('<AragonProfileDialog />', () => {
         ensModule,
         'useEnsProfileRecords',
     );
-    const useParamsSpy = jest.spyOn(NextNavigation, 'useParams');
+    const useWorkspaceMemberUrlSpy = jest.spyOn(
+        useWorkspaceMemberUrlModule,
+        'useWorkspaceMemberUrl',
+    );
     const useRouterSpy = jest.spyOn(NextNavigation, 'useRouter');
 
     const mockEnsName = (name: string | null) =>
@@ -72,7 +76,7 @@ describe('<AragonProfileDialog />', () => {
             data: undefined,
             isLoading: false,
         } as ReturnType<typeof ensModule.useEnsProfileRecords>);
-        useParamsSpy.mockReturnValue({});
+        useWorkspaceMemberUrlSpy.mockReturnValue(undefined);
         useRouterSpy.mockReturnValue({
             push: jest.fn(),
         } as unknown as ReturnType<typeof NextNavigation.useRouter>);

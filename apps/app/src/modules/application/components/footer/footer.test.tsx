@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import * as useApplicationVersion from '@/shared/hooks/useApplicationVersion';
+import { analyticsUtils } from '@/shared/utils/analyticsUtils';
 import { Footer, type IFooterProps } from './footer';
 import { footerLinks } from './footerLinks';
 
@@ -12,6 +13,7 @@ describe('<Footer /> component', () => {
         useApplicationVersion,
         'useApplicationVersion',
     );
+    const isStoreEnabledSpy = jest.spyOn(analyticsUtils, 'isStoreEnabled');
 
     const createTestComponent = (props?: Partial<IFooterProps>) => {
         const completeProps: IFooterProps = { ...props };
@@ -26,6 +28,7 @@ describe('<Footer /> component', () => {
     afterEach(() => {
         jest.useRealTimers();
         useApplicationVersionSpy.mockReset();
+        isStoreEnabledSpy.mockReset();
     });
 
     it('renders the aragon logo', () => {
@@ -59,5 +62,19 @@ describe('<Footer /> component', () => {
         expect(
             screen.getByText(/footer.copyright \(year=2021\)/),
         ).toBeInTheDocument();
+    });
+
+    it('renders the analytics notice when the events store is enabled', () => {
+        isStoreEnabledSpy.mockReturnValue(true);
+        render(createTestComponent());
+        expect(screen.getByText(/footer.analyticsNotice/)).toBeInTheDocument();
+    });
+
+    it('does not render the analytics notice when the events store is disabled', () => {
+        isStoreEnabledSpy.mockReturnValue(false);
+        render(createTestComponent());
+        expect(
+            screen.queryByText(/footer.analyticsNotice/),
+        ).not.toBeInTheDocument();
     });
 });

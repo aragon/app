@@ -1,7 +1,7 @@
 'use client';
 
+import { addressUtils } from '@aragon/gov-ui-kit';
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
 import { daoMemberListFilterParam } from '@/modules/governance/components/daoMemberList';
 import { type IDaoPlugin, PluginInterfaceType } from '@/shared/api/daoService';
 import type { IFilterComponentPlugin } from '@/shared/components/pluginFilterComponent';
@@ -10,15 +10,12 @@ import { pluginGroupFilter } from '@/shared/hooks/useDaoPlugins';
 import { PluginType } from '@/shared/types';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { pluginSortUtils } from '@/shared/utils/pluginSortUtils';
-import {
-    type IWorkspaceMemberListFilters,
-    useWorkspaceAccounts,
-} from '../../api/workspaceQueryService';
+import type { IWorkspaceMemberListFilters } from '../../api/workspaceQueryService';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { workspaceUtils } from '../../utils/workspaceUtils';
+import { useWorkspaceAccountNames } from '../useWorkspaceAccountText';
 import {
     type IWorkspaceDaoPlugins,
     useWorkspacePlugins,
@@ -154,15 +151,11 @@ export const useWorkspaceMemberTabs = (
         (account) => account.type === WorkspaceAccountType.SAFE,
     );
 
-    // Labelled exactly as `useWorkspaceAccountOptions` labels the selector's options, so a Safe's tab and its option
-    // never disagree. On the aggregated page the refs are the selector's own, so the read is shared with it.
-    const accountRefs = useMemo(
-        () => accounts.map(({ network, address }) => ({ network, address })),
-        [accounts],
-    );
-    const { data: accountInfos } = useWorkspaceAccounts(
-        { body: { accounts: accountRefs } },
-        { enabled: safeAccounts.length > 0 },
+    // A Safe tab is labelled by the Safe's address book name, as the selector labels its option, so they never
+    // disagree.
+    const safeNames = useWorkspaceAccountNames(safeAccounts);
+    const safeNameById = new Map(
+        safeAccounts.map((account, index) => [account.id, safeNames[index]]),
     );
 
     // An account contributing no tab — an unreadable DAO, or one whose bodies are all hidden — still has members in
@@ -228,10 +221,9 @@ export const useWorkspaceMemberTabs = (
             slug: 'safe',
             interfaceType: PluginInterfaceType.SAFE,
         })}`,
-        label: workspaceUtils.getAccountLabel(
-            account,
-            workspaceUtils.findAccountInfo(accountInfos, account),
-        ),
+        label:
+            safeNameById.get(account.id) ??
+            addressUtils.truncateAddress(account.address),
         meta: account,
         props: {
             filters: {

@@ -31,7 +31,6 @@ export interface IAddressDelta {
     role: FlowNodeRole;
     isKnown: boolean;
     avatar?: string | null;
-    ens?: string | null;
     tokens: IAddressTokenDelta[];
 }
 

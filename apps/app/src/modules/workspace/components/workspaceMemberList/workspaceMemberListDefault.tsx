@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressNetworkProvider,
     AlertInline,
     addressUtils,
     ChainEntityType,
@@ -9,11 +10,10 @@ import {
     DataListRoot,
     MemberDataListItem,
 } from '@aragon/gov-ui-kit';
-import { useEnsAvatar, useEnsName } from '@/modules/ens';
 import { daoProposalListFilterParam } from '@/modules/governance/components/daoProposalList';
-import { voteListFilterParam } from '@/modules/governance/components/voteList';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { dataListUtils } from '@/shared/utils/dataListUtils';
@@ -115,11 +115,7 @@ interface IWorkspaceMemberListItemProps {
 }
 
 /**
- * One row of the list.
- *
- * A component of its own because it resolves ENS per member and React hooks cannot be called inside a `.map()`
- * callback. With `batch.multicall` enabled on the viem client, the ENS reads across the rendered rows are
- * auto-batched into RPC multicalls, as they are on `DaoMemberListDefault`.
+ * One row of the list. A component of its own because it calls hooks, which cannot run inside a `.map()` callback.
  */
 const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     props,
@@ -129,27 +125,19 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
     // The row links to the member page of its account, keeping the selection of the list.
     const { ws, scope } = useWorkspaceUrlParams();
 
-    // Resolved exactly as `DaoMemberListDefault` does — including the stripped Aragon registry suffix — so a member
-    // reads the same here and on the account members page this row links to.
-    const { data: ensName } = useEnsName(member.address);
-    const { data: ensAvatar } = useEnsAvatar(ensName);
-    const { data: displayName } = useEnsName(member.address, {
-        stripAragonRegistrySuffix: true,
-    });
-
+    // The kit names the member through the address book (ENS included) and fetches its avatar by address.
     const { buildEntityUrl } = useDaoChain({ network: member.network });
 
     /**
      * URL of the member page of the member on the given account.
      *
-     * The workspace address is checksummed because the DAO member page redirects any other casing to the `/dao/…`
-     * route, which would leave the workspace.
+     * The workspace address is checksummed because the DAO member page redirects any other casing, a needless round
+     * trip.
      *
-     * The governance travels on the parameters the member page already carries — the ones its vote list and its
-     * proposal list write — rather than on any of its own: membership is body-scoped, so naming the body picks
-     * both the body the page reports and the body its voting activity opens on, and naming the process the body
-     * acts through opens its proposals on the same governance. A row that could not name one leaves that parameter
-     * off, and the page resolves it as it did before.
+     * The governance travels on the parameters the member page reads: membership is body-scoped, so `members` names
+     * the body the page reports, which its voting activity then opens on, and the proposals filter names the process
+     * the body acts through, so its proposals open on the same governance. A row that could not name one leaves that
+     * parameter off, and the page resolves it as it did before.
      */
     const getMemberPageUrl = (accountId: string) =>
         workspaceUrlUtils.getAccountUrl(
@@ -157,7 +145,7 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
             `members/${addressUtils.getChecksum(member.address)}`,
             { ws, scope },
             {
-                [voteListFilterParam]: bodyId,
+                members: bodyId,
                 [daoProposalListFilterParam]: processId,
             },
         );
@@ -171,16 +159,17 @@ const WorkspaceMemberListItem: React.FC<IWorkspaceMemberListItemProps> = (
         memberPageUrl ??
         buildEntityUrl({ type: ChainEntityType.ADDRESS, id: member.address });
 
+    // The list mixes the accounts of several networks: each row names its member on the member's own network.
     return (
-        <MemberDataListItem.Structure
-            address={member.address}
-            avatarSrc={ensAvatar ?? undefined}
-            className="min-w-0"
-            ensName={displayName ?? undefined}
-            href={href}
-            rel={isExternalLink ? 'noopener noreferrer' : undefined}
-            target={isExternalLink ? '_blank' : undefined}
-        />
+        <AddressNetworkProvider chainId={networkDefinitions[member.network].id}>
+            <MemberDataListItem.Structure
+                address={member.address}
+                className="min-w-0"
+                href={href}
+                rel={isExternalLink ? 'noopener noreferrer' : undefined}
+                target={isExternalLink ? '_blank' : undefined}
+            />
+        </AddressNetworkProvider>
     );
 };
 

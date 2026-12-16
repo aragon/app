@@ -22,7 +22,9 @@ import {
     workspaceServiceKeys,
 } from '../../api/workspaceService';
 import { useCurrentWorkspaceId } from '../../hooks/useCurrentWorkspaceId';
+import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceUrlParams } from '../../hooks/useWorkspaceUrlParams';
+import { workspaceAnalyticsUtils } from '../../utils/workspaceAnalyticsUtils';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
@@ -87,6 +89,11 @@ export const WorkspaceExternalAccountBanner: React.FC<
     // The lookup names a single account, so its only entry is that account.
     const accountInfo = isLookedUp ? accountInfos?.[0] : undefined;
     const accountType = workspaceUtils.getAccountType(accountInfo);
+    // Named as the account rows name it: your name, else its own, else what the address book knows.
+    const accountName = useWorkspaceAccountName(
+        accountInfo,
+        accountInfo?.name ?? undefined,
+    );
 
     if (accountInfo == null || accountType == null) {
         return null;
@@ -99,7 +106,7 @@ export const WorkspaceExternalAccountBanner: React.FC<
         address: accountInfo.address,
     };
     const label =
-        accountInfo.name ?? addressUtils.truncateAddress(accountInfo.address);
+        accountName ?? addressUtils.truncateAddress(accountInfo.address);
 
     const otherWorkspaces = workspaces.filter(
         (workspace) =>
@@ -120,6 +127,11 @@ export const WorkspaceExternalAccountBanner: React.FC<
               );
 
     const handleAdded = async (target: IWorkspace) => {
+        workspaceAnalyticsUtils.trackAccountAdded(
+            account,
+            'external',
+            target.id,
+        );
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: workspaceServiceKeys.workspaceList(),
@@ -136,11 +148,13 @@ export const WorkspaceExternalAccountBanner: React.FC<
         }
     };
 
-    const addToWorkspace = (targetId: string) =>
+    const addToWorkspace = (targetId: string) => {
+        workspaceAnalyticsUtils.trackAccountAddStart('external', 1);
         addWorkspaceAccount(
             { urlParams: { id: targetId }, body: { account } },
             { onSuccess: handleAdded },
         );
+    };
 
     const handleAddToCurrent = () => addToWorkspace(workspaceId);
 
