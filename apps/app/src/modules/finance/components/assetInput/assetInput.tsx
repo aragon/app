@@ -233,8 +233,8 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none', // remove incr/decr buttons for number type
     );
 
-    // While no token is picked the amount can't be typed: the field says to pick the token first, in place of a value and
-    // of the amount's own error. Not when the token is not the user's to pick.
+    // While no token is picked the amount can't be typed: its help text says to pick the token first, in place of the
+    // amount's own error, and the field holds no value. Not when the token is not the user's to pick.
     const isWaitingForToken = assetField.value == null && !disableAssetField;
 
     const amountValue =
@@ -284,6 +284,11 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                 wrapperClassName="pl-control-sm--fixed-6 pr-control-lg items-center"
                 {...amountField}
                 alert={isWaitingForToken ? undefined : amountField.alert}
+                helpText={
+                    isWaitingForToken
+                        ? t('app.finance.assetInput.selectTokenFirst')
+                        : undefined
+                }
             >
                 {renderAssetButton()}
                 <input
@@ -298,11 +303,8 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                     onMouseDown={
                         isWaitingForToken ? handleSelectMouseDown : undefined
                     }
-                    placeholder={
-                        isWaitingForToken
-                            ? t('app.finance.assetInput.selectTokenFirst')
-                            : '0'
-                    }
+                    // An example value, never the field's value.
+                    placeholder="0"
                     readOnly={isWaitingForToken}
                     tabIndex={isWaitingForToken ? -1 : undefined}
                     type="number"

@@ -239,15 +239,16 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
             );
         });
 
-        it('says a token must be picked first in place of the amount of an empty transfer', () => {
+        it('says a token must be picked first under the amount of an empty transfer, which holds no value', () => {
             renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
 
-            const amount = screen.getByPlaceholderText(
-                'app.finance.assetInput.selectTokenFirst',
-            );
+            expect(
+                screen.getByText('app.finance.assetInput.selectTokenFirst'),
+            ).toBeInTheDocument();
+            const amount = screen.getByPlaceholderText('0');
             // Read-only, not disabled: a click on it opens the token list.
             expect(amount).toHaveAttribute('readonly');
-            // No value in the way of the hint, such as the amount "0" of a new transfer.
+            // A dim example, never a value: not even the amount "0" of a new transfer.
             expect(amount).toHaveValue(null);
         });
     });

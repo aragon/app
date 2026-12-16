@@ -1,5 +1,5 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
 import { parseUnits } from 'viem';
@@ -85,14 +85,52 @@ describe('<AssetInput /> component', () => {
             />,
         );
 
-        await user.click(
-            screen.getByPlaceholderText(
-                'app.finance.assetInput.selectTokenFirst',
-            ),
-        );
+        await user.click(screen.getByRole('spinbutton'));
         expect(open).toHaveBeenCalledWith(
             FinanceDialogId.ASSET_SELECTION,
             expect.anything(),
         );
+    });
+
+    it('shows 0 as a placeholder only while no token is picked, and keeps the amount empty', async () => {
+        const user = userEvent.setup();
+        render(<Host withoutAsset={true} />);
+        const amount = screen.getByRole('spinbutton');
+
+        expect(amount).toHaveAttribute('placeholder', '0');
+        expect(amount).toHaveValue(null);
+
+        await user.click(amount);
+        expect(amount).toHaveValue(null);
+        expect(form.getValues('amount')).toBeUndefined();
+    });
+
+    it('says to pick the token first in the help text, until a token is picked', () => {
+        render(<Host withoutAsset={true} />);
+        expect(
+            screen.getByText('app.finance.assetInput.selectTokenFirst'),
+        ).toBeInTheDocument();
+    });
+
+    it('has no help text about the token once one is picked', () => {
+        render(<Host />);
+        expect(
+            screen.queryByText('app.finance.assetInput.selectTokenFirst'),
+        ).not.toBeInTheDocument();
+        expect(screen.getByRole('spinbutton')).toHaveAttribute(
+            'placeholder',
+            '0',
+        );
+    });
+
+    it('never submits the placeholder 0 as an amount: an untyped amount stays empty and stops the submit', async () => {
+        const onValid = jest.fn();
+        render(<Host />);
+
+        await act(() => form.handleSubmit(onValid)());
+
+        expect(onValid).not.toHaveBeenCalled();
+        expect(form.getValues('amount')).toBeUndefined();
+        expect(form.getFieldState('amount').error?.type).toBe('required');
     });
 });
