@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "db1b77bd915daf076947982a3a3cc3248a62b214293b2ee267169d92a46ef6db",
-            "totalRecords": 439,
-            "entryCount": 152,
-            "uiEntryCount": 145,
+            "sha256": "d7cba9cb58e56ece59cfc4e8a4cd669bdb0875365dbd0623d210efa26e5e3c1b",
+            "totalRecords": 441,
+            "entryCount": 153,
+            "uiEntryCount": 146,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -289,6 +289,32 @@
             }
         },
         {
+            "id": "govkit:AddressPair",
+            "kind": "component",
+            "name": "AddressPair",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "AddressPair"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [
+                "Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.",
+                "Captions default to \"From\" and \"To\" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.",
+                "`AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer."
+            ],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/modules/components/addressPair/addressPair.tsx:43",
+                "stories": [
+                    "kit:src/modules/components/addressPair/addressPair.stories.tsx:1"
+                ]
+            }
+        },
+        {
             "id": "govkit:AddressResolutionProvider",
             "kind": "component",
             "name": "AddressResolutionProvider",
@@ -506,7 +532,8 @@
             "usageNotes": [
                 "For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.",
                 "The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.",
-                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign)."
+                "`assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).",
+                "The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset."
             ],
             "constraints": [],
             "composition": [],
