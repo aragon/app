@@ -72,58 +72,43 @@ describe('<AssetInput /> component', () => {
         expect(errors).toHaveLength(isInvalid ? 1 : 0);
     });
 
-    it('says a token must be picked first while none is, its amount read-only', () => {
-        render(createTestComponent());
-
-        const amount = screen.getByPlaceholderText(
-            'app.finance.assetInput.selectTokenFirst',
-        );
-        expect(amount).toHaveAttribute('readonly');
-    });
-
-    it('shows no amount while no token is picked, so the hint is not hidden by a value such as 0', () => {
-        render(createTestComponent(undefined, { amount: '0' }));
-
-        expect(
-            screen.getByPlaceholderText(
-                'app.finance.assetInput.selectTokenFirst',
-            ),
-        ).toHaveValue(null);
-    });
-
-    it('keeps the plain placeholder when the token is locked', () => {
+    it('keeps the plain placeholder and no help text when the token is locked', () => {
         render(createTestComponent({ disableAssetField: true }));
 
         expect(screen.getByPlaceholderText('0')).toBeDisabled();
         expect(
-            screen.queryByPlaceholderText(
-                'app.finance.assetInput.selectTokenFirst',
-            ),
+            screen.queryByText('app.finance.assetInput.selectTokenFirst'),
         ).not.toBeInTheDocument();
     });
 
+    let form: UseFormReturn<IAssetInputFormData>;
+
+    // A form with a picked token (18 decimals), or none with `withoutAsset`.
+    const Host: React.FC<IAssetInputProps & { withoutAsset?: boolean }> = (
+        props,
+    ) => {
+        const { withoutAsset, ...inputProps } = props;
+        form = useForm<IAssetInputFormData>({
+            defaultValues: {
+                asset: withoutAsset
+                    ? undefined
+                    : generateAsset({
+                          token: generateToken({ decimals: 18 }),
+                          amount: '10',
+                      }),
+            },
+        });
+
+        return (
+            <GukModulesProvider>
+                <FormProvider {...form}>
+                    <AssetInput {...inputProps} />
+                </FormProvider>
+            </GukModulesProvider>
+        );
+    };
+
     describe('with a percentage selection', () => {
-        let form: UseFormReturn<IAssetInputFormData>;
-
-        const Host: React.FC<IAssetInputProps> = (props) => {
-            form = useForm<IAssetInputFormData>({
-                defaultValues: {
-                    asset: generateAsset({
-                        token: generateToken({ decimals: 18 }),
-                        amount: '10',
-                    }),
-                },
-            });
-
-            return (
-                <GukModulesProvider>
-                    <FormProvider {...form}>
-                        <AssetInput {...props} />
-                    </FormProvider>
-                </GukModulesProvider>
-            );
-        };
-
         it('keeps the amount the user types, once the form re-renders', async () => {
             const user = userEvent.setup();
             render(
