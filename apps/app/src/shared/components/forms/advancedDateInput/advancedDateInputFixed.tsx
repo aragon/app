@@ -76,6 +76,8 @@ export const AdvancedDateInputFixed: React.FC<IAdvancedDateInputFixedProps> = (
                 className,
             )}
             {...otherProps}
+            // The field's element: a failed submit scrolls to the card and focuses its first input.
+            ref={fixedDateField.ref}
         >
             <div className="flex flex-col justify-between gap-group md:flex-row">
                 <InputDate

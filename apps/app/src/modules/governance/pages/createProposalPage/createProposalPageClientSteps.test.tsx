@@ -27,6 +27,11 @@ jest.mock('../../components/createProposalForm', () => ({
     },
 }));
 
+// The actions of the step, shared by its editor and its footer.
+jest.mock('../../hooks/useProposalActionsEditor', () => ({
+    useProposalActionsEditor: () => ({ actionsMerged: [] }),
+}));
+
 jest.mock('@/shared/components/wizards/wizardPage', () => ({
     WizardPage: {
         Step: ({

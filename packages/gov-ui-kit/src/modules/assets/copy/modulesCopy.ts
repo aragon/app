@@ -54,6 +54,7 @@ export const modulesCopy = {
         decodeWarningAlert: 'Action had issues with decoding',
         decodeWarningDescription: 'Some action fields may not be displaying properly.',
         of: 'of',
+        nativeTransfer: 'Native transfer',
         menu: {
             BASIC: 'Basic',
             dropdownLabel: 'View action as',

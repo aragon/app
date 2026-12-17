@@ -77,19 +77,46 @@ describe('<ProposalActionsItem /> component', () => {
         ).toBeInTheDocument();
     });
 
+    // The header describes the call itself: a native send has no function, selector or contract to show, whatever
+    // labels its `inputData` holds, and its recipient is not a contract.
     it.each([
-        ['the zero address', '0x0000000000000000000000000000000000000000', '0x0000…0000'],
-        ['a normal address', '0xC8da4C1d9BB59DD32ac39A925933188b7c66c311', '0xC8da…c311'],
-    ])('titles a value transfer to %s by that address', (_, to, shortAddress) => {
+        ['with value', '1000000000000000000'],
+        ['of zero', '0'],
+    ])('titles a native send %s as such, with no function, selector or contract', (_, value) => {
         const action = generateProposalAction({
-            to,
             data: '0x',
-            value: '1000000000000000000',
+            value,
             inputData: { function: 'transfer', contract: 'Sepolia Ether', parameters: [] },
         });
         render(createTestComponent({ action }));
-        expect(screen.getByText('Sepolia Ether')).toBeInTheDocument();
-        expect(screen.getByText(shortAddress)).toBeInTheDocument();
+        expect(screen.getByText(modulesCopy.proposalActionsItem.nativeTransfer)).toBeInTheDocument();
+        expect(screen.queryByText('transfer')).not.toBeInTheDocument();
+        expect(screen.queryByText('Sepolia Ether')).not.toBeInTheDocument();
+        expect(screen.queryByText('0xC8da…c311')).not.toBeInTheDocument();
+        expect(screen.queryByText(/^0x[0-9a-f]{8}$/)).not.toBeInTheDocument();
+    });
+
+    it('shows the selector of a contract call in lowercase, whatever the case of its calldata', () => {
+        const action = generateProposalAction({ data: '0xA9059CBB00' });
+        render(createTestComponent({ action }));
+        expect(screen.getByText('0xa9059cbb')).toBeInTheDocument();
+    });
+
+    it('shows the selector of a contract call from its calldata', () => {
+        const action = generateProposalAction({
+            data: '0xa9059cbb000000000000000000000000c8da4c1d9bb59dd32ac39a925933188b7c66c3110000000000000000000000000000000000000000000000000000000000000001',
+            inputData: {
+                function: 'transfer',
+                contract: 'USDC',
+                parameters: [
+                    { name: '_to', type: 'address', value: '0xC8da4C1d9BB59DD32ac39A925933188b7c66c311' },
+                    { name: '_value', type: 'uint256', value: '1' },
+                ],
+            },
+        });
+        render(createTestComponent({ action }));
+        expect(screen.getByText('0xa9059cbb')).toBeInTheDocument();
+        expect(screen.getByText('USDC')).toBeInTheDocument();
     });
 
     it('titles a contract call by its contract address', () => {

@@ -7,8 +7,10 @@ import {
 } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
-import { useDownloadProposalActions } from '../../hooks/useDownloadProposalActions';
-import { useProposalActionsField } from '../../hooks/useProposalActionsField';
+import {
+    type IProposalActionsEditorState,
+    useProposalActionsEditor,
+} from '../../hooks/useProposalActionsEditor';
 import {
     ActionComposer,
     actionComposerUtils,
@@ -19,6 +21,17 @@ import { coreCustomActionComponents } from '../createProposalForm';
 import { ProposalActionsEditList } from '../proposalActionsEditList';
 
 export interface IProposalActionsEditorProps {
+    /**
+     * The actions to edit, from `useProposalActionsEditor` called by the parent so that it can offer the editor's
+     * tools elsewhere too. The editor makes its own when left out.
+     */
+    editor?: IProposalActionsEditorState;
+    /**
+     * Shows the More menu (download, remove all) under the actions. Turn it off where the parent offers it, such as
+     * in its wizard footer.
+     * @default true
+     */
+    showMoreMenu?: boolean;
     /**
      * ID of the DAO the actions are composed for. When omitted the editor runs outside DAO context, so
      * no DAO-, plugin- or permission-specific actions are offered. Either `daoId` or `network` must be set.
@@ -55,14 +68,33 @@ export interface IProposalActionsEditorProps {
 }
 
 /**
- * Pairs the editable action list with the action composer on the `actions` field of the surrounding
- * form. Must be rendered inside a form context holding an `actions` array and a
+ * Pairs the editable action list with the action composer on the actions of `editor`, the `actions` field of the
+ * surrounding form. Must be rendered inside a form context holding an `actions` array and a
  * `CreateProposalFormProvider`.
  */
 export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
     props,
-) => {
+) =>
+    props.editor == null ? (
+        <ProposalActionsEditorWithOwnState {...props} />
+    ) : (
+        <ProposalActionsEditorContent {...props} editor={props.editor} />
+    );
+
+const ProposalActionsEditorWithOwnState: React.FC<
+    IProposalActionsEditorProps
+> = (props) => {
+    const editor = useProposalActionsEditor({ daoId: props.daoId });
+
+    return <ProposalActionsEditorContent {...props} editor={editor} />;
+};
+
+const ProposalActionsEditorContent: React.FC<
+    IProposalActionsEditorProps & { editor: IProposalActionsEditorState }
+> = (props) => {
     const {
+        editor,
+        showMoreMenu = true,
         daoId,
         network,
         excludeActionTypes,
@@ -89,10 +121,10 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
         handleAddAction,
         handleRemoveAllActions,
         getArrayControls,
-    } = useProposalActionsField();
-
-    const { isPinning, hasPinErrors, handleDownloadActions } =
-        useDownloadProposalActions({ daoId });
+        isPinning,
+        hasPinErrors,
+        handleDownloadActions,
+    } = editor;
 
     const { data: daoPermissions } = useAllDaoPermissions(
         {
@@ -130,7 +162,8 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
     const hasActions = actionsMerged.length > 0;
 
     return (
-        <div className="flex flex-col gap-y-section-wide">
+        // The composer's zone is the list's next item, at the cards' gap.
+        <div className="flex flex-col gap-related">
             <ProposalActionsEditList
                 actionsMerged={actionsMerged}
                 chainId={chainId}
@@ -153,8 +186,12 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
                     isPinning={isPinning}
                     network={network}
                     onAddAction={handleAddAction}
-                    onDownloadActions={handleDownloadActions}
-                    onRemoveAllActions={handleRemoveAllActions}
+                    onDownloadActions={
+                        showMoreMenu ? handleDownloadActions : undefined
+                    }
+                    onRemoveAllActions={
+                        showMoreMenu ? handleRemoveAllActions : undefined
+                    }
                 />
             ) : (
                 <p className="text-accent-primary">

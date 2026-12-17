@@ -16,6 +16,11 @@ describe('<AlertInline />', () => {
         expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
+    it('marks its variant, so an error message can be told from a note', () => {
+        render(createTestComponent({ variant: 'critical' }));
+        expect(screen.getByRole('alert')).toHaveAttribute('data-variant', 'critical');
+    });
+
     it('renders message and description', () => {
         const message = 'Alert Message';
         render(createTestComponent({ message }));

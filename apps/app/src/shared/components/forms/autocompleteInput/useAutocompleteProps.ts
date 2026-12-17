@@ -2,7 +2,7 @@ import { mergeRefs } from '@aragon/gov-ui-kit';
 import {
     autoUpdate,
     flip,
-    type MiddlewareState,
+    type SizeOptions,
     size,
     useDismiss,
     useFloating,
@@ -14,6 +14,7 @@ import {
     type ComponentProps,
     type ForwardedRef,
     type HTMLProps,
+    type MouseEvent,
     useRef,
 } from 'react';
 
@@ -38,30 +39,54 @@ export interface IUseAutocompletePropsParams {
      * Ref for the autocomplete input.
      */
     inputRef?: ForwardedRef<HTMLInputElement>;
+    /**
+     * Keeps the menu under the input, never flipped above it when there is no room below.
+     * @default false
+     */
+    keepMenuBelow?: boolean;
 }
 
 // Virtual padding applied to the autocomplete menu to flip it when needed.
 const menuVirtualPadding = 10;
 
+// Height a menu kept below its input keeps at least, so a few items still show when the input is near the edge.
+const minMenuHeight = 128;
+
 export const useAutocompleteProps = (params: IUseAutocompletePropsParams) => {
-    const { isOpen, onOpenChange, activeIndex, setActiveIndex, inputRef } =
-        params;
+    const {
+        isOpen,
+        onOpenChange,
+        activeIndex,
+        setActiveIndex,
+        inputRef,
+        keepMenuBelow = false,
+    } = params;
 
     const listRef = useRef<Array<HTMLElement | null>>([]);
 
-    const updateFloatingStyle = (params: MiddlewareState) => {
-        const { reference, floating } = params.elements;
+    const updateFloatingStyle: SizeOptions['apply'] = (state) => {
+        const { elements, availableHeight } = state;
         const inputWrapperWidth =
-            (reference as Element).parentElement?.offsetWidth.toString() ?? '0';
-        Object.assign(floating.style, { width: `${inputWrapperWidth}px` });
+            (
+                elements.reference as Element
+            ).parentElement?.offsetWidth.toString() ?? '0';
+        Object.assign(elements.floating.style, {
+            width: `${inputWrapperWidth}px`,
+            // A menu that cannot flip fits the space left below the input, so its list scrolls instead of overflowing.
+            maxHeight: keepMenuBelow
+                ? `${Math.max(availableHeight, minMenuHeight).toString()}px`
+                : '',
+        });
     };
 
     const { refs, floatingStyles, context } = useFloating<HTMLInputElement>({
         whileElementsMounted: autoUpdate,
         open: isOpen,
         onOpenChange,
+        placement: 'bottom',
         middleware: [
-            flip({ padding: menuVirtualPadding }), // Update menu placement to keep it in view
+            // Update menu placement to keep it in view
+            ...(keepMenuBelow ? [] : [flip({ padding: menuVirtualPadding })]),
             size({ apply: updateFloatingStyle }), // Match menu width with reference item width
         ],
     });
@@ -81,9 +106,17 @@ export const useAutocompleteProps = (params: IUseAutocompletePropsParams) => {
     const { getReferenceProps, getFloatingProps, getItemProps } =
         useInteractions([role, dismiss, listNav]);
 
+    // Keeps the focus in the input on a press outside the items (scrollbar, group header, footer).
+    const keepInputFocus = (event: MouseEvent<HTMLElement>) => {
+        if (!(event.target as Element).closest('[role="option"]')) {
+            event.preventDefault();
+        }
+    };
+
     const floatingMenuProps = getFloatingProps({
         ref: refs.setFloating,
         style: floatingStyles,
+        onMouseDown: keepInputFocus,
     });
 
     const combinedInputRefs = mergeRefs([refs.setReference, inputRef]);

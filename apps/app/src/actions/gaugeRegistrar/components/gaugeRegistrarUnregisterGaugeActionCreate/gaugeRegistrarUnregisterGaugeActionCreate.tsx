@@ -11,6 +11,7 @@ import { useCallback, useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { encodeFunctionData, type Hex } from 'viem';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
+import { ActionFormFieldGroup } from '@/modules/governance/components/actionFormFieldGroup';
 import {
     type IProposalActionData,
     useCreateProposalFormContext,
@@ -57,17 +58,21 @@ export const GaugeRegistrarUnregisterGaugeActionCreate: React.FC<
         setValue(selectedGaugeFieldName, gauge);
     };
 
-    const { value: selectedGauge, alert } = useFormField<
-        Record<string, IRegisteredGauge | undefined>,
-        string
-    >(selectedGaugeFieldName, {
-        label: t(
-            'app.actions.gaugeRegistrar.gaugeRegistrarUnregisterGaugeActionCreate.emptyCard.heading',
-        ),
-        rules: {
-            required: true,
+    const {
+        value: selectedGauge,
+        alert,
+        ref: fieldRef,
+    } = useFormField<Record<string, IRegisteredGauge | undefined>, string>(
+        selectedGaugeFieldName,
+        {
+            label: t(
+                'app.actions.gaugeRegistrar.gaugeRegistrarUnregisterGaugeActionCreate.emptyCard.heading',
+            ),
+            rules: {
+                required: true,
+            },
         },
-    });
+    );
 
     const { addPrepareAction } =
         useCreateProposalFormContext<IGaugeRegistrarActionUnregisterGauge>();
@@ -123,8 +128,9 @@ export const GaugeRegistrarUnregisterGaugeActionCreate: React.FC<
         );
     }
 
+    // Holds the field's card and inline error: a failed submit scrolls here and focuses the card's button.
     return (
-        <>
+        <ActionFormFieldGroup ref={fieldRef}>
             <CardEmptyState
                 className="border border-surface-secondary"
                 description={t(
@@ -146,6 +152,6 @@ export const GaugeRegistrarUnregisterGaugeActionCreate: React.FC<
             {alert && (
                 <AlertInline message={alert.message} variant={alert.variant} />
             )}
-        </>
+        </ActionFormFieldGroup>
     );
 };

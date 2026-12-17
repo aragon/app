@@ -233,6 +233,10 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none', // remove incr/decr buttons for number type
     );
 
+    // While no token is picked the amount can't be typed: its help text says to pick the token first, in place of the
+    // amount's own error, and the field holds no value. Not when the token is not the user's to pick.
+    const isWaitingForToken = assetField.value == null && !disableAssetField;
+
     const amountValue =
         Number(amountField.value) * Number(assetField.value?.token.priceUsd);
     const formattedAmountValue = assetField.value?.token
@@ -251,6 +255,8 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
             <Button
                 className="shrink-0"
                 iconRight={IconType.CHEVRON_DOWN}
+                // Names the asset field on the page, so a failed submit can scroll to it and focus it.
+                name={assetField.name}
                 onClick={handleOpenDialog}
                 onMouseDown={handleSelectMouseDown}
                 size={size}
@@ -277,15 +283,32 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                 label={hideAmountLabel ? undefined : amountLabel}
                 wrapperClassName="pl-control-sm--fixed-6 pr-control-lg items-center"
                 {...amountField}
+                alert={isWaitingForToken ? undefined : amountField.alert}
+                helpText={
+                    isWaitingForToken
+                        ? t('app.finance.assetInput.selectTokenFirst')
+                        : undefined
+                }
             >
                 {renderAssetButton()}
                 <input
-                    className={inputClassName}
-                    disabled={!assetField.value}
+                    className={classNames(inputClassName, {
+                        'cursor-pointer': isWaitingForToken,
+                    })}
+                    // While it waits for the token, picking one is all the user can do: a click on it opens the token
+                    // list. The token button before it is the keyboard's way there.
+                    disabled={assetField.value == null && disableAssetField}
                     onChange={handleAmountFieldChange}
+                    onClick={isWaitingForToken ? handleOpenDialog : undefined}
+                    onMouseDown={
+                        isWaitingForToken ? handleSelectMouseDown : undefined
+                    }
+                    // An example value, never the field's value.
                     placeholder="0"
+                    readOnly={isWaitingForToken}
+                    tabIndex={isWaitingForToken ? -1 : undefined}
                     type="number"
-                    value={amountField.value ?? ''}
+                    value={isWaitingForToken ? '' : (amountField.value ?? '')}
                 />
                 <p>{formattedAmountValue}</p>
             </InputContainer>

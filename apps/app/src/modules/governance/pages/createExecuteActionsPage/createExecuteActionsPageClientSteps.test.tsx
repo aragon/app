@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import * as ReactHookForm from 'react-hook-form';
 import * as useWalletAccount from '@/modules/application/hooks/useWalletAccount';
 import type { IWizardPageStepProps } from '@/shared/components/wizards/wizardPage';
-import * as useSimulateActionsDropdown from '../../hooks/useSimulateActionsDropdown';
+import * as useProposalActionsEditor from '../../hooks/useProposalActionsEditor';
+import * as useSimulateActions from '../../hooks/useSimulateActions';
 import {
     CreateExecuteActionsPageClientSteps,
     type ICreateExecuteActionsPageClientStepsProps,
@@ -20,15 +21,12 @@ jest.mock('@/shared/components/wizards/wizardPage', () => ({
         Step: ({
             children,
             id,
-            nextDropdownItems,
+            footerTools,
             disableNext,
         }: IWizardPageStepProps) => (
-            <div
-                data-disable-next={disableNext}
-                data-dropdown-items={nextDropdownItems?.length ?? 0}
-                data-testid={id}
-            >
+            <div data-disable-next={disableNext} data-testid={id}>
                 {children}
+                {footerTools}
             </div>
         ),
     },
@@ -39,9 +37,13 @@ describe('<CreateExecuteActionsPageClientSteps /> component', () => {
         ReactHookForm,
         'useWatch',
     );
-    const useSimulateActionsDropdownSpy = jest.spyOn(
-        useSimulateActionsDropdown,
-        'useSimulateActionsDropdown',
+    const useSimulateActionsSpy = jest.spyOn(
+        useSimulateActions,
+        'useSimulateActions',
+    );
+    const useProposalActionsEditorSpy = jest.spyOn(
+        useProposalActionsEditor,
+        'useProposalActionsEditor',
     );
     const useWalletAccountSpy = jest.spyOn(
         useWalletAccount,
@@ -50,7 +52,12 @@ describe('<CreateExecuteActionsPageClientSteps /> component', () => {
 
     beforeEach(() => {
         useWatchSpy.mockReturnValue([]);
-        useSimulateActionsDropdownSpy.mockReturnValue(undefined);
+        useSimulateActionsSpy.mockReturnValue(undefined);
+        useProposalActionsEditorSpy.mockReturnValue({
+            actionsMerged: [],
+        } as unknown as ReturnType<
+            typeof useProposalActionsEditor.useProposalActionsEditor
+        >);
         useWalletAccountSpy.mockReturnValue({
             address: '0xwallet',
             chainId: 1,
@@ -61,7 +68,8 @@ describe('<CreateExecuteActionsPageClientSteps /> component', () => {
 
     afterEach(() => {
         useWatchSpy.mockReset();
-        useSimulateActionsDropdownSpy.mockReset();
+        useSimulateActionsSpy.mockReset();
+        useProposalActionsEditorSpy.mockReset();
         useWalletAccountSpy.mockReset();
     });
 
@@ -93,22 +101,19 @@ describe('<CreateExecuteActionsPageClientSteps /> component', () => {
         ).toEqual('true');
     });
 
-    it('wires the simulate dropdown items onto the step', () => {
-        useWatchSpy.mockReturnValue([{ to: '0x', data: '0x', value: '0' }]);
-        useSimulateActionsDropdownSpy.mockReturnValue([
-            { label: 'simulate', onClick: jest.fn() },
-            { label: 'skip', formId: 'id' },
-        ]);
+    it('offers Simulate in the footer of the step', () => {
+        useSimulateActionsSpy.mockReturnValue(jest.fn());
         render(createTestComponent());
         expect(
-            screen.getByTestId(CreateExecuteActionsWizardStep.ACTIONS).dataset
-                .dropdownItems,
-        ).toEqual('2');
+            screen.getByRole('button', {
+                name: 'app.governance.simulateActionsDialog.simulate',
+            }),
+        ).toBeInTheDocument();
     });
 
     it('simulates on the DAO from the connected wallet', () => {
         render(createTestComponent());
-        expect(useSimulateActionsDropdownSpy).toHaveBeenLastCalledWith(
+        expect(useSimulateActionsSpy).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 network: 'ethereum-mainnet',
                 target: { type: 'dao', daoAddress: '0x123', from: '0xwallet' },
@@ -124,7 +129,7 @@ describe('<CreateExecuteActionsPageClientSteps /> component', () => {
             isReconnecting: false,
         });
         render(createTestComponent());
-        expect(useSimulateActionsDropdownSpy).toHaveBeenLastCalledWith(
+        expect(useSimulateActionsSpy).toHaveBeenLastCalledWith(
             expect.objectContaining({ target: undefined }),
         );
     });

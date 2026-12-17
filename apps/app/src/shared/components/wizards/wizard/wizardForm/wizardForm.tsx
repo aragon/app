@@ -4,6 +4,7 @@ import {
     type FieldValues,
     useFormContext,
 } from 'react-hook-form';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { useWizardContext } from '../wizardProvider';
 
@@ -24,7 +25,15 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
         useWizardContext();
     const { handleSubmit } = useFormContext<TFormData>();
 
-    const handleInvalidSubmit = (errors: FieldErrors<TFormData>) => {
+    const handleInvalidSubmit = (
+        errors: FieldErrors<TFormData>,
+        form: HTMLFormElement,
+    ) => {
+        // After the errors render, which moves the fields.
+        window.requestAnimationFrame(() =>
+            formErrorUtils.focusFirstError(errors, form),
+        );
+
         if (analytics == null || activeStep == null) {
             return;
         }
@@ -47,7 +56,10 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
         event.preventDefault();
         event.stopPropagation();
         const submitCallback = hasNext ? nextStep : onSubmit;
-        void handleSubmit(submitCallback, handleInvalidSubmit)(event);
+        const form = event.currentTarget;
+        void handleSubmit(submitCallback, (errors) =>
+            handleInvalidSubmit(errors, form),
+        )(event);
     };
 
     return (

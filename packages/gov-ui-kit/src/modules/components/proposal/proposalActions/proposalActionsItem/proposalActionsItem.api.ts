@@ -41,10 +41,6 @@ export interface IProposalActionsItemProps<TAction extends IProposalAction = IPr
      */
     action: TAction;
     /**
-     * Function selector of the action to be displayed optionally.
-     */
-    actionFunctionSelector?: string;
-    /**
      * Count of the action to be displayed optionally.
      */
     actionCount?: number;

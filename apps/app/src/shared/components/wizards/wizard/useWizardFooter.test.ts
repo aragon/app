@@ -22,41 +22,14 @@ describe('useWizardFooter hook', () => {
         useFormContextSpy.mockReset();
     });
 
-    it('returns valid validation status when form has no error', () => {
-        const formState = generateFormContextState({ errors: {} });
+    it('returns displayValidationError set to false when the submitted form has no error', () => {
+        const formState = generateFormContextState({
+            errors: {},
+            isSubmitted: true,
+        });
         useFormContextSpy.mockReturnValue(generateFormContext({ formState }));
         const { result } = renderHook(() => useWizardFooter());
-        expect(result.current.validationStatus).toEqual('valid');
-    });
-
-    it('returns required validation status when form has required errors', () => {
-        const errors = {
-            fieldOne: { type: 'required' },
-            fieldTwo: { type: 'required' },
-        };
-        const formState = generateFormContextState({ errors });
-        useFormContextSpy.mockReturnValue(generateFormContext({ formState }));
-        const { result } = renderHook(() => useWizardFooter());
-        expect(result.current.validationStatus).toEqual('required');
-    });
-
-    it('returns invalid validation status when form has invalid errors', () => {
-        const errors = { fieldOne: { type: 'invalid' } };
-        const formState = generateFormContextState({ errors });
-        useFormContextSpy.mockReturnValue(generateFormContext({ formState }));
-        const { result } = renderHook(() => useWizardFooter());
-        expect(result.current.validationStatus).toEqual('invalid');
-    });
-
-    it('returns required-invalid validation status when form has both required and invalid errors', () => {
-        const errors = {
-            fieldOne: { type: 'invalid' },
-            fieldTwo: { type: 'required' },
-        };
-        const formState = generateFormContextState({ errors });
-        useFormContextSpy.mockReturnValue(generateFormContext({ formState }));
-        const { result } = renderHook(() => useWizardFooter());
-        expect(result.current.validationStatus).toEqual('invalid-required');
+        expect(result.current.displayValidationError).toBe(false);
     });
 
     it('returns displayValidationError set to true when form has errors and is submitted', () => {

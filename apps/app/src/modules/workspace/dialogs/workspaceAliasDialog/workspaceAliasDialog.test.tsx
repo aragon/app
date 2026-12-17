@@ -655,7 +655,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('edits a saved name with its address fixed, and shows why a stored name is not valid', async () => {
+    it('edits a saved name with its address fixed, and shows why a stored name is not valid only on save', async () => {
         const alias: IWorkspaceAlias = {
             address: treasury,
             name: 'Official Treasury',
@@ -666,8 +666,14 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
         expect(await findFixedAddress()).toBeInTheDocument();
         expect(
+            screen.queryByText(/addressBook.nameError.confusing-word/),
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(getSaveButton());
+        expect(
             await screen.findByText(/addressBook.nameError.confusing-word/),
         ).toBeInTheDocument();
+        expect(closeSpy).not.toHaveBeenCalled();
     });
 
     it('moves an edited name to the network picked, with no copy left behind', async () => {

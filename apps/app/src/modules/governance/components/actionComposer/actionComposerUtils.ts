@@ -369,10 +369,11 @@ class ActionComposerUtils {
             nativeItems,
             excludeActionTypes,
             accountAddress,
+            entryItems = [],
         } = params;
 
         // Show items in the following order:
-        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, transfer)
+        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, the entry items, transfer)
         // 2. CUSTOM ACTIONS: second, show imported custom contracts with its actions, but only contracts which are unique, i.e. there is no collision with some of the native contracts.
         // 3. NATIVE ACTIONS: finally, show native contracts with its actions, but merge them with custom actions if they have the same groupId (i.e. DAO address).
         const completeCustomItems = this.getCustomActionItems({ t, abis }).map(
@@ -396,6 +397,8 @@ class ActionComposerUtils {
 
         const allNonGroupItems = [
             ...nonGroupCustomItems,
+            ...this.getTransferToAddressItems(t, nativeNonGroupItems),
+            ...entryItems,
             ...nativeNonGroupItems,
         ];
         const finalCustomItems = this.getFinalCustomItems(
@@ -575,7 +578,9 @@ class ActionComposerUtils {
                     `app.governance.actionComposer.customItem.${ActionItemId.ADD_CONTRACT}`,
                 ),
                 icon: IconType.PLUS,
-                alwaysVisible: true,
+                isVisible: () => true,
+                // It opens the dialog that imports the contract.
+                closesMenu: true,
             },
             ...customActionItems.flat(),
         ];
@@ -631,6 +636,33 @@ class ActionComposerUtils {
         };
 
         return [transferAction, metadataUpdateAction, ...nativeItems];
+    };
+
+    // A transfer to the address typed or pasted in the search, shown only then: the composer fills its recipient.
+    private getTransferToAddressItems = (
+        t: TranslationFunction,
+        nonGroupItems: IActionComposerInputItem[],
+    ): IActionComposerInputItem[] => {
+        const transferItem = nonGroupItems.find(
+            (item) => item.id === ProposalActionType.TRANSFER,
+        );
+
+        return transferItem == null
+            ? []
+            : [
+                  {
+                      ...transferItem,
+                      id: ActionItemId.TRANSFER_TO_ADDRESS,
+                      name: t(
+                          `app.governance.actionComposer.customItem.${ActionItemId.TRANSFER_TO_ADDRESS}`,
+                      ),
+                      // Strict: a mixed-case address with a wrong checksum, a typo, is never offered.
+                      isVisible: (query) =>
+                          addressUtils.isAddress(query.trim(), {
+                              strict: true,
+                          }),
+                  },
+              ];
     };
 
     private buildTransferNativeAction = (
