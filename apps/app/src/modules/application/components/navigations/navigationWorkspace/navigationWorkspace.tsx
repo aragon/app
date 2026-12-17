@@ -127,7 +127,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                     <button
                         aria-expanded={isDialogOpen}
                         aria-haspopup="dialog"
-                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-lg border border-surface-default bg-surface-default py-inset-nav--6-8 pr-control-sm--8-12 pl-inset-nav--6-8 text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl"
+                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-lg border border-surface-default bg-surface-default py-inset-nav--6-8 pr-control-lg pl-control-md text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl"
                         onClick={() => handleDialogOpenChange(true)}
                         type="button"
                     >
