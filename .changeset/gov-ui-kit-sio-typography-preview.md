@@ -39,3 +39,5 @@ The surface fades (`gradient-surface-primary-to-b`, `-to-t`: dialog headers and 
 The address pair divider takes the item border role (`border-surface-default`), so it shows on dark as on light.
 
 Add `gradient-body-to-b`, the page colour solid for the top 70 % and then an eased fade, for sticky bars over the page.
+
+The tooltip is at most 20rem wide (or the space available), breaks only overlong strings and evens its lines, with 8px at the sides and 6px above and below; "Next v3 sio" sets its text regular instead of semibold.

@@ -141,7 +141,7 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
                     <Content
                         className={classNames(
                             variantToContentClassName[variant],
-                            'z-50 box-border flex min-h-6 max-w-[var(--radix-tooltip-content-available-width)] items-center rounded-tooltip px-inset-tight--fixed-6 type-tooltip break-all whitespace-normal',
+                            'z-50 box-border flex min-h-6 max-w-[min(20rem,var(--radix-tooltip-content-available-width))] items-center rounded-tooltip px-inset-tight--fixed-8 py-inset-tight--fixed-6 type-tooltip text-pretty wrap-break-word whitespace-normal',
                             className,
                         )}
                         {...otherProps}

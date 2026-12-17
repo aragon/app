@@ -524,11 +524,11 @@
             },
             "tooltip": {
                 "base": {
-                    "$description": "sio: Geist label-14.",
+                    "$description": "sio: tooltip text regular (was semibold): the inverse ground carries the contrast, bold only made it loud (17.12.2026).",
                     "$value": {
                         "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"

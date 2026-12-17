@@ -6,10 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "f51ae26316918ebefe820a39a5e760946d6973d0",
+            "commit": "4a2ca789550190d704bbb206fb0179db33fa33fb",
             "dirty": [
-                "packages/gov-ui-kit/src/modules/components/addressPair/addressPair.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/gradients.css"
+                "packages/gov-ui-kit/src/core/components/tooltip/tooltip.tsx"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3911,7 +3910,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "26637e81f1328780eeae7b6b72824a5b44e7aef81d6b44d095bb59fdc0c40af6"
+                "sha256": "e014399d9bee1bcdfe3d13366793408c31e8ef8167db5181f140385824dc665c"
             },
             "props": [],
             "stories": [],
@@ -22320,7 +22319,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
                 "line": 9,
-                "sha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
             },
             "props": [],
             "stories": [
@@ -31808,14 +31807,14 @@
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
                 "line": 72,
-                "sha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/tooltip/tooltip.tsx",
                     "line": 9,
-                    "sha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                    "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
                 }
             ],
             "stories": [
@@ -31884,21 +31883,21 @@
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
                     },
                     {
                         "repository": "kit",
@@ -31935,7 +31934,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
                 "line": 7,
-                "sha256": "8a8fbb3afe6d0e6663cbc7622143de6a3c95ab7c461a33906487c1489b926cd6"
+                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
             },
             "props": [],
             "stories": [
