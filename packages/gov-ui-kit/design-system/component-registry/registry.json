@@ -6,25 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "11df050480a85a4f4b6dcb0ebde0416cf93eae14",
+            "commit": "eedb839415660f7b4dbccb481cb949089ea660d9",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/accordion/accordionItem/accordionItem.tsx",
-                "packages/gov-ui-kit/src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
-                "packages/gov-ui-kit/src/core/components/button/button.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListItem/dataListItem.tsx",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/checkboxCard/checkboxCard.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/inputContainer/inputContainer.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/radioCard/radioCard.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/switch/switch.tsx",
-                "packages/gov-ui-kit/src/core/components/link/link/link.tsx",
-                "packages/gov-ui-kit/src/core/components/toggles/toggle/toggle.tsx",
-                "packages/gov-ui-kit/src/modules/components/wallet/wallet.tsx",
-                "packages/gov-ui-kit/src/theme/utils/index.css",
-                "packages/gov-ui-kit/src/theme/utils/motion.css"
+                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3926,7 +3910,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "a215f60301887f5dae6e58763d50f89e33b367cf9d2fd15461411a3579a6daac"
+                "sha256": "b799f721f28678e4cc6332a9132872913c2f751ff64e259b9fd267895ac7543f"
             },
             "props": [],
             "stories": [],

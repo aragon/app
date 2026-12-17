@@ -109,7 +109,7 @@ export const CreateProposalActionDetails: React.FC<
                                         'app.actions.core.createProposalActionDetails.metadataResources',
                                     )}
                                 >
-                                    <div className="flex flex-col gap-related">
+                                    <div className="flex flex-col gap-group--fixed-12">
                                         {metadata.resources.map((resource) => (
                                             <ResourceLink
                                                 isExternal={true}

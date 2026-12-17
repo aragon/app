@@ -25,3 +25,5 @@ Add the motion tiers: `transition-state` (colours, borders, shadows; 120ms `ease
 An accordion item is raised and transitioned like a primary data list item: `shadow-raised` at rest, `shadow-raised-strong` and the hover border on hover, `transition-state`.
 
 Dropdowns and the address popover float with `shadow-overlay`, the elevation of dialogs and tooltips.
+
+The dotted underline of an address with a popover is 2px thick and 4px below the text, so it reads as fewer, clearer dots.

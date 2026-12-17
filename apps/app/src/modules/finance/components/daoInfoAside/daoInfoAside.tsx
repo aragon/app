@@ -87,7 +87,7 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                     </DefinitionList.Item>
                 </DefinitionList.Container>
 
-                <div className="flex flex-col gap-related">
+                <div className="flex flex-col gap-group--fixed-12">
                     {links.map((link) => (
                         <ResourceLink
                             isExternal={true}

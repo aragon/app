@@ -461,7 +461,7 @@ export const DaoProposalDetailsPageClient: React.FC<
                                 'app.governance.daoProposalDetailsPage.aside.links.title',
                             )}
                         >
-                            <div className="flex flex-col gap-group">
+                            <div className="flex flex-col gap-group--fixed-12">
                                 {resources.map((resource) => (
                                     <ResourceLink
                                         isExternal={true}

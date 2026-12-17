@@ -146,7 +146,7 @@ export const CapitalDistributorCreateCampaignActionDetails: React.FC<
                         'app.actions.capitalDistributor.capitalDistributorCreateCampaignActionDetails.resourcesTerm',
                     )}
                 >
-                    <div className="flex flex-col gap-related">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {resources.map((link) => (
                             <ResourceLink
                                 isExternal={true}

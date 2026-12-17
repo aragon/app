@@ -57,7 +57,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                     <p className="text-surface-secondary">
                         {networkDefinitions[dao.network].name}
                     </p>
-                    <p className="type-supporting--compact-meta text-surface-tertiary">
+                    <p className="type-caption text-surface-secondary">
                         {t('app.settings.daoSettingsInfo.notChangeable')}
                     </p>
                 </div>
@@ -118,7 +118,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                 <DefinitionList.Item
                     term={t('app.settings.daoSettingsInfo.links')}
                 >
-                    <div className="flex flex-col gap-related">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {dao.links.map((link) => (
                             <ResourceLink
                                 isExternal={true}

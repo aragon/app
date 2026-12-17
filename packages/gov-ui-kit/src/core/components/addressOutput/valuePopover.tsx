@@ -21,7 +21,7 @@ const popoverClassName = classNames(
 // A dotted underline tells that the text opens a popover. It takes the colour of the text (a linked address too), soft
 // at rest and full on hover and focus.
 const triggerClassName =
-    'underline decoration-current/40 decoration-dotted underline-offset-3 hover:decoration-current focus-visible:decoration-current';
+    'underline decoration-current/40 decoration-dotted decoration-2 underline-offset-4 hover:decoration-current focus-visible:decoration-current';
 
 /**
  * The title of a popover: the name of the address, or what kind of value it is. A placeholder title (no name, or the
