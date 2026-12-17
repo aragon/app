@@ -335,8 +335,8 @@
                         },
                         {
                             "file": "SafeLcApContractOwner.dc.html",
-                            "title": "#31 Your wallet is a contract this Safe cannot check — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nKeep as is: it says why and what to do."
+                            "title": "#31 Your owner wallet is a smart contract, and this Safe's version doesn't accept its signatures — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nLet smart contract wallet owners approve on chain, as Safe{Wallet} does. Approve stays enabled and sends an on-chain approval instead of a signature, then follows the on-chain confirmation pattern (#29)."
                         },
                         {
                             "file": "SafeLcApConnectNonOwner.dc.html",
@@ -703,8 +703,8 @@
                         },
                         {
                             "file": "SafeLcProposedApContractOwner.dc.html",
-                            "title": "#31 Your wallet is a contract this Safe cannot check — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nKeep as is: it says why and what to do.",
+                            "title": "#31 Your owner wallet is a smart contract, and this Safe's version doesn't accept its signatures — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nLet smart contract wallet owners approve on chain, as Safe{Wallet} does. Approve stays enabled and sends an on-chain approval instead of a signature, then follows the on-chain confirmation pattern (#29).",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
