@@ -271,13 +271,20 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, IButtonP
 
     const buttonContent = (
         <>
-            {displayIconLeft && <Icon icon={iconLeft} {...commonIconProps} />}
-            {isLoading && (
-                <Spinner
-                    responsiveSize={spinnerResponsiveSize}
-                    size={spinnerSize}
-                    variant={variantToSpinnerVariant[variant]}
-                />
+            {/* A hidden zero-width space gives the leading icon the label's baseline, so a button lines up with the
+            text beside it on a baseline row. */}
+            {(displayIconLeft || isLoading) && (
+                <span className="flex items-center">
+                    <span aria-hidden={true}>{'\u200B'}</span>
+                    {displayIconLeft && <Icon icon={iconLeft} {...commonIconProps} />}
+                    {isLoading && (
+                        <Spinner
+                            responsiveSize={spinnerResponsiveSize}
+                            size={spinnerSize}
+                            variant={variantToSpinnerVariant[variant]}
+                        />
+                    )}
+                </span>
             )}
             {!isOnlyIcon && <div className="px-control-label">{children}</div>}
             {displayIconRight && <Icon icon={iconRight} {...commonIconProps} />}

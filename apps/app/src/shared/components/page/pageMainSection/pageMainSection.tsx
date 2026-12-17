@@ -71,7 +71,7 @@ export const PageMainSection: React.FC<IPageMainSectionProps> = (props) => {
             {...otherProps}
         >
             <div className="flex flex-col gap-related--fixed-8">
-                <div className="flex flex-row justify-between gap-tight">
+                <div className="flex flex-row items-baseline justify-between gap-tight">
                     <div className="flex items-center gap-related--fixed-8">
                         <Heading as="h2" typeClassName="type-title-section">
                             {title}

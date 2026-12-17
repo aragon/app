@@ -62,7 +62,7 @@ export const AccordionItemHeader = forwardRef<HTMLButtonElement, IAccordionItemH
                         {children}
                         {/* A zero-height box on the first line's baseline: the chevron centres on that line and overflows
                         it, so it never pushes a taller header's content down. */}
-                        <span className="flex max-h-0 shrink-0 items-center">
+                        <span aria-hidden={true} className="flex max-h-0 shrink-0 items-center">
                             {'\u200B'}
                             <AvatarIcon
                                 className="transition-transform group-data-disabled:bg-surface-disabled group-data-disabled:icon-surface-disabled-accordion group-data-[state=open]:rotate-180"

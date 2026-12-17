@@ -6,6 +6,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPluginInfo } from '@/shared/hooks/useDaoPluginInfo';
@@ -159,9 +160,11 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
                 >
                     {t('app.settings.daoProcessDetailsInfo.uninstall.action')}
                 </Button>
-                <p className="text-center type-body-compact--unstepped text-surface-secondary">
-                    {t('app.settings.daoProcessDetailsInfo.uninstall.info')}
-                </p>
+                <FooterInfo
+                    text={t(
+                        'app.settings.daoProcessDetailsInfo.uninstall.info',
+                    )}
+                />
             </div>
         </div>
     );

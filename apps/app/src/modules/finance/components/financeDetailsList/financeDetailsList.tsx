@@ -8,6 +8,7 @@ import {
     revealUnsafeCharacters,
 } from '@aragon/gov-ui-kit';
 import type { IDao } from '@/shared/api/daoService';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
@@ -79,9 +80,9 @@ export const FinanceDetailsList: React.FC<IFinanceDetailsListProps> = (
                 >
                     {t('app.finance.financeDetailsList.octavLabel')}
                 </Button>
-                <p className="type-supporting--compact-detail text-surface-secondary">
-                    {t('app.finance.financeDetailsList.octavDescription')}
-                </p>
+                <FooterInfo
+                    text={t('app.finance.financeDetailsList.octavDescription')}
+                />
             </div>
         </>
     );

@@ -112,7 +112,7 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
             {title && (
                 <header
                     className={classNames(
-                        'flex flex-row flex-wrap items-center justify-between',
+                        'flex flex-row flex-wrap items-baseline justify-between',
                         isActionGroup
                             ? 'gap-group'
                             : 'gap-x-section gap-y-group',
@@ -121,7 +121,7 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
                     <Heading as="h1" typeClassName="type-title-page">
                         {title}
                     </Heading>
-                    <div className="flex flex-wrap items-center gap-related--fixed-8">
+                    <div className="flex flex-wrap items-baseline gap-related--fixed-8">
                         <div className="contents" ref={setHeaderSlot} />
                         {actionButtons}
                     </div>

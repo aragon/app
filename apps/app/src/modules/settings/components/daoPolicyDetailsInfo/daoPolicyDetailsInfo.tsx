@@ -15,6 +15,7 @@ import { SettingsDialogId } from '@/modules/settings/constants/settingsDialogId'
 import type { IUninstallPluginAlertDialogParams } from '@/modules/settings/dialogs/uninstallPluginAlertDialog';
 import type { IDao, IDaoPolicy } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
@@ -168,9 +169,11 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
                             'app.settings.daoPolicyDetailsInfo.uninstall.action',
                         )}
                     </Button>
-                    <p className="text-center type-body-compact--unstepped text-surface-secondary">
-                        {t('app.settings.daoPolicyDetailsInfo.uninstall.info')}
-                    </p>
+                    <FooterInfo
+                        text={t(
+                            'app.settings.daoPolicyDetailsInfo.uninstall.info',
+                        )}
+                    />
                 </div>
             )}
         </div>

@@ -13,3 +13,9 @@ Bring the selected tab underline 8px under its label (`pb-control-lg--fixed-8`, 
 `ProposalVoting.Container` takes an optional `name`, shown as a title above the status like a stage header, and `ProposalVoting.BodyContent` makes its `name` optional, so a single-stage proposal reads title first, then status.
 
 The accordion chevron hangs on the header's first line without adding height, so a two-line header keeps even padding; the asset list item shows its fiat value as a caption, 2–4px under the amount; "Next v3 sio" sets the row value to 16/20 so it shares the title line.
+
+The member card spaces by relationship (avatar 8px to the name, 16px to the facts, 2-4px between the facts) and sets its facts as captions; toggles take 12px at the sides on every width.
+
+An input's help text is a caption (14/20) under its label; a stacked empty state with an object illustration adds a 24px spacer at the bottom to balance the air the illustration carries at its top.
+
+A button with a leading icon or spinner takes its label's baseline (a hidden zero-width space beside the icon), so it lines up with text on a baseline row; the zero-width spaces of the accordion chevron stay out of the accessible name.

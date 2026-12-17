@@ -77,7 +77,7 @@ export const InputContainer = forwardRef<HTMLDivElement, IInputContainerProps>((
                             {isOptional && <Tag label={copy.inputContainer.optionalLabel} variant="neutral" />}
                         </div>
                     )}
-                    {helpText && <p className="type-body-compact text-surface-secondary">{helpText}</p>}
+                    {helpText && <p className="type-caption text-surface-secondary">{helpText}</p>}
                 </label>
             )}
             <InputWrapper {...containerProps}>{children}</InputWrapper>

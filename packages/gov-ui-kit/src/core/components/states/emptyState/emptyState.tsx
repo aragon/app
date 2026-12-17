@@ -113,6 +113,11 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                     )}
                 </div>
             </div>
+            {objectIllustration != null && isStacked && (
+                // Optical balance: the object illustrations carry about 24px of air above the drawing inside their
+                // SVG, so the content reads low; a 24px spacer at the bottom evens the visible top and bottom.
+                <div aria-hidden={true} className="h-6" />
+            )}
         </div>
     );
 };

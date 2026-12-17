@@ -13,3 +13,9 @@ Workspace list rows (transactions, to-dos) align their value, tag and accordion 
 Both sidebar selectors are fixed at 64px and share one type setup: the name in the control role, the address as a caption.
 
 The tag of a workspace list row centres on the title line without adding height.
+
+The note under an action button (`FooterInfo`) is a caption.
+
+Every note under a card's or dialog's call to action (EFP, Octav, Aragon profile, uninstall process and policy) uses `FooterInfo`, so they share one caption style.
+
+Page and section headers align their title and buttons on one baseline.
