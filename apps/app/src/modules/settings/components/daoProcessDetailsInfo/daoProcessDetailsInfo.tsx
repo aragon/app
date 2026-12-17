@@ -86,7 +86,8 @@ export const DaoProcessDetailsInfo: React.FC<IDaoProcessDetailsInfoProps> = (
     const targetAddress = plugin.daoAddress ?? dao.address;
     const targetName =
         hasLinkedAccounts && targetAddress != null
-            ? daoTargetUtils.findTargetDao({ dao, targetAddress })?.name
+            ? (daoTargetUtils.findTargetDao({ dao, targetAddress })?.name ??
+              undefined)
             : undefined;
 
     const handleUninstallProcess = () => {

@@ -198,6 +198,17 @@ describe('dao utils', () => {
             expect(daoUtils.getDaoDisplayName(dao)).toEqual('My DAO');
         });
 
+        it('returns truncated dao address when name is null', () => {
+            const dao = generateDao({
+                name: null,
+                address: '0x1234567890123456789012345678901234567890',
+            });
+
+            expect(daoUtils.getDaoDisplayName(dao)).toEqual(
+                addressUtils.truncateAddress(dao.address),
+            );
+        });
+
         it('returns truncated dao address when name is empty or whitespace', () => {
             const emptyNameDao = generateDao({
                 name: '',

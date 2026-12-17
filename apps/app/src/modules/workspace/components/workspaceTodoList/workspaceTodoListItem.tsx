@@ -70,7 +70,7 @@ const buildProposalDisplay = (
         avatar: (
             <WorkspaceAccountAvatar
                 avatar={dao.avatar}
-                name={dao.name}
+                name={dao.name ?? undefined}
                 type={WorkspaceAccountType.DAO}
             />
         ),

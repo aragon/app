@@ -48,7 +48,7 @@ export const SetupStrategyDialogSourceVault: React.FC<
             <RadioCard
                 avatar={daoAvatar}
                 description={dao.ens ?? addressUtils.truncateAddress(address)}
-                label={dao.name}
+                label={daoUtils.getDaoDisplayName(dao)}
                 tag={
                     hasLinkedAccounts
                         ? {

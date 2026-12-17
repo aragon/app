@@ -16,6 +16,7 @@ import {
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFilterUrlParam } from '@/shared/hooks/useFilterUrlParam';
+import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface IDaoPermissionsPageClientProps {
     /**
@@ -189,7 +190,13 @@ export const DaoPermissionsPageClient: React.FC<
                                         {accounts.map((account) => (
                                             <Toggle
                                                 key={account.id}
-                                                label={account.name}
+                                                label={daoUtils.getDaoDisplayName(
+                                                    {
+                                                        name: account.name,
+                                                        address:
+                                                            account.daoAddress,
+                                                    },
+                                                )}
                                                 value={account.id}
                                             />
                                         ))}

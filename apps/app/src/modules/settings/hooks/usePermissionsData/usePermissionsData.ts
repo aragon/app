@@ -18,7 +18,10 @@ import type { IPermissionAccountRef } from '../../utils/permissionEntityUtils';
 
 export interface IPermissionsDataAccount {
     id: string;
-    name: string;
+    /**
+     * Own name of the account, undefined when its metadata has none.
+     */
+    name?: string;
     network: Network;
     daoAddress: string;
     avatarSrc?: string;
@@ -66,7 +69,7 @@ export const usePermissionsData = (
 
         const mainAccount: IPermissionsDataAccount = {
             id: dao.id,
-            name: dao.name,
+            name: dao.name || undefined,
             network: dao.network,
             daoAddress: dao.address,
             avatarSrc: ipfsUtils.cidToSrc(dao.avatar),
@@ -84,7 +87,7 @@ export const usePermissionsData = (
             mainAccount,
             ...linkedAccounts.map((account) => ({
                 id: account.id,
-                name: account.name,
+                name: account.name || undefined,
                 network: account.network,
                 daoAddress: account.address,
                 avatarSrc: ipfsUtils.cidToSrc(account.avatar),
