@@ -69,7 +69,7 @@ describe('roleVocabulary utils', () => {
                 'tooltip',
             ]),
         );
-        expect(vocabulary.typeRoles).toHaveLength(15);
+        expect(vocabulary.typeRoles).toHaveLength(17);
         expect(vocabulary.typeExceptions).toContain('body--unstepped');
         expect(vocabulary.typeModifiers).toEqual(['strong', 'mono', 'numeric']);
     });
