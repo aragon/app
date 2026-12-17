@@ -8,6 +8,7 @@ import { useFieldArray } from 'react-hook-form';
 import { GOVERNANCE_ASSISTANCE_URL } from '@/modules/createDao/constants/governanceDesigner';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import type { ICreateProcessFormData } from '../../../createProcessFormDefinitions';
 import { createProcessFormUtils } from '../../../createProcessFormUtils';
 import { GovernanceStagesFieldItem } from './governanceStagesFieldItem';
@@ -61,7 +62,12 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
                         <p className="type-title-group--wizard-intro text-surface-primary">
                             {t(
                                 'app.createDao.createProcessForm.governance.advancedEmptyState.gated.heading',
-                                { daoName: dao?.name ?? daoId },
+                                {
+                                    daoName:
+                                        dao != null
+                                            ? daoUtils.getDaoDisplayName(dao)
+                                            : daoId,
+                                },
                             )}
                         </p>
                         <p className="type-body-compact text-surface-secondary">

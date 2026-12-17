@@ -6,9 +6,9 @@ export interface IBuildMetadataParams {
      */
     title: string;
     /**
-     * Description of the page.
+     * Description of the page. Falls back to the default description.
      */
-    description: string;
+    description?: string;
     /**
      * Open Graph site name.
      * @default Aragon
@@ -90,7 +90,7 @@ class MetadataUtils {
     buildMetadata = (params: IBuildMetadataParams): Metadata => {
         const {
             title,
-            description,
+            description = this.defaultDescription,
             siteName = this.defaultSiteName,
             image,
             type = 'website',

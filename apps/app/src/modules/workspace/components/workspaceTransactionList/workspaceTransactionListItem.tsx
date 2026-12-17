@@ -351,7 +351,10 @@ export const WorkspaceTransactionListItem: React.FC<
 
     const row = getRow(transaction, account?.type, dao);
     // Your name for the account, else the DAO's own, else what the address book knows.
-    const accountName = useWorkspaceAccountName(transaction.account, dao?.name);
+    const accountName = useWorkspaceAccountName(
+        transaction.account,
+        dao?.name || undefined,
+    );
 
     // Rows come from the backend store, which learns of a confirmation or a rejection once it syncs the Safe and of an
     // execution once it indexes the execution event: a single refresh right after the change usually reads the old
