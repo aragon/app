@@ -446,3 +446,25 @@ Open, for the kit itself: `text-wrap: balance` on the title roles and `font-synt
   border line, outside the shadow). `ValueBox`: the value `h-auto! self-center` (it was full height with its padding at
   the top, 1.5px high), the buttons `self-start` with a 7px top offset so they sit on the first line's centre when the
   value wraps (biome-ignore: derived from the button and line heights). Measured: line and button centres both 24px.
+
+## Less rounded (17.12.2026, after Evan's review)
+
+Evan found the v3 sio radii too round, so too playful. One step less, nested radii still derived (outer − gap):
+
+| Role | Before | Now |
+|---|---|---|
+| `surface` | 16 | 12 |
+| `control` | 12 | 8 |
+| `control-sm`, `tooltip` | 8 | 6 (new primitive `radius.base`) |
+| `nested-xs` / `-sm` / `-md` (gap 4 / 8 / 12) | 12 / 8 / 4 | 8 / 4 / 0 |
+
+- Kit: `Tag` `rounded-control-sm` (was a pill), `Wallet` `rounded-control` at every width (was a pill below md),
+  `RadioCard` drops its own `md:rounded-2xl`.
+- App: support chat launcher and sidebar selector triggers `rounded-control`, autocomplete options
+  `rounded-nested-sm`, the proposal detail code block `rounded-control`, the permissions graph (canvas, nodes, panels,
+  skeleton) `rounded-surface`. Left on primitives: landing page, DAO marketing headers, debug tools.
+- Still round on purpose: avatars, icon circles, radio, switch, spinner, progress (circles by nature).
+- Measured (v3 sio): cards 12, buttons 8, tags and small controls 6, nav links 8.
+- Second step, small things only (decided with sio): `control` 8 → 6 (`radius.base`), `control-sm` and `tooltip`
+  6 → 4, so tags, small buttons and tooltips are 4. Surfaces stay 12, nested radii unchanged (8 / 4 / 0). A 24px tag
+  with 4 is 17 % round, close to the card. Measured: cards 12, buttons and nav links 6, tags 4.

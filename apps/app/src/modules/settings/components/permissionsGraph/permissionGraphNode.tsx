@@ -94,8 +94,8 @@ export const PermissionGraphNode: React.FC<NodeProps<IPermissionFlowNode>> = ({
                     // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
                     isSelected && 'border-surface-selected shadow-primary-lg',
                     selectionRole != null
-                        ? 'rounded-xl rounded-tl-none'
-                        : 'rounded-xl',
+                        ? 'rounded-surface rounded-tl-none'
+                        : 'rounded-surface',
                     !isSelected &&
                         'border-surface-default-graph-node shadow-raised',
                 )}

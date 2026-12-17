@@ -6,11 +6,12 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "75d80610193b0e584e1321e3645f08278ec7bcfb",
+            "commit": "7ccb2328023aba50987105d8fccdfd7c37cd0f71",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/valueBox.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
-                "packages/gov-ui-kit/src/core/components/tooltip/tooltip.tsx"
+                "packages/gov-ui-kit/src/core/components/forms/radioCard/radioCard.tsx",
+                "packages/gov-ui-kit/src/core/components/tag/tag.tsx",
+                "packages/gov-ui-kit/src/modules/components/wallet/wallet.tsx",
+                "packages/gov-ui-kit/src/theme/tokens/primitives/borderRadius.css"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3912,7 +3913,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "ea9b1203fd26942b93605bb0ec00cdf9e903d6c017b7bd87abe5dfdfacede840"
+                "sha256": "ee92f46ae271cc4970ab05daaf61822be07fa09af118a20e745e84cda2f704fa"
             },
             "props": [],
             "stories": [],
@@ -21000,7 +21001,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/radioCard/radioCard.tsx",
                 "line": 9,
-                "sha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                "sha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
             },
             "props": [],
             "stories": [
@@ -22020,7 +22021,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 5,
-                "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
             },
             "props": [],
             "stories": [
@@ -23399,7 +23400,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
                 "line": 20,
-                "sha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
             },
             "props": [],
             "stories": [
@@ -23458,7 +23459,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
                 "line": 11,
-                "sha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
             },
             "props": [],
             "stories": [
@@ -28286,14 +28287,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/radioCard/radioCard.tsx",
                 "line": 48,
-                "sha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                "sha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/radioCard/radioCard.tsx",
                     "line": 9,
-                    "sha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                    "sha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
                 }
             ],
             "stories": [
@@ -28370,21 +28371,21 @@
                         "path": "src/core/components/forms/radioCard/radioCard.tsx",
                         "status": "changed",
                         "expectedSha256": "52797ea0470f42b426fe83103e89d30112d345bd8f0f768481e355e2221bd661",
-                        "actualSha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                        "actualSha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/radioCard/radioCard.tsx",
                         "status": "changed",
                         "expectedSha256": "52797ea0470f42b426fe83103e89d30112d345bd8f0f768481e355e2221bd661",
-                        "actualSha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                        "actualSha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/radioCard/radioCard.tsx",
                         "status": "changed",
                         "expectedSha256": "52797ea0470f42b426fe83103e89d30112d345bd8f0f768481e355e2221bd661",
-                        "actualSha256": "32e608a5cb59bd587a5bd622a3f89bd8fbec838e0046e39c3e7b4e9572bbc8ab"
+                        "actualSha256": "c71288e4f4d3275278c845e59670dec15f5af25a29b88b433697f16de01466a4"
                     },
                     {
                         "repository": "kit",
@@ -31031,14 +31032,14 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 30,
-                "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/tag/tag.tsx",
                     "line": 5,
-                    "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                    "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                 }
             ],
             "stories": [
@@ -31080,19 +31081,19 @@
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "line": 30,
-                        "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "line": 5,
-                        "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "line": 10,
-                        "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
@@ -31106,22 +31107,22 @@
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "current",
-                        "expectedSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c",
-                        "actualSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
+                        "actualSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "current",
-                        "expectedSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c",
-                        "actualSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
+                        "actualSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "current",
-                        "expectedSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c",
-                        "actualSha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                        "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
+                        "actualSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
                     },
                     {
                         "repository": "kit",
@@ -31158,7 +31159,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 3,
-                "sha256": "9756a5bb6eaa453d4c1b2873f0df1c565a4f084a0540f5728eee156366a0ae7c"
+                "sha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4"
             },
             "props": [],
             "stories": [
@@ -34674,15 +34675,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
-                "line": 42,
-                "sha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                "line": 41,
+                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/wallet/wallet.tsx",
                     "line": 20,
-                    "sha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                    "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
                 }
             ],
             "stories": [
@@ -34703,7 +34704,7 @@
             ],
             "docs": [],
             "usageNotes": [
-                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.",
+                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.",
                 "Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.",
                 "Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context."
             ],
@@ -34770,21 +34771,21 @@
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "354316c598ef10e7d647a8fbe0d5adc7e0c47d3a970175513a372430eceb60db"
+                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
                     },
                     {
                         "repository": "kit",

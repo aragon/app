@@ -1,23 +1,33 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "sio (13-surfaces.md, 17.12.2026): surfaces 16, controls 12/8, tooltips 8; nested radii derived as surface minus the gap.",
+    "$description": "sio (13-surfaces.md, 17.12.2026, less rounded after Evan's review): surfaces 12, controls 6, small controls, tags and tooltips 4; nested radii derived as surface minus the gap (gap 4 → 8, 8 → 4, 12 → 0).",
     "semantic": {
         "radius": {
             "$type": "dimension",
             "surface": {
-                "$value": "{radius.2xl}"
-            },
-            "tooltip": {
-                "$value": "{radius.lg}"
-            },
-            "nested-xs": {
                 "$value": "{radius.xl}"
             },
-            "nested-sm": {
+            "control": {
+                "$value": "{radius.base}"
+            },
+            "control-sm": {
+                "$value": "{radius.md}"
+            },
+            "tooltip": {
+                "$value": "{radius.md}"
+            },
+            "nested-xs": {
                 "$value": "{radius.lg}"
             },
-            "nested-md": {
+            "nested-sm": {
                 "$value": "{radius.md}"
+            },
+            "nested-md": {
+                "$value": {
+                    "value": 0,
+                    "unit": "px"
+                },
+                "$description": "12 − 12: square. Unused today; a child 12px or more inside a surface takes its own role (control) instead."
             }
         }
     }

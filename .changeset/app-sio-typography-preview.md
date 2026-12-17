@@ -31,3 +31,5 @@ Add the "Dark v3 sio" colour theme to the debug panel's token preview.
 "All accounts" shows its accounts in the space of one avatar: the first at the top left, the second (or a "+N" count from three accounts on) at the bottom right, cut out by a ring in the surface colour.
 
 The permissions list header sticks to the top beside the sidebar (under the top bar below it) on the page colour with an eased fade and a masked 8px backdrop blur.
+
+The support chat launcher, sidebar selectors, autocomplete options, the proposal code block and the permissions graph take radius roles instead of fixed radii.

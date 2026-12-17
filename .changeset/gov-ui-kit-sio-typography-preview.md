@@ -45,3 +45,5 @@ The tooltip is at most 20rem wide (or the space available), breaks only overlong
 The address and hash popover keeps its own width (up to 36rem) over the narrower tooltip, so the full value fits on one line and wraps only on a narrow screen.
 
 Tooltips and popovers keep 8px to the window edge (`collisionPadding`), so on a phone they span the screen less 16px; `Tooltip` takes `hasArrow` (default true) and the address popover drops its arrow; a value box centres its value and top-aligns its copy and explorer buttons, 4px apart, on the first line.
+
+Add the 6px radius primitive (`radius.base`); "Next v3 sio" is less rounded (surface 12, control 6, control-sm, tags and tooltip 4, nested 8 / 4 / 0); tags and the wallet button take the control radii instead of a pill.

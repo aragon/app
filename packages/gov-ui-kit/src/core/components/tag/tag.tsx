@@ -34,7 +34,7 @@ export const Tag: React.FC<ITagProps> = (props) => {
     return (
         <span
             className={classNames(
-                'flex h-tag items-center rounded-full px-tag',
+                'flex h-tag items-center rounded-control-sm px-tag',
                 variantToClassName[variant],
                 className,
             )}

@@ -1900,7 +1900,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.
 - Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
 - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
@@ -1915,7 +1915,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:42`
+- `kit:src/modules/components/wallet/wallet.tsx:41`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components

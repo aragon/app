@@ -24,8 +24,9 @@ through the role defaults; where a change is visible in Today, `09` says so.
 - [ ] Read the kit changeset (`.changeset/gov-ui-kit-sio-typography-preview.md`, patch) and the app changeset
       (`.changeset/app-sio-typography-preview.md`): they list every change that ships. Decide whether the kit part is a
       minor rather than a patch (new roles and utilities: `rounded-*` roles, `shadow-raised*`/`overlay*`/`modal*`,
-      `transition-state`/`-motion`, `gradient-body-to-b`, `border-surface-selected-tab`, optional `name` on
-      `ProposalVoting.Container`).
+      `transition-state`/`-motion`, `gradient-body-to-b`, `border-surface-selected-tab`, the 6px radius primitive
+      `radius.base`, `hasArrow` on `Tooltip`, optional `name` on `ProposalVoting.Container`). Visible in Today too: tags
+      and the wallet button are no longer pills, tooltips and popovers keep 8px to the window edge.
 - [ ] Merge (merge commit; registry and selection guide are current, stale count 124).
 
 ## Phase 1: typography, make "Next v3 sio" the default
@@ -362,8 +363,8 @@ The values move, no class changes. Visible change for everyone.
       preview only. Every role was measured against WCAG AA and APCA (`15`).
 - [ ] Shadows: fold `modes/shadows.next-v3-sio.tokens.json` into the primitives (two-layer stacks, black for neutral,
       the 700 shade for coloured ones).
-- [ ] Radii: fold `modes/radius.next-v3-sio.tokens.json` into `semantic.radius` (surface 16, tooltip 8, nested
-      12 / 8 / 4).
+- [ ] Radii: fold `modes/radius.next-v3-sio.tokens.json` into `semantic.radius` (surface 12, control 6, control-sm
+      and tooltip 4, nested 8 / 4 / 0; less rounded after Evan's review).
 - [ ] Delete the colour preview modes `next`, `next-v2`, `dark`, `dark-v2` and the v3 sio files once nobody compares.
 - [ ] `pnpm tokens:generate`, `pnpm test`, kit changeset (minor).
 
@@ -404,6 +405,8 @@ Small debts this branch left on purpose; each is one PR or a decision.
       cluster into the kit if other places need it.
 - [ ] **Arbitrary values left:** the tooltip `max-w-[min(20rem,…)]`, the "+N" count `text-[10px]` (biome-ignore),
       `top-[83px]`. Each wants a role or a token.
+- [ ] **Radius primitive name:** the new 6px step is `radius.base` (the scale is md 4, base 6, lg 8, xl 12). Rename it
+      if the scale gets a consistent naming in Phase 4.
 - [ ] **Motion tokens:** `transition-state` / `transition-motion` live in `src/theme/utils/motion.css`, not in the
       DTCG sources. Move the durations and the easing into tokens if motion should be themeable.
 
