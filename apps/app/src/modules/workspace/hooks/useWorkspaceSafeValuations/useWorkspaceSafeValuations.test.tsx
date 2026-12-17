@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import {
@@ -11,7 +11,11 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { useWorkspaceSafeValuations } from './useWorkspaceSafeValuations';
+import {
+    getValuationRetryInterval,
+    useWorkspaceSafeValuations,
+    workspaceSafeValuationsRetryMs,
+} from './useWorkspaceSafeValuations';
 
 describe('useWorkspaceSafeValuations hook', () => {
     const getAccountValuationsSpy = jest.spyOn(
@@ -51,8 +55,19 @@ describe('useWorkspaceSafeValuations hook', () => {
         tvl: { usd: '10.00', asOf: '2026-12-11T10:00:00.000Z' },
     });
 
+    const buildUnavailable = (
+        account: { network: Network; address: string },
+        retryAfter?: number,
+    ): IWorkspaceAccountValuation => ({
+        network: account.network,
+        address: account.address,
+        status: WorkspaceAccountValuationStatus.UNAVAILABLE,
+        error: { code: 'unavailable', retryAfter },
+    });
+
     afterEach(() => {
         getAccountValuationsSpy.mockReset();
+        jest.useRealTimers();
     });
 
     const renderValuations = (
@@ -129,5 +144,68 @@ describe('useWorkspaceSafeValuations hook', () => {
 
         await waitFor(() => expect(result.current.isPending).toBe(false));
         expect(result.current.valuations).toEqual({});
+    });
+
+    it('asks again once, after the retry time, for a value the backend is still reading', async () => {
+        jest.useFakeTimers();
+        const safe = buildAccount(1);
+        getAccountValuationsSpy
+            .mockResolvedValueOnce([buildUnavailable(safe, 10)])
+            .mockResolvedValue([buildUnavailable(safe, 10)]);
+
+        renderValuations([safe]);
+        await waitFor(() =>
+            expect(getAccountValuationsSpy).toHaveBeenCalledTimes(1),
+        );
+
+        await act(() =>
+            jest.advanceTimersByTimeAsync(
+                workspaceSafeValuationsRetryMs - 1000,
+            ),
+        );
+        expect(getAccountValuationsSpy).toHaveBeenCalledTimes(1);
+
+        await act(() => jest.advanceTimersByTimeAsync(1000));
+        await waitFor(() =>
+            expect(getAccountValuationsSpy).toHaveBeenCalledTimes(2),
+        );
+
+        // Still unavailable after the retry, but there is no second one.
+        await act(() => jest.advanceTimersByTimeAsync(10 * 60_000));
+        expect(getAccountValuationsSpy).toHaveBeenCalledTimes(2);
+    });
+
+    describe('getValuationRetryInterval', () => {
+        const safeA = buildAccount(1);
+        const safeB = buildAccount(2);
+
+        it('asks again after the retry time when a value may be read by then', () => {
+            expect(
+                getValuationRetryInterval(
+                    [buildValuation(safeA), buildUnavailable(safeB, 10)],
+                    1,
+                ),
+            ).toBe(workspaceSafeValuationsRetryMs);
+        });
+
+        it('never asks again when no value may be read by the retry time', () => {
+            expect(getValuationRetryInterval(undefined, 1)).toBe(false);
+            expect(
+                getValuationRetryInterval(
+                    [
+                        buildValuation(safeA),
+                        buildUnavailable(safeB),
+                        buildUnavailable(safeB, 3600),
+                    ],
+                    1,
+                ),
+            ).toBe(false);
+        });
+
+        it('never asks again after the retry', () => {
+            expect(
+                getValuationRetryInterval([buildUnavailable(safeA, 10)], 2),
+            ).toBe(false);
+        });
     });
 });

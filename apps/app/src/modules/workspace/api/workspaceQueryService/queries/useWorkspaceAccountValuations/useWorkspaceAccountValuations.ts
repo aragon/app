@@ -6,8 +6,8 @@ import type { IGetWorkspaceAccountValuationsParams } from '../../workspaceQueryS
 import { workspaceQueryServiceKeys } from '../../workspaceQueryServiceKeys';
 
 /**
- * Every address the backend has not valued for half an hour costs a paid provider call, and a value only has to show
- * that an account is in use, so it is kept as long as the backend caches it.
+ * A value only has to show that an account is in use, so it is not read again for half an hour. The backend caches a
+ * value for a day, so a read inside that day does not cost a provider call.
  */
 export const workspaceAccountValuationsStaleTime = 30 * 60 * 1000;
 
