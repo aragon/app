@@ -935,6 +935,9 @@
 .page-main { display: flex; width: 100%; min-width: 0; flex-direction: column; gap: 48px; }
 .page-main--titled { gap: var(--guk-space-gap-section); }
 .page-main__header { display: flex; flex-direction: row; justify-content: space-between; gap: var(--guk-space-gap-section); }
+/* pageMain.tsx `actions`: a group of buttons beside the title, wrapping under it when the header runs out of room */
+.page-main__header--actions { flex-wrap: wrap; align-items: center; gap: var(--guk-space-gap-group); }
+.page-main__actions { display: flex; flex-wrap: wrap; gap: var(--guk-space-gap-related--fixed-8); }
 /* pageMainSection.tsx */
 .page-section { display: flex; flex-direction: column; gap: var(--guk-space-gap-group); }
 .page-section__header { display: flex; flex-direction: row; justify-content: space-between; gap: var(--guk-space-gap-tight); }

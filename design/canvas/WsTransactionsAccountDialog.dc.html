@@ -15,8 +15,8 @@
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Select an account" hidden-description="Select the account you want to create a transaction for.">
-<x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select an account" description="Select the account you want to create a transaction for." on-close="{{close}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Select an account" hidden-description="{{description}}">
+<x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select an account" description="{{description}}" on-close="{{close}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Content">
 <div class="ws-acc-list">
 <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
@@ -41,9 +41,10 @@
 </x-import>
 <a id="wstx-create-link" class="cdf-hidden-link" href="SafeTransactionFlow.dc.html" tabindex="-1" aria-hidden="true">Create transaction</a>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onSelect":{"editor":null},"variant":{"editor":"text","default":"transaction"},"$preview":{"width":1440,"height":900}}'>
 // Select-account dialog of "New transaction" on the workspace transactions page (apps/app: modules/workspace/dialogs/workspaceSelectAccountDialog +
-// workspaceSelectAccountDialogItem, variant 'transaction'). PART of WsTransactions. Props: onClose().
+// workspaceSelectAccountDialogItem, variant 'transaction'). PART of WsTransactions and WsAssets. Props: onClose(), variant ('transaction', or 'receive' from the
+// Assets page's Receive: every account can be picked and "Next" calls onSelect(accountId), which opens the Deposit dialog in place of this one).
 // Rows: every account of the workspace, those the connected wallet cannot execute on dimmed, sorted last, with "Not eligible". The mock wallet
 // owns the Northstar Council Safe and holds no execute permission on a DAO, so only the Safe can be picked. "Next" goes to
 // SafeTransactionFlow.dc.html (the app routes a Safe to create/transaction; a DAO would go to create/execute), through a hidden real link.
@@ -57,17 +58,25 @@ class Component extends DCLogic {
   state = { selected: '' };
   close = () => { if (typeof this.props.onClose === 'function') this.props.onClose(); };
   next = () => {
+    if (this.props.variant === 'receive') {
+      // Receiving opens the Deposit dialog of the account picked, in place of this one.
+      if (this.state.selected !== '' && typeof this.props.onSelect === 'function') this.props.onSelect(this.state.selected);
+      return;
+    }
     if (this.state.selected !== 'safe') return;
     const a = document.getElementById('wstx-create-link');
     if (a) a.click();
   };
   renderVals() {
     const sel = this.state.selected;
+    // Variant 'receive' (the Assets page's Receive): every account can be picked, as a deposit needs no permission.
+    const receive = this.props.variant === 'receive';
     // The network logo is the Avatar's `badge` prop, which takes an element, so it is built here.
     const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
     return {
       yes: true, netBadge,
-      accounts: ACCOUNTS.map((a) => ({
+      description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for.',
+      accounts: ACCOUNTS.map((a0) => ({ ...a0, eligible: receive || a0.eligible })).map((a) => ({
         ...a,
         disabled: !a.eligible,
         tagVariant: a.type === 'DAO' ? 'primary' : 'neutral',
