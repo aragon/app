@@ -116,6 +116,8 @@ export const LockToVoteSetupMembership: React.FC<
                     helpText={t(
                         'app.plugins.lockToVote.lockToVoteSetupMembership.importToken.helpText',
                     )}
+                    // A token contract, never an account: no address book.
+                    hidePicker={true}
                     onAccept={(value) =>
                         onImportTokenAddressChange(value?.address ?? '')
                     }

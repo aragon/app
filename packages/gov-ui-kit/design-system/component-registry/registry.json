@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "7915d1e06d69444b6e81fc3ceaf3651f1939cc81",
+            "commit": "73131de9d301df39c51bd12d51d3274542f9865c",
             "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -62,7 +62,7 @@
                             "repository": "kit",
                             "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                             "line": 1,
-                            "sha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                            "sha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                         }
                     ],
                     "tests": [
@@ -86,14 +86,14 @@
                         "repository": "kit",
                         "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                         "line": 16,
-                        "sha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                        "sha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                             "line": 5,
-                            "sha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                            "sha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
                         }
                     ],
                     "stories": [],
@@ -260,7 +260,7 @@
                         "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                         "status": "changed",
                         "expectedSha256": "d1b334d7c6f383aa427a48891e98431f255bfb146d096cd203496228e97e28f1",
-                        "actualSha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                        "actualSha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                     }
                 ],
                 "review": {
@@ -308,7 +308,7 @@
                     "repository": "kit",
                     "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                     "line": 1,
-                    "sha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                    "sha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                 }
             ],
             "tests": [
@@ -379,14 +379,14 @@
                 "repository": "kit",
                 "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                 "line": 16,
-                "sha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                "sha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                     "line": 5,
-                    "sha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                    "sha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
                 }
             ],
             "stories": [],
@@ -428,7 +428,7 @@
                         "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                         "status": "changed",
                         "expectedSha256": "4265f71333f471fc9a40fcf00ad17e559e16849e11fc7859dd82af0f7fa31d99",
-                        "actualSha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                        "actualSha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
                     }
                 ],
                 "review": {
@@ -630,7 +630,7 @@
                     "repository": "kit",
                     "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                     "line": 1,
-                    "sha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                    "sha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                 }
             ],
             "tests": [
@@ -978,15 +978,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/addressInput/addressInput.tsx",
-                "line": 88,
-                "sha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                "line": 110,
+                "sha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.tsx",
-                    "line": 38,
-                    "sha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                    "line": 50,
+                    "sha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                 }
             ],
             "stories": [
@@ -994,7 +994,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.stories.tsx",
                     "line": 1,
-                    "sha256": "3f9ab602ece7a2555615029bec36ecb0ce7893b9b3705218a80e28f553d5fa9f"
+                    "sha256": "a884b058bcb7e897af63164157f165526d2be01be1ec783ad37aefa9971cd4d8"
                 }
             ],
             "tests": [
@@ -1002,16 +1002,16 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.test.tsx",
                     "line": 1,
-                    "sha256": "9026bf12d50d389ce7261d4bc9529b306b485d921dfcca6fc0c6f181fab16698"
+                    "sha256": "bb18106f3031286b30af57e3e1c56f70274310504aa8cf7f5324e67fe075c960"
                 }
             ],
             "docs": [],
             "usageNotes": [
-                "The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.",
-                "When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.",
+                "The paste control calls `onChange` with the pasted text, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.",
+                "A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.",
                 "`onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.",
                 "With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.",
-                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link."
+                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list)."
             ],
             "intent": {
                 "description": "Text input that resolves wallet or contract addresses and ENS names.",
@@ -1132,49 +1132,49 @@
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.stories.tsx",
-                        "status": "current",
+                        "status": "changed",
                         "expectedSha256": "3f9ab602ece7a2555615029bec36ecb0ce7893b9b3705218a80e28f553d5fa9f",
-                        "actualSha256": "3f9ab602ece7a2555615029bec36ecb0ce7893b9b3705218a80e28f553d5fa9f"
+                        "actualSha256": "a884b058bcb7e897af63164157f165526d2be01be1ec783ad37aefa9971cd4d8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.test.tsx",
                         "status": "changed",
                         "expectedSha256": "0ff8a2fa6411af589f0d64b008a81038710b4bf44d21e4b65ce187f8bf7f6b7b",
-                        "actualSha256": "9026bf12d50d389ce7261d4bc9529b306b485d921dfcca6fc0c6f181fab16698"
+                        "actualSha256": "bb18106f3031286b30af57e3e1c56f70274310504aa8cf7f5324e67fe075c960"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.test.tsx",
                         "status": "changed",
                         "expectedSha256": "0ff8a2fa6411af589f0d64b008a81038710b4bf44d21e4b65ce187f8bf7f6b7b",
-                        "actualSha256": "9026bf12d50d389ce7261d4bc9529b306b485d921dfcca6fc0c6f181fab16698"
+                        "actualSha256": "bb18106f3031286b30af57e3e1c56f70274310504aa8cf7f5324e67fe075c960"
                     },
                     {
                         "repository": "kit",
@@ -1188,42 +1188,42 @@
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/addressInput/addressInput.tsx",
                         "status": "changed",
                         "expectedSha256": "a4d94dd950e62247ca94e87c3a5caf49ee2ac3c74cae1545cafc48a0173c14f7",
-                        "actualSha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                        "actualSha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
                     }
                 ],
                 "review": {
@@ -1817,6 +1817,58 @@
                 "Captions default to \"From\" and \"To\" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.",
                 "`AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer."
             ],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:AddressPickerProvider",
+            "name": "AddressPickerProvider",
+            "kind": "component",
+            "exportNames": [
+                "AddressPickerProvider"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "AddressPickerProvider",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 97,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                    "line": 86,
+                    "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
             "intent": {
                 "description": null,
                 "useWhen": [],
@@ -3908,7 +3960,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "87836acd01bfd5c8bb73d97ff840fdaef86e2ebe42a128b5caa85033f3f3f5ee"
+                "sha256": "ce588d33071fdd3cce4013c2c62e1433e0b6d5fc51c4888dad42f28f55941eef"
             },
             "props": [],
             "stories": [],
@@ -10417,6 +10469,58 @@
             }
         },
         {
+            "id": "govkit:getNextListboxIndex",
+            "name": "getNextListboxIndex",
+            "kind": "non-component",
+            "exportNames": [
+                "getNextListboxIndex"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "getNextListboxIndex",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 46,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:GukCoreProvider",
             "name": "GukCoreProvider",
             "kind": "component",
@@ -11055,7 +11159,7 @@
                     "repository": "kit",
                     "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                     "line": 1,
-                    "sha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                    "sha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                 }
             ],
             "tests": [
@@ -11114,7 +11218,7 @@
                     "repository": "kit",
                     "path": "src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
                     "line": 1,
-                    "sha256": "c04a44ff0cf62766ba47ae46fc6669a79c4123e2afc185b7bf230cfd8b125931"
+                    "sha256": "ac0970cf8930af8ac4741d007c6ba3021b67578cfb3453fa179cfd398918ca73"
                 }
             ],
             "tests": [
@@ -11307,7 +11411,7 @@
                 "repository": "kit",
                 "path": "src/core/components/accordion/accordionItem/accordionItem.tsx",
                 "line": 5,
-                "sha256": "1a885b292f5955eaa6c4698f154aa85e1f0139686f92d033a29bc6420e718fbe"
+                "sha256": "c48d08636928a1b28529af4d44b853028ac43e5246aa23396024e0abf0f9157f"
             },
             "props": [],
             "stories": [],
@@ -11500,8 +11604,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/addressInput/addressInput.tsx",
-                "line": 38,
-                "sha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                "line": 50,
+                "sha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
             },
             "props": [],
             "stories": [
@@ -11509,7 +11613,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.stories.tsx",
                     "line": 1,
-                    "sha256": "3f9ab602ece7a2555615029bec36ecb0ce7893b9b3705218a80e28f553d5fa9f"
+                    "sha256": "a884b058bcb7e897af63164157f165526d2be01be1ec783ad37aefa9971cd4d8"
                 }
             ],
             "tests": [
@@ -11517,7 +11621,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.test.tsx",
                     "line": 1,
-                    "sha256": "9026bf12d50d389ce7261d4bc9529b306b485d921dfcca6fc0c6f181fab16698"
+                    "sha256": "bb18106f3031286b30af57e3e1c56f70274310504aa8cf7f5324e67fe075c960"
                 }
             ],
             "docs": [],
@@ -11559,8 +11663,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/addressInput/addressInput.tsx",
-                "line": 27,
-                "sha256": "4c014cbae845ab07e37f376fa182bab65513851c17fe0324ae0ac84528bd4f77"
+                "line": 39,
+                "sha256": "22f37a2d98662f1531cc5cda3a9a8ababe609d28943fc2ec8ef452be93997e3f"
             },
             "props": [],
             "stories": [
@@ -11568,7 +11672,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.stories.tsx",
                     "line": 1,
-                    "sha256": "3f9ab602ece7a2555615029bec36ecb0ce7893b9b3705218a80e28f553d5fa9f"
+                    "sha256": "a884b058bcb7e897af63164157f165526d2be01be1ec783ad37aefa9971cd4d8"
                 }
             ],
             "tests": [
@@ -11576,7 +11680,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/addressInput/addressInput.test.tsx",
                     "line": 1,
-                    "sha256": "9026bf12d50d389ce7261d4bc9529b306b485d921dfcca6fc0c6f181fab16698"
+                    "sha256": "bb18106f3031286b30af57e3e1c56f70274310504aa8cf7f5324e67fe075c960"
                 }
             ],
             "docs": [],
@@ -11873,6 +11977,276 @@
             }
         },
         {
+            "id": "govkit:IAddressPickerAddValue",
+            "name": "IAddressPickerAddValue",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerAddValue"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerAddValue",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 53,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IAddressPickerContext",
+            "name": "IAddressPickerContext",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerContext"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerContext",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 68,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IAddressPickerGroup",
+            "name": "IAddressPickerGroup",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerGroup"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerGroup",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 15,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IAddressPickerProviderProps",
+            "name": "IAddressPickerProviderProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerProviderProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerProviderProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 86,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IAddressPickerRecent",
+            "name": "IAddressPickerRecent",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerRecent"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerRecent",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 38,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IAddressPickerRow",
+            "name": "IAddressPickerRow",
+            "kind": "non-component",
+            "exportNames": [
+                "IAddressPickerRow"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IAddressPickerRow",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 3,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:IAddressResolutionProviderProps",
             "name": "IAddressResolutionProviderProps",
             "kind": "non-component",
@@ -11935,8 +12309,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 30,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 31,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -17103,6 +17477,51 @@
             }
         },
         {
+            "id": "govkit:IKeyHintProps",
+            "name": "IKeyHintProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IKeyHintProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IKeyHintProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 4,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:ILinkBaseProps",
             "name": "ILinkBaseProps",
             "kind": "non-component",
@@ -17185,6 +17604,103 @@
             "props": [],
             "stories": [],
             "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IListboxFooterProps",
+            "name": "IListboxFooterProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IListboxFooterProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IListboxFooterProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 25,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:IListboxMenuProps",
+            "name": "IListboxMenuProps",
+            "kind": "non-component",
+            "exportNames": [
+                "IListboxMenuProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IListboxMenuProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 8,
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
+                }
+            ],
             "docs": [],
             "intent": {
                 "description": null,
@@ -22895,6 +23411,58 @@
             }
         },
         {
+            "id": "govkit:IUseListboxParams",
+            "name": "IUseListboxParams",
+            "kind": "non-component",
+            "exportNames": [
+                "IUseListboxParams"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "IUseListboxParams",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 3,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:IUseNumberMaskProps",
             "name": "IUseNumberMaskProps",
             "kind": "non-component",
@@ -23061,8 +23629,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 8,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 9,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -23540,6 +24108,58 @@
             }
         },
         {
+            "id": "govkit:KeyHint",
+            "name": "KeyHint",
+            "kind": "component",
+            "exportNames": [
+                "KeyHint"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "KeyHint",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 10,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxFooter.tsx",
+                    "line": 4,
+                    "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:Link",
             "name": "Link",
             "kind": "component",
@@ -23818,6 +24438,173 @@
             "values": [
                 "'primary'",
                 "'neutral'"
+            ],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxFooter",
+            "name": "ListboxFooter",
+            "kind": "component",
+            "exportNames": [
+                "ListboxFooter"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxFooter",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxFooter.tsx",
+                "line": 40,
+                "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxFooter.tsx",
+                    "line": 25,
+                    "sha256": "5323a56f8d5eaf5e408a40ac9b596f928c3421c8928fd05f517676c32c25c66f"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxMenu",
+            "name": "ListboxMenu",
+            "kind": "component",
+            "exportNames": [
+                "ListboxMenu"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxMenu",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 45,
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.tsx",
+                    "line": 8,
+                    "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
+                }
+            ],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ListboxMenuPlacement",
+            "name": "ListboxMenuPlacement",
+            "kind": "non-component",
+            "exportNames": [
+                "ListboxMenuPlacement"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ListboxMenuPlacement",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/listboxMenu.tsx",
+                "line": 6,
+                "sha256": "1bb99769a64f8600b26231d61c838d188f129f74ba781dcfbd205f18d34184e1"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/listboxMenu.test.tsx",
+                    "line": 1,
+                    "sha256": "d5ef60768c3bc4512274893ed9984f2c28acdc0713c2d097121b6bc2151e7d2c"
+                }
+            ],
+            "docs": [],
+            "values": [
+                "'bottom'",
+                "'top'"
             ],
             "intent": {
                 "description": null,
@@ -24439,7 +25226,7 @@
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
                 "line": 6,
-                "sha256": "dbe17b9c071d1e0cf8a00b0b8010a5010e6989bf361efdc019563928c8129c52"
+                "sha256": "ef3e9709978fc2ff946de3877f27a14505ec0fb35ba84e66bddab104e5701d09"
             },
             "props": [],
             "stories": [],
@@ -24483,8 +25270,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
-                "line": 208,
-                "sha256": "dbe17b9c071d1e0cf8a00b0b8010a5010e6989bf361efdc019563928c8129c52"
+                "line": 215,
+                "sha256": "ef3e9709978fc2ff946de3877f27a14505ec0fb35ba84e66bddab104e5701d09"
             },
             "props": [],
             "stories": [],
@@ -32942,6 +33729,51 @@
             }
         },
         {
+            "id": "govkit:useAddressPicker",
+            "name": "useAddressPicker",
+            "kind": "non-component",
+            "exportNames": [
+                "useAddressPicker"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "useAddressPicker",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/addressResolution/addressPickerProvider.tsx",
+                "line": 106,
+                "sha256": "81cc8f63dc672f4a148aed3786954f1ddabc152b04f401fa3aaf10d55267aea6"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:useBlockExplorer",
             "name": "useBlockExplorer",
             "kind": "non-component",
@@ -33471,6 +34303,58 @@
             }
         },
         {
+            "id": "govkit:useListbox",
+            "name": "useListbox",
+            "kind": "non-component",
+            "exportNames": [
+                "useListbox"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "useListbox",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/listbox/useListbox.ts",
+                "line": 70,
+                "sha256": "9a68c374ed0a20a738091374aeb86a47ad592e37de697c75e01da8d74c85cdc2"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/listbox/useListbox.test.tsx",
+                    "line": 1,
+                    "sha256": "177c4d7d382df830a2695661687d1498c8dd5305b33c4ee52595efccb6a9e039"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:useNumberMask",
             "name": "useNumberMask",
             "kind": "non-component",
@@ -33682,8 +34566,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 70,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 79,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],
@@ -33727,8 +34611,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/useResolveAddressText.ts",
-                "line": 43,
-                "sha256": "d29095b05f9436feb50f26cac3019ca547173ab4d3257fc015801ff85845d1c2"
+                "line": 63,
+                "sha256": "76246a1e6607db85b450442e44150287073257b433e6e4e5dae8809bdbe34201"
             },
             "props": [],
             "stories": [],

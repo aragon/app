@@ -1,122 +1,103 @@
 import {
-    FloatingFocusManager,
-    FloatingPortal,
-    type UseFloatingReturn,
-} from '@floating-ui/react';
+    type IListboxMenuProps,
+    ListboxFooter,
+    ListboxMenu,
+    type ListboxMenuPlacement,
+} from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
-import { type ComponentProps, type CSSProperties, forwardRef } from 'react';
-import { KeyboardShortcut } from '../../keyboardShortcut';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { useTranslations } from '../../translationsProvider';
 import {
     autocompleteMenuFooterHeight,
     autocompleteMenuListMaxHeight,
 } from './autocompleteInputConstants';
 
-export interface IAutocompleteInputMenuProps extends ComponentProps<'div'> {
+export interface IAutocompleteInputMenuProps
+    extends Pick<IListboxMenuProps, 'anchor' | 'onPlacementChange'> {
     /**
-     * Defines if the menu is open or not.
+     * Where the menu is, above or below the input.
      */
-    isOpen: boolean;
+    placement: ListboxMenuPlacement;
     /**
-     * Context of the floating menu.
+     * Keeps the menu under the input, never flipped above it, fitted to the space left with a minimum height.
      */
-    context: UseFloatingReturn['context'];
+    keepMenuBelow: boolean;
+    /**
+     * Props of the listbox, from `useListbox`.
+     */
+    listboxProps: ComponentProps<'div'>;
     /**
      * Label displayed on the menu footer.
      */
     selectItemLabel: string;
+    /**
+     * Groups and items of the menu.
+     */
+    children?: ReactNode;
 }
 
-export const AutocompleteInputMenu = forwardRef<
-    HTMLDivElement,
-    IAutocompleteInputMenuProps
->((props, ref) => {
+// Height a menu kept below its input keeps at least, so a few items still show when the input is near the edge.
+const minMenuHeight = 128;
+
+export const AutocompleteInputMenu: React.FC<IAutocompleteInputMenuProps> = (
+    props,
+) => {
     const {
-        isOpen,
-        context,
+        anchor,
+        placement,
+        onPlacementChange,
+        keepMenuBelow,
+        listboxProps,
         selectItemLabel,
         children,
-        className,
-        style,
-        ...otherProps
     } = props;
 
     const { t } = useTranslations();
 
-    const isBottomPlacement = context.placement === 'bottom';
+    const isBottomPlacement = placement === 'bottom';
 
-    const menuClassName = classNames(
-        // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
-        'pointer-events-auto flex flex-col gap-related overflow-hidden border-x border-accent-active bg-surface-primary shadow-primary-lg outline-none',
-        'z-[var(--guk-dropdown-container-content-z-index)]',
-        {
-            // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
-            'rounded-b-xl border-b pt-inset-tight--fixed-4 md:pb-[var(--autocomplete-menu-footer-height)]':
-                isBottomPlacement,
-        },
-        {
-            // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
-            'rounded-t-xl border-t pb-inset-tight--fixed-4 md:pt-[var(--autocomplete-menu-footer-height)]':
-                !isBottomPlacement,
-        },
-        className,
-    );
+    const menuClassName = classNames('gap-related outline-none', {
+        // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
+        'pt-inset-tight--fixed-4 md:pb-[var(--autocomplete-menu-footer-height)]':
+            isBottomPlacement,
+        // biome-ignore lint/plugin/noPrimitiveSpacing: room for the key footer, whose height `autocompleteMenuFooterHeight` sets
+        'pb-inset-tight--fixed-4 md:pt-[var(--autocomplete-menu-footer-height)]':
+            !isBottomPlacement,
+    });
 
     const footerClassName = classNames(
-        'absolute left-0 hidden w-full flex-row justify-between px-inset-surface-wide py-inset-surface-flat--fixed-16 type-control backdrop-blur-md md:flex',
+        'absolute left-0 w-full py-inset-surface-flat--fixed-16',
         { 'bottom-0': isBottomPlacement },
         { 'top-0': !isBottomPlacement },
     );
 
     return (
-        <FloatingPortal>
-            {isOpen && (
-                <FloatingFocusManager
-                    context={context}
-                    initialFocus={-1}
-                    returnFocus={false}
-                    visuallyHiddenDismiss={true}
-                >
-                    <div
-                        className={menuClassName}
-                        ref={ref}
-                        style={
-                            {
-                                ...style,
-                                '--autocomplete-menu-footer-height': `${autocompleteMenuFooterHeight.toString()}px`,
-                            } as CSSProperties
-                        }
-                        {...otherProps}
-                    >
-                        <div
-                            className="flex flex-col gap-related overflow-auto px-inset-surface-flat--fixed-12"
-                            onWheel={(event) => event.stopPropagation()}
-                            style={{ maxHeight: autocompleteMenuListMaxHeight }}
-                        >
-                            {children}
-                        </div>
-                        <div className={footerClassName}>
-                            <div className="flex flex-row items-center gap-tight">
-                                <KeyboardShortcut>↑</KeyboardShortcut>
-                                <KeyboardShortcut>↓</KeyboardShortcut>
-                                <p className="text-surface-secondary">
-                                    {t(
-                                        'app.shared.autocompleteInput.menu.select',
-                                    )}
-                                </p>
-                            </div>
-                            <div className="flex flex-row items-center gap-tight">
-                                <p className="text-surface-secondary">
-                                    {selectItemLabel}
-                                </p>
-                                <KeyboardShortcut>↵</KeyboardShortcut>
-                            </div>
-                        </div>
-                    </div>
-                </FloatingFocusManager>
-            )}
-        </FloatingPortal>
+        <ListboxMenu
+            anchor={anchor}
+            canFlip={!keepMenuBelow}
+            className={menuClassName}
+            minHeight={keepMenuBelow ? minMenuHeight : undefined}
+            onPlacementChange={onPlacementChange}
+            style={
+                {
+                    '--autocomplete-menu-footer-height': `${autocompleteMenuFooterHeight.toString()}px`,
+                } as CSSProperties
+            }
+        >
+            <div
+                {...listboxProps}
+                className="flex flex-col gap-related overflow-auto px-inset-surface-flat--fixed-12"
+                onWheel={(event) => event.stopPropagation()}
+                role="listbox"
+                style={{ maxHeight: autocompleteMenuListMaxHeight }}
+            >
+                {children}
+            </div>
+            <ListboxFooter
+                className={footerClassName}
+                navigateLabel={t('app.shared.autocompleteInput.menu.select')}
+                pickLabel={selectItemLabel}
+            />
+        </ListboxMenu>
     );
-});
-
-AutocompleteInputMenu.displayName = 'AutocompleteInputMenu';
+};

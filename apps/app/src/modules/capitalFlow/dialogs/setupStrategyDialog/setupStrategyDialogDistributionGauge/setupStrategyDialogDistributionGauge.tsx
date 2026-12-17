@@ -82,6 +82,8 @@ export const SetupStrategyDialogDistributionGauge: React.FC<
                 helpText={t(
                     'app.capitalFlow.setupStrategyDialog.distributionGauge.gaugeVoterAddress.helpText',
                 )}
+                // A gauge plugin, never an account: no address book.
+                hidePicker={true}
                 onAccept={handleAddressAccept}
                 onChange={setGaugeVoterAddressInput}
                 placeholder={t(
