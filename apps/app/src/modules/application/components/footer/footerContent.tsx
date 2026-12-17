@@ -34,41 +34,40 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
             )}
             {...otherProps}
         >
-            {/* One line from md (the two groups need about 630px, md leaves 720): the links on the left, the notices on
-                the right, 16px apart at least. Narrower, the two groups stack 8px apart, each centred and in a row. */}
-            <Container className="flex flex-col items-center gap-y-tight--fixed-8 text-center type-body-sm text-surface-secondary md:flex-row md:justify-between md:gap-x-group md:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-x-group gap-y-tight--fixed-8">
-                    <Link
-                        className={classNames(
-                            'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
-                            linkClassNames,
-                        )}
-                        href={ARAGON_WEBSITE_URL}
-                        target="_blank"
-                    >
-                        {t('app.application.footer.governed')}
-                        {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
-                        <AragonLogo
-                            eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
-                            size="sm"
-                            variant="inherit"
-                        />
-                    </Link>
-                    <div className="flex flex-wrap gap-x-nav-related--fixed-12">
-                        {footerLinks.map(({ link, label, target }) => (
-                            <Link
-                                className={linkClassNames}
-                                href={link}
-                                key={label}
-                                target={target}
-                            >
-                                {t(`app.application.footer.link.${label}`)}
-                            </Link>
-                        ))}
-                    </div>
+            {/* One line from md (the three groups need about 650px, md leaves 720): "Powered by" on the left, the links in
+                the true middle (a 1fr–auto–1fr grid, so the side groups' widths do not shift it), the notices on the right,
+                16px apart at least. Narrower, they stack 8px apart, centred. */}
+            <Container className="flex flex-col items-center gap-y-tight--fixed-8 text-center type-body-sm text-surface-secondary md:grid md:grid-cols-[1fr_auto_1fr] md:gap-x-group md:text-left">
+                <Link
+                    className={classNames(
+                        'group flex items-center gap-nav-tight--fixed-6 text-nowrap md:justify-self-start',
+                        linkClassNames,
+                    )}
+                    href={ARAGON_WEBSITE_URL}
+                    target="_blank"
+                >
+                    {t('app.application.footer.governed')}
+                    {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
+                    <AragonLogo
+                        eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
+                        size="sm"
+                        variant="inherit"
+                    />
+                </Link>
+                <div className="flex flex-wrap justify-center gap-x-nav-related--fixed-12">
+                    {footerLinks.map(({ link, label, target }) => (
+                        <Link
+                            className={linkClassNames}
+                            href={link}
+                            key={label}
+                            target={target}
+                        >
+                            {t(`app.application.footer.link.${label}`)}
+                        </Link>
+                    ))}
                 </div>
                 {/* Plain text stays apart from the links, at the other end of the line. */}
-                <div className="flex flex-wrap justify-center gap-x-nav-group gap-y-tight--fixed-8">
+                <div className="flex flex-wrap justify-center gap-x-nav-group gap-y-tight--fixed-8 md:justify-self-end">
                     {analyticsUtils.isStoreEnabled() && (
                         <p>{t('app.application.footer.analyticsNotice')}</p>
                     )}
