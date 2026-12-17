@@ -9,11 +9,18 @@ import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
 import type { ICreateProposalFormData } from '../createProposalFormDefinitions';
 
-export interface ICreateProposalFormMetadataProps {}
+export interface ICreateProposalFormMetadataProps {
+    /**
+     * Hides the switch to leave the actions out, for a proposal that always carries them.
+     */
+    hideAddActions?: boolean;
+}
 
 export const CreateProposalFormMetadata: React.FC<
     ICreateProposalFormMetadataProps
-> = () => {
+> = (props) => {
+    const { hideAddActions = false } = props;
+
     const { t } = useTranslations();
 
     const titleField = useFormField<ICreateProposalFormData, 'title'>('title', {
@@ -75,17 +82,19 @@ export const CreateProposalFormMetadata: React.FC<
                 )}
                 name="resources"
             />
-            <Switch
-                checked={addActionsField.value}
-                helpText={t(
-                    'app.governance.createProposalForm.metadata.actions.helpText',
-                )}
-                inlineLabel={t(
-                    'app.governance.createProposalForm.metadata.actions.label',
-                )}
-                onCheckedChanged={addActionsField.onChange}
-                {...addActionsField}
-            />
+            {!hideAddActions && (
+                <Switch
+                    checked={addActionsField.value}
+                    helpText={t(
+                        'app.governance.createProposalForm.metadata.actions.helpText',
+                    )}
+                    inlineLabel={t(
+                        'app.governance.createProposalForm.metadata.actions.label',
+                    )}
+                    onCheckedChanged={addActionsField.onChange}
+                    {...addActionsField}
+                />
+            )}
         </div>
     );
 };

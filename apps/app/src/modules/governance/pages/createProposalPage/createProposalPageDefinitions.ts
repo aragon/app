@@ -30,4 +30,13 @@ export const createProposalWizardSteps: IWizardStepperStep[] = [
     },
 ];
 
+/**
+ * Order of the steps when the wizard starts on the actions (`proposalWizardStartParam`).
+ */
+export const createProposalWizardActionsFirstOrder: string[] = [
+    CreateProposalWizardStep.ACTIONS,
+    CreateProposalWizardStep.METADATA,
+    CreateProposalWizardStep.SETTINGS,
+];
+
 export const createProposalWizardId = 'createProposalWizard';

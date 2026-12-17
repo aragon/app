@@ -15,6 +15,7 @@ import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
     generateDao,
     generateDaoPlugin,
+    generateLinkedAccount,
     ReactQueryWrapper,
 } from '@/shared/testUtils';
 import {
@@ -567,7 +568,9 @@ describe('<WorkspaceProposalList /> component', () => {
                           name: 'Second',
                           plugins: [secondTokenVoting, hidden, linked],
                           linkedAccounts: [
-                              generateDao({ address: '0xLinkedAccount' }),
+                              generateLinkedAccount({
+                                  address: '0xLinkedAccount',
+                              }),
                           ],
                       }),
             ),

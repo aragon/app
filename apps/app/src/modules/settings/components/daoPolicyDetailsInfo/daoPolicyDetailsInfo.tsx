@@ -72,10 +72,10 @@ export const DaoPolicyDetailsInfo: React.FC<IDaoPolicyDetailsInfoProps> = (
 
     const targetName =
         policy.daoAddress != null
-            ? daoTargetUtils.findTargetDao({
+            ? (daoTargetUtils.findTargetDao({
                   dao,
                   targetAddress: policy.daoAddress,
-              })?.name
+              })?.name ?? undefined)
             : undefined;
 
     const pluginLink = buildEntityUrl({

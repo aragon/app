@@ -83,8 +83,8 @@ describe('<DaoList /> component', () => {
             expect.objectContaining({ enabled: false }),
         );
         expect(screen.getAllByRole('link')).toHaveLength(daos.length);
-        expect(screen.getByText(daos[0].name)).toBeInTheDocument();
-        expect(screen.getByText(daos[1].name)).toBeInTheDocument();
+        expect(screen.getByText('DAO 1')).toBeInTheDocument();
+        expect(screen.getByText('DAO 2')).toBeInTheDocument();
     });
 
     it('renders a list of DAOs by member address using the parameters set on the memberParams prop', () => {
@@ -118,8 +118,8 @@ describe('<DaoList /> component', () => {
             expect.objectContaining({ enabled: true }),
         );
         expect(screen.getAllByRole('link')).toHaveLength(daos.length);
-        expect(screen.getByText(daos[0].name)).toBeInTheDocument();
-        expect(screen.getByText(daos[1].name)).toBeInTheDocument();
+        expect(screen.getByText('DAO 1')).toBeInTheDocument();
+        expect(screen.getByText('DAO 2')).toBeInTheDocument();
     });
 
     describe('DAO links', () => {

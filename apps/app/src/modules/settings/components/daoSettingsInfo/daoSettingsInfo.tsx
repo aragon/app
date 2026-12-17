@@ -41,8 +41,14 @@ export const DaoSettingsInfo: React.FC<IDaoSettingsInfoProps> = (props) => {
                     term={t('app.settings.daoSettingsInfo.name')}
                 >
                     <div className="flex items-center gap-related--fixed-8">
-                        <p className="text-surface-secondary">{dao.name}</p>
-                        <DaoAvatar name={dao.name} size="md" src={daoAvatar} />
+                        <p className="text-surface-secondary">
+                            {daoUtils.getDaoDisplayName(dao)}
+                        </p>
+                        <DaoAvatar
+                            name={dao.name ?? undefined}
+                            size="md"
+                            src={daoAvatar}
+                        />
                     </div>
                 </DefinitionList.Item>
                 <DefinitionList.Item

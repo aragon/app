@@ -151,6 +151,13 @@ on a canvas", says what to do when a canvas's copy falls behind.
   in the local check; whether the canvas keeps it when following a link between frames is not confirmed. If it does
   not, the wizard exits to the DAO as before. The "+ Proposal" buttons on an account's own pages inside the
   workspace still exit to the DAO.
+- **Not drawn after the 16 December catch-up (listed, not built):** the Safe owner actions of "New transaction" (add,
+  remove and swap an owner, change the threshold, and their owner-select dialog); the workspace admin page's account
+  rows with "Edit name" and the address book rows, and the name dialog (`workspaceAliasDialog`); the kit's
+  `AddressPair` (the sender and recipient of a transfer, which replaced the two bordered From/To cards), which the
+  canvases get only with the next design sync.
+- **Workspace Assets: Send and Receive** open the Safe transaction flow without the transfer preset (the app opens it
+  with a Transfer action added), and Receive on one account opens the Deposit dialog, as in the app.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in
   the Breakdown tab; the mismatch comes from the mock data.
 - **The vote list is drawn by script.** `DaoProposal.dc.html` defines a small component in code for the Votes tab, so

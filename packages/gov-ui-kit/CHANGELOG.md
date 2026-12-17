@@ -1,5 +1,11 @@
 # @aragon/gov-ui-kit
 
+## 4.1.0
+
+### Minor Changes
+
+- [#1691](https://github.com/aragon/app/pull/1691) [`b9bf374`](https://github.com/aragon/app/commit/b9bf3743b20645b71a920c112c84c42a36eb719b) Thanks [@brickpop](https://github.com/brickpop)! - The edit button of the address popover is always the pen, "Edit name", whether you have a name for the address or not. The copy text `editName` replaces `nameThisAddress` and `rename`.
+
 ## 4.0.0
 
 ### Major Changes

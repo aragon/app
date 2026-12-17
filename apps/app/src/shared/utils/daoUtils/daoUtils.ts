@@ -1,9 +1,8 @@
-import { addressUtils } from '@aragon/gov-ui-kit';
 // Server navigation functions come from the react-server entry (see notFoundUtils): this module is
 // also bundled into route handlers such as the sitemap, where the client build of next/navigation
 // cannot load.
 import { notFound } from 'next/navigation-server';
-// biome-ignore lint/style/noRestrictedImports: resolveDaoId and isLinkedAccountPlugin run in Server Components, where the `@aragon/gov-ui-kit` alias is a 'use client' shim and `addressUtils.isAddress` is not callable; { strict: false } is passed explicitly below.
+// biome-ignore lint/style/noRestrictedImports: resolveDaoId, isLinkedAccountPlugin and the address fallback of getDaoDisplayName and getPluginName run in Server Components, where the `@aragon/gov-ui-kit` alias is a 'use client' shim and `addressUtils` is not callable; { strict: false } is passed explicitly below.
 import { isAddress } from 'viem';
 import {
     daoService,
@@ -127,14 +126,18 @@ class DaoUtils {
         dao?.ens != null && dao.ens !== '' ? dao.ens : undefined;
 
     /**
-     * Returns the DAO display name with address fallback when metadata has no usable name.
+     * Returns the DAO display name with address fallback when metadata has no usable name. Server safe: page
+     * metadata uses it.
      */
-    getDaoDisplayName = (dao: Pick<IDao, 'name' | 'address'>): string => {
+    getDaoDisplayName = (dao: {
+        name?: IDao['name'];
+        address: string;
+    }): string => {
         const name = dao.name?.trim();
 
         return name != null && name !== ''
             ? name
-            : addressUtils.truncateAddress(dao.address);
+            : this.truncateAddress(dao.address);
     };
 
     /**
@@ -174,15 +177,9 @@ class DaoUtils {
      */
     getPluginName = (plugin: IDaoPlugin): string => {
         // A DAO can hold several Safes and the backend names none of them, so the address is the
-        // only thing that tells two Safe tabs apart. Truncated here rather than through
-        // `addressUtils`: this runs in Server Components, where the gov-ui-kit alias is a
-        // 'use client' shim.
+        // only thing that tells two Safe tabs apart.
         if (plugin.interfaceType === PluginInterfaceType.SAFE) {
-            const address = isAddress(plugin.address, { strict: false })
-                ? `${plugin.address.slice(0, 6)}…${plugin.address.slice(-4)}`
-                : plugin.address;
-
-            return `Safe ${address}`;
+            return `Safe ${this.truncateAddress(plugin.address)}`;
         }
 
         return plugin.name || this.getPluginContractName(plugin);
@@ -395,6 +392,15 @@ class DaoUtils {
         plugin.daoAddress != null &&
         dao != null &&
         !this.isSameAddress(plugin.daoAddress, dao.address);
+
+    /**
+     * Server-safe short address, as `addressUtils.truncateAddress` of the kit writes it (`0x1234…abcd`): the
+     * value as is when it is not an address.
+     */
+    private truncateAddress = (address: string): string =>
+        isAddress(address, { strict: false })
+            ? `${address.slice(0, 6)}…${address.slice(-4)}`
+            : address;
 
     /**
      * Server-safe, case-insensitive address equality.
