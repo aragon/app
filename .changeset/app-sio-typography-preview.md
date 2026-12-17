@@ -25,3 +25,5 @@ The sidebar drops its tinted shadow and keeps its border; nav links, sidebar sel
 Stat cards set a leading number apart from its unit ("2" + " months ago") everywhere; titled pages keep a 24px gap under the title and the wide section gap between sections, like the dashboard; the settings sections space title and content like every other section; the upgrade-contracts note is a `FooterInfo`.
 
 Resource link pairs (label and URL) sit a group gap apart, and "Not changeable" notes are captions in the secondary colour.
+
+Add the "Dark v3 sio" colour theme to the debug panel's token preview.

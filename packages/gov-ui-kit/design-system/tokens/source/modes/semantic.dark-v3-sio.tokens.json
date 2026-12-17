@@ -1,0 +1,121 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "Dark v3 sio (design token review, 15-dark-v3-sio.md, 17.12.2026): the decisions of Next v3 sio translated to dark, over Dark v2. Neutral navigation, translucent white borders, neutral tab underline; everything else stays as Dark v2 tuned it.",
+    "semantic": {
+        "$type": "color",
+        "icon": {
+            "surface": {
+                "default": {
+                    "$value": "{palette.gray.500}",
+                    "$description": "sio dark: nav icon one step dimmer than its gray.400 label (3.9:1 on gray.900, icons need 3:1)."
+                },
+                "hover": {
+                    "$value": "{palette.gray.300}",
+                    "$description": "sio dark: brighter on hover, as the light theme darkens."
+                },
+                "active": {
+                    "$value": "{palette.gray.200}",
+                    "$description": "sio dark: pressed."
+                },
+                "selected": {
+                    "$value": "{palette.gray.300}",
+                    "$description": "sio dark: selected nav icon: neutral, one step under the gray.50 label."
+                }
+            }
+        },
+        "text": {
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.100}",
+                    "$description": "sio dark: primary text one step off pure white, as light uses gray.800 instead of 900."
+                },
+                "placeholder": {
+                    "$value": "{palette.gray.400}",
+                    "$description": "sio dark: placeholder readable (7.4:1) but under the gray.100 value."
+                },
+                "selected-label": {
+                    "$value": "{palette.gray.50}",
+                    "$description": "sio dark: selected nav label: neutral, not accent."
+                }
+            },
+            "link": {
+                "secondary-hover-nav": {
+                    "$value": "{palette.gray.100}",
+                    "$description": "sio dark: nav label on hover."
+                },
+                "secondary-active": {
+                    "$value": "{palette.gray.50}",
+                    "$description": "sio dark: nav label pressed."
+                }
+            }
+        },
+        "bg": {
+            "surface": {
+                "selected": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark: selected nav item, the same step as hover (as light uses gray.100 for both)."
+                }
+            }
+        },
+        "border": {
+            "surface": {
+                "primary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio dark: translucent white: composites with any dark surface."
+                },
+                "secondary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio dark: translucent white."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0.12
+                    },
+                    "$description": "sio dark: translucent white."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0.18
+                    },
+                    "$description": "sio dark: translucent white, stronger on hover."
+                },
+                "selected-tab": {
+                    "$value": "{palette.gray.400}",
+                    "$description": "sio dark: selected tab underline: neutral mid grey, 7.4:1 on gray.900."
+                }
+            }
+        }
+    }
+}
