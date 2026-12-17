@@ -142,7 +142,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                             <span className="truncate type-control--workspace-switcher text-surface-primary">
                                 {workspace?.name}
                             </span>
-                            <span className="truncate type-caption--framework-leading">
+                            <span className="truncate type-caption">
                                 {activeOption?.label}
                             </span>
                         </span>

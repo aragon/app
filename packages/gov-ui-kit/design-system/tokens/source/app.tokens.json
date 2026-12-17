@@ -123,6 +123,12 @@
                     "$value": "{color.critical.600}",
                     "$description": "Critical status icon of assistant-chat cards (attachment error, ticket failed). Component alias of icon-critical-primary."
                 }
+            },
+            "surface": {
+                "selected": {
+                    "$value": "{color.primary.400}",
+                    "$description": "Icon of the navigation link of the current page. Component alias of icon-accent-selected; the Next v3 sio preview makes it neutral."
+                }
             }
         }
     },

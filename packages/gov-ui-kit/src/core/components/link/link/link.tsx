@@ -39,8 +39,8 @@ export const Link = React.forwardRef<HTMLAnchorElement, ILinkProps>((props, ref)
 
     const processedVariant = disabled ? 'disabled' : variant;
     const linkClassName = classNames(
-        'inline-flex max-w-fit flex-col gap-y-tight--2-4 truncate rounded-md type-supporting ring-accent-focus focus-ring',
-        '',
+        // No type role of its own: a link takes the size of the text it sits in.
+        'inline-flex max-w-fit flex-col gap-y-tight--2-4 truncate rounded-md ring-accent-focus focus-ring',
         variantToLabelClassNames[processedVariant],
         className,
     );
@@ -68,7 +68,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, ILinkProps>((props, ref)
             {showUrl && processedHref && (
                 <p
                     className={classNames(
-                        'truncate type-caption--framework-leading',
+                        'truncate type-caption',
                         disabled ? 'text-surface-disabled' : 'text-surface-tertiary',
                     )}
                 >

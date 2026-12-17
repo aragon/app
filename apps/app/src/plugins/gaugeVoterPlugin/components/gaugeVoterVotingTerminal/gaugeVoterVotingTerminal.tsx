@@ -99,7 +99,7 @@ export const GaugeVoterVotingTerminal: React.FC<
     return (
         <div className={wrapperClassName}>
             <div className="flex flex-col md:flex-row md:items-center md:gap-section">
-                <p className="type-caption--framework-leading type-strong text-surface-primary uppercase">
+                <p className="type-caption type-strong text-surface-primary uppercase">
                     {t(
                         'app.plugins.gaugeVoter.gaugeVoterVotingTerminal.yourVotes',
                     )}

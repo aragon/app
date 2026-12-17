@@ -6,16 +6,22 @@
         "icon": {
             "surface": {
                 "default": {
-                    "$value": "{palette.gray.500}"
+                    "$value": "{palette.gray.400}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
                 },
                 "hover": {
                     "$value": "{palette.gray.600}"
                 },
                 "active": {
-                    "$value": "{palette.gray.700}"
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
                 },
                 "secondary": {
                     "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.700}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
                 }
             },
             "success": {
@@ -70,6 +76,14 @@
             "surface": {
                 "placeholder": {
                     "$value": "{palette.gray.500}"
+                },
+                "selected-label": {
+                    "$value": "{palette.gray.900}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "primary": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: one step lighter (gray.800, #262626) so titles read less heavy; also every other primary text."
                 }
             },
             "warning": {
@@ -79,12 +93,34 @@
                 "active": {
                     "$value": "{palette.orange.800}"
                 }
+            },
+            "link": {
+                "secondary-hover-nav": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "secondary-active": {
+                    "$value": "{palette.gray.900}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "secondary-default": {
+                    "$value": "{palette.gray.600}",
+                    "$description": "sio: navigation label at rest, 7.4:1 on the sidebar (gray.500 was 4.55:1 and read faint)."
+                }
             }
         },
         "bg": {
             "surface": {
                 "primary-inverse": {
                     "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.100}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "hover": {
+                    "$value": "{palette.gray.100}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
                 }
             },
             "success": {

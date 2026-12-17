@@ -22,7 +22,7 @@ export const PageAsideCard: React.FC<IPageAsideCardProps> = (props) => {
     return (
         <Card
             className={classNames(
-                'flex shrink-0 flex-col gap-group p-inset-surface-wide',
+                'flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide',
                 className,
             )}
             {...otherProps}

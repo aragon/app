@@ -6,15 +6,12 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "1fe2127603c4dec4a72fcd2c33cb6ddb48a72c55",
+            "commit": "ec91d2f6260ebfe4591e6c91ddaa6d817dfb1a4a",
             "dirty": [
-                "packages/gov-ui-kit/.storybook/tokenPreviews.json",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.tsx",
+                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
                 "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/inputFileAvatar/inputFileAvatar.tsx",
-                "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
-                "packages/gov-ui-kit/src/modules/components/wallet/wallet.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/spacing/roles.css"
+                "packages/gov-ui-kit/src/core/components/link/link/link.tsx",
+                "packages/gov-ui-kit/src/theme/tokens/typography/roles.css"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3916,7 +3913,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "3338689f7ee3d325cea6ad5aa2fe3b9e21b7d2a352acc2e01e79285b96a84cfd"
+                "sha256": "6aab1354eb78b0a11b7aff28b8f7b8bced487176fd0168d46f1d6dbd87a214cd"
             },
             "props": [],
             "stories": [],
@@ -7635,14 +7632,14 @@
                         "repository": "kit",
                         "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                         "line": 24,
-                        "sha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                        "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                             "line": 6,
-                            "sha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                            "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                         }
                     ],
                     "stories": [
@@ -7858,14 +7855,14 @@
                 "repository": "kit",
                 "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                 "line": 24,
-                "sha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                     "line": 6,
-                    "sha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                    "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                 }
             ],
             "stories": [
@@ -7920,7 +7917,7 @@
                         "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                         "status": "changed",
                         "expectedSha256": "601ebb9772695c3d70d3c6ce84cae59628e61a1d125991d2ef839756bf93f7ff",
-                        "actualSha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                        "actualSha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
                     }
                 ],
                 "review": {
@@ -14685,7 +14682,7 @@
                 "repository": "kit",
                 "path": "src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
                 "line": 6,
-                "sha256": "e86fb2d6fa7af3a77b6f32d6029ee6b89d65417a208eeeda653f97644f0e55be"
+                "sha256": "950eb88d182827214a838ac87e6f4df193849e1f04f19065c3d712521950039e"
             },
             "props": [],
             "stories": [
@@ -23566,7 +23563,7 @@
                 "repository": "kit",
                 "path": "src/core/components/link/link/link.tsx",
                 "line": 22,
-                "sha256": "439795fa0568c92b68d27f657e59f53ecfd45193c83aaf9c617158ebddf08c43"
+                "sha256": "79988d27721a2d792bf9608b8ceb93fefee8deb60eac8e358fe8a5a77cca5127"
             },
             "props": [
                 {
@@ -23625,7 +23622,7 @@
                         "repository": "kit",
                         "path": "src/core/components/link/link/link.tsx",
                         "line": 22,
-                        "sha256": "563174cb797ab4010e83df85f7803a8211f04640e79f880de3ef64ead97e42b5"
+                        "sha256": "79988d27721a2d792bf9608b8ceb93fefee8deb60eac8e358fe8a5a77cca5127"
                     },
                     {
                         "repository": "kit",
@@ -23650,9 +23647,9 @@
                     {
                         "repository": "kit",
                         "path": "src/core/components/link/link/link.tsx",
-                        "status": "changed",
-                        "expectedSha256": "563174cb797ab4010e83df85f7803a8211f04640e79f880de3ef64ead97e42b5",
-                        "actualSha256": "439795fa0568c92b68d27f657e59f53ecfd45193c83aaf9c617158ebddf08c43"
+                        "status": "current",
+                        "expectedSha256": "79988d27721a2d792bf9608b8ceb93fefee8deb60eac8e358fe8a5a77cca5127",
+                        "actualSha256": "79988d27721a2d792bf9608b8ceb93fefee8deb60eac8e358fe8a5a77cca5127"
                     },
                     {
                         "repository": "kit",

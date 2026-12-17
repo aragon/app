@@ -196,8 +196,72 @@
                     }
                 }
             },
+            "body-lg": {
+                "$description": "Lead paragraph under a page title: the large step of body (design token review). Holds the values of body until the rename; body--framework-leading becomes it.",
+                "base": {
+                    "$value": {
+                        "fontFamily": "{font.family.sans}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.normal}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.lg}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": "{font.leading.normal}"
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
             "body-compact": {
                 "$description": "Running text inside a component that has little room: alert and dialog descriptions, help under a field.",
+                "base": {
+                    "$value": {
+                        "fontFamily": "{font.family.sans}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": "{font.leading.normal}"
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": "{font.leading.normal}"
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "body-sm": {
+                "$description": "Small running text and UI text: the one role that body-compact, supporting, label-option and control-sm become when the type roles are renamed (design token review). Holds the values of body-compact until then; no component uses it yet.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",

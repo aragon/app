@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "Preview mode \"next-v3-sio\": the type scale of the design review by sio, modelled on Vercel Geist (https://vercel.com/geist/typography) and checked against the emil-typography rules. One face (Inter Display), eight sizes (12, 14, 16, 18, 20, 24, 32, 48), one line height per size, weight by kind (titles, stat, label, tooltip 600; text 400), tracking only from 24px. Only titles, display and stat grow at md. Every role is set here; exceptions follow their role.",
+    "$description": "Preview mode \"next-v3-sio\": the type scale of the design review by sio, modelled on Vercel Geist (https://vercel.com/geist/typography) and checked against the emil-typography rules. One family, Inter Variable (its optical size follows the font size), eight sizes (12, 14, 16, 18, 20, 24, 32, 48), weight by kind (display, label, tooltip 600; titles and stat 500; text 400), tracking only from 24px. Titles, display and stat grow at md, and so does small text: body-sm 14 -> 16, caption 12 -> 14; body stays 16. body-sm is the one small-text role: body-compact, supporting, label-option and control-sm follow it.",
     "type": {
         "$type": "typography",
         "role": {
@@ -8,7 +8,7 @@
                 "base": {
                     "$description": "sio: Geist heading-48, leading tightened to 48/52 (emil: display 1.05-1.1).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": {
                             "value": 2,
                             "unit": "rem"
@@ -41,11 +41,11 @@
             },
             "title-page": {
                 "base": {
-                    "$description": "sio: Geist heading-32, leading tightened to 32/38 (emil: page titles 1.15-1.2).",
+                    "$description": "sio: Geist heading-32, leading tightened to 32/38 (emil: page titles 1.15-1.2). Weight 500 as in Geist (heading-32 to heading-16).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.2xl}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": -0.24,
                             "unit": "px"
@@ -76,11 +76,11 @@
             },
             "title-section": {
                 "base": {
-                    "$description": "sio: Geist heading-24.",
+                    "$description": "sio: Geist heading-24. Weight 500 as in Geist (heading-32 to heading-16).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.xl}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
@@ -108,11 +108,11 @@
             },
             "title-group": {
                 "base": {
-                    "$description": "sio: Geist heading-20.",
+                    "$description": "sio: Geist heading-20. Weight 500 as in Geist (heading-32 to heading-16).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.lg}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
@@ -140,16 +140,16 @@
             },
             "title-item": {
                 "base": {
-                    "$description": "sio: Geist heading-16.",
+                    "$description": "sio: Geist label-16 (16/20, used in titles), weight 500; a title and a 12/16 line under it with a 4 gap make 40, the height of a row avatar.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.base}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
                         },
-                        "lineHeight": 1.5
+                        "lineHeight": 1.25
                     }
                 },
                 "md": {
@@ -159,7 +159,7 @@
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.5
+                        "$value": 1.25
                     },
                     "letterSpacing": {
                         "$type": "dimension",
@@ -172,11 +172,11 @@
             },
             "stat": {
                 "base": {
-                    "$description": "sio: Geist heading-24.",
+                    "$description": "sio: Geist heading-24, weight 500 like the titles.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.xl}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
@@ -206,7 +206,7 @@
                 "base": {
                     "$description": "sio: Geist copy-16.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.base}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
@@ -234,11 +234,43 @@
                     }
                 }
             },
-            "body-compact": {
+            "body-lg": {
                 "base": {
-                    "$description": "sio: Geist copy-14.",
+                    "$description": "sio: lead under a page title, Geist copy-16 on mobile and copy-18 from md (the page title is 1.78x its size).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.5
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.lg}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.555556
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "body-sm": {
+                "base": {
+                    "$description": "sio: small text, Geist copy-14 on mobile and copy-16 from md. body-compact, supporting, label-option and control-sm follow it (typography.config.json).",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
@@ -251,11 +283,43 @@
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.sm}"
+                        "$value": "{font.size.base}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.428571
+                        "$value": 1.5
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "body-compact": {
+                "base": {
+                    "$description": "sio: same as body-sm, which replaces it in the rename.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428571
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.5
                     },
                     "letterSpacing": {
                         "$type": "dimension",
@@ -268,9 +332,9 @@
             },
             "supporting": {
                 "base": {
-                    "$description": "sio: Geist copy-14.",
+                    "$description": "sio: same as body-sm, which replaces it in the rename.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
@@ -283,11 +347,75 @@
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.sm}"
+                        "$value": "{font.size.base}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.428571
+                        "$value": 1.5
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "label-option": {
+                "base": {
+                    "$description": "sio: same as body-sm, which replaces it in the rename.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428571
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.5
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "control-sm": {
+                "base": {
+                    "$description": "sio: same as body-sm, which replaces it in the rename.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428571
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.5
                     },
                     "letterSpacing": {
                         "$type": "dimension",
@@ -300,9 +428,9 @@
             },
             "caption": {
                 "base": {
-                    "$description": "sio: Geist label-12.",
+                    "$description": "sio: Geist label-12 on mobile, 14 from md (one step below body-sm).",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.xs}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
@@ -315,11 +443,11 @@
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.xs}"
+                        "$value": "{font.size.sm}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.333333
+                        "$value": 1.428571
                     },
                     "letterSpacing": {
                         "$type": "dimension",
@@ -334,41 +462,9 @@
                 "base": {
                     "$description": "sio: Geist label-14.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
                         "fontWeight": "{font.weight.semibold}",
-                        "letterSpacing": {
-                            "value": 0,
-                            "unit": "px"
-                        },
-                        "lineHeight": 1.428571
-                    }
-                },
-                "md": {
-                    "fontSize": {
-                        "$type": "dimension",
-                        "$value": "{font.size.sm}"
-                    },
-                    "lineHeight": {
-                        "$type": "number",
-                        "$value": 1.428571
-                    },
-                    "letterSpacing": {
-                        "$type": "dimension",
-                        "$value": {
-                            "value": 0,
-                            "unit": "px"
-                        }
-                    }
-                }
-            },
-            "label-option": {
-                "base": {
-                    "$description": "sio: Geist label-14.",
-                    "$value": {
-                        "fontFamily": "{font.family.inter-display}",
-                        "fontSize": "{font.size.sm}",
-                        "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
@@ -398,7 +494,7 @@
                 "base": {
                     "$description": "sio: Geist button-16; inputs never below 16px.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.base}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
@@ -426,43 +522,11 @@
                     }
                 }
             },
-            "control-sm": {
-                "base": {
-                    "$description": "sio: Geist button-14.",
-                    "$value": {
-                        "fontFamily": "{font.family.inter-display}",
-                        "fontSize": "{font.size.sm}",
-                        "fontWeight": "{font.weight.normal}",
-                        "letterSpacing": {
-                            "value": 0,
-                            "unit": "px"
-                        },
-                        "lineHeight": 1.428571
-                    }
-                },
-                "md": {
-                    "fontSize": {
-                        "$type": "dimension",
-                        "$value": "{font.size.sm}"
-                    },
-                    "lineHeight": {
-                        "$type": "number",
-                        "$value": 1.428571
-                    },
-                    "letterSpacing": {
-                        "$type": "dimension",
-                        "$value": {
-                            "value": 0,
-                            "unit": "px"
-                        }
-                    }
-                }
-            },
             "tooltip": {
                 "base": {
                     "$description": "sio: Geist label-14.",
                     "$value": {
-                        "fontFamily": "{font.family.inter-display}",
+                        "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
                         "fontWeight": "{font.weight.semibold}",
                         "letterSpacing": {
@@ -489,6 +553,33 @@
                         }
                     }
                 }
+            }
+        }
+    },
+    "font": {
+        "family": {
+            "$type": "fontFamily",
+            "inter": {
+                "$description": "Inter Variable: its optical-size axis sets the text cut at small sizes and the display cut for titles.",
+                "$value": [
+                    "Inter Variable",
+                    "Inter Display",
+                    "Manrope",
+                    "ui-sans-serif",
+                    "system-ui",
+                    "-apple-system",
+                    "BlinkMacSystemFont",
+                    "Segoe UI",
+                    "Roboto",
+                    "Helvetica Neue",
+                    "Arial",
+                    "Noto Sans",
+                    "sans-serif",
+                    "Apple Color Emoji",
+                    "Segoe UI Emoji",
+                    "Segoe UI Symbol",
+                    "Noto Color Emoji"
+                ]
             }
         }
     }

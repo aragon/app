@@ -36,13 +36,9 @@ export const DefinitionListItem: React.FC<IDefinitionListItemProps> = (props) =>
         >
             <dt className="line-clamp-1 type-supporting--body-size text-surface-primary md:line-clamp-none">{term}</dt>
             <dd
-                // A link in the value (`Link`, `AddressOutput`) sets the size of the value, not its own `type-supporting`.
-                className={classNames(
-                    'min-w-0 type-body--unstepped text-surface-secondary [&_a]:type-body--unstepped',
-                    {
-                        'flex flex-col gap-y-tight--2-4': description != null,
-                    },
-                )}
+                className={classNames('min-w-0 type-body--unstepped text-surface-secondary', {
+                    'flex flex-col gap-y-tight--2-4': description != null,
+                })}
             >
                 {copyValue == null ? (
                     definitionContent

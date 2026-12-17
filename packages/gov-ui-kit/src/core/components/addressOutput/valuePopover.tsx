@@ -18,8 +18,10 @@ const popoverClassName = classNames(
     '!break-normal !text-surface-primary !shadow-surface-sm [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
-// A dotted underline tells that the text opens a popover.
-const triggerClassName = 'underline decoration-(--guk-text-surface-placeholder) decoration-dotted underline-offset-2';
+// A dotted underline tells that the text opens a popover. It takes the colour of the text (a linked address too), soft
+// at rest and full on hover and focus.
+const triggerClassName =
+    'underline decoration-current/40 decoration-dotted underline-offset-3 hover:decoration-current focus-visible:decoration-current';
 
 /**
  * The title of a popover: the name of the address, or what kind of value it is. A placeholder title (no name, or the
