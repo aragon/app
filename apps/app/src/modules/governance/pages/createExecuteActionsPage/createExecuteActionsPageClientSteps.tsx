@@ -47,13 +47,14 @@ export const CreateExecuteActionsPageClientSteps: React.FC<
         [address, daoAddress],
     );
 
+    // One instance of the actions, for the editor and for the tools of the footer (More, Simulate).
+    const editor = useProposalActionsEditor({ daoId });
     const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: createExecuteActionsWizardId,
+        prepare: editor.prepare,
     });
-    // One instance of the actions, for the editor and for the More menu of the footer.
-    const editor = useProposalActionsEditor({ daoId });
 
     return (
         <WizardPage.Step

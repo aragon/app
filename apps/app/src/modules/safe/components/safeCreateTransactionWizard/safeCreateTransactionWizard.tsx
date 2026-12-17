@@ -93,15 +93,16 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
         () => ({ type: 'safe', safeAddress }),
         [safeAddress],
     );
+    // One instance of the actions, for the editor and for the tools of the footer (More, Simulate).
+    const editor = useProposalActionsEditor();
     const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: safeCreateTransactionWizardId,
+        prepare: editor.prepare,
         onSimulated,
     });
 
-    // One instance of the actions, for the editor and for the More menu of the footer.
-    const editor = useProposalActionsEditor();
     return (
         <WizardPage.Step
             compactFooter={true}

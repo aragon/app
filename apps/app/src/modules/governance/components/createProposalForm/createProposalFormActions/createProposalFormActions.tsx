@@ -1,4 +1,8 @@
-import { addressUtils, type ProposalActionComponent } from '@aragon/gov-ui-kit';
+import {
+    AlertInline,
+    addressUtils,
+    type ProposalActionComponent,
+} from '@aragon/gov-ui-kit';
 import { useAllAllowedActions } from '@/modules/governance/api/executeSelectorsService';
 import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -57,7 +61,8 @@ export const CreateProposalFormActions: React.FC<
     const { t } = useTranslations();
     const { chainId } = useDaoChain({ daoId });
 
-    const { actionsMerged, handleAddAction, getArrayControls } = editor;
+    const { actionsMerged, handleAddAction, getArrayControls, hasPinErrors } =
+        editor;
 
     const { data: allowedActions } = useAllAllowedActions(
         { urlParams: { network: dao!.network, pluginAddress }, chainId },
@@ -112,6 +117,14 @@ export const CreateProposalFormActions: React.FC<
                 <p className="text-accent-primary">
                     {t('app.governance.createProposalForm.actions.loading')}
                 </p>
+            )}
+            {/* The last Download or Simulate failed while preparing the actions, such as uploading metadata to IPFS: this
+                says why nothing was downloaded or simulated. */}
+            {hasPinErrors && (
+                <AlertInline
+                    message={t('app.governance.actionComposer.prepareError')}
+                    variant="critical"
+                />
             )}
         </div>
     );

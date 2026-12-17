@@ -11,7 +11,7 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import * as useDownloadProposalActionsHook from '../../../hooks/useDownloadProposalActions';
+import * as usePrepareProposalActionsHook from '../../../hooks/usePrepareProposalActions';
 import { useProposalActionsEditor } from '../../../hooks/useProposalActionsEditor';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import {
@@ -30,9 +30,9 @@ describe('<CreateProposalFormActions /> component', () => {
         'useAllAllowedActions',
     );
     const useDialogContextSpy = jest.spyOn(DialogProvider, 'useDialogContext');
-    const useDownloadProposalActionsSpy = jest.spyOn(
-        useDownloadProposalActionsHook,
-        'useDownloadProposalActions',
+    const usePrepareProposalActionsSpy = jest.spyOn(
+        usePrepareProposalActionsHook,
+        'usePrepareProposalActions',
     );
     const getDaoPluginsSpy = jest.spyOn(daoUtils, 'getDaoPlugins');
 
@@ -53,10 +53,10 @@ describe('<CreateProposalFormActions /> component', () => {
             >,
         );
         useDialogContextSpy.mockReturnValue(generateDialogContext());
-        useDownloadProposalActionsSpy.mockReturnValue({
+        usePrepareProposalActionsSpy.mockReturnValue({
             isPinning: false,
             hasPinErrors: false,
-            handleDownloadActions: jest.fn(),
+            prepare: jest.fn(),
         });
         getDaoPluginsSpy.mockReturnValue([generateDaoPlugin()]);
     });
@@ -66,7 +66,7 @@ describe('<CreateProposalFormActions /> component', () => {
         useAllDaoPermissionsSpy.mockReset();
         useAllAllowedActionsSpy.mockReset();
         useDialogContextSpy.mockReset();
-        useDownloadProposalActionsSpy.mockReset();
+        usePrepareProposalActionsSpy.mockReset();
         getDaoPluginsSpy.mockReset();
     });
 
@@ -104,6 +104,25 @@ describe('<CreateProposalFormActions /> component', () => {
         expect(screen.queryByText('No actions added')).not.toBeInTheDocument();
         expect(screen.queryByTestId('SMART_CONTRACT')).not.toBeInTheDocument();
         expect(screen.getByTestId('action-composer-zone')).toBeInTheDocument();
+    });
+
+    it('says why nothing was downloaded or simulated when preparing the actions failed, such as an IPFS upload', () => {
+        usePrepareProposalActionsSpy.mockReturnValue({
+            isPinning: false,
+            hasPinErrors: true,
+            prepare: jest.fn(),
+        });
+        render(createTestComponent());
+        expect(
+            screen.getByText(/actionComposer.prepareError/),
+        ).toBeInTheDocument();
+    });
+
+    it('shows no such error while the last preparation worked', () => {
+        render(createTestComponent());
+        expect(
+            screen.queryByText(/actionComposer.prepareError/),
+        ).not.toBeInTheDocument();
     });
 
     it('renders a button to add an action', () => {

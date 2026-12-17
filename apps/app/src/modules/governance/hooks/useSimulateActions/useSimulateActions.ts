@@ -5,13 +5,12 @@ import { useDialogContext } from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useRunIfValid } from '@/shared/hooks/useRunIfValid';
 import type { ICreateProposalFormData } from '../../components/createProposalForm';
-import { useCreateProposalFormContext } from '../../components/createProposalForm/createProposalFormProvider';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import type {
     ISimulateActionsDialogParams,
     SimulateActionsTarget,
 } from '../../dialogs/simulateActionsDialog';
-import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
+import type { PrepareProposalActions } from '../usePrepareProposalActions';
 
 export interface IUseSimulateActionsParams {
     /**
@@ -28,25 +27,29 @@ export interface IUseSimulateActionsParams {
      */
     formId: string;
     /**
+     * Prepares the actions, from `usePrepareProposalActions` (the editor's): it reports a failure itself, shared with
+     * Download.
+     */
+    prepare: PrepareProposalActions;
+    /**
      * Called with the result of each simulation run.
      */
     onSimulated?: ISimulateActionsDialogParams['onSimulated'];
 }
 
 /**
- * The simulation of the actions of the surrounding form: checks the actions, then opens the simulate dialog with the
- * calls they commit to. `undefined` when simulation is unavailable: no target, no actions, or a network Tenderly does
+ * The simulation of the actions of the surrounding form: checks and prepares the actions, then opens the simulate
+ * dialog with the calls they commit to. `undefined` when simulation is unavailable: no target, no actions, or a network Tenderly does
  * not support.
  */
 export const useSimulateActions = (
     params: IUseSimulateActionsParams,
 ): (() => Promise<void>) | undefined => {
-    const { network, target, formId, onSimulated } = params;
+    const { network, target, formId, prepare, onSimulated } = params;
 
     const { open } = useDialogContext();
     const { getValues } = useFormContext();
     const runIfValid = useRunIfValid();
-    const { prepareActions } = useCreateProposalFormContext();
 
     const { tenderlySupport } = networkDefinitions[network];
     const watchedActions =
@@ -65,11 +68,12 @@ export const useSimulateActions = (
                     | ICreateProposalFormData['actions']
                     | undefined) ?? [];
 
-            const processedActions =
-                await proposalActionPreparationUtils.prepareActions({
-                    actions: actionsToSimulate,
-                    prepareActions,
-                });
+            const processedActions = await prepare(actionsToSimulate);
+
+            // The preparation failed, such as a pin to IPFS: the step says so, and nothing is simulated.
+            if (processedActions == null) {
+                return;
+            }
 
             const dialogParams: ISimulateActionsDialogParams = {
                 network,
@@ -91,7 +95,7 @@ export const useSimulateActions = (
         target,
         runIfValid,
         getValues,
-        prepareActions,
+        prepare,
         network,
         formId,
         onSimulated,

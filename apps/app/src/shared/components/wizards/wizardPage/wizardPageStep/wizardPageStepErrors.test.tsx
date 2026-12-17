@@ -9,6 +9,7 @@ import type { IProposalActionData } from '@/modules/governance/components/create
 import { TransferAssetAction } from '@/modules/governance/components/createProposalForm/createProposalFormActions/proposalActions/transferAssetAction';
 import { UpdateDaoMetadataAction } from '@/modules/governance/components/createProposalForm/createProposalFormActions/proposalActions/updateDaoMetadataAction';
 import * as CreateProposalProvider from '@/modules/governance/components/createProposalForm/createProposalFormProvider';
+import { usePrepareProposalActions } from '@/modules/governance/hooks/usePrepareProposalActions';
 import { useSimulateActions } from '@/modules/governance/hooks/useSimulateActions';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
@@ -74,10 +75,12 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
     const ActionsStep: React.FC<{ children?: React.ReactNode }> = ({
         children = <Fields />,
     }) => {
+        const { prepare } = usePrepareProposalActions();
         const simulate = useSimulateActions({
             network: Network.ETHEREUM_MAINNET,
             target: { type: 'plugin', pluginAddress: '0xplugin' },
             formId,
+            prepare,
         });
 
         return (

@@ -11,7 +11,20 @@ import type { PrepareProposalActionMap } from '../../dialogs/publishProposalDial
 import { expectTransferRule } from '../../testUtils';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
 import { proposalActionsImportExportUtils } from '../../utils/proposalActionsImportExportUtils';
+import { usePrepareProposalActions } from '../usePrepareProposalActions';
 import { useDownloadProposalActions } from './useDownloadProposalActions';
+
+// Download as the editor holds it: with the preparation it shares with Simulate.
+const useDownload = (params: { daoId?: string } = {}) => {
+    const preparation = usePrepareProposalActions(params);
+    return {
+        ...preparation,
+        ...useDownloadProposalActions({
+            ...params,
+            prepare: preparation.prepare,
+        }),
+    };
+};
 
 describe('useDownloadProposalActions hook', () => {
     const { prepareActions: realPrepareActions } =
@@ -98,7 +111,7 @@ describe('useDownloadProposalActions hook', () => {
     };
 
     it('returns an idle state on mount', () => {
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper(),
         });
 
@@ -113,7 +126,7 @@ describe('useDownloadProposalActions hook', () => {
         ];
         const prepareActions: PrepareProposalActionMap = {};
         const { result } = renderHook(
-            () => useDownloadProposalActions({ daoId: 'ethereum-0x123' }),
+            () => useDownload({ daoId: 'ethereum-0x123' }),
             { wrapper: createWrapper(actions, prepareActions) },
         );
 
@@ -137,7 +150,7 @@ describe('useDownloadProposalActions hook', () => {
     });
 
     it('falls back to a generic file name when the actions are composed outside a DAO context', async () => {
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper([generateAction()]),
         });
 
@@ -151,7 +164,7 @@ describe('useDownloadProposalActions hook', () => {
 
     it('downloads nothing and takes the user to the first error while an action is incomplete', async () => {
         focusFirstErrorSpy.mockImplementation(() => undefined);
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper([generateAction()], {}, 'action'),
         });
 
@@ -164,7 +177,7 @@ describe('useDownloadProposalActions hook', () => {
 
     // Downloading is not submitting: only the actions are checked.
     it('downloads the actions even when a field outside them is invalid', async () => {
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper([generateAction()], {}, 'title'),
         });
 
@@ -185,7 +198,7 @@ describe('useDownloadProposalActions hook', () => {
             receiver: { address: receiver },
             amount: '1',
         } as unknown as IProposalActionData;
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper([transfer]),
         });
 
@@ -200,7 +213,7 @@ describe('useDownloadProposalActions hook', () => {
 
     it('sets the pinning flag while the actions are being prepared', async () => {
         prepareActionsSpy.mockReturnValue(new Promise(() => undefined));
-        const { result } = renderHook(() => useDownloadProposalActions(), {
+        const { result } = renderHook(() => useDownload(), {
             wrapper: createWrapper([generateAction()]),
         });
 
@@ -216,7 +229,7 @@ describe('useDownloadProposalActions hook', () => {
         const error = new Error('prepare-error');
         prepareActionsSpy.mockRejectedValue(error);
         const { result } = renderHook(
-            () => useDownloadProposalActions({ daoId: 'ethereum-0x123' }),
+            () => useDownload({ daoId: 'ethereum-0x123' }),
             { wrapper: createWrapper([generateAction()]) },
         );
 
