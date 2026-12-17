@@ -1,5 +1,8 @@
+import classNames from 'classnames';
 import { useCopy } from '../../hooks';
 import { Button } from '../button';
+import { useInputProps } from '../forms/hooks';
+import { InputContainer } from '../forms/inputContainer';
 import { useGukCoreContext } from '../gukCoreProvider';
 import { IconType } from '../icon';
 
@@ -38,35 +41,35 @@ export interface IValueBoxProps {
 }
 
 /**
- * A full value on one line, as plain text, in 12px on a grey box, then its copy button and the button to its page. It
- * never wraps; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it to show
- * a fixed address in full.
+ * A full value in the field of an input, its copy button and the button to its page inside the field on the right, like
+ * `AddressInput`. The value is text, not an input: it reads, selects and copies as text and adds no form control. The
+ * field fits the value; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it
+ * to show a fixed address in full.
  */
 export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) => {
     const { copy } = useGukCoreContext();
+    // The classes of an input in its field, for a value that is only read.
+    const { containerProps, inputProps } = useInputProps<HTMLInputElement>({});
 
     return (
-        <span className="flex items-center gap-tight--fixed-8">
-            <span
-                // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
-            >
-                {value}
+        <InputContainer {...containerProps} disabled={true} useCustomWrapper={false}>
+            <span className={classNames(inputProps.className, 'overflow-x-auto whitespace-nowrap')}>{value}</span>
+            <span className="mr-control-sm flex shrink-0 flex-row gap-related--fixed-8">
+                <CopyButton label={copyLabel} value={value} />
+                {href != null && (
+                    <Button
+                        aria-label={copy.addressOutput.openInExplorer}
+                        className="shrink-0"
+                        href={href}
+                        iconLeft={IconType.LINK_EXTERNAL}
+                        rel="noopener noreferrer"
+                        size="sm"
+                        target="_blank"
+                        title={href}
+                        variant="tertiary"
+                    />
+                )}
             </span>
-            <CopyButton label={copyLabel} value={value} />
-            {href != null && (
-                <Button
-                    aria-label={copy.addressOutput.openInExplorer}
-                    className="shrink-0"
-                    href={href}
-                    iconLeft={IconType.LINK_EXTERNAL}
-                    rel="noopener noreferrer"
-                    size="sm"
-                    target="_blank"
-                    title={href}
-                    variant="tertiary"
-                />
-            )}
-        </span>
+        </InputContainer>
     );
 };

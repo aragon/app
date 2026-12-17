@@ -16,6 +16,7 @@ import {
     mergeRefs,
     Spinner,
     useDebouncedValue,
+    useGukCoreContext,
     useInputProps,
 } from '../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../hooks';
@@ -122,6 +123,8 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     const [isFocused, setIsFocused] = useState(false);
 
     const { copy } = useGukModulesContext();
+    // The explorer button names itself like the one of `AddressOutput`.
+    const { copy: coreCopy } = useGukCoreContext();
 
     const isDebouncedValueValidEns = ensUtils.isEnsName(debouncedValue);
     const isDebouncedValueValidAddress = addressUtils.isAddress(debouncedValue);
@@ -337,6 +340,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                         <>
                             {addressUrl == null ? (
                                 <Button
+                                    aria-label={coreCopy.addressOutput.openInExplorer}
                                     disabled={true}
                                     iconLeft={IconType.LINK_EXTERNAL}
                                     size="sm"
@@ -344,10 +348,12 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                                 />
                             ) : (
                                 <Button
+                                    aria-label={coreCopy.addressOutput.openInExplorer}
                                     href={addressUrl}
                                     iconLeft={IconType.LINK_EXTERNAL}
                                     size="sm"
                                     target="_blank"
+                                    title={coreCopy.addressOutput.openInExplorer}
                                     variant="tertiary"
                                 />
                             )}

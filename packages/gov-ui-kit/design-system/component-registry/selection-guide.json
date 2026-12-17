@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "ca95f6ae2329fb4533fc77a7f7fa9f6af07ac77df608d629fbe4360509c42970",
+            "sha256": "b40dc650bdcb8331632837a5a266a097c210914f6c6819774545f14dc1026e6a",
             "totalRecords": 441,
             "entryCount": 153,
             "uiEntryCount": 146,
@@ -221,7 +221,7 @@
                 "App AddressesInputItem keeps local raw text state and writes accepted {address,name} into form state for duplicate/custom validation."
             ],
             "references": {
-                "source": "kit:src/modules/components/addressInput/addressInput.tsx:88",
+                "source": "kit:src/modules/components/addressInput/addressInput.tsx:89",
                 "stories": [
                     "kit:src/modules/components/addressInput/addressInput.stories.tsx:1"
                 ]
@@ -282,7 +282,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:283",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:284",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -3781,7 +3781,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/valueBox.tsx:45",
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:49",
                 "stories": [
                     "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
                 ]

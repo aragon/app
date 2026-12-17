@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:88`
+- `kit:src/modules/components/addressInput/addressInput.tsx:89`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:283`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:284`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair
@@ -1845,7 +1845,7 @@ Shows a full address or hash on one line in a grey box, with its copy button, th
 
 **References**
 
-- `kit:src/core/components/addressOutput/valueBox.tsx:45`
+- `kit:src/core/components/addressOutput/valueBox.tsx:49`
 - `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton
