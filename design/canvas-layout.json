@@ -401,7 +401,7 @@
                         {
                             "file": "SafeLcExInnerFailure.dc.html",
                             "title": "#42 Your execution went through, but the transfer failed — FAILED",
-                            "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: tag \"Failed\", with \"The transfer didn’t happen. This transaction is closed and can’t be executed again.\""
+                            "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: tag \"Failed\".\n• Next to the actions: \"These actions didn’t execute.\""
                         },
                         {
                             "file": "SafeLcExNotReady.dc.html",
@@ -780,7 +780,7 @@
                         {
                             "file": "SafeLcProposedExInnerFailure.dc.html",
                             "title": "#42 Your execution went through, but the transfer failed — FAILED",
-                            "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: tag \"Failed\", with \"The transfer didn’t happen. This transaction is closed and can’t be executed again.\"",
+                            "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: tag \"Failed\".\n• Next to the actions: \"These actions didn’t execute.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
