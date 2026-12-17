@@ -306,7 +306,7 @@
                         {
                             "file": "SafeLcWaGasRefund.dc.html",
                             "title": "#26 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Show the refund amount and its receiver in the warning itself, not only in the details."
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Add a transaction details section to the transaction on the Transactions page, below its actions and collapsed by default. Today the raw fields (gas price, gas token, refund receiver, nonce, hashes, operation) only appear in the review dialog, after the owner has already clicked Approve. Owners need to review a transaction before approving it, not after.\n• When the transaction pays a refund, show one plain line at the top of the details: \"Pays up to 0.002 ETH for gas to whoever executes\" (or to the named address). Not a warning, just the fields as a sentence.\n• Remove the orange warning from the dialog."
                         }
                     ]
                 },
@@ -669,7 +669,7 @@
                         {
                             "file": "SafeLcProposedWaGasRefund.dc.html",
                             "title": "#26 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Show the refund amount and its receiver in the warning itself, not only in the details.",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Add a transaction details section to the transaction on the Transactions page, below its actions and collapsed by default. Today the raw fields (gas price, gas token, refund receiver, nonce, hashes, operation) only appear in the review dialog, after the owner has already clicked Approve. Owners need to review a transaction before approving it, not after.\n• When the transaction pays a refund, show one plain line at the top of the details: \"Pays up to 0.002 ETH for gas to whoever executes\" (or to the named address). Not a warning, just the fields as a sentence.\n• Remove the orange warning from the dialog.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
