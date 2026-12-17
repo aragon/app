@@ -1,0 +1,24 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "sio (13-surfaces.md, 17.12.2026): surfaces 16, controls 12/8, tooltips 8; nested radii derived as surface minus the gap.",
+    "semantic": {
+        "radius": {
+            "$type": "dimension",
+            "surface": {
+                "$value": "{radius.2xl}"
+            },
+            "tooltip": {
+                "$value": "{radius.lg}"
+            },
+            "nested-xs": {
+                "$value": "{radius.xl}"
+            },
+            "nested-sm": {
+                "$value": "{radius.lg}"
+            },
+            "nested-md": {
+                "$value": "{radius.md}"
+            }
+        }
+    }
+}

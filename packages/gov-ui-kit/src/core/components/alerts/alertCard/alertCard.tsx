@@ -46,7 +46,7 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
     return (
         <div
             className={classNames(
-                'w-full rounded-xl border bg-surface-primary px-inset-surface py-inset-surface--12-20',
+                'w-full rounded-surface border bg-surface-primary px-inset-surface py-inset-surface--12-20',
                 alertVariantToContainerClassNames[variant],
                 className,
             )}

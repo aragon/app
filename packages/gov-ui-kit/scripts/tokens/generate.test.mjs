@@ -118,7 +118,7 @@ test('a status shadow primitive has no class name, and each status shadow role a
 
 test('a changed token makes its file stale', (context) => {
     const dir = mutated(context, 'primitives.tokens.json', (json) => {
-        json.radius.md.$value.value = 5;
+        json.radius['3xl'].$value.value = 25;
     });
     assert.deepEqual(staleFiles(generate(dir)), [cssFile('borderRadius')]);
 });

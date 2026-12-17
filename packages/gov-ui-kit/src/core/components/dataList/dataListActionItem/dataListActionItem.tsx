@@ -41,7 +41,7 @@ export const DataListActionItem: React.FC<IDataListActionItemProps> = (props) =>
     return (
         <button
             className={classNames(
-                'group flex w-full items-center gap-group--12-16 rounded-xl bg-transparent px-inset-item py-inset-item type-control--list-action transition-colors',
+                'group flex w-full items-center gap-group--12-16 rounded-surface bg-transparent px-inset-item py-inset-item type-control--list-action transition-colors',
                 'ring-accent-focus focus-ring',
                 variantRowClasses[variant],
                 className,

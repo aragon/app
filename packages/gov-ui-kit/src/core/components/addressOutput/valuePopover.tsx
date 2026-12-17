@@ -14,7 +14,7 @@ import { Tooltip } from '../tooltip';
 // is as wide as its full value with the buttons beside it (see `PopoverLayout`), capped by the room on screen, where the
 // value scrolls.
 const popoverClassName = classNames(
-    'w-max !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    'w-max !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
     '!break-normal !text-surface-primary !shadow-surface-default [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 

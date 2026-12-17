@@ -1082,6 +1082,41 @@
                     "$description": "Figma binds the Button focus ring to the primitive red/400, not to a semantic variable."
                 }
             }
+        },
+        "radius": {
+            "$type": "dimension",
+            "surface": {
+                "$value": "{radius.xl}",
+                "$description": "Corners of a surface: cards, data list items, dialogs, dropdowns, popovers, alert cards."
+            },
+            "control": {
+                "$value": "{radius.xl}",
+                "$description": "Corners of a control at md and lg size: buttons, input fields, the data list filter."
+            },
+            "control-sm": {
+                "$value": "{radius.lg}",
+                "$description": "Corners of a small control: sm buttons, toggles."
+            },
+            "tooltip": {
+                "$value": "{radius.md}",
+                "$description": "Corners of a tooltip."
+            },
+            "pill": {
+                "$value": "{radius.full}",
+                "$description": "Fully rounded: tags, avatars, badges."
+            },
+            "nested-xs": {
+                "$value": "{radius.xl}",
+                "$description": "A child inside a surface with a 4px gap: derive it as surface − 4."
+            },
+            "nested-sm": {
+                "$value": "{radius.xl}",
+                "$description": "A child inside a surface with an 8px gap (dropdown items, menu rows): derive it as surface − 8."
+            },
+            "nested-md": {
+                "$value": "{radius.xl}",
+                "$description": "A child inside a surface with a 12px gap: derive it as surface − 12. From a 16px gap on, a child takes its own role."
+            }
         }
     }
 }

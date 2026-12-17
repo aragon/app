@@ -54,7 +54,7 @@ export const InputContainer = forwardRef<HTMLDivElement, IInputContainerProps>((
     const processedVariant = disabled ? 'disabled' : variant;
     const containerClasses = classNames(
         'flex min-h-control-lg w-full flex-row items-center', // Layout
-        'rounded-xl border text-surface-secondary transition-all', // Styling
+        'rounded-control border text-surface-secondary transition', // Styling
         'type-control', // Typography
         variantToClassNames[processedVariant],
         wrapperClassName,

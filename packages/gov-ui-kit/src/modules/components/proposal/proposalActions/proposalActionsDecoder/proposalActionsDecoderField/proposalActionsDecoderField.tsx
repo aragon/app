@@ -106,7 +106,7 @@ export const ProposalActionsDecoderField: React.FC<IProposalActionsDecoderFieldP
         >
             <div
                 className={classNames('flex flex-col gap-group', {
-                    'rounded-xl border border-surface-primary p-inset-surface-flat--fixed-16': isNestedType,
+                    'rounded-surface border border-surface-primary p-inset-surface-flat--fixed-16': isNestedType,
                 })}
             >
                 {/* Render text-field as hidden to register array field */}

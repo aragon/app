@@ -34,7 +34,7 @@ export const DialogAlertFooter: React.FC<IDialogAlertFooterProps> = (props) => {
     const reverseButtonOrder = variant === 'warning' || variant === 'critical';
 
     const footerClassNames = classNames(
-        'flex gap-group--12-16 rounded-b-xl px-inset-dialog pt-inset-dialog--fixed-12 pb-inset-dialog backdrop-blur-md gradient-surface-primary-to-t',
+        'flex gap-group--12-16 rounded-b-surface px-inset-dialog pt-inset-dialog--fixed-12 pb-inset-dialog backdrop-blur-md gradient-surface-primary-to-t',
         { 'flex-col md:flex-row': !reverseButtonOrder },
         { 'flex-col-reverse justify-end md:flex-row-reverse': reverseButtonOrder },
     );

@@ -56,7 +56,7 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
     const contentId = useId();
 
     const buttonClassName = classNames(
-        'flex max-w-48 cursor-pointer items-center gap-related rounded-full border border-surface-default bg-surface-default text-surface-default transition-all md:rounded-xl',
+        'flex max-w-48 cursor-pointer items-center gap-related rounded-full border border-surface-default bg-surface-default text-surface-default transition md:rounded-control',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active disabled:cursor-default',
         { 'px-control-lg py-control-lg--fixed-10': user == null },
         { 'p-inset-tight--fixed-4 md:pl-control-lg': user != null },
@@ -68,7 +68,7 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
             <button
                 {...otherProps}
                 aria-labelledby={contentId}
-                className="absolute inset-0 z-0 cursor-pointer rounded-full border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default md:rounded-xl"
+                className="absolute inset-0 z-0 cursor-pointer rounded-full border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default md:rounded-control"
             />
             <InteractiveAncestorContext.Provider value={true}>
                 <div

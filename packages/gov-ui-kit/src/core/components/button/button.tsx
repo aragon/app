@@ -84,28 +84,28 @@ const variantToSpinnerVariant: Record<ButtonVariant, SpinnerVariant> = {
 
 const responsiveSizeClassNames: ResponsiveAttributeClassMap<ButtonSize> = {
     sm: {
-        default: 'h-control-sm rounded-lg gap-control-sm type-control-sm',
-        sm: 'sm:h-control-sm sm:rounded-lg sm:gap-control-sm sm:type-control-sm',
-        md: 'md:h-control-sm md:rounded-lg md:gap-control-sm md:type-control-sm',
-        lg: 'lg:h-control-sm lg:rounded-lg lg:gap-control-sm lg:type-control-sm',
-        xl: 'xl:h-control-sm xl:rounded-lg xl:gap-control-sm xl:type-control-sm',
-        '2xl': '2xl:h-control-sm 2xl:rounded-lg 2xl:gap-control-sm 2xl:type-control-sm',
+        default: 'h-control-sm rounded-control-sm gap-control-sm type-control-sm',
+        sm: 'sm:h-control-sm sm:rounded-control-sm sm:gap-control-sm sm:type-control-sm',
+        md: 'md:h-control-sm md:rounded-control-sm md:gap-control-sm md:type-control-sm',
+        lg: 'lg:h-control-sm lg:rounded-control-sm lg:gap-control-sm lg:type-control-sm',
+        xl: 'xl:h-control-sm xl:rounded-control-sm xl:gap-control-sm xl:type-control-sm',
+        '2xl': '2xl:h-control-sm 2xl:rounded-control-sm 2xl:gap-control-sm 2xl:type-control-sm',
     },
     md: {
-        default: 'h-control-md rounded-xl gap-control-md type-control',
-        sm: 'sm:h-control-md sm:rounded-xl sm:gap-control-md sm:type-control',
-        md: 'md:h-control-md md:rounded-xl md:gap-control-md md:type-control',
-        lg: 'lg:h-control-md lg:rounded-xl lg:gap-control-md lg:type-control',
-        xl: 'xl:h-control-md xl:rounded-xl xl:gap-control-md xl:type-control',
-        '2xl': '2xl:h-control-md 2xl:rounded-xl 2xl:gap-control-md 2xl:type-control',
+        default: 'h-control-md rounded-control gap-control-md type-control',
+        sm: 'sm:h-control-md sm:rounded-control sm:gap-control-md sm:type-control',
+        md: 'md:h-control-md md:rounded-control md:gap-control-md md:type-control',
+        lg: 'lg:h-control-md lg:rounded-control lg:gap-control-md lg:type-control',
+        xl: 'xl:h-control-md xl:rounded-control xl:gap-control-md xl:type-control',
+        '2xl': '2xl:h-control-md 2xl:rounded-control 2xl:gap-control-md 2xl:type-control',
     },
     lg: {
-        default: 'h-control-lg rounded-xl gap-control-lg type-control',
-        sm: 'sm:h-control-lg sm:rounded-xl sm:gap-control-lg sm:type-control',
-        md: 'md:h-control-lg md:rounded-xl md:gap-control-lg md:type-control',
-        lg: 'lg:h-control-lg lg:rounded-xl lg:gap-control-lg lg:type-control',
-        xl: 'xl:h-control-lg xl:rounded-xl xl:gap-control-lg xl:type-control',
-        '2xl': '2xl:h-control-lg 2xl:rounded-xl 2xl:gap-control-lg 2xl:type-control',
+        default: 'h-control-lg rounded-control gap-control-lg type-control',
+        sm: 'sm:h-control-lg sm:rounded-control sm:gap-control-lg sm:type-control',
+        md: 'md:h-control-lg md:rounded-control md:gap-control-lg md:type-control',
+        lg: 'lg:h-control-lg lg:rounded-control lg:gap-control-lg lg:type-control',
+        xl: 'xl:h-control-lg xl:rounded-control xl:gap-control-lg xl:type-control',
+        '2xl': '2xl:h-control-lg 2xl:rounded-control 2xl:gap-control-lg 2xl:type-control',
     },
 };
 
@@ -212,7 +212,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, IButtonP
 
     const commonClasses = [
         'flex flex-row items-center justify-center group', // Layout
-        'border transition-all cursor-pointer', // Commons
+        'border transition cursor-pointer', // Commons
         'active:shadow-none aria-disabled:shadow-none aria-disabled:cursor-default', // Active/Disabled states
     ];
 
@@ -230,7 +230,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, IButtonP
     });
 
     const iconClassNames = classNames(
-        'transition-all group-aria-disabled:icon-surface-disabled',
+        'transition group-aria-disabled:icon-surface-disabled',
         variantToIconClassNames[variant],
     );
 
