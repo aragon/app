@@ -72,13 +72,13 @@ export interface IDao {
      */
     network: Network;
     /**
-     * Name of the DAO.
+     * Name of the DAO, or null when its metadata has none.
      */
-    name: string;
+    name: string | null;
     /**
-     * Description of the DAO.
+     * Description of the DAO, or null when its metadata has none.
      */
-    description: string;
+    description: string | null;
     /**
      * ENS name of the DAO (e.g. `my-dao.dao.eth`).
      */

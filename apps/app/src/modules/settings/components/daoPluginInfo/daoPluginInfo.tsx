@@ -41,7 +41,8 @@ export const DaoPluginInfo: React.FC<IDaoPlugInfoProps> = (props) => {
     const targetAddress = plugin.daoAddress ?? dao?.address;
     const targetName =
         hasLinkedAccounts && targetAddress != null && dao != null
-            ? daoTargetUtils.findTargetDao({ dao, targetAddress })?.name
+            ? (daoTargetUtils.findTargetDao({ dao, targetAddress })?.name ??
+              undefined)
             : undefined;
 
     // Split plugin info: [pluginDefinition, launchedAt, ...rest]

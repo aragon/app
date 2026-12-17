@@ -129,7 +129,10 @@ class DaoUtils {
     /**
      * Returns the DAO display name with address fallback when metadata has no usable name.
      */
-    getDaoDisplayName = (dao: Pick<IDao, 'name' | 'address'>): string => {
+    getDaoDisplayName = (dao: {
+        name?: IDao['name'];
+        address: string;
+    }): string => {
         const name = dao.name?.trim();
 
         return name != null && name !== ''

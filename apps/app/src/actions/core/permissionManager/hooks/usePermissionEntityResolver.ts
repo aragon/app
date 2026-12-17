@@ -58,7 +58,7 @@ export const usePermissionEntityResolver = (
 
         const mainAccount = {
             address: dao.address,
-            name: dao.name,
+            name: dao.name || undefined,
             avatarSrc: ipfsUtils.cidToSrc(dao.avatar),
         };
 

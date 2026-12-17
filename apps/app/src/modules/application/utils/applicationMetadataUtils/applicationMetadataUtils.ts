@@ -59,10 +59,11 @@ class ApplicationMetadataUtils {
             const dao = await daoService.getDao({ urlParams: { id: daoId } });
 
             const image = ipfsUtils.cidToSrc(dao.avatar);
+            const daoName = daoUtils.getDaoDisplayName(dao);
             const title =
-                pageName != null ? `${dao.name} | ${pageName}` : dao.name;
-            const description = dao.description;
-            const siteName = `${dao.name} | Governed on Aragon`;
+                pageName != null ? `${daoName} | ${pageName}` : daoName;
+            const description = dao.description || undefined;
+            const siteName = `${daoName} | Governed on Aragon`;
 
             return metadataUtils.buildMetadata({
                 title,
