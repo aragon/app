@@ -130,7 +130,15 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
             <PageMainHeaderSlotContext.Provider
                 value={title ? headerSlotValue : null}
             >
-                {children}
+                {title ? (
+                    // The title sits a section gap above the content; the sections under it keep the wide gap of
+                    // an untitled page (dashboard, proposal detail), so every page follows one vertical rhythm.
+                    <div className="flex flex-col gap-section-wide--fixed-48">
+                        {children}
+                    </div>
+                ) : (
+                    children
+                )}
             </PageMainHeaderSlotContext.Provider>
         </main>
     );

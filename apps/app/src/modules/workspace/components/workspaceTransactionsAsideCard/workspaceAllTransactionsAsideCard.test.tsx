@@ -203,7 +203,10 @@ describe('<WorkspaceAllTransactionsAsideCard /> component', () => {
         const expected = formatterUtils.formatDate(oneDayAgo * 1000, {
             format: DateFormat.RELATIVE,
         });
-        expect(screen.getByText(expected as string)).toBeInTheDocument();
+        // The stat card sets the number and its unit apart ("1" + " day ago"), so match the whole heading.
+        expect(
+            screen.getByRole('heading', { name: expected as string }),
+        ).toBeInTheDocument();
     });
 
     it('falls back to a placeholder while the transactions are loading', () => {

@@ -7,6 +7,7 @@ import { SettingsDialogId } from '@/modules/settings/constants/settingsDialogId'
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import type { IUpdateDaoContractsListDialogParams } from '../../dialogs/updateDaoContractsListDialog';
@@ -84,9 +85,9 @@ export const UpdateDaoContracts: React.FC<IUpdateDaoContractsProps> = (
             >
                 {t('app.settings.updateDaoContracts.button')}
             </Button>
-            <p className="type-supporting--compact-detail text-surface-secondary">
-                {t('app.settings.updateDaoContracts.description')}
-            </p>
+            <FooterInfo
+                text={t('app.settings.updateDaoContracts.description')}
+            />
         </div>
     );
 };

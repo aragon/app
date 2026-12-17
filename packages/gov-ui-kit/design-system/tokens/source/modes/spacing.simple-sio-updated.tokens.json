@@ -699,7 +699,7 @@
                 "$extensions": {
                     "org.aragon.sio": {
                         "step": {
-                            "x": "inset-md",
+                            "x": "inset-lg",
                             "y": "inset-lg"
                         }
                     }
@@ -707,13 +707,13 @@
                 "x": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -976,6 +976,44 @@
                     "md": {
                         "$value": {
                             "value": 12,
+                            "unit": "px"
+                        }
+                    }
+                }
+            },
+            "control-lg--fixed-8": {
+                "$extensions": {
+                    "org.aragon.sio": {
+                        "step": {
+                            "y": "inset-sm",
+                            "gap": "gap-sm"
+                        }
+                    }
+                },
+                "y": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    }
+                },
+                "gap": {
+                    "base": {
+                        "$value": {
+                            "value": 8,
+                            "unit": "px"
+                        }
+                    },
+                    "md": {
+                        "$value": {
+                            "value": 8,
                             "unit": "px"
                         }
                     }
@@ -2450,44 +2488,6 @@
                     "md": {
                         "$value": {
                             "value": 24,
-                            "unit": "px"
-                        }
-                    }
-                }
-            },
-            "control-lg--fixed-8": {
-                "$extensions": {
-                    "org.aragon.sio": {
-                        "step": {
-                            "y": "inset-sm",
-                            "gap": "gap-sm"
-                        }
-                    }
-                },
-                "y": {
-                    "base": {
-                        "$value": {
-                            "value": 8,
-                            "unit": "px"
-                        }
-                    },
-                    "md": {
-                        "$value": {
-                            "value": 8,
-                            "unit": "px"
-                        }
-                    }
-                },
-                "gap": {
-                    "base": {
-                        "$value": {
-                            "value": 8,
-                            "unit": "px"
-                        }
-                    },
-                    "md": {
-                        "$value": {
-                            "value": 8,
                             "unit": "px"
                         }
                     }
