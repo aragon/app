@@ -396,7 +396,7 @@
                         {
                             "file": "SafeLcExFailed.dc.html",
                             "title": "#41 Your wallet refused to send the execution — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"Your wallet did not send the execution. Nothing was spent.\"\n• Keep the wallet's message under it.\n• Offer Try again instead of only Close."
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\nSame design pattern as #30, with this error message in the stepper:\n   \"Your wallet didn’t send the execution. Nothing was spent.\""
                         },
                         {
                             "file": "SafeLcExInnerFailure.dc.html",
@@ -774,7 +774,7 @@
                         {
                             "file": "SafeLcProposedExFailed.dc.html",
                             "title": "#41 Your wallet refused to send the execution — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"Your wallet did not send the execution. Nothing was spent.\"\n• Keep the wallet's message under it.\n• Offer Try again instead of only Close.",
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\nSame design pattern as #30, with this error message in the stepper:\n   \"Your wallet didn’t send the execution. Nothing was spent.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
