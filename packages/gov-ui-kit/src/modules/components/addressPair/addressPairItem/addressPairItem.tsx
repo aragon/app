@@ -33,8 +33,8 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
     return (
         <div
             className={classNames(
-                'group relative h-20 border-surface-default', // default
-                'hover:border-surface-hover hover:shadow-overlay', // hover
+                'group relative h-20 border-surface-default shadow-raised transition-state', // default, raised like a data list item
+                'hover:border-surface-hover hover:shadow-raised-strong', // hover
                 'active:border-surface-active-card active:shadow-none', // active
                 'md:w-1/2', // responsive
                 {

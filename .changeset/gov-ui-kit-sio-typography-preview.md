@@ -29,3 +29,5 @@ Dropdowns and the address popover float with `shadow-overlay`, the elevation of 
 The dotted underline of an address with a popover is 2px thick and 4px below the text, so it reads as fewer, clearer dots.
 
 The alert card's message is a `title-item` (was `title-group--alert` in strong) and its description a caption, 2-4px apart, like a list row's title and meta line.
+
+An address pair item is raised like a data list item: `shadow-raised` at rest, `shadow-raised-strong` and the hover border on hover (was `shadow-overlay`), `transition-state`.

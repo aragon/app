@@ -74,6 +74,19 @@
                         "alpha": 1
                     },
                     "$description": "sio dark (emil-color audit): accent icon oklch(0.70 0.16 266): 5.5:1 on the card."
+                },
+                "primary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark: accent icon on its tint, 5.1:1 (the #3164fa icon sank into the navy)."
                 }
             }
         },
@@ -300,6 +313,19 @@
                 "default-inverse": {
                     "$value": "{palette.gray.800}",
                     "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.1411764705882353,
+                            0.20784313725490197,
+                            0.3803921568627451
+                        ],
+                        "hex": "#243561",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark: accent tint at oklch L 0.34 on the brand hue, +0.07 over the card (was a #001f5c navy slab)."
                 }
             },
             "body": {
@@ -456,6 +482,21 @@
                     },
                     "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
                 }
+            },
+            "brand": {
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.1411764705882353,
+                            0.20784313725490197,
+                            0.3803921568627451
+                        ],
+                        "hex": "#243561",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark: brand tint, as the accent tint."
+                }
             }
         },
         "border": {
@@ -515,6 +556,38 @@
                 "selected-tab": {
                     "$value": "{palette.gray.400}",
                     "$description": "sio dark: selected tab underline: neutral mid grey, 7.4:1 on gray.900."
+                }
+            },
+            "accent": {
+                "default": {
+                    "$value": "{palette.aragon.400}",
+                    "$description": "sio dark: secondary accent button edge, 3.1:1 on the gray.800 card (the old #002985 vanished on dark)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3843137254901961,
+                            0.5490196078431373,
+                            0.996078431372549
+                        ],
+                        "hex": "#628cfe",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark: lighter on hover."
+                },
+                "active": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark: lightest when pressed, the accent text colour."
                 }
             }
         }

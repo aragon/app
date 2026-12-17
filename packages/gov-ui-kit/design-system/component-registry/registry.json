@@ -6,9 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "ae75a03aceea4d81cd65e8bcb2b31da044160c04",
+            "commit": "d6887bae718a0813fc1836092f44cdba8d5e1127",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx"
+                "packages/gov-ui-kit/src/modules/components/addressPair/addressPairItem/addressPairItem.tsx"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3910,7 +3910,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "14ccba2f8d0868ebfed76b7310e383ff8747917dca0925466716876d8f85272b"
+                "sha256": "1896177c63459c07fe36c00f82d2139d736ee1647a40f5b9c4ab1abc85114bf8"
             },
             "props": [],
             "stories": [],

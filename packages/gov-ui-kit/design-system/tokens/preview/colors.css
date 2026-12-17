@@ -1309,7 +1309,7 @@
     --guk-bg-surface-tertiary-avatar: #404040;
     --guk-bg-surface-hover-lift: #333333;
     --guk-bg-surface-transparent-active-item: rgba(255, 255, 255, 0.10196078431372549);
-    --guk-bg-accent-subtle: #001f5c;
+    --guk-bg-accent-subtle: #243561;
     --guk-bg-accent-default: #0037d2;
     --guk-bg-accent-active: #3164fa;
     --guk-bg-accent-default-inverse: #262626;
@@ -1320,7 +1320,7 @@
     --guk-bg-accent-transparent-active: rgba(49, 100, 250, 0.0784313725490196);
     --guk-bg-accent-solid-ping: #3164fa;
     --guk-bg-body: #171717;
-    --guk-bg-brand-subtle: #001f5c;
+    --guk-bg-brand-subtle: #243561;
     --guk-bg-success-subtle: #164225;
     --guk-bg-success-secondary: #032e15;
     --guk-bg-success-solid: #05df72;
@@ -1369,9 +1369,9 @@
     --guk-border-surface-secondary-panel: rgba(255, 255, 255, 0.08);
     --guk-border-accent-primary-inverse: #3164fa;
     --guk-border-accent-secondary: #628cfe;
-    --guk-border-accent-default: #002985;
-    --guk-border-accent-hover: #0037d2;
-    --guk-border-accent-active: #628cfe;
+    --guk-border-accent-default: #3164fa;
+    --guk-border-accent-hover: #628cfe;
+    --guk-border-accent-active: #81a7ff;
     --guk-border-accent-fill: #0037d2;
     --guk-border-accent-fill-active: #3164fa;
     --guk-border-success-primary: #05df72;
@@ -1468,6 +1468,7 @@
     --guk-icon-surface-default-clear: #a1a1a1;
     --guk-icon-surface-default-card: #a1a1a1;
     --guk-icon-surface-default-asset-transfer: #a1a1a1;
+    --guk-icon-accent-primary: #81a7ff;
     --guk-icon-accent-tertiary: #81a7ff;
     --guk-icon-accent-default: #6f99ff;
     --guk-icon-accent-hover: #81a7ff;
