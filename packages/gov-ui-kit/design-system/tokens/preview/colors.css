@@ -1560,8 +1560,8 @@
 
 :root[data-theme="next-v3-sio"], [data-theme="next-v3-sio"] {
     --guk-bg-surface-secondary-skeleton: #f5f5f5;
-    --guk-bg-surface-hover-icon-button: #f5f5f5;
-    --guk-bg-body-sidebar: #fafafa;
+    --guk-bg-surface-hover-icon-button: #fafafa;
+    --guk-bg-body-sidebar: #f5f5f5;
     --guk-border-surface-disabled-item: #d4d4d4;
     --guk-border-surface-hover-graph-node: rgba(0, 0, 0, 0.16);
     --guk-border-surface-default-graph-node: rgba(0, 0, 0, 0.1);
@@ -1663,7 +1663,7 @@
     --guk-bg-surface-primary-inverse: #737373;
     --guk-bg-surface-secondary-inverse: #525252;
     --guk-bg-surface-tertiary-inverse: #262626;
-    --guk-bg-surface-hover: #f5f5f5;
+    --guk-bg-surface-hover: #fafafa;
     --guk-bg-surface-selected: #f5f5f5;
     --guk-bg-surface-disabled: #f5f5f5;
     --guk-bg-surface-transparent-default: rgba(255, 255, 255, 0.011764705882352941);
@@ -1671,7 +1671,7 @@
     --guk-bg-surface-transparent-active: rgba(38, 38, 38, 0.0784313725490196);
     --guk-bg-surface-active-control: #ffffff;
     --guk-bg-surface-tertiary-avatar: #e5e5e5;
-    --guk-bg-surface-hover-lift: #f5f5f5;
+    --guk-bg-surface-hover-lift: #fafafa;
     --guk-bg-surface-transparent-active-item: rgba(38, 38, 38, 0.0784313725490196);
     --guk-bg-accent-active: #0037d2;
     --guk-bg-accent-hover-inverse: #fafafa;
@@ -1679,7 +1679,7 @@
     --guk-bg-accent-transparent-hover: rgba(49, 100, 250, 0.0392156862745098);
     --guk-bg-accent-transparent-active: rgba(49, 100, 250, 0.0784313725490196);
     --guk-bg-accent-solid-ping: #3164fa;
-    --guk-bg-body: #fafafa;
+    --guk-bg-body: #f5f5f5;
     --guk-bg-success-subtle: #dcfce7;
     --guk-bg-success-secondary: #f0fdf4;
     --guk-bg-success-solid: #00a63e;

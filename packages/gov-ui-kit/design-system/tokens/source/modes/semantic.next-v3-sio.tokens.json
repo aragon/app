@@ -123,8 +123,8 @@
                     "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
                 },
                 "hover": {
-                    "$value": "{palette.gray.100}",
-                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                    "$value": "{palette.gray.50}",
+                    "$description": "sio: hover one step under the gray.100 page, so a secondary button on the page stays visible on hover; selected stays gray.100 (17.12.2026)."
                 }
             },
             "success": {
@@ -158,6 +158,14 @@
                 "solid-tooltip": {
                     "$value": "{palette.blue.300}"
                 }
+            },
+            "body": {
+                "$value": "{palette.gray.100}",
+                "$description": "sio: page background one step darker than gray.50, so white cards, the sidebar and overlays stand off it more clearly (17.12.2026)."
+            },
+            "body-sidebar": {
+                "$value": "{palette.gray.100}",
+                "$description": "sio: page background one step darker than gray.50, so white cards, the sidebar and overlays stand off it more clearly (17.12.2026)."
             }
         },
         "border": {
