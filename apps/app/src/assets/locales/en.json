@@ -2090,6 +2090,7 @@
         },
         "downloadAsJSON": "Download actions as JSON",
         "downloadPinning": "Preparing download...",
+        "prepareError": "The actions' data could not be uploaded to IPFS. Please, try again.",
         "retry": "Retry",
         "input": {
           "placeholder": "Search by action, contract name, or address",

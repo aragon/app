@@ -1,4 +1,8 @@
-import { invariant, type ProposalActionComponent } from '@aragon/gov-ui-kit';
+import {
+    AlertInline,
+    invariant,
+    type ProposalActionComponent,
+} from '@aragon/gov-ui-kit';
 import type { IAllowedAction } from '@/modules/governance/api/executeSelectorsService';
 import {
     type Network,
@@ -197,6 +201,14 @@ const ProposalActionsEditorContent: React.FC<
                 <p className="text-accent-primary">
                     {t('app.governance.createProposalForm.actions.loading')}
                 </p>
+            )}
+            {/* The last Download or Simulate failed while preparing the actions, such as uploading metadata to IPFS: this
+                says why nothing was downloaded or simulated. */}
+            {hasPinErrors && (
+                <AlertInline
+                    message={t('app.governance.actionComposer.prepareError')}
+                    variant="critical"
+                />
             )}
         </div>
     );

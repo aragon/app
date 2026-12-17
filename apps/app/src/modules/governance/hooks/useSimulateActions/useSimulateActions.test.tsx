@@ -54,12 +54,20 @@ describe('useSimulateActions hook', () => {
         prepareActionsSpy.mockReset();
     });
 
+    // The preparation the editor shares, here straight on the preparation utils (spied above), with no failure state.
+    const prepare: IUseSimulateActionsParams['prepare'] = (actions) =>
+        proposalActionPreparationUtils.prepareActions({
+            actions: actions as never,
+            prepareActions: {},
+        });
+
     const renderTestHook = (params?: Partial<IUseSimulateActionsParams>) =>
         renderHook(() =>
             useSimulateActions({
                 network: Network.ETHEREUM_MAINNET,
                 target: { type: 'plugin', pluginAddress: '0xplugin' },
                 formId: 'wizardId',
+                prepare,
                 ...params,
             }),
         );
@@ -89,6 +97,7 @@ describe('useSimulateActions hook', () => {
     const renderWithForm = (params: {
         actions: Record<string, unknown>[];
         emptyRequired?: 'action' | 'title';
+        prepare?: IUseSimulateActionsParams['prepare'];
     }) => {
         const actualForm =
             jest.requireActual<typeof ReactHookForm>('react-hook-form');
@@ -127,6 +136,7 @@ describe('useSimulateActions hook', () => {
                     network: Network.ETHEREUM_MAINNET,
                     target: { type: 'plugin', pluginAddress: '0xplugin' },
                     formId: 'wizardId',
+                    prepare: params.prepare ?? prepare,
                 }),
             { wrapper: Wrapper },
         );
@@ -250,4 +260,19 @@ describe('useSimulateActions hook', () => {
             );
         },
     );
+
+    it('opens no simulation when the preparation fails, which reports it itself', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const { result } = renderWithForm({
+            actions: [action],
+            prepare: () => Promise.resolve(undefined),
+        });
+
+        await act(async () => {
+            await result.current?.();
+        });
+
+        expect(open).not.toHaveBeenCalled();
+    });
 });
