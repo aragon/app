@@ -34,37 +34,41 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
             )}
             {...otherProps}
         >
-            <Container className="flex flex-wrap items-center gap-x-nav-group gap-y-nav-tight type-body-sm text-surface-secondary">
-                <Link
-                    className={classNames(
-                        'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
-                        linkClassNames,
-                    )}
-                    href={ARAGON_WEBSITE_URL}
-                    target="_blank"
-                >
-                    {t('app.application.footer.governed')}
-                    {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
-                    <AragonLogo
-                        eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
-                        size="sm"
-                        variant="inherit"
-                    />
-                </Link>
-                <div className="flex flex-wrap gap-x-nav-related--fixed-12">
-                    {footerLinks.map(({ link, label, target }) => (
-                        <Link
-                            className={linkClassNames}
-                            href={link}
-                            key={label}
-                            target={target}
-                        >
-                            {t(`app.application.footer.link.${label}`)}
-                        </Link>
-                    ))}
+            {/* One line from lg: the links on the left, the notices on the right, 16px apart at least. Narrower, the
+                two groups stack, each centred and still in a row. */}
+            <Container className="flex flex-col items-center gap-y-nav-tight text-center type-body-sm text-surface-secondary lg:flex-row lg:justify-between lg:gap-x-group lg:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-x-group gap-y-nav-tight">
+                    <Link
+                        className={classNames(
+                            'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
+                            linkClassNames,
+                        )}
+                        href={ARAGON_WEBSITE_URL}
+                        target="_blank"
+                    >
+                        {t('app.application.footer.governed')}
+                        {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
+                        <AragonLogo
+                            eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
+                            size="sm"
+                            variant="inherit"
+                        />
+                    </Link>
+                    <div className="flex flex-wrap gap-x-nav-related--fixed-12">
+                        {footerLinks.map(({ link, label, target }) => (
+                            <Link
+                                className={linkClassNames}
+                                href={link}
+                                key={label}
+                                target={target}
+                            >
+                                {t(`app.application.footer.link.${label}`)}
+                            </Link>
+                        ))}
+                    </div>
                 </div>
-                {/* Plain text stays apart from the links, at the end of the line. */}
-                <div className="ml-auto flex flex-wrap gap-x-nav-group gap-y-nav-tight">
+                {/* Plain text stays apart from the links, at the other end of the line. */}
+                <div className="flex flex-wrap justify-center gap-x-nav-group gap-y-nav-tight">
                     {analyticsUtils.isStoreEnabled() && (
                         <p>{t('app.application.footer.analyticsNotice')}</p>
                     )}
