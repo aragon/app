@@ -391,7 +391,7 @@
                         {
                             "file": "SafeLcExWalletReject.dc.html",
                             "title": "#40 You declined the execution in your wallet — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nKeep as is."
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nSame as #27: in the Safe transaction stepper, the wallet step shows the rejection on its line, and Execute can be tried again."
                         },
                         {
                             "file": "SafeLcExFailed.dc.html",
@@ -768,7 +768,7 @@
                         {
                             "file": "SafeLcProposedExWalletReject.dc.html",
                             "title": "#40 You declined the execution in your wallet — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nKeep as is.",
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nSame as #27: in the Safe transaction stepper, the wallet step shows the rejection on its line, and Execute can be tried again.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
