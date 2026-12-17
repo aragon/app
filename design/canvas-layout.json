@@ -331,7 +331,7 @@
                         {
                             "file": "SafeLcApFailed.dc.html",
                             "title": "#30 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept your approval. Nothing was stored.\"\n• Keep the queue's message under it, smaller, for support."
+                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\nSame as #29, but the off-chain confirmation fails. Treat it like an on-chain failure: \"The Safe queue didn't accept your approval. Nothing was stored.\""
                         },
                         {
                             "file": "SafeLcApContractOwner.dc.html",
@@ -698,7 +698,7 @@
                         {
                             "file": "SafeLcProposedApFailed.dc.html",
                             "title": "#30 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\n• Lead with a sentence of our own: \"The Safe queue did not accept your approval. Nothing was stored.\"\n• Keep the queue's message under it, smaller, for support.",
+                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\nSame as #29, but the off-chain confirmation fails. Treat it like an on-chain failure: \"The Safe queue didn't accept your approval. Nothing was stored.\"",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
