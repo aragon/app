@@ -376,7 +376,7 @@
                         {
                             "file": "SafeLcAeThresholdLowered.dc.html",
                             "title": "#38 The Safe now needs 2 approvals instead of 3 — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\n• On the approval card, state the requirement in words, \"2 approvals needed (2 of 2)\",\n  taken from the Safe's current setting, so a lowered requirement is visible."
+                            "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\nKeep as is. The card shows the current requirement, the one that counts, as Safe{Wallet} does."
                         },
                         {
                             "file": "SafeLcAeContractSig.dc.html",
@@ -751,7 +751,7 @@
                         {
                             "file": "SafeLcProposedAeThresholdLowered.dc.html",
                             "title": "#38 The Safe now needs 2 approvals instead of 3 — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\n• On the approval card, state the requirement in words, \"2 approvals needed (2 of 2)\",\n  taken from the Safe's current setting, so a lowered requirement is visible.",
+                            "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\nKeep as is. The card shows the current requirement, the one that counts, as Safe{Wallet} does.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
