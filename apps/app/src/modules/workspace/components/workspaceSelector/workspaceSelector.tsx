@@ -55,11 +55,12 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 <button
                     className={classNames(
                         navigationMenuTriggerClassNames,
-                        'min-h-row pr-control-md shadow-surface-sm',
+                        // Laid out like a data list row: 16 on every side, 16 between avatar and text.
+                        'min-h-row gap-related--12-16! p-inset-item-flat--fixed-16! shadow-surface-sm',
                     )}
                     type="button"
                 >
-                    <span className="flex w-11 shrink-0 items-center">
+                    <span className="flex shrink-0 items-center">
                         <DaoAvatar
                             name={workspace?.name}
                             size="md"
