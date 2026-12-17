@@ -371,7 +371,7 @@
                         {
                             "file": "SafeLcAeNonOwner.dc.html",
                             "title": "#37 Approved, and viewed by a wallet that is not an owner — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\n• Offer Execute Safe transaction to any connected wallet once the approvals are in.\n• Under the approval card: \"Only owners of Northstar Council Safe can approve or reject;\n  dmitri.eth is not an owner.\""
+                            "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\nOffer Execute Safe transaction to any connected wallet once the approvals are in, as Safe{Wallet} does."
                         },
                         {
                             "file": "SafeLcAeThresholdLowered.dc.html",
@@ -745,7 +745,7 @@
                         {
                             "file": "SafeLcProposedAeNonOwner.dc.html",
                             "title": "#37 Approved, and viewed by a wallet that is not an owner — AWAITING_EXECUTION",
-                            "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\n• Offer Execute Safe transaction to any connected wallet once the approvals are in.\n• Under the approval card: \"Only owners of Northstar Council Safe can approve or reject;\n  dmitri.eth is not an owner.\"",
+                            "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\nOffer Execute Safe transaction to any connected wallet once the approvals are in, as Safe{Wallet} does.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
