@@ -34,7 +34,7 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
             )}
             {...otherProps}
         >
-            <Container className="flex flex-wrap items-center gap-x-nav-group gap-y-nav-tight type-caption--unstepped text-surface-secondary">
+            <Container className="flex flex-wrap items-center gap-x-nav-group gap-y-nav-tight type-body-sm text-surface-secondary">
                 <Link
                     className={classNames(
                         'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
@@ -44,9 +44,10 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
                     target="_blank"
                 >
                     {t('app.application.footer.governed')}
+                    {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
                     <AragonLogo
                         eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
-                        size="xs"
+                        size="sm"
                         variant="inherit"
                     />
                 </Link>
