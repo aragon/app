@@ -18,7 +18,6 @@ import {
     AddressOutput,
     addressUtils,
     Button,
-    Clipboard,
     clipboardUtils,
     Icon,
     IconType,
@@ -30,7 +29,6 @@ import {
     useInputProps,
     useResolveAddressTexts,
 } from '../../../core';
-import { ChainEntityType, useBlockExplorer } from '../../hooks';
 import type { IWeb3ComponentProps } from '../../types';
 import { ensUtils } from '../../utils';
 import { useGukModulesContext } from '../gukModulesProvider';
@@ -72,7 +70,7 @@ export interface IAddressInputProps
      */
     enforceChecksum?: boolean;
     /**
-     * Hides the control buttons (ENS/address toggle, block explorer link, copy, clear, and paste).
+     * Hides the control buttons (clear and paste).
      * @default false
      */
     hideControls?: boolean;
@@ -83,9 +81,8 @@ export interface IAddressInputProps
      */
     hidePicker?: boolean;
     /**
-     * Shows the address in full when the field is not focused too, wrapping instead of truncating it, for a form where
-     * the address shows nowhere else.
-     * @default false
+     * No effect: a field left with an address always shows it in full, as picked.
+     * @deprecated
      */
     showCompleteAddress?: boolean;
 }
@@ -97,11 +94,10 @@ const clearIconClassName =
 /**
  * Usage notes:
  *
- * - The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it
+ * - The paste control calls `onChange` with the pasted text, while clear calls it
  *   with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
- * - Without the address list, when an unfocused valid address resolves to an ENS name, the component switches to ENS
- *   mode and invokes `onChange` with that ENS name. With the list, a field left with a resolved ENS name invokes
- *   `onChange` with its address instead, and shows it as picked.
+ * - A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when
+ *   disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.
  * - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather
  *   than emitting a transient `undefined` during resolution.
  * - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through
@@ -119,7 +115,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         enforceChecksum = true,
         hideControls = false,
         hidePicker = false,
-        showCompleteAddress = false,
+        showCompleteAddress: _showCompleteAddress,
         wagmiConfig: wagmiConfigProps,
         chainId: chainIdProp,
         ...otherProps
@@ -137,12 +133,9 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     // The latest callback: the accept effect runs on lookups, not when the callback changes.
     const onAcceptRef = useRef(onAccept);
     onAcceptRef.current = onAccept;
-    const appliedInitialEnsModeRef = useRef(false);
 
     const wagmiConfig = wagmiConfigProps ?? wagmiConfigProvider;
     const mainnetChain = wagmiConfig.chains.find(({ id }) => id === ensChainId);
-
-    const { buildEntityUrl } = useBlockExplorer({ chainId });
 
     // ENS always works on mainnet, so check mainnet for ENS support, not the current chain
     const supportEnsNames = mainnetChain?.contracts?.ensUniversalResolver != null;
@@ -183,7 +176,6 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
     });
 
     const isLoading = isEnsAddressLoading || isEnsNameLoading;
-    const [displayMode, setDisplayMode] = useState<'ens' | 'address'>(ensUtils.isEnsName(value) ? 'ens' : 'address');
 
     const typedEns =
         isDebouncedValueValidEns && ensAddress != null && debouncedValue === value
@@ -205,11 +197,11 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         },
     });
 
-    // With the list, a valid address the field is left with shows as picked: its name, then the full address, whose
-    // popover (on hover) holds the copy button and the explorer link, and × to clear it. A click on it, as anywhere in the
-    // field, edits it.
-    // A disabled field is never picked: it shows as a plain disabled input, which nothing clears or edits.
-    const isPicked = picker.isEnabled && !containerProps.disabled && !isFocused && addressUtils.isAddress(value);
+    // A valid address the field is left with shows as picked, with or without the list: its name, then the full address,
+    // whose popover (on hover) holds the copy button and the explorer link, and × to clear it. A click on it, as anywhere
+    // in the field, edits it. A disabled field shows it the same, with nothing to clear or edit it.
+    const isPicked = !isFocused && addressUtils.isAddress(value);
+    const canClearPicked = isPicked && !containerProps.disabled;
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         onKeyDown?.(event);
@@ -251,21 +243,6 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         onChange?.(processedValue);
     };
 
-    const toggleDisplayMode = () => {
-        appliedInitialEnsModeRef.current = true;
-
-        const newMode = displayMode === 'ens' ? 'address' : 'ens';
-        const nextValue = newMode === 'ens' ? ensName : ensAddress;
-
-        if (!nextValue) {
-            return;
-        }
-
-        setDisplayMode(newMode);
-        onChange?.(nextValue);
-        setDebouncedValue(nextValue);
-    };
-
     const handlePasteClick = async () => {
         const text = await clipboardUtils.paste();
 
@@ -297,9 +274,9 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         setIsFocused(false);
         picker.handleBlur();
 
-        // With the list, a resolved ENS name the field is left with becomes its address, as picking its row does: the
-        // field then shows it as picked, with its name and full address.
-        if (picker.isEnabled && typedEns != null) {
+        // A resolved ENS name the field is left with becomes its address, as picking its row does: the field then shows
+        // it as picked, with its name and full address.
+        if (typedEns != null) {
             const address = addressUtils.getChecksum(typedEns.address);
             onChange?.(address);
             setDebouncedValue(address);
@@ -347,27 +324,6 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
         picker.setAccepted,
     ]);
 
-    // Sync displayMode with the current value to ensure button shows the correct toggle state
-    useEffect(() => {
-        const mode = ensUtils.isEnsName(value) ? 'ens' : 'address';
-        setDisplayMode(mode);
-    }, [value]);
-
-    // Default to ENS mode on first render if an ENS exists for the provided address. Not with the list: an address shows
-    // as picked, with its name.
-    useEffect(() => {
-        if (appliedInitialEnsModeRef.current || picker.isEnabled) {
-            return;
-        }
-
-        if (!isFocused && ensName && addressUtils.isAddress(value)) {
-            appliedInitialEnsModeRef.current = true;
-            setDisplayMode('ens');
-            onChange?.(ensName);
-            setDebouncedValue(ensName);
-        }
-    }, [ensName, value, isFocused, onChange, setDebouncedValue, picker.isEnabled]);
-
     // Update react-query cache to avoid fetching the ENS address when the ENS name has been successfully resolved.
     // E.g. user types 0x..123 which is resolved into test.eth, therefore set test.eth as resolved ENS name of 0x..123
     useEffect(() => {
@@ -395,17 +351,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
           ? { message: copy.addressInput.checksum, variant: 'critical' as const }
           : containerProps.alert;
 
-    // Display the address truncated when not focused, unless it must show in full. Do NOT truncate ENS. With the list,
-    // a valid address shows as picked instead.
-    const displayTruncatedAddress =
-        !showCompleteAddress && !picker.isEnabled && addressUtils.isAddress(value) && !isFocused;
-
     const addressValue = ensAddress ?? (addressUtils.isAddress(value) ? value : undefined);
-    const addressUrl = addressValue
-        ? buildEntityUrl({ type: ChainEntityType.ADDRESS, id: addressValue, chainId })
-        : undefined;
-
-    const processedValue = displayTruncatedAddress ? addressUtils.truncateAddress(value) : value;
 
     // The name of a picked address, read as every name is.
     const [pickedName] = useResolveAddressTexts(isPicked ? [{ address: value, chainId: picker.chainId }] : []);
@@ -419,15 +365,12 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             inputRef.current.style.height = 'auto';
             inputRef.current.style.height = isPicked ? '' : `${inputRef.current.scrollHeight.toString()}px`;
         }
-    }, [processedValue, isFocused, isPicked]);
+    }, [value, isFocused, isPicked]);
 
     const handlePickedClear = () => {
         onChange?.(undefined);
         inputRef.current?.focus();
     };
-
-    const canToggleToAddress = displayMode === 'ens' && ensAddress != null && !isFocused && !isLoading && !isPicked;
-    const canToggleToEns = displayMode === 'address' && ensName != null && !isFocused && !isLoading && !isPicked;
 
     return (
         <InputContainer
@@ -466,9 +409,8 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                     autoCorrect="off"
                     className={classNames(
                         // min-h-11 is required to prevent placeholder displacement
-                        'min-h-11 resize-none px-control-md!',
+                        'min-h-11 resize-none px-control-md! whitespace-normal',
                         {
-                            'whitespace-normal': isFocused || showCompleteAddress || picker.isEnabled,
                             // Important: the input's own `size-full` would otherwise make it as tall as the view.
                             'sr-only!': isPicked,
                         },
@@ -484,7 +426,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                     type="text"
                     {...otherInputProps}
                     onChange={handleInputChange}
-                    value={processedValue}
+                    value={value}
                 />
             </div>
             {picker.isShown && (
@@ -496,17 +438,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             )}
             {!hideControls && (
                 <div className="mr-control-sm flex flex-row gap-related--fixed-8">
-                    {canToggleToAddress && (
-                        <Button className="min-w-max" onClick={toggleDisplayMode} size="sm" variant="tertiary">
-                            0x…
-                        </Button>
-                    )}
-                    {canToggleToEns && (
-                        <Button className="min-w-max" onClick={toggleDisplayMode} size="sm" variant="tertiary">
-                            ENS
-                        </Button>
-                    )}
-                    {isPicked && (
+                    {canClearPicked && (
                         // A plain ×, as in the design: no border, the colour of the secondary text.
                         <button
                             aria-label={copy.addressInput.clear}
@@ -517,44 +449,17 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                             <Icon icon={IconType.CLOSE} size="md" />
                         </button>
                     )}
-                    {addressValue != null && !isFocused && !isPicked && (
-                        <>
-                            <Clipboard copyValue={value} variant="button" />
-                            {addressUrl == null ? (
-                                <Button
-                                    disabled={true}
-                                    iconLeft={IconType.LINK_EXTERNAL}
-                                    size="sm"
-                                    variant="tertiary"
-                                />
-                            ) : (
-                                <Button
-                                    href={addressUrl}
-                                    iconLeft={IconType.LINK_EXTERNAL}
-                                    size="sm"
-                                    target="_blank"
-                                    variant="tertiary"
-                                />
-                            )}
-                        </>
+                    {value.length > 0 && isFocused && (
+                        // The same × as the picked state.
+                        <button
+                            aria-label={copy.addressInput.clear}
+                            className={clearIconClassName}
+                            onMouseDown={handleClearClick}
+                            type="button"
+                        >
+                            <Icon icon={IconType.CLOSE} size="md" />
+                        </button>
                     )}
-                    {value.length > 0 &&
-                        isFocused &&
-                        (picker.isEnabled ? (
-                            // The same × as the picked state.
-                            <button
-                                aria-label={copy.addressInput.clear}
-                                className={clearIconClassName}
-                                onMouseDown={handleClearClick}
-                                type="button"
-                            >
-                                <Icon icon={IconType.CLOSE} size="md" />
-                            </button>
-                        ) : (
-                            <Button onMouseDown={handleClearClick} size="sm" variant="tertiary">
-                                {copy.addressInput.clear}
-                            </Button>
-                        ))}
                     {value.length === 0 && (
                         <Button onClick={handlePasteClick} size="sm" variant="tertiary">
                             {copy.addressInput.paste}

@@ -84,14 +84,6 @@ describe('<AddressInput /> component', () => {
         expect(input).toHaveAttribute('autocapitalize', 'off');
     });
 
-    it('shows the copy button before the external link button', () => {
-        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        render(createTestComponent({ value }));
-        const copyButton = screen.getAllByRole('button').find((button) => within(button).queryByTestId(IconType.COPY));
-        const linkButton = screen.getByRole('link');
-        expect(copyButton!.compareDocumentPosition(linkButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
     it('initialises the input field using the value property', () => {
         const value = 'test.eth';
         isAddressMock.mockReturnValue(false);
@@ -153,24 +145,6 @@ describe('<AddressInput /> component', () => {
         expect(onChange).toHaveBeenCalledWith(undefined);
     });
 
-    it('renders a copy button to copy current input value when current value is a valid address', async () => {
-        const user = userEvent.setup();
-        const value = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
-        render(createTestComponent({ value }));
-        const copyButton = screen.getAllByRole('button').find((button) => within(button).queryByTestId(IconType.COPY));
-        expect(copyButton).toBeInTheDocument();
-        await user.click(copyButton!);
-        expect(copyMock).toHaveBeenCalledWith(value);
-    });
-
-    it('renders the external link button when input value is a valid address', () => {
-        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        render(createTestComponent({ value }));
-        const linkButton = screen.getByRole<HTMLAnchorElement>('link');
-        expect(linkButton).toBeInTheDocument();
-        expect(linkButton.href).toEqual(`https://etherscan.io/address/${value}`);
-    });
-
     it('renders a loader as avatar when loading the user address', () => {
         useEnsAddressMock.mockReturnValue({ isFetching: true } as UseEnsAddressReturnType);
         render(createTestComponent());
@@ -180,57 +154,6 @@ describe('<AddressInput /> component', () => {
     it('renders the avatar for the current address', () => {
         render(createTestComponent());
         expect(screen.getByTestId('member-avatar-mock')).toBeInTheDocument();
-    });
-
-    it('defaults to ENS mode when address has ENS linked (and shows address toggle button)', async () => {
-        const ensValue = 'vitalik.eth';
-        const value = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
-        const onChange = jest.fn();
-        useEnsNameMock.mockReturnValue({
-            data: ensValue,
-            isFetching: false,
-            queryKey: ['', {}],
-        } as unknown as UseEnsNameReturnType);
-
-        const { rerender } = render(createTestComponent({ value, onChange }));
-
-        await waitFor(() => expect(onChange).toHaveBeenCalledWith(ensValue));
-        useEnsAddressMock.mockReturnValue({
-            data: value,
-            isFetching: false,
-            queryKey: ['', {}],
-        } as unknown as UseEnsAddressReturnType);
-
-        rerender(createTestComponent({ value: ensValue, onChange }));
-
-        // Auto-switched to ENS mode -> button should show '0x …' (toggle to address)
-        const addressToggleButton = await screen.findByRole('button', { name: '0x…' });
-        expect(addressToggleButton).toBeInTheDocument();
-        // onChange should have been called with the ENS value due to initial ENS defaulting
-        expect(onChange).toHaveBeenCalledWith(ensValue);
-    });
-
-    it('displays a button to display the address value linked to the ENS input when ENS is linked to an address', async () => {
-        const user = userEvent.setup();
-        const addressValue: Address = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        const value = 'cdixon.eth';
-        const onChange = jest.fn();
-        useEnsAddressMock.mockReturnValue({ data: addressValue, isFetching: false } as UseEnsAddressReturnType);
-
-        render(createTestComponent({ value, onChange }));
-        const addressButton = screen.getByRole('button', { name: '0x…' });
-        expect(addressButton).toBeInTheDocument();
-
-        await user.click(addressButton);
-        expect(onChange).toHaveBeenCalledWith(addressValue);
-    });
-
-    it('displays a truncated address when address is valid and input is not focused', async () => {
-        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        render(createTestComponent({ value }));
-        expect(screen.getByDisplayValue('0xeefB…251d')).toBeInTheDocument();
-        await userEvent.click(screen.getByRole('textbox'));
-        expect(screen.getByDisplayValue(value)).toBeInTheDocument();
     });
 
     it('displays the complete address when not focused with showCompleteAddress', () => {
@@ -247,10 +170,12 @@ describe('<AddressInput /> component', () => {
             .mockImplementation(function (this: HTMLTextAreaElement) {
                 return this.value.length;
             });
-        const { rerender } = render(createTestComponent({ value: '0x12', showCompleteAddress: true }));
-        expect(screen.getByRole('textbox').style.height).toBe('4px');
-        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        rerender(createTestComponent({ value, showCompleteAddress: true }));
+        // Text that is no address, which shows as text, not as picked.
+        isAddressMock.mockReturnValue(false);
+        const { rerender } = render(createTestComponent({ value: 'ab.eth' }));
+        expect(screen.getByRole('textbox').style.height).toBe('6px');
+        const value = 'a-much-longer-name.eth';
+        rerender(createTestComponent({ value }));
         expect(screen.getByRole('textbox').style.height).toBe(`${value.length.toString()}px`);
         scrollHeight.mockRestore();
     });
@@ -394,29 +319,6 @@ describe('<AddressInput /> component', () => {
                 address: value,
             }),
         );
-    });
-
-    it('uses the provided chainId for block explorer link, not the ENS chainId', () => {
-        const value = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        const chainId = 137;
-        render(createTestComponent({ value, chainId }));
-
-        const linkButton = screen.getByRole<HTMLAnchorElement>('link');
-        expect(linkButton).toBeInTheDocument();
-        expect(linkButton.href).toEqual(`https://polygonscan.com/address/${value}`);
-    });
-
-    it('uses the correct network explorer when input is an ENS that resolves to an address', () => {
-        const ens = 'alice.eth';
-        const resolvedAddress: Address = '0xeefB13C7D42eFCc655E528dA6d6F7bBcf9A2251d';
-        const chainId = 137; // Polygon
-        useEnsAddressMock.mockReturnValue({ data: resolvedAddress, isFetching: false } as UseEnsAddressReturnType);
-
-        render(createTestComponent({ value: ens, chainId }));
-
-        const linkButton = screen.getByRole<HTMLAnchorElement>('link');
-        expect(linkButton).toBeInTheDocument();
-        expect(linkButton.href).toEqual(`https://polygonscan.com/address/${resolvedAddress}`);
     });
 
     describe('with an address picker', () => {
@@ -647,11 +549,22 @@ describe('<AddressInput /> component', () => {
             expect(screen.getByRole('combobox')).toHaveValue('');
         });
 
-        it('keeps the "Clear" text button on a plain field', async () => {
+        it('clears the text being edited with the × on a plain field too', async () => {
             const user = userEvent.setup();
             render(createTestComponent({ value: 'abc' }));
             await user.click(screen.getByRole('textbox'));
-            expect(screen.getByRole('button', { name: 'Clear' })).toHaveTextContent('Clear');
+            const clear = screen.getByRole('button', { name: 'Clear' });
+            expect(within(clear).getByTestId(IconType.CLOSE)).toBeInTheDocument();
+            expect(clear).not.toHaveTextContent('Clear');
+        });
+
+        it('shows a pre-filled address as picked without the list too: name, full address, × and no ENS view', () => {
+            render(createTestComponent({ value: treasury }));
+            expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: '0x…' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('link')).not.toBeInTheDocument();
         });
 
         describe('a typed ENS name', () => {
@@ -690,7 +603,7 @@ describe('<AddressInput /> component', () => {
             });
         });
 
-        it('shows a disabled field with an address as a plain disabled input, with nothing to clear it', () => {
+        it('shows a disabled field with an address as picked, with nothing to clear it', () => {
             render(
                 <GukModulesProvider>
                     <AddressResolutionProvider entries={entries}>
@@ -702,6 +615,8 @@ describe('<AddressInput /> component', () => {
             );
 
             expect(screen.getByRole('combobox')).toBeDisabled();
+            expect(screen.getByText('Treasury ops')).toBeInTheDocument();
+            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
         });
 

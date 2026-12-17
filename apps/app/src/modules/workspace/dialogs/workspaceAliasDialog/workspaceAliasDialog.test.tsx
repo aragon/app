@@ -153,12 +153,12 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(await getAddressInput()).toHaveValue(
             addressUtils.getChecksum(treasury),
         );
-        // A typed address shows once, in the field: no grey box repeats it.
+        // A typed address shows once, in the field as picked: no grey box repeats it.
         expect(
-            screen.queryByText(addressUtils.getChecksum(treasury), {
+            screen.getAllByText(addressUtils.getChecksum(treasury), {
                 ignore: 'textarea',
             }),
-        ).not.toBeInTheDocument();
+        ).toHaveLength(1);
         await userEvent.type(getNameInput(), 'Treasury');
         await userEvent.click(getSaveButton());
 

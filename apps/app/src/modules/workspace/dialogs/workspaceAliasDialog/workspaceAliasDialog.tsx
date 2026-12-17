@@ -524,14 +524,12 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                         <>
                             <AddressInput
                                 autoFocus={startAddress === ''}
-                                // Its explorer button follows the name's network: none for all networks (0).
+                                // Its explorer link follows the name's network: none for all networks (0).
                                 chainId={explorerChainId ?? 0}
                                 // The address being named: offering saved names here would invite naming a name.
                                 hidePicker={true}
                                 onAccept={acceptAddress}
                                 onChange={handleAddressChange}
-                                // The address shows once, in full, also when the field is left: it is what is saved.
-                                showCompleteAddress={true}
                                 value={addressInput}
                                 {...addressInputField}
                             />
