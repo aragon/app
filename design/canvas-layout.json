@@ -316,7 +316,7 @@
                         {
                             "file": "SafeLcApWalletReject.dc.html",
                             "title": "#27 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nKeep as is: it says what happened and that nothing changed, and the next step is the same button."
+                            "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nHandle this in the standard transaction dialog stepper we will build for Safe transactions, the same way as every other wallet rejection in the app."
                         },
                         {
                             "file": "SafeLcApNetworkReject.dc.html",
@@ -680,7 +680,7 @@
                         {
                             "file": "SafeLcProposedApWalletReject.dc.html",
                             "title": "#27 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nKeep as is: it says what happened and that nothing changed, and the next step is the same button.",
+                            "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nHandle this in the standard transaction dialog stepper we will build for Safe transactions, the same way as every other wallet rejection in the app.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
