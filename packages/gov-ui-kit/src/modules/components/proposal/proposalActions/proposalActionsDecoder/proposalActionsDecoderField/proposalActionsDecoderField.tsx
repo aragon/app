@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { useId, useState } from 'react';
-import { Button, IconType, InputContainer } from '../../../../../../core';
+import { Button, IconType, InputContainer, Tag } from '../../../../../../core';
 import { useFormContext } from '../../../../../hooks';
 import { useGukModulesContext } from '../../../../gukModulesProvider';
 import type { IProposalActionInputDataParameter } from '../../proposalActionsDefinitions';
@@ -8,8 +8,6 @@ import { type IProposalActionsDecoderProps, ProposalActionsDecoderMode } from '.
 import { ProposalActionsDecoderBooleanField } from '../proposalActionsDecoderBooleanField';
 import { ProposalActionsDecoderTextField } from '../proposalActionsDecoderTextField';
 import { proposalActionsDecoderUtils } from '../proposalActionsDecoderUtils';
-
-const nestedParameterHeaderClassName = 'type-label text-surface-secondary';
 
 export interface IProposalActionsDecoderFieldProps extends Pick<IProposalActionsDecoderProps, 'mode' | 'formPrefix'> {
     /**
@@ -100,7 +98,7 @@ export const ProposalActionsDecoderField: React.FC<IProposalActionsDecoderFieldP
             label={
                 hideLabels ? undefined : (
                     <>
-                        {name} <span className="text-surface-secondary">({type})</span>
+                        {name} <Tag className="inline-flex! align-baseline" label={type} variant="neutral" />
                     </>
                 )
             }
@@ -136,15 +134,22 @@ export const ProposalActionsDecoderField: React.FC<IProposalActionsDecoderFieldP
                             const alignToInput = !isNestedParameter && !isBooleanEditParameter;
 
                             return (
-                                <div className="flex flex-row items-start gap-related--fixed-8" key={nestedFieldPath}>
+                                <div
+                                    className={classNames(
+                                        'flex flex-row gap-related--fixed-8',
+                                        // A nested card: the index badge sits on the baseline of its first label.
+                                        alignToInput ? 'items-start' : 'items-baseline',
+                                    )}
+                                    key={nestedFieldPath}
+                                >
                                     {isArray && (
-                                        <p
-                                            className={classNames(nestedParameterHeaderClassName, 'shrink-0', {
+                                        <span
+                                            className={classNames('shrink-0', {
                                                 'flex h-12 items-center': alignToInput,
                                             })}
                                         >
-                                            [{index.toString()}]:
-                                        </p>
+                                            <Tag label={`[${index.toString()}]`} variant="neutral" />
+                                        </span>
                                     )}
                                     <div className="min-w-0 grow">
                                         <ProposalActionsDecoderField

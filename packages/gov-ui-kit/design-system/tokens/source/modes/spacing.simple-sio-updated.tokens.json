@@ -47,7 +47,7 @@
                     "org.aragon.sio": {
                         "step": {
                             "x": "inset-lg",
-                            "y": "inset-md"
+                            "y": "inset-lg"
                         }
                     }
                 },
@@ -68,13 +68,13 @@
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -1734,20 +1734,20 @@
                 "$extensions": {
                     "org.aragon.sio": {
                         "step": {
-                            "y": "inset-md"
+                            "y": "inset-lg"
                         }
                     }
                 },
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }
@@ -1795,20 +1795,20 @@
                 "$extensions": {
                     "org.aragon.sio": {
                         "step": {
-                            "y": "inset-md"
+                            "y": "inset-lg"
                         }
                     }
                 },
                 "y": {
                     "base": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     },
                     "md": {
                         "$value": {
-                            "value": 12,
+                            "value": 16,
                             "unit": "px"
                         }
                     }

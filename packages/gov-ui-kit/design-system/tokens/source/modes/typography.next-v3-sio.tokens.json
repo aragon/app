@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "Preview mode \"next-v3-sio\": the type scale of the design review by sio, modelled on Vercel Geist (https://vercel.com/geist/typography) and checked against the emil-typography rules. One family, Inter Variable (its optical size follows the font size), eight sizes (12, 14, 16, 18, 20, 24, 32, 48), weight by kind (display, label, tooltip 600; titles and stat 500; text 400), tracking only from 24px. Titles, display and stat grow at md, and so does small text: body-sm 14 -> 16, caption 12 -> 14; body stays 16. body-sm is the one small-text role: body-compact, supporting, label-option and control-sm follow it.",
+    "$description": "Preview mode \"next-v3-sio\": the type scale of the design review by sio, modelled on Vercel Geist (https://vercel.com/geist/typography) and checked against the emil-typography rules. One family, Inter Variable (its optical size follows the font size), eight sizes (12, 14, 16, 18, 20, 24, 32, 48), weight by kind (display, tooltip 600; titles, stat and label 500; text 400), tracking only from 24px. Titles, display and stat grow at md, and so does small text: body-sm 14 -> 16, caption 12 -> 14; body stays 16. body-sm is the one small-text role: body-compact, supporting, label-option and control-sm follow it.",
     "type": {
         "$type": "typography",
         "role": {
@@ -460,11 +460,11 @@
             },
             "label": {
                 "base": {
-                    "$description": "sio: Geist label-14.",
+                    "$description": "sio: Geist label-14 on mobile, label-16 from md, weight 500 (600 read heavy), so a field label is never smaller than the help text under it (body-sm 14 -> 16).",
                     "$value": {
                         "fontFamily": "{font.family.inter}",
                         "fontSize": "{font.size.sm}",
-                        "fontWeight": "{font.weight.semibold}",
+                        "fontWeight": 500,
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
@@ -475,11 +475,11 @@
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.sm}"
+                        "$value": "{font.size.base}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.428571
+                        "$value": 1.25
                     },
                     "letterSpacing": {
                         "$type": "dimension",
@@ -544,6 +544,40 @@
                     "lineHeight": {
                         "$type": "number",
                         "$value": 1.428571
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
+            }
+        },
+        "exception": {
+            "supporting--inline-alert": {
+                "base": {
+                    "$description": "sio: an inline alert wraps to two or three lines at most, so it takes a snug line height (16/22 from md) instead of the reading 16/24.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.sm}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.428571
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": "{font.leading.snug}"
                     },
                     "letterSpacing": {
                         "$type": "dimension",

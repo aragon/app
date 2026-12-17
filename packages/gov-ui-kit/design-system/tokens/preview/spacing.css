@@ -876,7 +876,8 @@
     --guk-space-y-inset-tight: 4px;
     --guk-space-md-y-inset-tight: 4px;
     --guk-space-md-x-inset-item: 16px;
-    --guk-space-md-y-inset-item: 12px;
+    --guk-space-y-inset-item: 16px;
+    --guk-space-md-y-inset-item: 16px;
     --guk-space-md-x-inset-surface: 16px;
     --guk-space-md-y-inset-surface: 16px;
     --guk-space-y-inset-surface-flat: 16px;
@@ -940,13 +941,12 @@
     --guk-space-gap-tight--fixed-6: 4px;
     --guk-space-md-gap-tight--fixed-6: 4px;
     --guk-space-md-y-inset-flush--0-24: 0px;
-    --guk-space-md-y-inset-item--12-16: 12px;
+    --guk-space-y-inset-item--12-16: 16px;
     --guk-space-x-inset-item--12-24: 16px;
     --guk-space-md-x-inset-item--12-24: 16px;
     --guk-space-y-inset-item--12-24: 16px;
     --guk-space-md-y-inset-item--12-24: 16px;
-    --guk-space-y-inset-item--16-24: 12px;
-    --guk-space-md-y-inset-item--16-24: 12px;
+    --guk-space-md-y-inset-item--16-24: 16px;
     --guk-space-x-inset-item-flat--fixed-12: 16px;
     --guk-space-md-x-inset-item-flat--fixed-12: 16px;
     --guk-space-x-inset-nav-bar--fixed-20: 16px;

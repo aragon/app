@@ -157,7 +157,8 @@ export const Collapsible: React.FC<ICollapsibleProps> = (props) => {
 
     const triggerClassName = classNames(
         { 'mt-0': showOverlay && !isOpen },
-        { 'mt-group': (showOverlay && isOpen) || (!showOverlay && isOverflowing) },
+        // A small gap: the trigger reads as the next line of the text, not as a block of its own.
+        { 'mt-tight': (showOverlay && isOpen) || (!showOverlay && isOverflowing) },
     );
 
     return (

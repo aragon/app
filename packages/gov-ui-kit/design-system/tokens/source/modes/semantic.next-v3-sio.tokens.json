@@ -26,7 +26,8 @@
             },
             "success": {
                 "primary": {
-                    "$value": "{palette.green.700}"
+                    "$value": "{palette.green.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
                 },
                 "default": {
                     "$value": "{palette.green.600}"
@@ -40,7 +41,8 @@
             },
             "warning": {
                 "primary": {
-                    "$value": "{palette.orange.700}"
+                    "$value": "{palette.orange.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
                 },
                 "default": {
                     "$value": "{palette.orange.600}"
@@ -54,7 +56,8 @@
             },
             "critical": {
                 "primary": {
-                    "$value": "{palette.red.700}"
+                    "$value": "{palette.red.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
                 },
                 "default": {
                     "$value": "{palette.red.600}"
@@ -68,7 +71,8 @@
             },
             "info": {
                 "primary": {
-                    "$value": "{palette.blue.700}"
+                    "$value": "{palette.blue.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
                 }
             }
         },
@@ -196,6 +200,12 @@
             "accent": {
                 "primary-inverse": {
                     "$value": "{palette.aragon.300}"
+                }
+            },
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.200}",
+                    "$description": "sio: nested fields of a decoded action were outlined in gray.50, invisible on white; gray.200 like border-surface-secondary (today both are neutral.100)."
                 }
             }
         },

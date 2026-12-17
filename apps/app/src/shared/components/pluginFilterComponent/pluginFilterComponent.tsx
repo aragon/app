@@ -1,4 +1,6 @@
 import { Dropdown, Toggle, ToggleGroup } from '@aragon/gov-ui-kit';
+import { createPortal } from 'react-dom';
+import { usePageMainHeaderSlot } from '@/shared/components/page/pageMain/pageMainHeaderSlot';
 import { useFilterUrlParam } from '@/shared/hooks/useFilterUrlParam';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import { PluginSingleComponent } from '../pluginSingleComponent';
@@ -48,6 +50,9 @@ export const PluginFilterComponent = <
     const isSingleComponent =
         (supportedPlugins.length === 1 && Fallback == null) ||
         (plugins.length === 1 && Fallback != null);
+
+    // Inside a `Page.Main` with a header, the dropdown sits beside the header actions, at their size.
+    const headerSlot = usePageMainHeaderSlot();
 
     const fallbackValue = value?.uniqueId ?? plugins[0]?.uniqueId;
     const [activePlugin, setActivePlugin] = useFilterUrlParam({
@@ -112,6 +117,35 @@ export const PluginFilterComponent = <
             supportedPlugins.length === 1 ? supportedPlugins[0] : plugins[0];
 
         return getPluginContent(singlePlugin);
+    }
+
+    const dropdown = (
+        <Dropdown.Container
+            label={activePluginRecord?.label}
+            size={headerSlot == null ? 'lg' : 'md'}
+        >
+            {plugins.map(({ uniqueId, label, className }) => (
+                <Dropdown.Item
+                    className={className}
+                    key={uniqueId}
+                    onSelect={() => handleChange(uniqueId)}
+                    selected={uniqueId === activePlugin}
+                >
+                    {label}
+                </Dropdown.Item>
+            ))}
+        </Dropdown.Container>
+    );
+
+    if (variant === 'dropdown' && headerSlot != null) {
+        return (
+            <>
+                {headerSlot.element != null &&
+                    createPortal(dropdown, headerSlot.element)}
+                {activePluginRecord != null &&
+                    getPluginContent(activePluginRecord)}
+            </>
+        );
     }
 
     return (

@@ -1,3 +1,5 @@
+'use client';
+
 import {
     Button,
     Heading,
@@ -5,7 +7,8 @@ import {
     IconType,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useMemo, useState } from 'react';
+import { PageMainHeaderSlotContext } from './pageMainHeaderSlot';
 
 export interface IPageMainAction {
     /**
@@ -67,6 +70,13 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
         ...otherProps
     } = props;
 
+    // A filter of the page (see `PageMainHeaderSlotContext`) renders into this element, beside the actions.
+    const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+    const headerSlotValue = useMemo(
+        () => ({ element: headerSlot }),
+        [headerSlot],
+    );
+
     const isActionGroup = actions != null;
     const headerActions = (actions ?? (action == null ? [] : [action])).filter(
         (headerAction) => !headerAction.hidden,
@@ -102,25 +112,26 @@ export const PageMain: React.FC<IPageMainProps> = (props) => {
             {title && (
                 <header
                     className={classNames(
-                        'flex flex-row justify-between',
+                        'flex flex-row flex-wrap items-center justify-between',
                         isActionGroup
-                            ? 'flex-wrap items-center gap-group'
-                            : 'gap-section',
+                            ? 'gap-group'
+                            : 'gap-x-section gap-y-group',
                     )}
                 >
                     <Heading as="h1" typeClassName="type-title-page">
                         {title}
                     </Heading>
-                    {isActionGroup && actionButtons.length > 0 ? (
-                        <div className="flex flex-wrap gap-related--fixed-8">
-                            {actionButtons}
-                        </div>
-                    ) : (
-                        actionButtons
-                    )}
+                    <div className="flex flex-wrap items-center gap-related--fixed-8">
+                        <div className="contents" ref={setHeaderSlot} />
+                        {actionButtons}
+                    </div>
                 </header>
             )}
-            {children}
+            <PageMainHeaderSlotContext.Provider
+                value={title ? headerSlotValue : null}
+            >
+                {children}
+            </PageMainHeaderSlotContext.Provider>
         </main>
     );
 };

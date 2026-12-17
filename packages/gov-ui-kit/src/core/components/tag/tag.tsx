@@ -39,7 +39,7 @@ export const Tag: React.FC<ITagProps> = (props) => {
                 className,
             )}
         >
-            <span className="type-supporting">{label}</span>
+            <span className="type-caption">{label}</span>
         </span>
     );
 };

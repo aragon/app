@@ -69,7 +69,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, ILinkProps>((props, ref)
                 <p
                     className={classNames(
                         'truncate type-caption',
-                        disabled ? 'text-surface-disabled' : 'text-surface-tertiary',
+                        disabled ? 'text-surface-disabled' : 'text-surface-secondary',
                     )}
                 >
                     {processedHref}
