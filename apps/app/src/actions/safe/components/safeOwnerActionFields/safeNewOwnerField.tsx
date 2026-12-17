@@ -1,7 +1,7 @@
 'use client';
 
 import { AddressInput } from '@aragon/gov-ui-kit';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
 import type { ISafeActionAddOwner } from '../../types/safeActionAddOwner';
@@ -57,12 +57,6 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
     } = props;
 
     const { t } = useTranslations();
-
-    // Latest text of the input. The form value is empty both when the input is empty and when its text is not a valid
-    // address or ENS name, so the rule reads this to tell them apart: empty is "mandatory", any other text "invalid".
-    // Not set for an owner already in the form on first render: that one has an address, so it is never "empty".
-    const inputRef = useRef<string | undefined>(undefined);
-
     const {
         onChange: onOwnerChange,
         value: owner,
@@ -75,7 +69,8 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
             alertValue: { name: label },
             rules: {
                 validate: (value) => {
-                    if (value?.address == null && !inputRef.current) {
+                    // Trimmed: the input trims its text on blur and validates before the new text is rendered.
+                    if (value?.address == null && !ownerInput?.trim()) {
                         return 'app.shared.formField.error.required';
                     }
 
@@ -92,21 +87,18 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         },
     );
 
+    // Text of the input. The form value is empty both when the input is empty and when its text is not a valid address
+    // or ENS name, so the rule reads this to tell them apart: empty is "required", any other text "invalid".
     const [ownerInput, setOwnerInput] = useState<string | undefined>(
         owner?.address,
     );
-
-    const handleInputChange = (input?: string) => {
-        inputRef.current = input;
-        setOwnerInput(input);
-    };
 
     return (
         <AddressInput
             chainId={chainId}
             helpText={helpText}
             onAccept={onOwnerChange}
-            onChange={handleInputChange}
+            onChange={setOwnerInput}
             placeholder={t(`${translationKey}.placeholder`)}
             value={ownerInput}
             {...ownerField}
