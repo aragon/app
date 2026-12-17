@@ -6,8 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "4a2ca789550190d704bbb206fb0179db33fa33fb",
+            "commit": "75d80610193b0e584e1321e3645f08278ec7bcfb",
             "dirty": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/valueBox.tsx",
+                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
                 "packages/gov-ui-kit/src/core/components/tooltip/tooltip.tsx"
             ],
             "sourceVersion": "4.0.0",
@@ -3910,7 +3912,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "e014399d9bee1bcdfe3d13366793408c31e8ef8167db5181f140385824dc665c"
+                "sha256": "ea9b1203fd26942b93605bb0ec00cdf9e903d6c017b7bd87abe5dfdfacede840"
             },
             "props": [],
             "stories": [],
@@ -22319,7 +22321,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
                 "line": 9,
-                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                "sha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
             },
             "props": [],
             "stories": [
@@ -23109,7 +23111,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/valueBox.tsx",
                 "line": 27,
-                "sha256": "4ea1be919bc0901b74e6ebd90bcf9147c283a991018a74ba3a4c85fa5d71989d"
+                "sha256": "5f33d048c5c467cf0bc832fa23fa415f90bf7d5fb357c5aab5f406148dc5060a"
             },
             "props": [],
             "stories": [
@@ -31806,15 +31808,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
-                "line": 72,
-                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                "line": 78,
+                "sha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/tooltip/tooltip.tsx",
                     "line": 9,
-                    "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                    "sha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
                 }
             ],
             "stories": [
@@ -31883,21 +31885,21 @@
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                        "actualSha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                        "actualSha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tooltip/tooltip.tsx",
                         "status": "changed",
                         "expectedSha256": "420ac32d2e017ce7cd1107fca377b4ff1b00b159cec631d1dc96521ebc6d3186",
-                        "actualSha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                        "actualSha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
                     },
                     {
                         "repository": "kit",
@@ -31934,7 +31936,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tooltip/tooltip.tsx",
                 "line": 7,
-                "sha256": "7db76d3e8b55fd0216e714f17b232dbbbd4d5195955cadb63bfa5f476696ccd9"
+                "sha256": "621cf81a3c28f0193c788664666b59d6f8c2f53fa11667265e87fb98afb2ea52"
             },
             "props": [],
             "stories": [
@@ -33827,14 +33829,14 @@
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/valueBox.tsx",
                 "line": 49,
-                "sha256": "4ea1be919bc0901b74e6ebd90bcf9147c283a991018a74ba3a4c85fa5d71989d"
+                "sha256": "5f33d048c5c467cf0bc832fa23fa415f90bf7d5fb357c5aab5f406148dc5060a"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/valueBox.tsx",
                     "line": 27,
-                    "sha256": "4ea1be919bc0901b74e6ebd90bcf9147c283a991018a74ba3a4c85fa5d71989d"
+                    "sha256": "5f33d048c5c467cf0bc832fa23fa415f90bf7d5fb357c5aab5f406148dc5060a"
                 }
             ],
             "stories": [

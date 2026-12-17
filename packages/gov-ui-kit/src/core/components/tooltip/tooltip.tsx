@@ -49,6 +49,12 @@ export interface ITooltipProps {
      * When `true`, the tooltip will use children button as a trigger, to avoid a button inside a button.
      */
     triggerAsChild?: boolean;
+    /**
+     * Whether the tooltip points at its trigger with an arrow. A card-like popover with a border and a shadow leaves it
+     * out: the arrow would sit on the border line and outside the shadow.
+     * @default true
+     */
+    hasArrow?: boolean;
 }
 
 const variantToArrowFill: Record<TooltipVariant, string> = {
@@ -81,6 +87,7 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
         onOpenChange,
         className,
         triggerAsChild,
+        hasArrow = true,
         ...otherProps
     } = props;
 
@@ -144,10 +151,15 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
                             'z-50 box-border flex min-h-6 max-w-[min(20rem,var(--radix-tooltip-content-available-width))] items-center rounded-tooltip px-inset-tight--fixed-8 py-inset-tight--fixed-6 type-tooltip text-pretty wrap-break-word whitespace-normal',
                             className,
                         )}
+                        // Keeps 8px to the window edge, so a tooltip or popover never touches it but may reach past
+                        // the main column; the available width it reports leaves that room on both sides, so on a phone
+                        // it is the screen less 16px. Without an arrow, 4px keep it off its trigger.
+                        collisionPadding={8}
+                        sideOffset={hasArrow ? 0 : 4}
                         {...otherProps}
                     >
                         {content}
-                        <Arrow className={classNames(variantToArrowFill[variant], 'h-1 w-3')} />
+                        {hasArrow && <Arrow className={classNames(variantToArrowFill[variant], 'h-1 w-3')} />}
                     </Content>
                 </Portal>
             </Root>

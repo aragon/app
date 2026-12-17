@@ -434,3 +434,15 @@ Open, for the kit itself: `text-wrap: balance` on the title roles and `font-synt
   (words stay whole, only overlong strings break), `px-inset-tight--fixed-8 py-inset-tight--fixed-6` (was 6 at the sides
   and no vertical padding). Next v3 sio: type role `tooltip` regular (was semibold). Measured 320px wide, 14/20 400,
   8px padding (the 6 resolves to 8 in Sio – Updated).
+- Kit `ValuePopover` (address and hash popovers, built on the tooltip): `!max-w-[min(36rem,…available-width)]`, so the
+  20rem tooltip cap does not cut the full address; `ValueBox` shows the value with `wrap-anywhere whitespace-normal`
+  (one line where it fits, wraps on a narrow screen; was a hidden horizontal scroll). Measured: a 42-character address
+  on one line, popover 546px.
+- Kit `Tooltip` (and every popover built on it): `collisionPadding={16}` on Radix `Content`, so it never touches the
+  window edge; its available-width variable then leaves 16px on both sides, so the address popover is the screen less
+  32px on a phone (measured 343px at 375, 16 / 16). `ValueBox` buttons `gap-tight` (4px, was `gap-related--fixed-8`).
+  Follow-up: `collisionPadding` 8 (a popover may reach past the main column, just not to the edge), `sideOffset` 4 when
+  there is no arrow. New `Tooltip` prop `hasArrow` (default true); `ValuePopover` sets it false (the arrow sat on the
+  border line, outside the shadow). `ValueBox`: the value `h-auto! self-center` (it was full height with its padding at
+  the top, 1.5px high), the buttons `self-start` with a 7px top offset so they sit on the first line's centre when the
+  value wraps (biome-ignore: derived from the button and line heights). Measured: line and button centres both 24px.

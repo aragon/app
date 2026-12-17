@@ -14,7 +14,9 @@ import { Tooltip } from '../tooltip';
 // is as wide as its full value with the buttons beside it (see `PopoverLayout`), capped by the room on screen, where the
 // value scrolls.
 const popoverClassName = classNames(
-    'w-max !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    // Wider than a plain tooltip (20rem): the full address with its buttons fits on one line, and wraps only where the
+    // screen is narrower.
+    'w-max !max-w-[min(36rem,var(--radix-tooltip-content-available-width))] !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
     '!break-normal !text-surface-primary !shadow-overlay [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
@@ -184,6 +186,7 @@ export const ValuePopover: React.FC<IValuePopoverProps> = (props) => {
         <Tooltip
             className={popoverClassName}
             content={popoverContent}
+            hasArrow={false}
             onOpenChange={handleOpenChange}
             open={isOpen}
             triggerAsChild={true}

@@ -53,8 +53,14 @@ export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) =
 
     return (
         <InputContainer {...containerProps} disabled={true} useCustomWrapper={false}>
-            <span className={classNames(inputProps.className, 'overflow-x-auto whitespace-nowrap')}>{value}</span>
-            <span className="mr-control-sm flex shrink-0 flex-row gap-related--fixed-8">
+            {/* The whole value on one line where it fits; on a narrow screen it wraps, anywhere, as it is one long word. */}
+            <span className={classNames(inputProps.className, 'h-auto! self-center wrap-anywhere whitespace-normal')}>
+                {value}
+            </span>
+            {/* Top-aligned to the first line when the value wraps: 7px below the field's inner edge puts the 32px buttons
+            on the centre of the 20px line (1 + 7 + 16 = 1 + 2 + 12 + 10). */}
+            {/* biome-ignore lint/plugin/noPrimitiveSpacing: the offset derives from the button and line heights, no role */}
+            <span className="mt-[7px] mr-control-sm flex shrink-0 flex-row gap-tight self-start">
                 <CopyButton label={copyLabel} value={value} />
                 {href != null && (
                     <Button
