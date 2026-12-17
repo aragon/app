@@ -6,15 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "6d2d55df92df0dfaf521fc8555c8398c2606bc8c",
+            "commit": "f51ae26316918ebefe820a39a5e760946d6973d0",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertFooter/dialogAlertFooter.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertHeader/dialogAlertHeader.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressPair/addressPairItem/addressPairItem.tsx",
+                "packages/gov-ui-kit/src/modules/components/addressPair/addressPair.tsx",
                 "packages/gov-ui-kit/src/theme/tokens/gradients.css"
             ],
             "sourceVersion": "4.0.0",
@@ -1794,14 +1788,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/addressPair/addressPair.tsx",
                 "line": 43,
-                "sha256": "2330860c8500951648bb64e0f978c2d48d1ceb964bd007c2055d515e326c765f"
+                "sha256": "3307f30f8438df32e35dae95ce87a69314fbc47de5eaf9c5caac39e5764c5b64"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/addressPair/addressPair.tsx",
                     "line": 9,
-                    "sha256": "2330860c8500951648bb64e0f978c2d48d1ceb964bd007c2055d515e326c765f"
+                    "sha256": "3307f30f8438df32e35dae95ce87a69314fbc47de5eaf9c5caac39e5764c5b64"
                 }
             ],
             "stories": [
@@ -3917,7 +3911,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "49f5f1f6a94323e460f3485c79340b658bfced27127bba85987f5d8e02b0ee8f"
+                "sha256": "26637e81f1328780eeae7b6b72824a5b44e7aef81d6b44d095bb59fdc0c40af6"
             },
             "props": [],
             "stories": [],
@@ -11841,7 +11835,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/addressPair/addressPair.tsx",
                 "line": 9,
-                "sha256": "2330860c8500951648bb64e0f978c2d48d1ceb964bd007c2055d515e326c765f"
+                "sha256": "3307f30f8438df32e35dae95ce87a69314fbc47de5eaf9c5caac39e5764c5b64"
             },
             "props": [],
             "stories": [

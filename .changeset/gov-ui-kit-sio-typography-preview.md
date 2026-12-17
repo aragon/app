@@ -35,3 +35,7 @@ An address pair item is raised like a data list item: `shadow-raised` at rest, `
 The address pair avatar no longer takes a shadow when its item is hovered; only the item lifts.
 
 The surface fades (`gradient-surface-primary-to-b`, `-to-t`: dialog headers and footers, dialog backdrops, the open accordion header) are eased instead of linear; the v3 sio themes end them in the surface they sit on, and Dark v3 sio lifts the primary icon and the skeleton shimmer.
+
+The address pair divider takes the item border role (`border-surface-default`), so it shows on dark as on light.
+
+Add `gradient-body-to-b`, the page colour solid for the top 70 % and then an eased fade, for sticky bars over the page.

@@ -57,7 +57,7 @@ export const AddressPair: React.FC<IAddressPairProps> = (props) => {
                 participant={from}
                 position="first"
             />
-            <div className="border-t border-surface-primary md:border-l" />
+            <div className="border-t border-surface-default md:border-l" />
             <AvatarIcon
                 className={classNames(
                     'absolute top-1/2 left-4 -translate-y-1/2 bg-surface-secondary icon-surface-secondary', //base
