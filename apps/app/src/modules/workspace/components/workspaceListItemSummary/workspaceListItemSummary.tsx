@@ -39,8 +39,12 @@ export const WorkspaceListItemSummary: React.FC<
     const { avatar, title, identifier, description, value, tag } = props;
 
     return (
-        <div className="flex min-w-0 grow items-center gap-x-related--12-16">
-            {avatar}
+        // Baseline row: the value, the tag and the accordion chevron sit on the title's first line; the avatar stays
+        // centred on the whole row.
+        <div className="flex min-w-0 grow items-baseline gap-x-related--12-16">
+            {avatar != null && (
+                <span className="flex shrink-0 self-center">{avatar}</span>
+            )}
             <div className="flex min-w-0 grow flex-col items-start gap-y-tight--2-4">
                 <div className="flex max-w-full gap-x-phrase--fixed-6 text-left type-title-item text-surface-primary">
                     <span className="truncate">{title}</span>
