@@ -58,7 +58,7 @@ export const usePermissionEntityResolver = (
 
         const mainAccount = {
             address: dao.address,
-            name: dao.name,
+            name: dao.name || undefined,
             avatarSrc: ipfsUtils.cidToSrc(dao.avatar),
         };
 
@@ -74,7 +74,7 @@ export const usePermissionEntityResolver = (
             mainAccount,
             ...linkedAccounts.map((account) => ({
                 address: account.address,
-                name: account.name,
+                name: account.name || undefined,
                 avatarSrc: ipfsUtils.cidToSrc(account.avatar),
             })),
         ];

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useDao } from '@/shared/api/daoService';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     type IUseFilterUrlParamParams,
     useFilterUrlParam,
@@ -103,7 +104,7 @@ export const useDaoFilterUrlParam = (
         result.push({
             id: dao.id,
             label: isLinkedAccountEnabled
-                ? dao.name
+                ? daoUtils.getDaoDisplayName(dao)
                 : t('app.finance.financeDetailsList.title'),
             daoId: dao.id,
             isAll: false,
@@ -116,7 +117,7 @@ export const useDaoFilterUrlParam = (
             dao.linkedAccounts.forEach((linkedAccount) => {
                 result.push({
                     id: linkedAccount.id,
-                    label: linkedAccount.name,
+                    label: daoUtils.getDaoDisplayName(linkedAccount),
                     daoId: linkedAccount.id,
                     isAll: false,
                     isParent: false,

@@ -81,7 +81,10 @@ export interface IPermissionEntity {
  */
 export interface IPermissionAccountRef {
     address: string;
-    name: string;
+    /**
+     * Own name of the account, undefined when its metadata has none.
+     */
+    name?: string;
     avatarSrc?: string;
 }
 

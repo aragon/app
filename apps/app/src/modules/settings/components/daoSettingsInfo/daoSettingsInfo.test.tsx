@@ -40,7 +40,7 @@ describe('<DaoSettingsInfo /> component', () => {
         const daoAvatar = screen.getByTestId('dao-avatar-mock');
         expect(daoAvatar).toBeInTheDocument();
         expect(daoAvatar.dataset.src).toEqual(ipfsUtils.cidToSrc(dao.avatar));
-        expect(screen.getByText(dao.name)).toBeInTheDocument();
+        expect(screen.getByText('MyDao')).toBeInTheDocument();
     });
 
     it('renders the correct terms', () => {

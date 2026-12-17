@@ -1,5 +1,19 @@
 # @aragon/app
 
+## 1.49.0
+
+### Minor Changes
+
+- [#1691](https://github.com/aragon/app/pull/1691) [`b9bf374`](https://github.com/aragon/app/commit/b9bf3743b20645b71a920c112c84c42a36eb719b) Thanks [@brickpop](https://github.com/brickpop)! - The token button of an asset field names the token by its symbol, its hidden characters made visible, with no address popover; an ERC-20 token with no symbol shows its short address. In workspace admin, each account row's menu has "Edit name", which opens the name dialog for the account's address and network, and the address book rows' menu reads "Edit name" and "Remove name". On the explore page, the address popover of each DAO links to the block explorer of the DAO's network.
+
+- [#1695](https://github.com/aragon/app/pull/1695) [`5886f56`](https://github.com/aragon/app/commit/5886f562e18ff613a09e64d8b6840643057d3863) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Add Send and Receive buttons to the workspace Assets page: Send opens a new transaction with a transfer already added, Receive shows the account's address to send assets to, and both ask which account first when several are in view. Title the Deposit dialog "Receive", and skip the account selection of "New transaction" when a single account is in view.
+
+### Patch Changes
+
+- [#1714](https://github.com/aragon/app/pull/1714) [`7cb6627`](https://github.com/aragon/app/commit/7cb6627abe2cfd5f46d40afe48d8c071a770472d) Thanks [@milosh86](https://github.com/milosh86)! - Fix the crash on pages of a DAO whose metadata has no name, and show its short address where its name would be and the default description where it has none
+
+- [#1697](https://github.com/aragon/app/pull/1697) [`1e3ee39`](https://github.com/aragon/app/commit/1e3ee39e75965599d23804b8d8054ce140cb2f05) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Send fewer spans to Sentry: requests without a user agent and HEAD requests are traced at 1%, still enough to count them, and the short lifecycle spans Next.js opens for every request are dropped.
+
 ## 1.48.0
 
 ### Minor Changes

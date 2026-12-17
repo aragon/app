@@ -89,11 +89,14 @@ export const useDaoNames = (
         const names: IEntityName[] = [];
 
         if (dao != null) {
-            names.push({
-                address: dao.address,
-                network: dao.network,
-                name: dao.name,
-            });
+            // A DAO whose metadata has no name gives none: its address is named by the other tiers.
+            if (dao.name) {
+                names.push({
+                    address: dao.address,
+                    network: dao.network,
+                    name: dao.name,
+                });
+            }
             // A Safe plugin has no name of its own, only its short address.
             for (const plugin of dao.plugins) {
                 if (plugin.interfaceType !== PluginInterfaceType.SAFE) {

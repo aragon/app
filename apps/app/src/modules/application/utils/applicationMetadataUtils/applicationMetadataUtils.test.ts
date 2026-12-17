@@ -1,7 +1,9 @@
+import { addressUtils } from '@aragon/gov-ui-kit';
 import { headers } from 'next/headers';
 import { AragonBackendServiceError } from '@/shared/api/aragonBackendService';
 import { daoService, Network } from '@/shared/api/daoService';
 import { generateDao } from '@/shared/testUtils';
+import { metadataUtils } from '@/shared/utils/metadataUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { ipfsUtils } from '../../../../shared/utils/ipfsUtils';
 import { applicationMetadataUtils } from './applicationMetadataUtils';
@@ -56,6 +58,32 @@ describe('applicationMetadata utils', () => {
                 `${dao.name} | Governed on Aragon`,
             );
             expect(metadata.description).toEqual(dao.description);
+        });
+
+        it('falls back to the short address and the default description for a DAO whose metadata has none', async () => {
+            const dao = generateDao({
+                address: daoAddress,
+                name: null,
+                description: null,
+            });
+            getDaoSpy.mockResolvedValue(dao);
+
+            const metadata = await applicationMetadataUtils.generateDaoMetadata(
+                {
+                    params: Promise.resolve({
+                        addressOrEns: daoAddress,
+                        network: Network.ETHEREUM_SEPOLIA,
+                    }),
+                },
+            );
+            const shortAddress = addressUtils.truncateAddress(daoAddress);
+            expect(metadata.title).toEqual(shortAddress);
+            expect(metadata.openGraph?.siteName).toEqual(
+                `${shortAddress} | Governed on Aragon`,
+            );
+            expect(metadata.description).toEqual(
+                metadataUtils.getDefaultMetadata().description,
+            );
         });
 
         it('processes the DAO avatar to return a full IPFS url', async () => {

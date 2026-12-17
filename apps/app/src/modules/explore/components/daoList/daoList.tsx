@@ -143,7 +143,7 @@ export const DaoList: React.FC<IDaoListProps> = (props) => {
                     >
                         <DaoDataListItem.Structure
                             address={dao.address}
-                            description={dao.description}
+                            description={dao.description ?? undefined}
                             ens={daoUtils.getDaoEns(dao)}
                             href={workspaceUrlUtils.getDaoOverviewUrl(
                                 route,

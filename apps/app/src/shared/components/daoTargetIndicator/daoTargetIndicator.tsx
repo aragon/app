@@ -1,6 +1,7 @@
 import { DaoAvatar } from '@aragon/gov-ui-kit';
 import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import { daoTargetUtils } from '@/shared/utils/daoTargetUtils';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
 export interface IDaoTargetIndicatorProps {
@@ -86,9 +87,13 @@ export const DaoTargetIndicator: React.FC<IDaoTargetIndicatorProps> = (
 
     return (
         <div className="flex items-center gap-related--fixed-8 text-surface-secondary">
-            <DaoAvatar name={targetDao.name} size="sm" src={avatarSrc} />
+            <DaoAvatar
+                name={targetDao.name ?? undefined}
+                size="sm"
+                src={avatarSrc}
+            />
             <span className={`${textSizeClass} truncate`.trim()}>
-                {targetDao.name}
+                {daoUtils.getDaoDisplayName(targetDao)}
             </span>
         </div>
     );

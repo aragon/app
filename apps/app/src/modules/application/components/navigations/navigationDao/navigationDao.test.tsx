@@ -128,7 +128,7 @@ describe('<NavigationDao /> component', () => {
         const daoAvatar = screen.getByTestId('dao-avatar-mock');
         expect(daoAvatar).toBeInTheDocument();
         expect(daoAvatar.dataset.src).toEqual(dao.avatar);
-        expect(screen.getByText(dao.name)).toBeInTheDocument();
+        expect(screen.getByText('MyDao')).toBeInTheDocument();
     });
 
     it('renders only allowed navigation links (excluding dashboard and settings for row variant usage on desktop)', () => {
