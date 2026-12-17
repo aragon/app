@@ -78,7 +78,7 @@ const resolveNode = (
         return {
             id,
             kind: 'dao',
-            label: account?.name ?? dao.name,
+            label: account?.name ?? (dao.name || undefined),
             avatarSrc: account?.avatarSrc ?? dao.avatar ?? undefined,
             address,
         };

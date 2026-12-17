@@ -187,8 +187,8 @@ describe('<DaoDashboardPageClient /> component', () => {
         render(createTestComponent({ daoId }));
 
         expect(useDaoSpy).toHaveBeenCalledWith({ urlParams: { id: daoId } });
-        expect(screen.getByText(dao.name)).toBeInTheDocument();
-        expect(screen.getByText(dao.description)).toBeInTheDocument();
+        expect(screen.getByText('Dao name')).toBeInTheDocument();
+        expect(screen.getByText('Dao description')).toBeInTheDocument();
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 

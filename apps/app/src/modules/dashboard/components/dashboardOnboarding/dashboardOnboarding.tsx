@@ -12,6 +12,7 @@ import type { IDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useAdminStatus } from '@/shared/hooks/useAdminStatus';
 import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import { AdminOnboarding } from './adminOnboarding';
 import { NonAdminOnboarding } from './nonAdminOnboarding';
 
@@ -82,7 +83,7 @@ export const DashboardOnboarding: React.FC<IDashboardOnboardingProps> = (
 
     return (
         <NonAdminOnboarding
-            daoName={dao.name}
+            daoName={daoUtils.getDaoDisplayName(dao)}
             displayName={displayName}
             viewAdminsHref={viewAdminsHref}
         />
