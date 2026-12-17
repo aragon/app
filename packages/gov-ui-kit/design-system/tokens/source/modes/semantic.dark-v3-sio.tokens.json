@@ -6,8 +6,8 @@
         "icon": {
             "surface": {
                 "default": {
-                    "$value": "{palette.gray.500}",
-                    "$description": "sio dark: nav icon one step dimmer than its gray.400 label (3.9:1 on gray.900, icons need 3:1)."
+                    "$value": "{palette.gray.400}",
+                    "$description": "sio dark (emil-color audit): nav icon Lc 48 (gray.500 was Lc 26, under APCA 30)."
                 },
                 "hover": {
                     "$value": "{palette.gray.300}",
@@ -20,6 +20,60 @@
                 "selected": {
                     "$value": "{palette.gray.300}",
                     "$description": "sio dark: selected nav icon: neutral, one step under the gray.50 label."
+                }
+            },
+            "accent": {
+                "tertiary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                },
+                "hover-action": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.43529411764705883,
+                            0.6,
+                            1
+                        ],
+                        "hex": "#6f99ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent icon oklch(0.70 0.16 266): 5.5:1 on the card."
                 }
             }
         },
@@ -36,6 +90,23 @@
                 "selected-label": {
                     "$value": "{palette.gray.50}",
                     "$description": "sio dark: selected nav label: neutral, not accent."
+                },
+                "selected": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                },
+                "secondary": {
+                    "$value": "{palette.gray.300}",
+                    "$description": "sio dark (emil-color audit): secondary text Lc 77 (APCA 75 for 14–16px); tertiary and placeholder stay gray.400 one step under."
                 }
             },
             "link": {
@@ -46,14 +117,344 @@
                 "secondary-active": {
                     "$value": "{palette.gray.50}",
                     "$description": "sio dark: nav label pressed."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                }
+            },
+            "accent": {
+                "primary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.5058823529411764,
+                            0.6549019607843137,
+                            1
+                        ],
+                        "hex": "#81a7ff",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): accent text oklch(0.74 0.14 266): 6.4:1 on the gray.800 card, Emil ~6:1 for brand text on dark."
                 }
             }
         },
         "bg": {
             "surface": {
                 "selected": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "secondary-skeleton": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "hover-icon-button": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "primary": {
                     "$value": "{palette.gray.800}",
-                    "$description": "sio dark: selected nav item, the same step as hover (as light uses gray.100 for both)."
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "secondary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "default": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "active": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "disabled": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "hover-inverse": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "disabled-inverse": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "ghost-hover": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                },
+                "active-control": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                },
+                "hover-lift": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.2,
+                            0.2,
+                            0.2
+                        ],
+                        "hex": "#333333",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): hover, selected and secondary surfaces at L 0.32 (gray.700 at 0.371 jumped too far)."
+                }
+            },
+            "body-sidebar": {
+                "$value": "{palette.gray.900}",
+                "$description": "sio dark (emil-color audit): surfaces lifted one step: body gray.900 (L 0.205)."
+            },
+            "accent": {
+                "default-inverse": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark (emil-color audit): surfaces lifted one step: cards gray.800 (L 0.269)."
+                }
+            },
+            "body": {
+                "$value": "{palette.gray.900}",
+                "$description": "sio dark (emil-color audit): surfaces lifted one step: body gray.900 (L 0.205)."
+            },
+            "success": {
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.08627450980392157,
+                            0.25882352941176473,
+                            0.1450980392156863
+                        ],
+                        "hex": "#164225",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.08627450980392157,
+                            0.25882352941176473,
+                            0.1450980392156863
+                        ],
+                        "hex": "#164225",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "subtle-tag": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.08627450980392157,
+                            0.25882352941176473,
+                            0.1450980392156863
+                        ],
+                        "hex": "#164225",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                }
+            },
+            "warning": {
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3411764705882353,
+                            0.1607843137254902,
+                            0.07450980392156863
+                        ],
+                        "hex": "#572913",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3411764705882353,
+                            0.1607843137254902,
+                            0.07450980392156863
+                        ],
+                        "hex": "#572913",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "subtle-tag": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3411764705882353,
+                            0.1607843137254902,
+                            0.07450980392156863
+                        ],
+                        "hex": "#572913",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                }
+            },
+            "critical": {
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3607843137254902,
+                            0.13725490196078433,
+                            0.13725490196078433
+                        ],
+                        "hex": "#5c2323",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3607843137254902,
+                            0.13725490196078433,
+                            0.13725490196078433
+                        ],
+                        "hex": "#5c2323",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "subtle-tag": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.3607843137254902,
+                            0.13725490196078433,
+                            0.13725490196078433
+                        ],
+                        "hex": "#5c2323",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                }
+            },
+            "info": {
+                "subtle": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.0392156862745098,
+                            0.24705882352941178,
+                            0.2901960784313726
+                        ],
+                        "hex": "#0a3f4a",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
+                },
+                "subtle-tag": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.0392156862745098,
+                            0.24705882352941178,
+                            0.2901960784313726
+                        ],
+                        "hex": "#0a3f4a",
+                        "alpha": 1
+                    },
+                    "$description": "sio dark (emil-color audit): status tint at L 0.34 on its hue, about +0.07 L over the card (was a +0.12–0.19 slab)."
                 }
             }
         },
