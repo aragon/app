@@ -365,6 +365,10 @@
                     "$value": "{color.neutral.800}",
                     "$description": "Hover underline of an underlined tab, drawn as a box-shadow. Component alias of border-surface-hover."
                 },
+                "selected-tab": {
+                    "$value": "{color.primary.400}",
+                    "$description": "Underline of the selected tab, drawn as a box-shadow. Component alias of border-surface-selected."
+                },
                 "secondary-panel": {
                     "$value": "{color.neutral.200}",
                     "$description": "Static panel and divider borders: permissions-graph panels and skeleton, docs title rule, chat blockquote. Component alias of border-surface-secondary."

@@ -1387,7 +1387,7 @@ ProposalVotingContainer: layout container for child items of the ProposalVoting 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21`
+- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26`
 
 ### ProposalVoting.Details
 

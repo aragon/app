@@ -1400,6 +1400,7 @@
     --guk-border-surface-disabled-toggle: #d4d4d4;
     --guk-border-surface-default-switch: rgba(0, 0, 0, 0.1);
     --guk-border-surface-hover-tab: rgba(0, 0, 0, 0.16);
+    --guk-border-surface-selected-tab: #737373;
     --guk-border-surface-secondary-panel: rgba(0, 0, 0, 0.08);
     --guk-border-accent-active: #628cfe;
     --guk-border-accent-fill-active: #0037d2;

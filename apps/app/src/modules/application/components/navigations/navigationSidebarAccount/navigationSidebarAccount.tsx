@@ -48,7 +48,7 @@ export const NavigationSidebarAccount: React.FC<
             <Button
                 className="w-full"
                 onClick={onConnect}
-                size="md"
+                size="lg"
                 variant="primary"
             >
                 {t('app.application.navigationSidebarAccount.connect')}
@@ -61,7 +61,8 @@ export const NavigationSidebarAccount: React.FC<
             <button
                 className={classNames(
                     navigationMenuTriggerClassNames,
-                    'text-left',
+                    // Fixed at the large control height: the 32px avatar and two 20px lines centre inside it.
+                    'h-control-lg text-left',
                 )}
                 type="button"
             >
@@ -72,7 +73,7 @@ export const NavigationSidebarAccount: React.FC<
                     )}
                 </span>
                 <span className="flex min-w-0 grow flex-col">
-                    <span className="truncate type-control--tall-line text-surface-primary">
+                    <span className="truncate type-control text-surface-primary">
                         {user.name ?? (
                             <AddressOutput
                                 address={user.address}
@@ -82,7 +83,7 @@ export const NavigationSidebarAccount: React.FC<
                         )}
                     </span>
                     {user.name != null && (
-                        <span className="truncate type-supporting--compact-detail text-surface-secondary">
+                        <span className="truncate type-caption text-surface-secondary">
                             <AddressOutput
                                 address={user.address}
                                 hasInteractiveAncestor={true}

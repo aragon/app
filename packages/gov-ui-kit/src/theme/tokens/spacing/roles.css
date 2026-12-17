@@ -98,6 +98,10 @@
     --guk-space-md-y-control-item-flat: 12px;
     --guk-space-y-control-item--12-16: 12px;
     --guk-space-md-y-control-item--12-16: 16px;
+    --guk-space-y-control-lg--fixed-8: 8px;
+    --guk-space-md-y-control-lg--fixed-8: 8px;
+    --guk-space-gap-control-lg--fixed-8: 8px;
+    --guk-space-md-gap-control-lg--fixed-8: 8px;
     --guk-space-y-control-lg--fixed-10: 10px;
     --guk-space-md-y-control-lg--fixed-10: 10px;
     --guk-space-y-control-lg--fixed-16: 16px;

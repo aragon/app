@@ -73,9 +73,10 @@ export const ProposalVotingTerminal: React.FC<IProposalVotingTerminalProps> = (
     return (
         <ProposalVoting.Container
             endDate={proposal.endDate * 1000}
+            name={pluginName}
             status={status}
         >
-            <ProposalVoting.BodyContent name={pluginName} status={status}>
+            <ProposalVoting.BodyContent status={status}>
                 <PluginSingleComponent
                     pluginId={proposal.pluginInterfaceType}
                     proposal={proposal}

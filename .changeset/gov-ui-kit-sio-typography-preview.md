@@ -7,3 +7,7 @@ Add the "Next v3 sio" typography preview of the design token review (a Geist-lik
 Add semantic radius roles (`rounded-surface`, `rounded-control`, `rounded-control-sm`, `rounded-tooltip`, `rounded-pill`, `rounded-nested-xs`/`-sm`/`-md`) with today's values, use them in the kit's surfaces and controls (dropdown items take `rounded-nested-sm`), and let raised surfaces and controls transition their colours and shadow instead of `all`.
 
 Add shadow roles named by elevation (`shadow-raised`, `shadow-raised-strong`, `shadow-overlay`, `shadow-modal`, and `shadow-raised-<colour>`, `shadow-raised-<colour>-strong`, `shadow-overlay-<colour>` for accent, success, warning, critical and info) with today's values, and use them in the kit; the size-named roles (`shadow-surface-sm`, `shadow-accent-default` …) stay as deprecated aliases of the same values.
+
+Bring the selected tab underline 8px under its label (`pb-control-lg--fixed-8`, now a kit exception), and draw it in the new `border-surface-selected-tab` role (today the selected colour; neutral in the "Next v3 sio" preview).
+
+`ProposalVoting.Container` takes an optional `name`, shown as a title above the status like a stage header, and `ProposalVoting.BodyContent` makes its `name` optional, so a single-stage proposal reads title first, then status.

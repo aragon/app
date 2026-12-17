@@ -254,6 +254,10 @@
                         "alpha": 0.08
                     },
                     "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (secondary)."
+                },
+                "selected-tab": {
+                    "$value": "{palette.gray.500}",
+                    "$description": "sio: the selected tab underline in a mid grey (4.7:1 on white): neutral like the navigation, lighter than the label; gray.400 would fall under the 3:1 a state indicator needs."
                 }
             }
         },

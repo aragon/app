@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "9a26a73c8e39447e60b4802435cde605bf54a3983c08bf0dd79bb3ca05287564",
+            "sha256": "f999dc5e583728bc2f78fc359c98e6963bb489b25fb989ce3422fe121b16baec",
             "totalRecords": 441,
             "entryCount": 153,
             "uiEntryCount": 146,
@@ -2821,7 +2821,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21",
+                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26",
                 "stories": []
             }
         },

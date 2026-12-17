@@ -8,10 +8,6 @@
     --guk-space-md-y-control-item-flat--fixed-8: 12px;
     --guk-space-x-control-lg--fixed-20: 16px;
     --guk-space-md-x-control-lg--fixed-20: 16px;
-    --guk-space-y-control-lg--fixed-8: 12px;
-    --guk-space-md-y-control-lg--fixed-8: 12px;
-    --guk-space-gap-control-lg--fixed-8: 4px;
-    --guk-space-md-gap-control-lg--fixed-8: 4px;
     --guk-space-x-control-md--fixed-14: 12px;
     --guk-space-md-x-control-md--fixed-14: 12px;
     --guk-space-x-control-sm--fixed-10: 8px;
@@ -68,6 +64,10 @@
     --guk-space-md-y-inset-tight: 4px;
     --guk-space-gap-related: 8px;
     --guk-space-md-y-control-item--12-16: 20px;
+    --guk-space-y-control-lg--fixed-8: 12px;
+    --guk-space-md-y-control-lg--fixed-8: 12px;
+    --guk-space-gap-control-lg--fixed-8: 4px;
+    --guk-space-md-gap-control-lg--fixed-8: 4px;
     --guk-space-y-control-lg--fixed-10: 12px;
     --guk-space-md-y-control-lg--fixed-10: 12px;
     --guk-space-y-control-lg--fixed-16: 12px;
@@ -150,8 +150,6 @@
     --guk-space-md-height-row: 64px;
     --guk-space-y-control-item-flat--fixed-8: 12px;
     --guk-space-md-y-control-item-flat--fixed-8: 16px;
-    --guk-space-y-control-lg--fixed-8: 12px;
-    --guk-space-md-y-control-lg--fixed-8: 12px;
     --guk-space-x-control-md--fixed-14: 16px;
     --guk-space-md-x-control-md--fixed-14: 16px;
     --guk-space-x-control-sm--fixed-10: 12px;
@@ -278,6 +276,8 @@
     --guk-space-md-y-control-item: 24px;
     --guk-space-md-y-control-item-flat: 16px;
     --guk-space-md-y-control-item--12-16: 24px;
+    --guk-space-y-control-lg--fixed-8: 12px;
+    --guk-space-md-y-control-lg--fixed-8: 12px;
     --guk-space-y-control-lg--fixed-10: 12px;
     --guk-space-md-y-control-lg--fixed-10: 12px;
     --guk-space-x-control-md--8-12: 16px;
@@ -359,8 +359,6 @@
     --guk-space-md-height-row: 48px;
     --guk-space-x-control-lg--fixed-20: 12px;
     --guk-space-md-x-control-lg--fixed-20: 12px;
-    --guk-space-gap-control-lg--fixed-8: 4px;
-    --guk-space-md-gap-control-lg--fixed-8: 4px;
     --guk-space-x-control-md--fixed-14: 8px;
     --guk-space-md-x-control-md--fixed-14: 8px;
     --guk-space-x-control-sm--fixed-10: 6px;
@@ -490,6 +488,8 @@
     --guk-space-y-control-item-flat: 8px;
     --guk-space-md-y-control-item-flat: 8px;
     --guk-space-y-control-item--12-16: 8px;
+    --guk-space-gap-control-lg--fixed-8: 4px;
+    --guk-space-md-gap-control-lg--fixed-8: 4px;
     --guk-space-y-control-lg--fixed-10: 8px;
     --guk-space-md-y-control-lg--fixed-10: 8px;
     --guk-space-y-control-lg--fixed-16: 8px;
