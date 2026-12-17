@@ -341,7 +341,7 @@
                         {
                             "file": "SafeLcApConnectNonOwner.dc.html",
                             "title": "#32 You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #14. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\n• Say it as soon as the wallet connects, before Approve: \"dmitri.eth is not an owner of this Safe, so it cannot approve.\""
+                            "note": "WHAT CHANGES\nStarts from #14. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\nDo exactly what token voting and the Aragon multisig do: check eligibility on Approve, before any dialog.\n• No wallet connected: Approve connects one first, then checks it.\n• Not an owner: the standard \"Not eligible to vote\" dialog, \"You don’t meet the voting requirements.\", listing \"Safe ownership: Not an owner of this Safe\". Only OK. The approve dialog never opens.\nThe Safe owner check already exists and is used for Safe bodies in proposals; the Transactions page just doesn’t use it yet."
                         }
                     ]
                 },
@@ -710,7 +710,7 @@
                         {
                             "file": "SafeLcProposedApConnectNonOwner.dc.html",
                             "title": "#32 You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #14. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\n• Say it as soon as the wallet connects, before Approve: \"dmitri.eth is not an owner of this Safe, so it cannot approve.\"",
+                            "note": "WHAT CHANGES\nStarts from #14. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\nDo exactly what token voting and the Aragon multisig do: check eligibility on Approve, before any dialog.\n• No wallet connected: Approve connects one first, then checks it.\n• Not an owner: the standard \"Not eligible to vote\" dialog, \"You don’t meet the voting requirements.\", listing \"Safe ownership: Not an owner of this Safe\". Only OK. The approve dialog never opens.\nThe Safe owner check already exists and is used for Safe bodies in proposals; the Transactions page just doesn’t use it yet.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
