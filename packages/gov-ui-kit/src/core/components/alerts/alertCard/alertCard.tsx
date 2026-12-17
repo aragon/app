@@ -46,7 +46,7 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
     return (
         <div
             className={classNames(
-                'w-full rounded-surface border bg-surface-primary px-inset-surface py-inset-surface--12-20',
+                'flex w-full flex-col gap-y-tight--2-4 rounded-surface border bg-surface-primary px-inset-surface py-inset-surface--12-20',
                 alertVariantToContainerClassNames[variant],
                 className,
             )}
@@ -55,16 +55,11 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
         >
             <div className="flex items-center gap-x-related--8-12">
                 <Icon className={alertVariantToIconClassNames[variant]} icon={alertVariantToIconType[variant]} />
-                <p
-                    className={classNames(
-                        'flex-1 type-title-group--alert type-strong',
-                        alertVariantToMessageClassNames[variant],
-                    )}
-                >
+                <p className={classNames('flex-1 type-title-item', alertVariantToMessageClassNames[variant])}>
                     {message}
                 </p>
             </div>
-            {children && <div className="ml-section--24-28 type-body-compact text-surface-secondary">{children}</div>}
+            {children && <div className="ml-section--24-28 type-caption text-surface-secondary">{children}</div>}
         </div>
     );
 };

@@ -6,9 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "eedb839415660f7b4dbccb481cb949089ea660d9",
+            "commit": "ae75a03aceea4d81cd65e8bcb2b31da044160c04",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx"
+                "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -2283,14 +2283,14 @@
                 "repository": "kit",
                 "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                 "line": 43,
-                "sha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                "sha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                     "line": 7,
-                    "sha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                    "sha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
                 }
             ],
             "stories": [
@@ -2359,21 +2359,21 @@
                         "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                         "status": "changed",
                         "expectedSha256": "fd61e6319e11ffdbdaa4336c1bdf72633a58af5127ed6f1ad2933029a4dcd5db",
-                        "actualSha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                        "actualSha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                         "status": "changed",
                         "expectedSha256": "fd61e6319e11ffdbdaa4336c1bdf72633a58af5127ed6f1ad2933029a4dcd5db",
-                        "actualSha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                        "actualSha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                         "status": "changed",
                         "expectedSha256": "fd61e6319e11ffdbdaa4336c1bdf72633a58af5127ed6f1ad2933029a4dcd5db",
-                        "actualSha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                        "actualSha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
                     },
                     {
                         "repository": "kit",
@@ -3910,7 +3910,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "b799f721f28678e4cc6332a9132872913c2f751ff64e259b9fd267895ac7543f"
+                "sha256": "14ccba2f8d0868ebfed76b7310e383ff8747917dca0925466716876d8f85272b"
             },
             "props": [],
             "stories": [],
@@ -12028,7 +12028,7 @@
                 "repository": "kit",
                 "path": "src/core/components/alerts/alertCard/alertCard.tsx",
                 "line": 7,
-                "sha256": "86b3f38f0e5f5deaf0c0a6ead3cb8f4ff237e44efa43e93f475701dfd29c04b1"
+                "sha256": "5c3948cbb9c59e2691a65b423e61c2d4e35cc18beb829b39ad0430a8d4216cfc"
             },
             "props": [],
             "stories": [

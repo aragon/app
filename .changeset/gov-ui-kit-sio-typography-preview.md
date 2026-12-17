@@ -27,3 +27,5 @@ An accordion item is raised and transitioned like a primary data list item: `sha
 Dropdowns and the address popover float with `shadow-overlay`, the elevation of dialogs and tooltips.
 
 The dotted underline of an address with a popover is 2px thick and 4px below the text, so it reads as fewer, clearer dots.
+
+The alert card's message is a `title-item` (was `title-group--alert` in strong) and its description a caption, 2-4px apart, like a list row's title and meta line.
