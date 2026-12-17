@@ -467,7 +467,7 @@ export const SafeTransactionReviewContent: React.FC<
                 message={t(`${translationKey}.verificationRecommendation`)}
                 variant="info"
             />
-            <div className="mt-group flex flex-col gap-related rounded-xl bg-surface-secondary p-inset-surface-flat--fixed-16">
+            <div className="mt-group flex flex-col gap-related rounded-surface bg-surface-secondary p-inset-surface-flat--fixed-16">
                 <Collapsible
                     buttonLabelClosed={t(
                         `${translationKey}.detailsToggle.closed`,

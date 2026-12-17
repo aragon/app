@@ -883,82 +883,176 @@
         },
         "shadow": {
             "$type": "shadow",
+            "raised": {
+                "$value": "{shadow.neutral-sm}",
+                "$description": "A raised surface at rest: data list items, buttons, selectors, form cards."
+            },
+            "raised-strong": {
+                "$value": "{shadow.neutral}",
+                "$description": "A raised surface lifted further: hover of a raised surface, and the card and transaction summary at rest."
+            },
+            "overlay": {
+                "$value": "{shadow.neutral-md}",
+                "$description": "Floats above the page: dialogs, panels, the neutral tooltip."
+            },
+            "modal": {
+                "$value": "{shadow.neutral-2xl}",
+                "$description": "The largest elevation, for a full-attention layer."
+            },
+            "raised-accent": {
+                "$value": "{shadow.primary-sm}",
+                "$description": "A raised element in the accent colour at rest (selected, status)."
+            },
+            "raised-accent-strong": {
+                "$value": "{shadow.primary}",
+                "$description": "A raised element in the accent colour lifted further."
+            },
+            "overlay-accent": {
+                "$value": "{shadow.primary-md}",
+                "$description": "A floating element in the accent colour: tooltips, the hover of a selected card."
+            },
+            "raised-success": {
+                "$value": "{shadow.success-sm}",
+                "$description": "A raised element in the success colour at rest (selected, status)."
+            },
+            "raised-success-strong": {
+                "$value": "{shadow.success}",
+                "$description": "A raised element in the success colour lifted further."
+            },
+            "overlay-success": {
+                "$value": "{shadow.success-md}",
+                "$description": "A floating element in the success colour: tooltips, the hover of a selected card."
+            },
+            "raised-warning": {
+                "$value": "{shadow.warning-sm}",
+                "$description": "A raised element in the warning colour at rest (selected, status)."
+            },
+            "raised-warning-strong": {
+                "$value": "{shadow.warning}",
+                "$description": "A raised element in the warning colour lifted further."
+            },
+            "overlay-warning": {
+                "$value": "{shadow.warning-md}",
+                "$description": "A floating element in the warning colour: tooltips, the hover of a selected card."
+            },
+            "raised-critical": {
+                "$value": "{shadow.critical-sm}",
+                "$description": "A raised element in the critical colour at rest (selected, status)."
+            },
+            "raised-critical-strong": {
+                "$value": "{shadow.critical}",
+                "$description": "A raised element in the critical colour lifted further."
+            },
+            "overlay-critical": {
+                "$value": "{shadow.critical-md}",
+                "$description": "A floating element in the critical colour: tooltips, the hover of a selected card."
+            },
+            "raised-info": {
+                "$value": "{shadow.info-sm}",
+                "$description": "A raised element in the info colour at rest (selected, status)."
+            },
+            "raised-info-strong": {
+                "$value": "{shadow.info}",
+                "$description": "A raised element in the info colour lifted further."
+            },
+            "overlay-info": {
+                "$value": "{shadow.info-md}",
+                "$description": "A floating element in the info colour: tooltips, the hover of a selected card."
+            },
+            "modal-accent": {
+                "$value": "{shadow.primary-2xl}",
+                "$description": "The largest elevation in the accent colour."
+            },
             "surface": {
                 "default": {
-                    "$value": "{shadow.neutral}"
+                    "$value": "{shadow.neutral}",
+                    "$description": "Deprecated: use shadow-raised-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.neutral-sm}"
+                    "$value": "{shadow.neutral-sm}",
+                    "$description": "Deprecated: use shadow-raised."
                 },
                 "2xl": {
-                    "$value": "{shadow.neutral-2xl}"
+                    "$value": "{shadow.neutral-2xl}",
+                    "$description": "Deprecated: use shadow-modal."
                 },
                 "md": {
                     "$value": "{shadow.neutral-md}",
-                    "$description": "Elevation of raised surfaces: dialog panels, the neutral tooltip, the asset-transfer address panel on hover. Figma defines sm, default and 2xl only."
+                    "$description": "Deprecated: use shadow-overlay."
                 }
             },
             "accent": {
                 "default": {
-                    "$value": "{shadow.primary}"
+                    "$value": "{shadow.primary}",
+                    "$description": "Deprecated: use shadow-raised-accent-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.primary-sm}"
+                    "$value": "{shadow.primary-sm}",
+                    "$description": "Deprecated: use shadow-raised-accent."
                 },
                 "2xl": {
-                    "$value": "{shadow.primary-2xl}"
+                    "$value": "{shadow.primary-2xl}",
+                    "$description": "Deprecated: use shadow-modal-accent."
                 },
                 "md": {
                     "$value": "{shadow.primary-md}",
-                    "$description": "Hover elevation of a selected CheckboxCard or RadioCard. Figma defines sm, default and 2xl only."
+                    "$description": "Deprecated: use shadow-overlay-accent."
                 }
             },
             "success": {
                 "default": {
-                    "$value": "{shadow.success}"
+                    "$value": "{shadow.success}",
+                    "$description": "Deprecated: use shadow-raised-success-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.success-sm}"
+                    "$value": "{shadow.success-sm}",
+                    "$description": "Deprecated: use shadow-raised-success."
                 },
                 "md": {
                     "$value": "{shadow.success-md}",
-                    "$description": "Elevation of the success tooltip."
+                    "$description": "Deprecated: use shadow-overlay-success."
                 }
             },
             "warning": {
                 "default": {
-                    "$value": "{shadow.warning}"
+                    "$value": "{shadow.warning}",
+                    "$description": "Deprecated: use shadow-raised-warning-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.warning-sm}"
+                    "$value": "{shadow.warning-sm}",
+                    "$description": "Deprecated: use shadow-raised-warning."
                 },
                 "md": {
                     "$value": "{shadow.warning-md}",
-                    "$description": "Elevation of the warning tooltip."
+                    "$description": "Deprecated: use shadow-overlay-warning."
                 }
             },
             "critical": {
                 "default": {
-                    "$value": "{shadow.critical}"
+                    "$value": "{shadow.critical}",
+                    "$description": "Deprecated: use shadow-raised-critical-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.critical-sm}"
+                    "$value": "{shadow.critical-sm}",
+                    "$description": "Deprecated: use shadow-raised-critical."
                 },
                 "md": {
                     "$value": "{shadow.critical-md}",
-                    "$description": "Elevation of the critical tooltip."
+                    "$description": "Deprecated: use shadow-overlay-critical."
                 }
             },
             "info": {
                 "default": {
-                    "$value": "{shadow.info}"
+                    "$value": "{shadow.info}",
+                    "$description": "Deprecated: use shadow-raised-info-strong."
                 },
                 "sm": {
-                    "$value": "{shadow.info-sm}"
+                    "$value": "{shadow.info-sm}",
+                    "$description": "Deprecated: use shadow-raised-info."
                 },
                 "md": {
                     "$value": "{shadow.info-md}",
-                    "$description": "Elevation of the info tooltip."
+                    "$description": "Deprecated: use shadow-overlay-info."
                 }
             }
         },

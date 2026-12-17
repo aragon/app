@@ -18,10 +18,10 @@ export interface IAlertCardProps extends HTMLAttributes<HTMLDivElement> {
 
 // Maps alert variants to container class names.
 const alertVariantToContainerClassNames: Record<AlertVariant, string> = {
-    critical: 'border-critical-primary shadow-critical-default',
-    info: 'border-info-primary shadow-info-default',
-    success: 'border-success-primary shadow-success-default',
-    warning: 'border-warning-primary shadow-warning-default',
+    critical: 'border-critical-primary shadow-raised-critical-strong',
+    info: 'border-info-primary shadow-raised-info-strong',
+    success: 'border-success-primary shadow-raised-success-strong',
+    warning: 'border-warning-primary shadow-raised-warning-strong',
 };
 
 // Maps alert variants to icon class names.

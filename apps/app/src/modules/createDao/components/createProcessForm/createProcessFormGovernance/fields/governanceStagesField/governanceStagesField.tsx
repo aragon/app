@@ -54,7 +54,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
 
     if (!isAdvancedAvailable) {
         return (
-            <div className="flex flex-col gap-section rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface--16-48 shadow-surface-sm">
+            <div className="flex flex-col gap-section rounded-surface border border-surface-secondary bg-surface-primary p-inset-surface--16-48 shadow-raised">
                 <div className="flex items-start justify-between gap-section">
                     <div className="flex flex-col gap-related--fixed-8">
                         <p className="type-title-group--wizard-intro text-surface-primary">

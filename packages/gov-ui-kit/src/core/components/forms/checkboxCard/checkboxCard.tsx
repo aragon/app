@@ -74,9 +74,9 @@ export const CheckboxCard = forwardRef<HTMLButtonElement, ICheckboxCardProps>((p
     const containerClasses = classNames(
         'group flex min-w-0 cursor-pointer flex-col gap-group--12-16 outline-hidden transition', // Layout
         'rounded-surface border bg-surface-default px-inset-item py-control-item--12-16 ring-accent-focus focus-ring', // Style
-        'border-surface-selected shadow-accent-default hover:shadow-accent-md', // Checked/indeterminate & hover
-        'data-[state=unchecked]:enabled:border-surface-default data-[state=unchecked]:enabled:shadow-surface-sm', // Unchecked
-        'data-[state=unchecked]:enabled:hover:shadow-surface-default', // Unchecked hover
+        'border-surface-selected shadow-raised-accent-strong hover:shadow-overlay-accent', // Checked/indeterminate & hover
+        'data-[state=unchecked]:enabled:border-surface-default data-[state=unchecked]:enabled:shadow-raised', // Unchecked
+        'data-[state=unchecked]:enabled:hover:shadow-raised-strong', // Unchecked hover
         'disabled:cursor-default disabled:border-surface-disabled-card disabled:bg-surface-disabled disabled:shadow-none', // Checked/indeterminate & disabled
         'disabled:data-[state=unchecked]:border-surface-disabled', // Disabled & unchecked
         className,

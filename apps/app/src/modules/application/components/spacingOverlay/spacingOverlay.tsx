@@ -232,7 +232,7 @@ export const SpacingOverlay: React.FC = () => {
 
             {hover != null && hoverText != null && (
                 <div
-                    className="pointer-events-none fixed flex flex-col rounded-lg border border-surface-secondary bg-surface-primary px-inset-tight py-inset-tight shadow-surface-md"
+                    className="pointer-events-none fixed flex flex-col rounded-lg border border-surface-secondary bg-surface-primary px-inset-tight py-inset-tight shadow-overlay"
                     data-debug-panel=""
                     role="tooltip"
                     style={{
@@ -252,7 +252,7 @@ export const SpacingOverlay: React.FC = () => {
 
             <nav
                 aria-label="Spacing tokens on this page"
-                className="fixed bottom-4 left-1/2 flex max-w-[calc(100vw-8rem)] -translate-x-1/2 items-center gap-tight overflow-x-auto rounded-full border border-surface-secondary bg-surface-primary px-inset-tight py-inset-tight shadow-surface-md"
+                className="fixed bottom-4 left-1/2 flex max-w-[calc(100vw-8rem)] -translate-x-1/2 items-center gap-tight overflow-x-auto rounded-full border border-surface-secondary bg-surface-primary px-inset-tight py-inset-tight shadow-overlay"
                 data-debug-panel=""
                 style={{ zIndex: overlayLayer + 1 }}
             >

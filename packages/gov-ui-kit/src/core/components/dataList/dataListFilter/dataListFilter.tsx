@@ -111,11 +111,11 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
             <div
                 className={classNames(
                     'flex flex-row items-center rounded-control border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition',
-                    'border-surface-default bg-surface-primary text-surface-secondary shadow-surface-sm',
+                    'border-surface-default bg-surface-primary text-surface-secondary shadow-raised',
                     'type-control',
-                    'hover:border-surface-hover hover:shadow-surface-default',
-                    'focus-within:border-accent-active focus-within:shadow-accent-default',
-                    'focus-within:hover:border-accent-active focus-within:hover:shadow-accent-default',
+                    'hover:border-surface-hover hover:shadow-raised-strong',
+                    'focus-within:border-accent-active focus-within:shadow-raised-accent-strong',
+                    'focus-within:hover:border-accent-active focus-within:hover:shadow-raised-accent-strong',
                 )}
             >
                 {state !== 'loading' && (

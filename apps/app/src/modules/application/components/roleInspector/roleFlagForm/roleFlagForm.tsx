@@ -53,7 +53,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
     return (
         <form
             aria-label={title}
-            className="fixed bottom-4 left-4 z-[60] flex max-h-[80vh] w-[360px] flex-col gap-group overflow-y-auto rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface shadow-surface-md"
+            className="fixed bottom-4 left-4 z-[60] flex max-h-[80vh] w-[360px] flex-col gap-group overflow-y-auto rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface shadow-overlay"
             data-debug-panel=""
             onSubmit={handleSubmit}
         >

@@ -52,7 +52,7 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     return (
         <section
             aria-label="Roles"
-            className="fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-surface-md"
+            className="fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-overlay"
             data-debug-panel=""
             style={{ ...position, width: labelWidth }}
         >

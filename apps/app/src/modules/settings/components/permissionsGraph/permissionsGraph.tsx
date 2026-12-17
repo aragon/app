@@ -144,7 +144,7 @@ export const PermissionsGraph: React.FC<IPermissionsGraphProps> = (props) => {
                         ? 'app.settings.daoPermissionsPage.graphView.fullscreen.close'
                         : 'app.settings.daoPermissionsPage.graphView.fullscreen.open',
                 )}
-                className="absolute right-4 bottom-4 z-10 shadow-surface-sm"
+                className="absolute right-4 bottom-4 z-10 shadow-raised"
                 iconLeft={isFullScreen ? IconType.SHRINK : IconType.EXPAND}
                 onClick={() => setIsFullScreen((current) => !current)}
                 size="sm"

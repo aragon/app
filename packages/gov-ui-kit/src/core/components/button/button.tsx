@@ -16,21 +16,21 @@ const disabledClassNames =
 
 const variantToClassNames: Record<ButtonVariant, string[]> = {
     primary: [
-        'bg-accent-default text-accent-inverse border-accent-fill shadow-accent-sm', // Default
-        'hover:bg-accent-hover hover:border-accent-fill-hover hover:shadow-accent-default', // Hover
+        'bg-accent-default text-accent-inverse border-accent-fill shadow-raised-accent', // Default
+        'hover:bg-accent-hover hover:border-accent-fill-hover hover:shadow-raised-accent-strong', // Hover
         'active:bg-accent-active active:border-accent-fill-active focus-ring ring-accent-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],
     secondary: [
-        'bg-accent-default-inverse text-accent-default border-accent-default shadow-accent-sm', // Default
-        'hover:border-accent-hover hover:bg-accent-hover-inverse hover:text-accent-hover hover:shadow-accent-default', // Hover
+        'bg-accent-default-inverse text-accent-default border-accent-default shadow-raised-accent', // Default
+        'hover:border-accent-hover hover:bg-accent-hover-inverse hover:text-accent-hover hover:shadow-raised-accent-strong', // Hover
         // The pressed label keeps primary-400 in the default theme; Next and Dark follow text/accent/active, as Figma binds it.
         'active:border-accent-active active:bg-accent-active-inverse active:text-accent-active-secondary-button focus-ring ring-accent-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],
     tertiary: [
-        'bg-surface-default text-surface-default border-surface-default shadow-surface-sm', // Default
-        'hover:bg-surface-hover hover:border-surface-hover hover:text-surface-hover hover:shadow-surface-default', // Hover
+        'bg-surface-default text-surface-default border-surface-default shadow-raised', // Default
+        'hover:bg-surface-hover hover:border-surface-hover hover:text-surface-hover hover:shadow-raised-strong', // Hover
         'active:bg-surface-active active:border-surface-active active:text-surface-active focus-ring ring-accent-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],
@@ -43,20 +43,20 @@ const variantToClassNames: Record<ButtonVariant, string[]> = {
         'aria-disabled:text-surface-disabled', // Disabled
     ],
     success: [
-        'bg-success-default text-success-default border-success-default shadow-success-sm', // Default
-        'hover:bg-success-hover hover:border-success-hover hover:text-success-hover hover:shadow-success-default', // Hover
+        'bg-success-default text-success-default border-success-default shadow-raised-success', // Default
+        'hover:bg-success-hover hover:border-success-hover hover:text-success-hover hover:shadow-raised-success-strong', // Hover
         'active:bg-success-active active:border-success-active active:text-success-active focus-ring ring-success-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],
     warning: [
-        'bg-warning-default text-warning-default border-warning-default shadow-warning-sm', // Default
-        'hover:bg-warning-hover hover:border-warning-hover hover:text-warning-hover hover:shadow-warning-default', // Hover
+        'bg-warning-default text-warning-default border-warning-default shadow-raised-warning', // Default
+        'hover:bg-warning-hover hover:border-warning-hover hover:text-warning-hover hover:shadow-raised-warning-strong', // Hover
         'active:bg-warning-active active:border-warning-active active:text-warning-active focus-ring ring-warning-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],
     critical: [
-        'bg-critical-default text-critical-default border-critical-default shadow-critical-sm', // Default
-        'hover:bg-critical-hover hover:border-critical-hover hover:text-critical-hover hover:shadow-critical-default', // Hover
+        'bg-critical-default text-critical-default border-critical-default shadow-raised-critical', // Default
+        'hover:bg-critical-hover hover:border-critical-hover hover:text-critical-hover hover:shadow-raised-critical-strong', // Hover
         'active:bg-critical-active active:border-critical-active active:text-critical-active focus-ring ring-critical-focus', // Active / Focus
         disabledClassNames, // Disabled
     ],

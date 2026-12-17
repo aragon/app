@@ -34,7 +34,7 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
         <div
             className={classNames(
                 'group relative h-20 border-surface-default', // default
-                'hover:border-surface-hover hover:shadow-surface-md', // hover
+                'hover:border-surface-hover hover:shadow-overlay', // hover
                 'active:border-surface-active-card active:shadow-none', // active
                 'md:w-1/2', // responsive
                 {
@@ -67,7 +67,7 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
                 <MemberAvatar
                     address={participant.address}
                     avatarSrc={participant.avatarSrc}
-                    className="group-hover:shadow-surface-md group-active:shadow-none"
+                    className="group-hover:shadow-overlay group-active:shadow-none"
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">

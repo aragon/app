@@ -62,11 +62,11 @@ const variantToArrowFill: Record<TooltipVariant, string> = {
 
 const variantToContentClassName: Record<TooltipVariant, string> = {
     // biome-ignore lint/plugin/noPrimitiveColors: the critical tooltip has no background role
-    critical: 'bg-critical-300 text-critical-secondary shadow-critical-md',
-    info: 'bg-info-solid-tooltip text-info-secondary shadow-info-md',
-    neutral: 'bg-surface-tertiary-inverse text-surface-inverse shadow-surface-md',
-    success: 'bg-success-solid-tooltip text-success-secondary shadow-success-md',
-    warning: 'bg-warning-solid-tooltip text-warning-secondary shadow-warning-md',
+    critical: 'bg-critical-300 text-critical-secondary shadow-overlay-critical',
+    info: 'bg-info-solid-tooltip text-info-secondary shadow-overlay-info',
+    neutral: 'bg-surface-tertiary-inverse text-surface-inverse shadow-overlay',
+    success: 'bg-success-solid-tooltip text-success-secondary shadow-overlay-success',
+    warning: 'bg-warning-solid-tooltip text-warning-secondary shadow-overlay-warning',
 };
 
 export const Tooltip: React.FC<ITooltipProps> = (props) => {

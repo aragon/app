@@ -19,8 +19,8 @@ export const AccordionItem = forwardRef<HTMLDivElement, IAccordionItemProps>((pr
     const accordionItemClasses = classNames(
         'w-full overflow-hidden rounded-surface border border-surface-default bg-surface-default', // base
         'data-disabled:border-surface-disabled', // disabled
-        'data-[state=open]:border-surface-active-accordion data-[state=open]:shadow-surface-sm', // open
-        'hover:border-surface-hover hover:shadow-surface-sm', // hover
+        'data-[state=open]:border-surface-active-accordion data-[state=open]:shadow-raised', // open
+        'hover:border-surface-hover hover:shadow-raised', // hover
         'ring-accent-focus focus-ring active:border-surface-active', // active / focus
         className,
     );

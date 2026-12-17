@@ -9,6 +9,7 @@
         "semantic.gradient.*.*": "--guk-gradient-$1-$2",
         "semantic.ring.*.*": "--guk-ring-$1-$2",
         "semantic.shadow.*.*": "--shadow-$1-$2",
+        "semantic.shadow.*": "--shadow-$1",
         "semantic.radius.*": "--radius-$1"
     },
     "files": {

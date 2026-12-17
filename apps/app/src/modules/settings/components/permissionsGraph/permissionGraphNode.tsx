@@ -97,7 +97,7 @@ export const PermissionGraphNode: React.FC<NodeProps<IPermissionFlowNode>> = ({
                         ? 'rounded-xl rounded-tl-none'
                         : 'rounded-xl',
                     !isSelected &&
-                        'border-surface-default-graph-node shadow-surface-sm',
+                        'border-surface-default-graph-node shadow-raised',
                 )}
             >
                 <InteractiveAncestorContext.Provider value={true}>

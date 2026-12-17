@@ -15,7 +15,7 @@ import { Tooltip } from '../tooltip';
 // value scrolls.
 const popoverClassName = classNames(
     'w-max !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
-    '!break-normal !text-surface-primary !shadow-surface-default [&>span>svg]:fill-(--guk-bg-surface-primary)',
+    '!break-normal !text-surface-primary !shadow-raised-strong [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
 // A dotted underline tells that the text opens a popover. It takes the colour of the text (a linked address too), soft

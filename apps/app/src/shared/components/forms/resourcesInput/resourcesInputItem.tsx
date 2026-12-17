@@ -82,7 +82,7 @@ export const ResourcesInputItem: React.FC<IResourcesInputItemProps> = (
     return (
         <Card
             className={classNames(
-                'flex flex-col gap-related p-inset-surface-wide shadow-surface-sm',
+                'flex flex-col gap-related p-inset-surface-wide shadow-raised',
                 {
                     'md:flex-row md:gap-related--fixed-8': !isStacked,
                 },

@@ -41,7 +41,7 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
         'truncate type-control active:text-link-secondary-active',
         'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring',
         {
-            'rounded-xl px-inset-nav-item hover:bg-surface-hover':
+            'rounded-control px-inset-nav-item hover:bg-surface-hover':
                 variant === 'column',
         },
         { 'bg-surface-selected': isActive && variant === 'column' },

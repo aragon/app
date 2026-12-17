@@ -18,7 +18,7 @@ export const ProposalVotingProgressContainer: React.FC<IProposalVotingProgressCo
         'md:flex-row md:*:pr-inset-surface-wide md:*:border-r md:*:pb-0 md:*:border-r-surface-secondary md:*:border-b-(--guk-bg-surface-primary)';
 
     const containerClassNames = classNames(
-        'flex gap-section--fixed-24 rounded-surface border border-surface-secondary bg-surface-primary px-inset-surface--16-24 py-inset-surface--12-24 shadow-surface-sm',
+        'flex gap-section--fixed-24 rounded-surface border border-surface-secondary bg-surface-primary px-inset-surface--16-24 py-inset-surface--12-24 shadow-raised',
         '[&>*:last-child]:border-none [&>*:last-child]:p-0',
         colClassNames,
         direction === 'row' && rowClassNames,

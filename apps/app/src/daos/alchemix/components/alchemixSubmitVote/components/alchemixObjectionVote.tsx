@@ -170,7 +170,7 @@ export const AlchemixObjectionVote: React.FC<IAlchemixObjectionVoteProps> = (
                 </div>
             )}
             {showOptions && (
-                <Card className="p-inset-surface-wide shadow-surface-sm">
+                <Card className="p-inset-surface-wide shadow-raised">
                     <TokenVotingOptions
                         disabledOptions={disabledOptions}
                         helpText={t(

@@ -46,12 +46,12 @@ export const AutocompleteInputMenu = forwardRef<
         'z-[var(--guk-dropdown-container-content-z-index)]',
         {
             // biome-ignore lint/plugin/noPrimitiveSpacing: the menu runs under the field it is attached to (the field height)
-            'rounded-b-xl border-b pt-inset-tight--fixed-4 md:pb-12':
+            'rounded-b-control border-b pt-inset-tight--fixed-4 md:pb-12':
                 isBottomPlacement,
         },
         {
             // biome-ignore lint/plugin/noPrimitiveSpacing: the menu runs under the field it is attached to (the field height)
-            'rounded-t-xl border-t pb-inset-tight--fixed-4 md:pt-12':
+            'rounded-t-control border-t pb-inset-tight--fixed-4 md:pt-12':
                 !isBottomPlacement,
         },
         className,

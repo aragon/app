@@ -196,7 +196,7 @@ export const PermissionChangesCreate: React.FC<
 
                     return (
                         <div
-                            className="flex flex-col gap-section rounded-xl border border-surface-secondary p-inset-surface"
+                            className="flex flex-col gap-section rounded-surface border border-surface-secondary p-inset-surface"
                             key={rowIds.current[rowIndex]}
                         >
                             <div className="flex flex-row items-start justify-between gap-related--fixed-8">

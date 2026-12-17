@@ -246,7 +246,7 @@ export const WorkspaceAccountSelector: React.FC<
                     className={classNames(
                         navigationMenuTriggerClassNames,
                         // Laid out like a data list row: 16 on every side, 16 between avatar and text.
-                        'min-h-row gap-related--12-16! p-inset-item-flat--fixed-16! shadow-surface-sm',
+                        'min-h-row gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
                         className,
                     )}
                     type="button"

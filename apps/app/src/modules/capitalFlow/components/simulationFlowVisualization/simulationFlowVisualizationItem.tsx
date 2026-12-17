@@ -171,7 +171,7 @@ export const SimulationFlowVisualizationItem: React.FC<
     const showFallbackAddress = addressHref == null && !compact;
 
     return (
-        <div className="w-full rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface-wide shadow-surface-sm">
+        <div className="w-full rounded-surface border border-surface-secondary bg-surface-primary p-inset-surface-wide shadow-raised">
             <div className="flex items-center gap-group">
                 <div className="flex min-w-0 flex-1 items-start gap-related">
                     <ItemIcon groupKind={groupKind} item={item} />

@@ -32,7 +32,7 @@ export const PermissionDetailPanel: React.FC<IPermissionDetailPanelProps> = ({
 
     return (
         <div
-            className="absolute z-30 flex max-h-[calc(100%-32px)] w-[360px] flex-col overflow-hidden rounded-lg border border-surface-secondary-panel bg-surface-primary shadow-surface-md"
+            className="absolute z-30 flex max-h-[calc(100%-32px)] w-[360px] flex-col overflow-hidden rounded-lg border border-surface-secondary-panel bg-surface-primary shadow-overlay"
             ref={panelRef}
             style={style}
         >
