@@ -11,3 +11,5 @@ The single-stage voting card names the plugin above its status, the sidebar Conn
 Workspace list rows (transactions, to-dos) align their value, tag and accordion chevron with the title's first line; the avatar stays centred.
 
 Both sidebar selectors are fixed at 64px and share one type setup: the name in the control role, the address as a caption.
+
+The tag of a workspace list row centres on the title line without adding height.

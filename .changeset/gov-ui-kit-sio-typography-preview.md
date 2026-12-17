@@ -11,3 +11,5 @@ Add shadow roles named by elevation (`shadow-raised`, `shadow-raised-strong`, `s
 Bring the selected tab underline 8px under its label (`pb-control-lg--fixed-8`, now a kit exception), and draw it in the new `border-surface-selected-tab` role (today the selected colour; neutral in the "Next v3 sio" preview).
 
 `ProposalVoting.Container` takes an optional `name`, shown as a title above the status like a stage header, and `ProposalVoting.BodyContent` makes its `name` optional, so a single-stage proposal reads title first, then status.
+
+The accordion chevron hangs on the header's first line without adding height, so a two-line header keeps even padding; the asset list item shows its fiat value as a caption, 2–4px under the amount; "Next v3 sio" sets the row value to 16/20 so it shares the title line.

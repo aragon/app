@@ -65,7 +65,14 @@ export const WorkspaceListItemSummary: React.FC<
                     {value}
                 </span>
             )}
-            {tag != null && <Tag className="shrink-0" {...tag} />}
+            {tag != null && (
+                // A zero-height box on the title's baseline: the 24px tag centres on the 20px title line and
+                // overflows it, so it never pushes the row's content down.
+                <span className="flex max-h-0 shrink-0 items-center type-title-item">
+                    {'\u200B'}
+                    <Tag className="shrink-0" {...tag} />
+                </span>
+            )}
         </div>
     );
 };

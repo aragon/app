@@ -587,6 +587,38 @@
                         }
                     }
                 }
+            },
+            "supporting--row-value": {
+                "base": {
+                    "$description": "sio: a row value (amount, balance) sits beside a 16/20 title in list rows, so it takes the same 16/20 and never pushes the row taller on a shared baseline.",
+                    "$value": {
+                        "fontFamily": "{font.family.inter}",
+                        "fontSize": "{font.size.base}",
+                        "fontWeight": "{font.weight.normal}",
+                        "letterSpacing": {
+                            "value": 0,
+                            "unit": "px"
+                        },
+                        "lineHeight": 1.25
+                    }
+                },
+                "md": {
+                    "fontSize": {
+                        "$type": "dimension",
+                        "$value": "{font.size.base}"
+                    },
+                    "lineHeight": {
+                        "$type": "number",
+                        "$value": 1.25
+                    },
+                    "letterSpacing": {
+                        "$type": "dimension",
+                        "$value": {
+                            "value": 0,
+                            "unit": "px"
+                        }
+                    }
+                }
             }
         }
     },

@@ -6,13 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "91bbeaa66ac7375c5a5a9f8a54bbbfe54b002068",
+            "commit": "f9f3dad87b3f48b60f5b05e7637a117b37d16bd2",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/tabs/tabsTrigger/tabsTrigger.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingBodyContent/proposalVotingBodyContent.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.css",
-                "packages/gov-ui-kit/src/theme/tokens/spacing/roles.css"
+                "packages/gov-ui-kit/src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
+                "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -156,7 +153,7 @@
                         "repository": "kit",
                         "path": "src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
                         "line": 13,
-                        "sha256": "a3c27a2c6901a63164939bb564cfdb6022c2593ec31d2d6d5a809a16237cfac8"
+                        "sha256": "1e74f172c327dbf22edc14a7720feb7d84d694b17abb0cf221f4a884a0895cc1"
                     },
                     "props": [
                         {
@@ -543,7 +540,7 @@
                 "repository": "kit",
                 "path": "src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
                 "line": 13,
-                "sha256": "a3c27a2c6901a63164939bb564cfdb6022c2593ec31d2d6d5a809a16237cfac8"
+                "sha256": "1e74f172c327dbf22edc14a7720feb7d84d694b17abb0cf221f4a884a0895cc1"
             },
             "props": [
                 {
@@ -589,7 +586,7 @@
                         "repository": "kit",
                         "path": "src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
                         "line": 13,
-                        "sha256": "a3c27a2c6901a63164939bb564cfdb6022c2593ec31d2d6d5a809a16237cfac8"
+                        "sha256": "1e74f172c327dbf22edc14a7720feb7d84d694b17abb0cf221f4a884a0895cc1"
                     }
                 ],
                 "evidenceStatus": [
@@ -597,8 +594,8 @@
                         "repository": "kit",
                         "path": "src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
                         "status": "current",
-                        "expectedSha256": "a3c27a2c6901a63164939bb564cfdb6022c2593ec31d2d6d5a809a16237cfac8",
-                        "actualSha256": "a3c27a2c6901a63164939bb564cfdb6022c2593ec31d2d6d5a809a16237cfac8"
+                        "expectedSha256": "1e74f172c327dbf22edc14a7720feb7d84d694b17abb0cf221f4a884a0895cc1",
+                        "actualSha256": "1e74f172c327dbf22edc14a7720feb7d84d694b17abb0cf221f4a884a0895cc1"
                     }
                 ],
                 "review": {
@@ -2638,14 +2635,14 @@
                         "repository": "kit",
                         "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                         "line": 33,
-                        "sha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                        "sha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                             "line": 6,
-                            "sha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                            "sha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                         }
                     ],
                     "stories": [
@@ -2726,21 +2723,21 @@
                         "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "f0bf2329243ec8738dab00d2fdbb7359f75080462bbdf18d7263308c1dc1c42a",
-                        "actualSha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                        "actualSha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "f0bf2329243ec8738dab00d2fdbb7359f75080462bbdf18d7263308c1dc1c42a",
-                        "actualSha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                        "actualSha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "f0bf2329243ec8738dab00d2fdbb7359f75080462bbdf18d7263308c1dc1c42a",
-                        "actualSha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                        "actualSha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                     },
                     {
                         "repository": "kit",
@@ -2866,14 +2863,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                 "line": 33,
-                "sha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                "sha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                     "line": 6,
-                    "sha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                    "sha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                 }
             ],
             "stories": [
@@ -2922,7 +2919,7 @@
                         "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "f0bf2329243ec8738dab00d2fdbb7359f75080462bbdf18d7263308c1dc1c42a",
-                        "actualSha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                        "actualSha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
                     }
                 ],
                 "review": {
@@ -3914,7 +3911,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "a0dc59791de6f8c6fdd79d0cd8cb427b5988081112653fb55f1c74f362f4f108"
+                "sha256": "8aec72779323499e99ec22c7fee153a87c93027f9b07ffaf6e11502eef39febf"
             },
             "props": [],
             "stories": [],
@@ -12209,7 +12206,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
                 "line": 6,
-                "sha256": "ad74f524053c44c28b4a9b330d6734144a476c1e14c08cef7408527c8ba837de"
+                "sha256": "b888f301d83b98c8632ceffcc3e8b440a85a1a0da7d24182e1adfae637ade90a"
             },
             "props": [],
             "stories": [
