@@ -47,6 +47,7 @@
                     "type.exception.title-section--inline-empty-state": "type.role.title-group",
                     "type.exception.body--framework-leading": "type.role.body-lg",
                     "type.exception.title-group--voting-body": "type.role.title-item",
+                    "type.exception.caption--footnote": "type.role.body-sm",
                     "type.exception.*--*": "type.role.$1"
                 },
                 "--guk-type-numeric: tabular-nums;",

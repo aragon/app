@@ -34,10 +34,10 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
             )}
             {...otherProps}
         >
-            {/* One line from lg: the links on the left, the notices on the right, 16px apart at least. Narrower, the
-                two groups stack, each centred and still in a row. */}
-            <Container className="flex flex-col items-center gap-y-nav-tight text-center type-body-sm text-surface-secondary lg:flex-row lg:justify-between lg:gap-x-group lg:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-x-group gap-y-nav-tight">
+            {/* One line from md (the two groups need about 630px, md leaves 720): the links on the left, the notices on
+                the right, 16px apart at least. Narrower, the two groups stack 8px apart, each centred and in a row. */}
+            <Container className="flex flex-col items-center gap-y-tight--fixed-8 text-center type-body-sm text-surface-secondary md:flex-row md:justify-between md:gap-x-group md:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-x-group gap-y-tight--fixed-8">
                     <Link
                         className={classNames(
                             'group flex items-center gap-nav-tight--fixed-6 text-nowrap',
@@ -68,7 +68,7 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
                     </div>
                 </div>
                 {/* Plain text stays apart from the links, at the other end of the line. */}
-                <div className="flex flex-wrap justify-center gap-x-nav-group gap-y-nav-tight">
+                <div className="flex flex-wrap justify-center gap-x-nav-group gap-y-tight--fixed-8">
                     {analyticsUtils.isStoreEnabled() && (
                         <p>{t('app.application.footer.analyticsNotice')}</p>
                     )}
