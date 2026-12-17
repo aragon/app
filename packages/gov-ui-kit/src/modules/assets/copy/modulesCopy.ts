@@ -55,6 +55,7 @@ export const modulesCopy = {
         decodeWarningDescription: 'Some action fields may not be displaying properly.',
         of: 'of',
         nativeTransfer: 'Native transfer',
+        transfer: 'Transfer',
         menu: {
             BASIC: 'Basic',
             dropdownLabel: 'View action as',

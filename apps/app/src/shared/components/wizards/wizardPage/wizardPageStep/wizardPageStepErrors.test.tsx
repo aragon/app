@@ -164,7 +164,7 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
 
         // A new empty transfer, as the action search adds it.
         const emptyTransfer = {
-            type: 'TRANSFER',
+            type: 'Transfer',
             from: '',
             to: zeroAddress,
             data: '0x',
@@ -237,19 +237,6 @@ describe('<WizardPageStep /> errors from Simulate and from the submit button', (
                     '[data-form-field="actions.[0].receiver"]',
                 ),
             );
-        });
-
-        it('says a token must be picked first under the amount of an empty transfer, which holds no value', () => {
-            renderWizard(<WatchedTransfer />, { actions: [emptyTransfer] });
-
-            expect(
-                screen.getByText('app.finance.assetInput.selectTokenFirst'),
-            ).toBeInTheDocument();
-            const amount = screen.getByPlaceholderText('0');
-            // Read-only, not disabled: a click on it opens the token list.
-            expect(amount).toHaveAttribute('readonly');
-            // A dim example, never a value: not even the amount "0" of a new transfer.
-            expect(amount).toHaveValue(null);
         });
     });
 

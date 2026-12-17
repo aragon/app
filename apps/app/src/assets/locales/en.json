@@ -2140,7 +2140,8 @@
             "invalidData": "Invalid data format in action \"data\" field. Must be a hex string.",
             "invalidFormat": "The uploaded data is incorrectly formatted. e.g. [{\"to\":\"\",\"value\": 0,\"data\": \"\"}]",
             "invalidJSON": "Not a valid actions file.",
-            "invalidValue": "Invalid value in action \"value\" field. Must be a non-negative number."
+            "invalidValue": "Invalid value in action \"value\" field. Must be a non-negative number.",
+            "tokenUnreadable": "The details of this token could not be loaded, so its amount can't be read. Remove this action and add it again later."
           },
           "uploadLoading": "Decoding actions, please wait."
         },

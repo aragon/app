@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { formErrorUtils } from '@/shared/utils/formErrorUtils';
+import { useRunIfValid } from '@/shared/hooks/useRunIfValid';
 import type { ICreateProposalFormData } from '../../components/createProposalForm';
 import { useCreateProposalFormContext } from '../../components/createProposalForm/createProposalFormProvider';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
@@ -34,8 +34,8 @@ export interface IUseSimulateActionsParams {
 }
 
 /**
- * The simulation of the actions of the surrounding form: checks the form, then opens the simulate dialog with the
- * prepared actions. `undefined` when simulation is unavailable: no target, no actions, or a network Tenderly does
+ * The simulation of the actions of the surrounding form: checks the actions, then opens the simulate dialog with the
+ * calls they commit to. `undefined` when simulation is unavailable: no target, no actions, or a network Tenderly does
  * not support.
  */
 export const useSimulateActions = (
@@ -44,7 +44,8 @@ export const useSimulateActions = (
     const { network, target, formId, onSimulated } = params;
 
     const { open } = useDialogContext();
-    const { handleSubmit, getValues } = useFormContext();
+    const { getValues } = useFormContext();
+    const runIfValid = useRunIfValid();
     const { prepareActions } = useCreateProposalFormContext();
 
     const { tenderlySupport } = networkDefinitions[network];
@@ -80,19 +81,15 @@ export const useSimulateActions = (
             open(GovernanceDialogId.SIMULATE_ACTIONS, { params: dialogParams });
         };
 
-        // Validated as a submit is, so an invalid form shows its errors and scrolls to the first one, from the errors
-        // `handleSubmit` hands over (a `formState` read here would be the last render's, from before the validation).
-        await handleSubmit(simulate, (errors) =>
-            window.requestAnimationFrame(() =>
-                formErrorUtils.focusFirstError(
-                    errors,
-                    document.getElementById(formId) ?? document,
-                ),
-            ),
-        )();
+        // Simulating is not submitting: only the actions are checked.
+        await runIfValid({
+            fields: ['actions'],
+            onValid: simulate,
+            container: document.getElementById(formId) ?? document,
+        });
     }, [
         target,
-        handleSubmit,
+        runIfValid,
         getValues,
         prepareActions,
         network,

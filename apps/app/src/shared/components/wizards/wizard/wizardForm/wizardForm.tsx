@@ -1,10 +1,6 @@
 import type { ComponentProps, FormEvent } from 'react';
-import {
-    type FieldErrors,
-    type FieldValues,
-    useFormContext,
-} from 'react-hook-form';
-import { formErrorUtils } from '@/shared/utils/formErrorUtils';
+import type { FieldErrors, FieldValues } from 'react-hook-form';
+import { useRunIfValid } from '@/shared/hooks/useRunIfValid';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { useWizardContext } from '../wizardProvider';
 
@@ -23,17 +19,9 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
 
     const { activeStep, activeStepIndex, analytics, hasNext, nextStep } =
         useWizardContext();
-    const { handleSubmit } = useFormContext<TFormData>();
+    const runIfValid = useRunIfValid<TFormData>();
 
-    const handleInvalidSubmit = (
-        errors: FieldErrors<TFormData>,
-        form: HTMLFormElement,
-    ) => {
-        // After the errors render, which moves the fields.
-        window.requestAnimationFrame(() =>
-            formErrorUtils.focusFirstError(errors, form),
-        );
-
+    const handleInvalidSubmit = (errors: FieldErrors<TFormData>) => {
         if (analytics == null || activeStep == null) {
             return;
         }
@@ -55,11 +43,11 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
     const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         event.stopPropagation();
-        const submitCallback = hasNext ? nextStep : onSubmit;
-        const form = event.currentTarget;
-        void handleSubmit(submitCallback, (errors) =>
-            handleInvalidSubmit(errors, form),
-        )(event);
+        void runIfValid({
+            onValid: hasNext ? nextStep : onSubmit,
+            onInvalid: handleInvalidSubmit,
+            container: event.currentTarget,
+        });
     };
 
     return (

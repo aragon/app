@@ -1,4 +1,5 @@
 import { addressUtils, IconType } from '@aragon/gov-ui-kit';
+import { parseUnits, zeroAddress } from 'viem';
 import { PluginInterfaceType } from '@/shared/api/daoService';
 import {
     generateDao,
@@ -13,9 +14,11 @@ import {
 } from '../../api/governanceService';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import {
+    expectTransferRule,
     generateAllowedAction,
     generateSmartContractAbi,
 } from '../../testUtils';
+import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
 import type { IActionComposerInputItem } from './actionComposerInput';
 import { actionComposerUtils } from './actionComposerUtils';
 import { ActionItemId } from './actionComposerUtils.api';
@@ -408,6 +411,89 @@ describe('actionComposerUtils', () => {
 
             return item.defaultValue?.inputData?.stateMutability;
         };
+
+        // What the user fills in a transfer item: the token (picked or locked), the recipient and the amount.
+        const commitTransferItem = async (
+            selector: string | null,
+            filled: { asset: unknown; receiver?: string; amount: string },
+        ) => {
+            const [item] = actionComposerUtils.getAllowedActionItems({
+                t: mockTranslations.tMock,
+                nativeItems: [],
+                allowedActions: [
+                    generateAllowedAction({ selector, target: allowedTarget }),
+                ],
+            });
+            const { receiver, ...rest } = filled;
+            const [call] = await proposalActionPreparationUtils.prepareActions({
+                actions: [
+                    {
+                        ...item.defaultValue,
+                        ...rest,
+                        ...(receiver != null && {
+                            receiver: { address: receiver },
+                        }),
+                    } as never,
+                ],
+            });
+            return { item, call };
+        };
+
+        const allowedTarget = '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
+        const recipient = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+
+        it('makes an allowed call with no selector a native transfer to its target', async () => {
+            const { item, call } = await commitTransferItem(null, {
+                asset: { token: { address: zeroAddress, decimals: 18 } },
+                amount: '1',
+            });
+
+            expect(item.defaultValue).toEqual(
+                expect.objectContaining({
+                    lockedToken: zeroAddress,
+                    receiver: { address: allowedTarget },
+                    lockedReceiver: allowedTarget,
+                }),
+            );
+            // In its target's group, with no selector: a native send calls nothing.
+            expect(item.groupId).toEqual(allowedTarget);
+            expect(item.info).toBeUndefined();
+            expectTransferRule(call, {
+                receiver: allowedTarget,
+                amount: parseUnits('1', 18),
+            });
+        });
+
+        it('commits nothing when an allowed native transfer holds an ERC-20 token', async () => {
+            await expect(
+                commitTransferItem(null, {
+                    asset: { token: { address: recipient, decimals: 6 } },
+                    amount: '1',
+                }),
+            ).rejects.toThrow();
+        });
+
+        it('makes an allowed ERC-20 transfer a transfer of its target token, locked', async () => {
+            const { item, call } = await commitTransferItem('0xa9059cbb', {
+                asset: { token: { address: allowedTarget, decimals: 6 } },
+                receiver: recipient,
+                amount: '2',
+            });
+
+            expect(item.defaultValue).toEqual(
+                expect.objectContaining({
+                    type: actionComposerUtils.transferActionLocked,
+                    lockedToken: allowedTarget,
+                }),
+            );
+            expect(item.groupId).toEqual(allowedTarget);
+            expect(item.info).toEqual('0xa9059cbb');
+            expectTransferRule(call, {
+                receiver: recipient,
+                amount: parseUnits('2', 6),
+                token: allowedTarget,
+            });
+        });
 
         it('forwards payable so the value field is shown', () => {
             expect(getStateMutability('payable')).toEqual('payable');

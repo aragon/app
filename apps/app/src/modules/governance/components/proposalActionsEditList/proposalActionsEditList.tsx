@@ -5,6 +5,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
+import { transferActionUtils } from '../../utils/transferActionUtils';
 import type { IProposalActionData } from '../createProposalForm';
 
 export interface IProposalActionsEditListProps {
@@ -59,7 +60,13 @@ export const ProposalActionsEditList: React.FC<
             onExpandedActionsChange={noOpActionsChange}
         >
             <ProposalActions.Container emptyStateDescription="">
-                {actionsMerged.map((action, index) => {
+                {actionsMerged.map((formAction, index) => {
+                    // A transfer is shown with the call it commits to, derived here and never written to the form.
+                    const action = transferActionUtils.isTransferAction(
+                        formAction,
+                    )
+                        ? transferActionUtils.withTransferCall(formAction)
+                        : formAction;
                     const functionSelector =
                         proposalActionUtils.actionToFunctionSelector(action);
 
