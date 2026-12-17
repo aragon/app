@@ -110,7 +110,7 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
         <div className={classNames('flex flex-col gap-related--8-12', className)} {...otherProps}>
             <div
                 className={classNames(
-                    'flex flex-row items-center rounded-control border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition',
+                    'flex flex-row items-center rounded-control border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition-state',
                     'border-surface-default bg-surface-primary text-surface-secondary shadow-raised',
                     'type-control',
                     'hover:border-surface-hover hover:shadow-raised-strong',

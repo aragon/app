@@ -41,6 +41,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, ILinkProps>((props, ref)
     const linkClassName = classNames(
         // No type role of its own: a link takes the size of the text it sits in.
         'inline-flex max-w-fit flex-col gap-y-tight--2-4 truncate rounded-md ring-accent-focus focus-ring',
+        '*:transition-state',
         variantToLabelClassNames[processedVariant],
         className,
     );

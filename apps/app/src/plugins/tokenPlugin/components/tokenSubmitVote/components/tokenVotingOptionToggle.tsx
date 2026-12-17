@@ -79,7 +79,7 @@ export const TokenVotingOptionToggle: React.FC<
 
     const toggleClasses = classNames(
         'flex h-[50px] items-center justify-between gap-related rounded-control border py-control-lg--fixed-8 pr-control-md pl-control-lg',
-        'cursor-pointer bg-surface-default transition-all',
+        'cursor-pointer bg-surface-default transition-state',
         'border-surface-default text-surface-default shadow-raised ring-accent-focus focus-ring',
         'active:shadow-none',
         'hover:border-surface-hover hover:shadow-raised-strong',

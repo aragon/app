@@ -39,7 +39,7 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
     // The link of the current page keeps its selected colours on hover; only a press darkens it.
     const linkClassNames = classNames(
         'truncate type-control active:text-link-secondary-active',
-        'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring',
+        'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring transition-state',
         {
             'rounded-control px-inset-nav-item hover:bg-surface-hover':
                 variant === 'column',
@@ -55,7 +55,7 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
         isActive
             ? 'icon-surface-selected'
             : 'icon-surface-default group-hover:icon-surface-hover',
-        'group-active:icon-surface-active',
+        'transition-state group-active:icon-surface-active',
     );
 
     return (

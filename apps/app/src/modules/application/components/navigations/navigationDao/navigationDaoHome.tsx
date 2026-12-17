@@ -25,7 +25,7 @@ export const NavigationDaoHome: React.FC<INavigationDaoHome> = (props) => {
 
     const buttonClassName = classNames(
         'cursor-pointer p-inset-tight--fixed-4 md:pr-control-lg',
-        'flex items-center gap-nav-related--fixed-12 rounded-full border border-surface-default bg-surface-default text-surface-default transition-all',
+        'flex items-center gap-nav-related--fixed-12 rounded-full border border-surface-default bg-surface-default text-surface-default transition-state',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active',
         className,
     );

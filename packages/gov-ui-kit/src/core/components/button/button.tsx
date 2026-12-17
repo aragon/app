@@ -212,7 +212,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, IButtonP
 
     const commonClasses = [
         'flex flex-row items-center justify-center group', // Layout
-        'border transition cursor-pointer', // Commons
+        'border transition-state cursor-pointer', // Commons
         'active:shadow-none aria-disabled:shadow-none aria-disabled:cursor-default', // Active/Disabled states
     ];
 
@@ -230,7 +230,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, IButtonP
     });
 
     const iconClassNames = classNames(
-        'transition group-aria-disabled:icon-surface-disabled',
+        'transition-state group-aria-disabled:icon-surface-disabled',
         variantToIconClassNames[variant],
     );
 

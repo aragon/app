@@ -19,3 +19,9 @@ The member card spaces by relationship (avatar 8px to the name, 16px to the fact
 An input's help text is a caption (14/20) under its label; a stacked empty state with an object illustration adds a 24px spacer at the bottom to balance the air the illustration carries at its top.
 
 A button with a leading icon or spinner takes its label's baseline (a hidden zero-width space beside the icon), so it lines up with text on a baseline row; the zero-width spaces of the accordion chevron stay out of the accessible name.
+
+Add the motion tiers: `transition-state` (colours, borders, shadows; 120ms `ease`) and `transition-motion` (transforms; 200ms ease-out-quad, none under reduced motion), with 120ms `ease` as the default transition. Buttons, toggles, inputs, cards, list items, links and the wallet take `transition-state`; chevrons and the switch thumb `transition-motion`; menu items stay instant.
+
+An accordion item is raised and transitioned like a primary data list item: `shadow-raised` at rest, `shadow-raised-strong` and the hover border on hover, `transition-state`.
+
+Dropdowns and the address popover float with `shadow-overlay`, the elevation of dialogs and tooltips.

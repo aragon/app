@@ -95,7 +95,7 @@ export const NavigationSidebarAccount: React.FC<
                 </span>
                 <Icon
                     aria-hidden={true}
-                    className="transition-transform group-data-[state=open]:rotate-180"
+                    className="transition-motion group-data-[state=open]:rotate-180"
                     icon={IconType.CHEVRON_DOWN}
                     size="md"
                 />

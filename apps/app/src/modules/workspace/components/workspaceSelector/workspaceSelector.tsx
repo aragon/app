@@ -73,7 +73,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                     </span>
                     <Icon
                         aria-hidden={true}
-                        className="shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                        className="shrink-0 transition-motion group-data-[state=open]:rotate-180"
                         icon={IconType.CHEVRON_DOWN}
                         size="sm"
                     />

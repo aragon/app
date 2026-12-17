@@ -22,7 +22,7 @@ export const Toggle: React.FC<IToggleProps> = (props) => {
     const { className, label, value, disabled, ...otherProps } = props;
 
     const toggleClasses = classNames(
-        'flex h-control-sm cursor-pointer items-center rounded-control-sm border px-control-md ring-accent-focus outline-hidden focus-ring transition md:h-control-md md:rounded-control', // Default
+        'flex h-control-sm cursor-pointer items-center rounded-control-sm border px-control-md ring-accent-focus outline-hidden focus-ring transition-state md:h-control-md md:rounded-control', // Default
         'data-state-off:enabled:shadow-raised data-[state=off]:enabled:border-surface-default data-[state=off]:enabled:bg-surface-default data-[state=off]:enabled:text-surface-default', // Default state
         'data-[state=off]:hover:enabled:border-surface-hover data-[state=off]:hover:enabled:shadow-raised-strong', // Default hover state
         'data-state-on:enabled:shadow-raised-accent data-[state=on]:enabled:border-surface-selected data-[state=on]:enabled:bg-surface-default data-[state=on]:enabled:text-surface-selected', // Active state

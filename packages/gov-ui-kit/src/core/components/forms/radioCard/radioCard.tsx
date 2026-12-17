@@ -53,7 +53,7 @@ export const RadioCard = forwardRef<HTMLButtonElement, IRadioCardProps>((props, 
 
     const containerClasses = classNames(
         'group flex w-full flex-col gap-related rounded-surface border border-surface-default bg-surface-primary px-inset-item py-control-item--12-16 ring-accent-focus focus-ring', // default
-        'cursor-pointer shadow-raised outline-hidden transition md:rounded-2xl', // default
+        'cursor-pointer shadow-raised outline-hidden transition-state md:rounded-2xl', // default
         'data-[state=checked]:border-surface-selected data-[state=checked]:shadow-raised-accent-strong', // checked
         'hover:border-surface-hover hover:shadow-raised-strong hover:data-[state=checked]:shadow-overlay-accent', // hover
         'disabled:cursor-default disabled:border-surface-disabled disabled:bg-surface-disabled disabled:shadow-none', // disabled

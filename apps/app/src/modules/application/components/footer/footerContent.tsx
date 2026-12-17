@@ -49,7 +49,7 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
                     {t('app.application.footer.governed')}
                     {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
                     <AragonLogo
-                        eagleClassName="transition-colors duration-150 group-hover:icon-brand-primary"
+                        eagleClassName="transition-state group-hover:icon-brand-primary"
                         size="sm"
                         variant="inherit"
                     />

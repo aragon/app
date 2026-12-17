@@ -112,7 +112,7 @@ export const NavigationWizard: React.FC<INavigationWizardProps> = (props) => {
     const daoAvatar = ipfsUtils.cidToSrc(displayDao?.avatar);
 
     const linkClassName = classNames(
-        'items-center gap-nav-related--fixed-12 rounded-full border border-surface-default p-inset-surface-flat--fixed-16 text-surface-default-wizard transition-all',
+        'items-center gap-nav-related--fixed-12 rounded-full border border-surface-default p-inset-surface-flat--fixed-16 text-surface-default-wizard transition-state',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active',
     );
 

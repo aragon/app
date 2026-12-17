@@ -23,7 +23,7 @@ export const AccordionItemHeader = forwardRef<HTMLButtonElement, IAccordionItemH
             <div
                 aria-hidden="true"
                 className={classNames(
-                    'absolute inset-0 bg-surface-default transition-opacity duration-300',
+                    'absolute inset-0 bg-surface-default transition-opacity',
                     'group-data-[state=closed]:opacity-100 group-data-[state=open]:opacity-0',
                 )}
             />
@@ -65,7 +65,7 @@ export const AccordionItemHeader = forwardRef<HTMLButtonElement, IAccordionItemH
                         <span aria-hidden={true} className="flex max-h-0 shrink-0 items-center">
                             {'\u200B'}
                             <AvatarIcon
-                                className="transition-transform group-data-disabled:bg-surface-disabled group-data-disabled:icon-surface-disabled-accordion group-data-[state=open]:rotate-180"
+                                className="transition-motion group-data-disabled:bg-surface-disabled group-data-disabled:icon-surface-disabled-accordion group-data-[state=open]:rotate-180"
                                 icon={IconType.CHEVRON_DOWN}
                             />
                         </span>

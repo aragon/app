@@ -56,7 +56,7 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
     const contentId = useId();
 
     const buttonClassName = classNames(
-        'flex max-w-48 cursor-pointer items-center gap-related rounded-full border border-surface-default bg-surface-default text-surface-default transition md:rounded-control',
+        'flex max-w-48 cursor-pointer items-center gap-related rounded-full border border-surface-default bg-surface-default text-surface-default transition-state md:rounded-control',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active disabled:cursor-default',
         { 'px-control-lg py-control-lg--fixed-10': user == null },
         { 'p-inset-tight--fixed-4 md:pl-control-lg': user != null },

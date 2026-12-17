@@ -19,3 +19,5 @@ The note under an action button (`FooterInfo`) is a caption.
 Every note under a card's or dialog's call to action (EFP, Octav, Aragon profile, uninstall process and policy) uses `FooterInfo`, so they share one caption style.
 
 Page and section headers align their title and buttons on one baseline.
+
+The sidebar drops its tinted shadow and keeps its border; nav links, sidebar selectors and app controls take the kit's `transition-state`, chevrons `transition-motion`.
