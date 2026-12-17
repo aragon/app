@@ -67,7 +67,6 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
                 <MemberAvatar
                     address={participant.address}
                     avatarSrc={participant.avatarSrc}
-                    className="group-hover:shadow-overlay group-active:shadow-none"
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">

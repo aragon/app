@@ -31,7 +31,7 @@ export const DialogRoot: React.FC<IDialogRootProps> = (props) => {
     } = props;
 
     const overlayClassNames = classNames(
-        'fixed inset-0 backdrop-blur-md gradient-surface-primary-to-t',
+        'fixed inset-0 gradient-surface-primary-to-t backdrop-blur-md',
         'z-[var(--guk-dialog-overlay-z-index)]',
         overlayClassName,
     );

@@ -3,7 +3,6 @@
 import {
     AddressOutput,
     type AvatarSize,
-    AvatarStack,
     DaoAvatar,
     Dropdown,
     Icon,
@@ -11,7 +10,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
+import { cloneElement, useMemo } from 'react';
 import safeWallet from '@/assets/images/safeWallet.png';
 import {
     navigationMenuClassNames,
@@ -170,23 +169,69 @@ export const WorkspaceAccountSelector: React.FC<
         ));
     // Both the trigger and menu reserve the same width for the auto-sized stack. A lone avatar takes the given size
     // instead of the stack's `md`, so it matches the account rows beside it.
-    const renderAllAccountsAvatar = (singleSize: AvatarSize = 'md') =>
-        accountAvatars.length > 0 ? (
-            <AvatarStack
-                aria-hidden={true}
-                avatars={accountAvatars}
-                className="shrink-0"
-                size={accountAvatars.length === 1 ? singleSize : undefined}
-            />
-        ) : (
-            <DaoAvatar
-                aria-hidden={true}
-                className="shrink-0"
-                name={workspace?.name}
-                size={singleSize}
-                src={ipfsUtils.cidToSrc(workspace?.avatar)}
-            />
+    // All accounts in the space of one avatar (32px in the trigger, 24px in the menu): the first account at the top
+    // left, the second at the bottom right cut out by a ring in the surface colour, and from three accounts on a count
+    // in the second place. So the trigger lines up with the workspace selector above it, however many accounts there
+    // are.
+    const renderAllAccountsAvatar = (singleSize: AvatarSize = 'md') => {
+        if (accountAvatars.length === 0) {
+            return (
+                <DaoAvatar
+                    aria-hidden={true}
+                    className="shrink-0"
+                    name={workspace?.name}
+                    size={singleSize}
+                    src={ipfsUtils.cidToSrc(workspace?.avatar)}
+                />
+            );
+        }
+        if (accountAvatars.length === 1) {
+            return (
+                <span aria-hidden={true} className="flex shrink-0">
+                    {cloneElement(accountAvatars[0], { size: singleSize })}
+                </span>
+            );
+        }
+        const isLarge = singleSize === 'md';
+        const slotClassName = classNames(
+            'absolute flex items-center justify-center overflow-hidden rounded-full [&>*]:size-full!',
+            isLarge ? 'size-5' : 'size-4',
         );
+        const extraCount = accountAvatars.length - 1;
+
+        return (
+            <span
+                aria-hidden={true}
+                className={classNames(
+                    'relative shrink-0',
+                    isLarge ? 'size-8' : 'size-6',
+                )}
+            >
+                <span className={classNames(slotClassName, 'top-0 left-0')}>
+                    {accountAvatars[0]}
+                </span>
+                <span
+                    className={classNames(
+                        slotClassName,
+                        'right-0 bottom-0 ring-2 ring-(--guk-bg-surface-default) group-hover:ring-(--guk-bg-surface-hover)',
+                        {
+                            'bg-surface-tertiary text-surface-primary':
+                                extraCount > 1,
+                        },
+                    )}
+                >
+                    {extraCount > 1 ? (
+                        // biome-ignore lint/plugin/noPrimitiveTypography: a count inside a 16-20px avatar slot is set by the slot, not a type role
+                        <span className="flex items-center justify-center text-[10px] leading-none font-medium">
+                            +{extraCount}
+                        </span>
+                    ) : (
+                        accountAvatars[1]
+                    )}
+                </span>
+            </span>
+        );
+    };
     // The first line of an option. An unnamed account is shown by its address alone, named by the address book. Plain
     // text, with no popover: the selector is a menu, and a popover would open on top of it.
     const getOptionLabel = (option?: IWorkspaceAccountOption) =>

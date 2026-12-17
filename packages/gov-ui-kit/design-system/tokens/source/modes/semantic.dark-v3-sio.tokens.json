@@ -20,6 +20,14 @@
                 "selected": {
                     "$value": "{palette.gray.300}",
                     "$description": "sio dark: selected nav icon: neutral, one step under the gray.50 label."
+                },
+                "primary": {
+                    "$value": "{palette.gray.200}",
+                    "$description": "sio dark: primary icon (e.g. a transaction type on its #333 circle) light enough to read, 9:1 (gray.500 sank into it)."
+                },
+                "primary-item": {
+                    "$value": "{palette.gray.200}",
+                    "$description": "sio dark: as icon.surface.primary."
                 }
             },
             "accent": {
@@ -588,6 +596,76 @@
                         "alpha": 1
                     },
                     "$description": "sio dark: lightest when pressed, the accent text colour."
+                }
+            }
+        },
+        "gradient": {
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark: a fade over a surface ends in that surface (the gray.800 card, dialog and header), not in the old page black (Emil: an overlay fade matches only the background it sits on)."
+                },
+                "primary-transparent": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.14901960784313725,
+                            0.14901960784313725,
+                            0.14901960784313725
+                        ],
+                        "hex": "#262626",
+                        "alpha": 0
+                    },
+                    "$description": "sio dark: a fade over a surface ends in that surface (the gray.800 card, dialog and header), not in the old page black (Emil: an overlay fade matches only the background it sits on)."
+                },
+                "secondary": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio dark: a fade over a surface ends in that surface (the gray.800 card, dialog and header), not in the old page black (Emil: an overlay fade matches only the background it sits on)."
+                },
+                "secondary-transparent": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.14901960784313725,
+                            0.14901960784313725,
+                            0.14901960784313725
+                        ],
+                        "hex": "#262626",
+                        "alpha": 0
+                    },
+                    "$description": "sio dark: a fade over a surface ends in that surface (the gray.800 card, dialog and header), not in the old page black (Emil: an overlay fade matches only the background it sits on)."
+                }
+            },
+            "skeleton": {
+                "start": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.25098039215686274,
+                            0.25098039215686274,
+                            0.25098039215686274
+                        ],
+                        "hex": "#404040",
+                        "alpha": 0
+                    },
+                    "$description": "sio dark: the skeleton shimmer is one step lighter than the #333 skeleton, not darker."
+                },
+                "middle": {
+                    "$value": "{palette.gray.700}",
+                    "$description": "sio dark: the skeleton shimmer is one step lighter than the #333 skeleton, not darker."
+                },
+                "end": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.25098039215686274,
+                            0.25098039215686274,
+                            0.25098039215686274
+                        ],
+                        "hex": "#404040",
+                        "alpha": 0
+                    },
+                    "$description": "sio dark: the skeleton shimmer is one step lighter than the #333 skeleton, not darker."
                 }
             }
         }

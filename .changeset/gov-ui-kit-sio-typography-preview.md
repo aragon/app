@@ -31,3 +31,7 @@ The dotted underline of an address with a popover is 2px thick and 4px below the
 The alert card's message is a `title-item` (was `title-group--alert` in strong) and its description a caption, 2-4px apart, like a list row's title and meta line.
 
 An address pair item is raised like a data list item: `shadow-raised` at rest, `shadow-raised-strong` and the hover border on hover (was `shadow-overlay`), `transition-state`.
+
+The address pair avatar no longer takes a shadow when its item is hovered; only the item lifts.
+
+The surface fades (`gradient-surface-primary-to-b`, `-to-t`: dialog headers and footers, dialog backdrops, the open accordion header) are eased instead of linear; the v3 sio themes end them in the surface they sit on, and Dark v3 sio lifts the primary icon and the skeleton shimmer.

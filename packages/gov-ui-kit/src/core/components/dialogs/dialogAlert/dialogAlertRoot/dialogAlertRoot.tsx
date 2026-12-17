@@ -32,7 +32,7 @@ export const DialogAlertRoot: React.FC<IDialogAlertRootProps> = (props) => {
     } = props;
 
     const overlayClassNames = classNames(
-        'fixed inset-0 backdrop-blur-md gradient-surface-primary-to-t',
+        'fixed inset-0 gradient-surface-primary-to-t backdrop-blur-md',
         'z-[var(--guk-dialog-alert-overlay-z-index)]',
         overlayClassName,
     );

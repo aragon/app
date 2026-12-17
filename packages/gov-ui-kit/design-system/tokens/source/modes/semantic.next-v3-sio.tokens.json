@@ -285,6 +285,27 @@
                     "$value": "{palette.red.600}"
                 }
             }
+        },
+        "gradient": {
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.0}",
+                    "$description": "sio: a fade over a surface ends in that surface (white cards and dialogs), not in a grey that shows as a band."
+                },
+                "primary-transparent": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0
+                    },
+                    "$description": "sio: a fade over a surface ends in that surface (white cards and dialogs), not in a grey that shows as a band."
+                }
+            }
         }
     }
 }
