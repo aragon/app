@@ -6,12 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "9dc99c39b19c29e5bf1a8f17b4cbea0dda29e9c0",
+            "commit": "daa99a47efb6b62421d65fe38c269871e8aac899",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/valueBox.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.tsx"
+                "packages/gov-ui-kit/src/core/components/collapsible/collapsible.tsx",
+                "packages/gov-ui-kit/src/theme/utils/prose.css"
             ],
             "sourceVersion": "4.0.0",
             "entrypoints": {
@@ -3913,7 +3911,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "4f0338e6ed788ac3d303c65537cffe5e3b1745e94f6e4a2cdf192d63978c0d6c"
+                "sha256": "ec2966b584f04c52fd2a1af3f655e0441c1e2b9ab046963b9f76fcbb7e30095d"
             },
             "props": [],
             "stories": [],
@@ -5707,7 +5705,7 @@
                 "repository": "kit",
                 "path": "src/core/components/collapsible/collapsible.tsx",
                 "line": 40,
-                "sha256": "cf12e8619c356508b3a65c675f9a98823f4d31984c81b8539dcb43951b524eff"
+                "sha256": "75d8750038d72103de56fc28666c949a4e20ffd98f217d6dcf3aa31ff025d83d"
             },
             "props": [
                 {
@@ -5779,7 +5777,7 @@
                         "repository": "kit",
                         "path": "src/core/components/collapsible/collapsible.tsx",
                         "line": 40,
-                        "sha256": "cf12e8619c356508b3a65c675f9a98823f4d31984c81b8539dcb43951b524eff"
+                        "sha256": "75d8750038d72103de56fc28666c949a4e20ffd98f217d6dcf3aa31ff025d83d"
                     },
                     {
                         "repository": "kit",
@@ -5811,8 +5809,8 @@
                         "repository": "kit",
                         "path": "src/core/components/collapsible/collapsible.tsx",
                         "status": "current",
-                        "expectedSha256": "cf12e8619c356508b3a65c675f9a98823f4d31984c81b8539dcb43951b524eff",
-                        "actualSha256": "cf12e8619c356508b3a65c675f9a98823f4d31984c81b8539dcb43951b524eff"
+                        "expectedSha256": "75d8750038d72103de56fc28666c949a4e20ffd98f217d6dcf3aa31ff025d83d",
+                        "actualSha256": "75d8750038d72103de56fc28666c949a4e20ffd98f217d6dcf3aa31ff025d83d"
                     },
                     {
                         "repository": "kit",
