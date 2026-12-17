@@ -30,6 +30,10 @@ export interface ILayoutWizardCreateProposalProps {
 interface IWizardConfig {
     name: ILayoutWizardProps['name'];
     targetDaoAddress?: string;
+    /**
+     * ID of the linked account the process is installed on, if any.
+     */
+    linkedAccountId?: string;
 }
 
 const getWizardConfig = (dao: IDao, pluginAddress: string): IWizardConfig => {
@@ -57,7 +61,13 @@ const getWizardConfig = (dao: IDao, pluginAddress: string): IWizardConfig => {
     // If plugin has daoAddress, it's installed on a linked account; otherwise it's on main DAO.
     const targetDaoAddress = processPlugin?.daoAddress ?? dao.address;
 
-    return { name: wizardName, targetDaoAddress };
+    const linkedAccountId =
+        processPlugin != null &&
+        daoUtils.isLinkedAccountPlugin(processPlugin, dao)
+            ? daoUtils.resolvePluginDaoId(dao.id, processPlugin, dao)
+            : undefined;
+
+    return { name: wizardName, targetDaoAddress, linkedAccountId };
 };
 
 export const LayoutWizardCreateProposal: React.FC<
@@ -79,6 +89,14 @@ export const LayoutWizardCreateProposal: React.FC<
             daoOptions({ urlParams: { id: daoId } }),
         );
         wizardConfig = getWizardConfig(dao, pluginAddress);
+
+        // The actions a URL presets are composed for the linked account a process acts on, and their views need its
+        // DAO at mount: fetched, not prefetched, so that a failed read ends in the error state below.
+        if (wizardConfig.linkedAccountId != null) {
+            await queryClient.fetchQuery(
+                daoOptions({ urlParams: { id: wizardConfig.linkedAccountId } }),
+            );
+        }
     } catch (error: unknown) {
         // A malformed DAO URL ends in notFound() inside resolveDaoId; let Next render the 404
         // page instead of turning it into the generic error state.
@@ -101,6 +119,7 @@ export const LayoutWizardCreateProposal: React.FC<
             exitPath={proposalsPageUrl}
             name={wizardConfig.name}
             params={params}
+            queryClient={queryClient}
             targetDaoAddress={wizardConfig.targetDaoAddress}
         >
             {children}

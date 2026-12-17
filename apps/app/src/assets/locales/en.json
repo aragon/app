@@ -4986,7 +4986,7 @@
           "title": "Select an account"
         },
         "transaction": {
-          "description": "Select the account you want to create a transaction for.",
+          "description": "Select the account you want to create a transaction for. For a DAO, it is created as a proposal.",
           "title": "Select an account"
         }
       },

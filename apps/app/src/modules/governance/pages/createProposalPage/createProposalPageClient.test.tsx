@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import * as NextNavigation from 'next/navigation';
 import * as UseWizardReturnTo from '@/modules/application/hooks/useWizardReturnTo';
 import * as usePermissionCheckGuard from '@/modules/governance/hooks/usePermissionCheckGuard';
 import * as daoService from '@/shared/api/daoService';
@@ -19,24 +20,32 @@ import {
     pendingTransactionManager,
 } from '@/shared/utils/pendingTransactionManager';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
+import { ProposalActionType } from '../../api/governanceService';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import * as useProposalActionsPresetModule from '../../hooks/useProposalActionsPreset';
 import { proposalResumeRegistry } from '../../utils/proposalResumeRegistry';
 import {
     CreateProposalPageClient,
     type ICreateProposalPageClientProps,
 } from './createProposalPageClient';
+import {
+    CreateProposalPageClientSteps,
+    type ICreateProposalPageClientStepsProps,
+} from './createProposalPageClientSteps';
+import { CreateProposalWizardStep } from './createProposalPageDefinitions';
 
 jest.mock('./createProposalPageClientSteps', () => ({
-    CreateProposalPageClientSteps: () => (
+    CreateProposalPageClientSteps: jest.fn(() => (
         <button data-testid="steps-mock" type="submit">
             Continue
         </button>
-    ),
+    )),
 }));
 
 jest.mock('next/navigation', () => ({
     ...jest.requireActual('next/navigation'),
     useRouter: jest.fn(),
+    useSearchParams: jest.fn(),
 }));
 
 describe('<CreateProposalPageClient /> component', () => {
@@ -56,6 +65,19 @@ describe('<CreateProposalPageClient /> component', () => {
         UseWizardReturnTo,
         'useWizardReturnTo',
     );
+    const useSearchParamsMock = NextNavigation.useSearchParams as jest.Mock;
+    const useProposalActionsPresetSpy = jest.spyOn(
+        useProposalActionsPresetModule,
+        'useProposalActionsPreset',
+    );
+
+    const mockSearchParams = (query: string) =>
+        useSearchParamsMock.mockReturnValue(new URLSearchParams(query));
+
+    const lastStepsProps = () =>
+        (CreateProposalPageClientSteps as unknown as jest.Mock).mock.calls.at(
+            -1,
+        )?.[0] as ICreateProposalPageClientStepsProps | undefined;
 
     beforeEach(() => {
         useWizardReturnToSpy.mockReturnValue(undefined);
@@ -85,6 +107,9 @@ describe('<CreateProposalPageClient /> component', () => {
         resumeRegistrySetSpy.mockReset();
         trackAnalyticsSpy.mockReset();
         useWizardReturnToSpy.mockReset();
+        useSearchParamsMock.mockReset();
+        useProposalActionsPresetSpy.mockClear();
+        (CreateProposalPageClientSteps as unknown as jest.Mock).mockClear();
     });
 
     const createTestComponent = (
@@ -108,6 +133,111 @@ describe('<CreateProposalPageClient /> component', () => {
             screen.getByText(/wizardPage.container.total \(total=3\)/),
         ).toBeInTheDocument();
         expect(screen.getByTestId('steps-mock')).toBeInTheDocument();
+        // Starts on the metadata, the actions next.
+        expect(
+            screen.getByText(
+                `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.name`,
+            ),
+        ).toBeInTheDocument();
+        expect(lastStepsProps()?.isActionsFirst).toBe(false);
+    });
+
+    it('starts on the actions, the metadata next, when the URL names the actions as start', () => {
+        mockSearchParams('start=actions');
+        render(createTestComponent());
+
+        expect(
+            screen.getByText(/wizardPage.container.step \(number=1\)/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                `app.governance.createProposalPage.steps.${CreateProposalWizardStep.METADATA}.name`,
+            ),
+        ).toBeInTheDocument();
+        expect(lastStepsProps()?.isActionsFirst).toBe(true);
+    });
+
+    it('submits the preset actions of a wizard started on the actions', async () => {
+        const pluginAddress = '0x472839';
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({
+                meta: generateDaoPlugin({ address: pluginAddress }),
+            }),
+        ]);
+        mockSearchParams('start=actions&actions=transfer');
+        render(createTestComponent({ daoId, pluginAddress }));
+
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+        await userEvent.click(screen.getByTestId('steps-mock'));
+
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
+            params: expect.objectContaining({
+                proposal: {
+                    addActions: true,
+                    actions: [
+                        expect.objectContaining({
+                            type: ProposalActionType.TRANSFER,
+                            daoId,
+                        }),
+                    ],
+                },
+            }),
+            route: { kind: 'dao' },
+        });
+    });
+
+    it('applies no preset actions for a process with restricted execution', async () => {
+        const pluginAddress = '0x472839';
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({
+                meta: generateDaoPlugin({
+                    address: pluginAddress,
+                    conditionAddress: '0xC0nd',
+                }),
+            }),
+        ]);
+        mockSearchParams('start=actions&actions=transfer');
+        render(createTestComponent({ daoId, pluginAddress }));
+
+        const continueButton = screen.getByRole('button', { name: 'Continue' });
+        await userEvent.click(continueButton);
+        await userEvent.click(continueButton);
+        await userEvent.click(continueButton);
+
+        expect(open).toHaveBeenCalledWith(GovernanceDialogId.PUBLISH_PROPOSAL, {
+            params: expect.objectContaining({
+                proposal: { addActions: true, actions: [] },
+            }),
+            route: { kind: 'dao' },
+        });
+    });
+
+    it('composes the preset actions for the linked account a process acts on', () => {
+        const linkedAccountAddress =
+            '0x0000000000000000000000000000000000000002';
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateDao({ address: daoAddress }),
+            }),
+        );
+        useDaoPluginsSpy.mockReturnValue([
+            generateFilterComponentPlugin({
+                meta: generateDaoPlugin({
+                    address: '0x123',
+                    daoAddress: linkedAccountAddress,
+                }),
+            }),
+        ]);
+        render(createTestComponent({ daoId }));
+
+        expect(useProposalActionsPresetSpy).toHaveBeenCalledWith({
+            daoId: `ethereum-mainnet-${linkedAccountAddress}`,
+        });
     });
 
     // The plugins below belong to the DAO, not to a linked account.
