@@ -204,8 +204,56 @@
             },
             "surface": {
                 "primary": {
-                    "$value": "{palette.gray.200}",
-                    "$description": "sio: nested fields of a decoded action were outlined in gray.50, invisible on white; gray.200 like border-surface-secondary (today both are neutral.100)."
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (primary)."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.1
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (default)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.16
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (hover)."
+                },
+                "secondary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (secondary)."
                 }
             }
         },

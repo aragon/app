@@ -61,6 +61,7 @@
                 "modes/palette.tokens.json",
                 "modes/primitives.next.tokens.json",
                 "modes/shadows.tokens.json",
+                "modes/shadows.next-v3-sio.tokens.json",
                 "modes/semantic.next.tokens.json",
                 "modes/semantic.next-v3-sio.tokens.json"
             ]
