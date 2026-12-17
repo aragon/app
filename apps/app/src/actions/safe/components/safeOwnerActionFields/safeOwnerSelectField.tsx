@@ -1,7 +1,12 @@
 'use client';
 
-import { AddressInput, Button, Card, InputContainer } from '@aragon/gov-ui-kit';
-import { useId, useState } from 'react';
+import {
+    AddressOutput,
+    Button,
+    Card,
+    InputContainer,
+} from '@aragon/gov-ui-kit';
+import { useId } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -101,10 +106,6 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
         },
     });
 
-    // Text the input shows for the picked owner: its ENS name once resolved, kept for that owner only.
-    const [shown, setShown] = useState<{ owner?: string; text?: string }>();
-    const shownValue = shown?.owner === value ? shown?.text : value;
-
     // The form only validates on change once the field was touched, which a pick in a dialog never does: validate
     // again so an error of the previous owner does not stay on the new one.
     const handleOwnerSelected = (owner: string) => {
@@ -130,17 +131,13 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
             label={label}
             useCustomWrapper={true}
         >
-            <Card className="w-full p-inset-surface shadow-surface-sm">
+            <Card className="flex min-h-control-lg w-full items-center pr-control-sm pl-control-md shadow-surface-sm">
                 {value ? (
                     <div className="flex w-full min-w-0 items-center gap-related--8-12">
-                        <AddressInput
+                        <AddressOutput
+                            address={value}
                             chainId={chainId}
-                            disabled={true}
-                            key={value}
-                            onChange={(text) =>
-                                setShown({ owner: value, text })
-                            }
-                            value={shownValue}
+                            className="min-w-0 flex-1"
                         />
                         <Button
                             className="shrink-0"
@@ -155,7 +152,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
                     <Button
                         className="w-fit"
                         onClick={handleOpenDialog}
-                        size="md"
+                        size="sm"
                         variant="secondary"
                     >
                         {t(`${translationKey}.select`)}
