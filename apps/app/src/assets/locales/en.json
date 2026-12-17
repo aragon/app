@@ -4559,8 +4559,8 @@
       },
       "formField": {
         "error": {
-          "max": "{{name}} must be less than {{value}}.",
-          "min": "{{name}} must be greater than {{value}}.",
+          "max": "{{name}} must be {{value}} or less.",
+          "min": "{{name}} must be {{value}} or more.",
           "minLength": "{{name}} must be at least {{value}} characters.",
           "maxLength": "{{name}} must be {{value}} characters or fewer.",
           "pattern": "Invalid {{name}} format.",
