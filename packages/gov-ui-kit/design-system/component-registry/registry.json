@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "73131de9d301df39c51bd12d51d3274542f9865c",
+            "commit": "8e19f3c773aa15dc0039a6b4a9705c5810d29894",
             "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3960,7 +3960,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "ce588d33071fdd3cce4013c2c62e1433e0b6d5fc51c4888dad42f28f55941eef"
+                "sha256": "6a9d08c001890cc2281511a93bbf5fa2544b96ac38f2f093b001c12647c9bc8a"
             },
             "props": [],
             "stories": [],
@@ -7694,7 +7694,7 @@
                             "repository": "kit",
                             "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                             "line": 1,
-                            "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
+                            "sha256": "9e47732d35e13f5073f34bb633b99f7ad599bd083b8f361e7daa37286e561b78"
                         }
                     ],
                     "tests": [
@@ -7917,7 +7917,7 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                     "line": 1,
-                    "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
+                    "sha256": "9e47732d35e13f5073f34bb633b99f7ad599bd083b8f361e7daa37286e561b78"
                 }
             ],
             "tests": [
@@ -15059,7 +15059,7 @@
                     "repository": "kit",
                     "path": "src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
                     "line": 1,
-                    "sha256": "f03a0383601a82409248e25fa368721eb7012b0b2816d0cc237695a0aa27cf99"
+                    "sha256": "9e47732d35e13f5073f34bb633b99f7ad599bd083b8f361e7daa37286e561b78"
                 }
             ],
             "tests": [
