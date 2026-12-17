@@ -196,12 +196,14 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
                             <div className="flex w-full items-center gap-related">
                                 <div className="flex min-w-0 flex-1 items-center gap-related">
                                     <DaoAvatar
-                                        name={linkedAccount.name}
+                                        name={linkedAccount.name ?? undefined}
                                         size="md"
                                         src={getDaoAvatar(linkedAccount)}
                                     />
                                     <p className="truncate type-title-item--unstepped text-surface-primary">
-                                        {linkedAccount.name}
+                                        {daoUtils.getDaoDisplayName(
+                                            linkedAccount,
+                                        )}
                                     </p>
                                 </div>
                                 <DaoTypeTag type="sub" />

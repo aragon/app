@@ -87,7 +87,7 @@ export const usePermissionsData = (
             mainAccount,
             ...linkedAccounts.map((account) => ({
                 id: account.id,
-                name: account.name,
+                name: account.name || undefined,
                 network: account.network,
                 daoAddress: account.address,
                 avatarSrc: ipfsUtils.cidToSrc(account.avatar),

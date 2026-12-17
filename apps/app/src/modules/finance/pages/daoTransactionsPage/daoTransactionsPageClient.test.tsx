@@ -199,7 +199,7 @@ describe('<DaoTransactionsPageClient /> component', () => {
 
         const option = {
             id: linkedAccount.id,
-            label: linkedAccount.name,
+            label: 'LinkedAccount Test',
             daoId: linkedAccount.id,
             isAll: false,
             isParent: false,

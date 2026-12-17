@@ -117,7 +117,7 @@ export const useDaoFilterUrlParam = (
             dao.linkedAccounts.forEach((linkedAccount) => {
                 result.push({
                     id: linkedAccount.id,
-                    label: linkedAccount.name,
+                    label: daoUtils.getDaoDisplayName(linkedAccount),
                     daoId: linkedAccount.id,
                     isAll: false,
                     isParent: false,
