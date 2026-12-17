@@ -321,7 +321,7 @@
                         {
                             "file": "SafeLcApNetworkReject.dc.html",
                             "title": "#28 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\n• Name the network: \"Switch your wallet to Ethereum to continue.\""
+                            "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\nSame treatment as #27: handle it in the standard transaction dialog stepper we will build for Safe transactions. However a declined network switch is handled for normal transactions, handle it the same way for signing."
                         },
                         {
                             "file": "SafeLcApUncertain.dc.html",
@@ -686,7 +686,7 @@
                         {
                             "file": "SafeLcProposedApNetworkReject.dc.html",
                             "title": "#28 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
-                            "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\n• Name the network: \"Switch your wallet to Ethereum to continue.\"",
+                            "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\nSame treatment as #27: handle it in the standard transaction dialog stepper we will build for Safe transactions. However a declined network switch is handled for normal transactions, handle it the same way for signing.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
