@@ -6,9 +6,9 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "8a1d6517cbdf633223fc7d22aea2b74860a6917c",
+            "commit": "7915d1e06d69444b6e81fc3ceaf3651f1939cc81",
             "dirty": [],
-            "sourceVersion": "4.0.0",
+            "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
                     "."
