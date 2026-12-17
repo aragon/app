@@ -1,4 +1,4 @@
-import { addressUtils, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
@@ -226,14 +226,11 @@ describe('<PermissionChangesCreate /> component', () => {
 
         // The address inputs hold local state, so the surviving row must be the same
         // React element it was, not the removed row's inputs re-pointed at new data.
-        // AddressInput shows addresses truncated, so match what it renders.
+        // A valid address shows in the picked view, as text outside the hidden input.
+        const pickedRowText = { ignore: 'textarea' };
+        expect(screen.getByText(otherWho, pickedRowText)).toBeInTheDocument();
         expect(
-            screen.getByDisplayValue(addressUtils.truncateAddress(otherWho)),
-        ).toBeInTheDocument();
-        expect(
-            screen.queryByDisplayValue(
-                addressUtils.truncateAddress(whoAddress),
-            ),
+            screen.queryByText(whoAddress, pickedRowText),
         ).not.toBeInTheDocument();
     });
 
