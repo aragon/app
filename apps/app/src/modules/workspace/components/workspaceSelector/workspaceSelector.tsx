@@ -55,8 +55,9 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 <button
                     className={classNames(
                         navigationMenuTriggerClassNames,
-                        // Laid out like a data list row: 16 on every side, 16 between avatar and text.
-                        'min-h-row gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
+                        // Laid out like a data list row: 16 at the sides, 16 between avatar and text. Both sidebar
+                        // triggers are fixed at 64px, so one line and two lines (40px) end up the same height.
+                        'h-16 gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
                     )}
                     type="button"
                 >

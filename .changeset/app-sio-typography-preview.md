@@ -9,3 +9,5 @@ Use the kit's elevation shadow roles and its radius roles (`rounded-surface`, `r
 The single-stage voting card names the plugin above its status, the sidebar Connect button is large, and the signed-in account trigger keeps the large control height (48px) with a 20px name and a caption address.
 
 Workspace list rows (transactions, to-dos) align their value, tag and accordion chevron with the title's first line; the avatar stays centred.
+
+Both sidebar selectors are fixed at 64px and share one type setup: the name in the control role, the address as a caption.

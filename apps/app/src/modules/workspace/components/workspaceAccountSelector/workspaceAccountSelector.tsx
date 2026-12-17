@@ -245,8 +245,9 @@ export const WorkspaceAccountSelector: React.FC<
                 <button
                     className={classNames(
                         navigationMenuTriggerClassNames,
-                        // Laid out like a data list row: 16 on every side, 16 between avatar and text.
-                        'min-h-row gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
+                        // Laid out like a data list row: 16 at the sides, 16 between avatar and text. Both sidebar
+                        // triggers are fixed at 64px, so one line and two lines (40px) end up the same height.
+                        'h-16 gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
                         className,
                     )}
                     type="button"
@@ -267,11 +268,11 @@ export const WorkspaceAccountSelector: React.FC<
                         )}
                     </span>
                     <span className="flex min-w-0 grow flex-col text-left">
-                        <span className="truncate type-control--tall-line text-surface-primary">
+                        <span className="truncate type-control text-surface-primary">
                             {getOptionLabel(activeOption)}
                         </span>
                         {activeAccountDescription != null && (
-                            <span className="truncate type-supporting--compact-detail">
+                            <span className="truncate type-caption text-surface-secondary">
                                 {activeAccountDescription}
                             </span>
                         )}
