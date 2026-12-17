@@ -76,8 +76,8 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **Usage notes**
 
-- The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
-- Without the address list, when an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name. With the list, a field left with a resolved ENS name invokes `onChange` with its address instead, and shows it as picked.
+- The paste control calls `onChange` with the pasted text, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
+- A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.
 - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.
 - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.
 - ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list).
@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:114`
+- `kit:src/modules/components/addressInput/addressInput.tsx:110`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
