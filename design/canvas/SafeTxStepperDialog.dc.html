@@ -92,6 +92,8 @@ body{margin:0}
 //   - the children slot holds the transaction (the Transactions row's header) instead of a proposal;
 //   - Prepare transaction fails with "No longer executable" when the transaction went stale (executed, cancelled, deleted, no longer
 //     ready, signatures no longer valid); every other prepare failure keeps "Unable to prepare transaction";
+//   - signature variant: when the queue's answer is lost, the last step keeps its spinner while the app checks by itself, and shows
+//     "Taking longer than expected" only once those checks run out;
 //   - signature variant: the wallet step is "Sign message" (step and button) and the last step "Submit signature", since nothing goes
 //     on chain; Submit signature fails with "Rejected by Safe queue" (the queue refused it) and, while its answer is
 //     missing, shows the standard "Taking longer than expected" with "Re-check" (nothing to resend: the signature is already sent);
@@ -194,7 +196,9 @@ class Component extends DCLogic {
       const o = this.outcome();
       if (!this.onchain()) {
         if (o === 'failed') return this.setState({ confirm: 'error', confirmLabel: 'Rejected by Safe queue' });
-        if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) return this.setState({ confirm: 'warning' });
+        // no answer: the app asks the queue by itself whether it holds the signature and keeps the spinner meanwhile; only when
+        // those checks run out (5 s here) does the step fall back to the standard warning, with Re-check
+        if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) { this.later(() => this.setState({ confirm: 'warning' }), 5000); return; }
         return this.finish();
       }
       if (o === 'executionPending') { this.applied('submitted'); this.later(() => this.setState({ confirm: 'warning' }), 4800); return; }
