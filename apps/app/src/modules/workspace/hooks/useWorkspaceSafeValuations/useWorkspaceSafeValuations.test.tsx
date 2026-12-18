@@ -175,6 +175,29 @@ describe('useWorkspaceSafeValuations hook', () => {
         expect(getAccountValuationsSpy).toHaveBeenCalledTimes(2);
     });
 
+    it('does not ask again when the retry fails', async () => {
+        jest.useFakeTimers();
+        const safe = buildAccount(1);
+        getAccountValuationsSpy
+            .mockResolvedValueOnce([buildUnavailable(safe, 10)])
+            .mockRejectedValue(new Error('server error'));
+
+        renderValuations([safe]);
+        await waitFor(() =>
+            expect(getAccountValuationsSpy).toHaveBeenCalledTimes(1),
+        );
+
+        await act(() =>
+            jest.advanceTimersByTimeAsync(workspaceSafeValuationsRetryMs),
+        );
+        await waitFor(() =>
+            expect(getAccountValuationsSpy).toHaveBeenCalledTimes(2),
+        );
+
+        await act(() => jest.advanceTimersByTimeAsync(10 * 60_000));
+        expect(getAccountValuationsSpy).toHaveBeenCalledTimes(2);
+    });
+
     describe('getValuationRetryInterval', () => {
         const safeA = buildAccount(1);
         const safeB = buildAccount(2);

@@ -45,7 +45,7 @@ export const workspaceSafeValuationsRetryMs = 10_000;
 
 /**
  * Whether to ask again, and when: once, after `workspaceSafeValuationsRetryMs`, when a value of the first answer could
- * not be read yet but may be by then. `fetchCount` is the number of answers read so far.
+ * not be read yet but may be by then. `fetchCount` is the number of requests settled so far, failed ones included.
  */
 export const getValuationRetryInterval = (
     valuations: IWorkspaceAccountValuation[] | undefined,
@@ -119,7 +119,8 @@ export const useWorkspaceSafeValuations = (
                     refetchInterval: (query) =>
                         getValuationRetryInterval(
                             query.state.data,
-                            query.state.dataUpdateCount,
+                            query.state.dataUpdateCount +
+                                query.state.errorUpdateCount,
                         ),
                 },
             ),
