@@ -461,7 +461,7 @@
                         {
                             "file": "SafeLcFailed.dc.html",
                             "title": "#51 Executed, but the transfer failed — FAILED",
-                            "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nNothing on screen changes: the row is tagged \"Executed\" exactly like the first frame.\n• That wrongly hides that the transfer failed and that a new transaction is needed.\n\nRECOMMENDED\n• Tag the row \"Execution failed\" in red instead of \"Executed\"\n  (the Safe service and the chain both report it).\n• Add a line saying no funds moved and a new transaction is needed."
+                            "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nThe row is tagged \"Executed\", exactly like #49: nothing shows the transfer failed.\n\nRECOMMENDED\nSame as #42's row: tag \"Failed\", and \"These actions didn’t execute.\" next to the actions."
                         },
                         {
                             "file": "SafeLcCancelledReplaced.dc.html",
@@ -849,7 +849,7 @@
                         {
                             "file": "SafeLcProposedFailed.dc.html",
                             "title": "#51 Executed, but the transfer failed — FAILED",
-                            "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nNothing on screen changes: the row is tagged \"Executed\" exactly like the first frame.\n• That wrongly hides that the transfer failed and that a new transaction is needed.\n\nRECOMMENDED\n• Tag the row \"Execution failed\" in red instead of \"Executed\"\n  (the Safe service and the chain both report it).\n• Add a line saying no funds moved and a new transaction is needed.",
+                            "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nThe row is tagged \"Executed\", exactly like #49: nothing shows the transfer failed.\n\nRECOMMENDED\nSame as #42's row: tag \"Failed\", and \"These actions didn’t execute.\" next to the actions.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
