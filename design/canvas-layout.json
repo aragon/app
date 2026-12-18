@@ -528,7 +528,7 @@
                             "file": "SafeLcProposedCrWalletReject.dc.html",
                             "title": "#4 You declined the signature in your wallet — DRAFT",
                             "note": "WHAT CHANGES\nStarts from #1. You clicked Sign and create, then declined the signature in your wallet. The transfer is still only in your browser.\n\nNOW\nThe dialog stays open with \"The signature was rejected in your wallet. Nothing was submitted.\"\nSign and create works again. Sign rejection ends the same way.\n\nRECOMMENDED\nSame as #27.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#4: \"Rejected by wallet\" on the Sign transaction step, with \"Resend to wallet\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#4: \"Rejected by wallet\" on the Sign message step, with \"Resend to wallet\"."
                         },
                         {
                             "file": "SafeLcProposedCrQueueChanged.dc.html",
@@ -540,13 +540,13 @@
                             "file": "SafeLcProposedCrUncertain.dc.html",
                             "title": "#6 Your transaction was sent but no answer came back — DRAFT",
                             "note": "WHAT CHANGES\nStarts from #1. You signed and sent the transfer, but the Safe queue's answer was lost. Nobody knows yet whether it is queued.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with Re-check. Here Re-check finds it and shows success.\n\nRECOMMENDED\nSame as #29.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#6: \"Taking longer than expected\" on the Confirm transaction step, with \"Re-check\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#6: \"Taking longer than expected\" on the Submit signature step, with \"Re-check\"."
                         },
                         {
                             "file": "SafeLcProposedCrFailed.dc.html",
                             "title": "#7 The Safe queue refused your transaction — DRAFT",
                             "note": "WHAT CHANGES\nStarts from #1. You signed the transfer, and the Safe queue refused it. It is not queued.\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\". Close returns to the Create transaction page with the transfer still filled in.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\nSame as #30, with this error message in the stepper:\n   \"The Safe queue didn’t accept this transaction. Nothing was queued.\"\nKeep the queue’s own message under it.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#7: \"Rejected by Safe queue\" on the Confirm transaction step, with \"Retry\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#7: \"Rejected by Safe queue\" on the Submit signature step, with \"Retry\"."
                         },
                         {
                             "file": "SafeLcProposedCrLoadFailed.dc.html",
@@ -681,25 +681,25 @@
                             "file": "SafeLcProposedApWalletReject.dc.html",
                             "title": "#27 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nHandle this in the standard transaction dialog stepper we will build for Safe transactions, the same way as every other wallet rejection in the app.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#27: \"Rejected by wallet\" on the Sign transaction step, with \"Resend to wallet\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#27: \"Rejected by wallet\" on the Sign message step, with \"Resend to wallet\"."
                         },
                         {
                             "file": "SafeLcProposedApNetworkReject.dc.html",
                             "title": "#28 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\nSame as #27: in the Safe transaction stepper, handle a declined network switch the way the app does for other transactions.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#28: the standard \"Switch network\" card, then \"Rejected by wallet\" on the Sign transaction step."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#28: the standard \"Switch network\" card, then \"Rejected by wallet\" on the Sign message step."
                         },
                         {
                             "file": "SafeLcProposedApUncertain.dc.html",
                             "title": "#29 Your approval was sent but no answer came back — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nStarts from #9. You signed the approval and it was sent, but the Safe queue's answer was lost.\nNobody knows yet whether your approval is stored.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with a Re-check button.\n• Re-check reads the queue and shows success if your approval is there.\n• If it is not, Re-check shows the same sentence again, and nothing says to approve again.\n\nRECOMMENDED\nSafe transactions confirm in two different ways, and the Safe transaction stepper needs to cover both:\n• On chain (execute): the transaction is confirmed in a block, as for any transaction in the app.\n• Off chain (create, approve, sign rejection): the Safe queue confirms it stored the signature.\nSame visual pattern, wording that says which one is happening. This frame is an off-chain confirmation that doesn't come back; treat it like an on-chain one that doesn't come back.",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#29: \"Taking longer than expected\" on the Confirm transaction step, with \"Re-check\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#29: \"Taking longer than expected\" on the Submit signature step, with \"Re-check\"."
                         },
                         {
                             "file": "SafeLcProposedApFailed.dc.html",
                             "title": "#30 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
                             "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\nSame design pattern as #29, with an error message in the stepper:\n   \"The Safe queue didn't accept your approval. Nothing was stored.\"",
-                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#30: \"Rejected by Safe queue\" on the Confirm transaction step, with \"Retry\"."
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n#30: \"Rejected by Safe queue\" on the Submit signature step, with \"Retry\"."
                         },
                         {
                             "file": "SafeLcProposedApContractOwner.dc.html",

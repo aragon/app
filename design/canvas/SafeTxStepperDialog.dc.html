@@ -82,7 +82,7 @@ body{margin:0}
 // same outcome / context / run / callbacks as those two, so one opener drives either. Simulated wallet, no chain.
 // Two variants, by what the wallet is asked for:
 //   signature    kind create | reject | approve. The owner signs a message and the Safe queue stores it. Steps: Prepare transaction,
-//                Sign transaction (Wallet), Confirm transaction. No gas, no explorer link, no "Index onchain data".
+//                Sign message (Wallet), Submit signature. No gas, no explorer link, no "Index onchain data".
 //   transaction  kind execute | approveExecute, and approve when the owner is a contract wallet the Safe cannot check a signature of
 //                (outcome unsupportedContractOwner: the approval goes on chain, as in Safe{Wallet}). The standard four steps.
 // Kept from the standard dialog without change: the header, the "Switch network" card, the "Transaction not yet confirmed" card
@@ -92,7 +92,8 @@ body{margin:0}
 //   - the children slot holds the transaction (the Transactions row's header) instead of a proposal;
 //   - Prepare transaction fails with "No longer executable" when the transaction went stale (executed, cancelled, deleted, no longer
 //     ready, signatures no longer valid); every other prepare failure keeps "Unable to prepare transaction";
-//   - signature variant: Confirm transaction fails with "Rejected by Safe queue" (the queue refused it) and, while its answer is
+//   - signature variant: the wallet step is "Sign message" (step and button) and the last step "Submit signature", since nothing goes
+//     on chain; Submit signature fails with "Rejected by Safe queue" (the queue refused it) and, while its answer is
 //     missing, shows the standard "Taking longer than expected" with "Re-check" (nothing to resend: the signature is already sent);
 //   - the terminal action is "Done" (the dialog sits on the Transactions page it returns to).
 // Props:
@@ -251,15 +252,15 @@ class Component extends DCLogic {
     }, extra);
     const rows = [
       row(s.prepare === 'error' ? s.prepareLabel : 'Prepare transaction', s.prepare),
-      row(s.sign === 'error' ? 'Rejected by wallet' : 'Sign transaction', s.sign, { wallet: true }),
-      row(s.confirm === 'error' ? (s.confirmLabel || 'Confirmation failed') : s.confirm === 'warning' ? 'Taking longer than expected' : 'Confirm transaction', s.confirm, { details: onchain && (s.confirm === 'pending' || s.confirm === 'warning') }),
+      row(s.sign === 'error' ? 'Rejected by wallet' : onchain ? 'Sign transaction' : 'Sign message', s.sign, { wallet: true }),
+      row(s.confirm === 'error' ? (s.confirmLabel || 'Confirmation failed') : s.confirm === 'warning' ? 'Taking longer than expected' : onchain ? 'Confirm transaction' : 'Submit signature', s.confirm, { details: onchain && (s.confirm === 'pending' || s.confirm === 'warning') }),
     ].concat(onchain ? [row('Index onchain data', s.index)] : []);
     // the footer, as transactionDialogFooter: the active step and its state pick the label
     let primary;
     if (s.done) primary = { label: 'Done', onClick: this.done };
     else if (s.prepare === 'pending') primary = { label: copy.submit, isLoading: true };
     else if (s.prepare === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: () => this.start() };
-    else if (s.sign === 'idle') primary = { label: 'Sign transaction', onClick: this.sign };
+    else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign };
     else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
     else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
     else if (s.confirm === 'warning') primary = onchain ? { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch } : { label: 'Re-check', iconLeft: 'RELOAD', onClick: this.recheck };
