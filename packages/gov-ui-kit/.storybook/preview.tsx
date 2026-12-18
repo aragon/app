@@ -29,7 +29,7 @@ const withTokenPreviews: Decorator = (Story, { globals }) => {
 };
 
 const tokenPreviewGlobalTypes = Object.fromEntries(
-    tokenPreviews.map(({ attribute, title, icon, modes, labels }) => [
+    tokenPreviews.map(({ attribute, title, icon, modes }) => [
         attribute,
         {
             description: `${title} of the design tokens`,
@@ -38,9 +38,7 @@ const tokenPreviewGlobalTypes = Object.fromEntries(
                 icon,
                 items: [defaultMode, ...modes].map((mode) => ({
                     value: mode,
-                    title:
-                        (labels as Record<string, string | undefined>)[mode] ??
-                        mode.charAt(0).toUpperCase() + mode.slice(1),
+                    title: mode.charAt(0).toUpperCase() + mode.slice(1),
                 })),
                 dynamicTitle: true,
             },
