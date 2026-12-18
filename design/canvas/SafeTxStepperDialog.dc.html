@@ -15,6 +15,8 @@
 <helmet>
 <style>
 body{margin:0}
+.ws-sum-host{flex:1 1 0;min-width:0}
+.ws-sum-host>*{display:block;width:100%}
 .sts-ack{display:flex;flex-direction:column;gap:12px}
 .sts-retry{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;color:var(--guk-text-surface-secondary)}
 .sts-retry p{margin:0}
@@ -41,14 +43,7 @@ body{margin:0}
         </x-import>
       </sc-if>
       <div class="sts-card">
-        <div class="ws-summary">
-          <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{card.icon}}" variant="{{card.iconVariant}}" responsive-size="{{mdSize}}"></x-import>
-          <div class="ws-summary__text">
-            <div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{card.identifier}}</span></div>
-            <sc-if value="{{card.hasDescription}}" hint-placeholder-val="{{yes}}"><p class="ws-summary__description">{{card.description}}</p></sc-if>
-          </div>
-          <sc-if value="{{card.hasTag}}" hint-placeholder-val="{{yes}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{card.statusLabel}}" variant="{{card.statusVariant}}" class-name="shrink-0"></x-import></sc-if>
-        </div>
+        <div class="ws-sum-host"><dc-import name="WsListItemSummary" icon="{{card.icon}}" icon-variant="{{card.iconVariant}}" title="Northstar Council Safe" identifier="{{card.identifier}}" description="{{card.description}}" tag-label="{{card.statusLabel}}" tag-variant="{{card.statusVariant}}" hint-size="100%,48px"></dc-import></div>
       </div>
       <ul class="tx-steps">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">

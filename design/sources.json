@@ -2533,6 +2533,11 @@
                 "apps/app/src/modules/governance/components/permissionsDefinitionList/**",
                 "apps/app/src/plugins/multisigPlugin/hooks/useMultisigPermissionCheckVoteSubmission/**"
             ]
+        },
+        "WsListItemSummary": {
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceListItemSummary/**"
+            ]
         }
     }
 }

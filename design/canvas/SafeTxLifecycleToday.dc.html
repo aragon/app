@@ -16,6 +16,8 @@
 <helmet>
 <style>
 body{margin:0}
+.ws-sum-host{flex:1 1 0;min-width:0}
+.ws-sum-host>*{display:block;width:100%}
 /* the panel sits above the dialog's blurred overlay (z 20) and the dialog (z 30), so it stays readable while a dialog is open */
 .lc-shell{display:flex;align-items:stretch;min-height:100vh;background:var(--guk-color-neutral-50, #f7f8fa)}
 .lc-app{flex:1 1 auto;min-width:0}
@@ -807,7 +809,7 @@ class Component extends DCLogic {
     return Object.assign({}, voteRows, {
       id: t.id,
       icon: rejection ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : 'neutral',
-      identifier: ident(t), hasIdentifier: !unrecorded,
+      identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
       // the card reads the transaction from the queue and renders nothing once it is gone: executed, cancelled, or deleted and re-read
