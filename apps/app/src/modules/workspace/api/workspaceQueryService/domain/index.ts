@@ -9,6 +9,11 @@ export type {
     IWorkspaceAccountSuggestionListResponse,
 } from './workspaceAccountSuggestion';
 export type {
+    IWorkspaceAccountValuation,
+    IWorkspaceAccountValuationError,
+    IWorkspaceAccountValuationTvl,
+} from './workspaceAccountValuation';
+export type {
     IWorkspaceAsset,
     IWorkspaceAssetAllocation,
 } from './workspaceAsset';

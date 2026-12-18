@@ -4974,6 +4974,7 @@
       },
       "workspaceSelectAccountDialogItem": {
         "notEligible": "Not eligible",
+        "tvl": "TVL {{value}}",
         "type": {
           "dao": "OSx",
           "safe": "Safe"
