@@ -441,7 +441,7 @@
                         {
                             "file": "SafeLcPendingOther.dc.html",
                             "title": "#48 Another owner sent the execution — EXECUTION_PENDING",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\n• The app cannot know this until kofi-mensah.eth's transaction lands in a block. Instead, the\n  \"Execute Safe transaction\" dialog's intro could warn that another owner may already have sent it,\n  and that if theirs lands first, yours fails and you still pay the fee."
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\nKeep as is. The app can’t see kofi-mensah.eth’s execution until it lands. If you execute too, #43’s pattern covers it."
                         }
                     ]
                 },
@@ -826,7 +826,7 @@
                         {
                             "file": "SafeLcProposedPendingOther.dc.html",
                             "title": "#48 Another owner sent the execution — EXECUTION_PENDING",
-                            "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\n• The app cannot know this until kofi-mensah.eth's transaction lands in a block. Instead, the\n  \"Execute Safe transaction\" dialog's intro could warn that another owner may already have sent it,\n  and that if theirs lands first, yours fails and you still pay the fee.",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\nKeep as is. The app can’t see kofi-mensah.eth’s execution until it lands. If you execute too, #43’s pattern covers it.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         }
                     ]
