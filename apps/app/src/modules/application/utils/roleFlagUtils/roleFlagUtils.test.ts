@@ -80,18 +80,47 @@ describe('roleFlag utils', () => {
         expect(second).toEqual(generateFlag({ id: 'flag-2' }));
     });
 
-    it('returns the same array while the storage is unchanged', () => {
+    it('returns the same array until the flags change', () => {
         roleFlagUtils.addFlag(generateFlag());
 
         expect(roleFlagUtils.getFlags()).toBe(roleFlagUtils.getFlags());
     });
 
-    it('ignores stored data that is not a flag list', () => {
-        window.localStorage.setItem(roleFlagUtils.storageKey, '{oops');
-        expect(roleFlagUtils.getFlags()).toEqual([]);
+    it('reads the storage when the first subscriber arrives, and on a change from another tab', () => {
+        const listener = jest.fn();
+        window.localStorage.setItem(
+            roleFlagUtils.storageKey,
+            JSON.stringify([generateFlag()]),
+        );
+        const unsubscribe = roleFlagUtils.subscribe(listener);
+        expect(roleFlagUtils.getFlags().map(({ id }) => id)).toEqual([
+            'flag-1',
+        ]);
 
-        window.localStorage.setItem(roleFlagUtils.storageKey, '{"a":1}');
-        expect(roleFlagUtils.getFlags()).toEqual([]);
+        window.localStorage.setItem(
+            roleFlagUtils.storageKey,
+            JSON.stringify([generateFlag(), generateFlag({ id: 'flag-2' })]),
+        );
+        window.dispatchEvent(
+            new StorageEvent('storage', { key: roleFlagUtils.storageKey }),
+        );
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(roleFlagUtils.getFlags().map(({ id }) => id)).toEqual([
+            'flag-1',
+            'flag-2',
+        ]);
+        unsubscribe();
+    });
+
+    it('ignores stored data that is not a flag list', () => {
+        for (const raw of ['{oops', '{"a":1}']) {
+            window.localStorage.setItem(roleFlagUtils.storageKey, raw);
+            const unsubscribe = roleFlagUtils.subscribe(jest.fn());
+
+            expect(roleFlagUtils.getFlags()).toEqual([]);
+            unsubscribe();
+        }
     });
 
     it('keeps flags in memory when the storage throws', () => {

@@ -25,8 +25,8 @@ describe('<RoleInspector /> component', () => {
 
     const nextFrame = () => act(() => jest.advanceTimersByTime(20));
 
-    const getOutline = () =>
-        document.querySelector<HTMLElement>('.ring-accent-focus');
+    const getLabelTop = () =>
+        screen.getByRole('region', { name: 'Roles' }).style.top;
 
     const page = (onClick = jest.fn(), withButton = true) => (
         <>
@@ -207,13 +207,15 @@ describe('<RoleInspector /> component', () => {
         renderPage();
         const button = screen.getByRole('button', { name: 'Vote' });
 
+        // Too close to the top for the label above it: it sits below, on the element's bottom edge.
         fireEvent.pointerMove(button);
-        expect(getOutline()?.style.top).toBe('10px');
+        expect(getLabelTop()).toBe('30px');
 
-        boxes.set(button, { top: 210, left: 10, width: 100, height: 20 });
+        // Room above now: on the element's top edge.
+        boxes.set(button, { top: 300, left: 10, width: 100, height: 20 });
         nextFrame();
 
-        expect(getOutline()?.style.top).toBe('210px');
+        expect(getLabelTop()).toBe('300px');
     });
 
     it('does not mark a flagged element that is hidden', () => {
@@ -228,7 +230,7 @@ describe('<RoleInspector /> component', () => {
         expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
     });
 
-    it('removes the outline and label when the hovered element leaves the page', () => {
+    it('removes the label when the hovered element leaves the page', () => {
         jest.useFakeTimers();
         const { rerender } = renderPage();
 
@@ -236,7 +238,6 @@ describe('<RoleInspector /> component', () => {
         rerender(page(jest.fn(), false));
         nextFrame();
 
-        expect(getOutline()).not.toBeInTheDocument();
         expect(
             screen.queryByRole('region', { name: 'Roles' }),
         ).not.toBeInTheDocument();

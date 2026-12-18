@@ -1,10 +1,10 @@
 import { Button } from '@aragon/gov-ui-kit';
 import type { CSSProperties } from 'react';
-import { roleInspectorUtils } from '../../../utils/roleInspectorUtils';
 import {
-    roleInspectorLayerLabels,
-    roleInspectorLayers,
-} from '../roleInspectorLayers';
+    roleInspectorUtils,
+    roleLayerLabels,
+    roleLayers,
+} from '../../../utils/roleInspectorUtils';
 import type { IRoleInspectorLabelProps } from './roleInspectorLabel.api';
 
 const labelWidth = 320;
@@ -44,7 +44,7 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
         targetRect,
         flag == null ? roomNeeded : roomNeededWithFlag,
     );
-    const changedLayers = roleInspectorLayers.filter(
+    const changedLayers = roleLayers.filter(
         (layer) => flag?.intendedRoles[layer] != null,
     );
 
@@ -56,13 +56,13 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
             style={{ ...position, width: labelWidth }}
         >
             <dl className="flex flex-col gap-tight">
-                {roleInspectorLayers.map((layer) => {
+                {roleLayers.map((layer) => {
                     const lines = roleInspectorUtils.formatLayer(roles, layer);
 
                     return (
                         <div className="flex flex-col" key={layer}>
                             <dt className="type-caption type-strong text-surface-primary">
-                                {roleInspectorLayerLabels[layer]}
+                                {roleLayerLabels[layer]}
                             </dt>
                             {lines.length === 0 ? (
                                 <dd className="type-caption text-surface-tertiary">
@@ -106,7 +106,7 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
                             className="type-caption text-surface-primary"
                             key={layer}
                         >
-                            {roleInspectorLayerLabels[layer]} should be{' '}
+                            {roleLayerLabels[layer]} should be{' '}
                             {flag.intendedRoles[layer]}
                         </span>
                     ))}
