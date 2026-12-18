@@ -451,7 +451,7 @@
                         {
                             "file": "SafeLcSuccess.dc.html",
                             "title": "#49 Executed — SUCCESS",
-                            "note": "REFERENCE\nkofi-mensah.eth executed the 2,500 USDC transfer to lenaweber.eth with 3 of 3 approvals\n(kofi-mensah.eth, nadia.eth, lenaweber.eth). It went through.\n\nNOW\nThe NCS-12 row is tagged \"Executed\" and opens on its details.\n• Executed by, Total actions, Transaction and Executed on.\n• The transfer action card below. No approval card.\n\nRECOMMENDED\nKeep as is."
+                            "note": "REFERENCE\nkofi-mensah.eth executed the 2,500 USDC transfer to lenaweber.eth with 3 of 3 approvals\n(kofi-mensah.eth, nadia.eth, lenaweber.eth). It went through.\n\nNOW\nThe NCS-12 row is tagged \"Executed\" and opens on its details.\n• Executed by, Total actions, Transaction and Executed on.\n• The transfer action card below. No approval card.\n\nRECOMMENDED\nReview what an executed transaction shows. Who approved it is gone (no approval card, no audit log), and some owners may want it."
                         },
                         {
                             "file": "SafeLcOutside.dc.html",
@@ -837,7 +837,7 @@
                         {
                             "file": "SafeLcProposedSuccess.dc.html",
                             "title": "#49 Executed — SUCCESS",
-                            "note": "REFERENCE\nkofi-mensah.eth executed the 2,500 USDC transfer to lenaweber.eth with 3 of 3 approvals\n(kofi-mensah.eth, nadia.eth, lenaweber.eth). It went through.\n\nNOW\nThe NCS-12 row is tagged \"Executed\" and opens on its details.\n• Executed by, Total actions, Transaction and Executed on.\n• The transfer action card below. No approval card.\n\nRECOMMENDED\nKeep as is.",
+                            "note": "REFERENCE\nkofi-mensah.eth executed the 2,500 USDC transfer to lenaweber.eth with 3 of 3 approvals\n(kofi-mensah.eth, nadia.eth, lenaweber.eth). It went through.\n\nNOW\nThe NCS-12 row is tagged \"Executed\" and opens on its details.\n• Executed by, Total actions, Transaction and Executed on.\n• The transfer action card below. No approval card.\n\nRECOMMENDED\nReview what an executed transaction shows. Who approved it is gone (no approval card, no audit log), and some owners may want it.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
