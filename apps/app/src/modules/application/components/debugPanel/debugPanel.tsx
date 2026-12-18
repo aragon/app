@@ -16,14 +16,26 @@ import {
     useSpacingOverlay,
 } from '../../hooks/useSpacingOverlay';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
+import { tokenPreviewUtils } from '../../utils/tokenPreviewUtils';
 import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
 import { SpacingOverlayLazy } from '../spacingOverlay/lazySpacingOverlay';
 import { DebugPanelControl } from './debugPanelControl';
 import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
 
-// Name of the Spacing select of useTokenPreview.
-const spacingPreviewControlName = 'tokenPreview:spacing';
+// Rank of the toggles that lead their group, ahead of every other control.
+const toggleRank: Record<string, number> = {
+    [roleInspectorControlName]: -2,
+    [spacingOverlayControlName]: -1,
+};
+
+// Feature flags left out of the panel: the panel's own flag, and the flags of the token modes, whose pickers under
+// "Design system" already show and switch what the page renders (the flags set the default of an environment, changed in
+// the CMS).
+const hiddenFlags = new Set<string>([
+    'debugPanel',
+    ...tokenPreviewUtils.axes.map(({ featureFlag }) => featureFlag),
+]);
 
 const groupOrder: Record<string, number> = {
     Global: 0,
@@ -54,8 +66,7 @@ export const DebugPanel: React.FC = () => {
         });
 
         featureFlagsSnapshot.forEach((flag) => {
-            // Don't show debugPanel flag in the debug panel itself
-            if (flag.key === 'debugPanel') {
+            if (hiddenFlags.has(flag.key)) {
                 return;
             }
 
@@ -106,25 +117,24 @@ export const DebugPanel: React.FC = () => {
                 {groupedControls[group]
                     ?.map((control, index) => ({
                         control,
-                        // "Show roles" leads its group; "Show spacing" follows the Spacing preview it visualises.
-                        rank:
-                            control.name === roleInspectorControlName
-                                ? -1
-                                : control.name === spacingOverlayControlName
-                                  ? (groupedControls[group]?.findIndex(
-                                        ({ name }) =>
-                                            name === spacingPreviewControlName,
-                                    ) ?? index) + 0.5
-                                  : index,
+                        // The two toggles lead their group: "Show roles", then "Show spacing".
+                        rank: toggleRank[control.name] ?? index,
                     }))
                     .toSorted((left, right) => left.rank - right.rank)
-                    .map(({ control }) => control)
-                    .map((control) => (
+                    .map(({ control }, index, sorted) => (
                         <Fragment key={control.name}>
                             <DebugPanelControl control={control} />
-                            {control.name === roleInspectorControlName && (
-                                <RoleFlagList />
-                            )}
+                            {/* The role flags follow the toggles. */}
+                            {control.name === roleInspectorControlName &&
+                                sorted[index + 1]?.control.name !==
+                                    spacingOverlayControlName && (
+                                    <RoleFlagList />
+                                )}
+                            {control.name === spacingOverlayControlName &&
+                                sorted[index - 1]?.control.name ===
+                                    roleInspectorControlName && (
+                                    <RoleFlagList />
+                                )}
                         </Fragment>
                     ))}
             </div>
