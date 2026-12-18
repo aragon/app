@@ -1533,8 +1533,8 @@ Re-renders its child function on an interval, passing the current time.
 
 **References**
 
-- `kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32`
-- `kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:27`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1`
 
 ### SegmentedControl.Root
 
@@ -1544,8 +1544,8 @@ Re-renders its child function on an interval, passing the current time.
 
 **References**
 
-- `kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:76`
-- `kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:83`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
 
 ### SmartContractFunctionDataListItem.Skeleton
 
@@ -2273,12 +2273,12 @@ ProposalVotingProgress: progress-indicator sub-compound (ProposalVotingProgress.
 **Usage notes**
 
 - Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.
-- `SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width.
-- Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to switch views, and a `Switch` for an on/off setting.
+- `SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width, and every item is either an icon or a text, never both.
+- A form input like `Switch` and `RadioGroup`: it takes a `label`, `helpText` and a `name`. Use a `RadioGroup` for options that need a description, `Tabs` to switch views, and a `Switch` for an on/off setting.
 
 **References**
 
-- `kit:src/core/components/segmentedControl/index.ts:15`
+- `kit:src/core/components/forms/segmentedControl/index.ts:15`
 
 ### SmartContractFunctionDataListItem
 

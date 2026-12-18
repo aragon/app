@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { IconType } from '../../icon';
+import { IconType } from '../../../icon';
 import { SegmentedControl } from '..';
 import type { ISegmentedControlRootProps } from './segmentedControlRoot';
 
@@ -10,9 +10,9 @@ describe('<SegmentedControl.Root /> component', () => {
 
         return (
             <SegmentedControl.Root {...completeProps}>
-                <SegmentedControl.Item icon={IconType.MONITOR} iconOnly={true} label="Match device" value="system" />
-                <SegmentedControl.Item icon={IconType.SUN} iconOnly={true} label="Light" value="light" />
-                <SegmentedControl.Item icon={IconType.MOON} iconOnly={true} label="Dark" value="dark" />
+                <SegmentedControl.Item icon={IconType.MONITOR} label="Match device" value="system" />
+                <SegmentedControl.Item icon={IconType.SUN} label="Light" value="light" />
+                <SegmentedControl.Item icon={IconType.MOON} label="Dark" value="dark" />
             </SegmentedControl.Root>
         );
     };
@@ -97,6 +97,30 @@ describe('<SegmentedControl.Root /> component', () => {
         expect(onChange).toHaveBeenCalledWith('30d');
     });
 
+    it('names the group with its label and shows the help text', () => {
+        render(
+            <SegmentedControl.Root helpText="How vote totals show" label="Voting display">
+                <SegmentedControl.Item label="Percent" value="percent" />
+                <SegmentedControl.Item label="Tokens" value="tokens" />
+            </SegmentedControl.Root>,
+        );
+        expect(screen.getByRole('radiogroup', { name: 'Voting display' })).toBeInTheDocument();
+        expect(screen.getByText('How vote totals show')).toBeInTheDocument();
+    });
+
+    it('submits the selected value with its name', () => {
+        render(
+            <form aria-label="Settings">
+                <SegmentedControl.Root aria-label="Range" defaultValue="30d" name="range">
+                    <SegmentedControl.Item label="7D" value="7d" />
+                    <SegmentedControl.Item label="30D" value="30d" />
+                </SegmentedControl.Root>
+            </form>,
+        );
+        const form = screen.getByRole('form', { name: 'Settings' }) as HTMLFormElement;
+        expect(new FormData(form).get('range')).toBe('30d');
+    });
+
     it('warns the developer when it has fewer than 2 items', () => {
         const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
         render(
@@ -108,15 +132,15 @@ describe('<SegmentedControl.Root /> component', () => {
         warn.mockRestore();
     });
 
-    it('warns the developer when icon-only and text items are mixed', () => {
+    it('warns the developer when icon and text items are mixed', () => {
         const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
         render(
             <SegmentedControl.Root aria-label="Mixed">
-                <SegmentedControl.Item icon={IconType.SUN} iconOnly={true} label="Light" value="light" />
+                <SegmentedControl.Item icon={IconType.SUN} label="Light" value="light" />
                 <SegmentedControl.Item label="Dark" value="dark" />
             </SegmentedControl.Root>,
         );
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining('mixes icon-only items'));
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('mixes icon items'));
         warn.mockRestore();
     });
 });

@@ -1,12 +1,15 @@
 import { RadioGroup } from '@radix-ui/react-radio-group';
 import classNames from 'classnames';
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { useRandomId } from '../../../../hooks';
+import { type IInputContainerBaseProps, InputContainer } from '../../inputContainer';
 
 export interface ISegmentedControlRootBaseProps
-    extends Omit<
-        ComponentProps<'div'>,
-        'onChange' | 'defaultValue' | 'ref' | 'dir' | 'children' | 'aria-label' | 'aria-labelledby'
-    > {
+    extends Pick<IInputContainerBaseProps, 'alert' | 'helpText' | 'isOptional'>,
+        Omit<
+            ComponentProps<'div'>,
+            'onChange' | 'defaultValue' | 'ref' | 'dir' | 'children' | 'aria-label' | 'aria-labelledby'
+        > {
     /**
      * Value of the selected item. Use with `onChange` to control the component.
      */
@@ -37,11 +40,26 @@ export interface ISegmentedControlRootBaseProps
 }
 
 /**
- * The control needs a name for assistive technology: a visible label it points to with `aria-labelledby`, or an
- * `aria-label`.
+ * The control needs a name: a `label` shown above it, a visible label elsewhere that `aria-labelledby` points to, or
+ * an `aria-label`.
  */
 export type ISegmentedControlRootProps = ISegmentedControlRootBaseProps &
-    ({ 'aria-label': string; 'aria-labelledby'?: never } | { 'aria-label'?: never; 'aria-labelledby': string });
+    (
+        | { label: string; 'aria-label'?: never; 'aria-labelledby'?: never }
+        | { label?: never; 'aria-label': string; 'aria-labelledby'?: never }
+        | { label?: never; 'aria-label'?: never; 'aria-labelledby': string }
+    );
+
+interface IKnobPosition {
+    /**
+     * Index of the selected item, -1 when no item has the current value.
+     */
+    index: number;
+    /**
+     * Number of items.
+     */
+    count: number;
+}
 
 const minItems = 2;
 const maxItems = 5;
@@ -62,19 +80,24 @@ const warnOnce = (message: string) => {
     console.warn(message);
 };
 
-interface IKnobPosition {
-    /**
-     * Index of the selected item, -1 when no item has the current value.
-     */
-    index: number;
-    /**
-     * Number of items.
-     */
-    count: number;
-}
-
 export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props) => {
-    const { value, defaultValue, onChange, disabled = false, name, className, children, ...otherProps } = props;
+    const {
+        value,
+        defaultValue,
+        onChange,
+        disabled = false,
+        name,
+        label,
+        helpText,
+        isOptional,
+        alert,
+        id,
+        className,
+        children,
+        ...otherProps
+    } = props;
+
+    const randomId = useRandomId(id);
 
     const itemsRef = useRef<HTMLDivElement>(null);
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -104,10 +127,10 @@ export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props
             );
         }
 
-        const iconOnlyCount = radios.filter((radio) => radio.dataset.iconOnly != null).length;
+        const iconCount = radios.filter((radio) => radio.dataset.icon != null).length;
 
-        if (iconOnlyCount > 0 && iconOnlyCount < count) {
-            warnOnce('SegmentedControl: it mixes icon-only items with text items. Make every item icon-only, or none.');
+        if (iconCount > 0 && iconCount < count) {
+            warnOnce('SegmentedControl: it mixes icon items with text items. Make every item an icon, or none.');
         }
     });
 
@@ -116,45 +139,56 @@ export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props
         onChange?.(newValue);
     };
 
+    // The track, padding and knob match the Switch.
     const trackClassNames = classNames(
-        // biome-ignore lint/plugin/noPrimitiveSpacing: the track around its knob, matching the height of the Switch
-        'inline-flex rounded-round border border-surface-default-switch p-0.75 shadow-raised',
+        'inline-flex self-start rounded-round border border-surface-default-switch p-inset-tight--fixed-4 shadow-raised',
         { 'bg-surface-default': !disabled },
         { 'bg-surface-disabled': disabled },
-        className,
     );
 
+    // The knob carries the selected label, so it takes the fill the primary button pairs with `accent-inverse` text.
     const knobClassNames = classNames(
         'pointer-events-none absolute inset-y-0 left-0 rounded-round transition-motion will-change-transform',
-        // The knob carries the selected label, so it takes the fill the primary button pairs with `accent-inverse` text.
         { 'bg-accent-default': !disabled },
         { 'bg-(--guk-icon-surface-secondary)': disabled },
     );
 
     return (
-        <RadioGroup
-            className={trackClassNames}
-            disabled={disabled}
-            loop={true}
-            name={name}
-            onValueChange={handleValueChange}
-            orientation="horizontal"
-            value={currentValue}
-            {...otherProps}
+        <InputContainer
+            alert={alert}
+            className={className}
+            helpText={helpText}
+            id={randomId}
+            isOptional={isOptional}
+            label={label}
+            useCustomWrapper={true}
         >
-            <div className="relative grid auto-cols-fr grid-flow-col" ref={itemsRef}>
-                {knobPosition != null && knobPosition.index >= 0 && (
-                    <span
-                        aria-hidden={true}
-                        className={knobClassNames}
-                        style={{
-                            width: `${100 / knobPosition.count}%`,
-                            transform: `translateX(${knobPosition.index * 100}%)`,
-                        }}
-                    />
-                )}
-                {children}
-            </div>
-        </RadioGroup>
+            <RadioGroup
+                aria-label={label}
+                className={trackClassNames}
+                disabled={disabled}
+                id={randomId}
+                loop={true}
+                name={name}
+                onValueChange={handleValueChange}
+                orientation="horizontal"
+                value={currentValue}
+                {...otherProps}
+            >
+                <div className="relative grid auto-cols-fr grid-flow-col" ref={itemsRef}>
+                    {knobPosition != null && knobPosition.index >= 0 && (
+                        <span
+                            aria-hidden={true}
+                            className={knobClassNames}
+                            style={{
+                                width: `${100 / knobPosition.count}%`,
+                                transform: `translateX(${knobPosition.index * 100}%)`,
+                            }}
+                        />
+                    )}
+                    {children}
+                </div>
+            </RadioGroup>
+        </InputContainer>
     );
 };

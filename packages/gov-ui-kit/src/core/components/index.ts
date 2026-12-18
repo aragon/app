@@ -22,7 +22,6 @@ export * from './illustrations';
 export * from './link';
 export * from './progress';
 export * from './rerender';
-export * from './segmentedControl';
 export * from './spinner';
 export * from './states';
 export * from './tabs';

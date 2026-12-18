@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "b026912cbb9b07df5a74e4364f31fb41863422d2cdbf93c5a3bd848afd48076a",
+            "sha256": "52a6a26831c2217bee8955c4b439eac751358d307e184e064851658b1cded561",
             "totalRecords": 447,
             "entryCount": 156,
             "uiEntryCount": 149,
@@ -3120,13 +3120,13 @@
             "keyProps": [],
             "usageNotes": [
                 "Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.",
-                "`SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width.",
-                "Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to switch views, and a `Switch` for an on/off setting."
+                "`SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width, and every item is either an icon or a text, never both.",
+                "A form input like `Switch` and `RadioGroup`: it takes a `label`, `helpText` and a `name`. Use a `RadioGroup` for options that need a description, `Tabs` to switch views, and a `Switch` for an on/off setting."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/segmentedControl/index.ts:15",
+                "source": "kit:src/core/components/forms/segmentedControl/index.ts:15",
                 "stories": []
             }
         },
@@ -3146,9 +3146,9 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32",
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:27",
                 "stories": [
-                    "kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
                 ]
             }
         },
@@ -3168,9 +3168,9 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:76",
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:83",
                 "stories": [
-                    "kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
                 ]
             }
         },

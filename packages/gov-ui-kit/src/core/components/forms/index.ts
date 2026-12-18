@@ -13,6 +13,7 @@ export * from './inputTime';
 export * from './radio';
 export * from './radioCard';
 export * from './radioGroup';
+export * from './segmentedControl';
 export * from './switch';
 export * from './textArea';
 export * from './textAreaRichText';
