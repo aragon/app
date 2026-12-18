@@ -6,9 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "f9e9d7614591b61fa64245455544314d282cd2d4",
+            "commit": "23d04ca05d6cc3cb2ca6a01c4c24b2fc2ac755af",
             "dirty": [
                 "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControl.tsx",
+                "packages/gov-ui-kit/src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx",
                 "packages/gov-ui-kit/src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx"
             ],
             "sourceVersion": "4.1.0",
@@ -3911,7 +3912,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "d0904af871ffb5ed317dcc75e69dabc67e8295f3333032dc33220800854b9db4"
+                "sha256": "e8666e2d8e2c7ff0a624dc40b9097d3f0e85431493c172e5990effb1ffd007cc"
             },
             "props": [],
             "stories": [],
@@ -21328,7 +21329,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx",
                 "line": 7,
-                "sha256": "7ae703675c97f81025a060e04fcf5681c79009c11e99e2b462644b01471b5e20"
+                "sha256": "d64a9dbbbfe8fd79959696883cbf4039bdb7c7212f09809abde584496e3c63ba"
             },
             "props": [],
             "stories": [
@@ -21336,7 +21337,7 @@
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx",
                     "line": 1,
-                    "sha256": "335fc58150cefd3858a6fc9f49bd7e4c2ba9d09cadcf20bd623fd8eba62fa660"
+                    "sha256": "b6c703a5a02ad86e38e5bfd6a268b61bd63c4c0cbe3f5d60fd5324cf82413c8d"
                 }
             ],
             "tests": [
@@ -21387,7 +21388,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControl.tsx",
                 "line": 15,
-                "sha256": "15269e8eafd9beb8943ac940eca49809e82be59d61c8f123dfef981098e1fa34"
+                "sha256": "36d7c2d5d5bb610a07d84afe456aa8c4ee1178a9cc7dcbb445be0e4006e4f94a"
             },
             "props": [],
             "stories": [
@@ -29074,14 +29075,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControl.tsx",
                 "line": 75,
-                "sha256": "15269e8eafd9beb8943ac940eca49809e82be59d61c8f123dfef981098e1fa34"
+                "sha256": "36d7c2d5d5bb610a07d84afe456aa8c4ee1178a9cc7dcbb445be0e4006e4f94a"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControl/segmentedControl.tsx",
                     "line": 15,
-                    "sha256": "15269e8eafd9beb8943ac940eca49809e82be59d61c8f123dfef981098e1fa34"
+                    "sha256": "36d7c2d5d5bb610a07d84afe456aa8c4ee1178a9cc7dcbb445be0e4006e4f94a"
                 }
             ],
             "stories": [
@@ -29146,14 +29147,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx",
                 "line": 31,
-                "sha256": "7ae703675c97f81025a060e04fcf5681c79009c11e99e2b462644b01471b5e20"
+                "sha256": "d64a9dbbbfe8fd79959696883cbf4039bdb7c7212f09809abde584496e3c63ba"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx",
                     "line": 7,
-                    "sha256": "7ae703675c97f81025a060e04fcf5681c79009c11e99e2b462644b01471b5e20"
+                    "sha256": "d64a9dbbbfe8fd79959696883cbf4039bdb7c7212f09809abde584496e3c63ba"
                 }
             ],
             "stories": [
@@ -29161,7 +29162,7 @@
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx",
                     "line": 1,
-                    "sha256": "335fc58150cefd3858a6fc9f49bd7e4c2ba9d09cadcf20bd623fd8eba62fa660"
+                    "sha256": "b6c703a5a02ad86e38e5bfd6a268b61bd63c4c0cbe3f5d60fd5324cf82413c8d"
                 }
             ],
             "tests": [

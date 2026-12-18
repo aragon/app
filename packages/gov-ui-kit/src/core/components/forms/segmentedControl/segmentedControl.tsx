@@ -161,7 +161,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, ISegmentedControlProp
                 value={currentValue}
                 {...otherProps}
             >
-                <div className="relative grid auto-cols-fr grid-flow-col" ref={itemsRef}>
+                <div className="relative grid auto-cols-fr grid-flow-col items-center" ref={itemsRef}>
                     {knobPosition != null && knobPosition.index >= 0 && (
                         <span
                             aria-hidden={true}
