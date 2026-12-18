@@ -1,4 +1,3 @@
-import simpleSioSpacing from '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/source/modes/spacing.simple-sio.tokens.json';
 import simpleSioUpdatedSpacing from '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/source/modes/spacing.simple-sio-updated.tokens.json';
 
 type TokenGroup = Record<string, unknown>;
@@ -16,20 +15,19 @@ const extensionKey = 'org.aragon.sio';
 
 /**
  * The spacing names of the kit and the app mapped to the steps of the design review's spacing model (`gap-md`,
- * `inset-lg`, `layout-region`), per dimension, as the "Sio – Normal" and "Sio – Updated" spacing previews record them.
+ * `inset-lg`, `layout-region`), per dimension, as the Sio spacing preview records them.
  * A step has one value on any axis, so one name can map to two steps (`inset-item`: x `inset-lg`, y `inset-md`).
  */
 class SpacingStepUtils {
     /**
-     * Values of `data-spacing` under which the steps apply: "Sio – Normal" first, then "Sio – Updated".
+     * Values of `data-spacing` under which the steps apply: the Sio spacing preview.
      */
-    previewModes = ['simple-sio', 'simple-sio-updated'];
+    previewModes = ['simple-sio-updated'];
 
     private readonly stepsByMode: Map<string, StepsByName>;
 
     constructor(
         sources: Record<string, TokenGroup> = {
-            'simple-sio': simpleSioSpacing as TokenGroup,
             'simple-sio-updated': simpleSioUpdatedSpacing as TokenGroup,
         },
     ) {
@@ -42,7 +40,7 @@ class SpacingStepUtils {
     }
 
     /**
-     * Returns the step a spacing name maps to in the active preview mode ("Sio – Normal" outside both) on one
+     * Returns the step a spacing name maps to in the Sio spacing preview (also read outside it) on one
      * dimension; without a dimension, its only step or its steps joined (`inset-lg / inset-md`). Undefined for a name
      * or dimension the model leaves alone (control heights).
      */

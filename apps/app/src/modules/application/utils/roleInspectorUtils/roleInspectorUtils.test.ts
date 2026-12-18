@@ -217,7 +217,7 @@ describe('roleInspector utils', () => {
         });
 
         it('records the element, the page, the viewport, the preview modes and the roles', () => {
-            document.documentElement.dataset.typography = 'next';
+            document.documentElement.dataset.typography = 'next-v3-sio';
             document.body.innerHTML =
                 '<div class="type-body"><p id="target" class="bg-surface-primary px-inset-item">  Some   text </p></div>';
             const element = document.getElementById('target') as HTMLElement;
@@ -239,7 +239,7 @@ describe('roleInspector utils', () => {
                     viewportWidth: window.innerWidth,
                     previewModes: {
                         theme: 'today',
-                        typography: 'next',
+                        typography: 'next-v3-sio',
                         spacing: 'today',
                     },
                     currentRoles: {

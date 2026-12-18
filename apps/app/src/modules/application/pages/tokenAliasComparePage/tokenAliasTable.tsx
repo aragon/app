@@ -69,7 +69,7 @@ export const TokenAliasTable: React.FC<ITokenAliasTableProps> = (props) => {
     const { modes, rows, usage, scannedFiles } = props;
 
     const defaultBaseline =
-        modes.find(({ name }) => name === 'next-v2')?.name ?? modes[0].name;
+        modes.find(({ name }) => name === 'next-v3-sio')?.name ?? modes[0].name;
 
     const [baseline, setBaseline] = useState(defaultBaseline);
     // The light modes by default: a dark column differs from a light baseline in every row.

@@ -4,18 +4,13 @@
         "title": "Colour theme",
         "icon": "paintbrush",
         "modes": [
-            "next",
-            "dark",
-            "next-v2",
-            "dark-v2",
             "next-v3-sio",
             "dark-v3-sio"
         ],
         "labels": {
-            "next-v2": "Next v2",
-            "dark-v2": "Dark v2",
-            "next-v3-sio": "Next v3 sio",
-            "dark-v3-sio": "Dark v3 sio"
+            "today": "Current",
+            "next-v3-sio": "Sio – Light",
+            "dark-v3-sio": "Sio – Dark"
         }
     },
     {
@@ -23,13 +18,11 @@
         "title": "Typography",
         "icon": "paragraph",
         "modes": [
-            "next",
-            "next-v2",
             "next-v3-sio"
         ],
         "labels": {
-            "next-v2": "Next v2",
-            "next-v3-sio": "Next v3 sio"
+            "today": "Current",
+            "next-v3-sio": "Sio"
         }
     },
     {
@@ -37,18 +30,11 @@
         "title": "Spacing",
         "icon": "grow",
         "modes": [
-            "new",
-            "looser",
-            "compact",
-            "simple-sio",
             "simple-sio-updated"
         ],
         "labels": {
-            "new": "Next – Normal",
-            "looser": "Next – Loose",
-            "compact": "Next – Compact",
-            "simple-sio": "Sio – Normal",
-            "simple-sio-updated": "Sio – Updated"
+            "today": "Current",
+            "simple-sio-updated": "Sio"
         }
     }
 ]

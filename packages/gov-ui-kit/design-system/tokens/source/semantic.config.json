@@ -40,37 +40,12 @@
     },
     "preview": {
         "colors.css": {
-            ":root[data-theme=\"next\"], [data-theme=\"next\"]": [
-                "modes/palette.tokens.json",
-                "modes/primitives.next.tokens.json",
-                "modes/shadows.tokens.json",
-                "modes/semantic.next.tokens.json"
-            ],
-            ":root[data-theme=\"dark\"], [data-theme=\"dark\"]": [
-                "modes/palette.tokens.json",
-                "modes/shadows.tokens.json",
-                "modes/semantic.dark.tokens.json"
-            ],
-            ":root[data-theme=\"next-v2\"], [data-theme=\"next-v2\"]": [
-                "modes/palette.tokens.json",
-                "modes/primitives.next.tokens.json",
-                "modes/shadows.tokens.json",
-                "modes/semantic.next.tokens.json",
-                "modes/semantic.next-v2.tokens.json"
-            ],
-            ":root[data-theme=\"dark-v2\"], [data-theme=\"dark-v2\"]": [
-                "modes/palette.tokens.json",
-                "modes/shadows.tokens.json",
-                "modes/semantic.dark.tokens.json",
-                "modes/semantic.dark-v2.tokens.json"
-            ],
             ":root[data-theme=\"dark-v3-sio\"], [data-theme=\"dark-v3-sio\"]": [
                 "modes/palette.tokens.json",
                 "modes/shadows.tokens.json",
                 "modes/shadows.dark-v3-sio.tokens.json",
                 "modes/radius.next-v3-sio.tokens.json",
                 "modes/semantic.dark.tokens.json",
-                "modes/semantic.dark-v2.tokens.json",
                 "modes/semantic.dark-v3-sio.tokens.json"
             ],
             ":root[data-theme=\"next-v3-sio\"], [data-theme=\"next-v3-sio\"]": [

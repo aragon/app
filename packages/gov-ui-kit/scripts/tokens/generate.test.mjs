@@ -26,6 +26,25 @@ const mutated = (context, file, change) => {
     return dir;
 };
 
+// A scratch copy of the source with a preview mode added: its documents written to `modes/`, its selector (or the
+// selector inside an at-rule) mapped to `entries` in the `preview` of `<layer>.config.json`.
+const withMode = (context, layer, { documents = {}, previews }) => {
+    const dir = mutated(context, `${layer}.config.json`, (config) => {
+        const [file] = Object.keys(config.preview);
+        for (const [selector, entries, atRule] of previews) {
+            if (atRule) {
+                config.preview[file][atRule] ??= {};
+            }
+            const target = atRule ? config.preview[file][atRule] : config.preview[file];
+            target[selector] = entries;
+        }
+    });
+    for (const [name, document] of Object.entries(documents)) {
+        writeFileSync(join(dir, 'modes', name), `${JSON.stringify(document, null, 4)}\n`);
+    }
+    return dir;
+};
+
 test('the files on disk are what the source generates, and generation is deterministic', () => {
     const files = generate();
     assert.deepEqual(staleFiles(files), []);
@@ -285,21 +304,31 @@ const previewModes = (dir, file = 'colors') =>
                 .matchAll(/\n(\S[^{\n]*) \{\n([^}]*)\}/g),
         ].map(([, selector, body]) => [selector, body.trim().split(/\n\s*/)]),
     );
-const NEXT = ':root[data-theme="next"], [data-theme="next"]';
-const NEXT_V2 = ':root[data-theme="next-v2"], [data-theme="next-v2"]';
 const NEXT_V3_SIO = ':root[data-theme="next-v3-sio"], [data-theme="next-v3-sio"]';
-const NEXT_TYPOGRAPHY = ':root[data-typography="next"], [data-typography="next"]';
+const TEST_TYPOGRAPHY = ':root[data-typography="test"], [data-typography="test"]';
 
 test('in a mode, an exception follows its role by the rule, and a CSS line is written as is', (context) => {
-    const dir = mutated(context, 'modes/typography.next.tokens.json', ({ type }) => {
-        type.role.caption.base.$value.fontSize = '{font.size.5xl}';
+    const dir = withMode(context, 'typography', {
+        previews: [
+            [
+                TEST_TYPOGRAPHY,
+                [
+                    'modes/typography.next.tokens.json',
+                    { 'type.exception.*--*': 'type.role.$1' },
+                    '--guk-type-numeric: tabular-nums;',
+                ],
+            ],
+        ],
     });
+    const json = JSON.parse(readFileSync(join(dir, 'modes/typography.next.tokens.json'), 'utf8'));
+    json.type.role.caption.base.$value.fontSize = '{font.size.5xl}';
+    writeFileSync(join(dir, 'modes/typography.next.tokens.json'), JSON.stringify(json));
     // The kit's exceptions and the app's alike.
     const exceptions = ['typography', 'app'].flatMap((layer) =>
         Object.keys(JSON.parse(readFileSync(join(sourceDir, `${layer}.tokens.json`), 'utf8')).type.exception),
     );
     const captions = ['caption', ...exceptions.filter((name) => name.startsWith('caption--'))];
-    const lines = previewModes(dir, 'typography')[NEXT_TYPOGRAPHY];
+    const lines = previewModes(dir, 'typography')[TEST_TYPOGRAPHY];
     assert.deepEqual(
         lines.filter((line) => /^--guk-type-font-size-caption(--|:)/.test(line)).sort(),
         captions.map((name) => `--guk-type-font-size-${name}: 3rem;`).sort(),
@@ -307,36 +336,29 @@ test('in a mode, an exception follows its role by the rule, and a CSS line is wr
     assert.equal(lines.at(-1), '--guk-type-numeric: tabular-nums;');
 });
 
-test('a mode override adds exactly its declaration to its mode in the preview', (context) => {
+test('a mode override adds exactly its declaration to every mode built on its document', (context) => {
     const dir = mutated(context, 'modes/semantic.next.tokens.json', ({ semantic }) => {
         semantic.bg.surface.primary.$value = { colorSpace: 'srgb', components: [0x11 / 255, 0x22 / 255, 0x33 / 255] };
     });
     const before = previewModes();
     const after = previewModes(dir);
+    // Sio – Light is the Next documents with its own overrides on top, so it takes the change; Sio – Dark stays the same.
     assert.deepEqual(
-        after[NEXT].filter((line) => !before[NEXT].includes(line)),
+        after[NEXT_V3_SIO].filter((line) => !before[NEXT_V3_SIO].includes(line)),
         ['--guk-bg-surface-primary: #112233;'],
     );
-    assert.equal(after[NEXT].length, before[NEXT].length + 1);
-    // Next v2 and Next v3 sio are Next with their own overrides on top, so they inherit the change; every other mode
-    // stays the same.
-    for (const mode of [NEXT_V2, NEXT_V3_SIO]) {
-        assert.deepEqual(
-            after[mode].filter((line) => !before[mode].includes(line)),
-            ['--guk-bg-surface-primary: #112233;'],
-        );
-    }
-    const inheriting = { [NEXT]: [], [NEXT_V2]: [], [NEXT_V3_SIO]: [] };
+    assert.equal(after[NEXT_V3_SIO].length, before[NEXT_V3_SIO].length + 1);
+    const inheriting = { [NEXT_V3_SIO]: [] };
     assert.deepEqual({ ...after, ...inheriting }, { ...before, ...inheriting });
 });
 
 test('a token a mode leaves at its default value is not written', (context) => {
     const { color } = JSON.parse(readFileSync(join(sourceDir, 'primitives.tokens.json'), 'utf8'));
-    const dir = mutated(context, 'modes/semantic.next.tokens.json', ({ semantic }) => {
+    const dir = mutated(context, 'modes/semantic.next-v3-sio.tokens.json', ({ semantic }) => {
         semantic.text.surface.placeholder.$value = color.neutral['300'].$value;
     });
-    const before = previewModes()[NEXT];
-    const after = previewModes(dir)[NEXT];
+    const before = previewModes()[NEXT_V3_SIO];
+    const after = previewModes(dir)[NEXT_V3_SIO];
     assert.deepEqual(
         before.filter((line) => !after.includes(line)),
         before.filter((line) => line.startsWith('--guk-text-surface-placeholder:')),
@@ -352,73 +374,76 @@ const declarations = (css, selector, atRule) => {
     const body = scope.slice(scope.indexOf(`${selector} {\n`) + selector.length + 3);
     return body.slice(0, body.indexOf('}')).trim().split(/\n\s*/);
 };
+// A spacing mode document setting each `[path, base, md]`; a missing `md` keeps the default.
+const spacingDocument = (values) => {
+    const space = { $type: 'dimension' };
+    for (const [path, base, md] of values) {
+        const node = path.split('.').reduce((group, key) => {
+            group[key] ??= {};
+            return group[key];
+        }, space);
+        node.base = { $value: { value: base, unit: 'px' } };
+        if (md != null) {
+            node.md = { $value: { value: md, unit: 'px' } };
+        }
+    }
+    return { $schema: 'https://www.designtokens.org/schemas/2025.10/format.json', space };
+};
+const SPACING_RULE = {
+    'space.exception.control-*--*': 'space.size.control-$1',
+    'space.exception.*--*': 'space.role.$1',
+};
 
 test('in a mode, an exception the mode document sets keeps its value; the others follow their role', (context) => {
-    const dir = mutated(context, 'modes/spacing.new.tokens.json', ({ space }) => {
-        space.role['gap-related'].base.$value.value = 20;
+    const dir = withMode(context, 'spacing', {
+        documents: {
+            'spacing.test.tokens.json': spacingDocument([
+                ['role.gap-related', 20],
+                ['exception.gap-related--fixed-12', 8, 12],
+            ]),
+        },
+        previews: [[SPACING('test'), ['modes/spacing.test.tokens.json', SPACING_RULE]]],
     });
-    const lines = declarations(spacingPreview(dir), SPACING('new'));
+    const lines = declarations(spacingPreview(dir), SPACING('test'));
     assert(lines.includes('--guk-space-gap-related: 20px;'));
     assert(lines.includes('--guk-space-gap-related--8-12: 20px;'));
-    // gap-related--fixed-12 has its own value in the New document.
+    // gap-related--fixed-12 has its own value in the mode document.
     assert(lines.includes('--guk-space-gap-related--fixed-12: 8px;'));
 });
 
 test('a mode inside an at-rule adds to the same mode outside it and writes only what differs from it', (context) => {
-    const coarse = declarations(spacingPreview(), SPACING('compact'), '@media (pointer: coarse)');
-    const compact = declarations(spacingPreview(), SPACING('compact'));
+    const mode = (coarseHeight) =>
+        withMode(context, 'spacing', {
+            documents: {
+                'spacing.test.tokens.json': spacingDocument([
+                    ['size.control-md.height', 36, 36],
+                    ['size.control-lg.y', 8, 8],
+                ]),
+                'spacing.test.coarse.tokens.json': spacingDocument([
+                    ['size.control-md.height', coarseHeight, 40],
+                    ['size.control-lg.y', 12, 12],
+                ]),
+            },
+            previews: [
+                [SPACING('test'), ['modes/spacing.test.tokens.json', SPACING_RULE]],
+                [SPACING('test'), ['modes/spacing.test.coarse.tokens.json'], '@media (pointer: coarse)'],
+            ],
+        });
+    const css = spacingPreview(mode(40));
+    const coarse = declarations(css, SPACING('test'), '@media (pointer: coarse)');
+    const fine = declarations(css, SPACING('test'));
     assert(coarse.includes('--guk-space-height-control-md: 40px;'));
-    assert(compact.includes('--guk-space-height-control-md: 36px;'));
+    assert(fine.includes('--guk-space-height-control-md: 36px;'));
     // An exception that follows its size follows it inside the at-rule too.
     assert(coarse.includes('--guk-space-y-control-lg--fixed-16: 12px;'));
     assert.deepEqual(
-        coarse.filter((line) => compact.includes(line)),
+        coarse.filter((line) => fine.includes(line)),
         [],
     );
-    const dir = mutated(context, 'modes/spacing.compact.coarse.tokens.json', ({ space }) => {
-        space.size['control-md'].height.base.$value.value = 36;
-    });
-    const after = declarations(spacingPreview(dir), SPACING('compact'), '@media (pointer: coarse)');
+    const after = declarations(spacingPreview(mode(36)), SPACING('test'), '@media (pointer: coarse)');
     assert.deepEqual(
         coarse.filter((line) => !after.includes(line)),
         ['--guk-space-height-control-md: 40px;'],
-    );
-});
-
-test('in looser no spacing value is tighter than the default, in compact none is looser', () => {
-    const files = generate();
-    const values = (lines) =>
-        new Map(
-            lines.map((line) => {
-                const [, name, px] = line.match(/^(--[\w-]+): (\d+)px;$/);
-                return [name, Number(px)];
-            }),
-        );
-    const defaults = values(
-        [cssFile('roles', 'spacing'), resolve(kitRoot, 'design-system/tokens/app/spacing.css')].flatMap((file) =>
-            declarations(files.get(file), '@theme'),
-        ),
-    );
-    const preview = files.get(previewFile('spacing'));
-    // The coarse block writes only what differs from compact; the rest is checked with compact.
-    const blocks = [
-        ['spacing.looser', declarations(preview, SPACING('looser')), (px, def) => px < def],
-        ['spacing.compact', declarations(preview, SPACING('compact')), (px, def) => px > def],
-        [
-            'spacing.compact.coarse',
-            declarations(preview, SPACING('compact'), '@media (pointer: coarse)'),
-            (px, def) => px > def,
-        ],
-    ];
-    const wrongWay = blocks.flatMap(([document, lines, isWrong]) =>
-        [...values(lines)]
-            .filter(([name, px]) => isWrong(px, defaults.get(name)))
-            .map(([name, px]) => `${document}: ${name} is ${px}px, default ${defaults.get(name)}px`),
-    );
-    assert.deepEqual(
-        wrongWay,
-        [],
-        'Set these to their default value in modes/<document>.tokens.json: an exception the document leaves out follows its role or size',
     );
 });
 

@@ -11,7 +11,7 @@ const themeAxis = tokenPreviewUtils.axes.find(
 );
 
 // The default theme: what every user gets on app.aragon.org, without a preview mode.
-const defaultModeLabel = 'Today (live)';
+const defaultModeLabel = 'Current (live)';
 
 const labelOf = (mode: string) =>
     mode === tokenAliasUtils.defaultMode
