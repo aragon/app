@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "sio (13-surfaces.md, 17.12.2026, less rounded after Evan's review): surfaces 12, controls 6, small controls, tags and tooltips 4; nested radii derived as surface minus the gap (gap 4 → 8, 8 → 4, 12 → 0).",
+    "$description": "sio (13-surfaces.md, 17.12.2026, less rounded after Evan's review): surfaces 12, controls 6, small controls and tooltips 4, badges (tags) fully rounded as by default; nested radii derived as surface minus the gap (gap 4 → 8, 8 → 4, 12 → 0).",
     "semantic": {
         "radius": {
             "$type": "dimension",

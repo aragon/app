@@ -8,7 +8,7 @@
     --radius-control: var(--radius-xl);
     --radius-control-sm: var(--radius-lg);
     --radius-tooltip: var(--radius-md);
-    --radius-pill: var(--radius-full);
+    --radius-badge: var(--radius-full);
     --radius-nested-xs: var(--radius-xl);
     --radius-nested-sm: var(--radius-xl);
     --radius-nested-md: var(--radius-xl);

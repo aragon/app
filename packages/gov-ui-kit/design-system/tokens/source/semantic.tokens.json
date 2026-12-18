@@ -1199,9 +1199,9 @@
                 "$value": "{radius.md}",
                 "$description": "Corners of a tooltip."
             },
-            "pill": {
+            "badge": {
                 "$value": "{radius.full}",
-                "$description": "Fully rounded: tags, avatars, badges."
+                "$description": "Corners of a badge: a small label that is not a control, such as a tag. Fully rounded. Circles by nature (avatars, radio, switch, spinner) stay rounded-full outside the roles."
             },
             "nested-xs": {
                 "$value": "{radius.xl}",
