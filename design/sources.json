@@ -2525,6 +2525,14 @@
                 "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
                 "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**"
             ]
+        },
+        "SafePermissionCheckDialog": {
+            "sources": [
+                "apps/app/src/modules/governance/dialogs/permissionCheckDialog/**",
+                "apps/app/src/modules/governance/hooks/usePermissionCheckGuard/**",
+                "apps/app/src/modules/governance/components/permissionsDefinitionList/**",
+                "apps/app/src/plugins/multisigPlugin/hooks/useMultisigPermissionCheckVoteSubmission/**"
+            ]
         }
     }
 }

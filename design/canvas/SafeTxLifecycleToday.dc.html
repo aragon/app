@@ -497,7 +497,7 @@ const dimValues = (w, t) => {
   };
 };
 class Component extends DCLogic {
-  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false };
+  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false, gate: null, gateKind: 'approve' };
   componentDidMount() { this.reset(); }
   componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
@@ -510,8 +510,10 @@ class Component extends DCLogic {
     const signMode = st ? (s.dialog === 'execute' || readiness(w, st) === 'READY_TO_EXECUTE' ? 'execute' : 'approve') : null;
     // a change that happens after the dialog has loaded (the dialog keeps what it read when it opened)
     if (s.afterOpen) s.afterOpen(w);
-    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
-      ...(st ? { signId: st.id, signMode } : {}), signAsReject: false });
+    // PROPOSED (#32): with no wallet connected, the frame opens on what the button does first: connect, then the eligibility check
+    const gated = PROPOSED && !!st && !w.you.connected;
+    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st && !gated, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
+      ...(st ? { signId: st.id, signMode } : {}), signAsReject: false, gate: null }, gated ? () => this.guard(signMode, st.id, () => this.setState({ signOpen: true })) : undefined);
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
   tx(w, id) { return w.txs.find((x) => x.id === id); }
@@ -536,10 +538,25 @@ class Component extends DCLogic {
   }
 
   // ---------------------------------------------------------- your clicks in the app
+  // PROPOSED (#32), as usePermissionCheckGuard does for a vote: a button clicked with no wallet connects one, then the eligibility
+  // check runs ("Checking permissions"); an owner goes on to the dialog, anyone else stops at "Not eligible to …". A connected
+  // owner goes straight on (the check passes at once); a connected wallet that is not an owner has no buttons.
+  guard = (kind, id, go) => {
+    if (!PROPOSED || this.world().you.connected) return go();
+    const who = this.sit().connectAs === 'nonOwner' ? 'dmitri' : 'nadia';
+    this.change((w) => { w.you = { who, connected: true }; }, 'wallet connected: ' + nm(who));
+    this.setState({ gate: 'loading', gateKind: kind, sel: id });
+    setTimeout(() => {
+      if (this.state.gate !== 'loading') return;
+      if (isOwner(this.world(), who)) { this.setState({ gate: null }); go(); } else this.setState({ gate: 'denied', autoRun: false });
+    }, 1200);
+  };
+  gateClose = () => this.setState({ gate: null });
   openSign = (id) => () => {
     const w = this.world();
     const t = this.tx(w, id);
-    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signAsReject: false, signOpen: true, sel: id, autoRun: false });
+    const signMode = readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve';
+    this.guard(signMode, id, () => this.setState({ signId: id, signMode, signAsReject: false, signOpen: true, sel: id, autoRun: false }));
   };
   signClose = () => this.setState({ signOpen: false, autoRun: false });
   signDone = () => {
@@ -556,7 +573,8 @@ class Component extends DCLogic {
     else if (kind === 'executeFailure') this.change((w) => this.mine(w, this.tx(w, id), false, you), nm(you) + ' executes in the app: execute → EXECUTION_PENDING → mined_failure → FAILED');
     else if (kind === 'submitted') this.change((w) => { const t = this.tx(w, id); t.pending = { by: you }; t.appPending = 'pending'; }, nm(you) + ' executes in the app: execute → EXECUTION_PENDING (receipt not read)');
   };
-  openReject = (id) => () => {
+  openReject = (id) => () => this.guard('reject', id, () => this.doReject(id));
+  doReject = (id) => {
     const t = this.tx(this.world(), id);
     // PROPOSED (#44): a rejection of a number is one transaction whoever creates it, so when one is already queued, Reject adds
     // your approval to it; the app today proposes it a second time
@@ -564,7 +582,8 @@ class Component extends DCLogic {
     if (queued) { this.setState({ signId: queued.id, signMode: 'approve', signAsReject: true, signOpen: true, sel: id, autoRun: false }); return; }
     this.setState({ wizard: false, createdOk: false, createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
   };
-  openCreate = () => {
+  openCreate = () => this.guard('create', this.sit().focus, () => this.doCreate());
+  doCreate = () => {
     const w = this.world();
     const t = this.tx(w, this.sit().focus);
     const fst = modelState(w, t);
@@ -938,6 +957,7 @@ class Component extends DCLogic {
       reset: this.reset,
       alert: s.alert || '', signRun: this.state.autoRun && this.state.signOpen, createRun: this.state.autoRun && this.state.createOpen,
       signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
+      gateOpen: !!this.state.gate, gateLoading: this.state.gate === 'loading', gateKind: this.state.gateKind, gateClose: this.gateClose,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
       createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,

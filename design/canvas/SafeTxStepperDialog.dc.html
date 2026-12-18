@@ -119,7 +119,7 @@ body{margin:0}
 //   - alert codelessDelegateCall | unrecognisedDelegateCall (#24, #25): an orange card with the warning and a checkbox that enables
 //     the sign button; on execute to an address with no code it adds that executing now does nothing.
 // Not drawn yet (open in the design): an offer to execute after
-// creating on a Safe that needs one approval, the "Not eligible" gate that should stop a non-owner before this dialog opens.
+// creating on a Safe that needs one approval. The "Not eligible" gate that stops a non-owner before this dialog opens is SafePermissionCheckDialog.
 const COPY = {
   create: { title: 'Create transaction', description: 'To create the transaction, sign the message in your wallet.', submit: 'Create transaction' },
   reject: { title: 'Reject transaction', description: 'To reject the transaction, sign the message in your wallet.', submit: 'Reject transaction' },
