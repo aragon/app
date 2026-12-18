@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { IconType } from '../icon';
-import { SegmentedControl } from './index';
+import { IconType } from '../../icon';
+import { SegmentedControl } from '..';
 import { type ISegmentedControlRootProps, SegmentedControlRoot } from './segmentedControlRoot';
 
 /**
@@ -19,9 +19,8 @@ import { type ISegmentedControlRootProps, SegmentedControlRoot } from './segment
  * for an on/off setting and a `Dropdown` for more than 5 options.
  */
 const meta: Meta<typeof SegmentedControlRoot> = {
-    title: 'Core/Components/SegmentedControl',
+    title: 'Core/SegmentedControl/SegmentedControl.Root',
     component: SegmentedControlRoot,
-    subcomponents: { 'SegmentedControl.Item': SegmentedControl.Item },
 };
 
 type Story = StoryObj<typeof SegmentedControlRoot>;

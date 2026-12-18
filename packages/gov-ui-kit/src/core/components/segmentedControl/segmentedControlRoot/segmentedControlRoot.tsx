@@ -1,9 +1,12 @@
 import { RadioGroup } from '@radix-ui/react-radio-group';
 import classNames from 'classnames';
-import { Children, isValidElement, type ReactNode, useState } from 'react';
-import type { ISegmentedControlItemProps } from './segmentedControlItem';
+import { type ComponentProps, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
-interface ISegmentedControlRootBaseProps {
+export interface ISegmentedControlRootBaseProps
+    extends Omit<
+        ComponentProps<'div'>,
+        'onChange' | 'defaultValue' | 'ref' | 'dir' | 'children' | 'aria-label' | 'aria-labelledby'
+    > {
     /**
      * Value of the selected item. Use with `onChange` to control the component.
      */
@@ -28,11 +31,7 @@ interface ISegmentedControlRootBaseProps {
      */
     name?: string;
     /**
-     * Additional classes for the track.
-     */
-    className?: string;
-    /**
-     * The `SegmentedControl.Item` components, from 2 to 5 of them, as direct children.
+     * The `SegmentedControl.Item` components, from 2 to 5 of them.
      */
     children: ReactNode;
 }
@@ -63,32 +62,54 @@ const warnOnce = (message: string) => {
     console.warn(message);
 };
 
-const getItems = (children: ReactNode) =>
-    Children.toArray(children)
-        .filter((child) => isValidElement<ISegmentedControlItemProps>(child))
-        .map((child) => child.props);
+interface IKnobPosition {
+    /**
+     * Index of the selected item, -1 when no item has the current value.
+     */
+    index: number;
+    /**
+     * Number of items.
+     */
+    count: number;
+}
 
 export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props) => {
     const { value, defaultValue, onChange, disabled = false, name, className, children, ...otherProps } = props;
 
-    const items = getItems(children);
-    const values = items.map((item) => item.value);
+    const itemsRef = useRef<HTMLDivElement>(null);
+    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+    const [knobPosition, setKnobPosition] = useState<IKnobPosition>();
 
-    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? values[0]);
     const currentValue = value ?? uncontrolledValue;
-    const selectedIndex = values.indexOf(currentValue ?? '');
 
-    if (items.length < minItems || items.length > maxItems) {
-        warnOnce(
-            `SegmentedControl: it has ${items.length} items but works with ${minItems} to ${maxItems}. Use a Dropdown or a RadioGroup for more options, and a Switch for an on/off setting.`,
+    // The items are read from the rendered radios, not from `children`, so they may be wrapped in other components.
+    // Runs after every render and only updates the state when the position changes.
+    useLayoutEffect(() => {
+        const radios = Array.from(itemsRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? []);
+
+        if (currentValue == null && radios.length > 0) {
+            setUncontrolledValue(radios[0].value);
+            return;
+        }
+
+        const index = radios.findIndex((radio) => radio.value === currentValue);
+        const count = radios.length;
+        setKnobPosition((previous) =>
+            previous?.index === index && previous.count === count ? previous : { index, count },
         );
-    }
 
-    const iconOnlyCount = items.filter((item) => item.iconOnly && item.icon != null).length;
+        if (count < minItems || count > maxItems) {
+            warnOnce(
+                `SegmentedControl: it has ${count} items but works with ${minItems} to ${maxItems}. Use a Dropdown or a RadioGroup for more options, and a Switch for an on/off setting.`,
+            );
+        }
 
-    if (iconOnlyCount > 0 && iconOnlyCount < items.length) {
-        warnOnce('SegmentedControl: it mixes icon-only items with text items. Make every item icon-only, or none.');
-    }
+        const iconOnlyCount = radios.filter((radio) => radio.dataset.iconOnly != null).length;
+
+        if (iconOnlyCount > 0 && iconOnlyCount < count) {
+            warnOnce('SegmentedControl: it mixes icon-only items with text items. Make every item icon-only, or none.');
+        }
+    });
 
     const handleValueChange = (newValue: string) => {
         setUncontrolledValue(newValue);
@@ -97,14 +118,16 @@ export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props
 
     const trackClassNames = classNames(
         // biome-ignore lint/plugin/noPrimitiveSpacing: the track around its knob, matching the height of the Switch
-        'inline-flex rounded-round border border-surface-default-switch bg-surface-default p-0.75 shadow-raised',
+        'inline-flex rounded-round border border-surface-default-switch p-0.75 shadow-raised',
+        { 'bg-surface-default': !disabled },
         { 'bg-surface-disabled': disabled },
         className,
     );
 
     const knobClassNames = classNames(
         'pointer-events-none absolute inset-y-0 left-0 rounded-round transition-motion will-change-transform',
-        { 'bg-(--guk-icon-accent-primary)': !disabled },
+        // The knob carries the selected label, so it takes the fill the primary button pairs with `accent-inverse` text.
+        { 'bg-accent-default': !disabled },
         { 'bg-(--guk-icon-surface-secondary)': disabled },
     );
 
@@ -119,15 +142,14 @@ export const SegmentedControlRoot: React.FC<ISegmentedControlRootProps> = (props
             value={currentValue}
             {...otherProps}
         >
-            <div className="relative grid auto-cols-fr grid-flow-col">
-                {selectedIndex >= 0 && (
+            <div className="relative grid auto-cols-fr grid-flow-col" ref={itemsRef}>
+                {knobPosition != null && knobPosition.index >= 0 && (
                     <span
                         aria-hidden={true}
                         className={knobClassNames}
-                        data-testid="segmented-control-knob"
                         style={{
-                            width: `${100 / items.length}%`,
-                            transform: `translateX(${selectedIndex * 100}%)`,
+                            width: `${100 / knobPosition.count}%`,
+                            transform: `translateX(${knobPosition.index * 100}%)`,
                         }}
                     />
                 )}

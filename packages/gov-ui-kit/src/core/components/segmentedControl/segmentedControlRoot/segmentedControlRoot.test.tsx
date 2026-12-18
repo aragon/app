@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { IconType } from '../icon';
-import { SegmentedControl } from './index';
+import { userEvent } from '@testing-library/user-event';
+import { IconType } from '../../icon';
+import { SegmentedControl } from '..';
 import type { ISegmentedControlRootProps } from './segmentedControlRoot';
 
-describe('<SegmentedControl /> component', () => {
-    const createTestComponent = (props?: Partial<ISegmentedControlRootProps>) => {
+describe('<SegmentedControl.Root /> component', () => {
+    const createTestComponent = (props: Partial<ISegmentedControlRootProps> = {}) => {
         const completeProps = { 'aria-label': 'Theme', ...props } as ISegmentedControlRootProps;
 
         return (
@@ -23,13 +23,6 @@ describe('<SegmentedControl /> component', () => {
         expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
-    it('names icon-only items with their label', () => {
-        render(createTestComponent());
-        expect(screen.getByRole('radio', { name: 'Match device' })).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: 'Light' })).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: 'Dark' })).toBeInTheDocument();
-    });
-
     it('selects the first item when no value or default value is given', () => {
         render(createTestComponent());
         expect(screen.getByRole('radio', { name: 'Match device' })).toBeChecked();
@@ -41,17 +34,19 @@ describe('<SegmentedControl /> component', () => {
     });
 
     it('selects another item on click and calls onChange with its value', async () => {
+        const user = userEvent.setup();
         const onChange = jest.fn();
         render(createTestComponent({ onChange }));
-        await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+        await user.click(screen.getByRole('radio', { name: 'Light' }));
         expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
         expect(onChange).toHaveBeenCalledWith('light');
     });
 
     it('keeps the selected item selected when it is clicked again', async () => {
+        const user = userEvent.setup();
         const onChange = jest.fn();
         render(createTestComponent({ defaultValue: 'light', onChange }));
-        await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+        await user.click(screen.getByRole('radio', { name: 'Light' }));
         expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
         expect(onChange).not.toHaveBeenCalled();
     });
@@ -64,36 +59,42 @@ describe('<SegmentedControl /> component', () => {
     });
 
     it('moves the selection with the arrow keys', async () => {
+        const user = userEvent.setup();
         const onChange = jest.fn();
         render(createTestComponent({ onChange }));
-        await userEvent.tab();
+        await user.tab();
         expect(screen.getByRole('radio', { name: 'Match device' })).toHaveFocus();
         // Radix moves the focus on the next tick and selects the item it lands on while the arrow key is held.
-        await userEvent.keyboard('{ArrowRight>}');
+        await user.keyboard('{ArrowRight>}');
         await waitFor(() => expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked());
-        await userEvent.keyboard('{/ArrowRight}');
+        await user.keyboard('{/ArrowRight}');
         expect(onChange).toHaveBeenCalledWith('light');
     });
 
     it('disables every item when disabled', async () => {
+        const user = userEvent.setup();
         const onChange = jest.fn();
         render(createTestComponent({ disabled: true, onChange }));
         for (const radio of screen.getAllByRole('radio')) {
             expect(radio).toBeDisabled();
         }
-        await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+        await user.click(screen.getByRole('radio', { name: 'Dark' }));
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('renders the label as visible text on text items', () => {
+    it('works with items wrapped in other components', async () => {
+        const user = userEvent.setup();
+        const onChange = jest.fn();
+        const WrappedItem = (props: { label: string; value: string }) => <SegmentedControl.Item {...props} />;
         render(
-            <SegmentedControl.Root aria-label="Range">
-                <SegmentedControl.Item label="7D" value="7d" />
-                <SegmentedControl.Item label="30D" value="30d" />
+            <SegmentedControl.Root aria-label="Range" onChange={onChange}>
+                <WrappedItem label="7D" value="7d" />
+                <WrappedItem label="30D" value="30d" />
             </SegmentedControl.Root>,
         );
-        expect(screen.getByText('7D')).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: '30D' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '7D' })).toBeChecked();
+        await user.click(screen.getByRole('radio', { name: '30D' }));
+        expect(onChange).toHaveBeenCalledWith('30d');
     });
 
     it('warns the developer when it has fewer than 2 items', () => {

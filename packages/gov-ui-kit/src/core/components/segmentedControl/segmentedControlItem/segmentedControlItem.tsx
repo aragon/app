@@ -1,10 +1,10 @@
 import { RadioGroupItem } from '@radix-ui/react-radio-group';
 import classNames from 'classnames';
-import { forwardRef } from 'react';
-import { Icon, type IconType } from '../icon';
-import { Tooltip } from '../tooltip';
+import { type ComponentProps, forwardRef } from 'react';
+import { Icon, type IconType } from '../../icon';
+import { Tooltip } from '../../tooltip';
 
-export interface ISegmentedControlItemProps {
+export interface ISegmentedControlItemProps extends Omit<ComponentProps<'button'>, 'ref' | 'value' | 'children'> {
     /**
      * Value of the item, passed to the `onChange` callback of `SegmentedControl.Root` when the item is selected.
      */
@@ -22,12 +22,13 @@ export interface ISegmentedControlItemProps {
      * @default false
      */
     iconOnly?: boolean;
-    /**
-     * Additional classes for the item.
-     */
-    className?: string;
 }
 
+/**
+ * One option of a segmented control.
+ *
+ * **NOTE**: The component must be used inside a `SegmentedControl.Root` component.
+ */
 export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedControlItemProps>((props, ref) => {
     const { value, label, icon, iconOnly = false, className, ...otherProps } = props;
 
@@ -59,6 +60,7 @@ export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedCont
         <RadioGroupItem
             aria-label={isIconOnly ? label : undefined}
             className={itemClassNames}
+            data-icon-only={isIconOnly ? '' : undefined}
             ref={ref}
             value={value}
             {...otherProps}

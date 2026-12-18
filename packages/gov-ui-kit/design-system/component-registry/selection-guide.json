@@ -5,8 +5,8 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "2edd8a77f41d1753c4fd83cda5be69fa39b9c451dd8edec1c136cbf75c2235da",
-            "totalRecords": 446,
+            "sha256": "b026912cbb9b07df5a74e4364f31fb41863422d2cdbf93c5a3bd848afd48076a",
+            "totalRecords": 447,
             "entryCount": 156,
             "uiEntryCount": 149,
             "utilityEntryCount": 7,
@@ -3120,16 +3120,14 @@
             "keyProps": [],
             "usageNotes": [
                 "Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.",
-                "`SegmentedControl.Item` components must be direct children of `SegmentedControl.Root`, which reads their values to place the sliding knob.",
+                "`SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width.",
                 "Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to switch views, and a `Switch` for an on/off setting."
             ],
             "constraints": [],
             "composition": [],
             "references": {
                 "source": "kit:src/core/components/segmentedControl/index.ts:15",
-                "stories": [
-                    "kit:src/core/components/segmentedControl/segmentedControl.stories.tsx:1"
-                ]
+                "stories": []
             }
         },
         {
@@ -3148,8 +3146,10 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/segmentedControl/segmentedControlItem.tsx:31",
-                "stories": []
+                "source": "kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32",
+                "stories": [
+                    "kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
+                ]
             }
         },
         {
@@ -3168,8 +3168,10 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/segmentedControl/segmentedControlRoot.tsx:71",
-                "stories": []
+                "source": "kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:76",
+                "stories": [
+                    "kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
+                ]
             }
         },
         {

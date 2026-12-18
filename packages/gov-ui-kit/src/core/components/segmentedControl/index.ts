@@ -7,8 +7,8 @@ import { SegmentedControlRoot } from './segmentedControlRoot';
  * - Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one
  *   item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first
  *   item unless `defaultValue` says otherwise.
- * - `SegmentedControl.Item` components must be direct children of `SegmentedControl.Root`, which reads their values
- *   to place the sliding knob.
+ * - `SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other
+ *   components. Items are equal width.
  * - Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to
  *   switch views, and a `Switch` for an on/off setting.
  */

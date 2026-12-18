@@ -1533,7 +1533,8 @@ Re-renders its child function on an interval, passing the current time.
 
 **References**
 
-- `kit:src/core/components/segmentedControl/segmentedControlItem.tsx:31`
+- `kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32`
+- `kit:src/core/components/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1`
 
 ### SegmentedControl.Root
 
@@ -1543,7 +1544,8 @@ Re-renders its child function on an interval, passing the current time.
 
 **References**
 
-- `kit:src/core/components/segmentedControl/segmentedControlRoot.tsx:71`
+- `kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:76`
+- `kit:src/core/components/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
 
 ### SmartContractFunctionDataListItem.Skeleton
 
@@ -2271,13 +2273,12 @@ ProposalVotingProgress: progress-indicator sub-compound (ProposalVotingProgress.
 **Usage notes**
 
 - Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.
-- `SegmentedControl.Item` components must be direct children of `SegmentedControl.Root`, which reads their values to place the sliding knob.
+- `SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width.
 - Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to switch views, and a `Switch` for an on/off setting.
 
 **References**
 
 - `kit:src/core/components/segmentedControl/index.ts:15`
-- `kit:src/core/components/segmentedControl/segmentedControl.stories.tsx:1`
 
 ### SmartContractFunctionDataListItem
 
