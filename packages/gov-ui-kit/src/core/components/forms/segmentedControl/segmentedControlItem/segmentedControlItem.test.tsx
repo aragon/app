@@ -1,18 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { IconType } from '../../icon';
-import { SegmentedControl } from '../segmentedControl';
-import { type ISegmentedControlItemProps, SegmentedControlItem } from './segmentedControlItem';
+import { IconType } from '../../../icon';
+import { type ISegmentedControlItemProps, SegmentedControl } from '..';
 
-describe('<SegmentedControlItem /> component', () => {
+describe('<SegmentedControl.Item /> component', () => {
     const createTestComponent = (props?: Partial<ISegmentedControlItemProps>) => {
         const completeProps = { label: '30D', value: '30d', ...props };
 
         return (
-            <SegmentedControl aria-label="Chart range" defaultValue="7d">
-                <SegmentedControlItem label="7D" value="7d" />
-                <SegmentedControlItem {...completeProps} />
-            </SegmentedControl>
+            <SegmentedControl.Root aria-label="Chart range" defaultValue="7d">
+                <SegmentedControl.Item label="7D" value="7d" />
+                <SegmentedControl.Item {...completeProps} />
+            </SegmentedControl.Root>
         );
     };
 

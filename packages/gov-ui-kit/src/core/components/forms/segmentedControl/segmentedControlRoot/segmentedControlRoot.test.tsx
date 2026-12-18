@@ -1,19 +1,18 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { SegmentedControlItem } from '../segmentedControlItem';
-import { type ISegmentedControlProps, SegmentedControl } from './segmentedControl';
+import { type ISegmentedControlRootProps, SegmentedControl } from '..';
 
-describe('<SegmentedControl /> component', () => {
+describe('<SegmentedControl.Root /> component', () => {
     const defaultChildren = [
-        <SegmentedControlItem key="7d" label="7D" value="7d" />,
-        <SegmentedControlItem key="30d" label="30D" value="30d" />,
-        <SegmentedControlItem key="1y" label="1Y" value="1y" />,
+        <SegmentedControl.Item key="7d" label="7D" value="7d" />,
+        <SegmentedControl.Item key="30d" label="30D" value="30d" />,
+        <SegmentedControl.Item key="1y" label="1Y" value="1y" />,
     ];
 
-    const createTestComponent = (props?: Partial<ISegmentedControlProps>) => (
-        <SegmentedControl aria-label="Chart range" {...props}>
+    const createTestComponent = (props?: Partial<ISegmentedControlRootProps>) => (
+        <SegmentedControl.Root aria-label="Chart range" {...props}>
             {props?.children ?? defaultChildren}
-        </SegmentedControl>
+        </SegmentedControl.Root>
     );
 
     it('renders the segmented control correctly', () => {
@@ -102,7 +101,7 @@ describe('<SegmentedControl /> component', () => {
 
     it('works with items wrapped in other components', async () => {
         const user = userEvent.setup();
-        const WrappedItem = (props: { label: string; value: string }) => <SegmentedControlItem {...props} />;
+        const WrappedItem = (props: { label: string; value: string }) => <SegmentedControl.Item {...props} />;
 
         render(
             createTestComponent({

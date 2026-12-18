@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "ce0cba8a7ecf3d899719f07faff69b102d6bc325edf3b6bef64aa690d3378218",
-            "totalRecords": 445,
-            "entryCount": 155,
-            "uiEntryCount": 148,
+            "sha256": "78363f879970918e050cfc0c9141c7a8a7810140d7bffd2bb3c9e4a1ffdbd4bf",
+            "totalRecords": 446,
+            "entryCount": 156,
+            "uiEntryCount": 149,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -3108,8 +3108,50 @@
         },
         {
             "id": "govkit:SegmentedControl",
-            "kind": "component",
+            "kind": "compound",
             "name": "SegmentedControl",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "SegmentedControl"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/forms/segmentedControl/index.ts:8",
+                "stories": []
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlItem",
+            "kind": "component",
+            "name": "SegmentedControl.Item",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "SegmentedControl"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32",
+                "stories": [
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
+                ]
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlRoot",
+            "kind": "component",
+            "name": "SegmentedControl.Root",
             "import": {
                 "package": "@aragon/gov-ui-kit",
                 "name": "SegmentedControl"
@@ -3127,31 +3169,9 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/forms/segmentedControl/segmentedControl.tsx:75",
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:75",
                 "stories": [
-                    "kit:src/core/components/forms/segmentedControl/segmentedControl.stories.tsx:1"
-                ]
-            }
-        },
-        {
-            "id": "govkit:SegmentedControlItem",
-            "kind": "component",
-            "name": "SegmentedControlItem",
-            "import": {
-                "package": "@aragon/gov-ui-kit",
-                "name": "SegmentedControlItem"
-            },
-            "description": null,
-            "useWhen": [],
-            "alternatives": [],
-            "keyProps": [],
-            "usageNotes": [],
-            "constraints": [],
-            "composition": [],
-            "references": {
-                "source": "kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx:31",
-                "stories": [
-                    "kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx:1"
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
                 ]
             }
         },

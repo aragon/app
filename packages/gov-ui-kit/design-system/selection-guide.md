@@ -1525,7 +1525,18 @@ Re-renders its child function on an interval, passing the current time.
 - `kit:src/core/components/rerender/rerender.tsx:22`
 - `kit:src/core/components/rerender/rerender.stories.tsx:1`
 
-### SegmentedControl
+### SegmentedControl.Item
+
+`import { SegmentedControl } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1`
+
+### SegmentedControl.Root
 
 `import { SegmentedControl } from '@aragon/gov-ui-kit';`
 
@@ -1540,19 +1551,8 @@ Re-renders its child function on an interval, passing the current time.
 
 **References**
 
-- `kit:src/core/components/forms/segmentedControl/segmentedControl.tsx:75`
-- `kit:src/core/components/forms/segmentedControl/segmentedControl.stories.tsx:1`
-
-### SegmentedControlItem
-
-`import { SegmentedControlItem } from '@aragon/gov-ui-kit';`
-
-
-
-**References**
-
-- `kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx:31`
-- `kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx:1`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:75`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
 
 ### SmartContractFunctionDataListItem.Skeleton
 
@@ -2270,6 +2270,16 @@ ProposalVotingProgress: progress-indicator sub-compound (ProposalVotingProgress.
 
 - `kit:src/modules/components/proposal/proposalVoting/proposalVotingProgress/index.ts:8`
 - `kit:src/modules/components/proposal/proposalVoting/proposalVotingProgress/proposalVotingProgress.stories.tsx:1`
+
+### SegmentedControl
+
+`import { SegmentedControl } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/forms/segmentedControl/index.ts:8`
 
 ### SmartContractFunctionDataListItem
 

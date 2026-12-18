@@ -9,10 +9,10 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useRandomId } from '../../../hooks';
-import { type IInputContainerBaseProps, InputContainer } from '../inputContainer';
+import { useRandomId } from '../../../../hooks';
+import { type IInputContainerBaseProps, InputContainer } from '../../inputContainer';
 
-export interface ISegmentedControlProps
+export interface ISegmentedControlRootProps
     extends Pick<IInputContainerBaseProps, 'alert' | 'label' | 'helpText' | 'isOptional'>,
         Omit<ComponentProps<'div'>, 'ref' | 'dir' | 'defaultValue' | 'onBlur'> {
     /**
@@ -44,7 +44,7 @@ export interface ISegmentedControlProps
      */
     className?: string;
     /**
-     * The `SegmentedControlItem` components.
+     * The `SegmentedControl.Item` components.
      */
     children?: ReactNode;
 }
@@ -72,7 +72,7 @@ interface IKnobPosition {
  * - Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no
  *   visible text.
  */
-export const SegmentedControl = forwardRef<HTMLDivElement, ISegmentedControlProps>((props, ref) => {
+export const SegmentedControlRoot = forwardRef<HTMLDivElement, ISegmentedControlRootProps>((props, ref) => {
     const {
         value,
         defaultValue,
@@ -179,4 +179,4 @@ export const SegmentedControl = forwardRef<HTMLDivElement, ISegmentedControlProp
     );
 });
 
-SegmentedControl.displayName = 'SegmentedControl';
+SegmentedControlRoot.displayName = 'SegmentedControlRoot';

@@ -1,12 +1,13 @@
 import { RadioGroupItem } from '@radix-ui/react-radio-group';
 import classNames from 'classnames';
 import { type ComponentProps, forwardRef } from 'react';
-import { Icon, type IconType } from '../../icon';
-import { Tooltip } from '../../tooltip';
+import { Icon, type IconType } from '../../../icon';
+import { Tooltip } from '../../../tooltip';
 
 export interface ISegmentedControlItemProps extends Omit<ComponentProps<'button'>, 'value' | 'children'> {
     /**
-     * Item label: the visible text, or the tooltip and accessible name when the item has an `icon`.
+     * The name of the option, always required. Without an `icon` it is the text the item shows. With an `icon` the
+     * icon shows instead, and the label becomes the tooltip on hover and the name read by screen readers.
      */
     label: string;
     /**
@@ -14,7 +15,7 @@ export interface ISegmentedControlItemProps extends Omit<ComponentProps<'button'
      */
     value: string;
     /**
-     * Icon shown in place of the label.
+     * Icon shown in place of the label text. Give every item of a segmented control an icon, or none of them.
      */
     icon?: IconType;
     /**
@@ -24,9 +25,9 @@ export interface ISegmentedControlItemProps extends Omit<ComponentProps<'button'
 }
 
 /**
- * An item of the `SegmentedControl`: a text, or an icon with its label in a tooltip.
+ * One option of the `SegmentedControl`: a text, or an icon with its label in a tooltip.
  *
- * **NOTE**: The component must be used inside a `<SegmentedControl />` component in order to work properly.
+ * **NOTE**: The component must be used inside a `<SegmentedControl.Root />` component in order to work properly.
  */
 export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedControlItemProps>((props, ref) => {
     const { label, value, icon, disabled, className, ...otherProps } = props;
