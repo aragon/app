@@ -39,22 +39,29 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"loading":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"kind":{"editor":"enum","options":["approve","reject","execute","create"],"default":"approve"},"loading":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // PROPOSED (Safe transaction life cycle — proposed, #32). The app's PermissionCheckDialog (governance/dialogs/permissionCheckDialog),
 // as usePermissionCheckGuard opens it for a vote: after the wallet connects and before the action's dialog. While it checks: title
 // "Checking permissions", three skeleton bars, no button. Eligible: it closes and the opener goes on to its dialog. Not eligible:
 // "Not eligible to vote", "You don’t meet the voting requirements.", the definition list of the Safe owner check the app already
 // has for Safe bodies in proposals (safeMultisigVotePermissionCheck: "Safe ownership" / "Not an owner of this Safe") and "OK".
-// Every string is the app's. Open: the title says "vote" for approve, reject, execute and create alike.
-// Props: open, loading, onClose().
+// The strings are the app's except the action's name in the title and description ("vote" / "voting" in the app).
+// Props: open, kind (approve | reject | execute | create), loading, onClose().
+const COPY = {
+  approve: ['Not eligible to approve', 'You don’t meet the approval requirements.'],
+  reject: ['Not eligible to reject', 'You don’t meet the rejection requirements.'],
+  execute: ['Not eligible to execute', 'You don’t meet the execution requirements.'],
+  create: ['Not eligible to create a transaction', 'You don’t meet the transaction creation requirements.'],
+};
 class Component extends DCLogic {
   close = () => { if (typeof this.props.onClose === 'function') this.props.onClose(); };
   renderVals() {
     const p = this.props;
     const loading = !!p.loading;
+    const c = COPY[p.kind] || COPY.approve;
     return {
       isOpen: p.open === undefined ? true : !!p.open, loading, denied: !loading, yes: true, no: false,
-      title: loading ? 'Checking permissions' : 'Not eligible to vote', description: loading ? undefined : 'You don’t meet the voting requirements.',
+      title: loading ? 'Checking permissions' : c[0], description: loading ? undefined : c[1],
       a11y: 'Checking if user has the permission to perform the action.',
       primary: loading ? undefined : { label: 'OK', onClick: this.close },
       openChange: (o) => { if (!o) this.close(); }, noFocus: (e) => e.preventDefault(),

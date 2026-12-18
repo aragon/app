@@ -159,7 +159,7 @@ body{margin:0}
 <p><button type="button" class="lc-btn" onClick="{{reset}}">Reset this situation</button></p>
 </aside>
 </div>
-<sc-if value="{{gateOpen}}" hint-placeholder-val="{{no}}"><dc-import name="SafePermissionCheckDialog" loading="{{gateLoading}}" on-close="{{gateClose}}" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{gateOpen}}" hint-placeholder-val="{{no}}"><dc-import name="SafePermissionCheckDialog" kind="{{gateKind}}" loading="{{gateLoading}}" on-close="{{gateClose}}" hint-size="0px,0px"></dc-import></sc-if>
 <dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" as-reject="{{signAsReject}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
