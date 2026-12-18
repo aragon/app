@@ -436,7 +436,7 @@
                         {
                             "file": "SafeLcPending.dc.html",
                             "title": "#47 You sent the execution — EXECUTION_PENDING",
-                            "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\n• In the intro, replace the review text with a status line such as \"Execution sent, waiting for a block\",\n  with a link to your transaction on the block explorer, above the \"Re-check\" button."
+                            "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\nSame as #27: the standard transaction stepper we will build for Safe transactions, whose \"waiting for confirmation\" step covers this (on chain, #29)."
                         },
                         {
                             "file": "SafeLcPendingOther.dc.html",
@@ -820,7 +820,7 @@
                         {
                             "file": "SafeLcProposedPending.dc.html",
                             "title": "#47 You sent the execution — EXECUTION_PENDING",
-                            "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\n• In the intro, replace the review text with a status line such as \"Execution sent, waiting for a block\",\n  with a link to your transaction on the block explorer, above the \"Re-check\" button.",
+                            "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\nSame as #27: the standard transaction stepper we will build for Safe transactions, whose \"waiting for confirmation\" step covers this (on chain, #29).",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
