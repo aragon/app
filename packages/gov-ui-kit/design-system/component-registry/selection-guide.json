@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "52a6a26831c2217bee8955c4b439eac751358d307e184e064851658b1cded561",
-            "totalRecords": 447,
-            "entryCount": 156,
-            "uiEntryCount": 149,
+            "sha256": "a2e69b50e194307fc48986d9f3348b6977a1e60d454a96c354d5bd7c7e329705",
+            "totalRecords": 445,
+            "entryCount": 155,
+            "uiEntryCount": 148,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -3108,7 +3108,7 @@
         },
         {
             "id": "govkit:SegmentedControl",
-            "kind": "compound",
+            "kind": "component",
             "name": "SegmentedControl",
             "import": {
                 "package": "@aragon/gov-ui-kit",
@@ -3119,24 +3119,27 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.",
-                "`SegmentedControl.Root` places its sliding knob from the rendered items, so the items may be wrapped in other components. Items are equal width, and every item is either an icon or a text, never both.",
-                "A form input like `Switch` and `RadioGroup`: it takes a `label`, `helpText` and a `name`. Use a `RadioGroup` for options that need a description, `Tabs` to switch views, and a `Switch` for an on/off setting."
+                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the size and look of the `Switch`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
+                "Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.",
+                "Use only icon items or only text items in one segmented control; items are equal width.",
+                "Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text."
             ],
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/forms/segmentedControl/index.ts:15",
-                "stories": []
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControl.tsx:75",
+                "stories": [
+                    "kit:src/core/components/forms/segmentedControl/segmentedControl.stories.tsx:1"
+                ]
             }
         },
         {
             "id": "govkit:SegmentedControlItem",
             "kind": "component",
-            "name": "SegmentedControl.Item",
+            "name": "SegmentedControlItem",
             "import": {
                 "package": "@aragon/gov-ui-kit",
-                "name": "SegmentedControl"
+                "name": "SegmentedControlItem"
             },
             "description": null,
             "useWhen": [],
@@ -3146,31 +3149,9 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:27",
+                "source": "kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.tsx:31",
                 "stories": [
-                    "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
-                ]
-            }
-        },
-        {
-            "id": "govkit:SegmentedControlRoot",
-            "kind": "component",
-            "name": "SegmentedControl.Root",
-            "import": {
-                "package": "@aragon/gov-ui-kit",
-                "name": "SegmentedControl"
-            },
-            "description": null,
-            "useWhen": [],
-            "alternatives": [],
-            "keyProps": [],
-            "usageNotes": [],
-            "constraints": [],
-            "composition": [],
-            "references": {
-                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:83",
-                "stories": [
-                    "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
+                    "kit:src/core/components/forms/segmentedControlItem/segmentedControlItem.stories.tsx:1"
                 ]
             }
         },
