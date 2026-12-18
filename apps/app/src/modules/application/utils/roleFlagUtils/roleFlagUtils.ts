@@ -1,51 +1,49 @@
-import type { RoleLayer } from '../roleInspectorUtils';
+// From the api file, not the barrel: the flag list of the debug panel reads this module without the kit's token map.
+import {
+    roleLayerLabels,
+    roleLayers,
+} from '../roleInspectorUtils/roleInspectorUtils.api';
 import type { IRoleFlag } from './roleFlagUtils.api';
 
 type Listener = () => void;
 
-const layerLabels: Record<RoleLayer, string> = {
-    colour: 'Colour',
-    text: 'Text',
-    spacing: 'Spacing',
-};
-
-const layers = Object.keys(layerLabels) as RoleLayer[];
-
 const noFlags: IRoleFlag[] = [];
 
 /**
- * The role flags of the debug panel's role inspector, kept in this browser's localStorage. Exposes a subscribe /
- * snapshot pair for `useSyncExternalStore`; it adds no global listener.
+ * The role flags of the debug panel's role inspector: kept in memory, read from this browser's localStorage when the
+ * first subscriber arrives and written through on every change. Another tab's change reaches it through the `storage`
+ * event while anything subscribes. Exposes a subscribe / snapshot pair for `useSyncExternalStore`.
  */
 class RoleFlagUtils {
     storageKey = 'aragon.debug.roleFlags';
 
     private readonly listeners = new Set<Listener>();
 
-    private cache: { raw: string | null; flags: IRoleFlag[] } = {
-        raw: null,
-        flags: noFlags,
-    };
+    private flags?: IRoleFlag[];
 
     subscribe = (listener: Listener) => {
+        if (this.listeners.size === 0) {
+            // Nothing heard the storage while unsubscribed: read it again.
+            this.flags = undefined;
+            window.addEventListener('storage', this.handleStorage);
+        }
         this.listeners.add(listener);
 
         return () => {
             this.listeners.delete(listener);
+            if (this.listeners.size === 0) {
+                window.removeEventListener('storage', this.handleStorage);
+            }
         };
     };
 
     /**
-     * Returns the stored flags, the same array while the storage is unchanged.
+     * Returns the flags, the same array until they change.
      */
     getFlags = (): IRoleFlag[] => {
-        const raw = this.readRaw();
+        this.flags ??= this.load();
 
-        if (raw !== this.cache.raw) {
-            this.cache = { raw, flags: this.parse(raw) };
-        }
-
-        return this.cache.flags;
+        return this.flags;
     };
 
     getServerFlags = (): IRoleFlag[] => noFlags;
@@ -77,13 +75,13 @@ class RoleFlagUtils {
      * intended role.
      */
     formatChanges = (flag: IRoleFlag): string[] =>
-        layers
+        roleLayers
             .filter((layer) => flag.intendedRoles[layer] != null)
             .map((layer) => {
                 const current = flag.currentRoles[layer];
                 const from = current.length > 0 ? current.join(', ') : 'none';
 
-                return `${layerLabels[layer]}: ${from} → ${flag.intendedRoles[layer]}`;
+                return `${roleLayerLabels[layer]}: ${from} → ${flag.intendedRoles[layer]}`;
             });
 
     /**
@@ -99,9 +97,9 @@ class RoleFlagUtils {
                 `${index + 1}. **${flag.pathname}**: ${flag.text === '' ? '(no text)' : `“${flag.text}”`}`,
                 ...changes.map((change) => `   - Change: ${change}`),
                 flag.note === '' ? undefined : `   - Note: ${flag.note}`,
-                ...layers.map(
+                ...roleLayers.map(
                     (layer) =>
-                        `   - ${layerLabels[layer]} now: ${flag.currentRoles[layer].join(', ') || 'none'}`,
+                        `   - ${roleLayerLabels[layer]} now: ${flag.currentRoles[layer].join(', ') || 'none'}`,
                 ),
                 `   - Element: \`${flag.cssPath}\``,
                 `   - Viewport ${flag.viewportWidth}px; preview ${modes}; flagged ${flag.createdAt}`,
@@ -117,6 +115,8 @@ class RoleFlagUtils {
     toJson = (flags: IRoleFlag[]): string => JSON.stringify(flags, null, 2);
 
     private readonly write = (flags: IRoleFlag[]) => {
+        this.flags = flags;
+
         try {
             if (flags.length === 0) {
                 window.localStorage.removeItem(this.storageKey);
@@ -127,30 +127,31 @@ class RoleFlagUtils {
                 );
             }
         } catch {
-            // Storage blocked or full: keep the flags of this page view in memory.
-            this.cache = { raw: this.cache.raw, flags };
+            // Storage blocked or full: the flags stay in memory for this page view.
         }
 
+        this.notify();
+    };
+
+    private readonly handleStorage = (event: StorageEvent) => {
+        // A null key: another tab cleared the whole storage.
+        if (event.key === this.storageKey || event.key == null) {
+            this.flags = this.load();
+            this.notify();
+        }
+    };
+
+    private readonly notify = () =>
         this.listeners.forEach((listener) => listener());
-    };
 
-    private readonly readRaw = (): string | null => {
+    private readonly load = (): IRoleFlag[] => {
         try {
-            return window.localStorage.getItem(this.storageKey);
-        } catch {
-            return this.cache.raw;
-        }
-    };
+            const raw = window.localStorage.getItem(this.storageKey);
+            const parsed: unknown = raw == null ? noFlags : JSON.parse(raw);
 
-    private readonly parse = (raw: string | null): IRoleFlag[] => {
-        if (raw == null) {
-            return noFlags;
-        }
-
-        try {
-            const parsed: unknown = JSON.parse(raw);
             return Array.isArray(parsed) ? (parsed as IRoleFlag[]) : noFlags;
         } catch {
+            // Storage blocked or not JSON.
             return noFlags;
         }
     };

@@ -8,22 +8,43 @@ import { RoleInspector } from './roleInspector';
 describe('<RoleInspector /> component', () => {
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
 
-    const renderPage = (onClick = jest.fn()) =>
-        render(
-            <>
-                <button
-                    className="bg-surface-secondary type-body--unstepped"
-                    onClick={onClick}
-                    type="button"
-                >
-                    Vote
-                </button>
-                <div data-debug-panel="">
-                    <span>Debug panel</span>
-                </div>
-                <RoleInspector />
-            </>,
-        );
+    // jsdom lays nothing out: give every element on the page a box, and those set here their own.
+    const emptyBox = { top: 0, left: 0, width: 0, height: 0 };
+    const boxes = new Map<Element, typeof emptyBox>();
+    const getBoundingClientRectSpy = jest
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: Element) {
+            const box =
+                boxes.get(this) ??
+                (this.isConnected
+                    ? { top: 10, left: 10, width: 100, height: 20 }
+                    : emptyBox);
+
+            return { ...box, bottom: box.top + box.height } as DOMRect;
+        });
+
+    const nextFrame = () => act(() => jest.advanceTimersByTime(20));
+
+    const getLabelTop = () =>
+        screen.getByRole('region', { name: 'Roles' }).style.top;
+
+    const page = (onClick = jest.fn()) => (
+        <>
+            <button
+                className="bg-surface-secondary type-body--unstepped"
+                onClick={onClick}
+                type="button"
+            >
+                Vote
+            </button>
+            <div data-debug-panel="">
+                <span>Debug panel</span>
+            </div>
+            <RoleInspector />
+        </>
+    );
+
+    const renderPage = (onClick = jest.fn()) => render(page(onClick));
 
     beforeEach(() => {
         usePathnameSpy.mockReturnValue(window.location.pathname);
@@ -32,6 +53,12 @@ describe('<RoleInspector /> component', () => {
     afterEach(() => {
         roleFlagUtils.clearFlags();
         usePathnameSpy.mockReset();
+        boxes.clear();
+        jest.useRealTimers();
+    });
+
+    afterAll(() => {
+        getBoundingClientRectSpy.mockRestore();
     });
 
     const saveFlag = () => {
@@ -63,27 +90,19 @@ describe('<RoleInspector /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('leaves normal clicks alone', async () => {
+    it('flags an element on Alt + click without clicking it, and leaves normal clicks alone', async () => {
         const onClick = jest.fn();
         renderPage(onClick);
+        const button = screen.getByRole('button', { name: 'Vote' });
 
-        await userEvent.click(screen.getByRole('button', { name: 'Vote' }));
-
-        expect(onClick).toHaveBeenCalled();
+        await userEvent.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
         expect(
             screen.queryByRole('form', { name: 'Flag this element' }),
         ).not.toBeInTheDocument();
-    });
 
-    it('opens the flag form on Alt + click instead of clicking, and saves the flag', async () => {
-        const onClick = jest.fn();
-        renderPage(onClick);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Vote' }), {
-            altKey: true,
-        });
-
-        expect(onClick).not.toHaveBeenCalled();
+        fireEvent.click(button, { altKey: true });
+        expect(onClick).toHaveBeenCalledTimes(1);
         await userEvent.selectOptions(
             screen.getByLabelText('Text should be'),
             'supporting',
@@ -106,38 +125,13 @@ describe('<RoleInspector /> component', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('opens the flag form from the label', async () => {
-        renderPage();
-
-        fireEvent.pointerMove(screen.getByRole('button', { name: 'Vote' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Flag' }));
-
-        expect(
-            screen.getByRole('form', { name: 'Flag this element' }),
-        ).toBeInTheDocument();
-    });
-
-    it('marks the flagged elements of the page', () => {
-        render(
-            <button className="type-body" type="button">
-                Vote
-            </button>,
-        );
-        saveFlag();
-        render(<RoleInspector />);
-
+    it('marks the flagged elements of the current page only', () => {
+        const { rerender } = renderPage();
+        act(() => saveFlag());
         expect(screen.getByText('Flagged')).toBeInTheDocument();
-    });
 
-    it('does not mark flags of another page', () => {
-        render(
-            <button className="type-body" type="button">
-                Vote
-            </button>,
-        );
-        saveFlag();
         usePathnameSpy.mockReturnValue('/another-page');
-        render(<RoleInspector />);
+        rerender(page());
 
         expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
     });
@@ -171,5 +165,56 @@ describe('<RoleInspector /> component', () => {
 
         expect(roleFlagUtils.getFlags()).toEqual([]);
         expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
+    });
+
+    it('follows the hovered element when the layout shifts without a scroll', () => {
+        jest.useFakeTimers();
+        renderPage();
+        const button = screen.getByRole('button', { name: 'Vote' });
+
+        // Too close to the top for the label above it: it sits below, on the element's bottom edge.
+        fireEvent.pointerMove(button);
+        expect(getLabelTop()).toBe('30px');
+
+        // Room above now: on the element's top edge.
+        boxes.set(button, { top: 300, left: 10, width: 100, height: 20 });
+        nextFrame();
+
+        expect(getLabelTop()).toBe('300px');
+    });
+
+    it('draws no marker or label over an element that is hidden or has left the page', () => {
+        jest.useFakeTimers();
+        renderPage();
+        const button = screen.getByRole('button', { name: 'Vote' });
+        act(() => saveFlag());
+        fireEvent.pointerMove(button);
+
+        // Hidden and detached elements both have an empty box.
+        boxes.set(button, emptyBox);
+        nextFrame();
+
+        expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Roles' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('updates the roles when the hovered element changes its classes', () => {
+        jest.useFakeTimers();
+        renderPage();
+        const button = screen.getByRole('button', { name: 'Vote' });
+
+        fireEvent.pointerMove(button);
+        expect(
+            screen.getByText('background: bg-surface-secondary'),
+        ).toBeInTheDocument();
+
+        button.classList.replace('bg-surface-secondary', 'bg-surface-primary');
+        nextFrame();
+
+        expect(
+            screen.getByText('background: bg-surface-primary'),
+        ).toBeInTheDocument();
     });
 });
