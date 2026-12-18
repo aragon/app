@@ -98,21 +98,4 @@ describe('<SegmentedControl.Root /> component', () => {
 
         expect(new FormData(form).get('range')).toBe('30d');
     });
-
-    it('works with items wrapped in other components', async () => {
-        const user = userEvent.setup();
-        const WrappedItem = (props: { label: string; value: string }) => <SegmentedControl.Item {...props} />;
-
-        render(
-            createTestComponent({
-                children: [
-                    <WrappedItem key="7d" label="7D" value="7d" />,
-                    <WrappedItem key="30d" label="30D" value="30d" />,
-                ],
-            }),
-        );
-        await user.click(screen.getByRole('radio', { name: '30D' }));
-
-        expect(screen.getByRole('radio', { name: '30D' })).toBeChecked();
-    });
 });

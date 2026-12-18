@@ -1,10 +1,10 @@
-import { RadioGroupItem } from '@radix-ui/react-radio-group';
+import { RadioGroupItem as RadixRadioGroupItem } from '@radix-ui/react-radio-group';
 import classNames from 'classnames';
 import { type ComponentProps, forwardRef } from 'react';
 import { Icon, type IconType } from '../../../icon';
 import { Tooltip } from '../../../tooltip';
 
-export interface ISegmentedControlItemProps extends Omit<ComponentProps<'button'>, 'value' | 'children'> {
+export interface ISegmentedControlItemProps extends ComponentProps<'button'> {
     /**
      * The name of the option, always required. Without an `icon` it is the text the item shows. With an `icon` the
      * icon shows instead, and the label becomes the tooltip on hover and the name read by screen readers.
@@ -34,12 +34,11 @@ export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedCont
 
     const hasIcon = icon != null;
 
-    // States read `aria-checked`, not `data-state`: the tooltip of an icon item sets its own `data-state` on the button.
+    // States read `aria-checked`, not `data-state`: the tooltip of an icon item sets its own `data-state` on the button
     const itemClassNames = classNames(
-        'group relative z-10 flex cursor-pointer items-center justify-center rounded-round ring-accent-focus outline-hidden focus-ring transition-state disabled:cursor-default', // Default
-        // An icon item is the size of the Switch thumb; a text item is a Tag, the kit's pill of caption text.
-        { 'h-4 min-w-4': hasIcon },
-        { 'h-tag px-tag type-caption': !hasIcon },
+        'group relative flex cursor-pointer items-center justify-center rounded-round ring-accent-focus outline-hidden focus-ring transition-state disabled:cursor-default', // Default
+        { 'h-4 min-w-4': hasIcon }, // Size of the Switch thumb
+        { 'h-tag px-tag type-caption whitespace-nowrap': !hasIcon }, // Size of the Tag
         'text-surface-secondary aria-[checked=false]:hover:enabled:text-surface-primary', // Default and hover
         'aria-checked:text-accent-inverse', // Selected
         'disabled:aria-[checked=false]:text-surface-disabled', // Disabled
@@ -52,30 +51,26 @@ export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedCont
         'group-disabled:group-aria-[checked=false]:icon-surface-disabled', // Disabled
     );
 
-    const item = (
-        <RadioGroupItem
-            aria-label={hasIcon ? label : undefined}
-            className={itemClassNames}
-            disabled={disabled}
-            ref={ref}
-            value={value}
-            {...otherProps}
-        >
-            {hasIcon ? (
-                <Icon className={iconClassNames} icon={icon} size="sm" />
-            ) : (
-                <span className="whitespace-nowrap">{label}</span>
-            )}
-        </RadioGroupItem>
-    );
-
     if (!hasIcon) {
-        return item;
+        return (
+            <RadixRadioGroupItem className={itemClassNames} disabled={disabled} ref={ref} value={value} {...otherProps}>
+                {label}
+            </RadixRadioGroupItem>
+        );
     }
 
     return (
         <Tooltip content={label} triggerAsChild={true}>
-            {item}
+            <RadixRadioGroupItem
+                aria-label={label}
+                className={itemClassNames}
+                disabled={disabled}
+                ref={ref}
+                value={value}
+                {...otherProps}
+            >
+                <Icon className={iconClassNames} icon={icon} size="sm" />
+            </RadixRadioGroupItem>
         </Tooltip>
     );
 });

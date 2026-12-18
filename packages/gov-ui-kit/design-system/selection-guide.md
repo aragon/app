@@ -1547,11 +1547,12 @@ Re-renders its child function on an interval, passing the current time.
 - Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: icon items are the size of its thumb, text items the size of a `Tag`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.
 - Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.
 - Use only icon items or only text items in one segmented control; items are equal width.
+- Pass the `SegmentedControl.Item`s as direct children: the knob is placed from them, so an item wrapped in another component gets no knob.
 - Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text.
 
 **References**
 
-- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:75`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:48`
 - `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
 
 ### SmartContractFunctionDataListItem.Skeleton
