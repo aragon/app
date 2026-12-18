@@ -81,14 +81,21 @@ export const WorkspaceDeleteConfirmDialog: React.FC<
             );
             nextWorkspaceId = nextWorkspace?.id;
 
-            // The workspace query of the deleted one is not invalidated: the page reading it is still mounted until the
-            // navigation below, and refetching it would show the not-found state first.
+            // The workspace query of the deleted one is only marked stale: the page reading it is still mounted until the
+            // navigation below, and refetching it would show the not-found state first. Being stale, it is read again
+            // when the workspace is reopened, e.g. by going back in history.
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.workspaceList(),
                 }),
                 queryClient.invalidateQueries({
                     queryKey: workspaceServiceKeys.defaultWorkspaceId(),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: workspaceServiceKeys.workspace({
+                        urlParams: { id: workspaceId },
+                    }),
+                    refetchType: 'none',
                 }),
             ]);
         } finally {

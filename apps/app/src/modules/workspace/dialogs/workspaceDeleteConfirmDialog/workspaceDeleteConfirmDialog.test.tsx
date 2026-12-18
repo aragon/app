@@ -1,5 +1,5 @@
 import { DialogAlert, GukModulesProvider } from '@aragon/gov-ui-kit';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
@@ -10,6 +10,7 @@ import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils'
 import {
     type IWorkspace,
     workspaceService,
+    workspaceServiceKeys,
     workspaceStorageKey,
 } from '../../api/workspaceService';
 import { WorkspaceDeleteConfirmDialog } from './workspaceDeleteConfirmDialog';
@@ -52,8 +53,10 @@ describe('<WorkspaceDeleteConfirmDialog /> component', () => {
         localStorage.clear();
     });
 
+    let queryClient: QueryClient;
+
     const createTestComponent = () => {
-        const queryClient = new QueryClient();
+        queryClient = new QueryClient();
 
         return (
             <ReactQueryWrapper client={queryClient}>
@@ -124,6 +127,35 @@ describe('<WorkspaceDeleteConfirmDialog /> component', () => {
         expect(
             JSON.parse(localStorage.getItem(workspaceStorageKey)!),
         ).not.toHaveProperty(workspace.id);
+    });
+
+    it('marks the cached query of the deleted workspace stale without refetching it', async () => {
+        render(createTestComponent());
+        const workspaceKey = workspaceServiceKeys.workspace({
+            urlParams: { id: workspace.id },
+        });
+        queryClient.setQueryData(workspaceKey, workspace);
+        const fetchSpy = jest.spyOn(workspaceService, 'getWorkspace');
+        // The page reading the workspace is still mounted while the dialog runs.
+        const unsubscribe = new QueryObserver(queryClient, {
+            queryKey: workspaceKey,
+            queryFn: () =>
+                workspaceService.getWorkspace({
+                    urlParams: { id: workspace.id },
+                }),
+            staleTime: Number.POSITIVE_INFINITY,
+        }).subscribe(() => undefined);
+
+        await clickDelete();
+
+        await waitFor(() => expect(replaceSpy).toHaveBeenCalled());
+        expect(queryClient.getQueryState(workspaceKey)?.isInvalidated).toBe(
+            true,
+        );
+        expect(queryClient.getQueryData(workspaceKey)).toEqual(workspace);
+        expect(fetchSpy).not.toHaveBeenCalled();
+        unsubscribe();
+        fetchSpy.mockRestore();
     });
 
     it('opens the workspace entry route when none is left', async () => {
