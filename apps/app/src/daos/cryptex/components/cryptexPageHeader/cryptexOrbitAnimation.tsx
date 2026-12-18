@@ -95,7 +95,7 @@ const OrbitRing: React.FC<IOrbitRingProps> = ({
                 >
                     <Image
                         alt={symbol}
-                        className="rounded-full shadow-sm ring-1 ring-white/15"
+                        className="rounded-round shadow-sm ring-1 ring-white/15"
                         height={tokenSize}
                         src={icon}
                         width={tokenSize}
@@ -119,7 +119,7 @@ export const CryptexOrbitAnimation: React.FC<ICryptexOrbitAnimationProps> = (
         >
             {/* Ambient glow */}
             <div
-                className="absolute rounded-full bg-purple-500/10 blur-3xl"
+                className="absolute rounded-round bg-purple-500/10 blur-3xl"
                 style={{
                     width: isLightMode ? '280%' : '160%',
                     height: isLightMode ? '150%' : '70%',
@@ -175,7 +175,7 @@ export const CryptexOrbitAnimation: React.FC<ICryptexOrbitAnimationProps> = (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <motion.div
                     animate={{ opacity: 0.2 }}
-                    className="animate-spin rounded-full blur-[2px]"
+                    className="animate-spin rounded-round blur-[2px]"
                     initial={{ opacity: 0 }}
                     style={{
                         width: ORBIT_SIZE * (isLightMode ? 5 : 1.8),
@@ -246,14 +246,14 @@ export const CryptexOrbitAnimation: React.FC<ICryptexOrbitAnimationProps> = (
                         <motion.button
                             animate={{ scale: [1, 1.04, 1] }}
                             aria-label="Toggle Cryptex theme"
-                            className="relative z-10 cursor-pointer rounded-full bg-transparent focus:outline-none"
+                            className="relative z-10 cursor-pointer rounded-round bg-transparent focus:outline-none"
                             key={isLightMode ? 'light-mode' : 'dark-mode'}
                             onClick={onToggleMode}
                             transition={{ duration: 0.45, ease: 'easeInOut' }}
                             type="button"
                             whileTap={{ scale: 0.92 }}
                         >
-                            <div className="absolute inset-0 scale-150 rounded-full bg-purple-500/20 blur-2xl" />
+                            <div className="absolute inset-0 scale-150 rounded-round bg-purple-500/20 blur-2xl" />
                             <Image
                                 alt="Cryptex"
                                 className="relative drop-shadow-2xl"
@@ -265,7 +265,7 @@ export const CryptexOrbitAnimation: React.FC<ICryptexOrbitAnimationProps> = (
                         </motion.button>
                     ) : (
                         <div className="relative">
-                            <div className="absolute inset-0 scale-150 rounded-full bg-purple-500/20 blur-2xl" />
+                            <div className="absolute inset-0 scale-150 rounded-round bg-purple-500/20 blur-2xl" />
                             <Image
                                 alt="Cryptex"
                                 className="relative drop-shadow-2xl"

@@ -31,8 +31,8 @@ export const CryptexActionAvatarIcon: React.FC<
             <div
                 className={
                     isLightMode
-                        ? 'flex size-7 items-center justify-center rounded-full bg-[#2F2547]/12'
-                        : 'flex size-7 items-center justify-center rounded-full bg-white/10'
+                        ? 'flex size-7 items-center justify-center rounded-round bg-[#2F2547]/12'
+                        : 'flex size-7 items-center justify-center rounded-round bg-white/10'
                 }
             >
                 <Icon

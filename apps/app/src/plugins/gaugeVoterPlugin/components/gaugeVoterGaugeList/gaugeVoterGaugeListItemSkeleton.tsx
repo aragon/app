@@ -5,7 +5,7 @@ export const GaugeVoterGaugeListItemSkeleton: React.FC = () => {
         <DataList.Item className="flex flex-col gap-related--12-16 px-inset-item py-inset-item-flat md:min-h-20 md:flex-row md:items-center">
             {/* Top section on mobile - Gauge info with border bottom */}
             <div className="flex min-w-0 grow items-center gap-related--12-16 border-b border-surface-secondary pb-inset-item-flat md:basis-0 md:border-b-0 md:pb-0">
-                <div className="size-8 shrink-0 animate-pulse rounded-full bg-surface-secondary-skeleton md:size-10" />
+                <div className="size-8 shrink-0 animate-pulse rounded-round bg-surface-secondary-skeleton md:size-10" />
                 <div className="flex min-w-0 flex-1 flex-col gap-tight">
                     <div className="h-5 w-3/4 animate-pulse rounded bg-surface-secondary-skeleton md:h-6" />
                     <div className="h-4 w-1/2 animate-pulse rounded bg-surface-secondary-skeleton" />

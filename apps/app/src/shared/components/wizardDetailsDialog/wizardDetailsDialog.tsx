@@ -61,7 +61,7 @@ export const WizardDetailsDialog: React.FC<IWizardDetailsDialogProps> = (
                         key={index}
                     >
                         <IllustrationObject
-                            className="size-16 rounded-full border border-surface-secondary"
+                            className="size-16 rounded-round border border-surface-secondary"
                             object={step.icon}
                         />
                         <p className="grow py-group type-body--unstepped text-surface-primary">

@@ -106,7 +106,7 @@ export const CtaCard: React.FC<ICtaCardProps> = (props) => {
                 />
             )}
             <IllustrationObject
-                className="size-16 rounded-full bg-surface-secondary md:size-24"
+                className="size-16 rounded-round bg-surface-secondary md:size-24"
                 object={objectType}
             />
             <div className="flex flex-col gap-related">

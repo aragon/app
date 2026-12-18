@@ -144,7 +144,7 @@ export const LandingPage: React.FC = () => {
                                 disabled={true}
                                 type="button"
                             >
-                                <span className="flex size-12 items-center justify-center rounded-full border border-surface-secondary bg-surface-primary text-surface-tertiary">
+                                <span className="flex size-12 items-center justify-center rounded-round border border-surface-secondary bg-surface-primary text-surface-tertiary">
                                     <Icon
                                         icon={IconType.SOCIAL_EMAIL}
                                         size="md"
@@ -157,7 +157,7 @@ export const LandingPage: React.FC = () => {
                                 disabled={true}
                                 type="button"
                             >
-                                <span className="flex size-12 items-center justify-center rounded-full border border-surface-secondary bg-surface-primary">
+                                <span className="flex size-12 items-center justify-center rounded-round border border-surface-secondary bg-surface-primary">
                                     <Image
                                         alt=""
                                         className="opacity-55 grayscale"
@@ -173,7 +173,7 @@ export const LandingPage: React.FC = () => {
                                 disabled={true}
                                 type="button"
                             >
-                                <span className="flex size-12 items-center justify-center rounded-full border border-surface-secondary bg-surface-primary text-surface-tertiary">
+                                <span className="flex size-12 items-center justify-center rounded-round border border-surface-secondary bg-surface-primary text-surface-tertiary">
                                     <Icon icon={IconType.PERSON} size="md" />
                                 </span>
                                 {t(

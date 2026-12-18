@@ -140,7 +140,7 @@ export const Avatar: React.FC<IAvatarProps> = (props) => {
 
     const containerClassNames = classNames(
         // biome-ignore lint/plugin/noPrimitiveTypography: the initials box is one glyph line, not a type role
-        '[position:var(--guk-avatar-container-position)] flex shrink-0 items-center justify-center overflow-hidden rounded-full leading-none',
+        '[position:var(--guk-avatar-container-position)] flex shrink-0 items-center justify-center overflow-hidden rounded-round leading-none',
         responsiveUtils.generateClassNames(size, responsiveSize, responsiveSizeClasses),
         className,
     );
@@ -179,7 +179,7 @@ export const Avatar: React.FC<IAvatarProps> = (props) => {
     }
 
     const badgeClassNames = classNames(
-        'absolute flex items-center justify-center overflow-hidden rounded-full bg-surface-primary ring-(--guk-bg-surface-primary) *:size-full',
+        'absolute flex items-center justify-center overflow-hidden rounded-round bg-surface-primary ring-(--guk-bg-surface-primary) *:size-full',
         responsiveUtils.generateClassNames(size, responsiveSize, responsiveBadgeClasses),
     );
 

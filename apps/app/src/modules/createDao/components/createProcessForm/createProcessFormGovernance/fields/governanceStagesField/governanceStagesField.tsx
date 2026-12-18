@@ -75,7 +75,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
                             )}
                         </p>
                     </div>
-                    <div className="flex size-24 shrink-0 items-center justify-center rounded-full bg-surface-secondary">
+                    <div className="flex size-24 shrink-0 items-center justify-center rounded-round bg-surface-secondary">
                         <IllustrationObject
                             className="size-[5.25rem]"
                             object="SECURITY"
@@ -88,7 +88,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
                             className="flex items-baseline gap-related"
                             key={key}
                         >
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-secondary type-caption--compact-label text-surface-secondary">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-round bg-surface-secondary type-caption--compact-label text-surface-secondary">
                                 {key}
                             </span>
                             <span>

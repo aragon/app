@@ -194,7 +194,7 @@ export const WorkspaceAccountSelector: React.FC<
         }
         const isLarge = singleSize === 'md';
         const slotClassName = classNames(
-            'absolute flex items-center justify-center overflow-hidden rounded-full [&>*]:size-full!',
+            'absolute flex items-center justify-center overflow-hidden rounded-round [&>*]:size-full!',
             isLarge ? 'size-5' : 'size-4',
         );
         const extraCount = accountAvatars.length - 1;

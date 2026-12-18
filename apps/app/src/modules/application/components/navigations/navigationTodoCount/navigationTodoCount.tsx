@@ -23,7 +23,7 @@ export const NavigationTodoCount: React.FC<INavigationTodoCountProps> = (
         <span
             aria-hidden={true}
             // biome-ignore lint/plugin/noPrimitiveTypography: count badge, no 10px role
-            className="pointer-events-none absolute -top-1 -right-1 h-4 min-w-4 rounded-full bg-critical-subtle px-inset-tight--fixed-4 text-center text-[10px]/4 type-strong text-critical-default shadow-[0_0_0_2px_var(--guk-bg-surface-primary)]"
+            className="pointer-events-none absolute -top-1 -right-1 h-4 min-w-4 rounded-round bg-critical-subtle px-inset-tight--fixed-4 text-center text-[10px]/4 type-strong text-critical-default shadow-[0_0_0_2px_var(--guk-bg-surface-primary)]"
         >
             {count}
         </span>

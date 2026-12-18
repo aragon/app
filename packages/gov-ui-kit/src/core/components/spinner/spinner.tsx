@@ -91,7 +91,7 @@ export const Spinner: React.FC<ISpinnerProps> = (props) => {
     const sizeClassNames = responsiveUtils.generateClassNames(size, responsiveSize, responsiveSizeClassNames);
 
     const spinnerClassNames = classNames(
-        'shrink-0 animate-spin rounded-full',
+        'shrink-0 animate-spin rounded-round',
         isLoading && variantToLoadingClassNames[variant],
         variantToClassNames[variant],
         sizeClassNames,
