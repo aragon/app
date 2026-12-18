@@ -101,11 +101,11 @@ body{margin:0}
 //   - the children slot holds the transaction (the Transactions row's header) instead of a proposal;
 //   - Prepare transaction fails with "No longer executable" when the transaction went stale (executed, cancelled, deleted, no longer
 //     ready, signatures no longer valid); every other prepare failure keeps "Unable to prepare transaction";
-//   - signature variant: when the queue's answer is lost, the last step keeps its spinner while the app checks by itself, and shows
-//     "Taking longer than expected" only once those checks run out;
+//   - signature variant: when the queue's answer is lost, the last step keeps its spinner while the app checks by itself; after a
+//     while Close becomes "Continue in background", as the standard dialog does when indexing is slow (14 s there, 5 s here), and the
+//     app keeps checking. No warning and no button to re-check;
 //   - signature variant: the wallet step is "Sign message" (step and button) and the last step "Submit signature", since nothing goes
-//     on chain; Submit signature fails with "Rejected by Safe queue" (the queue refused it) and, while its answer is
-//     missing, shows the standard "Taking longer than expected" with "Re-check" (nothing to resend: the signature is already sent);
+//     on chain; Submit signature fails with "Rejected by Safe queue" (the queue refused it);
 //   - the terminal action is "Done" (the dialog sits on the Transactions page it returns to).
 // Props:
 //   asReject (kind approve on a rejection that is already queued, opened by Reject: the reject dialog's title and copy),
@@ -202,15 +202,19 @@ class Component extends DCLogic {
   // CONFIRM: the Safe queue (signature) or a block (transaction)
   confirm = () => {
     this.clear();
-    this.setState({ confirm: 'pending', confirmLabel: '' });
+    this.setState({ confirm: 'pending', confirmLabel: '', bg: false });
     this.later(() => {
       const c = this.ctx();
       const o = this.outcome();
       if (!this.onchain()) {
         if (o === 'failed') return this.setState({ confirm: 'error', confirmLabel: 'Rejected by Safe queue' });
-        // no answer: the app asks the queue by itself whether it holds the signature and keeps the spinner meanwhile; only when
-        // those checks run out (5 s here) does the step fall back to the standard warning, with Re-check
-        if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) { this.later(() => this.setState({ confirm: 'warning' }), 5000); return; }
+        // no answer: the app asks the queue by itself whether it holds the signature and keeps the spinner meanwhile; after a
+        // while (5 s here) Close becomes "Continue in background" and the checks go on; 'uncertain' then finds the signature
+        if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) {
+          this.later(() => this.setState({ bg: true }), 5000);
+          if (o === 'uncertain' && !c.conflict) this.later(() => { this.setState({ bg: false }); this.finish(); }, 10000);
+          return;
+        }
         return this.finish();
       }
       if (o === 'executionPending') { this.applied('submitted'); this.later(() => this.setState({ confirm: 'warning' }), 4800); return; }
@@ -218,13 +222,13 @@ class Component extends DCLogic {
       this.later(() => this.finish(), 800);
     }, 1200);
   };
-  recheck = () => {
+  // "Continue in background": the dialog closes and the app keeps checking; here the check that would have found it is applied at once
+  background = () => {
     this.clear();
-    this.setState({ confirm: 'pending' });
-    this.later(() => {
-      if (this.outcome() === 'uncertainStuck' || this.ctx().conflict) return this.setState({ confirm: 'warning' });
-      this.finish();
-    }, 1000);
+    const found = this.outcome() === 'uncertain' && !this.ctx().conflict;
+    if (found) this.finish();
+    const fn = found ? this.props.onDone : this.props.onCancel;
+    if (typeof fn === 'function') fn();
   };
   // an execution already sent (reopened later, or resent): reads what the chain did with it
   watch = () => {
@@ -250,6 +254,7 @@ class Component extends DCLogic {
   }
   inFlight() { const s = this.state; return !s.done && (s.confirm === 'pending' || s.confirm === 'success' || s.index === 'pending'); }
   cancel = () => {
+    if (this.state.bg && !this.state.done) return this.background();
     if (this.inFlight()) return;
     const s = this.state;
     const ended = s.done || s.prepare === 'error';
@@ -285,7 +290,7 @@ class Component extends DCLogic {
     else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign, disabled: codeWarning && !s.acked };
     else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
     else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
-    else if (s.confirm === 'warning') primary = onchain ? { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch } : { label: 'Re-check', iconLeft: 'RELOAD', onClick: this.recheck };
+    else if (s.confirm === 'warning') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch };
     else if (s.confirm === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: onchain ? this.sign : this.confirm };
     else primary = { label: copy.submit, isLoading: true };
     const t = p.tx || {};
@@ -296,7 +301,7 @@ class Component extends DCLogic {
       isOpen: p.open === undefined ? true : !!p.open,
       title: copy.title, description: copy.description,
       rows, primary,
-      secondary: { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
+      secondary: s.bg && !s.done ? { label: 'Continue in background', onClick: this.background } : { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
       codeWarning, codeText, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
       switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
       confirmWarning: onchain && s.confirm === 'warning',
