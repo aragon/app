@@ -8,9 +8,29 @@ import { RoleInspector } from './roleInspector';
 describe('<RoleInspector /> component', () => {
     const usePathnameSpy = jest.spyOn(NextNavigation, 'usePathname');
 
-    const renderPage = (onClick = jest.fn()) =>
-        render(
-            <>
+    // jsdom lays nothing out: give every element on the page a box, and those set here their own.
+    const emptyBox = { top: 0, left: 0, width: 0, height: 0 };
+    const boxes = new Map<Element, typeof emptyBox>();
+    const getBoundingClientRectSpy = jest
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: Element) {
+            const box =
+                boxes.get(this) ??
+                (this.isConnected
+                    ? { top: 10, left: 10, width: 100, height: 20 }
+                    : emptyBox);
+
+            return { ...box, bottom: box.top + box.height } as DOMRect;
+        });
+
+    const nextFrame = () => act(() => jest.advanceTimersByTime(20));
+
+    const getOutline = () =>
+        document.querySelector<HTMLElement>('.ring-accent-focus');
+
+    const page = (onClick = jest.fn(), withButton = true) => (
+        <>
+            {withButton && (
                 <button
                     className="bg-surface-secondary type-body--unstepped"
                     onClick={onClick}
@@ -18,12 +38,15 @@ describe('<RoleInspector /> component', () => {
                 >
                     Vote
                 </button>
-                <div data-debug-panel="">
-                    <span>Debug panel</span>
-                </div>
-                <RoleInspector />
-            </>,
-        );
+            )}
+            <div data-debug-panel="">
+                <span>Debug panel</span>
+            </div>
+            <RoleInspector />
+        </>
+    );
+
+    const renderPage = (onClick = jest.fn()) => render(page(onClick));
 
     beforeEach(() => {
         usePathnameSpy.mockReturnValue(window.location.pathname);
@@ -32,6 +55,12 @@ describe('<RoleInspector /> component', () => {
     afterEach(() => {
         roleFlagUtils.clearFlags();
         usePathnameSpy.mockReset();
+        boxes.clear();
+        jest.useRealTimers();
+    });
+
+    afterAll(() => {
+        getBoundingClientRectSpy.mockRestore();
     });
 
     const saveFlag = () => {
@@ -171,5 +200,78 @@ describe('<RoleInspector /> component', () => {
 
         expect(roleFlagUtils.getFlags()).toEqual([]);
         expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
+    });
+
+    it('follows the hovered element when the layout shifts without a scroll', () => {
+        jest.useFakeTimers();
+        renderPage();
+        const button = screen.getByRole('button', { name: 'Vote' });
+
+        fireEvent.pointerMove(button);
+        expect(getOutline()?.style.top).toBe('10px');
+
+        boxes.set(button, { top: 210, left: 10, width: 100, height: 20 });
+        nextFrame();
+
+        expect(getOutline()?.style.top).toBe('210px');
+    });
+
+    it('does not mark a flagged element that is hidden', () => {
+        jest.useFakeTimers();
+        renderPage();
+        act(() => saveFlag());
+        expect(screen.getByText('Flagged')).toBeInTheDocument();
+
+        boxes.set(screen.getByRole('button', { name: 'Vote' }), emptyBox);
+        nextFrame();
+
+        expect(screen.queryByText('Flagged')).not.toBeInTheDocument();
+    });
+
+    it('removes the outline and label when the hovered element leaves the page', () => {
+        jest.useFakeTimers();
+        const { rerender } = renderPage();
+
+        fireEvent.pointerMove(screen.getByRole('button', { name: 'Vote' }));
+        rerender(page(jest.fn(), false));
+        nextFrame();
+
+        expect(getOutline()).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Roles' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('updates the roles when the hovered element changes its classes', () => {
+        jest.useFakeTimers();
+        renderPage();
+        const button = screen.getByRole('button', { name: 'Vote' });
+
+        fireEvent.pointerMove(button);
+        expect(
+            screen.getByText('background: bg-surface-secondary'),
+        ).toBeInTheDocument();
+
+        button.classList.replace('bg-surface-secondary', 'bg-surface-primary');
+        nextFrame();
+
+        expect(
+            screen.getByText('background: bg-surface-primary'),
+        ).toBeInTheDocument();
+    });
+
+    it('keeps the flag form open when its element leaves the page', () => {
+        jest.useFakeTimers();
+        const { rerender } = renderPage();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Vote' }), {
+            altKey: true,
+        });
+        rerender(page(jest.fn(), false));
+        nextFrame();
+
+        expect(
+            screen.getByRole('form', { name: 'Flag this element' }),
+        ).toBeInTheDocument();
     });
 });

@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    useEffect,
-    useMemo,
-    useReducer,
-    useState,
-    useSyncExternalStore,
-} from 'react';
+import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useRoleFlagElements } from '../../hooks/useRoleFlagElements';
 import { type IRoleFlag, roleFlagUtils } from '../../utils/roleFlagUtils';
@@ -28,6 +22,26 @@ const getInspectableTarget = (event: Event): Element | undefined => {
         : undefined;
 };
 
+/**
+ * Box and classes of each element the inspector draws over, to tell when one moves, resizes, hides, leaves the page or
+ * changes its classes.
+ */
+const describeElements = (elements: Element[]): string =>
+    elements
+        .map((element) => {
+            const { top, left, width, height } =
+                element.getBoundingClientRect();
+
+            return `${top},${left},${width},${height} ${element.getAttribute('class') ?? ''}`;
+        })
+        .join('\n');
+
+/**
+ * Whether an element has a box to draw: one that is hidden (`display: none`) or no longer on the page has an empty box
+ * at the top-left corner of the viewport.
+ */
+const hasBox = (rect: DOMRect) => rect.width > 0 || rect.height > 0;
+
 interface IEditing {
     /**
      * Element the form is open for.
@@ -47,7 +61,7 @@ interface IEditing {
 export const RoleInspector: React.FC = () => {
     const [hovered, setHovered] = useState<Element>();
     const [editing, setEditing] = useState<IEditing>();
-    // Re-renders on scroll and resize, so the outline, label and markers follow their elements.
+    // Re-renders when a drawn element moves or changes, so the outline, label and markers follow it.
     const [, refresh] = useReducer((count: number) => count + 1, 0);
 
     const flags = useSyncExternalStore(
@@ -106,35 +120,33 @@ export const RoleInspector: React.FC = () => {
     }, [editing, flagElements]);
 
     useEffect(() => {
-        let frame: number | undefined;
-        const scheduleRefresh = () => {
-            if (frame == null) {
-                frame = window.requestAnimationFrame(() => {
-                    frame = undefined;
-                    refresh();
-                });
+        // Scrolling, resizing, layout shifts, hiding, removal and class changes do not all fire an event: compare the
+        // drawn elements once a frame and re-render on a change, so the outline, label, markers and roles follow them.
+        const elements = flagElements.map(({ element }) => element);
+        if (inspected != null) {
+            elements.push(inspected);
+        }
+
+        let last = describeElements(elements);
+        let frame: number;
+        const check = () => {
+            const next = describeElements(elements);
+            if (next !== last) {
+                last = next;
+                refresh();
             }
+            frame = window.requestAnimationFrame(check);
         };
+        frame = window.requestAnimationFrame(check);
 
-        window.addEventListener('scroll', scheduleRefresh, true);
-        window.addEventListener('resize', scheduleRefresh);
+        return () => window.cancelAnimationFrame(frame);
+    }, [inspected, flagElements]);
 
-        return () => {
-            window.removeEventListener('scroll', scheduleRefresh, true);
-            window.removeEventListener('resize', scheduleRefresh);
-            if (frame != null) {
-                window.cancelAnimationFrame(frame);
-            }
-        };
-    }, []);
-
-    const roles = useMemo(
-        () =>
-            inspected == null
-                ? undefined
-                : roleInspectorUtils.getElementRoles(inspected),
-        [inspected],
-    );
+    // Read on every render, not memoised: the element's classes may have changed since it was first hovered.
+    const roles =
+        inspected == null
+            ? undefined
+            : roleInspectorUtils.getElementRoles(inspected);
 
     const handleSubmit = ({ intendedRoles, note }: IRoleFlagFormValues) => {
         if (editing == null || roles == null) {
@@ -162,50 +174,56 @@ export const RoleInspector: React.FC = () => {
 
     return createPortal(
         <div data-debug-panel="">
-            {flagElements.map(({ flag, element }) => (
-                <RoleFlagMarker
-                    key={flag.id}
-                    rect={element.getBoundingClientRect()}
+            {flagElements.map(({ flag, element }) => {
+                const flagRect = element.getBoundingClientRect();
+
+                return hasBox(flagRect) ? (
+                    <RoleFlagMarker key={flag.id} rect={flagRect} />
+                ) : null;
+            })}
+            {inspected != null &&
+                roles != null &&
+                rect != null &&
+                hasBox(rect) && (
+                    <>
+                        <div
+                            aria-hidden={true}
+                            className="pointer-events-none fixed z-[60] ring-2 ring-accent-focus"
+                            style={{
+                                top: rect.top,
+                                left: rect.left,
+                                width: rect.width,
+                                height: rect.height,
+                            }}
+                        />
+                        {editing == null && (
+                            <RoleInspectorLabel
+                                flag={inspectedFlag}
+                                onFlag={() =>
+                                    setEditing({
+                                        element: inspected,
+                                        flag: inspectedFlag,
+                                    })
+                                }
+                                onRemoveFlag={() =>
+                                    inspectedFlag != null &&
+                                    roleFlagUtils.removeFlag(inspectedFlag.id)
+                                }
+                                roles={roles}
+                                targetRect={rect}
+                            />
+                        )}
+                    </>
+                )}
+            {/* The form stays open when its element hides or leaves the page, so a note being written is not lost. */}
+            {editing != null && roles != null && (
+                <RoleFlagForm
+                    initialValues={editing.flag}
+                    key={editing.flag?.id ?? 'new'}
+                    onCancel={() => setEditing(undefined)}
+                    onSubmit={handleSubmit}
+                    roles={roles}
                 />
-            ))}
-            {inspected != null && roles != null && rect != null && (
-                <>
-                    <div
-                        aria-hidden={true}
-                        className="pointer-events-none fixed z-[60] ring-2 ring-accent-focus"
-                        style={{
-                            top: rect.top,
-                            left: rect.left,
-                            width: rect.width,
-                            height: rect.height,
-                        }}
-                    />
-                    {editing == null ? (
-                        <RoleInspectorLabel
-                            flag={inspectedFlag}
-                            onFlag={() =>
-                                setEditing({
-                                    element: inspected,
-                                    flag: inspectedFlag,
-                                })
-                            }
-                            onRemoveFlag={() =>
-                                inspectedFlag != null &&
-                                roleFlagUtils.removeFlag(inspectedFlag.id)
-                            }
-                            roles={roles}
-                            targetRect={rect}
-                        />
-                    ) : (
-                        <RoleFlagForm
-                            initialValues={editing.flag}
-                            key={editing.flag?.id ?? 'new'}
-                            onCancel={() => setEditing(undefined)}
-                            onSubmit={handleSubmit}
-                            roles={roles}
-                        />
-                    )}
-                </>
             )}
         </div>,
         document.body,
