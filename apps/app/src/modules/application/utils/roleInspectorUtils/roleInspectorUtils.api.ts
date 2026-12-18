@@ -1,10 +1,27 @@
-export type RoleLayer = 'colour' | 'text' | 'spacing';
+/**
+ * The layers of the role inspector, in the order it shows them. Here, not in `roleInspectorUtils.ts`, so the flag list
+ * of the debug panel reads them without loading the kit's token map.
+ */
+export const roleLayers = ['colour', 'text', 'spacing'] as const;
+
+export type RoleLayer = (typeof roleLayers)[number];
+
+/**
+ * The name a person reads for each layer.
+ */
+export const roleLayerLabels: Record<RoleLayer, string> = {
+    colour: 'Colour',
+    text: 'Text',
+    spacing: 'Spacing',
+};
+
+/**
+ * The kit's CSS variables, each with the path of the token it holds (`--guk-space-gap-related` →
+ * `space.role.gap-related.base`).
+ */
+export type TokenVariables = Record<string, string>;
 
 export interface IRoleEntry {
-    /**
-     * Class the role was read from, as written (`md:px-inset-item`).
-     */
-    className: string;
     /**
      * Layer of the role.
      */

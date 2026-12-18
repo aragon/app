@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
+import {
+    useEffect,
+    useReducer,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useRoleFlagElements } from '../../hooks/useRoleFlagElements';
 import { type IRoleFlag, roleFlagUtils } from '../../utils/roleFlagUtils';
 import { roleInspectorUtils } from '../../utils/roleInspectorUtils';
 import { type IRoleFlagFormValues, RoleFlagForm } from './roleFlagForm';
-import { RoleFlagMarker } from './roleFlagMarker';
+import { RoleInspectorBox } from './roleInspectorBox';
 import { RoleInspectorLabel } from './roleInspectorLabel';
 
 /**
@@ -37,8 +43,8 @@ const describeElements = (elements: Element[]): string =>
         .join('\n');
 
 /**
- * Whether an element has a box to draw: one that is hidden (`display: none`) or no longer on the page has an empty box
- * at the top-left corner of the viewport.
+ * Whether an element has a box to draw: one that is hidden (`display: none`) or detached from the page has an empty box
+ * at the top-left corner of the viewport, and is skipped.
  */
 const hasBox = (rect: DOMRect) => rect.width > 0 || rect.height > 0;
 
@@ -119,18 +125,23 @@ export const RoleInspector: React.FC = () => {
         };
     }, [editing, flagElements]);
 
+    // The elements drawn now, read by the measuring loop below.
+    const drawnRef = useRef<Element[]>([]);
     useEffect(() => {
-        // Scrolling, resizing, layout shifts, hiding, removal and class changes do not all fire an event: compare the
-        // drawn elements once a frame and re-render on a change, so the outline, label, markers and roles follow them.
-        const elements = flagElements.map(({ element }) => element);
-        if (inspected != null) {
-            elements.push(inspected);
-        }
+        drawnRef.current = [
+            ...flagElements.map(({ element }) => element),
+            ...(inspected == null ? [] : [inspected]),
+        ];
+    });
 
-        let last = describeElements(elements);
+    useEffect(() => {
+        // One loop while the inspector is on. Scrolling, resizing, layout shifts, hiding, removal and class changes do
+        // not all fire an event: compare the drawn elements once a frame and re-render on a change, so the outline,
+        // label, markers and roles follow them.
+        let last = '';
         let frame: number;
         const check = () => {
-            const next = describeElements(elements);
+            const next = describeElements(drawnRef.current);
             if (next !== last) {
                 last = next;
                 refresh();
@@ -140,7 +151,7 @@ export const RoleInspector: React.FC = () => {
         frame = window.requestAnimationFrame(check);
 
         return () => window.cancelAnimationFrame(frame);
-    }, [inspected, flagElements]);
+    }, []);
 
     // Read on every render, not memoised: the element's classes may have changed since it was first hovered.
     const roles =
@@ -178,7 +189,11 @@ export const RoleInspector: React.FC = () => {
                 const flagRect = element.getBoundingClientRect();
 
                 return hasBox(flagRect) ? (
-                    <RoleFlagMarker key={flag.id} rect={flagRect} />
+                    <RoleInspectorBox
+                        key={flag.id}
+                        rect={flagRect}
+                        variant="flagged"
+                    />
                 ) : null;
             })}
             {inspected != null &&
@@ -186,16 +201,7 @@ export const RoleInspector: React.FC = () => {
                 rect != null &&
                 hasBox(rect) && (
                     <>
-                        <div
-                            aria-hidden={true}
-                            className="pointer-events-none fixed z-[60] ring-2 ring-accent-focus"
-                            style={{
-                                top: rect.top,
-                                left: rect.left,
-                                width: rect.width,
-                                height: rect.height,
-                            }}
-                        />
+                        <RoleInspectorBox rect={rect} variant="inspected" />
                         {editing == null && (
                             <RoleInspectorLabel
                                 element={inspected}
