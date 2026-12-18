@@ -1196,8 +1196,8 @@ without calling `onCreated` (the account can be added by address).
 ## Feature flag
 
 The whole feature sits behind the `workspaces` flag (`src/shared/featureFlags/featureFlags.constants.ts`, key
-added to `FeatureFlagKey` in `featureFlags.api.ts`). Enabled in `local` and in `occ`, the soft-launch environment
-(new.app.aragon.org); `false` by default, so preview, development, staging and production are off. The registry
+added to `FeatureFlagKey` in `featureFlags.api.ts`). Enabled in `local`, `preview`, `development` (dev.app.aragon.org) and
+`occ`, the soft-launch environment (new.app.aragon.org); `false` by default, so staging and production are off. The registry
 lives in `localStorage`, so a workspace exists only in the browser that created it.
 
 Every route gate is the same server-side check — `await featureFlags.isEnabled('workspaces')`, else `notFound()`:

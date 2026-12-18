@@ -193,10 +193,12 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
         key: 'workspaces',
         name: 'Workspaces',
         description:
-            'Enables the workspace feature: the Add workspace dialog, the workspace pages and the explore call to action. Workspaces are kept in a local-storage registry. On locally and on OCC, the soft-launch environment (new.app.aragon.org); off everywhere else.',
+            'Enables the workspace feature: the Add workspace dialog, the workspace pages and the explore call to action. Workspaces are kept in a local-storage registry. On locally, in PR previews, on the development environment (dev.app.aragon.org) and on OCC, the soft-launch environment (new.app.aragon.org); off on staging and in production.',
         defaultValue: false,
         environments: {
             local: true,
+            preview: true,
+            development: true,
             occ: true,
         },
     },
