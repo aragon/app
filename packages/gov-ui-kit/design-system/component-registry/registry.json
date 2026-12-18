@@ -6,14 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "4cabce024f82178b1a95fd5f1b12697d592bbb5e",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/assets/icons/monitor.svg",
-                "packages/gov-ui-kit/src/core/assets/icons/moon.svg",
-                "packages/gov-ui-kit/src/core/assets/icons/sun.svg",
-                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx"
-            ],
+            "commit": "74629243e769b5c8ab76eaf52f5b541e2be5c0b8",
+            "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -3914,7 +3908,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "e8666e2d8e2c7ff0a624dc40b9097d3f0e85431493c172e5990effb1ffd007cc"
+                "sha256": "2e799a740eda9b846cfbc155fdd7930ed86b444590f38cd74bfdb0995f6d04b6"
             },
             "props": [],
             "stories": [],
