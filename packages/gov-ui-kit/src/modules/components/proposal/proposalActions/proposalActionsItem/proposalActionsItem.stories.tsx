@@ -89,7 +89,6 @@ export const VerifiedDecoded: Story = {
                 ],
             },
         }),
-        actionFunctionSelector: '0x7ff36ab5',
     },
 };
 
@@ -110,7 +109,6 @@ export const VerifiedRaw: Story = {
                 parameters: [],
             },
         }),
-        actionFunctionSelector: '0x7ff36ab5',
     },
 };
 
@@ -192,7 +190,6 @@ export const DecodeWarningRawOnly: Story = {
                 parameters: [],
             },
         }),
-        actionFunctionSelector: '0x3d4ebc5b',
     },
 };
 

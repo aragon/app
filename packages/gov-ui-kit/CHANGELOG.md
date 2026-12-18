@@ -1,5 +1,57 @@
 # @aragon/gov-ui-kit
 
+## 4.1.0
+
+### Minor Changes
+
+- [#1691](https://github.com/aragon/app/pull/1691) [`b9bf374`](https://github.com/aragon/app/commit/b9bf3743b20645b71a920c112c84c42a36eb719b) Thanks [@brickpop](https://github.com/brickpop)! - The edit button of the address popover is always the pen, "Edit name", whether you have a name for the address or not. The copy text `editName` replaces `nameThisAddress` and `rename`.
+
+## 4.0.0
+
+### Major Changes
+
+- [#1634](https://github.com/aragon/app/pull/1634) [`d12210e`](https://github.com/aragon/app/commit/d12210ef3de2b08b809884fc3fe3a702429d8efa) Thanks [@brickpop](https://github.com/brickpop)! - Address names come from the app, not from props. The new `AddressResolutionProvider` gives each address its names (and `AddressNetworkProvider` its network), and `AddressOutput` shows the first one. Its popover lists the other names with their sources, any warning about a name, the full address with its copy button, and optional edit and explorer buttons. A name that looks unsafe or imitates an address still shows, with a warning and its hidden characters written as codes.
+
+    New:
+
+    - `HashOutput` for a value that is not an address, and `ValueBox` for a full address or hash on one line.
+    - Hooks `useResolveAddress`, `useResolveAddresses`, `useResolveAddressText`, `useResolveAddressTexts`, `useFallbackName` and `useIsYourNameElsewhere`.
+    - Name helpers `addressEntryKey`, `checkLabel`, `normalizeName`, `revealUnsafeCharacters` and `validateName`.
+    - `AddressOutput` props `chainId` and `mode`.
+
+    Breaking changes:
+
+    - Wrap the app in `AddressResolutionProvider`: without it no names resolve.
+    - `AddressOutput`: `label` is renamed `name` and `reveal` is renamed `popover`. `copy` is removed, since the copy button is in the popover. It shows only addresses: use `HashOutput` for any other value.
+    - `ICompositeAddress` has no `name`, so `VoteDataListItem`, `AssetTransfer` and `ProposalDataListItem` take an address without a name. `MemberDataListItem` has no `ensName`.
+    - `DefinitionList.Item`: `link.isOnchainEntity` is removed. Pass `<AddressOutput address={…} href={…} />` as the child, or as `definition` in an `IDefinitionSetting`, and drop the `copyValue` beside it.
+    - `MemberAvatar`: any `avatarSrc`, an empty string included, turns off its ENS lookups.
+    - `SmartContractFunctionDataListItem.Structure` shows the function name with its selector, then the contract's verified name and its short address with the popover. Without a `chainId` it uses the network of the nearest `AddressNetworkProvider`.
+
+- [#1686](https://github.com/aragon/app/pull/1686) [`aefe10f`](https://github.com/aragon/app/commit/aefe10f24e4ae26f30059b14669a6f2414e22f51) Thanks [@brickpop](https://github.com/brickpop)! - `AddressOutput`'s `name` is `{ label, source? }`, and the popover says where the name comes from ("on ENS", "from OSx metadata" and others). New: `addressUtils.isNativeToken`, `AddressWarningIcon`, `AddressInput`'s `showCompleteAddress`, `DaoDataListItem.Structure`'s `addressPopover`, and no `useBlockExplorer` link for chain id `0`. `AddressInput` fits its height to the text whenever the text changes, so a wrapped address grows the field.
+
+- [#1676](https://github.com/aragon/app/pull/1676) [`09ec230`](https://github.com/aragon/app/commit/09ec230c4242820d7f263ae5f4e9026b8d9817b4) Thanks [@brickpop](https://github.com/brickpop)! - `ProposalActions.Item` no longer watches the form: inside a form, pass the live `action`, as `useWatch` on the actions field gives. `readOnly` is removed, so drop it where you pass it. The item no longer makes React warn "Do not call Hooks inside useEffect/useMemo" on server renders. `DaoAvatar` initials take the text size of the avatar, so two letters fit a small avatar.
+
+### Minor Changes
+
+- [#1687](https://github.com/aragon/app/pull/1687) [`1c31c1b`](https://github.com/aragon/app/commit/1c31c1b0b6a4ead874aa84431dc849ad58bfd2fa) Thanks [@brickpop](https://github.com/brickpop)! - A name from another workspace is never the name an address shows, inline, as text or as the popover title: it is only listed in the popover, "in <workspace>". An address whose only names come from other workspaces shows its short address, and the resolver is asked for it as for an unnamed one. New: `canBeTitle`.
+
+- [#1689](https://github.com/aragon/app/pull/1689) [`79a08b4`](https://github.com/aragon/app/commit/79a08b4a47415c16a78d79315d176ea005a2f87f) Thanks [@milosh86](https://github.com/milosh86)! - New `AddressPair`: two addresses joined by an arrow, each with its avatar, caption and name, linked to the block explorer. Its captions default to "From" and "To" (`copy.addressPair`), and `fromLabel` and `toLabel` set others, e.g. "Removed" and "Added" for an owner replaced by another. `AssetTransfer` renders its sender and recipient with it.
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Add an optional `avatar` to the `Breadcrumbs` links, rendered before the label inside the link
+
+### Patch Changes
+
+- [#1694](https://github.com/aragon/app/pull/1694) [`17f7e63`](https://github.com/aragon/app/commit/17f7e6381adc4260253d6cc6a7d015e14ac6ecfd) Thanks [@tyhonchik](https://github.com/tyhonchik)! - Update dependencies (tiptap 3.35, framer-motion 15, Storybook 10.6.10, vite 8.4, rollup 4.70) and fix the address resolution docs page, which stopped the Storybook build
+
+- [#1654](https://github.com/aragon/app/pull/1654) [`54c00d0`](https://github.com/aragon/app/commit/54c00d037a02bedc5fa1b7c8a65c4144fe62ce8a) Thanks [@milosh86](https://github.com/milosh86)! - Truncate the `Breadcrumbs` path links when the trail is too long for its container, instead of collapsing the current page and overflowing into the tag
+
+- [#1645](https://github.com/aragon/app/pull/1645) [`a6145a1`](https://github.com/aragon/app/commit/a6145a1a580efe95cce347e25811b71726efd7b2) Thanks [@tyhonchik](https://github.com/tyhonchik)! - `DataList.Filter` passes text typed into its server-rendered search input before hydration to `onSearchValueChange`, instead of dropping it.
+
+- [#1634](https://github.com/aragon/app/pull/1634) [`d12210e`](https://github.com/aragon/app/commit/d12210ef3de2b08b809884fc3fe3a702429d8efa) Thanks [@brickpop](https://github.com/brickpop)! - `Tag` renders `span` elements instead of a `div` and a `p`, so it is valid inside text, such as a dropdown item.
+
+- [#1656](https://github.com/aragon/app/pull/1656) [`03b084d`](https://github.com/aragon/app/commit/03b084d98fda32b6e38dbe67e7454c3f4932ea68) Thanks [@tyhonchik](https://github.com/tyhonchik)! - `Dropdown.Item` draws the checkmark of a selected item in the accent colour, and its label wrapper is a `div` that fills the row, so an item can hold block content such as a `Tag`. The app alias `icon-accent-selected-nav` is removed: the navigation uses `icon-accent-selected`.
+
 ## 3.2.0
 
 ### Minor Changes

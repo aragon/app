@@ -8,6 +8,13 @@ export const modulesCopy = {
         clear: 'Clear',
         paste: 'Paste',
         checksum: 'Invalid checksum',
+        pickerLabel: 'Addresses',
+        recent: 'Recent',
+        removeRecent: 'Remove from recent',
+        empty: 'No addresses yet.',
+        addAddress: 'Add address',
+        select: 'Select',
+        selectAddress: 'Select address',
     },
     addressPair: {
         from: 'From',
@@ -54,6 +61,8 @@ export const modulesCopy = {
         decodeWarningAlert: 'Action had issues with decoding',
         decodeWarningDescription: 'Some action fields may not be displaying properly.',
         of: 'of',
+        nativeTransfer: 'Native transfer',
+        transfer: 'Transfer',
         menu: {
             BASIC: 'Basic',
             dropdownLabel: 'View action as',

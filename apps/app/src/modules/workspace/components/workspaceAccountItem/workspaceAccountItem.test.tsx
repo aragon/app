@@ -263,6 +263,25 @@ describe('<WorkspaceAccountItem /> component', () => {
             expect(onRemove).toHaveBeenCalledTimes(1);
         });
 
+        it('offers "Edit name" above "Remove from workspace", and calls onEditName from it', async () => {
+            const onEditName = jest.fn();
+            render(createTestComponent({ onEditName, onRemove: jest.fn() }));
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: 'app.workspace.workspaceAccountItem.menu',
+                }),
+            );
+            const items = await screen.findAllByRole('menuitem');
+            expect(items.map((item) => item.textContent)).toEqual([
+                'app.workspace.workspaceAccountItem.editName',
+                'app.workspace.workspaceAccountItem.remove',
+            ]);
+            await userEvent.click(items[0]);
+
+            expect(onEditName).toHaveBeenCalledTimes(1);
+        });
+
         it('offers to name an unnamed account from the popover of its address', async () => {
             render(
                 <AddressBookWrapper names={{}}>
@@ -278,7 +297,7 @@ describe('<WorkspaceAccountItem /> component', () => {
 
             expect(
                 within(await screen.findByRole('tooltip')).getByRole('button', {
-                    name: 'Name this address',
+                    name: 'Edit name',
                 }),
             ).toBeInTheDocument();
         });

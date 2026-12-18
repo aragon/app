@@ -28,8 +28,9 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
 
     const resolvedNetwork = linkedAccount?.network ?? dao?.network ?? network;
     const resolvedAddress = linkedAccount?.address ?? dao?.address ?? '';
+    // A linked account without a description shows none, not its parent's.
     const description = (
-        linkedAccount?.description ?? dao?.description
+        linkedAccount != null ? linkedAccount.description : dao?.description
     )?.trim();
     const links = linkedAccount?.links ?? dao?.links ?? [];
 

@@ -11,7 +11,8 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import * as useDownloadProposalActionsHook from '../../../hooks/useDownloadProposalActions';
+import * as usePrepareProposalActionsHook from '../../../hooks/usePrepareProposalActions';
+import { useProposalActionsEditor } from '../../../hooks/useProposalActionsEditor';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import {
     CreateProposalFormActions,
@@ -29,9 +30,9 @@ describe('<CreateProposalFormActions /> component', () => {
         'useAllAllowedActions',
     );
     const useDialogContextSpy = jest.spyOn(DialogProvider, 'useDialogContext');
-    const useDownloadProposalActionsSpy = jest.spyOn(
-        useDownloadProposalActionsHook,
-        'useDownloadProposalActions',
+    const usePrepareProposalActionsSpy = jest.spyOn(
+        usePrepareProposalActionsHook,
+        'usePrepareProposalActions',
     );
     const getDaoPluginsSpy = jest.spyOn(daoUtils, 'getDaoPlugins');
 
@@ -52,10 +53,10 @@ describe('<CreateProposalFormActions /> component', () => {
             >,
         );
         useDialogContextSpy.mockReturnValue(generateDialogContext());
-        useDownloadProposalActionsSpy.mockReturnValue({
+        usePrepareProposalActionsSpy.mockReturnValue({
             isPinning: false,
             hasPinErrors: false,
-            handleDownloadActions: jest.fn(),
+            prepare: jest.fn(),
         });
         getDaoPluginsSpy.mockReturnValue([generateDaoPlugin()]);
     });
@@ -65,14 +66,22 @@ describe('<CreateProposalFormActions /> component', () => {
         useAllDaoPermissionsSpy.mockReset();
         useAllAllowedActionsSpy.mockReset();
         useDialogContextSpy.mockReset();
-        useDownloadProposalActionsSpy.mockReset();
+        usePrepareProposalActionsSpy.mockReset();
         getDaoPluginsSpy.mockReset();
     });
 
-    const createTestComponent = (
-        props?: Partial<ICreateProposalFormActionsProps>,
+    // The wizard step holds the actions of the form, as on the create proposal page.
+    const WithEditor = (
+        props: Omit<ICreateProposalFormActionsProps, 'editor'>,
     ) => {
-        const completeProps: ICreateProposalFormActionsProps = {
+        const editor = useProposalActionsEditor({ daoId: props.daoId });
+        return <CreateProposalFormActions {...props} editor={editor} />;
+    };
+
+    const createTestComponent = (
+        props?: Partial<Omit<ICreateProposalFormActionsProps, 'editor'>>,
+    ) => {
+        const completeProps = {
             daoId: 'test',
             pluginAddress: '0x123',
             ...props,
@@ -82,26 +91,44 @@ describe('<CreateProposalFormActions /> component', () => {
             <GukModulesProvider>
                 <FormWrapper>
                     <ImportedContractAbisProvider>
-                        <CreateProposalFormActions {...completeProps} />
+                        <WithEditor {...completeProps} />
                     </ImportedContractAbisProvider>
                 </FormWrapper>
             </GukModulesProvider>
         );
     };
 
-    it('renders an empty state', () => {
+    it('shows the "Add action" zone in place of an empty state with no actions', () => {
         render(createTestComponent());
         // Heading string comes from GovKit so is not available via i18n key
-        const emptyStateHeading = screen.getByText('No actions added');
-        const emptyStateIllustration = screen.getByTestId('SMART_CONTRACT');
-        expect(emptyStateHeading).toBeInTheDocument();
-        expect(emptyStateIllustration).toBeInTheDocument();
+        expect(screen.queryByText('No actions added')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('SMART_CONTRACT')).not.toBeInTheDocument();
+        expect(screen.getByTestId('action-composer-zone')).toBeInTheDocument();
+    });
+
+    it('says why nothing was downloaded or simulated when preparing the actions failed, such as an IPFS upload', () => {
+        usePrepareProposalActionsSpy.mockReturnValue({
+            isPinning: false,
+            hasPinErrors: true,
+            prepare: jest.fn(),
+        });
+        render(createTestComponent());
+        expect(
+            screen.getByText(/actionComposer.prepareError/),
+        ).toBeInTheDocument();
+    });
+
+    it('shows no such error while the last preparation worked', () => {
+        render(createTestComponent());
+        expect(
+            screen.queryByText(/actionComposer.prepareError/),
+        ).not.toBeInTheDocument();
     });
 
     it('renders a button to add an action', () => {
         render(createTestComponent());
         const actionButton = screen.getByRole('button', {
-            name: /governance.actionComposer.addAction.default/,
+            name: 'app.governance.actionComposer.addAction',
         });
         expect(actionButton).toBeInTheDocument();
     });

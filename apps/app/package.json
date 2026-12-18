@@ -1,6 +1,6 @@
 {
     "name": "@aragon/app",
-    "version": "1.47.0",
+    "version": "1.49.0",
     "private": true,
     "description": "Human-centered DAO infrastructure",
     "keywords": [
@@ -48,7 +48,6 @@
         "@aragon/assistant-contracts": "workspace:*",
         "@aragon/gov-ui-kit": "workspace:*",
         "@dagrejs/dagre": "^3.1.4",
-        "@floating-ui/react": "^0.27.20",
         "@neondatabase/serverless": "^1.2.2",
         "@number-flow/react": "^0.6.2",
         "@plausible-analytics/tracker": "^0.4.7",

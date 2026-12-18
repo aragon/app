@@ -17,7 +17,7 @@ const noWorkspaces: IWorkspace[] = [];
 /**
  * The entries the kit reads to name addresses, built from the workspace list of the URL's registry and the names
  * of the DAOs the app has loaded. Also returns the current workspace, whose names are yours, and the workspace of the
- * page, where a new name is saved: the one the URL names, only if it is stored; with none named, the default one on a
+ * page, where a new name is saved, and the groups an address field offers to pick from: the one the URL names, only if it is stored; with none named, the default one on a
  * section or account page; else none. Computed once and reused until one of them changes.
  */
 export const useAddressBookEntries = () => {
@@ -48,6 +48,11 @@ export const useAddressBookEntries = () => {
                 workspaces ?? [],
                 urlWorkspaceId,
                 daoNames,
+            ),
+            // The groups an address field offers to pick from, read from the same list as the names.
+            pickerGroups: addressBookUtils.buildPickerGroups(
+                workspaces ?? [],
+                urlWorkspaceId,
             ),
             workspace,
             pageWorkspaceId,

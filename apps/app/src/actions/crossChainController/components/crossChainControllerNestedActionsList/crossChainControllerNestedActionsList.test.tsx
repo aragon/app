@@ -68,8 +68,8 @@ describe('<CrossChainControllerNestedActionsList /> component', () => {
         render(
             createTestComponent({
                 rawTuple: [
-                    { to: '0xa', value: '0', data: '0x' },
-                    { to: '0xb', value: '0', data: '0x' },
+                    { to: '0xa', value: '0', data: '0xd09de08a' },
+                    { to: '0xb', value: '0', data: '0xd09de08a' },
                 ],
                 rawActions,
             }),
@@ -83,8 +83,8 @@ describe('<CrossChainControllerNestedActionsList /> component', () => {
         render(
             createTestComponent({
                 rawTuple: [
-                    { to: '0xa', value: '0', data: '0x' },
-                    { to: '0xb', value: '0', data: '0x' },
+                    { to: '0xa', value: '0', data: '0xd09de08a' },
+                    { to: '0xb', value: '0', data: '0xd09de08a' },
                 ],
                 rawActions: [generateAction()],
             }),

@@ -21,10 +21,15 @@ import {
 
 jest.mock('../../components/createProposalForm', () => ({
     CreateProposalForm: {
-        Metadata: () => <div data-testid="proposal-metadata" />,
+        Metadata: jest.fn(() => <div data-testid="proposal-metadata" />),
         Actions: () => <div data-testid="proposal-actions" />,
         Settings: () => <div data-testid="proposal-settings" />,
     },
+}));
+
+// The actions of the step, shared by its editor and its footer.
+jest.mock('../../hooks/useProposalActionsEditor', () => ({
+    useProposalActionsEditor: () => ({ actionsMerged: [] }),
 }));
 
 jest.mock('@/shared/components/wizards/wizardPage', () => ({
@@ -34,11 +39,15 @@ jest.mock('@/shared/components/wizards/wizardPage', () => ({
             description,
             children,
             hidden,
+            disableNext,
             id,
+            order,
         }: IWizardPageStepProps) => (
             <div
                 data-description={description}
+                data-disable-next={disableNext}
                 data-hidden={hidden}
+                data-order={order}
                 data-testid={id}
                 data-title={title}
             >
@@ -84,7 +93,19 @@ describe('<CreateProposalPageClientSteps /> component', () => {
         useDialogContextSpy.mockReset();
         useFormContext.mockReset();
         useCreateProposalFormContextSpy.mockReset();
+        metadataMock.mockClear();
     });
+
+    const metadataMock = jest.requireMock('../../components/createProposalForm')
+        .CreateProposalForm.Metadata as jest.Mock;
+
+    /**
+     * Mocks the form values the steps watch, by field name.
+     */
+    const mockFormValues = (values: Record<string, unknown>) =>
+        useWatchSpy.mockImplementation(
+            ({ name }: { name: string }) => values[name],
+        );
 
     const createTestComponent = (
         props?: Partial<ICreateProposalPageClientStepsProps>,
@@ -128,6 +149,55 @@ describe('<CreateProposalPageClientSteps /> component', () => {
         expect(
             screen.getByTestId(CreateProposalWizardStep.ACTIONS).dataset.hidden,
         ).toEqual('true');
+    });
+
+    it('passes each step the definition of its own ID, whatever their order', () => {
+        const steps = [...createProposalWizardSteps]
+            .reverse()
+            .map((step, index) => ({ ...step, order: index }));
+        render(createTestComponent({ steps }));
+
+        expect(
+            screen.getByTestId(CreateProposalWizardStep.SETTINGS).dataset.order,
+        ).toEqual('0');
+        expect(
+            screen.getByTestId(CreateProposalWizardStep.METADATA).dataset.order,
+        ).toEqual('2');
+    });
+
+    it('keeps the metadata switch and the next action of the actions step by default', () => {
+        mockFormValues({ addActions: true, actions: [] });
+        render(createTestComponent());
+
+        expect(metadataMock.mock.calls.at(-1)?.[0]).toEqual({
+            hideAddActions: false,
+        });
+        expect(
+            screen.getByTestId(CreateProposalWizardStep.ACTIONS).dataset
+                .disableNext,
+        ).toEqual('false');
+    });
+
+    it('hides the metadata switch and needs an action to go on when the wizard starts on the actions', () => {
+        mockFormValues({ addActions: true, actions: [] });
+        const { rerender } = render(
+            createTestComponent({ isActionsFirst: true }),
+        );
+
+        expect(metadataMock.mock.calls.at(-1)?.[0]).toEqual({
+            hideAddActions: true,
+        });
+        expect(
+            screen.getByTestId(CreateProposalWizardStep.ACTIONS).dataset
+                .disableNext,
+        ).toEqual('true');
+
+        mockFormValues({ addActions: true, actions: [{}] });
+        rerender(createTestComponent({ isActionsFirst: true }));
+        expect(
+            screen.getByTestId(CreateProposalWizardStep.ACTIONS).dataset
+                .disableNext,
+        ).toEqual('false');
     });
 
     it('hides the settings step when plugin has no custom settings component', () => {

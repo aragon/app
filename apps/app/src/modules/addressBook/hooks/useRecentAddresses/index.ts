@@ -1,0 +1,1 @@
+export { useRecentAddresses } from './useRecentAddresses';

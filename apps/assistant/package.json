@@ -1,6 +1,6 @@
 {
     "name": "@aragon/assistant",
-    "version": "0.3.4",
+    "version": "0.3.5",
     "private": true,
     "description": "Aragon assistant service: support-chat intake API",
     "homepage": "https://github.com/aragon/app#readme",

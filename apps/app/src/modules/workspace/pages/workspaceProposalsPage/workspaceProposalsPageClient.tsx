@@ -1,18 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
 import { TelegramSubscriptionCard } from '@/modules/dashboard/components/telegramSubscriptionCard';
-import { GovernanceDialogId } from '@/modules/governance/constants/governanceDialogId';
-import { GovernanceSlotId } from '@/modules/governance/constants/moduleSlots';
-import type { ISelectPluginDialogParams } from '@/modules/governance/dialogs/selectPluginDialog';
-import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissionCheckGuard';
-import { proposalUrlUtils } from '@/modules/governance/utils/proposalUrlUtils';
-import type { IDaoPlugin } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
 import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
@@ -23,6 +14,7 @@ import { WorkspaceProposalsAsideCard } from '../../components/workspaceProposals
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { useWorkspaceAccountOptions } from '../../hooks/useWorkspaceAccountOptions';
+import { useWorkspaceCreateProposalFlow } from '../../hooks/useWorkspaceCreateProposalFlow';
 import { useWorkspaceProposalTabs } from '../../hooks/useWorkspaceProposalTabs';
 
 export interface IWorkspaceProposalsPageClientProps {
@@ -52,12 +44,8 @@ export const WorkspaceProposalsPageClient: React.FC<
     const { pageSize } = props;
 
     const { t } = useTranslations();
-    const { open, close } = useDialogContext();
-    const router = useRouter();
-    const route = useDaoRoute();
-
-    // The wizard exits back to this page, scope and filters included.
-    const returnToQuery = useWizardReturnToQuery();
+    const { open } = useDialogContext();
+    const openCreateProposalFlow = useWorkspaceCreateProposalFlow();
 
     // `scopedAccounts` holds every account of the workspace, or just the one the scope names, held by the workspace
     // or not. `activeOption` resolves the scope by network and address, so any casing of the ID lands on it.
@@ -98,56 +86,9 @@ export const WorkspaceProposalsPageClient: React.FC<
         activeTab?.accountId ??
         (accountsToDisplay.length === 1 ? accountsToDisplay[0].id : undefined);
 
-    // A single guard instance serves every DAO: the hook freezes its own `plugin` in a ref, but `check` merges the
-    // parameters it is called with, and the permission dialog resolves the check from those.
-    const { check: createProposalGuard } = usePermissionCheckGuard({
-        permissionNamespace: 'proposal',
-        slotId: GovernanceSlotId.GOVERNANCE_PERMISSION_CHECK_PROPOSAL_CREATION,
-        daoId: '',
-    });
-
-    const handlePluginSelected = (
-        account: IWorkspaceAccount,
-        plugin: IDaoPlugin,
-    ) => {
-        createProposalGuard({
-            plugin,
-            daoId: account.id,
-            onSuccess: () =>
-                router.push(
-                    proposalUrlUtils.getCreateProposalUrl(
-                        route,
-                        account,
-                        plugin.address,
-                        returnToQuery,
-                    ),
-                ),
-        });
-    };
-
-    // Second step of the flow, stacked on top of the account step when there is one so that its back action pops
-    // only this dialog and reveals the account selection again.
-    const openSelectPluginDialog = (
-        account: IWorkspaceAccount,
-        hasAccountStep: boolean,
-    ) => {
-        const params: ISelectPluginDialogParams = {
-            daoId: account.id,
-            variant: 'process',
-            onPluginSelected: (plugin) => handlePluginSelected(account, plugin),
-            onBack: hasAccountStep
-                ? () => close(GovernanceDialogId.SELECT_PLUGIN)
-                : undefined,
-        };
-        open(GovernanceDialogId.SELECT_PLUGIN, {
-            params,
-            stack: hasAccountStep,
-        });
-    };
-
     const handleCreateProposal = () => {
         if (scopedAccount != null) {
-            openSelectPluginDialog(scopedAccount, false);
+            openCreateProposalFlow(scopedAccount, { hasAccountStep: false });
 
             return;
         }
@@ -155,7 +96,7 @@ export const WorkspaceProposalsPageClient: React.FC<
         const params: IWorkspaceSelectAccountDialogParams = {
             accounts: accountsToDisplay,
             onAccountSelected: (account) =>
-                openSelectPluginDialog(account, true),
+                openCreateProposalFlow(account, { hasAccountStep: true }),
             variant: 'proposal',
         };
         open(WorkspaceDialogId.SELECT_ACCOUNT, { params });

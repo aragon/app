@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "186d82d5071ae1bc88a614d9bef44e114c8177660cfcd121dd76fd0f1591aa6c",
-            "totalRecords": 441,
-            "entryCount": 153,
-            "uiEntryCount": 146,
+            "sha256": "0287a695c187fa63595d951cd3d65d6523829c97edf4083ff3774d58651e449c",
+            "totalRecords": 459,
+            "entryCount": 157,
+            "uiEntryCount": 150,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -204,11 +204,11 @@
                 }
             ],
             "usageNotes": [
-                "The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.",
-                "When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.",
+                "The paste control calls `onChange` with the pasted text, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.",
+                "A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.",
                 "`onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.",
                 "With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.",
-                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link."
+                "ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list)."
             ],
             "constraints": [
                 "Uses wagmi hooks and useQueryClient, so it must render under Wagmi and React-Query providers (GukModulesProvider supplies these)",
@@ -221,7 +221,7 @@
                 "App AddressesInputItem keeps local raw text state and writes accepted {address,name} into form state for duplicate/custom validation."
             ],
             "references": {
-                "source": "kit:src/modules/components/addressInput/addressInput.tsx:88",
+                "source": "kit:src/modules/components/addressInput/addressInput.tsx:110",
                 "stories": [
                     "kit:src/modules/components/addressInput/addressInput.stories.tsx:1"
                 ]
@@ -278,11 +278,11 @@
                 "Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only",
                 "There is no inline copy button: copy is in the popover",
                 "A given name gets the checks and warnings of a resolved name, same-name-as-yours included",
-                "With onEdit on the provider, every popover has the pencil: \"Rename\" when you have a name for the address here, else \"Name this address\"; none for an address its canEdit refuses"
+                "With onEdit on the provider, every popover has the pencil, \"Edit name\", whether you have a name for the address or not; none for an address its canEdit refuses"
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:285",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:283",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -312,6 +312,26 @@
                 "stories": [
                     "kit:src/modules/components/addressPair/addressPair.stories.tsx:1"
                 ]
+            }
+        },
+        {
+            "id": "govkit:AddressPickerProvider",
+            "kind": "component",
+            "name": "AddressPickerProvider",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "AddressPickerProvider"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/addressResolution/addressPickerProvider.tsx:97",
+                "stories": []
             }
         },
         {
@@ -2220,6 +2240,26 @@
             }
         },
         {
+            "id": "govkit:KeyHint",
+            "kind": "component",
+            "name": "KeyHint",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "KeyHint"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxFooter.tsx:10",
+                "stories": []
+            }
+        },
+        {
             "id": "govkit:Link",
             "kind": "component",
             "name": "Link",
@@ -2265,6 +2305,46 @@
                 "stories": [
                     "kit:src/core/components/link/linkBase/linkBase.stories.tsx:1"
                 ]
+            }
+        },
+        {
+            "id": "govkit:ListboxFooter",
+            "kind": "component",
+            "name": "ListboxFooter",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ListboxFooter"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxFooter.tsx:40",
+                "stories": []
+            }
+        },
+        {
+            "id": "govkit:ListboxMenu",
+            "kind": "component",
+            "name": "ListboxMenu",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "ListboxMenu"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/listbox/listboxMenu.tsx:45",
+                "stories": []
             }
         },
         {
@@ -4401,6 +4481,14 @@
                 "'neutral'"
             ],
             "source": "kit:src/core/components/link/link/link.api.ts:3"
+        },
+        {
+            "name": "ListboxMenuPlacement",
+            "values": [
+                "'bottom'",
+                "'top'"
+            ],
+            "source": "kit:src/core/components/listbox/listboxMenu.tsx:6"
         },
         {
             "name": "NumberFormat",

@@ -336,17 +336,17 @@ export const InvalidName: Story = {
 
 /**
  * A named address has its name as the popover title; an unnamed one has no title. With `onEdit` set on the provider,
- * every popover has a button on the right of its header: the plus ("Name this address") when you have no name for it
- * here, and an unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
+ * every popover has a button on the right of its header: the pen, "Edit name", whether you have a name for the address
+ * or not. An unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
  * the title.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 
 /**
- * With a name of yours for the address on this network or all networks, the button is the pen, "Rename", and the source
- * line names your workspace.
+ * With a name of yours for the address on this network or all networks, the button is the same pen, and the source line
+ * names your workspace.
  */
-export const RenameButton: Story = {
+export const EditButtonOnYourName: Story = {
     render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} onEdit={true} />,
 };
 

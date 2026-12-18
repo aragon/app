@@ -1,4 +1,9 @@
-import { AddressOutput, GukModulesProvider } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    GukModulesProvider,
+    type IAddressPickerContext,
+    useAddressPicker,
+} from '@aragon/gov-ui-kit';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -316,7 +321,7 @@ describe('<AddressBookProvider /> component', () => {
         await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
         expect(
             within(await openPopover()).queryByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         ).not.toBeInTheDocument();
     });
@@ -336,7 +341,7 @@ describe('<AddressBookProvider /> component', () => {
         expect(within(popover).getByText('in Mine')).toBeInTheDocument();
         expect(
             within(popover).queryByRole('button', {
-                name: /^(Rename|Name this address)$/,
+                name: 'Edit name',
             }),
         ).not.toBeInTheDocument();
     });
@@ -353,7 +358,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
@@ -388,7 +393,7 @@ describe('<AddressBookProvider /> component', () => {
 
             expect(
                 within(popover).queryAllByRole('button', {
-                    name: 'Name this address',
+                    name: 'Edit name',
                 }),
             ).toHaveLength(hasPencil ? 1 : 0);
         },
@@ -403,7 +408,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
@@ -425,7 +430,7 @@ describe('<AddressBookProvider /> component', () => {
 
         await userEvent.click(
             await within(await openPopover()).findByRole('button', {
-                name: 'Name this address',
+                name: 'Edit name',
             }),
         );
 
@@ -739,6 +744,95 @@ describe('<AddressBookProvider /> component', () => {
 
             await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
             expect(getAccountsSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('address picker', () => {
+        let picker: IAddressPickerContext | undefined;
+        const PickerProbe = () => {
+            picker = useAddressPicker();
+            return null;
+        };
+
+        const renderPicker = () =>
+            render(
+                <GukModulesProvider queryClient={new QueryClient()}>
+                    <AddressBookProvider>
+                        <PickerProbe />
+                    </AddressBookProvider>
+                </GukModulesProvider>,
+            );
+
+        it('offers the names of the workspaces, the current one first and tagged, with the workspaces flag on', async () => {
+            getWorkspaceListSpy.mockResolvedValue([
+                { ...workspace('Ops', 'other'), name: 'Other' },
+                workspace('Treasury'),
+            ]);
+            renderPicker();
+
+            await waitFor(() => expect(picker?.groups).toHaveLength(2));
+            expect(picker?.groups[0]).toEqual(
+                expect.objectContaining({
+                    id: 'current',
+                    isCurrent: true,
+                    info: 'app.workspace.addressBook.addressPicker.currentWorkspace',
+                    rows: [{ address, chainId: 0 }],
+                }),
+            );
+            expect(picker?.groups[1]).toEqual(
+                expect.objectContaining({
+                    id: 'other',
+                    label: 'Other',
+                    info: undefined,
+                }),
+            );
+        });
+
+        it('offers no names and no "Add address" with the workspaces flag off', async () => {
+            mockWorkspacesFlag(false);
+            getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+            renderPicker();
+
+            await waitFor(() => expect(getWorkspaceListSpy).toHaveBeenCalled());
+            await act(async () => undefined);
+            expect(picker?.groups).toEqual([]);
+            expect(picker?.onAdd).toBeUndefined();
+        });
+
+        it('offers the recent addresses of this device, with the workspaces flag off too', () => {
+            mockWorkspacesFlag(false);
+            getWorkspaceListSpy.mockResolvedValue([]);
+            renderPicker();
+
+            act(() => picker?.recent?.onRecord({ address, chainId: 1 }));
+            expect(picker?.recent?.rows).toEqual([{ address, chainId: 1 }]);
+
+            act(() => picker?.recent?.onRemove({ address, chainId: 1 }));
+            expect(picker?.recent?.rows).toEqual([]);
+            localStorage.clear();
+        });
+
+        it('adds an address through the dialog that names it, and gives back the saved address', async () => {
+            getWorkspaceListSpy.mockResolvedValue([workspace('Treasury')]);
+            renderPicker();
+            await waitFor(() => expect(picker?.onAdd).toBeDefined());
+
+            const saved = picker?.onAdd?.({ name: 'Nadia', chainId: 1 });
+            expect(openSpy).toHaveBeenCalledWith(WorkspaceDialogId.ALIAS, {
+                params: expect.objectContaining({
+                    workspaceId: 'current',
+                    name: 'Nadia',
+                    chainId: 1,
+                }),
+                stack: true,
+            });
+
+            const [, { params }] = openSpy.mock.calls[0] as [
+                string,
+                { params: { onDone: (address?: string) => void } },
+            ];
+            params.onDone(address);
+            await expect(saved).resolves.toEqual(address);
         });
     });
 });

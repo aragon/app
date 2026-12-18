@@ -60,7 +60,6 @@ export const CrossChainControllerNestedActionsList: React.FC<
                     return (
                         <ProposalActions.Item<IProposalActionData>
                             action={action as IProposalActionData}
-                            actionFunctionSelector={functionSelector}
                             CustomComponent={customActionView?.componentDetails}
                             chainId={chainId}
                             // biome-ignore lint/suspicious/noArrayIndexKey: actions have no id and are never reordered

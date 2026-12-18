@@ -61,6 +61,11 @@ export interface IActionComposerInputProps<TMeta = undefined>
      */
     accountAddress?: string;
     /**
+     * Entries that are not actions but ways to add them (connect an app, upload a file), listed after "Add contract
+     * address". Not listed with `allowedActions`.
+     */
+    entryItems?: IActionComposerInputItem<TMeta>[];
+    /**
      * List of allowed actions to show.
      * If provided, only actions that are allowed will be displayed.
      */

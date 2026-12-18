@@ -4,7 +4,6 @@ import {
     formatterUtils,
     IconType,
     InputContainer,
-    InteractiveAncestorContext,
     NumberFormat,
     Toggle,
     ToggleGroup,
@@ -19,10 +18,11 @@ import {
     useState,
 } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { formatUnits } from 'viem';
+import { formatUnits, maxUint256 } from 'viem';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { bigIntUtils } from '@/shared/utils/bigIntUtils';
 import type { IAsset } from '../../api/financeService';
 import { FinanceDialogId } from '../../constants/financeDialogId';
 import type { IAssetSelectionDialogParams } from '../../dialogs/assetSelectionDialog';
@@ -97,6 +97,19 @@ export interface IAssetInputProps {
 
 const valuePercentages = ['0', '25', '50', '75', '100'] as const;
 
+// An amount sent on chain is a uint256 in the token's smallest unit, sent exactly as written: one larger, or with more
+// decimal places than the token has (it would be rounded), can't be sent. The max of the field, the balance, may not be
+// known yet to catch it.
+const isSendableAmount = (value?: string, decimals?: number) => {
+    if (decimals == null) {
+        return true;
+    }
+
+    const units = bigIntUtils.parseExactAmount(value, decimals);
+
+    return units != null && units <= maxUint256;
+};
+
 export const AssetInput: React.FC<IAssetInputProps> = (props) => {
     const {
         fetchAssetsParams,
@@ -140,7 +153,9 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                       ? undefined
                       : assetField.value?.amount,
                   min: minAmount,
-                  validate: (value) => Number.parseFloat(value ?? '') > 0,
+                  validate: (value) =>
+                      Number.parseFloat(value ?? '') > 0 &&
+                      isSendableAmount(value, assetField.value?.token.decimals),
               },
         fieldPrefix,
     });
@@ -234,6 +249,10 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none', // remove incr/decr buttons for number type
     );
 
+    // While no token is picked the amount can't be typed: its help text says to pick the token first, in place of the
+    // amount's own error, and the field holds no value. Not when the token is not the user's to pick.
+    const isWaitingForToken = assetField.value == null && !disableAssetField;
+
     const amountValue =
         Number(amountField.value) * Number(assetField.value?.token.priceUsd);
     const formattedAmountValue = assetField.value?.token
@@ -252,14 +271,14 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
             <Button
                 className="shrink-0"
                 iconRight={IconType.CHEVRON_DOWN}
+                // Names the asset field on the page, so a failed submit can scroll to it and focus it.
+                name={assetField.name}
                 onClick={handleOpenDialog}
                 onMouseDown={handleSelectMouseDown}
                 size={size}
                 variant={assetField.alert ? 'critical' : 'tertiary'}
             >
-                <InteractiveAncestorContext.Provider value={true}>
-                    <AssetInputToken token={assetField.value?.token} />
-                </InteractiveAncestorContext.Provider>
+                <AssetInputToken token={assetField.value?.token} />
             </Button>
         );
 
@@ -280,15 +299,32 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                 label={hideAmountLabel ? undefined : amountLabel}
                 wrapperClassName="pl-control-sm--fixed-6 pr-control-lg items-center"
                 {...amountField}
+                alert={isWaitingForToken ? undefined : amountField.alert}
+                helpText={
+                    isWaitingForToken
+                        ? t('app.finance.assetInput.selectTokenFirst')
+                        : undefined
+                }
             >
                 {renderAssetButton()}
                 <input
-                    className={inputClassName}
-                    disabled={!assetField.value}
+                    className={classNames(inputClassName, {
+                        'cursor-pointer': isWaitingForToken,
+                    })}
+                    // While it waits for the token, picking one is all the user can do: a click on it opens the token
+                    // list. The token button before it is the keyboard's way there.
+                    disabled={assetField.value == null && disableAssetField}
                     onChange={handleAmountFieldChange}
+                    onClick={isWaitingForToken ? handleOpenDialog : undefined}
+                    onMouseDown={
+                        isWaitingForToken ? handleSelectMouseDown : undefined
+                    }
+                    // An example value, never the field's value.
                     placeholder="0"
+                    readOnly={isWaitingForToken}
+                    tabIndex={isWaitingForToken ? -1 : undefined}
                     type="number"
-                    value={amountField.value ?? ''}
+                    value={isWaitingForToken ? '' : (amountField.value ?? '')}
                 />
                 <p>{formattedAmountValue}</p>
             </InputContainer>

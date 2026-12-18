@@ -153,12 +153,12 @@ describe('<WorkspaceAliasDialog /> component', () => {
         expect(await getAddressInput()).toHaveValue(
             addressUtils.getChecksum(treasury),
         );
-        // A typed address shows once, in the field: no grey box repeats it.
+        // A typed address shows once, in the field as picked: no grey box repeats it.
         expect(
-            screen.queryByText(addressUtils.getChecksum(treasury), {
+            screen.getAllByText(addressUtils.getChecksum(treasury), {
                 ignore: 'textarea',
             }),
-        ).not.toBeInTheDocument();
+        ).toHaveLength(1);
         await userEvent.type(getNameInput(), 'Treasury');
         await userEvent.click(getSaveButton());
 
@@ -170,6 +170,38 @@ describe('<WorkspaceAliasDialog /> component', () => {
                 network: null,
             }),
         ]);
+    });
+
+    // "Add address" in an address field opens the dialog with what was typed, and picks what is saved.
+    it('starts with the given name and tells, once gone, the address it saved', async () => {
+        const onDone = jest.fn();
+        const { unmount } = render(
+            createTestComponent({ address: treasury, name: 'Nadia', onDone }),
+        );
+        await findFixedAddress();
+
+        expect(getNameInput()).toHaveValue('Nadia');
+        await userEvent.click(getSaveButton());
+        await waitFor(() => expect(closeSpy).toHaveBeenCalled());
+
+        unmount();
+        await waitFor(() =>
+            expect(onDone).toHaveBeenCalledWith(
+                addressUtils.getChecksum(treasury),
+            ),
+        );
+    });
+
+    it('tells nothing was saved when closed without saving', async () => {
+        const onDone = jest.fn();
+        const { unmount } = render(
+            createTestComponent({ address: treasury, onDone }),
+        );
+        await findFixedAddress();
+
+        unmount();
+        await waitFor(() => expect(onDone).toHaveBeenCalledWith(undefined));
+        expect(onDone).toHaveBeenCalledTimes(1);
     });
 
     it('takes an ENS name for a new address and saves the address it resolves to', async () => {
@@ -655,7 +687,7 @@ describe('<WorkspaceAliasDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('edits a saved name with its address fixed, and shows why a stored name is not valid', async () => {
+    it('edits a saved name with its address fixed, and shows why a stored name is not valid only on save', async () => {
         const alias: IWorkspaceAlias = {
             address: treasury,
             name: 'Official Treasury',
@@ -666,8 +698,14 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
         expect(await findFixedAddress()).toBeInTheDocument();
         expect(
+            screen.queryByText(/addressBook.nameError.confusing-word/),
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(getSaveButton());
+        expect(
             await screen.findByText(/addressBook.nameError.confusing-word/),
         ).toBeInTheDocument();
+        expect(closeSpy).not.toHaveBeenCalled();
     });
 
     it('moves an edited name to the network picked, with no copy left behind', async () => {

@@ -24,3 +24,19 @@
 
     --guk-dropdown-container-content-z-index: 40;
 }
+
+/* The action composer's search opening in place of its "Add action" zone. */
+@theme {
+    --animate-action-zone-open: action-zone-open 160ms ease-out;
+
+    @keyframes action-zone-open {
+        from {
+            opacity: 0.4;
+            transform: scaleY(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}

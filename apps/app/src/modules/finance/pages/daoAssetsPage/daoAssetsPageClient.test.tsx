@@ -194,14 +194,14 @@ describe('<DaoAssetsPageClient /> component', () => {
                 },
                 {
                     id: linkedAccounts[0].id,
-                    label: linkedAccounts[0].name,
+                    label: 'LinkedAccount Test',
                     daoId: linkedAccounts[0].id,
                     isAll: false,
                     isParent: false,
                 },
                 {
                     id: linkedAccounts[1].id,
-                    label: linkedAccounts[1].name,
+                    label: 'LinkedAccount Test',
                     daoId: linkedAccounts[1].id,
                     isAll: false,
                     isParent: false,
@@ -232,7 +232,7 @@ describe('<DaoAssetsPageClient /> component', () => {
         );
         const selectedOption = {
             id: linkedAccounts[0].id,
-            label: linkedAccounts[0].name,
+            label: 'LinkedAccount Test',
             daoId: linkedAccounts[0].id,
             isAll: false,
             isParent: false,
@@ -321,7 +321,7 @@ describe('<DaoAssetsPageClient /> component', () => {
         );
         const selectedOption = {
             id: linkedAccount.id,
-            label: linkedAccount.name,
+            label: 'LinkedAccount Test',
             daoId: linkedAccount.id,
             isAll: false,
             isParent: false,

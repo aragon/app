@@ -114,6 +114,8 @@ export const RouterAddressInput: React.FC<IRouterAddressInputProps> = (
                 <div className="flex-1">
                     <AddressInput
                         chainId={chainId}
+                        // A router contract, never an account: no address book.
+                        hidePicker={true}
                         onAccept={handleAddressAccept}
                         onChange={setAddressInput}
                         placeholder={t(

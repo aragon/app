@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { InputText } from '../../forms';
 import { Accordion } from '..';
 
 const meta: Meta<typeof Accordion.Container> = {
@@ -54,6 +55,25 @@ export const DefaultValue: Story = {
         isMulti: true,
         children: DefaultChildComponent(3),
         defaultValue: ['item-1', 'item-2'],
+    },
+};
+
+/**
+ * An item with a field in its content: the item rings for a keyboard focus on its header only, the field has its own
+ * focus state.
+ */
+export const WithField: Story = {
+    args: {
+        isMulti: true,
+        defaultValue: ['item-0'],
+        children: (
+            <Accordion.Item value="item-0">
+                <Accordion.ItemHeader>Transfer</Accordion.ItemHeader>
+                <Accordion.ItemContent>
+                    <InputText label="Recipient" placeholder="0x…" />
+                </Accordion.ItemContent>
+            </Accordion.Item>
+        ),
     },
 };
 
