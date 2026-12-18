@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe transaction stepper dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.sts-card{box-sizing:border-box;display:flex;padding:16px 24px;border:1px solid var(--guk-border-surface-secondary);border-radius:12px;background:var(--guk-bg-surface-primary);box-shadow:0px 1px 3px 0px #616e7c1a,0px 1px 2px -1px #616e7c1a}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" hidden-title="{{title}}" hidden-description="{{description}}">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" description="{{description}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="tx-dialog__body">
+      <sc-if value="{{switchNetwork}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.AlertCard" message="Switch network" variant="info">Switch to Ethereum in your wallet.</x-import>
+      </sc-if>
+      <sc-if value="{{confirmWarning}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.AlertCard" message="Transaction not yet confirmed" variant="warning">Check the transaction in your wallet. If it is still pending, you can speed it up or cancel it. If it failed, you can send it to your wallet to try again.</x-import>
+      </sc-if>
+      <div class="sts-card">
+        <div class="ws-summary">
+          <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{card.icon}}" variant="{{card.iconVariant}}" responsive-size="{{mdSize}}"></x-import>
+          <div class="ws-summary__text">
+            <div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{card.identifier}}</span></div>
+            <p class="ws-summary__description">{{card.description}}</p>
+          </div>
+        </div>
+      </div>
+      <ul class="tx-steps">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">
+          <li class="tx-step">
+            <div class="tx-step__main">
+              <sc-if value="{{row.spinner}}" hint-placeholder-val="{{no}}">
+                <div class="tx-step__spinner"><x-import component-from-global-scope="GovUiKit.Spinner" size="md" variant="{{row.spinnerVariant}}" is-loading="{{row.loading}}"></x-import></div>
+              </sc-if>
+              <sc-if value="{{row.isSuccess}}" hint-placeholder-val="{{yes}}">
+                <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="CHECKMARK" size="sm" variant="success"></x-import>
+              </sc-if>
+              <sc-if value="{{row.isWarning}}" hint-placeholder-val="{{no}}">
+                <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="WARNING" size="sm" variant="warning"></x-import>
+              </sc-if>
+              <sc-if value="{{row.isError}}" hint-placeholder-val="{{no}}">
+                <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="CRITICAL" size="sm" variant="critical"></x-import>
+              </sc-if>
+              <p class="tx-step__label {{row.labelClass}}">{{row.label}}</p>
+            </div>
+            <sc-if value="{{row.wallet}}" hint-placeholder-val="{{no}}">
+              <div class="tx-step__addon">
+                <p class="tx-step__addon-label">Wallet</p>
+                <x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_WALLET" size="md" class-name="icon-surface-default"></x-import>
+              </div>
+            </sc-if>
+            <sc-if value="{{row.details}}" hint-placeholder-val="{{no}}">
+              <x-import component-from-global-scope="GovUiKit.Link" href="{{explorerHref}}" is-external="{{yes}}">Details</x-import>
+            </sc-if>
+          </li>
+        </sc-for>
+      </ul>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"kind":{"editor":"enum","options":["create","reject","approve","execute","approveExecute"],"default":"approve"},"tx":{"editor":null},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","uncertainStuck","failed","loadFailed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":null},"run":{"editor":"boolean","default":false},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onApplied":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// SafeTxStepperDialog: PROPOSED. The Safe transaction dialogs rebuilt on the app's standard TransactionDialog
+// (apps/app: shared/components/transactionDialog/{transactionDialogShell,transactionDialogFooter}.tsx +
+// shared/components/transactionStatus/transactionStatusStep), as TxFlowDialog draws it. It replaces "Review Safe transaction"
+// (SafeFlowTxDialog) and "Create Safe transaction" (SafeTransactionFlowDialog) on the proposed life cycle page only; it takes the
+// same outcome / context / run / callbacks as those two, so one opener drives either. Simulated wallet, no chain.
+// Two variants, by what the wallet is asked for:
+//   signature    kind create | reject | approve. The owner signs a message and the Safe queue stores it. Steps: Prepare transaction,
+//                Sign transaction (Wallet), Confirm transaction. No gas, no explorer link, no "Index onchain data".
+//   transaction  kind execute | approveExecute, and approve when the owner is a contract wallet the Safe cannot check a signature of
+//                (outcome unsupportedContractOwner: the approval goes on chain, as in Safe{Wallet}). The standard four steps.
+// Kept from the standard dialog without change: the header, the "Switch network" card, the "Transaction not yet confirmed" card
+// (transaction variant only), the step labels and their error / warning labels, the footer's labels ("Sign transaction",
+// "Awaiting signature", "Resend to wallet", "Retry", the submit label while confirming, "Close") and when Close is disabled.
+// What differs from the standard dialog, and why:
+//   - the children slot holds the transaction (the Transactions row's header) instead of a proposal;
+//   - Prepare transaction fails with "No longer executable" when the transaction went stale (executed, cancelled, deleted, no longer
+//     ready, signatures no longer valid); every other prepare failure keeps "Unable to prepare transaction";
+//   - signature variant: Confirm transaction fails with "Rejected by Safe queue" (the queue refused it) and, while its answer is
+//     missing, shows the standard "Taking longer than expected" with "Re-check" (nothing to resend: the signature is already sent);
+//   - the terminal action is "Done" (the dialog sits on the Transactions page it returns to).
+// Props:
+//   open, kind, tx ({ nonceText, kind } as the opener's reviewTx gives it), run (the primary action runs once prepared),
+//   outcome (as SafeFlowTxDialog / SafeTransactionFlowDialog: ok, walletReject, networkReject, queueChanged, uncertain, uncertainStuck,
+//   failed, loadFailed, providerUnavailable, invalidThreshold, unsupportedContractOwner, walletRequired, executionPending,
+//   innerFailure, reverted), context (as those two: inService, connected, notOwner, executed, nonceConsumed, alreadyConfirmed,
+//   notReady, pendingExecution, pendingResult, nonceUsed, conflict), alert (only hashMismatch is read: the hash is still checked
+//   before anything is signed; every other review warning belongs on the page now and shows nothing here),
+//   onCancel(), onDone(), onApplied(kind), onCreated({ nonceShift }), onConnect().
+// Not drawn yet (open in the design): the warning and checkbox of a delegate call to unknown code, an offer to execute after
+// creating on a Safe that needs one approval, the "Not eligible" gate that should stop a non-owner before this dialog opens.
+const COPY = {
+  create: { title: 'Create Safe transaction', description: 'To create the transaction, sign the message in your wallet.', submit: 'Create transaction' },
+  reject: { title: 'Reject Safe transaction', description: 'To reject the transaction, sign the message in your wallet.', submit: 'Reject transaction' },
+  approve: { title: 'Approve Safe transaction', description: 'To approve the transaction, sign the message in your wallet.', submit: 'Approve transaction' },
+  approveOnchain: { title: 'Approve Safe transaction', description: 'To approve the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve transaction' },
+  execute: { title: 'Execute Safe transaction', description: 'To execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Execute transaction' },
+  approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
+};
+const STALE = 'No longer executable';
+const IDLE = { prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
+class Component extends DCLogic {
+  state = Object.assign({}, IDLE);
+  timers = [];
+  componentDidMount() { if (this.props.open !== false) this.start(); }
+  componentDidUpdate(prev) {
+    if (prev.open !== this.props.open) {
+      if (this.props.open) this.start();
+      else { this.clear(); this.later(() => this.setState(Object.assign({}, IDLE)), 400); }
+    }
+  }
+  componentWillUnmount() { this.clear(); }
+  clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  ctx() { return Object.assign({ inService: true, connected: true }, this.props.context || {}); }
+  outcome() { return this.props.outcome || 'ok'; }
+  kind() { return this.props.kind || 'approve'; }
+  onchain() { const k = this.kind(); return k === 'execute' || k === 'approveExecute' || (k === 'approve' && this.outcome() === 'unsupportedContractOwner'); }
+  creates() { const k = this.kind(); return k === 'create' || k === 'reject'; }
+  applied(kind) { if (typeof this.props.onApplied === 'function') this.props.onApplied(kind); }
+  // PREPARE: runs when the dialog opens, as in the standard dialog
+  start() {
+    this.clear();
+    this.setState(Object.assign({}, IDLE, { base: Number((this.props.tx || {}).nonceText || 0) }));
+    this.later(() => {
+      const fail = this.prepareFailure();
+      if (fail) return this.setState({ prepare: 'error', prepareLabel: fail });
+      const c = this.ctx();
+      const shift = this.kind() === 'create' && this.outcome() === 'queueChanged' ? 1 : 0;
+      if (this.kind() === 'execute' && c.pendingExecution) { this.setState({ prepare: 'success', sign: 'success', shift }); this.watch(); return; }
+      if (this.kind() === 'approve' && c.connected && c.alreadyConfirmed) return this.setState({ prepare: 'success', sign: 'success', confirm: 'success', done: true });
+      this.setState({ prepare: 'success', shift });
+      if (this.props.run) this.later(() => this.sign(), 400);
+    }, 600);
+  }
+  prepareFailure() {
+    const c = this.ctx();
+    const o = this.outcome();
+    const k = this.kind();
+    const generic = 'Unable to prepare transaction';
+    if (o === 'loadFailed') return generic;
+    if (this.creates()) {
+      if (c.connected && c.notOwner) return generic;
+      if (k === 'reject' && c.nonceUsed) return STALE;
+    } else {
+      if (!c.inService || c.executed) return STALE;
+      if (c.connected && c.notOwner && k !== 'execute') return generic;
+      if (k === 'approve' && c.nonceConsumed) return STALE;
+      if (k !== 'approve' && !c.pendingExecution && (c.notReady || o === 'reverted')) return STALE;
+    }
+    if (['providerUnavailable', 'invalidThreshold', 'walletRequired'].includes(o) && !this.onchain()) return generic;
+    if (this.props.alert === 'hashMismatch') return generic;
+    return '';
+  }
+  // APPROVE: the wallet
+  sign = () => {
+    const c = this.ctx();
+    if (!c.connected) { if (typeof this.props.onConnect === 'function') this.props.onConnect(); return; }
+    this.clear();
+    const first = this.state.tries === 0;
+    this.setState({ sign: 'pending', confirm: 'idle', confirmLabel: '', tries: this.state.tries + 1 });
+    this.later(() => {
+      const o = this.outcome();
+      if (first && (o === 'walletReject' || o === 'networkReject')) return this.setState({ sign: 'error' });
+      if (this.onchain() && o === 'failed') return this.setState({ sign: 'error' });
+      this.setState({ sign: 'success' });
+      this.confirm();
+    }, 1400);
+  };
+  // CONFIRM: the Safe queue (signature) or a block (transaction)
+  confirm = () => {
+    this.clear();
+    this.setState({ confirm: 'pending', confirmLabel: '' });
+    this.later(() => {
+      const c = this.ctx();
+      const o = this.outcome();
+      if (!this.onchain()) {
+        if (o === 'failed') return this.setState({ confirm: 'error', confirmLabel: 'Rejected by Safe queue' });
+        if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) return this.setState({ confirm: 'warning' });
+        return this.finish();
+      }
+      if (o === 'executionPending') { this.setState({ confirm: 'warning' }); this.applied('submitted'); return; }
+      this.setState({ confirm: 'success', index: 'pending' });
+      this.later(() => this.finish(), 800);
+    }, 1200);
+  };
+  recheck = () => {
+    this.clear();
+    this.setState({ confirm: 'pending' });
+    this.later(() => {
+      if (this.outcome() === 'uncertainStuck' || this.ctx().conflict) return this.setState({ confirm: 'warning' });
+      this.finish();
+    }, 1000);
+  };
+  // an execution already sent (reopened later, or resent): reads what the chain did with it
+  watch = () => {
+    this.clear();
+    this.setState({ confirm: 'pending', confirmLabel: '' });
+    this.later(() => {
+      const r = this.ctx().pendingResult || 'pending';
+      if (r === 'success' || r === 'failure') { this.setState({ confirm: 'success', index: 'pending' }); this.later(() => this.setState({ index: 'success', done: true }), 800); return; }
+      if (r === 'reverted' || r === 'dropped') return this.setState({ confirm: 'error' });
+      this.setState({ confirm: 'warning' });
+    }, 1200);
+  };
+  finish() {
+    const k = this.kind();
+    const o = this.outcome();
+    this.setState({ confirm: 'success', index: 'success', done: true });
+    if (this.creates()) { if (typeof this.props.onCreated === 'function') this.props.onCreated({ nonceShift: this.state.shift }); return; }
+    if (k === 'approve') return this.applied('approve');
+    if (k === 'approveExecute') this.applied('approve');
+    // mined with the inner call failed: the stepper finishes as normal and the row's status says "Failed"
+    this.applied(o === 'innerFailure' ? 'executeFailure' : 'execute');
+  }
+  inFlight() { const s = this.state; return !s.done && (s.confirm === 'pending' || s.confirm === 'success' || s.index === 'pending'); }
+  cancel = () => {
+    if (this.inFlight()) return;
+    const s = this.state;
+    const ended = s.done || s.prepare === 'error';
+    const fn = ended ? this.props.onDone : this.props.onCancel;
+    if (typeof fn === 'function') fn();
+  };
+  done = () => { if (typeof this.props.onDone === 'function') this.props.onDone(); };
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const k = this.kind();
+    const onchain = this.onchain();
+    const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k] || COPY.approve;
+    const row = (label, state, extra) => Object.assign({
+      label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
+      isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
+      labelClass: 'tx-step__label--' + state, wallet: false, details: false,
+    }, extra);
+    const rows = [
+      row(s.prepare === 'error' ? s.prepareLabel : 'Prepare transaction', s.prepare),
+      row(s.sign === 'error' ? 'Rejected by wallet' : 'Sign transaction', s.sign, { wallet: true }),
+      row(s.confirm === 'error' ? (s.confirmLabel || 'Confirmation failed') : s.confirm === 'warning' ? 'Taking longer than expected' : 'Confirm transaction', s.confirm, { details: onchain && (s.confirm === 'pending' || s.confirm === 'warning') }),
+    ].concat(onchain ? [row('Index onchain data', s.index)] : []);
+    // the footer, as transactionDialogFooter: the active step and its state pick the label
+    let primary;
+    if (s.done) primary = { label: 'Done', onClick: this.done };
+    else if (s.prepare === 'pending') primary = { label: copy.submit, isLoading: true };
+    else if (s.prepare === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: () => this.start() };
+    else if (s.sign === 'idle') primary = { label: 'Sign transaction', onClick: this.sign };
+    else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
+    else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
+    else if (s.confirm === 'warning') primary = onchain ? { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch } : { label: 'Re-check', iconLeft: 'RELOAD', onClick: this.recheck };
+    else if (s.confirm === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: onchain ? this.sign : this.confirm };
+    else primary = { label: copy.submit, isLoading: true };
+    const t = p.tx || {};
+    const nonce = (s.base != null ? s.base : Number(t.nonceText || 0)) + s.shift;
+    const isRej = k === 'reject' || t.kind === 'rejection';
+    return {
+      yes: true, no: false, mdSize: { md: 'md' },
+      isOpen: p.open === undefined ? true : !!p.open,
+      title: copy.title, description: copy.description,
+      rows, primary,
+      secondary: { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
+      switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
+      confirmWarning: onchain && s.confirm === 'warning',
+      card: { icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce, description: isRej ? 'Onchain rejection' : '1 action' },
+      explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
+      openChange: (o) => { if (!o) this.cancel(); },
+      noFocus: (e) => e.preventDefault(),
+    };
+  }
+}
+</script>
+</body>
+</html>

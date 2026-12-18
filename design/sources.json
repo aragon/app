@@ -2517,6 +2517,14 @@
                 "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
                 "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
             ]
+        },
+        "SafeTxStepperDialog": {
+            "sources": [
+                "apps/app/src/shared/components/transactionDialog/**",
+                "apps/app/src/shared/components/transactionStatus/**",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**"
+            ]
         }
     }
 }

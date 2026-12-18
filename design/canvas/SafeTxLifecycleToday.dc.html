@@ -817,7 +817,7 @@ class Component extends DCLogic {
   reviewTx(t) {
     const c = content(t);
     const h = hashes(t);
-    return { nonceText: String(t.nonce), fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
+    return { nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
 
   // ---------------------------------------------------------- the panel's text for the selected transaction
@@ -934,7 +934,7 @@ class Component extends DCLogic {
       alert: s.alert || '', signRun: this.state.autoRun && this.state.signOpen, createRun: this.state.autoRun && this.state.createOpen,
       signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
-      createOpen: this.state.createOpen, createTx, createRejection: isRej ? { nonce: cn } : undefined,
+      createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
       wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,

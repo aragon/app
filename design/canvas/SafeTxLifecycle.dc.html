@@ -159,9 +159,9 @@ body{margin:0}
 <p><button type="button" class="lc-btn" onClick="{{reset}}">Reset this situation</button></p>
 </aside>
 </div>
-<dc-import name="SafeFlowTxDialog" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
-<dc-import name="SafeTransactionFlowDialog" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 </x-import>
 </x-import>
@@ -817,7 +817,7 @@ class Component extends DCLogic {
   reviewTx(t) {
     const c = content(t);
     const h = hashes(t);
-    return { nonceText: String(t.nonce), fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
+    return { nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
 
   // ---------------------------------------------------------- the panel's text for the selected transaction
@@ -934,7 +934,7 @@ class Component extends DCLogic {
       alert: s.alert || '', signRun: this.state.autoRun && this.state.signOpen, createRun: this.state.autoRun && this.state.createOpen,
       signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
-      createOpen: this.state.createOpen, createTx, createRejection: isRej ? { nonce: cn } : undefined,
+      createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
       wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,
