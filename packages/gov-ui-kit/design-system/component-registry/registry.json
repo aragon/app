@@ -6,12 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "20bb9c539a6f0bb5d587ebc883169ab9c81afef2",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.test.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx"
-            ],
+            "commit": "1d2a7fb966adae1b65eb4ea41676af83bf1c15a2",
+            "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -21337,7 +21333,7 @@
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
                     "line": 1,
-                    "sha256": "c9751c1896b040e38adf8627eab9a201073ff30fd95e4bb85d64f3252d71e9b1"
+                    "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
                 }
             ],
             "tests": [
@@ -29097,7 +29093,7 @@
                             "repository": "kit",
                             "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
                             "line": 1,
-                            "sha256": "c9751c1896b040e38adf8627eab9a201073ff30fd95e4bb85d64f3252d71e9b1"
+                            "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
                         }
                     ],
                     "tests": [
@@ -29214,7 +29210,7 @@
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
                     "line": 1,
-                    "sha256": "c9751c1896b040e38adf8627eab9a201073ff30fd95e4bb85d64f3252d71e9b1"
+                    "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
                 }
             ],
             "tests": [
