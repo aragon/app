@@ -35,8 +35,10 @@ export const SegmentedControlItem = forwardRef<HTMLButtonElement, ISegmentedCont
 
     // States read `aria-checked`, not `data-state`: the tooltip of an icon item sets its own `data-state` on the button.
     const itemClassNames = classNames(
-        'group relative z-10 flex h-4 min-w-4 cursor-pointer items-center justify-center rounded-round ring-accent-focus outline-hidden focus-ring transition-state disabled:cursor-default', // Default
-        { 'px-inset-tight--fixed-8 type-caption': !hasIcon },
+        'group relative z-10 flex cursor-pointer items-center justify-center rounded-round ring-accent-focus outline-hidden focus-ring transition-state disabled:cursor-default', // Default
+        // An icon item is the size of the Switch thumb; a text item is a Tag, the kit's pill of caption text.
+        { 'size-4': hasIcon },
+        { 'h-tag px-tag type-caption': !hasIcon },
         'text-surface-secondary aria-[checked=false]:hover:enabled:text-surface-primary', // Default and hover
         'aria-checked:text-accent-inverse', // Selected
         'disabled:aria-[checked=false]:text-surface-disabled', // Disabled

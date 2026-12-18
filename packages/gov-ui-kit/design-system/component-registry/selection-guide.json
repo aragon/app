@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "a2e69b50e194307fc48986d9f3348b6977a1e60d454a96c354d5bd7c7e329705",
+            "sha256": "c4062f68723f4a3f98c881a9d61a3f6c8956550a7042ae874f7eae3dca07a440",
             "totalRecords": 445,
             "entryCount": 155,
             "uiEntryCount": 148,
@@ -3119,7 +3119,7 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the size and look of the `Switch`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
+                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: icon items are the size of its thumb, text items the size of a `Tag`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
                 "Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.",
                 "Use only icon items or only text items in one segmented control; items are equal width.",
                 "Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text."

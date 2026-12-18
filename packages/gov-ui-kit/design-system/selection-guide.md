@@ -1533,7 +1533,7 @@ Re-renders its child function on an interval, passing the current time.
 
 **Usage notes**
 
-- Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the size and look of the `Switch`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.
+- Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: icon items are the size of its thumb, text items the size of a `Tag`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.
 - Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.
 - Use only icon items or only text items in one segmented control; items are equal width.
 - Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text.
