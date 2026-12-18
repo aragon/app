@@ -159,7 +159,7 @@ body{margin:0}
 <p><button type="button" class="lc-btn" onClick="{{reset}}">Reset this situation</button></p>
 </aside>
 </div>
-<dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
+<dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" as-reject="{{signAsReject}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 </sc-if>
@@ -167,6 +167,7 @@ body{margin:0}
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"$preview":{"width":1440,"height":900}}'>
+const PROPOSED = true;
 // Safe transaction life cycle (canvas page "Safe transaction life cycle"). One situation of the transaction lifecycle model
 // (aragon/safe-tx-lifecycle, model/lifecycle.yaml — the source of truth for which situations exist) rendered two ways:
 //   left   the app as it is today: the workspace Transactions page rows (WsTransactions / SafeFlowPage markup: the voting card of
@@ -383,7 +384,7 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
   { id: 'crFailed', base: 'draft', vary: [], dialog: 'create', outcome: 'failed', run: true, differs: "You signed the transfer, and the Safe queue refused it.", title: "The Safe queue refused your transaction — DRAFT", focus: 'a', summary: "You signed the transfer, and the Safe queue refused it. The app shows the queue's own error as it comes; with no message, the raw \"Safe request failed (status=500, url=…)\" drawn here. The transfer was not queued and exists only in your browser; Close returns to the Create transaction page with it still filled in.",
     build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
-  { id: 'crLoadFailed', base: 'draft', vary: [], dialog: 'create', outcome: 'loadFailed', run: false, differs: "The app could not reach the Safe's network to build the transaction.", title: "The Safe's network could not be reached — DRAFT", focus: 'a', summary: "You clicked Create transaction, and the app could not read the Safe on its network to build the transaction. The dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" with Close, before anything can be signed. Your transfer stays filled in on the Create transaction page.",
+  { id: 'crLoadFailed', base: 'draft', vary: [], dialog: 'create', outcome: 'loadFailed', run: false, differs: "The app could not read the Safe from the chain to build the transaction.", title: "The Safe could not be read from the chain — DRAFT", focus: 'a', summary: "You clicked Create transaction, and the app could not read the Safe on its network to build the transaction. The dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" with Close, before anything can be signed. Your transfer stays filled in on the Create transaction page.",
     build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
   { id: 'waHashMismatch', base: 'acSign', vary: [], dialog: 'approve', alert: 'hashMismatch', differs: "The transaction's fields, as the Safe queue describes them, do not hash to the hash it is stored under.", title: "The details from the queue or our backend do not match its hash — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The Safe queue describes a transaction whose fields do not produce the hash it is stored under, so what you would sign is not what you are shown. The review shows in red \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\" and Approve is disabled. The transfer has kofi-mensah.eth's approval (1 of 3), as in the frame it starts from.",
     build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
@@ -510,7 +511,7 @@ class Component extends DCLogic {
     // a change that happens after the dialog has loaded (the dialog keeps what it read when it opened)
     if (s.afterOpen) s.afterOpen(w);
     this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
-      ...(st ? { signId: st.id, signMode } : {}) });
+      ...(st ? { signId: st.id, signMode } : {}), signAsReject: false });
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
   tx(w, id) { return w.txs.find((x) => x.id === id); }
@@ -538,7 +539,7 @@ class Component extends DCLogic {
   openSign = (id) => () => {
     const w = this.world();
     const t = this.tx(w, id);
-    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signOpen: true, sel: id, autoRun: false });
+    this.setState({ signId: id, signMode: readiness(w, t) === 'READY_TO_EXECUTE' ? 'execute' : 'approve', signAsReject: false, signOpen: true, sel: id, autoRun: false });
   };
   signClose = () => this.setState({ signOpen: false, autoRun: false });
   signDone = () => {
@@ -557,6 +558,10 @@ class Component extends DCLogic {
   };
   openReject = (id) => () => {
     const t = this.tx(this.world(), id);
+    // PROPOSED (#44): a rejection of a number is one transaction whoever creates it, so when one is already queued, Reject adds
+    // your approval to it; the app today proposes it a second time
+    const queued = PROPOSED ? this.world().txs.find((x) => x.kind === 'rejection' && x.nonce === t.nonce && x.inService && !x.exec) : null;
+    if (queued) { this.setState({ signId: queued.id, signMode: 'approve', signAsReject: true, signOpen: true, sel: id, autoRun: false }); return; }
     this.setState({ wizard: false, createdOk: false, createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
   };
   openCreate = () => {
@@ -932,7 +937,7 @@ class Component extends DCLogic {
       log: w.log.length ? w.log : ['Nothing has happened yet in this frame.'],
       reset: this.reset,
       alert: s.alert || '', signRun: this.state.autoRun && this.state.signOpen, createRun: this.state.autoRun && this.state.createOpen,
-      signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
+      signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
       createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,

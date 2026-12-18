@@ -74,7 +74,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"kind":{"editor":"enum","options":["create","reject","approve","execute","approveExecute"],"default":"approve"},"tx":{"editor":null},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","uncertainStuck","failed","loadFailed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":null},"run":{"editor":"boolean","default":false},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onApplied":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"kind":{"editor":"enum","options":["create","reject","approve","execute","approveExecute"],"default":"approve"},"asReject":{"editor":"boolean","default":false},"tx":{"editor":null},"outcome":{"editor":"enum","options":["ok","walletReject","networkReject","queueChanged","uncertain","uncertainStuck","failed","loadFailed","providerUnavailable","invalidThreshold","unsupportedContractOwner","walletRequired","executionPending","innerFailure","reverted"],"default":"ok"},"alert":{"editor":null},"run":{"editor":"boolean","default":false},"context":{"editor":null},"onCancel":{"editor":null},"onDone":{"editor":null},"onApplied":{"editor":null},"onCreated":{"editor":null},"onConnect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // SafeTxStepperDialog: PROPOSED. The Safe transaction dialogs rebuilt on the app's standard TransactionDialog
 // (apps/app: shared/components/transactionDialog/{transactionDialogShell,transactionDialogFooter}.tsx +
 // shared/components/transactionStatus/transactionStatusStep), as TxFlowDialog draws it. It replaces "Review Safe transaction"
@@ -97,6 +97,7 @@ body{margin:0}
 //     missing, shows the standard "Taking longer than expected" with "Re-check" (nothing to resend: the signature is already sent);
 //   - the terminal action is "Done" (the dialog sits on the Transactions page it returns to).
 // Props:
+//   asReject (kind approve on a rejection that is already queued, opened by Reject: the reject dialog's title and copy),
 //   open, kind, tx ({ nonceText, kind } as the opener's reviewTx gives it), run (the primary action runs once prepared),
 //   outcome (as SafeFlowTxDialog / SafeTransactionFlowDialog: ok, walletReject, networkReject, queueChanged, uncertain, uncertainStuck,
 //   failed, loadFailed, providerUnavailable, invalidThreshold, unsupportedContractOwner, walletRequired, executionPending,
@@ -245,7 +246,7 @@ class Component extends DCLogic {
     const s = this.state;
     const k = this.kind();
     const onchain = this.onchain();
-    const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k] || COPY.approve;
+    const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k === 'approve' && p.asReject ? 'reject' : k] || COPY.approve;
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
