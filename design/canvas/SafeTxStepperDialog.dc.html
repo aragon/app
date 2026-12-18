@@ -15,6 +15,7 @@
 <helmet>
 <style>
 body{margin:0}
+.sts-ack{display:flex;flex-direction:column;gap:12px}
 .sts-card{box-sizing:border-box;display:flex;padding:16px 24px;border:1px solid var(--guk-border-surface-secondary);border-radius:12px;background:var(--guk-bg-surface-primary);box-shadow:0px 1px 3px 0px #616e7c1a,0px 1px 2px -1px #616e7c1a}
 </style>
 </helmet>
@@ -28,6 +29,14 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{confirmWarning}}" hint-placeholder-val="{{no}}">
         <x-import component-from-global-scope="GovUiKit.AlertCard" message="Transaction not yet confirmed" variant="warning">Check the transaction in your wallet. If it is still pending, you can speed it up or cancel it. If it failed, you can send it to your wallet to try again.</x-import>
+      </sc-if>
+      <sc-if value="{{codeWarning}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.AlertCard" message="This transaction runs code from an unknown address" variant="warning">
+          <div class="sts-ack">
+            <span>{{codeText}}</span>
+            <x-import component-from-global-scope="GovUiKit.Checkbox" label="I understand this runs code from an unknown address" checked="{{acked}}" on-checked-change="{{ack}}"></x-import>
+          </div>
+        </x-import>
       </sc-if>
       <div class="sts-card">
         <div class="ws-summary">
@@ -104,10 +113,12 @@ body{margin:0}
 //   outcome (as SafeFlowTxDialog / SafeTransactionFlowDialog: ok, walletReject, networkReject, queueChanged, uncertain, uncertainStuck,
 //   failed, loadFailed, providerUnavailable, invalidThreshold, unsupportedContractOwner, walletRequired, executionPending,
 //   innerFailure, reverted), context (as those two: inService, connected, notOwner, executed, nonceConsumed, alreadyConfirmed,
-//   notReady, pendingExecution, pendingResult, nonceUsed, conflict), alert (only hashMismatch is read: the hash is still checked
+//   notReady, pendingExecution, pendingResult, nonceUsed, conflict), alert (hashMismatch and the two delegate-call warnings are read: the hash is still checked
 //   before anything is signed; every other review warning belongs on the page now and shows nothing here),
 //   onCancel(), onDone(), onApplied(kind), onCreated({ nonceShift }), onConnect().
-// Not drawn yet (open in the design): the warning and checkbox of a delegate call to unknown code, an offer to execute after
+//   - alert codelessDelegateCall | unrecognisedDelegateCall (#24, #25): an orange card with the warning and a checkbox that enables
+//     the sign button; on execute to an address with no code it adds that executing now does nothing.
+// Not drawn yet (open in the design): an offer to execute after
 // creating on a Safe that needs one approval, the "Not eligible" gate that should stop a non-owner before this dialog opens.
 const COPY = {
   create: { title: 'Create transaction', description: 'To create the transaction, sign the message in your wallet.', submit: 'Create transaction' },
@@ -118,7 +129,8 @@ const COPY = {
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
-const IDLE = { prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
+const CODE = ['codelessDelegateCall', 'unrecognisedDelegateCall'];
+const IDLE = { acked: false, prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
 class Component extends DCLogic {
   state = Object.assign({}, IDLE);
   timers = [];
@@ -251,6 +263,10 @@ class Component extends DCLogic {
     const k = this.kind();
     const onchain = this.onchain();
     const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k === 'approve' && p.asReject ? 'reject' : k] || COPY.approve;
+    // #24, #25: a delegate call to an address that is not Safe's batching contract. The warning sits where the standard dialog puts its
+    // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
+    const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
+    const codeText = 'That code can do anything with the Safe, including changing its owners.' + (p.alert === 'codelessDelegateCall' && onchain ? " There's no code at this address yet, so executing now won't do anything." : '');
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
@@ -266,7 +282,7 @@ class Component extends DCLogic {
     if (s.done) primary = { label: 'Done', onClick: this.done };
     else if (s.prepare === 'pending') primary = { label: copy.submit, isLoading: true };
     else if (s.prepare === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: () => this.start() };
-    else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign };
+    else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign, disabled: codeWarning && !s.acked };
     else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
     else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
     else if (s.confirm === 'warning') primary = onchain ? { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch } : { label: 'Re-check', iconLeft: 'RELOAD', onClick: this.recheck };
@@ -281,6 +297,7 @@ class Component extends DCLogic {
       title: copy.title, description: copy.description,
       rows, primary,
       secondary: { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
+      codeWarning, codeText, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
       switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
       confirmWarning: onchain && s.confirm === 'warning',
       card: { icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce, description: isRej ? 'Onchain rejection' : '1 action' },
