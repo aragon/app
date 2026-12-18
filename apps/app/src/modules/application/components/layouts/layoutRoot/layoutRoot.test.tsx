@@ -112,7 +112,9 @@ describe('<LayoutRoot /> component', () => {
     it.each([true, false])(
         'renders the token preview stored in the request cookies only with the debug panel enabled: %s',
         async (enabled) => {
-            const cookie = `${tokenPreviewUtils.axes[0].cookieName}=next`;
+            const [themeAxis] = tokenPreviewUtils.axes;
+            const [mode] = themeAxis.modes;
+            const cookie = `${themeAxis.cookieName}=${mode}`;
             headersSpy.mockReturnValue({
                 get: (name: string) => (name === 'cookie' ? cookie : null),
             } as unknown as Promise<ReadonlyHeaders>);
@@ -128,8 +130,27 @@ describe('<LayoutRoot /> component', () => {
             render(await createTestComponent());
 
             expect(document.documentElement.dataset.theme).toEqual(
-                enabled ? 'next' : undefined,
+                enabled ? mode : undefined,
             );
         },
     );
+
+    it('renders the Sio mode of every axis whose feature flag is enabled', async () => {
+        const [themeAxis, typographyAxis, spacingAxis] = tokenPreviewUtils.axes;
+        getSnapshotSpy.mockResolvedValue(
+            [themeAxis, spacingAxis].map(({ featureFlag }) => ({
+                key: featureFlag,
+                name: featureFlag,
+                description: '',
+                enabled: true,
+            })),
+        );
+
+        render(await createTestComponent());
+
+        const { dataset } = document.documentElement;
+        expect(dataset[themeAxis.attribute]).toEqual(themeAxis.flagMode);
+        expect(dataset[spacingAxis.attribute]).toEqual(spacingAxis.flagMode);
+        expect(dataset[typographyAxis.attribute]).toBeUndefined();
+    });
 });

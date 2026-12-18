@@ -22,6 +22,11 @@ import {
     SupportChatPanel,
 } from '../../supportChat';
 import './layoutRoot.css';
+// The kit's Sio value sets and their faces. Loaded on every page so a feature-flagged mode renders on the first paint;
+// each rule applies only under its `data-theme`, `data-typography` or `data-spacing` value, so without one the page
+// keeps the current values, and a browser downloads a face only while a mode uses it.
+import '../../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/nextTypographyFonts.css';
+import '../../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview/index.css';
 
 export interface ILayoutRootProps {
     /**
@@ -54,12 +59,15 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
         featureFlagsSnapshot.find((f) => f.key === 'debugPanel')?.enabled ??
         false;
 
-    // Token previews of the debug panel: a stored mode is only rendered while the panel is enabled, so a user
-    // without the panel always gets the default values.
-    const tokenPreviewAttributes = tokenPreviewUtils.getServerAttributes(
+    // Token modes: the Sio mode of each axis whose feature flag is enabled, and a mode stored by the debug panel only
+    // while the panel is enabled, so a user without the panel gets the flagged or the current values.
+    const tokenPreviewAttributes = tokenPreviewUtils.getServerAttributes({
         isDebugPanelEnabled,
-        requestHeaders.get('cookie'),
-    );
+        isFlagEnabled: (key) =>
+            featureFlagsSnapshot.find((flag) => flag.key === key)?.enabled ??
+            false,
+        cookieSource: requestHeaders.get('cookie'),
+    });
 
     const queryClient = new QueryClient();
     await Promise.all([

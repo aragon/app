@@ -21,10 +21,6 @@ import { SpacingOverlayLazy } from '../spacingOverlay/lazySpacingOverlay';
 import { DebugPanelControl } from './debugPanelControl';
 import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
-// The kit's preview value sets (Next, Dark) and the Next faces: loaded with the panel only, so they never reach other
-// users.
-import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/nextTypographyFonts.css';
-import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview/index.css';
 
 // Name of the Spacing select of useTokenPreview.
 const spacingPreviewControlName = 'tokenPreview:spacing';
