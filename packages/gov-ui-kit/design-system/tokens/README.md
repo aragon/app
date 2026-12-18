@@ -105,7 +105,7 @@ Modes: `semantic.config.json` `preview` defines Sio – Light (`next-v3-sio`: th
 as documents merged over the default theme (`modes/` holds the designer's palette, its primitives, shadows, radius and
 roles). The generator writes, per mode selector, every token
 whose value differs from the default as a literal to `design-system/tokens/preview/`. The file is not in the npm
-package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it on every page, where a mode applies under the debug panel or a feature flag (`sioColour`, `sioTypography`, `sioSpacing` make the Sio modes the default on dev.app.aragon.org and new.app.aragon.org).
+package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it on every page, where a mode applies under the debug panel or a feature flag (`sioColour`, `sioTypography`, `sioSpacing` make the Sio modes the default on PR previews, dev.app.aragon.org and new.app.aragon.org).
 
 Lint: `biome-plugins/{js,css}/noPrimitiveColors.grit` flag primitive colour classes and variables in kit and app
 source outside the theme. A class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveColors: <reason>` on the
