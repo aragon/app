@@ -162,7 +162,7 @@
         }
     },
     "canvas": "https://claude.ai/artifact/A4Lpjrew7tdQv7qp8ez4Gv",
-    "canvasVersion": "1797618977-dd35",
+    "canvasVersion": "1797619434-3cd2",
     "base": "aragon-design-tokens-sio",
     "sourceCommit": "c7fb2ac5ab56ce6660a810e0400414da3dd7bc43",
     "appCommit": "7cb6627abe2cfd5f46d40afe48d8c071a770472d",
@@ -180,6 +180,6 @@
             "tokens.json"
         ]
     },
-    "canvasDigest": "505944dc04a42fa57d202df06b312d48b9034a389cec53e573017e4f12c24c1f",
+    "canvasDigest": "3f906d0abd09b8d47cc6b30916957807ceaea0fae73088a56d1fb2258c36711c",
     "branch": "darkmode-toggle"
 }
