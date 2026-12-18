@@ -80,6 +80,12 @@ BV tests run automatically on **staging deploys** via the `e2e.yml` reusable wor
 
 Results are reported in Slack alongside smoke results.
 
+All BV jobs share the test wallet and its Sepolia DAO, so they queue on one concurrency group (`bv-wallet`). Avoid running BV locally with the same wallet around 03:23 UTC, when the nightly run starts.
+
+### Nightly
+
+`app-nightly.yml` runs every night at 03:23 UTC: smoke against app.aragon.org and new.app.aragon.org, BV against app.aragon.org. Each suite runs the tests of the commit deployed to its environment. Only problems go to the Slack alerts channel: a suite that failed, was flaky or could not run. To run it by hand, dispatch the workflow. The `ref` input runs the tests of another branch, tag or SHA against the same environments.
+
 ## Write tests
 
 ### Codegen — record actions in a browser
