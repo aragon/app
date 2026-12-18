@@ -839,10 +839,14 @@ class Component extends DCLogic {
       execHash: hx('exec' + t.id + t.nonce),
     });
   }
-  reviewTx(t) {
+  // row: what the stepper's card shows of the Transactions row (its second line and status tag); a transaction being created has
+  // no date and no status yet, so it takes "Draft", as a proposal being published does
+  reviewTx(t, draft) {
     const c = content(t);
     const h = hashes(t);
-    return { nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
+    let row = { description: t.kind === 'rejection' ? 'Onchain rejection' : '', statusLabel: 'Draft', statusVariant: 'neutral' };
+    if (!draft) { const r = this.appRow(this.world(), t); row = { description: r.description, statusLabel: r.statusLabel, statusVariant: r.statusVariant }; }
+    return { row, nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
 
   // ---------------------------------------------------------- the panel's text for the selected transaction
@@ -933,7 +937,7 @@ class Component extends DCLogic {
     // the create / reject dialog
     const isRej = this.state.createKind === 'reject';
     const cn = this.state.createNonce;
-    const createTx = isRej ? this.reviewTx(T({ kind: 'rejection', nonce: cn })) : this.state.createKind === 'new' ? this.reviewTx(T({ kind: 'other', nonce: cn })) : this.reviewTx(this.tx(w, this.state.createId) || focus);
+    const createTx = isRej ? this.reviewTx(T({ kind: 'rejection', nonce: cn }), true) : this.state.createKind === 'new' ? this.reviewTx(T({ kind: 'other', nonce: cn }), true) : this.reviewTx(this.tx(w, this.state.createId) || focus, true);
     const createCtx = {
       connected: you.connected, notOwner: you.connected && !owner,
       nonceUsed: isRej && cn < w.nonce,

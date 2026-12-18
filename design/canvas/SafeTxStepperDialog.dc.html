@@ -45,8 +45,9 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{card.icon}}" variant="{{card.iconVariant}}" responsive-size="{{mdSize}}"></x-import>
           <div class="ws-summary__text">
             <div class="ws-summary__title"><span>Northstar Council Safe</span><span class="ws-summary__identifier">{{card.identifier}}</span></div>
-            <p class="ws-summary__description">{{card.description}}</p>
+            <sc-if value="{{card.hasDescription}}" hint-placeholder-val="{{yes}}"><p class="ws-summary__description">{{card.description}}</p></sc-if>
           </div>
+          <sc-if value="{{card.hasTag}}" hint-placeholder-val="{{yes}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{card.statusLabel}}" variant="{{card.statusVariant}}" class-name="shrink-0"></x-import></sc-if>
         </div>
       </div>
       <ul class="tx-steps">
@@ -110,7 +111,8 @@ body{margin:0}
 // (transaction variant only), the step labels and their error / warning labels, the footer's labels ("Sign transaction",
 // "Awaiting signature", "Resend to wallet", "Retry", the submit label while confirming, "Close") and when Close is disabled.
 // What differs from the standard dialog, and why:
-//   - the children slot holds the transaction (the Transactions row's header) instead of a proposal;
+//   - the children slot holds the transaction instead of a proposal: the Transactions row's header as it is (icon, Safe name, number,
+//     date line, status tag), with "Draft" and no date while it is being created, as the publish dialog shows a proposal;
 //   - Prepare transaction fails with "No longer executable" when the transaction went stale (executed, cancelled, deleted, no longer
 //     ready, signatures no longer valid); every other prepare failure keeps "Unable to prepare transaction";
 //   - signature variant: when the queue's answer is lost, the last step keeps its spinner while the app checks by itself; after a
@@ -317,7 +319,9 @@ class Component extends DCLogic {
       codeWarning, codeText, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
       switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
       confirmWarning: onchain && s.confirm === 'warning',
-      card: { icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce, description: isRej ? 'Onchain rejection' : '1 action' },
+      // the card is the Transactions row's header: icon, Safe name, number, the row's second line and its status tag (tx.row)
+      card: Object.assign({ icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce },
+        ((r) => ({ description: r.description || '', hasDescription: !!r.description, statusLabel: r.statusLabel || '', statusVariant: r.statusVariant || 'neutral', hasTag: !!r.statusLabel }))(t.row || { description: isRej ? 'Onchain rejection' : '' })),
       explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
       // as the standard dialog: resending after the confirmation timed out first asks, in the app's RetryTransactionAlertDialog
       retryOpen: !!s.retry, retryChange: (o) => { if (!o) this.setState({ retry: false }); },
