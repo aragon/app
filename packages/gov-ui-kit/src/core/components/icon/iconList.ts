@@ -43,6 +43,8 @@ import LinkExternal from '../../assets/icons/link-external.svg';
 import Logout from '../../assets/icons/logout.svg';
 import Menu from '../../assets/icons/menu.svg';
 import Minus from '../../assets/icons/minus.svg';
+import Monitor from '../../assets/icons/monitor.svg';
+import Moon from '../../assets/icons/moon.svg';
 import Pen from '../../assets/icons/pen.svg';
 import Person from '../../assets/icons/person.svg';
 import Plus from '../../assets/icons/plus.svg';
@@ -71,6 +73,7 @@ import SocialX from '../../assets/icons/social-x.svg';
 import SortAsc from '../../assets/icons/sort-asc.svg';
 import SortDesc from '../../assets/icons/sort-desc.svg';
 import Success from '../../assets/icons/success.svg';
+import Sun from '../../assets/icons/sun.svg';
 import Warning from '../../assets/icons/warning.svg';
 import Withdraw from '../../assets/icons/withdraw.svg';
 import { IconType } from './iconType';
@@ -122,6 +125,8 @@ export const iconList: Record<IconType, IconComponent> = {
     [IconType.LOGOUT]: Logout,
     [IconType.MENU]: Menu,
     [IconType.MINUS]: Minus,
+    [IconType.MONITOR]: Monitor,
+    [IconType.MOON]: Moon,
     [IconType.PEN]: Pen,
     [IconType.PERSON]: Person,
     [IconType.PLUS]: Plus,
@@ -144,6 +149,7 @@ export const iconList: Record<IconType, IconComponent> = {
     [IconType.SORT_ASC]: SortAsc,
     [IconType.SORT_DESC]: SortDesc,
     [IconType.SUCCESS]: Success,
+    [IconType.SUN]: Sun,
     [IconType.WARNING]: Warning,
     [IconType.WITHDRAW]: Withdraw,
     [IconType.SOCIAL_GITHUB]: SocialGithub,

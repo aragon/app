@@ -6,28 +6,19 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "c7fb2ac5ab56ce6660a810e0400414da3dd7bc43",
+            "commit": "09bd64895ea45e182b5bf16eab9121f80e58a641",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/avatars/avatar/avatar.test.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatar/avatar.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatarIcon/avatarIcon.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatarStack/avatarStack.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListContainer/dataListContainerSkeletonLoader.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/inputFileAvatar/inputFileAvatar.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/radio/radio.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/switch/switch.tsx",
-                "packages/gov-ui-kit/src/core/components/progress/progress.tsx",
-                "packages/gov-ui-kit/src/core/components/spinner/spinner.tsx",
-                "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
-                "packages/gov-ui-kit/src/core/components/states/statePingAnimation/statePingAnimation.tsx",
-                "packages/gov-ui-kit/src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
-                "packages/gov-ui-kit/src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
-                "packages/gov-ui-kit/src/core/components/tag/tag.tsx",
-                "packages/gov-ui-kit/src/modules/components/dao/daoAvatar/daoAvatar.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css"
+                "packages/gov-ui-kit/src/core/assets/icons/monitor.svg",
+                "packages/gov-ui-kit/src/core/assets/icons/moon.svg",
+                "packages/gov-ui-kit/src/core/assets/icons/sun.svg",
+                "packages/gov-ui-kit/src/core/components/icon/iconList.ts",
+                "packages/gov-ui-kit/src/core/components/icon/iconType.ts",
+                "packages/gov-ui-kit/src/core/components/index.ts",
+                "packages/gov-ui-kit/src/core/components/segmentedControl/index.ts",
+                "packages/gov-ui-kit/src/core/components/segmentedControl/segmentedControl.stories.tsx",
+                "packages/gov-ui-kit/src/core/components/segmentedControl/segmentedControl.test.tsx",
+                "packages/gov-ui-kit/src/core/components/segmentedControl/segmentedControlItem.tsx",
+                "packages/gov-ui-kit/src/core/components/segmentedControl/segmentedControlRoot.tsx"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3929,7 +3920,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "0558bf7c80e03275b39f2e615ac88d1ed3b230bf3f68185c11047e573a2fec3f"
+                "sha256": "ec49302b18dc3ec8ca7db3dd49f26231805f500f2ac63ee03c4ec0b8905b3578"
             },
             "props": [],
             "stories": [],
@@ -13788,7 +13779,7 @@
                 "repository": "kit",
                 "path": "src/core/components/icon/iconType.ts",
                 "line": 1,
-                "sha256": "c092a6c168bc73da1ec1f117036938ae72ec530b27248e96b6d5c4ee6b747e98"
+                "sha256": "2534e7662bff8bd00fc7298d1457145999dd4d05426edfe17ecdfbe465ef4b8b"
             },
             "props": [],
             "stories": [],
@@ -13839,6 +13830,8 @@
                 "LOGOUT",
                 "MENU",
                 "MINUS",
+                "MONITOR",
+                "MOON",
                 "PEN",
                 "PERSON",
                 "PLUS",
@@ -13861,6 +13854,7 @@
                 "SORT_ASC",
                 "SORT_DESC",
                 "SUCCESS",
+                "SUN",
                 "WARNING",
                 "WITHDRAW",
                 "SOCIAL_X",
@@ -21299,6 +21293,96 @@
                 "path": "src/core/components/addressResolution/addressResolutionStore.ts",
                 "line": 18,
                 "sha256": "979e11e38bec0bd07f296f3bc60288f6b017573ec16c64701d802af2b03d8249"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ISegmentedControlItemProps",
+            "name": "ISegmentedControlItemProps",
+            "kind": "non-component",
+            "exportNames": [
+                "ISegmentedControlItemProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ISegmentedControlItemProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/segmentedControl/segmentedControlItem.tsx",
+                "line": 7,
+                "sha256": "7e6df16847f080bfbd823269afe962825d6d5f504e45fd0c44d6a54ab68adf7b"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ISegmentedControlRootProps",
+            "name": "ISegmentedControlRootProps",
+            "kind": "non-component",
+            "exportNames": [
+                "ISegmentedControlRootProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ISegmentedControlRootProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/segmentedControl/segmentedControlRoot.tsx",
+                "line": 44,
+                "sha256": "aefeaf9465cd729e6afb81d5b84488faf930df7009d0cfad969d24c031c4843b"
             },
             "props": [],
             "stories": [],
@@ -28931,6 +29015,225 @@
                     "sha256": "f273024abca5404020f19b16a4b56c733386bca1e4743c91432e3183a80184f8"
                 }
             ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:SegmentedControl",
+            "name": "SegmentedControl",
+            "kind": "compound",
+            "exportNames": [
+                "SegmentedControl"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControl",
+                    "isAlias": false
+                }
+            ],
+            "members": [
+                {
+                    "id": "govkit:SegmentedControlItem",
+                    "name": "SegmentedControl.Item",
+                    "exportNames": [
+                        "SegmentedControl.Item",
+                        "SegmentedControlItem"
+                    ],
+                    "source": {
+                        "repository": "kit",
+                        "path": "src/core/components/segmentedControl/segmentedControlItem.tsx",
+                        "line": 31,
+                        "sha256": "7e6df16847f080bfbd823269afe962825d6d5f504e45fd0c44d6a54ab68adf7b"
+                    },
+                    "props": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/segmentedControl/segmentedControlItem.tsx",
+                            "line": 7,
+                            "sha256": "7e6df16847f080bfbd823269afe962825d6d5f504e45fd0c44d6a54ab68adf7b"
+                        }
+                    ],
+                    "stories": [],
+                    "tests": [],
+                    "docs": []
+                },
+                {
+                    "id": "govkit:SegmentedControlRoot",
+                    "name": "SegmentedControl.Root",
+                    "exportNames": [
+                        "SegmentedControl.Root",
+                        "SegmentedControlRoot"
+                    ],
+                    "source": {
+                        "repository": "kit",
+                        "path": "src/core/components/segmentedControl/segmentedControlRoot.tsx",
+                        "line": 71,
+                        "sha256": "aefeaf9465cd729e6afb81d5b84488faf930df7009d0cfad969d24c031c4843b"
+                    },
+                    "props": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/segmentedControl/segmentedControlRoot.tsx",
+                            "line": 44,
+                            "sha256": "aefeaf9465cd729e6afb81d5b84488faf930df7009d0cfad969d24c031c4843b"
+                        }
+                    ],
+                    "stories": [],
+                    "tests": [],
+                    "docs": []
+                }
+            ],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/segmentedControl/index.ts",
+                "line": 15,
+                "sha256": "008704bfe14b1eea2519ab1bdde4d0fd7bcd4fa1ba3e26b59655515e8b0fbbdc"
+            },
+            "props": [],
+            "stories": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/segmentedControl/segmentedControl.stories.tsx",
+                    "line": 1,
+                    "sha256": "17a5d8459a0d38dc845cd178f17abc30d59d08a8a32432fa80f09744fae38b65"
+                }
+            ],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/segmentedControl/segmentedControl.test.tsx",
+                    "line": 1,
+                    "sha256": "1f743114d1ee35d4e3b6c9d4817ed2db08943014b0b4452231a8ec302ab56a07"
+                }
+            ],
+            "docs": [],
+            "usageNotes": [
+                "Picks one value out of 2 to 5 short options that apply at once, such as a theme or a chart range. Exactly one item is always selected: clicking the selected item keeps it, and an uncontrolled control starts on its first item unless `defaultValue` says otherwise.",
+                "`SegmentedControl.Item` components must be direct children of `SegmentedControl.Root`, which reads their values to place the sliding knob.",
+                "Use it for a setting that takes effect immediately; use a `RadioGroup` for a choice inside a form, `Tabs` to switch views, and a `Switch` for an on/off setting."
+            ],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlItem",
+            "name": "SegmentedControlItem",
+            "kind": "component",
+            "exportNames": [
+                "SegmentedControlItem"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControlItem",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/segmentedControl/segmentedControlItem.tsx",
+                "line": 31,
+                "sha256": "7e6df16847f080bfbd823269afe962825d6d5f504e45fd0c44d6a54ab68adf7b"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/segmentedControl/segmentedControlItem.tsx",
+                    "line": 7,
+                    "sha256": "7e6df16847f080bfbd823269afe962825d6d5f504e45fd0c44d6a54ab68adf7b"
+                }
+            ],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlRoot",
+            "name": "SegmentedControlRoot",
+            "kind": "component",
+            "exportNames": [
+                "SegmentedControlRoot"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControlRoot",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/segmentedControl/segmentedControlRoot.tsx",
+                "line": 71,
+                "sha256": "aefeaf9465cd729e6afb81d5b84488faf930df7009d0cfad969d24c031c4843b"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/segmentedControl/segmentedControlRoot.tsx",
+                    "line": 44,
+                    "sha256": "aefeaf9465cd729e6afb81d5b84488faf930df7009d0cfad969d24c031c4843b"
+                }
+            ],
+            "stories": [],
+            "tests": [],
             "docs": [],
             "intent": {
                 "description": null,

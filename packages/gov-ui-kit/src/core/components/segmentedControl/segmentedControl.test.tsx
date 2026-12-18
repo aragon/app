@@ -1,0 +1,121 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IconType } from '../icon';
+import { SegmentedControl } from './index';
+import type { ISegmentedControlRootProps } from './segmentedControlRoot';
+
+describe('<SegmentedControl /> component', () => {
+    const createTestComponent = (props?: Partial<ISegmentedControlRootProps>) => {
+        const completeProps = { 'aria-label': 'Theme', ...props } as ISegmentedControlRootProps;
+
+        return (
+            <SegmentedControl.Root {...completeProps}>
+                <SegmentedControl.Item icon={IconType.MONITOR} iconOnly={true} label="Match device" value="system" />
+                <SegmentedControl.Item icon={IconType.SUN} iconOnly={true} label="Light" value="light" />
+                <SegmentedControl.Item icon={IconType.MOON} iconOnly={true} label="Dark" value="dark" />
+            </SegmentedControl.Root>
+        );
+    };
+
+    it('renders a named radio group with one radio per item', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument();
+        expect(screen.getAllByRole('radio')).toHaveLength(3);
+    });
+
+    it('names icon-only items with their label', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('radio', { name: 'Match device' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Light' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Dark' })).toBeInTheDocument();
+    });
+
+    it('selects the first item when no value or default value is given', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('radio', { name: 'Match device' })).toBeChecked();
+    });
+
+    it('selects the item of the default value', () => {
+        render(createTestComponent({ defaultValue: 'dark' }));
+        expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    });
+
+    it('selects another item on click and calls onChange with its value', async () => {
+        const onChange = jest.fn();
+        render(createTestComponent({ onChange }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+        expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+        expect(onChange).toHaveBeenCalledWith('light');
+    });
+
+    it('keeps the selected item selected when it is clicked again', async () => {
+        const onChange = jest.fn();
+        render(createTestComponent({ defaultValue: 'light', onChange }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+        expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('follows the value prop when controlled', () => {
+        const { rerender } = render(createTestComponent({ value: 'light' }));
+        expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+        rerender(createTestComponent({ value: 'dark' }));
+        expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    });
+
+    it('moves the selection with the arrow keys', async () => {
+        const onChange = jest.fn();
+        render(createTestComponent({ onChange }));
+        await userEvent.tab();
+        expect(screen.getByRole('radio', { name: 'Match device' })).toHaveFocus();
+        // Radix moves the focus on the next tick and selects the item it lands on while the arrow key is held.
+        await userEvent.keyboard('{ArrowRight>}');
+        await waitFor(() => expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked());
+        await userEvent.keyboard('{/ArrowRight}');
+        expect(onChange).toHaveBeenCalledWith('light');
+    });
+
+    it('disables every item when disabled', async () => {
+        const onChange = jest.fn();
+        render(createTestComponent({ disabled: true, onChange }));
+        for (const radio of screen.getAllByRole('radio')) {
+            expect(radio).toBeDisabled();
+        }
+        await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('renders the label as visible text on text items', () => {
+        render(
+            <SegmentedControl.Root aria-label="Range">
+                <SegmentedControl.Item label="7D" value="7d" />
+                <SegmentedControl.Item label="30D" value="30d" />
+            </SegmentedControl.Root>,
+        );
+        expect(screen.getByText('7D')).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '30D' })).toBeInTheDocument();
+    });
+
+    it('warns the developer when it has fewer than 2 items', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        render(
+            <SegmentedControl.Root aria-label="Single">
+                <SegmentedControl.Item label="Only" value="only" />
+            </SegmentedControl.Root>,
+        );
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('has 1 items'));
+        warn.mockRestore();
+    });
+
+    it('warns the developer when icon-only and text items are mixed', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        render(
+            <SegmentedControl.Root aria-label="Mixed">
+                <SegmentedControl.Item icon={IconType.SUN} iconOnly={true} label="Light" value="light" />
+                <SegmentedControl.Item label="Dark" value="dark" />
+            </SegmentedControl.Root>,
+        );
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('mixes icon-only items'));
+        warn.mockRestore();
+    });
+});
