@@ -57,7 +57,6 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
     } = props;
 
     const { t } = useTranslations();
-
     const {
         onChange: onOwnerChange,
         value: owner,
@@ -67,9 +66,14 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         {
             label,
             fieldPrefix,
+            alertValue: { name: label },
             rules: {
-                required: true,
                 validate: (value) => {
+                    // Trimmed: the input trims its text on blur and validates before the new text is rendered.
+                    if (value?.address == null && !ownerInput?.trim()) {
+                        return 'app.shared.formField.error.required';
+                    }
+
                     const owners = getStateBefore()?.owners ?? [];
                     const error = safeOwnerActionUtils.getNewOwnerError(
                         value?.address,
@@ -83,6 +87,8 @@ export const SafeNewOwnerField: React.FC<ISafeNewOwnerFieldProps> = (props) => {
         },
     );
 
+    // Text of the input. The form value is empty both when the input is empty and when its text is not a valid address
+    // or ENS name, so the rule reads this to tell them apart: empty is "required", any other text "invalid".
     const [ownerInput, setOwnerInput] = useState<string | undefined>(
         owner?.address,
     );
