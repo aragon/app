@@ -844,7 +844,9 @@ class Component extends DCLogic {
   reviewTx(t, draft) {
     const c = content(t);
     const h = hashes(t);
-    let row = { description: t.kind === 'rejection' ? 'Onchain rejection' : '', statusLabel: 'Draft', statusVariant: 'neutral' };
+    let row = { description: t.kind === 'rejection' ? 'Onchain rejection' : '', statusLabel: 'Draft', statusVariant: 'neutral',
+      // once created it is the row it becomes: its date, and the status its creator's approval gives it
+      created: { description: (t.kind === 'rejection' ? 'Onchain rejection, ' : '') + window.GovUiKit.formatterUtils.formatDate(Date.now(), { format: window.GovUiKit.DateFormat.YEAR_MONTH_DAY_TIME }), statusLabel: this.world().threshold <= 1 ? 'Executable' : 'Active', statusVariant: 'info' } };
     if (!draft) { const r = this.appRow(this.world(), t); row = { description: r.description, statusLabel: r.statusLabel, statusVariant: r.statusVariant }; }
     return { row, nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
