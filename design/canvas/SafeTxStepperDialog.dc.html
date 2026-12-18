@@ -16,6 +16,8 @@
 <style>
 body{margin:0}
 .sts-ack{display:flex;flex-direction:column;gap:12px}
+.sts-retry{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;color:var(--guk-text-surface-secondary)}
+.sts-retry p{margin:0}
 .sts-card{box-sizing:border-box;display:flex;padding:16px 24px;border:1px solid var(--guk-border-surface-secondary);border-radius:12px;background:var(--guk-bg-surface-primary);box-shadow:0px 1px 3px 0px #616e7c1a,0px 1px 2px -1px #616e7c1a}
 </style>
 </helmet>
@@ -80,6 +82,16 @@ body{margin:0}
     </div>
   </x-import>
   <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DialogAlert.Root" open="{{retryOpen}}" on-open-change="{{retryChange}}" variant="warning" size="lg" container-class-name="dlg-container--static" hidden-description="Warning that retrying an unconfirmed transaction may execute the action twice.">
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Header" title="Your previous transaction may still succeed"></x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Content">
+    <div class="sts-retry">
+      <p>Your transaction has not been confirmed yet. If it eventually succeeds, retrying now could result in two transactions.</p>
+      <p>Only retry if you are sure the transaction has failed or you intentionally want to send it again.</p>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Footer" action-button="{{retryAction}}" cancel-button="{{retryBack}}"></x-import>
 </x-import>
 </x-import>
 </x-dc>
@@ -290,7 +302,7 @@ class Component extends DCLogic {
     else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign, disabled: codeWarning && !s.acked };
     else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
     else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
-    else if (s.confirm === 'warning') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.watch };
+    else if (s.confirm === 'warning') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: () => this.setState({ retry: true }) };
     else if (s.confirm === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: onchain ? this.sign : this.confirm };
     else primary = { label: copy.submit, isLoading: true };
     const t = p.tx || {};
@@ -307,6 +319,10 @@ class Component extends DCLogic {
       confirmWarning: onchain && s.confirm === 'warning',
       card: { icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce, description: isRej ? 'Onchain rejection' : '1 action' },
       explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
+      // as the standard dialog: resending after the confirmation timed out first asks, in the app's RetryTransactionAlertDialog
+      retryOpen: !!s.retry, retryChange: (o) => { if (!o) this.setState({ retry: false }); },
+      retryAction: { label: 'Retry transaction', onClick: () => { this.setState({ retry: false }); this.watch(); } },
+      retryBack: { label: 'Go back', onClick: () => this.setState({ retry: false }) },
       openChange: (o) => { if (!o) this.cancel(); },
       noFocus: (e) => e.preventDefault(),
     };
