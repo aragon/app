@@ -35,7 +35,7 @@ export interface ISegmentedControlRootProps
  * Usage notes:
  *
  * - Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of
- *   the `Switch`: icon items are the size of its thumb, text items the size of a `Tag`. Use a `RadioGroup` for
+ *   the `Switch`: items are as tall as a `Tag`, and icon items are square. Use a `RadioGroup` for
  *   options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.
  * - Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue`
  *   the first item is selected.

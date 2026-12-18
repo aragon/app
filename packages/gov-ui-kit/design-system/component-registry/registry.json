@@ -6,8 +6,14 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "1d2a7fb966adae1b65eb4ea41676af83bf1c15a2",
-            "dirty": [],
+            "commit": "4cabce024f82178b1a95fd5f1b12697d592bbb5e",
+            "dirty": [
+                "packages/gov-ui-kit/src/core/assets/icons/monitor.svg",
+                "packages/gov-ui-kit/src/core/assets/icons/moon.svg",
+                "packages/gov-ui-kit/src/core/assets/icons/sun.svg",
+                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                "packages/gov-ui-kit/src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx"
+            ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -21325,7 +21331,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
                 "line": 7,
-                "sha256": "5b31bf7285847579037efbfd17099ab8320c015d2e47f3884c8fa2ed790dc0ac"
+                "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
             },
             "props": [],
             "stories": [
@@ -21384,7 +21390,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
                 "line": 8,
-                "sha256": "a1b5865869b215aefab1ab2d76f547a3018d58c64ccbff050a4815377a8f90c9"
+                "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
             },
             "props": [],
             "stories": [
@@ -29078,14 +29084,14 @@
                         "repository": "kit",
                         "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
                         "line": 32,
-                        "sha256": "5b31bf7285847579037efbfd17099ab8320c015d2e47f3884c8fa2ed790dc0ac"
+                        "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
                             "line": 7,
-                            "sha256": "5b31bf7285847579037efbfd17099ab8320c015d2e47f3884c8fa2ed790dc0ac"
+                            "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
                         }
                     ],
                     "stories": [
@@ -29117,14 +29123,14 @@
                         "repository": "kit",
                         "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
                         "line": 48,
-                        "sha256": "a1b5865869b215aefab1ab2d76f547a3018d58c64ccbff050a4815377a8f90c9"
+                        "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
                             "line": 8,
-                            "sha256": "a1b5865869b215aefab1ab2d76f547a3018d58c64ccbff050a4815377a8f90c9"
+                            "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
                         }
                     ],
                     "stories": [
@@ -29195,14 +29201,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
                 "line": 32,
-                "sha256": "5b31bf7285847579037efbfd17099ab8320c015d2e47f3884c8fa2ed790dc0ac"
+                "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
                     "line": 7,
-                    "sha256": "5b31bf7285847579037efbfd17099ab8320c015d2e47f3884c8fa2ed790dc0ac"
+                    "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
                 }
             ],
             "stories": [
@@ -29261,14 +29267,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
                 "line": 48,
-                "sha256": "a1b5865869b215aefab1ab2d76f547a3018d58c64ccbff050a4815377a8f90c9"
+                "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
                     "line": 8,
-                    "sha256": "a1b5865869b215aefab1ab2d76f547a3018d58c64ccbff050a4815377a8f90c9"
+                    "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
                 }
             ],
             "stories": [
@@ -29289,7 +29295,7 @@
             ],
             "docs": [],
             "usageNotes": [
-                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: icon items are the size of its thumb, text items the size of a `Tag`. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
+                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: items are as tall as a `Tag`, and icon items are square. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
                 "Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.",
                 "Use only icon items or only text items in one segmented control; items are equal width.",
                 "Pass the `SegmentedControl.Item`s as direct children: the knob is placed from them, so an item wrapped in another component gets no knob.",
