@@ -455,8 +455,8 @@
                         },
                         {
                             "file": "SafeLcOutside.dc.html",
-                            "title": "#50 Executed without the Safe queue — SUCCESS",
-                            "note": "WHAT CHANGES\nThe transfer was signed and executed with 3 of 3 approvals gathered outside the Safe queue.\nThe Safe queue has no record of it; the app knows it only from the chain.\n\nNOW\nThis frame draws the same screen as the first frame. In the real app:\n• the row has no NCS-12 number;\n• its actions fail to load, with no reason given.\n\nRECOMMENDED\n• Until the actions arrive, show them as loading, as while they decode, and keep checking. No error.\n• The number fills in when they arrive."
+                            "title": "#50 Executed without the Safe queue and actions come late — SUCCESS",
+                            "note": "WHAT CHANGES\nThe transfer was signed and executed with 3 of 3 approvals gathered outside the Safe queue.\nThe Safe queue has no record of it; the app knows it only from the chain.\n\nNOW\n• The row has no NCS-12 number.\n• Total actions is empty.\n• The actions show \"The actions of this transaction could not be loaded. Try again later.\"\nThe app doesn't retry, so this stays until a reload, though the details arrive within about a minute.\n\nRECOMMENDED\n- Actions are decoded after we are aware of the action. So, until the actions arrive, show them as loading, as while they decode, and keep checking. No error.\n- The number fills in when they arrive."
                         },
                         {
                             "file": "SafeLcFailed.dc.html",
@@ -842,8 +842,8 @@
                         },
                         {
                             "file": "SafeLcProposedOutside.dc.html",
-                            "title": "#50 Executed without the Safe queue — SUCCESS",
-                            "note": "WHAT CHANGES\nThe transfer was signed and executed with 3 of 3 approvals gathered outside the Safe queue.\nThe Safe queue has no record of it; the app knows it only from the chain.\n\nNOW\nThis frame draws the same screen as the first frame. In the real app:\n• the row has no NCS-12 number;\n• its actions fail to load, with no reason given.\n\nRECOMMENDED\n• Until the actions arrive, show them as loading, as while they decode, and keep checking. No error.\n• The number fills in when they arrive.",
+                            "title": "#50 Executed without the Safe queue and actions come late — SUCCESS",
+                            "note": "WHAT CHANGES\nThe transfer was signed and executed with 3 of 3 approvals gathered outside the Safe queue.\nThe Safe queue has no record of it; the app knows it only from the chain.\n\nNOW\n• The row has no NCS-12 number.\n• Total actions is empty.\n• The actions show \"The actions of this transaction could not be loaded. Try again later.\"\nThe app doesn't retry, so this stays until a reload, though the details arrive within about a minute.\n\nRECOMMENDED\n- Actions are decoded after we are aware of the action. So, until the actions arrive, show them as loading, as while they decode, and keep checking. No error.\n- The number fills in when they arrive.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\". No design change yet."
                         },
                         {
