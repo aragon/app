@@ -18,6 +18,7 @@ import type {
     IAddWorkspaceAccountParams,
     IAddWorkspaceAccountsParams,
     ICreateWorkspaceParams,
+    IDeleteWorkspaceParams,
     IEnsureDefaultWorkspaceResult,
     IGetWorkspaceParams,
     IRemoveWorkspaceAccountParams,
@@ -657,6 +658,34 @@ class WorkspaceService {
         this.persistWorkspaces({ ...workspaces, [id]: workspace }, target);
 
         return workspace;
+    };
+
+    /**
+     * Removes a workspace, with its account list and address book, from the persistent registry. The accounts
+     * themselves are not affected. A demo workspace cannot be deleted: its registry is a session fixture.
+     *
+     * @throws {AragonBackendServiceError} `notFoundCode` when the workspace is not stored, or is a demo workspace;
+     * `workspaceStorageError` when browser storage rejects the write.
+     */
+    deleteWorkspace = async (params: IDeleteWorkspaceParams): Promise<void> => {
+        const { id } = params.urlParams;
+
+        // Checked first: reaching the persistent registry drops the demo registry.
+        if (
+            workspaceUtils.getRegistryScope(id) === WorkspaceRegistryScope.DEMO
+        ) {
+            throw this.buildNotFoundError(id);
+        }
+
+        const target = this.getStorage(WorkspaceRegistryScope.PERSISTENT);
+        const { [id]: storedWorkspace, ...workspaces } =
+            this.getStoredWorkspaces(target);
+
+        if (storedWorkspace == null) {
+            throw this.buildNotFoundError(id);
+        }
+
+        this.persistWorkspaces(workspaces, target);
     };
 
     /**

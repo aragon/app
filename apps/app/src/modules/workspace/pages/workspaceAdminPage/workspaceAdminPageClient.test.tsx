@@ -217,7 +217,7 @@ describe('<WorkspaceAdminPageClient /> component', () => {
             expect(exportWorkspaceSpy).toHaveBeenCalledWith({
                 urlParams: { id: 'demo' },
             });
-            expect(download).toEqual('demo.json');
+            expect(download).toEqual('aragon-workspace-Demo.json');
         });
 
         it('tracks the export once it is downloaded', async () => {

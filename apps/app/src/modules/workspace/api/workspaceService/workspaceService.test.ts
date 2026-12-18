@@ -940,6 +940,74 @@ describe('workspace service', () => {
         });
     });
 
+    describe('deleteWorkspace', () => {
+        it('removes only the given workspace', async () => {
+            const first = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'First' }),
+            });
+            const second = await workspaceService.createWorkspace({
+                body: buildBody({ name: 'Second' }),
+            });
+
+            await workspaceService.deleteWorkspace({
+                urlParams: { id: first.id },
+            });
+
+            expect(getStoredWorkspaces()).toEqual({ [second.id]: second });
+        });
+
+        it('leaves an empty registry when the last workspace is deleted', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+
+            await workspaceService.deleteWorkspace({
+                urlParams: { id: created.id },
+            });
+
+            expect(getStoredWorkspaces()).toEqual({});
+        });
+
+        it('rejects with a not-found error for an unknown workspace', async () => {
+            await expect(
+                workspaceService.deleteWorkspace({
+                    urlParams: { id: 'unknown' },
+                }),
+            ).rejects.toMatchObject({ status: 404 });
+        });
+
+        it('rejects a demo workspace without touching the demo registry', async () => {
+            const [demoId] = Object.keys(workspaceDemoFixture);
+            await workspaceService.getWorkspaceList(
+                WorkspaceRegistryScope.DEMO,
+            );
+
+            await expect(
+                workspaceService.deleteWorkspace({ urlParams: { id: demoId } }),
+            ).rejects.toMatchObject({ status: 404 });
+        });
+
+        it('rejects with a storage error when the write fails', async () => {
+            const created = await workspaceService.createWorkspace({
+                body: buildBody(),
+            });
+            const setItemSpy = jest
+                .spyOn(Storage.prototype, 'setItem')
+                .mockImplementation(() => {
+                    throw new Error('quota');
+                });
+
+            await expect(
+                workspaceService.deleteWorkspace({
+                    urlParams: { id: created.id },
+                }),
+            ).rejects.toMatchObject({ code: 'workspaceStorageError' });
+
+            setItemSpy.mockRestore();
+            expect(getStoredWorkspaces()).toHaveProperty(created.id);
+        });
+    });
+
     describe('workspace export', () => {
         it('exports the workspace without its ID, under a format version', async () => {
             const created = await workspaceService.createWorkspace({
