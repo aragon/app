@@ -107,11 +107,11 @@ body{margin:0}
 // Not drawn yet (open in the design): the warning and checkbox of a delegate call to unknown code, an offer to execute after
 // creating on a Safe that needs one approval, the "Not eligible" gate that should stop a non-owner before this dialog opens.
 const COPY = {
-  create: { title: 'Create Safe transaction', description: 'To create the transaction, sign the message in your wallet.', submit: 'Create transaction' },
-  reject: { title: 'Reject Safe transaction', description: 'To reject the transaction, sign the message in your wallet.', submit: 'Reject transaction' },
-  approve: { title: 'Approve Safe transaction', description: 'To approve the transaction, sign the message in your wallet.', submit: 'Approve transaction' },
-  approveOnchain: { title: 'Approve Safe transaction', description: 'To approve the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve transaction' },
-  execute: { title: 'Execute Safe transaction', description: 'To execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Execute transaction' },
+  create: { title: 'Create transaction', description: 'To create the transaction, sign the message in your wallet.', submit: 'Create transaction' },
+  reject: { title: 'Reject transaction', description: 'To reject the transaction, sign the message in your wallet.', submit: 'Reject transaction' },
+  approve: { title: 'Approve transaction', description: 'To approve the transaction, sign the message in your wallet.', submit: 'Approve transaction' },
+  approveOnchain: { title: 'Approve transaction', description: 'To approve the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve transaction' },
+  execute: { title: 'Execute transaction', description: 'To execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Execute transaction' },
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
@@ -196,7 +196,7 @@ class Component extends DCLogic {
         if (o === 'uncertain' || o === 'uncertainStuck' || c.conflict) return this.setState({ confirm: 'warning' });
         return this.finish();
       }
-      if (o === 'executionPending') { this.setState({ confirm: 'warning' }); this.applied('submitted'); return; }
+      if (o === 'executionPending') { this.applied('submitted'); this.later(() => this.setState({ confirm: 'warning' }), 4800); return; }
       this.setState({ confirm: 'success', index: 'pending' });
       this.later(() => this.finish(), 800);
     }, 1200);
@@ -217,7 +217,8 @@ class Component extends DCLogic {
       const r = this.ctx().pendingResult || 'pending';
       if (r === 'success' || r === 'failure') { this.setState({ confirm: 'success', index: 'pending' }); this.later(() => this.setState({ index: 'success', done: true }), 800); return; }
       if (r === 'reverted' || r === 'dropped') return this.setState({ confirm: 'error' });
-      this.setState({ confirm: 'warning' });
+      // still not mined: the standard dialog keeps the spinner and warns after 90 s (confirmStepTimeout); shortened to 6 s here
+      this.later(() => this.setState({ confirm: 'warning' }), 4800);
     }, 1200);
   };
   finish() {
@@ -253,7 +254,7 @@ class Component extends DCLogic {
     const rows = [
       row(s.prepare === 'error' ? s.prepareLabel : 'Prepare transaction', s.prepare),
       row(s.sign === 'error' ? 'Rejected by wallet' : onchain ? 'Sign transaction' : 'Sign message', s.sign, { wallet: true }),
-      row(s.confirm === 'error' ? (s.confirmLabel || 'Confirmation failed') : s.confirm === 'warning' ? 'Taking longer than expected' : onchain ? 'Confirm transaction' : 'Submit signature', s.confirm, { details: onchain && (s.confirm === 'pending' || s.confirm === 'warning') }),
+      row(s.confirm === 'error' ? (s.confirmLabel || 'Confirmation failed') : s.confirm === 'warning' ? 'Taking longer than expected' : onchain ? 'Confirm transaction' : 'Submit signature', s.confirm, { details: onchain && s.confirm !== 'idle' }),
     ].concat(onchain ? [row('Index onchain data', s.index)] : []);
     // the footer, as transactionDialogFooter: the active step and its state pick the label
     let primary;
