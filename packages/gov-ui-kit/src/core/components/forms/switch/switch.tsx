@@ -64,7 +64,7 @@ export const Switch: React.FC<ISwitchProps> = (props) => {
     );
 
     const thumbClassNames = classNames(
-        'block size-4 rounded-full bg-(--guk-icon-surface-secondary) transition-motion will-change-transform', // Default
+        'block size-4 rounded-round bg-(--guk-icon-surface-secondary) transition-motion will-change-transform', // Default
         'data-[state=checked]:translate-x-[14px] data-[state=checked]:bg-(--guk-icon-accent-primary)', // Checked
         'group-disabled:bg-(--guk-icon-surface-disabled-control) data-[state=checked]:group-disabled:bg-(--guk-icon-surface-secondary)', // Disabled
     );

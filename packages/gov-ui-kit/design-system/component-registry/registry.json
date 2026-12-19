@@ -6,11 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "6c08bac222128ac9a2ecae689234295e2b486785",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/components/tag/tag.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css"
-            ],
+            "commit": "74629243e769b5c8ab76eaf52f5b541e2be5c0b8",
+            "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -3082,14 +3079,14 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatar/avatar.tsx",
                 "line": 136,
-                "sha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                "sha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatar/avatar.tsx",
                     "line": 11,
-                    "sha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                    "sha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
                 }
             ],
             "stories": [
@@ -3105,7 +3102,7 @@
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatar/avatar.test.tsx",
                     "line": 1,
-                    "sha256": "ee5d4a847df070ab4412092896bf870113c781692c901ed36638ac4563161752"
+                    "sha256": "23e13aae8e8cf343070d9f81c76162b7852461af72a44595af6173693025e6fe"
                 }
             ],
             "docs": [],
@@ -3170,21 +3167,21 @@
                         "path": "src/core/components/avatars/avatar/avatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2eb14ebf0fd01c8038042e2c4bae082f33bcbbbe49ded6324b390741b1dc2a7b",
-                        "actualSha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                        "actualSha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/avatars/avatar/avatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2eb14ebf0fd01c8038042e2c4bae082f33bcbbbe49ded6324b390741b1dc2a7b",
-                        "actualSha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                        "actualSha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/avatars/avatar/avatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2eb14ebf0fd01c8038042e2c4bae082f33bcbbbe49ded6324b390741b1dc2a7b",
-                        "actualSha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                        "actualSha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
                     },
                     {
                         "repository": "kit",
@@ -3335,14 +3332,14 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                 "line": 83,
-                "sha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                "sha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                     "line": 12,
-                    "sha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                    "sha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
                 }
             ],
             "stories": [
@@ -3415,21 +3412,21 @@
                         "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                         "status": "changed",
                         "expectedSha256": "ed6a40ab0305441c7288ece2b3ef18f768a8af1b26b142c9c1ad8dd8b6ce8eb5",
-                        "actualSha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                        "actualSha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                         "status": "changed",
                         "expectedSha256": "ed6a40ab0305441c7288ece2b3ef18f768a8af1b26b142c9c1ad8dd8b6ce8eb5",
-                        "actualSha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                        "actualSha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                         "status": "changed",
                         "expectedSha256": "ed6a40ab0305441c7288ece2b3ef18f768a8af1b26b142c9c1ad8dd8b6ce8eb5",
-                        "actualSha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                        "actualSha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
                     },
                     {
                         "repository": "kit",
@@ -3466,7 +3463,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                 "line": 9,
-                "sha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                "sha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
             },
             "props": [],
             "stories": [
@@ -3530,7 +3527,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                 "line": 10,
-                "sha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                "sha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
             },
             "props": [],
             "stories": [
@@ -3597,7 +3594,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatar/avatar.tsx",
                 "line": 9,
-                "sha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                "sha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
             },
             "props": [],
             "stories": [
@@ -3613,7 +3610,7 @@
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatar/avatar.test.tsx",
                     "line": 1,
-                    "sha256": "ee5d4a847df070ab4412092896bf870113c781692c901ed36638ac4563161752"
+                    "sha256": "23e13aae8e8cf343070d9f81c76162b7852461af72a44595af6173693025e6fe"
                 }
             ],
             "docs": [],
@@ -3664,14 +3661,14 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarStack/avatarStack.tsx",
                 "line": 143,
-                "sha256": "e9bc9691fd2e2098a760e5b9ea43ff8918323d4e385b5625668b3d87791d7fb0"
+                "sha256": "2a9abf9daf6afeeb06d18b39b6c5877e81341e0bf81c6ff9f1410d13ed3fe913"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatarStack/avatarStack.tsx",
                     "line": 8,
-                    "sha256": "e9bc9691fd2e2098a760e5b9ea43ff8918323d4e385b5625668b3d87791d7fb0"
+                    "sha256": "2a9abf9daf6afeeb06d18b39b6c5877e81341e0bf81c6ff9f1410d13ed3fe913"
                 }
             ],
             "stories": [
@@ -3911,7 +3908,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "1a2ebd8c4aee990e900db3246f4be25b9db391e1314cc09efed3c134330f6264"
+                "sha256": "2e799a740eda9b846cfbc155fdd7930ed86b444590f38cd74bfdb0995f6d04b6"
             },
             "props": [],
             "stories": [],
@@ -5958,14 +5955,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                 "line": 25,
-                "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                "sha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                     "line": 5,
-                    "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                    "sha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
                 }
             ],
             "stories": [
@@ -6043,21 +6040,21 @@
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                        "actualSha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                        "actualSha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "2686b79dd98a12f7d7a1fd1ee5b21c2cc33541ee4f2c29f4563cd6bf11a2ddce",
-                        "actualSha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                        "actualSha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
                     },
                     {
                         "repository": "kit",
@@ -6461,14 +6458,14 @@
                         "repository": "kit",
                         "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                         "line": 38,
-                        "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                        "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                             "line": 7,
-                            "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                            "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
                         }
                     ],
                     "stories": [
@@ -6689,7 +6686,7 @@
                             "repository": "kit",
                             "path": "src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
                             "line": 1,
-                            "sha256": "6964fbb567e42295ffd46b369a2c64e27dad91393c245b84c21f405cc6427417"
+                            "sha256": "b48c353e93c6231b737a929166d9c4aace22b736e691c1460bcc43b6f30525ab"
                         }
                     ],
                     "tests": [
@@ -6790,7 +6787,7 @@
                         "path": "src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
                         "status": "changed",
                         "expectedSha256": "df4ca03ae2d184ffcb9ce178a802da71f7267d0c3c1a3b23c96ed20b48b26453",
-                        "actualSha256": "6964fbb567e42295ffd46b369a2c64e27dad91393c245b84c21f405cc6427417"
+                        "actualSha256": "b48c353e93c6231b737a929166d9c4aace22b736e691c1460bcc43b6f30525ab"
                     }
                 ],
                 "review": {
@@ -6823,14 +6820,14 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 38,
-                "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                     "line": 7,
-                    "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                    "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
                 }
             ],
             "stories": [
@@ -6877,9 +6874,9 @@
                     {
                         "repository": "kit",
                         "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
-                        "status": "current",
+                        "status": "changed",
                         "expectedSha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f",
-                        "actualSha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                        "actualSha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
                     }
                 ],
                 "review": {
@@ -6909,7 +6906,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 5,
-                "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
             },
             "props": [],
             "stories": [
@@ -7349,7 +7346,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
                     "line": 1,
-                    "sha256": "6964fbb567e42295ffd46b369a2c64e27dad91393c245b84c21f405cc6427417"
+                    "sha256": "b48c353e93c6231b737a929166d9c4aace22b736e691c1460bcc43b6f30525ab"
                 }
             ],
             "tests": [
@@ -7428,7 +7425,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
                     "line": 1,
-                    "sha256": "6964fbb567e42295ffd46b369a2c64e27dad91393c245b84c21f405cc6427417"
+                    "sha256": "b48c353e93c6231b737a929166d9c4aace22b736e691c1460bcc43b6f30525ab"
                 }
             ],
             "tests": [
@@ -8030,14 +8027,14 @@
                         "repository": "kit",
                         "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                         "line": 23,
-                        "sha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                        "sha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                             "line": 7,
-                            "sha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                            "sha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
                         }
                     ],
                     "stories": [
@@ -9158,14 +9155,14 @@
                 "repository": "kit",
                 "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                 "line": 23,
-                "sha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                "sha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                     "line": 7,
-                    "sha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                    "sha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
                 }
             ],
             "stories": [
@@ -9214,7 +9211,7 @@
                         "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                         "status": "changed",
                         "expectedSha256": "3b2a0e22e19fea3817d015fee0ff91651eef1946ad8b111db916ba97837e1956",
-                        "actualSha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                        "actualSha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
                     }
                 ],
                 "review": {
@@ -10021,7 +10018,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/emptyState/emptyState.tsx",
                 "line": 14,
-                "sha256": "aac85f2cb62b3f01a7b0ed5d3dcda781a02867aecc9096395155edb4a95e7c29"
+                "sha256": "047a92e6f332ad980c2d4d0c3466a9a3ec0d86d69432c6f24de5a05f240dd15a"
             },
             "props": [
                 {
@@ -10109,7 +10106,7 @@
                         "path": "src/core/components/states/emptyState/emptyState.tsx",
                         "status": "changed",
                         "expectedSha256": "5fccf4bbcb004cb448f31bc22e32b47a0f5418d29794fa8f9e5a9297a02c2cf3",
-                        "actualSha256": "aac85f2cb62b3f01a7b0ed5d3dcda781a02867aecc9096395155edb4a95e7c29"
+                        "actualSha256": "047a92e6f332ad980c2d4d0c3466a9a3ec0d86d69432c6f24de5a05f240dd15a"
                     },
                     {
                         "repository": "kit",
@@ -12383,7 +12380,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarIcon/avatarIcon.tsx",
                 "line": 12,
-                "sha256": "5903b314fbb99c4025fa4d3eca3ead8c85e5130bddcef2ad07f9331a3c608e65"
+                "sha256": "6041a51ffb322b67b408b873d2d1d088655706b047fa1540fbc87ddbcf4f167d"
             },
             "props": [],
             "stories": [
@@ -12442,7 +12439,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatar/avatar.tsx",
                 "line": 11,
-                "sha256": "5ba9f54d412cbc674c0f8534c0c82bd83fca66b5aa0a28d012309efa9664dc9c"
+                "sha256": "13d67a82d7410dcca76072deab2c3023e4d75c3bbfcc37d4f8549194ab30953b"
             },
             "props": [],
             "stories": [
@@ -12458,7 +12455,7 @@
                     "repository": "kit",
                     "path": "src/core/components/avatars/avatar/avatar.test.tsx",
                     "line": 1,
-                    "sha256": "ee5d4a847df070ab4412092896bf870113c781692c901ed36638ac4563161752"
+                    "sha256": "23e13aae8e8cf343070d9f81c76162b7852461af72a44595af6173693025e6fe"
                 }
             ],
             "docs": [],
@@ -12501,7 +12498,7 @@
                 "repository": "kit",
                 "path": "src/core/components/avatars/avatarStack/avatarStack.tsx",
                 "line": 8,
-                "sha256": "e9bc9691fd2e2098a760e5b9ea43ff8918323d4e385b5625668b3d87791d7fb0"
+                "sha256": "2a9abf9daf6afeeb06d18b39b6c5877e81341e0bf81c6ff9f1410d13ed3fe913"
             },
             "props": [],
             "stories": [
@@ -13770,7 +13767,7 @@
                 "repository": "kit",
                 "path": "src/core/components/icon/iconType.ts",
                 "line": 1,
-                "sha256": "c092a6c168bc73da1ec1f117036938ae72ec530b27248e96b6d5c4ee6b747e98"
+                "sha256": "2534e7662bff8bd00fc7298d1457145999dd4d05426edfe17ecdfbe465ef4b8b"
             },
             "props": [],
             "stories": [],
@@ -13821,6 +13818,8 @@
                 "LOGOUT",
                 "MENU",
                 "MINUS",
+                "MONITOR",
+                "MOON",
                 "PEN",
                 "PERSON",
                 "PLUS",
@@ -13843,6 +13842,7 @@
                 "SORT_ASC",
                 "SORT_DESC",
                 "SUCCESS",
+                "SUN",
                 "WARNING",
                 "WITHDRAW",
                 "SOCIAL_X",
@@ -13891,7 +13891,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/dao/daoAvatar/daoAvatar.tsx",
                 "line": 5,
-                "sha256": "ecf03d58b4d6e3b324a620d61d3a59db30dddfc07a45350f408542674a2e2976"
+                "sha256": "cc090461c6d437078ded61a008fba8d723e68dcb373aefb8dfdddd3299d4e059"
             },
             "props": [],
             "stories": [
@@ -14068,7 +14068,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 7,
-                "sha256": "2b7ef9209c8ae7614ed29988f03f9685b57d5c73d268092c8d273190b18ff20f"
+                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
             },
             "props": [],
             "stories": [
@@ -14525,7 +14525,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
                     "line": 1,
-                    "sha256": "6964fbb567e42295ffd46b369a2c64e27dad91393c245b84c21f405cc6427417"
+                    "sha256": "b48c353e93c6231b737a929166d9c4aace22b736e691c1460bcc43b6f30525ab"
                 }
             ],
             "tests": [
@@ -15248,7 +15248,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
                 "line": 7,
-                "sha256": "72c34286454e6b109e66cb09b87ed4c4633677609dd942ec7467c090aa9efcc8"
+                "sha256": "7c68b53d1be2dbe3bb53b8e6404ed0c6dc9300f3937efe35380e23f635aca409"
             },
             "props": [],
             "stories": [
@@ -18370,7 +18370,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/inputFileAvatar/inputFileAvatar.tsx",
                 "line": 42,
-                "sha256": "57cb3508ae643afa76006baea828e6b55377519cb0a725e897a7d0a236347511"
+                "sha256": "a2826e427f90f3dfad64763637e2404984256a99afe8f8f6b0431f7b218acbe3"
             },
             "props": [
                 {
@@ -18454,7 +18454,7 @@
                         "path": "src/core/components/forms/inputFileAvatar/inputFileAvatar.tsx",
                         "status": "changed",
                         "expectedSha256": "6b7cc975b70808e88a15b7d3e29f522e4a54569a2ea58490a62e16f0d3c542c6",
-                        "actualSha256": "57cb3508ae643afa76006baea828e6b55377519cb0a725e897a7d0a236347511"
+                        "actualSha256": "a2826e427f90f3dfad64763637e2404984256a99afe8f8f6b0431f7b218acbe3"
                     },
                     {
                         "repository": "kit",
@@ -21117,7 +21117,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/radio/radio.tsx",
                 "line": 7,
-                "sha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                "sha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
             },
             "props": [],
             "stories": [
@@ -21307,6 +21307,124 @@
             }
         },
         {
+            "id": "govkit:ISegmentedControlItemProps",
+            "name": "ISegmentedControlItemProps",
+            "kind": "non-component",
+            "exportNames": [
+                "ISegmentedControlItemProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ISegmentedControlItemProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                "line": 7,
+                "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
+            },
+            "props": [],
+            "stories": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
+                    "line": 1,
+                    "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
+                }
+            ],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.test.tsx",
+                    "line": 1,
+                    "sha256": "d84c2ff95320dea53f952893db23c2beffce52ec4725d547aa549b5476d19da3"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:ISegmentedControlRootProps",
+            "name": "ISegmentedControlRootProps",
+            "kind": "non-component",
+            "exportNames": [
+                "ISegmentedControlRootProps"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "ISegmentedControlRootProps",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
+                "line": 8,
+                "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
+            },
+            "props": [],
+            "stories": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx",
+                    "line": 1,
+                    "sha256": "7c8d05fd2ba9a76d63e8d3559f364b0652a6d4060d74b31e5258df1e5563fd7e"
+                }
+            ],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.test.tsx",
+                    "line": 1,
+                    "sha256": "5fe3fe3f0d03bc848c0d82d4bfb88486c9ed84c31d62f0081b1827b19cc6c09a"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:ISmartContractFunctionDataListItemProps",
             "name": "ISmartContractFunctionDataListItemProps",
             "kind": "non-component",
@@ -21443,7 +21561,7 @@
                 "repository": "kit",
                 "path": "src/core/components/spinner/spinner.tsx",
                 "line": 9,
-                "sha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                "sha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
             },
             "props": [],
             "stories": [
@@ -21502,7 +21620,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                 "line": 7,
-                "sha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                "sha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
             },
             "props": [],
             "stories": [
@@ -21561,7 +21679,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                 "line": 8,
-                "sha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                "sha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
             },
             "props": [],
             "stories": [
@@ -21620,7 +21738,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                 "line": 8,
-                "sha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                "sha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
             },
             "props": [],
             "stories": [
@@ -21679,7 +21797,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/switch/switch.tsx",
                 "line": 6,
-                "sha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
             },
             "props": [],
             "stories": [
@@ -22019,7 +22137,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 5,
-                "sha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                "sha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
             },
             "props": [],
             "stories": [
@@ -24685,7 +24803,7 @@
                 "repository": "kit",
                 "path": "src/core/components/progress/progress.tsx",
                 "line": 60,
-                "sha256": "1a8cb98d0a50a923100d5d406e7e9d1b1123557b552e89960325d91f965abee9"
+                "sha256": "a82929fe573b679ffd25db53697e87bd4bc8296ca2dbf134a6dff1a8470252c7"
             },
             "props": [
                 {
@@ -24771,7 +24889,7 @@
                         "path": "src/core/components/progress/progress.tsx",
                         "status": "changed",
                         "expectedSha256": "7f69782136da6e2d4e87898f73401bda49c7a59383bdf2b23c1c98ab799bfcc3",
-                        "actualSha256": "1a8cb98d0a50a923100d5d406e7e9d1b1123557b552e89960325d91f965abee9"
+                        "actualSha256": "a82929fe573b679ffd25db53697e87bd4bc8296ca2dbf134a6dff1a8470252c7"
                     },
                     {
                         "repository": "kit",
@@ -28152,14 +28270,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/radio/radio.tsx",
                 "line": 27,
-                "sha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                "sha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/radio/radio.tsx",
                     "line": 7,
-                    "sha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                    "sha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
                 }
             ],
             "stories": [
@@ -28234,21 +28352,21 @@
                         "path": "src/core/components/forms/radio/radio.tsx",
                         "status": "changed",
                         "expectedSha256": "c0c197f6e02b407740a9e291b8ba2f2b5a5a65a2d9fae45c25954e5c647aac56",
-                        "actualSha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                        "actualSha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/radio/radio.tsx",
                         "status": "changed",
                         "expectedSha256": "c0c197f6e02b407740a9e291b8ba2f2b5a5a65a2d9fae45c25954e5c647aac56",
-                        "actualSha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                        "actualSha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/radio/radio.tsx",
                         "status": "changed",
                         "expectedSha256": "c0c197f6e02b407740a9e291b8ba2f2b5a5a65a2d9fae45c25954e5c647aac56",
-                        "actualSha256": "c31f0b0cde8b90558e16fb782329ed2c7337a295ca9c38255e00dae355e9fe06"
+                        "actualSha256": "ce8c5eea3c4aa6cd34b8b9d9e862847e7a3fb2727732bd9e9a8c761cc375a86e"
                     },
                     {
                         "repository": "kit",
@@ -28935,6 +29053,269 @@
             }
         },
         {
+            "id": "govkit:SegmentedControl",
+            "name": "SegmentedControl",
+            "kind": "compound",
+            "exportNames": [
+                "SegmentedControl"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControl",
+                    "isAlias": false
+                }
+            ],
+            "members": [
+                {
+                    "id": "govkit:SegmentedControlItem",
+                    "name": "SegmentedControl.Item",
+                    "exportNames": [
+                        "SegmentedControl.Item",
+                        "SegmentedControlItem"
+                    ],
+                    "source": {
+                        "repository": "kit",
+                        "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                        "line": 32,
+                        "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
+                    },
+                    "props": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                            "line": 7,
+                            "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
+                        }
+                    ],
+                    "stories": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
+                            "line": 1,
+                            "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
+                        }
+                    ],
+                    "tests": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.test.tsx",
+                            "line": 1,
+                            "sha256": "d84c2ff95320dea53f952893db23c2beffce52ec4725d547aa549b5476d19da3"
+                        }
+                    ],
+                    "docs": []
+                },
+                {
+                    "id": "govkit:SegmentedControlRoot",
+                    "name": "SegmentedControl.Root",
+                    "exportNames": [
+                        "SegmentedControl.Root",
+                        "SegmentedControlRoot"
+                    ],
+                    "source": {
+                        "repository": "kit",
+                        "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
+                        "line": 48,
+                        "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
+                    },
+                    "props": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
+                            "line": 8,
+                            "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
+                        }
+                    ],
+                    "stories": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx",
+                            "line": 1,
+                            "sha256": "7c8d05fd2ba9a76d63e8d3559f364b0652a6d4060d74b31e5258df1e5563fd7e"
+                        }
+                    ],
+                    "tests": [
+                        {
+                            "repository": "kit",
+                            "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.test.tsx",
+                            "line": 1,
+                            "sha256": "5fe3fe3f0d03bc848c0d82d4bfb88486c9ed84c31d62f0081b1827b19cc6c09a"
+                        }
+                    ],
+                    "docs": []
+                }
+            ],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/forms/segmentedControl/index.ts",
+                "line": 8,
+                "sha256": "631aa678d9ce9127c21350db797c449b4c46b130e0f81995436ab9f6ce6e653d"
+            },
+            "props": [],
+            "stories": [],
+            "tests": [],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlItem",
+            "name": "SegmentedControlItem",
+            "kind": "component",
+            "exportNames": [
+                "SegmentedControlItem"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControlItem",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                "line": 32,
+                "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx",
+                    "line": 7,
+                    "sha256": "7664c8477ba94e657f3ce5c9daf19617b48c2282b004394ba123c3d6e71547b7"
+                }
+            ],
+            "stories": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx",
+                    "line": 1,
+                    "sha256": "28f412c50969376e863e89cc7cacb5b8832017d396875a2e3ca09c42aa2750b1"
+                }
+            ],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.test.tsx",
+                    "line": 1,
+                    "sha256": "d84c2ff95320dea53f952893db23c2beffce52ec4725d547aa549b5476d19da3"
+                }
+            ],
+            "docs": [],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlRoot",
+            "name": "SegmentedControlRoot",
+            "kind": "component",
+            "exportNames": [
+                "SegmentedControlRoot"
+            ],
+            "exports": [
+                {
+                    "entrypoint": ".",
+                    "name": "SegmentedControlRoot",
+                    "isAlias": false
+                }
+            ],
+            "members": [],
+            "source": {
+                "repository": "kit",
+                "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
+                "line": 48,
+                "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
+            },
+            "props": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx",
+                    "line": 8,
+                    "sha256": "14c314aed554199c29987f05c648d60092cea99c34ccabab419562edc680fffe"
+                }
+            ],
+            "stories": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx",
+                    "line": 1,
+                    "sha256": "7c8d05fd2ba9a76d63e8d3559f364b0652a6d4060d74b31e5258df1e5563fd7e"
+                }
+            ],
+            "tests": [
+                {
+                    "repository": "kit",
+                    "path": "src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.test.tsx",
+                    "line": 1,
+                    "sha256": "5fe3fe3f0d03bc848c0d82d4bfb88486c9ed84c31d62f0081b1827b19cc6c09a"
+                }
+            ],
+            "docs": [],
+            "usageNotes": [
+                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: items are as tall as a `Tag`, and icon items are square. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
+                "Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.",
+                "Use only icon items or only text items in one segmented control; items are equal width.",
+                "Pass the `SegmentedControl.Item`s as direct children: the knob is placed from them, so an item wrapped in another component gets no knob.",
+                "Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text."
+            ],
+            "intent": {
+                "description": null,
+                "useWhen": [],
+                "constraints": [],
+                "related": [],
+                "ownership": {
+                    "package": "@aragon/gov-ui-kit",
+                    "domain": null,
+                    "maintainer": null
+                },
+                "evidence": [],
+                "evidenceStatus": [],
+                "review": {
+                    "state": "unreviewed",
+                    "by": null,
+                    "at": null
+                },
+                "stale": false
+            }
+        },
+        {
             "id": "govkit:SmartContractFunctionDataListItem",
             "name": "SmartContractFunctionDataListItem",
             "kind": "compound",
@@ -29313,14 +29694,14 @@
                 "repository": "kit",
                 "path": "src/core/components/spinner/spinner.tsx",
                 "line": 88,
-                "sha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                "sha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/spinner/spinner.tsx",
                     "line": 9,
-                    "sha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                    "sha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
                 }
             ],
             "stories": [
@@ -29393,21 +29774,21 @@
                         "path": "src/core/components/spinner/spinner.tsx",
                         "status": "changed",
                         "expectedSha256": "1a3849f1a15ec92a5c3432b950f48701823210d33c44410e956dd4e02846d80d",
-                        "actualSha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                        "actualSha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/spinner/spinner.tsx",
                         "status": "changed",
                         "expectedSha256": "1a3849f1a15ec92a5c3432b950f48701823210d33c44410e956dd4e02846d80d",
-                        "actualSha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                        "actualSha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/spinner/spinner.tsx",
                         "status": "changed",
                         "expectedSha256": "1a3849f1a15ec92a5c3432b950f48701823210d33c44410e956dd4e02846d80d",
-                        "actualSha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                        "actualSha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
                     },
                     {
                         "repository": "kit",
@@ -29444,7 +29825,7 @@
                 "repository": "kit",
                 "path": "src/core/components/spinner/spinner.tsx",
                 "line": 6,
-                "sha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                "sha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
             },
             "props": [],
             "stories": [
@@ -29509,7 +29890,7 @@
                 "repository": "kit",
                 "path": "src/core/components/spinner/spinner.tsx",
                 "line": 7,
-                "sha256": "187790ec338e1105d38f5bcb9e851dadc73446f310d259d40f7a338289443a46"
+                "sha256": "d3a2d3628c6e4f500381713b382f9d877cb71051a696b190d1fc64cb420639e2"
             },
             "props": [],
             "stories": [
@@ -29673,14 +30054,14 @@
                 "repository": "kit",
                 "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                 "line": 23,
-                "sha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                "sha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                     "line": 7,
-                    "sha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                    "sha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
                 }
             ],
             "stories": [
@@ -29744,21 +30125,21 @@
                         "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                         "status": "changed",
                         "expectedSha256": "69ed5c5a24642dcb4484210e8362826ac574f27f413b07a6d1f0e6b092524aa5",
-                        "actualSha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                        "actualSha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                         "status": "changed",
                         "expectedSha256": "69ed5c5a24642dcb4484210e8362826ac574f27f413b07a6d1f0e6b092524aa5",
-                        "actualSha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                        "actualSha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                         "status": "changed",
                         "expectedSha256": "69ed5c5a24642dcb4484210e8362826ac574f27f413b07a6d1f0e6b092524aa5",
-                        "actualSha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                        "actualSha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
                     },
                     {
                         "repository": "kit",
@@ -29795,7 +30176,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/statePingAnimation/statePingAnimation.tsx",
                 "line": 5,
-                "sha256": "4dd8a5415a1c34e862b28e86f9b3622c07155d2243e0346a1ab7759b4b6daa07"
+                "sha256": "4f2c78820726418e90c25c47d86edcac9f3487ce810823dfbb5b3f12fceea7d4"
             },
             "props": [],
             "stories": [
@@ -29861,14 +30242,14 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                 "line": 47,
-                "sha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                "sha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                     "line": 8,
-                    "sha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                    "sha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
                 }
             ],
             "stories": [
@@ -29945,21 +30326,21 @@
                         "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                         "status": "changed",
                         "expectedSha256": "a8b9e723641d92435c66140b63e9160b29ab4b180fdc0046a02352dcb40afefe",
-                        "actualSha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                        "actualSha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                         "status": "changed",
                         "expectedSha256": "a8b9e723641d92435c66140b63e9160b29ab4b180fdc0046a02352dcb40afefe",
-                        "actualSha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                        "actualSha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                         "status": "changed",
                         "expectedSha256": "a8b9e723641d92435c66140b63e9160b29ab4b180fdc0046a02352dcb40afefe",
-                        "actualSha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                        "actualSha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
                     },
                     {
                         "repository": "kit",
@@ -29996,7 +30377,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
                 "line": 6,
-                "sha256": "49cf422dc422c45e6b3de0c847cdbbbd9650bf146858154a6fbf52afdf66434a"
+                "sha256": "9f6065ac442aaa2766d8de47861de3dc4664ea53385b3b8c731c7afae4fb1130"
             },
             "props": [],
             "stories": [
@@ -30062,14 +30443,14 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                 "line": 70,
-                "sha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                "sha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                     "line": 8,
-                    "sha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                    "sha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
                 }
             ],
             "stories": [
@@ -30142,21 +30523,21 @@
                         "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                         "status": "changed",
                         "expectedSha256": "c4dfb729fac855385c7a4d4b0980d25cb48a1992390a8749e18530321973ebf7",
-                        "actualSha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                        "actualSha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                         "status": "changed",
                         "expectedSha256": "c4dfb729fac855385c7a4d4b0980d25cb48a1992390a8749e18530321973ebf7",
-                        "actualSha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                        "actualSha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                         "status": "changed",
                         "expectedSha256": "c4dfb729fac855385c7a4d4b0980d25cb48a1992390a8749e18530321973ebf7",
-                        "actualSha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                        "actualSha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
                     },
                     {
                         "repository": "kit",
@@ -30193,7 +30574,7 @@
                 "repository": "kit",
                 "path": "src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
                 "line": 6,
-                "sha256": "ad00bc4081f98d834894db60c43ff97ca70996a6a340d98fce2f82ce013647b0"
+                "sha256": "281e176d16e8758232bba6a2be4ccf838c1955a683841c59308dbeea5f9b2cf5"
             },
             "props": [],
             "stories": [
@@ -30259,14 +30640,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/switch/switch.tsx",
                 "line": 44,
-                "sha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/switch/switch.tsx",
                     "line": 6,
-                    "sha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                    "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
                 }
             ],
             "stories": [
@@ -30339,21 +30720,21 @@
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "05679640745e1d01cceeece940eb7d2d6cd2418e6ae4071ade40f6067f0a548d"
+                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
                     },
                     {
                         "repository": "kit",
@@ -31030,14 +31411,14 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 30,
-                "sha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                "sha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/tag/tag.tsx",
                     "line": 5,
-                    "sha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                    "sha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
                 }
             ],
             "stories": [
@@ -31106,21 +31487,21 @@
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "changed",
                         "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
-                        "actualSha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                        "actualSha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "changed",
                         "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
-                        "actualSha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                        "actualSha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/tag/tag.tsx",
                         "status": "changed",
                         "expectedSha256": "7ea52d572873ced17484eae1924af955a3911f2c3aed5d362775f88491a5e8a4",
-                        "actualSha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                        "actualSha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
                     },
                     {
                         "repository": "kit",
@@ -31157,7 +31538,7 @@
                 "repository": "kit",
                 "path": "src/core/components/tag/tag.tsx",
                 "line": 3,
-                "sha256": "d0fe0c70b81d1f7fa9882f2f2552c8c5a0026b2b91af7471ea7aa0fb2c4a6603"
+                "sha256": "30682ff463920f965060f601770a59a4c08cb62c24c14159e3b86a849f51d2eb"
             },
             "props": [],
             "stories": [

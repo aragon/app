@@ -32,7 +32,7 @@ export const DialogHeader: React.FC<IDialogHeaderProps> = (props) => {
 
     const closeButtonClassNames = classNames(
         // biome-ignore lint/plugin/noPrimitiveSpacing: room for the absolute close button, and its frame
-        'group cursor-pointer rounded-full border border-surface-default bg-surface-default p-1 outline-hidden', // Default
+        'group cursor-pointer rounded-round border border-surface-default bg-surface-default p-1 outline-hidden', // Default
         'absolute top-3 right-3 md:top-4 md:right-4', // Positioning
         'ring-accent-focus focus-ring hover:border-surface-hover active:border-surface-active-control active:bg-surface-active-control', // Hover/Active/Focus states
     );

@@ -5,12 +5,9 @@ import type { IRoleFlag } from '../../../utils/roleFlagUtils';
 import {
     type RoleLayer,
     roleInspectorUtils,
+    roleLayerLabels,
+    roleLayers,
 } from '../../../utils/roleInspectorUtils';
-import { roleVocabularyUtils } from '../../../utils/roleVocabularyUtils';
-import {
-    roleInspectorLayerLabels,
-    roleInspectorLayers,
-} from '../roleInspectorLayers';
 import type { IRoleFlagFormProps } from './roleFlagForm.api';
 
 export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
@@ -19,7 +16,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
     const title = initialValues == null ? 'Flag this element' : 'Edit flag';
 
     const options = useMemo(
-        () => roleVocabularyUtils.getIntendedRoleOptions(),
+        () => roleInspectorUtils.getIntendedRoleOptions(),
         [],
     );
     const [intendedRoles, setIntendedRoles] = useState<
@@ -60,7 +57,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
             <Heading as="h3" typeClassName="type-title-group">
                 {title}
             </Heading>
-            {roleInspectorLayers.map((layer) => {
+            {roleLayers.map((layer) => {
                 const current = roleInspectorUtils.formatLayer(roles, layer);
                 const selectId = `role-flag-${layer}`;
 
@@ -70,7 +67,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
                             className="type-label text-surface-primary"
                             htmlFor={selectId}
                         >
-                            {roleInspectorLayerLabels[layer]} should be
+                            {roleLayerLabels[layer]} should be
                         </label>
                         <span className="type-caption type-mono text-surface-secondary">
                             Now:{' '}

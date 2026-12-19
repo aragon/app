@@ -39,7 +39,7 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                         {...humanIllustration}
                     />
                 ) : (
-                    <div className="order-last flex aspect-square w-full max-w-20 items-center justify-center justify-self-end overflow-hidden rounded-full bg-surface-secondary">
+                    <div className="order-last flex aspect-square w-full max-w-20 items-center justify-center justify-self-end overflow-hidden rounded-round bg-surface-secondary">
                         <IllustrationHuman className="w-full scale-[1.25]" {...humanIllustration} />
                     </div>
                 ))}
@@ -47,7 +47,7 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                 <IllustrationObject
                     className={classNames({
                         'h-auto w-full max-w-40': isStacked,
-                        'order-last h-auto w-full max-w-20 justify-self-end rounded-full bg-surface-secondary':
+                        'order-last h-auto w-full max-w-20 justify-self-end rounded-round bg-surface-secondary':
                             !isStacked,
                     })}
                     {...objectIllustration}

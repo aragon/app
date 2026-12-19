@@ -51,7 +51,7 @@ export const DataListActionItem: React.FC<IDataListActionItemProps> = (props) =>
         >
             <span
                 className={classNames(
-                    'flex size-6 shrink-0 items-center justify-center rounded-full transition-state md:size-8',
+                    'flex size-6 shrink-0 items-center justify-center rounded-round transition-state md:size-8',
                     'group-hover:bg-surface-hover-lift group-focus-visible:bg-surface-hover-lift group-active:bg-surface-active',
                     variantAvatarClasses[variant],
                 )}

@@ -60,7 +60,7 @@ const ItemIcon: React.FC<IItemIconProps> = ({ groupKind, item }) => {
     return (
         <div
             className={classNames(
-                'flex size-8 items-center justify-center overflow-hidden rounded-full',
+                'flex size-8 items-center justify-center overflow-hidden rounded-round',
                 isBurn ? 'bg-critical-subtle' : 'bg-surface-secondary',
             )}
         >

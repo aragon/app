@@ -34,7 +34,7 @@ export const PageAsideCard: React.FC<IPageAsideCardProps> = (props) => {
                 {icon && (
                     <Image
                         alt={title}
-                        className="w-8 rounded-full"
+                        className="w-8 rounded-round"
                         src={icon}
                     />
                 )}
