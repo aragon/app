@@ -1053,11 +1053,11 @@
             },
             "overlay": {
                 "$value": "{shadow.neutral-md}",
-                "$description": "Use for anything that floats above the page: dialogs, dropdowns, popovers, tooltips and side panels."
+                "$description": "Use for anything that floats above the page without blocking it: dropdowns, popovers, tooltips and side panels."
             },
             "modal": {
-                "$value": "{shadow.neutral-2xl}",
-                "$description": "Use for the highest layer, one that needs the person's full attention."
+                "$value": "{shadow.neutral-md}",
+                "$description": "Use for a layer over a backdrop that blocks the page until the person is done with it: Dialog and DialogAlert. It has the same value as overlay, because dialogs, dropdowns, popovers and tooltips share one elevation."
             },
             "raised-accent": {
                 "$value": "{shadow.primary-sm}",

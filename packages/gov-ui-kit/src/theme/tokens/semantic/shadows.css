@@ -7,7 +7,7 @@
     --shadow-raised: var(--shadow-neutral-sm);
     --shadow-raised-strong: var(--shadow-neutral);
     --shadow-overlay: var(--shadow-neutral-md);
-    --shadow-modal: var(--shadow-neutral-2xl);
+    --shadow-modal: var(--shadow-neutral-md);
     --shadow-raised-accent: var(--shadow-primary-sm);
     --shadow-raised-accent-strong: var(--shadow-primary);
     --shadow-overlay-accent: var(--shadow-primary-md);
