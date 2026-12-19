@@ -10,6 +10,12 @@
 @source "../../../../../../node_modules/@aragon/gov-ui-kit/dist";
 @source "../../../../../../node_modules/@aragon/assistant-chat/src";
 
+/* The Sio colour themes give the page a default text colour, so text without a colour class follows the theme
+   (light text on Sio dark). Without one of them the page keeps the browser's default, as it always has. */
+:root:is([data-theme="next-v3-sio"], [data-theme="dark-v3-sio"]) body {
+    @apply text-surface-primary;
+}
+
 /* The app's values for the kit's stacking and positioning hooks. */
 :root {
     --guk-avatar-container-position: relative;
