@@ -29,4 +29,8 @@
     --guk-text-area-rich-text-expanded-z-index: 35;
 
     --guk-dropdown-container-content-z-index: 40;
+
+    /* Height of the top bar, for elements that stick beneath it. The bar writes its measured height over this, and
+       a layout without one (the sidebar) keeps 0. */
+    --app-top-bar-height: 0px;
 }
