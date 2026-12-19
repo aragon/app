@@ -1525,6 +1525,36 @@ Re-renders its child function on an interval, passing the current time.
 - `kit:src/core/components/rerender/rerender.tsx:22`
 - `kit:src/core/components/rerender/rerender.stories.tsx:1`
 
+### SegmentedControl.Item
+
+`import { SegmentedControl } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1`
+
+### SegmentedControl.Root
+
+`import { SegmentedControl } from '@aragon/gov-ui-kit';`
+
+
+
+**Usage notes**
+
+- Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: items are as tall as a `Tag`, and icon items are square. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.
+- Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.
+- Use only icon items or only text items in one segmented control; items are equal width.
+- Pass the `SegmentedControl.Item`s as direct children: the knob is placed from them, so an item wrapped in another component gets no knob.
+- Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text.
+
+**References**
+
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:48`
+- `kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1`
+
 ### SmartContractFunctionDataListItem.Skeleton
 
 `import { SmartContractFunctionDataListItem } from '@aragon/gov-ui-kit';`
@@ -2242,6 +2272,16 @@ ProposalVotingProgress: progress-indicator sub-compound (ProposalVotingProgress.
 - `kit:src/modules/components/proposal/proposalVoting/proposalVotingProgress/index.ts:8`
 - `kit:src/modules/components/proposal/proposalVoting/proposalVotingProgress/proposalVotingProgress.stories.tsx:1`
 
+### SegmentedControl
+
+`import { SegmentedControl } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/forms/segmentedControl/index.ts:8`
+
 ### SmartContractFunctionDataListItem
 
 `import { SmartContractFunctionDataListItem } from '@aragon/gov-ui-kit';`
@@ -2624,7 +2664,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### IconType
 
-`APP_ASSETS`, `APP_DASHBOARD`, `APP_EXPLORE`, `APP_GAUGE`, `APP_MEMBERS`, `APP_PERMISSIONS`, `APP_PROPOSALS`, `APP_TRANSACTIONS`, `BLOCKCHAIN_BLOCK`, `BLOCKCHAIN_BLOCKCHAIN`, `BLOCKCHAIN_GASFEE`, `BLOCKCHAIN_SMARTCONTRACT`, `BLOCKCHAIN_WALLET`, `BURN_ASSETS`, `BLOCKCHAIN_WALLETCONNECT`, `CALENDAR`, `CHECKBOX`, `CHECKBOX_INDETERMINATE`, `CHECKBOX_SELECTED`, `CHECKMARK`, `CHEVRON_DOWN`, `CHEVRON_LEFT`, `CHEVRON_RIGHT`, `CHEVRON_UP`, `CLOCK`, `CLOSE`, `COPY`, `CRITICAL`, `DEPOSIT`, `DOTS_HORIZONTAL`, `DOTS_VERTICAL`, `EXPAND`, `FAVORITE`, `FAVORITE_SELECTED`, `FEEDBACK`, `FILTER`, `FLAG`, `HELP`, `HOME`, `INFO`, `LINK_EXTERNAL`, `LOGOUT`, `MENU`, `MINUS`, `PEN`, `PERSON`, `PLUS`, `RADIO`, `RADIO_SELECTED`, `RELOAD`, `REMOVE`, `REWARDS`, `RICHTEXT_BOLD`, `RICHTEXT_HEADING`, `RICHTEXT_ITALIC`, `RICHTEXT_LINK_ADD`, `RICHTEXT_LINK_REMOVE`, `RICHTEXT_LIST_ORDERED`, `RICHTEXT_LIST_UNORDERED`, `SEARCH`, `SETTINGS`, `SHRINK`, `SLASH`, `SORT_ASC`, `SORT_DESC`, `SUCCESS`, `WARNING`, `WITHDRAW`, `SOCIAL_X`, `SOCIAL_DISCORD`, `SOCIAL_GITHUB`, `SOCIAL_TELEGRAM`, `SOCIAL_EMAIL`, `SOCIAL_WEBSITE`
+`APP_ASSETS`, `APP_DASHBOARD`, `APP_EXPLORE`, `APP_GAUGE`, `APP_MEMBERS`, `APP_PERMISSIONS`, `APP_PROPOSALS`, `APP_TRANSACTIONS`, `BLOCKCHAIN_BLOCK`, `BLOCKCHAIN_BLOCKCHAIN`, `BLOCKCHAIN_GASFEE`, `BLOCKCHAIN_SMARTCONTRACT`, `BLOCKCHAIN_WALLET`, `BURN_ASSETS`, `BLOCKCHAIN_WALLETCONNECT`, `CALENDAR`, `CHECKBOX`, `CHECKBOX_INDETERMINATE`, `CHECKBOX_SELECTED`, `CHECKMARK`, `CHEVRON_DOWN`, `CHEVRON_LEFT`, `CHEVRON_RIGHT`, `CHEVRON_UP`, `CLOCK`, `CLOSE`, `COPY`, `CRITICAL`, `DEPOSIT`, `DOTS_HORIZONTAL`, `DOTS_VERTICAL`, `EXPAND`, `FAVORITE`, `FAVORITE_SELECTED`, `FEEDBACK`, `FILTER`, `FLAG`, `HELP`, `HOME`, `INFO`, `LINK_EXTERNAL`, `LOGOUT`, `MENU`, `MINUS`, `MONITOR`, `MOON`, `PEN`, `PERSON`, `PLUS`, `RADIO`, `RADIO_SELECTED`, `RELOAD`, `REMOVE`, `REWARDS`, `RICHTEXT_BOLD`, `RICHTEXT_HEADING`, `RICHTEXT_ITALIC`, `RICHTEXT_LINK_ADD`, `RICHTEXT_LINK_REMOVE`, `RICHTEXT_LIST_ORDERED`, `RICHTEXT_LIST_UNORDERED`, `SEARCH`, `SETTINGS`, `SHRINK`, `SLASH`, `SORT_ASC`, `SORT_DESC`, `SUCCESS`, `SUN`, `WARNING`, `WITHDRAW`, `SOCIAL_X`, `SOCIAL_DISCORD`, `SOCIAL_GITHUB`, `SOCIAL_TELEGRAM`, `SOCIAL_EMAIL`, `SOCIAL_WEBSITE`
 
 ### IllustrationHumanAccessory
 

@@ -5,10 +5,10 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "9e4c29c6e58a6d2eeb12d1f3cba9eef2efefdeaf3813fe4325661c4b9b3dbf5b",
-            "totalRecords": 441,
-            "entryCount": 153,
-            "uiEntryCount": 146,
+            "sha256": "f1c06a7f41f21ed8b043f328643f10ad9117dd468c4018206af19e6d9155fe52",
+            "totalRecords": 446,
+            "entryCount": 156,
+            "uiEntryCount": 149,
             "utilityEntryCount": 7,
             "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
         },
@@ -3107,6 +3107,76 @@
             }
         },
         {
+            "id": "govkit:SegmentedControl",
+            "kind": "compound",
+            "name": "SegmentedControl",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "SegmentedControl"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/forms/segmentedControl/index.ts:8",
+                "stories": []
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlItem",
+            "kind": "component",
+            "name": "SegmentedControl.Item",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "SegmentedControl"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.tsx:32",
+                "stories": [
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlItem/segmentedControlItem.stories.tsx:1"
+                ]
+            }
+        },
+        {
+            "id": "govkit:SegmentedControlRoot",
+            "kind": "component",
+            "name": "SegmentedControl.Root",
+            "import": {
+                "package": "@aragon/gov-ui-kit",
+                "name": "SegmentedControl"
+            },
+            "description": null,
+            "useWhen": [],
+            "alternatives": [],
+            "keyProps": [],
+            "usageNotes": [
+                "Picks one of 2 to 5 short options that apply at once, such as a theme or the range of a chart, in the look of the `Switch`: items are as tall as a `Tag`, and icon items are square. Use a `RadioGroup` for options that need a description, `Tabs` to switch between views and a `Switch` for an on/off setting.",
+                "Exactly one item is always selected: clicking the selected item keeps it, and without `value` or `defaultValue` the first item is selected.",
+                "Use only icon items or only text items in one segmented control; items are equal width.",
+                "Pass the `SegmentedControl.Item`s as direct children: the knob is placed from them, so an item wrapped in another component gets no knob.",
+                "Name it with `label`, or with `aria-label` / `aria-labelledby` when its label sits elsewhere: icon items have no visible text."
+            ],
+            "constraints": [],
+            "composition": [],
+            "references": {
+                "source": "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.tsx:48",
+                "stories": [
+                    "kit:src/core/components/forms/segmentedControl/segmentedControlRoot/segmentedControlRoot.stories.tsx:1"
+                ]
+            }
+        },
+        {
             "id": "govkit:SmartContractFunctionDataListItem",
             "kind": "compound",
             "name": "SmartContractFunctionDataListItem",
@@ -4224,6 +4294,8 @@
                 "LOGOUT",
                 "MENU",
                 "MINUS",
+                "MONITOR",
+                "MOON",
                 "PEN",
                 "PERSON",
                 "PLUS",
@@ -4246,6 +4318,7 @@
                 "SORT_ASC",
                 "SORT_DESC",
                 "SUCCESS",
+                "SUN",
                 "WARNING",
                 "WITHDRAW",
                 "SOCIAL_X",
