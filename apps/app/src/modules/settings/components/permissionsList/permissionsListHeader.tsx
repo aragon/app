@@ -6,9 +6,10 @@ export const PermissionsListHeader: React.FC = () => {
     const { t } = useTranslations();
 
     return (
-        // Sticks to the top of the window beside the sidebar, and under the 83px top bar where the sidebar is hidden.
+        // Sticks to the top of the window beside the sidebar, and under the top bar where the sidebar is hidden (the bar
+        // measures its own height into the variable).
         // The page colour fades out at the bottom, and a masked blur lets the rows show through as they scroll under.
-        <div className="sticky top-[83px] z-20 hidden md:block screen-lg:top-0">
+        <div className="sticky top-(--app-top-bar-height) z-20 hidden md:block screen-lg:top-0">
             <div
                 aria-hidden={true}
                 className="pointer-events-none absolute inset-0 mask-b-from-60% backdrop-blur-sm"
