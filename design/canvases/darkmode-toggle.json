@@ -181,5 +181,28 @@
         ]
     },
     "canvasDigest": "3f906d0abd09b8d47cc6b30916957807ceaea0fae73088a56d1fb2258c36711c",
-    "branch": "darkmode-toggle"
+    "branch": "darkmode-toggle",
+    "intent": "A connected user can choose whether the app is light or dark, or just have it follow their device. The member menu gets a Theme row with a three-way switch for that choice. The ticket is APP-1622.",
+    "states": [
+        {
+            "name": "Theme row, Match device (default)",
+            "reach": "Workspace frame at desktop width: click the account row at the bottom of the sidebar to open the member menu. The Theme row is between \"Edit profile\" and \"Disconnect\", and the monitor is selected."
+        },
+        {
+            "name": "Light selected",
+            "reach": "In the open member menu, click the sun. The knob slides to the sun."
+        },
+        {
+            "name": "Dark selected",
+            "reach": "In the open member menu, click the moon. The knob slides to the moon."
+        },
+        {
+            "name": "Phone width",
+            "reach": "Workspace frame at phone width (390px): open the member menu the same way. The Theme row is the same, with the smaller switch."
+        },
+        {
+            "name": "Not shown on the canvas",
+            "reach": "The prototype only moves the knob, it does not change the page's colors. In the app the choice should apply immediately and survive a reload, Match device should follow the device live, and a visitor without a connected wallet has no member menu and gets Match device."
+        }
+    ]
 }
