@@ -38,7 +38,7 @@ describe('<ProposalActionsDecoderTextField /> component', () => {
         const parameter = { name: 'tryExecute', notice: 'description', type: 'bool', value: false };
         render(createTestComponent({ parameter }));
         const textInput = screen.getByRole('textbox', {
-            name: `${parameter.name} (${parameter.type}) ${parameter.notice}`,
+            name: `${parameter.name} ${parameter.type} ${parameter.notice}`,
         });
         expect(textInput).toBeInTheDocument();
         expect(textInput).toBeDisabled();

@@ -50,14 +50,14 @@ export const AddressPair: React.FC<IAddressPairProps> = (props) => {
     const toUrl = buildEntityUrl({ type: ChainEntityType.ADDRESS, id: to.address });
 
     return (
-        <div className={classNames('relative flex flex-col rounded-xl bg-surface-primary md:flex-row', className)}>
+        <div className={classNames('relative flex flex-col rounded-surface bg-surface-primary md:flex-row', className)}>
             <AddressPairItem
                 addressUrl={fromUrl}
                 label={fromLabel ?? copy.addressPair.from}
                 participant={from}
                 position="first"
             />
-            <div className="border-t border-surface-primary md:border-l" />
+            <div className="border-t border-surface-default md:border-l" />
             <AvatarIcon
                 className={classNames(
                     'absolute top-1/2 left-4 -translate-y-1/2 bg-surface-secondary icon-surface-secondary', //base

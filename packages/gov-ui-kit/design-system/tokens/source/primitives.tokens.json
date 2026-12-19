@@ -675,6 +675,13 @@
                 "unit": "px"
             }
         },
+        "base": {
+            "$value": {
+                "value": 6,
+                "unit": "px"
+            },
+            "$description": "6px, between md (4) and lg (8): small controls and tooltips in the less rounded v3 sio radii (sio, 17.12.2026)."
+        },
         "lg": {
             "$value": {
                 "value": 8,

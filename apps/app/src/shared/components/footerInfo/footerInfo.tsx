@@ -17,13 +17,10 @@ export const FooterInfo: React.FC<IFooterInfoProps> = (props) => {
 
     return (
         <p
-            className={classNames(
-                'type-body-compact--unstepped text-surface-secondary',
-                {
-                    'text-center': mode === 'panel',
-                    'text-left': mode === 'dialog',
-                },
-            )}
+            className={classNames('type-caption text-surface-secondary', {
+                'text-center': mode === 'panel',
+                'text-left': mode === 'dialog',
+            })}
         >
             {text}
         </p>

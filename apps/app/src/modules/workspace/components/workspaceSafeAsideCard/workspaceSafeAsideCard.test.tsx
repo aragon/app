@@ -55,7 +55,9 @@ describe('<WorkspaceSafeAsideCard /> component', () => {
         expect(screen.getByText('Transactions')).toBeInTheDocument();
         expect(screen.getByText('12')).toBeInTheDocument();
         expect(screen.getByText('Last activity')).toBeInTheDocument();
-        expect(screen.getByText('1 day ago')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', { name: '1 day ago' }),
+        ).toBeInTheDocument();
     });
 
     it('renders the description your workspace keeps for the Safe', () => {

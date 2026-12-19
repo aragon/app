@@ -10,7 +10,7 @@ design-system/tokens/source/
   spacing.tokens.json           the spacing roles, the component sizes and their exceptions of the default theme
   app.tokens.json               the tokens only the app uses (colour aliases, type and spacing exceptions no kit component takes)
   <layer>.config.json           not tokens: the CSS name of each token, the layout of the generated files, the previews
-  modes/                        the preview modes (Next, Dark, the spacing densities): documents merged over the default theme
+  modes/                        the documents of the preview modes (Sio – Light, Sio – Dark, Sio type, Sio spacing), merged over the default theme
   schema/format.2025.10.json    the published DTCG schema, unmodified
 design-system/tokens/app/       the generated CSS of app.tokens.json (do not edit)
 design-system/tokens/preview/   the generated preview CSS (do not edit)
@@ -101,10 +101,12 @@ To add or change a role, edit `semantic.tokens.json` (the default value), then `
 `modes/semantic.dark.tokens.json` if the preview modes differ, and run `pnpm tokens:generate`. A new family or group
 needs a `cssNames` rule in `semantic.config.json`; a new family also needs its utility in `colorRoles.css`.
 
-Modes: `semantic.config.json` `preview` defines Next and Dark as documents merged over the default theme (`modes/`
-holds the designer's palette, its primitives, shadows and roles). The generator writes, per mode selector, every token
+Modes: `semantic.config.json` `preview` defines Sio – Light (`next-v3-sio`: the Next documents with
+`semantic.next-v3-sio` on top) and Sio – Dark (`dark-v3-sio`: the Dark documents with `semantic.dark-v3-sio` on top)
+as documents merged over the default theme (`modes/` holds the designer's palette, its primitives, shadows, radius and
+roles). The generator writes, per mode selector, every token
 whose value differs from the default as a literal to `design-system/tokens/preview/`. The file is not in the npm
-package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it with its debug panel.
+package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it on every page, where a mode applies under the debug panel or a feature flag (`sioColour`, `sioTypography`, `sioSpacing` make the Sio modes the default on PR previews, dev.app.aragon.org and new.app.aragon.org).
 
 Lint: `biome-plugins/{js,css}/noPrimitiveColors.grit` flag primitive colour classes and variables in kit and app
 source outside the theme. A class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveColors: <reason>` on the
@@ -167,8 +169,9 @@ variables of the roles in use.
 - **A new role or exception**: add it to `typography.tokens.json` (an exception only the app uses to
   `app.tokens.json`; a role also to `modes/typography.next.tokens.json`), run `pnpm tokens:generate`, use the class.
   Reuse a role or an exception with the same bundle before adding one.
-- **Next**: `modes/typography.next.tokens.json` holds the designer's 15 role bundles and the two faces they use;
-  `design-system/tokens/preview/typography.css` sets them under `data-typography="next"`. Storybook (toolbar) and the
+- **Sio**: `modes/typography.next.tokens.json` holds the designer's 15 role bundles and the two faces they use, and
+  `modes/typography.next-v3-sio.tokens.json` the changes on top of them;
+  `design-system/tokens/preview/typography.css` sets them under `data-typography="next-v3-sio"`. Storybook (toolbar) and the
   app's debug panel load it with `nextTypographyFonts.css`; nothing of Next ships in the kit's CSS.
 
 Lint: `biome-plugins/{js,css}/noPrimitiveTypography.grit` flag primitive type classes (`text-sm`, `md:text-lg`,
@@ -216,14 +219,13 @@ Padding, margins, gaps and control heights take a role by its job, not a number.
 - **A new role, size or exception**: add it to `spacing.tokens.json` (or `app.tokens.json`), run
   `pnpm tokens:generate`, use the class; a family not yet in `spacingRoles.css` needs its utility there. Reuse a role
   or an exception with the same value before adding one.
-- **Previews**: `modes/spacing.new.tokens.json`, `spacing.looser.tokens.json` and `spacing.compact.tokens.json` hold the
-  values that differ from the default theme, `spacing.compact.coarse.tokens.json` the controls that keep their New size
-  on a touch screen (written inside `@media (pointer: coarse)`). To change a preview value, edit or add it in its mode
-  document (a `base` or `md` a role or size leaves out keeps the default) and run `pnpm tokens:generate`. An exception follows its role,
-  a `control-*` one its size, unless its mode document sets it: the navigation chrome and the density-invariant
-  exceptions have their own values there, and an exception its role would move the wrong way (tighter than the
-  default in looser, looser in compact) keeps its default value there; `generate.test.mjs` checks the direction.
-  `design-system/tokens/preview/spacing.css` sets the modes under `data-spacing="new|looser|compact"`; Storybook
+- **Previews**: `modes/spacing.simple-sio-updated.tokens.json` (Sio) holds the values that differ from the default
+  theme, every spacing name snapped to the step model of the design review (`$extensions` record the step of each
+  dimension). To change a preview value, edit or add it in its mode document (a `base` or `md` a role or size leaves out
+  keeps the default) and run `pnpm tokens:generate`. A mode may also map exceptions onto their role or size with a rule
+  in `spacing.config.json` (`"space.exception.*--*": "space.role.$1"`), and add a block inside an at-rule (such as
+  `@media (pointer: coarse)`) that writes only what differs from the same mode outside it.
+  `design-system/tokens/preview/spacing.css` sets the mode under `data-spacing="simple-sio-updated"`; Storybook
   (toolbar) and the app's debug panel load it.
 
 Lint: `biome-plugins/{js,css}/noPrimitiveSpacing.grit` flag number, `px`, arbitrary and variable values of padding,

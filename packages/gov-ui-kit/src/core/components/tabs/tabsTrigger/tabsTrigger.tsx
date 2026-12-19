@@ -24,14 +24,14 @@ export const TabsTrigger: React.FC<ITabsTriggerProps> = (props) => {
     const { isUnderlined } = useContext(TabsContext);
 
     const triggerClassNames = classNames(
-        'group line-clamp-1 flex items-center gap-x-group rounded-t border-surface-selected py-control-lg type-control', // Base
-        'active:data-[state=active]:text-surface-active active:data-[state=active]:shadow-(color:--guk-border-surface-selected) active:data-[state=active]:shadow-[inset_0_0_0_0,0_1px_0_0]', // Active state
+        'group line-clamp-1 flex items-center gap-x-group rounded-t border-surface-selected pt-control-lg pb-control-lg--fixed-8 type-control', // Base
+        'active:data-[state=active]:text-surface-active active:data-[state=active]:shadow-(color:--guk-border-surface-selected-tab) active:data-[state=active]:shadow-[inset_0_0_0_0,0_1px_0_0]', // Active state
         'focus:outline-hidden', // Focus state
         {
             'hover:shadow-(color:--guk-border-surface-hover-tab) hover:shadow-[inset_0_0_0_0,0_1px_0_0]':
                 isUnderlined && !disabled,
         }, //  Underlined & enabled variant
-        'data-[state=active]:text-surface-primary data-[state=active]:shadow-(color:--guk-border-surface-selected) data-[state=active]:shadow-[inset_0_-1px_0_0,0_1px_0_0]', // Active selection
+        'data-[state=active]:text-surface-primary data-[state=active]:shadow-(color:--guk-border-surface-selected-tab) data-[state=active]:shadow-[inset_0_-1px_0_0,0_1px_0_0]', // Active selection
         { 'cursor-pointer text-link-secondary-default hover:text-link-secondary-hover-nav': !disabled }, // Enabled state
         { 'text-surface-disabled': disabled }, // Disabled state
         className,

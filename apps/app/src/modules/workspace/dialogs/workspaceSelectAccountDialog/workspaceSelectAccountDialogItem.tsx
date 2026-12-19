@@ -124,11 +124,11 @@ export const WorkspaceSelectAccountDialogItem: React.FC<
         <DataList.Item
             className={classNames('px-inset-item py-inset-item--12-16', {
                 // Checked but not highlighted: the user did not pick it.
-                'border-surface-selected shadow-accent-default! hover:border-surface-selected':
+                'border-surface-selected shadow-raised-accent-strong! hover:border-surface-selected':
                     isActive && !isInWorkspace,
                 'border-surface-disabled-item bg-surface-secondary': isDisabled,
                 // The kit drops the hover without a click handler; kept so these rows read like the others.
-                'hover:border-surface-hover hover:shadow-surface-default':
+                'hover:border-surface-hover hover:shadow-raised-strong':
                     isInWorkspace,
             })}
             {...otherProps}

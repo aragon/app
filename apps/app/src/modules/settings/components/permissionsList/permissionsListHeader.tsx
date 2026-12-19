@@ -6,8 +6,15 @@ export const PermissionsListHeader: React.FC = () => {
     const { t } = useTranslations();
 
     return (
-        <div className="sticky top-[90px] z-20 hidden md:block">
-            <div className="flex items-baseline justify-between gap-x-group-stepped bg-gradient-to-b from-(--guk-gradient-surface-primary) from-90% to-transparent px-inset-item pt-inset-tight--fixed-4 pb-inset-item-flat--fixed-16 type-supporting--compact-detail text-surface-secondary">
+        // Sticks to the top of the window beside the sidebar, and under the top bar where the sidebar is hidden (the bar
+        // measures its own height into the variable).
+        // The page colour fades out at the bottom, and a masked blur lets the rows show through as they scroll under.
+        <div className="sticky top-(--app-top-bar-height) z-20 hidden md:block screen-lg:top-0">
+            <div
+                aria-hidden={true}
+                className="pointer-events-none absolute inset-0 mask-b-from-60% backdrop-blur-sm"
+            />
+            <div className="relative flex items-baseline justify-between gap-x-group-stepped gradient-body-to-b px-inset-item pt-inset-tight--fixed-4 pb-inset-item-flat--fixed-16 type-supporting--compact-detail text-surface-secondary">
                 <div className="grid w-full grid-cols-4 gap-group">
                     <PermissionsListHeaderLabel
                         labelKey="app.settings.permissionsList.header.who"

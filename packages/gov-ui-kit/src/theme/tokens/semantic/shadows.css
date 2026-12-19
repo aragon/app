@@ -4,6 +4,26 @@
  */
 
 @theme {
+    --shadow-raised: var(--shadow-neutral-sm);
+    --shadow-raised-strong: var(--shadow-neutral);
+    --shadow-overlay: var(--shadow-neutral-md);
+    --shadow-modal: var(--shadow-neutral-2xl);
+    --shadow-raised-accent: var(--shadow-primary-sm);
+    --shadow-raised-accent-strong: var(--shadow-primary);
+    --shadow-overlay-accent: var(--shadow-primary-md);
+    --shadow-raised-success: var(--guk-shadow-success-sm);
+    --shadow-raised-success-strong: var(--guk-shadow-success);
+    --shadow-overlay-success: var(--guk-shadow-success-md);
+    --shadow-raised-warning: var(--guk-shadow-warning-sm);
+    --shadow-raised-warning-strong: var(--guk-shadow-warning);
+    --shadow-overlay-warning: var(--guk-shadow-warning-md);
+    --shadow-raised-critical: var(--guk-shadow-critical-sm);
+    --shadow-raised-critical-strong: var(--guk-shadow-critical);
+    --shadow-overlay-critical: var(--guk-shadow-critical-md);
+    --shadow-raised-info: var(--guk-shadow-info-sm);
+    --shadow-raised-info-strong: var(--guk-shadow-info);
+    --shadow-overlay-info: var(--guk-shadow-info-md);
+    --shadow-modal-accent: var(--shadow-primary-2xl);
     --shadow-surface-default: var(--shadow-neutral);
     --shadow-surface-sm: var(--shadow-neutral-sm);
     --shadow-surface-2xl: var(--shadow-neutral-2xl);

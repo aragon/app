@@ -94,7 +94,7 @@ export const TokenSetupMembershipCreateTokenMember: React.FC<
     );
 
     return (
-        <div className="flex items-end gap-x-group rounded-xl border border-surface-secondary p-inset-surface-wide">
+        <div className="flex items-end gap-x-group rounded-surface border border-surface-secondary p-inset-surface-wide">
             <div className="flex w-full flex-col gap-group md:flex-row">
                 <AddressInput
                     chainId={chainId}

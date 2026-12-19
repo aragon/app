@@ -31,9 +31,8 @@ export interface IWalletProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
  *
  * Usage notes:
  *
- * - The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The
- *   disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md`
- *   upward.
+ * - The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use
+ *   the control radius at every width.
  * - Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS
  *   name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
  * - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted
@@ -56,11 +55,10 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
     const contentId = useId();
 
     const buttonClassName = classNames(
-        'flex max-w-48 cursor-pointer items-center gap-related rounded-full border border-surface-default bg-surface-default text-surface-default transition-all md:rounded-xl',
+        'flex max-w-48 cursor-pointer items-center gap-related rounded-control border border-surface-default bg-surface-default text-surface-default transition-state',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active disabled:cursor-default',
         { 'px-control-lg py-control-lg--fixed-10': user == null },
-        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the avatar-only wallet button
-        { 'p-1 md:pl-control-lg': user != null },
+        { 'p-inset-tight--fixed-4 md:pl-control-lg': user != null },
         className,
     );
 
@@ -69,7 +67,7 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
             <button
                 {...otherProps}
                 aria-labelledby={contentId}
-                className="absolute inset-0 z-0 cursor-pointer rounded-full border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default md:rounded-xl"
+                className="absolute inset-0 z-0 cursor-pointer rounded-control border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default"
             />
             <InteractiveAncestorContext.Provider value={true}>
                 <div

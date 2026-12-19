@@ -35,17 +35,25 @@ export const AlertInline: React.FC<IAlertInlineProps> = (props) => {
 
     return (
         <div
-            className={classNames('inline-flex items-center gap-x-tight--fixed-8 rounded-md', className)}
+            className={classNames(
+                'inline-flex items-start gap-x-tight--fixed-8 rounded-md type-supporting--inline-alert',
+                className,
+            )}
             role="alert"
             {...rest}
         >
-            <Icon
-                className={variantToIconClassNames[variant]}
-                icon={alertVariantToIconType[variant]}
-                responsiveSize={{ md: 'md' }}
-                size="sm"
-            />
-            <p className={classNames('type-supporting--inline-alert', variantToTextClassNames[variant])}>{message}</p>
+            {/* One line box high (the zero-width space sets it), so the icon is centred on the first line of the
+                message: on the line itself when the message fits on one, on its first line when it wraps. */}
+            <span aria-hidden="true" className="flex shrink-0 items-center">
+                {'\u200B'}
+                <Icon
+                    className={variantToIconClassNames[variant]}
+                    icon={alertVariantToIconType[variant]}
+                    responsiveSize={{ md: 'md' }}
+                    size="sm"
+                />
+            </span>
+            <p className={variantToTextClassNames[variant]}>{message}</p>
         </div>
     );
 };

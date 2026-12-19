@@ -5,6 +5,7 @@ import {
     roleLayerLabels,
     roleLayers,
 } from '../../../utils/roleInspectorUtils';
+import { spacingStepUtils } from '../../../utils/spacingStepUtils';
 import type { IRoleInspectorLabelProps } from './roleInspectorLabel.api';
 
 const labelWidth = 320;
@@ -38,7 +39,7 @@ const getPosition = (
 export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     props,
 ) => {
-    const { roles, targetRect, flag, onFlag, onRemoveFlag } = props;
+    const { roles, element, targetRect, flag, onFlag, onRemoveFlag } = props;
 
     const position = getPosition(
         targetRect,
@@ -51,13 +52,34 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     return (
         <section
             aria-label="Roles"
-            className="fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-surface-md"
+            className="fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-overlay"
             data-debug-panel=""
             style={{ ...position, width: labelWidth }}
         >
             <dl className="flex flex-col gap-tight">
                 {roleLayers.map((layer) => {
-                    const lines = roleInspectorUtils.formatLayer(roles, layer);
+                    const lines = roleInspectorUtils.formatLayer(roles, layer, {
+                        stepOf: spacingStepUtils.isPreviewActive()
+                            ? (entry) =>
+                                  // A height or width is a size, not a space: it keeps its name.
+                                  /height|width/.test(entry.property)
+                                      ? undefined
+                                      : spacingStepUtils.getStep(
+                                            entry.role,
+                                            spacingStepUtils.getDimension(
+                                                entry.property,
+                                            ),
+                                        )
+                            : undefined,
+                        pxOf:
+                            element == null
+                                ? undefined
+                                : (entry) =>
+                                      roleInspectorUtils.getSpacingPx(
+                                          element,
+                                          entry,
+                                      ),
+                    });
 
                     return (
                         <div className="flex flex-col" key={layer}>

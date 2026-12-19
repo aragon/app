@@ -81,4 +81,51 @@ describe('roleInspector utils', () => {
         second.textContent = 'Changed';
         expect(roleInspectorUtils.findFlagElement(flag)).toBeUndefined();
     });
+
+    it('names a spacing role by its step and adds its value when given them, other layers unchanged', () => {
+        document.body.innerHTML =
+            '<p id="target" class="type-body gap-group-stepped--16-24 px-inset-item">x</p>';
+        const target = document.getElementById('target') as HTMLElement;
+        const roles = roleInspectorUtils.getElementRoles(target);
+        const stepOf = ({ role }: { role: string }) =>
+            role === 'inset-item' ? 'inset-sm' : undefined;
+        const pxOf = () => '16px';
+
+        expect(
+            roleInspectorUtils.formatLayer(roles, 'spacing', { stepOf, pxOf }),
+        ).toEqual([
+            'gap: gap-group-stepped (exception: 16-24) · 16px',
+            'padding x: inset-sm · 16px',
+        ]);
+        expect(
+            roleInspectorUtils.formatLayer(roles, 'text', { stepOf, pxOf }),
+        ).toEqual(['type: body']);
+    });
+
+    it('reads the rendered value of a spacing entry, both axes when they differ', () => {
+        const element = document.createElement('div');
+        element.style.padding = '12px 16px';
+        element.style.rowGap = '8px';
+        element.style.columnGap = '8px';
+        const entry = (property: string) =>
+            ({ property }) as Parameters<
+                typeof roleInspectorUtils.getSpacingPx
+            >[1];
+
+        expect(
+            roleInspectorUtils.getSpacingPx(element, entry('padding x')),
+        ).toEqual('16px');
+        expect(
+            roleInspectorUtils.getSpacingPx(element, entry('padding')),
+        ).toEqual('12px / 16px');
+        expect(roleInspectorUtils.getSpacingPx(element, entry('gap'))).toEqual(
+            '8px',
+        );
+        expect(
+            roleInspectorUtils.getSpacingPx(
+                element,
+                entry('space between (y)'),
+            ),
+        ).toBeUndefined();
+    });
 });

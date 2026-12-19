@@ -117,7 +117,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
             label={label}
             useCustomWrapper={true}
         >
-            <Card className="w-full p-inset-surface shadow-surface-sm">
+            <Card className="w-full p-inset-surface shadow-raised">
                 {value ? (
                     <div className="flex w-full min-w-0 items-center gap-related--8-12">
                         <AddressInput

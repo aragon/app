@@ -140,7 +140,7 @@ export const CapitalDistributorClaimDialogDetails: React.FC<
                             'app.plugins.capitalDistributor.capitalDistributorClaimDialog.details.resources',
                         )}
                     </Heading>
-                    <div className="flex flex-col gap-group">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {resources.map((resource) => (
                             <ResourceLink
                                 isExternal={true}

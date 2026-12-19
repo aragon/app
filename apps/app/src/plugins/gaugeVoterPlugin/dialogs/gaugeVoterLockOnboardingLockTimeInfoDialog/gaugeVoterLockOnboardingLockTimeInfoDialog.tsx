@@ -72,7 +72,7 @@ export const GaugeVoterLockOnboardingLockTimeInfoDialog: React.FC<
                         { tokenSymbol },
                     )}
                 </p>
-                <div className="flex flex-col gap-related rounded-xl border border-surface-secondary p-inset-surface-wide">
+                <div className="flex flex-col gap-related rounded-surface border border-surface-secondary p-inset-surface-wide">
                     <div className="flex items-baseline justify-between">
                         <div className="flex items-center gap-tight--fixed-6">
                             <span className="text-surface-primary">
@@ -81,7 +81,7 @@ export const GaugeVoterLockOnboardingLockTimeInfoDialog: React.FC<
                                 )}
                             </span>
                             {/* biome-ignore lint/plugin/noPrimitiveColors: no bg role has neutral-300 */}
-                            <div className="size-2 rounded-full bg-neutral-300" />
+                            <div className="size-2 rounded-round bg-neutral-300" />
                         </div>
                         <span className="text-surface-secondary">
                             {t(
@@ -98,7 +98,7 @@ export const GaugeVoterLockOnboardingLockTimeInfoDialog: React.FC<
                                 )}
                             </span>
                             {/* biome-ignore lint/plugin/noPrimitiveColors: no bg role has info-400 */}
-                            <div className="size-2 rounded-full bg-info-400" />
+                            <div className="size-2 rounded-round bg-info-400" />
                         </div>
                         <span className="text-surface-secondary">
                             {t(

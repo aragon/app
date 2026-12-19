@@ -33,12 +33,18 @@ export const PermissionIdItem: React.FC<IPermissionIdItemProps> = (props) => {
     return (
         <DefinitionList.Item
             copyValue={permissionId}
-            description={permissionName}
+            description={
+                permissionName == null ? undefined : (
+                    <span className="type-mono">{permissionName}</span>
+                )
+            }
             term={t('app.actions.core.permissionManager.permissionTerm')}
         >
             <div className="flex min-w-0 flex-col items-start gap-tight">
                 <Tooltip content={permissionId} triggerAsChild={true}>
-                    <span>{addressUtils.truncateHash(permissionId)}</span>
+                    <span className="type-mono">
+                        {addressUtils.truncateHash(permissionId)}
+                    </span>
                 </Tooltip>
                 {permissionName == null && (
                     <AlertInline

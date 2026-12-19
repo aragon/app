@@ -1,0 +1,1471 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "sio (13-surfaces.md, 17.12.2026): stacked shadows, contact + ambient (the 1px ring joins when the rename phase drops the borders). Neutral sm = raised, default = raised-hover, md = overlay, 2xl = modal; coloured sm/default/md = the same stack in palette.<colour>.700.",
+    "shadow": {
+        "$type": "shadow",
+        "neutral-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "neutral": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "neutral-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.1
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -6,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: overlay; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "neutral-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "primary-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "primary": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "primary-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.19215686274509805,
+                            0.6784313725490196
+                        ],
+                        "hex": "#0031ad",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "primary-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "success-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "success": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "success-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.5098039215686274,
+                            0.21176470588235294
+                        ],
+                        "hex": "#008236",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "success-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "warning-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "warning": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "warning-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.792156862745098,
+                            0.20784313725490197,
+                            0
+                        ],
+                        "hex": "#ca3500",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "warning-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "critical-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "critical": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "critical-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0.7568627450980392,
+                            0,
+                            0.027450980392156862
+                        ],
+                        "hex": "#c10007",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "critical-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "info-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.06
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.05
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "info": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "info-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0.4588235294117647,
+                            0.5843137254901961
+                        ],
+                        "hex": "#007595",
+                        "alpha": 0.08
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        },
+        "info-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.12
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.18
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+        }
+    }
+}

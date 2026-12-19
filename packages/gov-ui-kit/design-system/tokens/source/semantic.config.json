@@ -8,7 +8,9 @@
         "semantic.icon.*.*": "--guk-icon-$1-$2",
         "semantic.gradient.*.*": "--guk-gradient-$1-$2",
         "semantic.ring.*.*": "--guk-ring-$1-$2",
-        "semantic.shadow.*.*": "--shadow-$1-$2"
+        "semantic.shadow.*.*": "--shadow-$1-$2",
+        "semantic.shadow.*": "--shadow-$1",
+        "semantic.radius.*": "--radius-$1"
     },
     "files": {
         "colors.css": {
@@ -29,20 +31,31 @@
             "@theme": [
                 "semantic.shadow"
             ]
+        },
+        "radius.css": {
+            "@theme": [
+                "semantic.radius"
+            ]
         }
     },
     "preview": {
         "colors.css": {
-            ":root[data-theme=\"next\"], [data-theme=\"next\"]": [
+            ":root[data-theme=\"dark-v3-sio\"], [data-theme=\"dark-v3-sio\"]": [
+                "modes/palette.tokens.json",
+                "modes/shadows.tokens.json",
+                "modes/shadows.dark-v3-sio.tokens.json",
+                "modes/radius.next-v3-sio.tokens.json",
+                "modes/semantic.dark.tokens.json",
+                "modes/semantic.dark-v3-sio.tokens.json"
+            ],
+            ":root[data-theme=\"next-v3-sio\"], [data-theme=\"next-v3-sio\"]": [
                 "modes/palette.tokens.json",
                 "modes/primitives.next.tokens.json",
                 "modes/shadows.tokens.json",
-                "modes/semantic.next.tokens.json"
-            ],
-            ":root[data-theme=\"dark\"], [data-theme=\"dark\"]": [
-                "modes/palette.tokens.json",
-                "modes/shadows.tokens.json",
-                "modes/semantic.dark.tokens.json"
+                "modes/shadows.next-v3-sio.tokens.json",
+                "modes/radius.next-v3-sio.tokens.json",
+                "modes/semantic.next.tokens.json",
+                "modes/semantic.next-v3-sio.tokens.json"
             ]
         }
     }

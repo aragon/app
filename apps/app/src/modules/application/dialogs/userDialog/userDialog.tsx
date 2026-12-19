@@ -14,6 +14,7 @@ import {
     type IDialogComponentProps,
     useDialogContext,
 } from '@/shared/components/dialogProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { Link as RouterLink } from '@/shared/components/link';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useConnectedUser } from '../../hooks/useConnectedUser';
@@ -145,9 +146,9 @@ export const UserDialog: React.FC<IUserDialogProps> = (props) => {
                     )}
                 </div>
                 {profileMode === 'create' && (
-                    <p className="text-center type-body-compact--unstepped text-surface-secondary">
-                        {t('app.application.userDialog.description')}
-                    </p>
+                    <FooterInfo
+                        text={t('app.application.userDialog.description')}
+                    />
                 )}
             </div>
         </Dialog.Content>

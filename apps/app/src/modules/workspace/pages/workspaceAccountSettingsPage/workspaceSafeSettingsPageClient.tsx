@@ -130,7 +130,7 @@ export const WorkspaceSafeSettingsPageClient: React.FC<
                                     <p className="text-surface-secondary">
                                         {networkDefinitions[network].name}
                                     </p>
-                                    <p className="type-supporting--compact-meta text-surface-tertiary">
+                                    <p className="type-caption text-surface-secondary">
                                         {t(
                                             `${translationKey}.account.notChangeable`,
                                         )}

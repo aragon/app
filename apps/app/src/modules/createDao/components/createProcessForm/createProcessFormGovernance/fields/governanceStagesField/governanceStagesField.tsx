@@ -55,8 +55,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
 
     if (!isAdvancedAvailable) {
         return (
-            // biome-ignore lint/plugin/noPrimitiveSpacing: stage card 16 px, 48 px from md: no role has this pair
-            <div className="flex flex-col gap-section rounded-xl border border-surface-secondary bg-surface-primary p-4 shadow-surface-sm md:p-12">
+            <div className="flex flex-col gap-section rounded-surface border border-surface-secondary bg-surface-primary p-inset-surface--16-48 shadow-raised">
                 <div className="flex items-start justify-between gap-section">
                     <div className="flex flex-col gap-related--fixed-8">
                         <p className="type-title-group--wizard-intro text-surface-primary">
@@ -76,7 +75,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
                             )}
                         </p>
                     </div>
-                    <div className="flex size-24 shrink-0 items-center justify-center rounded-full bg-surface-secondary">
+                    <div className="flex size-24 shrink-0 items-center justify-center rounded-round bg-surface-secondary">
                         <IllustrationObject
                             className="size-[5.25rem]"
                             object="SECURITY"
@@ -89,7 +88,7 @@ export const GovernanceStagesField: React.FC<IGovernanceStagesFieldProps> = (
                             className="flex items-baseline gap-related"
                             key={key}
                         >
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-secondary type-caption--compact-label text-surface-secondary">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-round bg-surface-secondary type-caption--compact-label text-surface-secondary">
                                 {key}
                             </span>
                             <span>

@@ -15,11 +15,22 @@ export interface IStatCardProps {
     suffix?: string;
 }
 
+// A leading number and the words after it ("2 months ago", "1.2K DEUS"): the number takes the stat size, the rest the
+// suffix style, as the proposal stats already do.
+const numberAndUnitRegex = /^([\d.,]+[KMBT]?)\s+(\S.*)$/;
+
 export const StatCard: React.FC<IStatCardProps> = (props) => {
-    const { value, suffix, label } = props;
+    const { suffix: suffixProp, label } = props;
+
+    const split =
+        suffixProp == null && typeof props.value === 'string'
+            ? numberAndUnitRegex.exec(props.value)
+            : null;
+    const value = split ? split[1] : props.value;
+    const suffix = split ? ` ${split[2]}` : suffixProp;
 
     return (
-        <div className="flex flex-col gap-y-tight rounded-xl bg-surface-secondary p-inset-surface-flat--fixed-16">
+        <div className="flex flex-col gap-y-tight rounded-surface bg-surface-secondary p-inset-surface-flat--fixed-16">
             <Heading
                 as="h3"
                 className="type-numeric"

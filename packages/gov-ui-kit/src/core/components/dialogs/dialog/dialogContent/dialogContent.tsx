@@ -20,7 +20,7 @@ export const DialogContent: React.FC<IDialogContentProps> = (props) => {
     const { description, noInset = false, className, children, ...otherProps } = props;
 
     return (
-        <div className={classNames('overflow-auto', { 'px-inset-surface': !noInset }, className)} {...otherProps}>
+        <div className={classNames('overflow-auto', { 'px-inset-dialog': !noInset }, className)} {...otherProps}>
             {description && (
                 <Description className="pb-group--12-16 type-body-compact--unstepped text-surface-secondary">
                     {description}

@@ -117,16 +117,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     const getAddressInput = () =>
         screen.findByRole('textbox', { name: /workspaceAliasDialog.address/ });
-    // A fixed address shows read-only, in full, with no field to type in.
+    // A fixed address shows in full in the address field, locked: nothing to type in.
     const findFixedAddress = async () => {
-        const fixed = await screen.findByText(
-            addressUtils.getChecksum(treasury),
-        );
-        expect(
-            screen.queryByRole('textbox', {
-                name: /workspaceAliasDialog.address/,
-            }),
-        ).not.toBeInTheDocument();
+        const fixed = await screen.findByRole('textbox', {
+            name: /workspaceAliasDialog.address/,
+        });
+        expect(fixed).toBeDisabled();
+        expect(fixed).toHaveValue(addressUtils.getChecksum(treasury));
 
         return fixed;
     };
@@ -382,8 +379,12 @@ describe('<WorkspaceAliasDialog /> component', () => {
         render(createTestComponent({ alias: stored }));
 
         await findFixedAddress();
-        // Only the name: the address of a saved name is fixed, read-only.
-        expect(screen.getAllByRole('textbox')).toHaveLength(1);
+        // Only the name can be typed in: the address of a saved name is fixed, its field locked.
+        expect(
+            screen
+                .getAllByRole('textbox')
+                .filter((textbox) => !(textbox as HTMLInputElement).disabled),
+        ).toHaveLength(1);
         expect(
             screen.queryByRole('button', { name: /resourcesInput.add/ }),
         ).not.toBeInTheDocument();

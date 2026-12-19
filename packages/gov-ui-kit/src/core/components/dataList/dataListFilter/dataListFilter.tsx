@@ -110,12 +110,12 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
         <div className={classNames('flex flex-col gap-related--8-12', className)} {...otherProps}>
             <div
                 className={classNames(
-                    'flex flex-row items-center rounded-xl border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition-all',
-                    'border-surface-default bg-surface-primary text-surface-secondary shadow-surface-sm',
+                    'flex flex-row items-center rounded-control border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition-state',
+                    'border-surface-default bg-surface-primary text-surface-secondary shadow-raised',
                     'type-control',
-                    'hover:border-surface-hover hover:shadow-surface-default',
-                    'focus-within:border-accent-active focus-within:shadow-accent-default',
-                    'focus-within:hover:border-accent-active focus-within:hover:shadow-accent-default',
+                    'hover:border-surface-hover hover:shadow-raised-strong',
+                    'focus-within:border-accent-active focus-within:shadow-raised-accent-strong',
+                    'focus-within:hover:border-accent-active focus-within:hover:shadow-raised-accent-strong',
                 )}
             >
                 {state !== 'loading' && (
@@ -127,8 +127,12 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                     />
                 )}
                 {state === 'loading' && (
-                    // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the search clear button and of the spinner slot
-                    <Spinner className="m-1" responsiveSize={{ md: 'lg' }} size="md" variant="primary" />
+                    <Spinner
+                        className="mx-inset-tight--fixed-4 my-inset-tight--fixed-4"
+                        responsiveSize={{ md: 'lg' }}
+                        size="md"
+                        variant="primary"
+                    />
                 )}
                 <input
                     className={classNames(
@@ -144,8 +148,11 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                     value={searchValue}
                 />
                 {displayClearIcon && (
-                    // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the search clear button and of the spinner slot
-                    <button className="mr-related--8-16 cursor-pointer p-2.5" onClick={handleClear} type="button">
+                    <button
+                        className="mr-related--8-16 cursor-pointer p-inset-tight--fixed-10"
+                        onClick={handleClear}
+                        type="button"
+                    >
                         <Icon className="icon-surface-default" icon={IconType.CLOSE} size="sm" />
                     </button>
                 )}

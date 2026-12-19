@@ -28,7 +28,7 @@ export const GaugeVoterExitQueueFeeCalculation: React.FC<
     const formattedReceiveAmount = formatAmount(receiveAmount);
 
     return (
-        <div className="flex flex-col gap-related rounded-xl border border-surface-secondary p-inset-surface">
+        <div className="flex flex-col gap-related rounded-surface border border-surface-secondary p-inset-surface">
             {/* Locked tokens row */}
             <div className="flex items-baseline justify-between type-supporting--detail-value text-surface-secondary">
                 <span>

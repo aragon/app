@@ -1,0 +1,1059 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "Dark v3 sio shadows: black drops only; the edge comes from the translucent white borders.",
+    "shadow": {
+        "$type": "shadow",
+        "neutral-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "neutral": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "neutral-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -2,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -6,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "neutral-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.6
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.6
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "primary-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "primary": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "primary-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "primary-2xl": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.6
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 24,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -8,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.6
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 32,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 64,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -16,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "success-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "success": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "success-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "warning-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "warning": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "warning-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "critical-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "critical": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "critical-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "info-sm": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.4
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "info": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        },
+        "info-md": {
+            "$value": [
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.5
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 3,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.3
+                    },
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 8,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": -4,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "sio dark: the translucent white border draws the edge (Emil: a ring in dark), so the shadow only drops in black: barely for raised, clearly for overlays and dialogs."
+        }
+    }
+}

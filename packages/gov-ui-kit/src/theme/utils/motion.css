@@ -1,0 +1,30 @@
+/*
+ * State motion, in three tiers (design token review, 14-motion-and-sidebar.md):
+ * - instant: menu and dropdown items, tab selection, anything walked with the arrow keys: no transition at all;
+ * - state: colours, borders and shadows of controls, items and links: `transition-state`, 120ms `ease`;
+ * - motion: transforms such as a chevron turning or a switch thumb: `transition-motion`, 200ms ease-out-quad.
+ * A bare `transition` / `transition-colors` / `transition-opacity` takes the same 120ms `ease` default.
+ */
+@theme {
+    --default-transition-duration: 120ms;
+    --default-transition-timing-function: ease;
+    --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@utility transition-state {
+    transition-property:
+        color, background-color, border-color, outline-color, box-shadow,
+        text-decoration-color, fill, stroke;
+    transition-duration: 120ms;
+    transition-timing-function: ease;
+}
+
+@utility transition-motion {
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-quad);
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-property: none;
+    }
+}

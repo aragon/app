@@ -134,7 +134,7 @@ export const WorkspaceAccountItem: React.FC<IWorkspaceAccountItemProps> = (
 
     return (
         <DataList.Item
-            className="flex items-center gap-related px-inset-item py-inset-item--16-24"
+            className="flex items-center gap-related--12-16 px-inset-item py-inset-item--16-24"
             href={workspaceUrlUtils.getSectionUrl('overview', {
                 ws,
                 scope: account.id,

@@ -54,10 +54,10 @@ export const AssetDataListItemStructure: React.FC<IAssetDataListItemStructurePro
                 <span className="truncate type-title-item text-surface-primary">{name}</span>
             </div>
             <div className="flex min-w-0 gap-x-related--fixed-8 text-right">
-                <div className="flex min-w-0 flex-col gap-y-tight">
+                <div className="flex min-w-0 flex-col gap-y-tight--2-4">
                     <span className="truncate type-supporting--row-value text-surface-primary">{parsedAmount}</span>
                     {!hideValue && (
-                        <span className="truncate type-supporting text-surface-secondary">{formattedValue}</span>
+                        <span className="truncate type-caption text-surface-secondary">{formattedValue}</span>
                     )}
                 </div>
             </div>

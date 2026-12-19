@@ -134,7 +134,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
         (transaction == null && isTransactionError)
     ) {
         return (
-            <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+            <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
                 <AlertInline
                     message={t(`${translationKey}.loadError`)}
                     variant="critical"
@@ -342,7 +342,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     const actions = renderActions();
 
     return (
-        <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+        <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
             <Tabs.Root
                 className="flex w-full flex-col gap-group-stepped"
                 defaultValue={ProposalVotingTab.BREAKDOWN}

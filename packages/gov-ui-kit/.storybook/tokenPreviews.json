@@ -4,26 +4,37 @@
         "title": "Colour theme",
         "icon": "paintbrush",
         "modes": [
-            "next",
-            "dark"
-        ]
+            "next-v3-sio",
+            "dark-v3-sio"
+        ],
+        "labels": {
+            "today": "Current",
+            "next-v3-sio": "Sio – Light",
+            "dark-v3-sio": "Sio – Dark"
+        }
     },
     {
         "attribute": "typography",
         "title": "Typography",
         "icon": "paragraph",
         "modes": [
-            "next"
-        ]
+            "next-v3-sio"
+        ],
+        "labels": {
+            "today": "Current",
+            "next-v3-sio": "Sio"
+        }
     },
     {
         "attribute": "spacing",
         "title": "Spacing",
         "icon": "grow",
         "modes": [
-            "new",
-            "looser",
-            "compact"
-        ]
+            "simple-sio-updated"
+        ],
+        "labels": {
+            "today": "Current",
+            "simple-sio-updated": "Sio"
+        }
     }
 ]

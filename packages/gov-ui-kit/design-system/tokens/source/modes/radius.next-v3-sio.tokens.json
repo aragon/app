@@ -1,0 +1,34 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "sio (13-surfaces.md, 17.12.2026, less rounded after Evan's review): surfaces 12, controls 6, small controls and tooltips 4, badges (tags) fully rounded as by default; nested radii derived as surface minus the gap (gap 4 → 8, 8 → 4, 12 → 0).",
+    "semantic": {
+        "radius": {
+            "$type": "dimension",
+            "surface": {
+                "$value": "{radius.xl}"
+            },
+            "control": {
+                "$value": "{radius.base}"
+            },
+            "control-sm": {
+                "$value": "{radius.md}"
+            },
+            "tooltip": {
+                "$value": "{radius.md}"
+            },
+            "nested-xs": {
+                "$value": "{radius.lg}"
+            },
+            "nested-sm": {
+                "$value": "{radius.md}"
+            },
+            "nested-md": {
+                "$value": {
+                    "value": 0,
+                    "unit": "px"
+                },
+                "$description": "12 − 12: square. Unused today; a child 12px or more inside a surface takes its own role (control) instead."
+            }
+        }
+    }
+}

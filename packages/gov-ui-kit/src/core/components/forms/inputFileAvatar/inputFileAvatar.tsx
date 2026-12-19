@@ -118,7 +118,7 @@ export const InputFileAvatar: React.FC<IInputFileAvatarProps> = (props) => {
     const { containerClasses, addIconClasses } = stateToClassNames[processedVariant];
 
     const inputAvatarClassNames = classNames(
-        'group flex size-16 items-center justify-center rounded-full bg-surface-default hover:shadow-surface-default',
+        'group flex size-16 items-center justify-center rounded-round bg-surface-default hover:shadow-raised-strong',
         containerClasses,
     );
 
@@ -133,8 +133,7 @@ export const InputFileAvatar: React.FC<IInputFileAvatarProps> = (props) => {
                         <button
                             aria-label="Cancel Selection"
                             className={classNames(
-                                // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the image remove button
-                                'absolute -top-1 -right-1 cursor-pointer rounded-full bg-surface-default p-1 shadow-surface-default ring-accent-focus focus-ring',
+                                'absolute -top-1 -right-1 cursor-pointer rounded-round bg-surface-default p-inset-tight--fixed-4 shadow-raised-strong ring-accent-focus focus-ring',
                             )}
                             onClick={handleCancel}
                             type="button"

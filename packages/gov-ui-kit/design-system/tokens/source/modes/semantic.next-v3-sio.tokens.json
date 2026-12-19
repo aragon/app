@@ -1,0 +1,311 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "$description": "Preview mode \"next-v3-sio\": overrides on top of v1, started as a copy of next-v2 for the design review by sio. Empty means identical to v1.",
+    "semantic": {
+        "$type": "color",
+        "icon": {
+            "surface": {
+                "default": {
+                    "$value": "{palette.gray.400}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "hover": {
+                    "$value": "{palette.gray.600}"
+                },
+                "active": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "secondary": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.700}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                }
+            },
+            "success": {
+                "primary": {
+                    "$value": "{palette.green.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
+                },
+                "default": {
+                    "$value": "{palette.green.600}"
+                },
+                "hover": {
+                    "$value": "{palette.green.700}"
+                },
+                "active": {
+                    "$value": "{palette.green.700}"
+                }
+            },
+            "warning": {
+                "primary": {
+                    "$value": "{palette.orange.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
+                },
+                "default": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                }
+            },
+            "critical": {
+                "primary": {
+                    "$value": "{palette.red.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
+                },
+                "default": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                }
+            },
+            "info": {
+                "primary": {
+                    "$value": "{palette.blue.600}",
+                    "$description": "sio: status icons one step lighter than their text (700), still at least 3:1 on white."
+                }
+            }
+        },
+        "text": {
+            "surface": {
+                "placeholder": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected-label": {
+                    "$value": "{palette.gray.900}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "primary": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: one step lighter (gray.800, #262626) so titles read less heavy; also every other primary text."
+                }
+            },
+            "warning": {
+                "default": {
+                    "$value": "{palette.orange.800}"
+                },
+                "active": {
+                    "$value": "{palette.orange.800}"
+                }
+            },
+            "link": {
+                "secondary-hover-nav": {
+                    "$value": "{palette.gray.800}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "secondary-active": {
+                    "$value": "{palette.gray.900}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "secondary-default": {
+                    "$value": "{palette.gray.600}",
+                    "$description": "sio: navigation label at rest, 7.4:1 on the sidebar (gray.500 was 4.55:1 and read faint)."
+                }
+            }
+        },
+        "bg": {
+            "surface": {
+                "primary-inverse": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.100}",
+                    "$description": "sio: navigation states, neutral only; icons one or two steps lighter than the label, dark on hover and press."
+                },
+                "hover": {
+                    "$value": "{palette.gray.50}",
+                    "$description": "sio: hover one step under the gray.100 page, so a secondary button on the page stays visible on hover; selected stays gray.100 (17.12.2026)."
+                }
+            },
+            "success": {
+                "solid": {
+                    "$value": "{palette.green.600}"
+                },
+                "solid-progress": {
+                    "$value": "{palette.green.700}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.green.300}"
+                }
+            },
+            "warning": {
+                "solid": {
+                    "$value": "{palette.orange.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.orange.300}"
+                }
+            },
+            "critical": {
+                "solid": {
+                    "$value": "{palette.red.600}"
+                }
+            },
+            "info": {
+                "solid": {
+                    "$value": "{palette.blue.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.blue.300}"
+                }
+            },
+            "body": {
+                "$value": "{palette.gray.100}",
+                "$description": "sio: page background one step darker than gray.50, so white cards, the sidebar and overlays stand off it more clearly (17.12.2026)."
+            },
+            "body-sidebar": {
+                "$value": "{palette.gray.100}",
+                "$description": "sio: page background one step darker than gray.50, so white cards, the sidebar and overlays stand off it more clearly (17.12.2026)."
+            }
+        },
+        "border": {
+            "warning": {
+                "default-input": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.orange.900}"
+                }
+            },
+            "critical": {
+                "default-input": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.red.900}"
+                }
+            },
+            "success": {
+                "active": {
+                    "$value": "{palette.green.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.green.900}"
+                }
+            },
+            "accent": {
+                "primary-inverse": {
+                    "$value": "{palette.aragon.300}"
+                }
+            },
+            "surface": {
+                "primary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (primary)."
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.1
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (default)."
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.16
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (hover)."
+                },
+                "secondary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    },
+                    "$description": "sio: translucent black, so the edge composites with any surface like a ring shadow (secondary)."
+                },
+                "selected-tab": {
+                    "$value": "{palette.gray.500}",
+                    "$description": "sio: the selected tab underline in a mid grey (4.7:1 on white): neutral like the navigation, lighter than the label; gray.400 would fall under the 3:1 a state indicator needs."
+                }
+            }
+        },
+        "ring": {
+            "success": {
+                "focus": {
+                    "$value": "{palette.green.600}"
+                }
+            },
+            "warning": {
+                "focus": {
+                    "$value": "{palette.orange.600}"
+                }
+            },
+            "critical": {
+                "focus": {
+                    "$value": "{palette.red.600}"
+                }
+            }
+        },
+        "gradient": {
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.0}",
+                    "$description": "sio: a fade over a surface ends in that surface (white cards and dialogs), not in a grey that shows as a band."
+                },
+                "primary-transparent": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0
+                    },
+                    "$description": "sio: a fade over a surface ends in that surface (white cards and dialogs), not in a grey that shows as a band."
+                }
+            }
+        }
+    }
+}

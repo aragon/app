@@ -84,12 +84,11 @@ describe('<ProposalActionsDecoderBooleanField /> component', () => {
     it('renders the parameter name, type and notice as field labels', () => {
         const parameter = { name: 'tryExecute', notice: 'description', type: 'bool', value: undefined };
         render(createTestComponent({ parameter }));
-        expect(screen.getByText(`(${parameter.type})`)).toBeInTheDocument();
+        expect(screen.getByText(parameter.type)).toBeInTheDocument();
         expect(screen.getByText(parameter.notice)).toBeInTheDocument();
+        // The type is a badge inside the label, after the name.
         // eslint-disable-next-line testing-library/no-node-access
-        expect(screen.getByText(`(${parameter.type})`).parentElement).toHaveTextContent(
-            `${parameter.name} (${parameter.type})`,
-        );
+        expect(screen.getByText(parameter.type).closest('p')).toHaveTextContent(`${parameter.name} ${parameter.type}`);
     });
 
     it('does not render the field labels when hideLabels property is set to true', () => {

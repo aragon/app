@@ -28,4 +28,5 @@
     --guk-text-critical-hover-attachment: var(--color-critical-600);
     --guk-icon-success-primary-chat: var(--color-success-600);
     --guk-icon-critical-primary-chat: var(--color-critical-600);
+    --guk-icon-surface-selected: var(--color-primary-400);
 }

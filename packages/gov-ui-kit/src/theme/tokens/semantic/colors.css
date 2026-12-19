@@ -87,6 +87,7 @@
     --guk-border-surface-disabled-toggle: var(--color-neutral-100);
     --guk-border-surface-default-switch: var(--color-neutral-200);
     --guk-border-surface-hover-tab: var(--color-neutral-800);
+    --guk-border-surface-selected-tab: var(--color-primary-400);
     --guk-border-surface-secondary-panel: var(--color-neutral-200);
     --guk-border-accent-primary: var(--color-primary-300);
     --guk-border-accent-primary-inverse: var(--color-primary-300);

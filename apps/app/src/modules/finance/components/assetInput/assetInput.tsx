@@ -228,7 +228,7 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
     };
 
     const inputClassName = classNames(
-        'size-full [appearance:textfield] rounded-xl bg-transparent px-control-lg py-control-lg caret-(--guk-bg-surface-secondary-inverse) outline-none', // base styles
+        'size-full [appearance:textfield] rounded-control bg-transparent px-control-lg py-control-lg caret-(--guk-bg-surface-secondary-inverse) outline-none', // base styles
         'placeholder:type-control placeholder:text-surface-placeholder', // placeholder styles
         '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none', // remove incr/decr buttons for number type
     );

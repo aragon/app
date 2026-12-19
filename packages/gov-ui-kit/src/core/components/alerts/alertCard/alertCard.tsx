@@ -18,10 +18,10 @@ export interface IAlertCardProps extends HTMLAttributes<HTMLDivElement> {
 
 // Maps alert variants to container class names.
 const alertVariantToContainerClassNames: Record<AlertVariant, string> = {
-    critical: 'border-critical-primary shadow-critical-default',
-    info: 'border-info-primary shadow-info-default',
-    success: 'border-success-primary shadow-success-default',
-    warning: 'border-warning-primary shadow-warning-default',
+    critical: 'border-critical-primary shadow-raised-critical-strong',
+    info: 'border-info-primary shadow-raised-info-strong',
+    success: 'border-success-primary shadow-raised-success-strong',
+    warning: 'border-warning-primary shadow-raised-warning-strong',
 };
 
 // Maps alert variants to icon class names.
@@ -46,7 +46,7 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
     return (
         <div
             className={classNames(
-                'w-full rounded-xl border bg-surface-primary px-inset-surface py-inset-surface--12-20',
+                'flex w-full flex-col gap-y-tight--2-4 rounded-surface border bg-surface-primary px-inset-surface py-inset-surface--12-20',
                 alertVariantToContainerClassNames[variant],
                 className,
             )}
@@ -55,16 +55,11 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
         >
             <div className="flex items-center gap-x-related--8-12">
                 <Icon className={alertVariantToIconClassNames[variant]} icon={alertVariantToIconType[variant]} />
-                <p
-                    className={classNames(
-                        'flex-1 type-title-group--alert type-strong',
-                        alertVariantToMessageClassNames[variant],
-                    )}
-                >
+                <p className={classNames('flex-1 type-title-item', alertVariantToMessageClassNames[variant])}>
                     {message}
                 </p>
             </div>
-            {children && <div className="ml-section--24-28 type-body-compact text-surface-secondary">{children}</div>}
+            {children && <div className="ml-section--24-28 type-caption text-surface-secondary">{children}</div>}
         </div>
     );
 };

@@ -1,5 +1,8 @@
+import classNames from 'classnames';
 import { useCopy } from '../../hooks';
 import { Button } from '../button';
+import { useInputProps } from '../forms/hooks';
+import { InputContainer } from '../forms/inputContainer';
 import { useGukCoreContext } from '../gukCoreProvider';
 import { IconType } from '../icon';
 
@@ -38,35 +41,41 @@ export interface IValueBoxProps {
 }
 
 /**
- * A full value on one line, as plain text, in 12px on a grey box, then its copy button and the button to its page. It
- * never wraps; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it to show
- * a fixed address in full.
+ * A full value in the field of an input, its copy button and the button to its page inside the field on the right, like
+ * `AddressInput`. The value is text, not an input: it reads, selects and copies as text and adds no form control. The
+ * field fits the value; a narrower screen scrolls it sideways. The popover of an address or a hash ends with it; use it
+ * to show a fixed address in full.
  */
 export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) => {
     const { copy } = useGukCoreContext();
+    // The classes of an input in its field, for a value that is only read.
+    const { containerProps, inputProps } = useInputProps<HTMLInputElement>({});
 
     return (
-        <span className="flex items-center gap-tight--fixed-8">
-            <span
-                // biome-ignore lint/plugin/noPrimitiveTypography: 12px at every width, added with the address book after the migration; no role assigned yet
-                className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-secondary px-related--fixed-10 py-inset-tight--fixed-8 font-mono text-xs leading-normal whitespace-nowrap text-surface-secondary"
-            >
+        <InputContainer {...containerProps} disabled={true} useCustomWrapper={false}>
+            {/* The whole value on one line where it fits; on a narrow screen it wraps, anywhere, as it is one long word. */}
+            <span className={classNames(inputProps.className, 'h-auto! self-center wrap-anywhere whitespace-normal')}>
                 {value}
             </span>
-            <CopyButton label={copyLabel} value={value} />
-            {href != null && (
-                <Button
-                    aria-label={copy.addressOutput.openInExplorer}
-                    className="shrink-0"
-                    href={href}
-                    iconLeft={IconType.LINK_EXTERNAL}
-                    rel="noopener noreferrer"
-                    size="sm"
-                    target="_blank"
-                    title={href}
-                    variant="tertiary"
-                />
-            )}
-        </span>
+            {/* Top-aligned to the first line when the value wraps: 7px below the field's inner edge puts the 32px buttons
+            on the centre of the 20px line (1 + 7 + 16 = 1 + 2 + 12 + 10). */}
+            {/* biome-ignore lint/plugin/noPrimitiveSpacing: the offset derives from the button and line heights, no role */}
+            <span className="mt-[7px] mr-control-sm flex shrink-0 flex-row gap-tight self-start">
+                <CopyButton label={copyLabel} value={value} />
+                {href != null && (
+                    <Button
+                        aria-label={copy.addressOutput.openInExplorer}
+                        className="shrink-0"
+                        href={href}
+                        iconLeft={IconType.LINK_EXTERNAL}
+                        rel="noopener noreferrer"
+                        size="sm"
+                        target="_blank"
+                        title={href}
+                        variant="tertiary"
+                    />
+                )}
+            </span>
+        </InputContainer>
     );
 };

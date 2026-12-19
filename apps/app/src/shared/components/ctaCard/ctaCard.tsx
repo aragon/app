@@ -92,7 +92,7 @@ export const CtaCard: React.FC<ICtaCardProps> = (props) => {
             className={classNames(
                 'relative flex flex-col gap-group-stepped p-inset-surface',
                 {
-                    'border-accent-primary-cta! shadow-accent-default!':
+                    'border-accent-primary-cta! shadow-raised-accent-strong!':
                         isPrimary,
                 },
                 className,
@@ -106,7 +106,7 @@ export const CtaCard: React.FC<ICtaCardProps> = (props) => {
                 />
             )}
             <IllustrationObject
-                className="size-16 rounded-full bg-surface-secondary md:size-24"
+                className="size-16 rounded-round bg-surface-secondary md:size-24"
                 object={objectType}
             />
             <div className="flex flex-col gap-related">

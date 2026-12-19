@@ -1,0 +1,1 @@
+export { TokenAliasComparePage } from './tokenAliasComparePage';

@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "02a2d5980bdb62bc11489eb0c8a4fea4ae199ba1aeff57646a77ec7e8755e9e7",
+            "sha256": "9e4c29c6e58a6d2eeb12d1f3cba9eef2efefdeaf3813fe4325661c4b9b3dbf5b",
             "totalRecords": 441,
             "entryCount": 153,
             "uiEntryCount": 146,
@@ -221,7 +221,7 @@
                 "App AddressesInputItem keeps local raw text state and writes accepted {address,name} into form state for duplicate/custom validation."
             ],
             "references": {
-                "source": "kit:src/modules/components/addressInput/addressInput.tsx:88",
+                "source": "kit:src/modules/components/addressInput/addressInput.tsx:89",
                 "stories": [
                     "kit:src/modules/components/addressInput/addressInput.stories.tsx:1"
                 ]
@@ -282,7 +282,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:283",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:284",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -2821,7 +2821,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21",
+                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26",
                 "stories": []
             }
         },
@@ -3587,7 +3587,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/tooltip/tooltip.tsx:72",
+                "source": "kit:src/core/components/tooltip/tooltip.tsx:78",
                 "stories": [
                     "kit:src/core/components/tooltip/tooltip.stories.tsx:1"
                 ]
@@ -3781,7 +3781,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/valueBox.tsx:45",
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:49",
                 "stories": [
                     "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
                 ]
@@ -3938,7 +3938,7 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.",
+                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.",
                 "Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.",
                 "Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context."
             ],
@@ -3948,7 +3948,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/wallet/wallet.tsx:42",
+                "source": "kit:src/modules/components/wallet/wallet.tsx:41",
                 "stories": [
                     "kit:src/modules/components/wallet/wallet.stories.tsx:1"
                 ]

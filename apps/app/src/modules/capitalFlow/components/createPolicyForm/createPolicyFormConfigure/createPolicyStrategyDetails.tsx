@@ -124,7 +124,7 @@ export const CreatePolicyStrategyDetails: React.FC<
     };
 
     return (
-        <DefinitionList.Container className="rounded-xl border border-surface-secondary bg-surface-primary px-inset-surface-wide py-inset-surface-flat--fixed-16">
+        <DefinitionList.Container className="rounded-surface border border-surface-secondary bg-surface-primary px-inset-surface-wide py-inset-surface-flat--fixed-16">
             <DefinitionList.Item
                 description={routerTypeDescription}
                 term={t(

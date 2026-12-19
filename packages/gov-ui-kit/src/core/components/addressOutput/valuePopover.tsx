@@ -14,12 +14,16 @@ import { Tooltip } from '../tooltip';
 // is as wide as its full value with the buttons beside it (see `PopoverLayout`), capped by the room on screen, where the
 // value scrolls.
 const popoverClassName = classNames(
-    'w-max !items-stretch !rounded-xl border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
-    '!break-normal !text-surface-primary !shadow-surface-sm [&>span>svg]:fill-(--guk-bg-surface-primary)',
+    // Wider than a plain tooltip (20rem): the full address with its buttons fits on one line, and wraps only where the
+    // screen is narrower.
+    'w-max !max-w-[min(36rem,var(--radix-tooltip-content-available-width))] !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    '!break-normal !text-surface-primary !shadow-overlay [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 
-// A dotted underline tells that the text opens a popover.
-const triggerClassName = 'underline decoration-(--guk-text-surface-placeholder) decoration-dotted underline-offset-2';
+// A dotted underline tells that the text opens a popover. It takes the colour of the text (a linked address too), soft
+// at rest and full on hover and focus.
+const triggerClassName =
+    'underline decoration-current/40 decoration-dotted decoration-2 underline-offset-4 hover:decoration-current focus-visible:decoration-current';
 
 /**
  * The title of a popover: the name of the address, or what kind of value it is. A placeholder title (no name, or the
@@ -31,7 +35,7 @@ export const PopoverTitle: React.FC<{ children: ReactNode; isPlaceholder?: boole
 }) => (
     <bdi
         className={classNames(
-            'min-w-0 type-title-item--unstepped break-words',
+            'min-w-0 type-title-item break-words',
             isPlaceholder ? 'text-surface-secondary' : 'text-surface-primary',
         )}
     >
@@ -182,6 +186,7 @@ export const ValuePopover: React.FC<IValuePopoverProps> = (props) => {
         <Tooltip
             className={popoverClassName}
             content={popoverContent}
+            hasArrow={false}
             onOpenChange={handleOpenChange}
             open={isOpen}
             triggerAsChild={true}
