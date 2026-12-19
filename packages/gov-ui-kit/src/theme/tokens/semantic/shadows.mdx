@@ -99,13 +99,13 @@ export const levels = [
         level: 'overlay',
         title: 'Overlay',
         guidance:
-            'Something that floats above the page and its raised surfaces: dropdowns, popovers, tooltips, side panels and, for now, dialogs. It never sits in the page flow.',
+            'Something that floats above the page and its raised surfaces: dropdowns, popovers, tooltips and side panels. It never sits in the page flow.',
     },
     {
         level: 'modal',
         title: 'Modal',
         guidance:
-            'The highest elevation, for a layer over a backdrop that needs the full attention of the user. Use it sparingly and only for one layer at a time. No kit component uses it yet (the Dialog takes shadow-overlay).',
+            'A layer over a backdrop that blocks the page until the person is done with it: Dialog and DialogAlert. It has the same value as overlay today, because every floating layer shares one elevation, but it keeps its own name so dialogs can move without touching components.',
     },
 ];
 

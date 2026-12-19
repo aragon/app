@@ -6,8 +6,13 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "d2c01e8ce99ad912944cee004854781e964dfb6d",
-            "dirty": [],
+            "commit": "2b9babfa6e22260b279b2b6c7cfa9f697b04c28e",
+            "dirty": [
+                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
+                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.css",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx"
+            ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -3908,7 +3913,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "643f8956c551695899d7183154c99244e509f7f86e165d7deffbb0c079f08e14"
+                "sha256": "ef40f9267b7a4b613b131fc97af4eadbf40b9d4f75a55486d170b7c732464ef2"
             },
             "props": [],
             "stories": [],
@@ -8066,7 +8071,7 @@
                         "repository": "kit",
                         "path": "src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
                         "line": 16,
-                        "sha256": "1d775e84609a531ca21e639b9ad1b6e8c85372140eab0ff881a502ccab9026e6"
+                        "sha256": "b106b52ffca3dd2d482ddf4a744b567f20c43e2a67b545634a0d56b10cfd9a77"
                     },
                     "props": [
                         {
@@ -8185,7 +8190,7 @@
                         "path": "src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
                         "status": "changed",
                         "expectedSha256": "991f1d132ef68f5fd35d8f2919e0f79de13c22bc33cda72e83f34dcd50ba3fa1",
-                        "actualSha256": "1d775e84609a531ca21e639b9ad1b6e8c85372140eab0ff881a502ccab9026e6"
+                        "actualSha256": "b106b52ffca3dd2d482ddf4a744b567f20c43e2a67b545634a0d56b10cfd9a77"
                     },
                     {
                         "repository": "kit",
@@ -8403,7 +8408,7 @@
                         "repository": "kit",
                         "path": "src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
                         "line": 18,
-                        "sha256": "0f21c43010c9dd329cfd16177ed899a897b375c8b98bdb8fe27c753f1fb94dae"
+                        "sha256": "754141193a98e04a8c19a99b3d113b07531920f11728a248618ab27e61bf40c3"
                     },
                     "props": [
                         {
@@ -8515,7 +8520,7 @@
                         "path": "src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
                         "status": "changed",
                         "expectedSha256": "5f6a94fdda8a931a4cf98555a4d028ad41f7028420ae413bd4b33387e38500b2",
-                        "actualSha256": "0f21c43010c9dd329cfd16177ed899a897b375c8b98bdb8fe27c753f1fb94dae"
+                        "actualSha256": "754141193a98e04a8c19a99b3d113b07531920f11728a248618ab27e61bf40c3"
                     },
                     {
                         "repository": "kit",
@@ -8834,7 +8839,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
                 "line": 18,
-                "sha256": "0f21c43010c9dd329cfd16177ed899a897b375c8b98bdb8fe27c753f1fb94dae"
+                "sha256": "754141193a98e04a8c19a99b3d113b07531920f11728a248618ab27e61bf40c3"
             },
             "props": [
                 {
@@ -8902,7 +8907,7 @@
                         "path": "src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
                         "status": "changed",
                         "expectedSha256": "5f6a94fdda8a931a4cf98555a4d028ad41f7028420ae413bd4b33387e38500b2",
-                        "actualSha256": "0f21c43010c9dd329cfd16177ed899a897b375c8b98bdb8fe27c753f1fb94dae"
+                        "actualSha256": "754141193a98e04a8c19a99b3d113b07531920f11728a248618ab27e61bf40c3"
                     }
                 ],
                 "review": {
@@ -9241,7 +9246,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
                 "line": 16,
-                "sha256": "1d775e84609a531ca21e639b9ad1b6e8c85372140eab0ff881a502ccab9026e6"
+                "sha256": "b106b52ffca3dd2d482ddf4a744b567f20c43e2a67b545634a0d56b10cfd9a77"
             },
             "props": [
                 {
@@ -9315,7 +9320,7 @@
                         "path": "src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
                         "status": "changed",
                         "expectedSha256": "991f1d132ef68f5fd35d8f2919e0f79de13c22bc33cda72e83f34dcd50ba3fa1",
-                        "actualSha256": "1d775e84609a531ca21e639b9ad1b6e8c85372140eab0ff881a502ccab9026e6"
+                        "actualSha256": "b106b52ffca3dd2d482ddf4a744b567f20c43e2a67b545634a0d56b10cfd9a77"
                     },
                     {
                         "repository": "kit",
