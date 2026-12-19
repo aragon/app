@@ -33,6 +33,7 @@
                     "type.exception.body--framework-leading": "type.role.body-lg",
                     "type.exception.title-group--voting-body": "type.role.title-item",
                     "type.exception.caption--footnote": "type.role.body-sm",
+                    "type.exception.title-page--wizard-nav": "type.role.control",
                     "type.exception.*--*": "type.role.$1"
                 },
                 "--guk-type-numeric: tabular-nums;",
