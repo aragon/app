@@ -5,8 +5,9 @@
     z-index: auto;
 }
 
-/* The canvas takes the body colour, so it follows the token preview picked in the toolbar (preview.tsx). */
+/* The canvas takes the body colour and the primary text colour, as the app's body does, so it follows the token
+   preview picked in the toolbar (preview.tsx) and text without a colour class is not the browser's black. */
 .sb-show-main,
 .docs-story {
-    @apply bg-body;
+    @apply bg-body text-surface-primary;
 }

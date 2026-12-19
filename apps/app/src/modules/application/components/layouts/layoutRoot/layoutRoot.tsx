@@ -77,7 +77,7 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
 
     return (
         <html className="h-full" lang="en" {...tokenPreviewAttributes}>
-            <body className="flex h-full flex-col bg-body has-[[data-app-sidebar]]:bg-body-sidebar">
+            <body className="flex h-full flex-col bg-body text-surface-primary has-[[data-app-sidebar]]:bg-body-sidebar">
                 <NextTopLoader
                     color="var(--guk-bg-accent-solid)"
                     easing="ease-in-out"
