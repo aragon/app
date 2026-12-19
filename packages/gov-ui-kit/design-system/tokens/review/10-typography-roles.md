@@ -101,7 +101,7 @@ In Next v3 sio every exception follows a role: its own prefix (`title-item--comp
 | `title-group--profile-card` | app | 3 | 20/25 fix, 400 | `title-group` |
 | `control-sm--framework-leading` | app | 2 | 14/20 fix, 400 | `control-sm` |
 | `caption--unstepped` | app | 19 | 12/16 fix, 400 | `caption` |
-| `title-page--wizard-nav` | app | 1 | 16/20 fix, 400 | `title-page` |
+| `title-page--wizard-nav` | app | 1 | 16/20 fix, 400 | `control` |
 | `control--workspace-switcher` | app | 1 | 14/20 → 16/24, 400 | `control` |
 | `body-compact--dialog-lead` | app | 0 | 18/23 → 20/25, 400 | `body-compact` |
 | `body-compact--dialog-note` | app | 1 | 14/18 fix, 400 | `body-compact` |
