@@ -1,3 +1,6 @@
 @import "./src/index.css";
 /* Class names come from `src` only: prose and config elsewhere in the package would add unused utilities. */
 @import "tailwindcss" source("./src");
+/* The semantic token docs spell out every role in their prose and code, and must not add a class to the published CSS.
+   Only their `.mdx` pages are left out: the generated CSS beside them still marks the primitives it reads as used. */
+@source not "./src/theme/tokens/semantic/*.mdx";

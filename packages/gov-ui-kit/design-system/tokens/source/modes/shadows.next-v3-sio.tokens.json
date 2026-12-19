@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "sio (13-surfaces.md, 17.12.2026): stacked shadows, contact + ambient (the 1px ring joins when the rename phase drops the borders). Neutral sm = raised, default = raised-hover, md = overlay, 2xl = modal; coloured sm/default/md = the same stack in palette.<colour>.700.",
+    "$description": "sio (design token review, 17.12.2026): stacked shadows, contact + ambient (the 1px ring joins when the rename phase drops the borders). Neutral sm = raised, default = raised-hover, md = overlay, 2xl = modal; coloured sm/default/md = the same stack in palette.<colour>.700.",
     "shadow": {
         "$type": "shadow",
         "neutral-sm": {

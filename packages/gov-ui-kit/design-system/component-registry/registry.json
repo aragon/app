@@ -6,28 +6,21 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "c7fb2ac5ab56ce6660a810e0400414da3dd7bc43",
+            "commit": "b0584b229b62e6175c10cf587cc7e18a9d42607b",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/avatars/avatar/avatar.test.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatar/avatar.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatarIcon/avatarIcon.tsx",
-                "packages/gov-ui-kit/src/core/components/avatars/avatarStack/avatarStack.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListContainer/dataListContainerSkeletonLoader.tsx",
-                "packages/gov-ui-kit/src/core/components/dataList/dataListRoot/dataListRoot.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/inputFileAvatar/inputFileAvatar.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/radio/radio.tsx",
-                "packages/gov-ui-kit/src/core/components/forms/switch/switch.tsx",
-                "packages/gov-ui-kit/src/core/components/progress/progress.tsx",
-                "packages/gov-ui-kit/src/core/components/spinner/spinner.tsx",
-                "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
-                "packages/gov-ui-kit/src/core/components/states/statePingAnimation/statePingAnimation.tsx",
-                "packages/gov-ui-kit/src/core/components/states/stateSkeletonBar/stateSkeletonBar.tsx",
-                "packages/gov-ui-kit/src/core/components/states/stateSkeletonCircular/stateSkeletonCircular.tsx",
-                "packages/gov-ui-kit/src/core/components/tag/tag.tsx",
-                "packages/gov-ui-kit/src/modules/components/dao/daoAvatar/daoAvatar.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css"
+                "packages/gov-ui-kit/.storybook/preview.tsx",
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenDocs.tsx",
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenSource.ts",
+                "packages/gov-ui-kit/index.css",
+                "packages/gov-ui-kit/src/theme/tokens/index.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/motion.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/overview.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/spacing.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/typography.mdx",
+                "packages/gov-ui-kit/src/theme/utils/motion.css"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3929,7 +3922,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "0558bf7c80e03275b39f2e615ac88d1ed3b230bf3f68185c11047e573a2fec3f"
+                "sha256": "1ebe25952c38bd2d000d37a4a15c3ba8e9de76589337d0648f99013fb8c6cd26"
             },
             "props": [],
             "stories": [],
@@ -18051,7 +18044,7 @@
                 "repository": "kit",
                 "path": "index.css",
                 "line": 1,
-                "sha256": "37945270590206be2110c9209a3c0dc555a92f72025eeff09be2e085a5b93a12"
+                "sha256": "71394ca35922d1d885d0df0fe12c1ce409b3b14e3b08cbc80a00b6f124292da9"
             },
             "props": [],
             "stories": [],

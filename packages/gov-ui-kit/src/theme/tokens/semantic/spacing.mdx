@@ -1,0 +1,337 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { useState } from 'react';
+import spacingTokens from '../../../../design-system/tokens/source/spacing.tokens.json';
+import {
+    AxisModeNames,
+    chrome,
+    cssVar,
+    DocLink,
+    InUse,
+    mono,
+    ownKeys,
+    ResetRootPreviews,
+    RoleLabel,
+    RowLegend,
+    TokenGroup,
+    toPx,
+} from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Spacing" />
+
+export const space = spacingTokens.space;
+
+export const isEntry = ([key, node]) => !key.startsWith('$') && node != null && typeof node === 'object';
+
+export const varName = (dimension, name, step) => `--guk-space-${step === 'md' ? 'md-' : ''}${dimension}-${name}`;
+
+{/* One token (`space.role.<key>` or `space.size.<key>`) with its dimensions and the classes that set them. A gap role
+    is a `gap` dimension under its name without the `gap-` prefix. */}
+
+export const toSpacingToken = (kind, key, node) => {
+    const isGapRole = kind === 'role' && key.startsWith('gap-');
+    const name = isGapRole ? key.slice(4) : key;
+    const dimensions = isGapRole ? ['gap'] : Object.entries(node).filter(isEntry).map(([dimension]) => dimension);
+    const has = (dimension) => dimensions.includes(dimension);
+    const classes = [
+        ...(has('height') ? [`h-${name}`, `min-h-${name}`] : []),
+        ...(has('x') && has('y') ? [`p-${name}`] : []),
+        ...(has('x') ? [`px-${name}`] : []),
+        ...(has('y') ? [`py-${name}`] : []),
+        ...(has('gap') ? [`gap-${name}`] : []),
+        ...(isGapRole ? [`gap-x-${name}`, `gap-y-${name}`, `mt-${name}`, `space-y-${name}`] : []),
+    ];
+    return { kind, key, name, description: node.$description, dimensions, classes, isGapRole };
+};
+
+export const allTokens = [
+    ...Object.entries(space.role).filter(isEntry).map(([key, node]) => toSpacingToken('role', key, node)),
+    ...Object.entries(space.size).filter(isEntry).map(([key, node]) => toSpacingToken('size', key, node)),
+];
+
+export const tokenByKey = Object.fromEntries(allTokens.map((token) => [token.key, token]));
+
+{/* `var(--guk-space-…, <source value>)` of one dimension and step of a token. */}
+
+export const spaceVar = (token, dimension, step) => (token.dimensions.includes(dimension) ? cssVar(varName(dimension, token.name, step)) : undefined);
+
+{/* Visual language: shaded padding (warm), shaded gaps (cool), content blocks (surface). */}
+
+export const tint = (edge) => `color-mix(in srgb, ${edge} 24%, ${chrome.surface})`;
+
+export const edges = {
+    inset: cssVar('--guk-border-warning-primary'),
+    gap: cssVar('--guk-border-info-primary'),
+    item: cssVar('--guk-border-success-primary'),
+    related: cssVar('--guk-border-critical-primary'),
+};
+
+export const shade = Object.fromEntries(Object.entries(edges).map(([key, edge]) => [key, tint(edge)]));
+
+export const ContentBlock = ({ width = 36, height = 14 }) => (
+    <div style={{ width, height, background: chrome.surface, border: `1px solid ${chrome.border}`, borderRadius: 3, flexShrink: 0 }} />
+);
+
+{/* An inset or a size: the box is shaded, so its padding shows around the content block. */}
+
+export const BoxPreview = ({ token, step }) => {
+    const v = (dimension) => spaceVar(token, dimension, step);
+    const hasGap = token.dimensions.includes('gap');
+    return (
+        <div
+            style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                boxSizing: 'border-box',
+                height: v('height'),
+                paddingInline: v('x') ?? 0,
+                paddingBlock: v('y') ?? 0,
+                gap: v('gap'),
+                background: shade.inset,
+                outline: `1px dashed ${edges.inset}`,
+                borderRadius: 4,
+            }}
+        >
+            {hasGap ? (
+                <>
+                    <ContentBlock height={12} width={12} />
+                    <ContentBlock height={12} width={30} />
+                </>
+            ) : (
+                <ContentBlock />
+            )}
+        </div>
+    );
+};
+
+{/* A gap: two content blocks and the shaded space between them. */}
+
+export const GapPreview = ({ token, step }) => (
+    <div style={{ display: 'inline-flex', alignItems: 'stretch' }}>
+        <ContentBlock height={20} width={20} />
+        <div style={{ width: spaceVar(token, 'gap', step), background: shade.gap, borderBlock: `1px dashed ${edges.gap}` }} />
+        <ContentBlock height={20} width={20} />
+    </div>
+);
+
+export const SpacingPreview = ({ token }) => {
+    const Preview = token.isGapRole ? GapPreview : BoxPreview;
+    return (
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+            {['base', 'md'].map((step) => (
+                <div key={step} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                    <Preview step={step} token={token} />
+                    <RoleLabel>{step}</RoleLabel>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+export const dimensionLabels = { x: 'x', y: 'y', gap: 'gap', height: 'h' };
+
+{/* A line per dimension, `base → md` (one number when it does not step); x and y share a line when they match. */}
+
+export const spacingRow = (token) => ({
+    id: `${token.kind}.${token.key}`,
+    names: token.classes,
+    variable: varName(token.dimensions[0], token.name, 'base'),
+    source: `space.${token.kind}.${token.key}`,
+    description: token.description,
+    values: ({ read }) => {
+        const lines = token.dimensions.map((dimension) => {
+            const base = read(varName(dimension, token.name, 'base'));
+            const md = read(varName(dimension, token.name, 'md'));
+            const [b, m] = [toPx(base.value), toPx(md.value)];
+            return { label: dimensionLabels[dimension], text: b === m ? b : `${b} → ${m}`, fromSource: base.fromSource || md.fromSource };
+        });
+        const x = lines.find((line) => line.label === 'x');
+        const y = lines.find((line) => line.label === 'y');
+        if (x && y && x.text === y.text) {
+            return [{ ...x, label: 'x y' }, ...lines.filter((line) => line !== x && line !== y)];
+        }
+        return lines;
+    },
+    preview: () => <SpacingPreview token={token} />,
+});
+
+export const rowsWhere = (test) => allTokens.filter(test).map(spacingRow);
+
+export const isNav = (token) => token.key.startsWith('inset-nav') || token.key.startsWith('gap-nav');
+
+export const groups = {
+    inset: rowsWhere((token) => token.kind === 'role' && token.key.startsWith('inset-') && !isNav(token)),
+    gap: rowsWhere((token) => token.kind === 'role' && token.key.startsWith('gap-') && !isNav(token)),
+    size: rowsWhere((token) => token.kind === 'size'),
+    nav: rowsWhere((token) => token.kind === 'role' && isNav(token)),
+};
+
+export const otherRows = allTokens
+    .map(spacingRow)
+    .filter((row) => !Object.values(groups).some((rows) => rows.some((other) => other.id === row.id)));
+
+{/* In use: a card (inset-surface) holding two items (inset-item) a gap-group apart. */}
+
+export const v = (key, dimension, step) => spaceVar(tokenByKey[key], dimension, step);
+
+export const Swatch = ({ fill, edge, role, label }) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+        <span style={{ width: 14, height: 14, borderRadius: 3, background: fill, outline: `1px dashed ${edge}` }} />
+        <code style={{ fontFamily: mono, fontSize: 12 }}>{role}</code>
+        <span style={{ color: chrome.muted }}>{label}</span>
+    </span>
+);
+
+export const DiagramItem = ({ step, title }) => (
+    <div style={{ background: shade.item, outline: `1px dashed ${edges.item}`, padding: `${v('inset-item', 'y', step)} ${v('inset-item', 'x', step)}`, borderRadius: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: v('gap-related', 'gap', step), background: shade.related }}>
+            <div style={{ width: 32, height: 32, borderRadius: 16, border: `1px solid ${chrome.border}`, background: chrome.surface, boxSizing: 'border-box', flexShrink: 0 }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, background: chrome.surface, padding: '2px 4px', flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 13, fontWeight: 600 }}>{title}</span>
+                <span style={{ fontSize: 11, color: chrome.muted }}>Item header and its line</span>
+            </div>
+        </div>
+    </div>
+);
+
+export const InUseDiagram = () => {
+    const [step, setStep] = useState('md');
+    return (
+        <>
+            <div className="sb-unstyled" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', margin: '8px 0' }}>
+                <span style={{ display: 'inline-flex', gap: 4 }}>
+                    {[
+                        ['base', 'Phone (base)'],
+                        ['md', 'Desktop (md)'],
+                    ].map(([value, label]) => (
+                        <button
+                            aria-pressed={step === value}
+                            key={value}
+                            onClick={() => setStep(value)}
+                            style={{ fontSize: 12, padding: '2px 10px', borderRadius: 4, border: `1px solid ${chrome.border}`, background: step === value ? chrome.well : 'transparent', color: chrome.text, cursor: 'pointer' }}
+                            type="button"
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </span>
+                <Swatch edge={edges.inset} fill={shade.inset} label="card padding" role="p-inset-surface" />
+                <Swatch edge={edges.gap} fill={shade.gap} label="between the items" role="gap-group" />
+                <Swatch edge={edges.item} fill={shade.item} label="item padding" role="p-inset-item" />
+                <Swatch edge={edges.related} fill={shade.related} label="avatar to its text" role="gap-related" />
+            </div>
+            <InUse axis="spacing">
+                {() => (
+                    <div style={{ background: shade.inset, outline: `1px dashed ${edges.inset}`, padding: `${v('inset-surface', 'y', step)} ${v('inset-surface', 'x', step)}`, borderRadius: 8 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: v('gap-group', 'gap', step), background: shade.gap }}>
+                            <DiagramItem step={step} title="First item" />
+                            <DiagramItem step={step} title="Second item" />
+                        </div>
+                    </div>
+                )}
+            </InUse>
+        </>
+    );
+};
+
+export const exceptionKeys = ownKeys(space.exception);
+
+export const exceptionsByRole = Object.entries(
+    exceptionKeys.reduce((counts, key) => {
+        const role = key.split('--')[0];
+        return { ...counts, [role]: (counts[role] ?? 0) + 1 };
+    }, {}),
+).sort(([, a], [, b]) => b - a);
+
+export const ExceptionSummary = () => (
+    <div className="sb-unstyled" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0 24px' }}>
+        {exceptionsByRole.map(([role, count]) => (
+            <span key={role} style={{ fontFamily: mono, fontSize: 12, padding: '1px 6px', border: `1px solid ${chrome.border}`, borderRadius: 4 }}>
+                {role} <span style={{ color: chrome.muted }}>×{count}</span>
+            </span>
+        ))}
+    </div>
+);
+
+export const ExceptionCount = () => exceptionKeys.length;
+
+<ResetRootPreviews />
+
+# Spacing
+
+Padding, margins, gaps and control heights take a **role** for their job, not a number: `px-inset-item`, `gap-group`,
+`mt-section`, `h-control-md`. Pick an inset by what the box is, a gap by how closely the siblings belong together, and
+a size by the control. One role class covers both widths. It steps up from the `md` breakpoint by itself, so never add
+`md:` to it. A number class (`p-4`, `md:gap-6`) fails `lint:check`. The
+<DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and modes fit
+together.
+
+## How to read a row
+
+<RowLegend
+    axis="spacing"
+    extra={
+        <li>
+            Spacing roles are literal values, not aliases of a primitive. Each column previews the role at{' '}
+            <strong>base</strong> and from <strong>md</strong>, and the shaded area is the space that the role adds.
+            The column also lists each dimension (<code>x</code>, <code>y</code>, <code>gap</code>, <code>h</code>) as{' '}
+            <code>base → md</code>, or as one value when it does not step. The classes list every utility that reads
+            the role, and the first one is the one you usually want. The listed variable is for the first dimension,
+            and the others follow the same pattern.
+        </li>
+    }
+/>
+
+## In use
+
+A card is a standalone surface, so its padding is `inset-surface`. Its rows are items among peers, so each row takes
+`inset-item` and the rows sit a `gap-group` apart. Inside a row, the avatar and its text are parts of one item, so they
+take `gap-related`. Switch the width to see how the roles step.
+
+<InUseDiagram />
+
+## Roles
+
+The spacing modes (<AxisModeNames axis="spacing" />) are shown side by side.
+
+<TokenGroup
+    axis="spacing"
+    guidance="Pick the inset by what the box is, not by how much room you want: an item among peers, a standalone surface, a dialog or a small inline box. The -flat variants keep one size at every width, and the others step up from md. p- sets both axes, and px- and py- set one axis each. pt-, pb-, pl-, pr- and ps- take the same name."
+    rows={groups.inset}
+    title="Insets: padding inside a box"
+/>
+
+<TokenGroup
+    axis="spacing"
+    guidance="Pick the gap by how closely the siblings belong together: the parts of one element (tight, phrase), the parts of one item or field (related), peers (group) and then sections. The class drops the gap- from the token name (gap-related, gap-x-group), and the same name also works as a margin or a space-* stack (mt-section, space-y-group). The page's own padding and its column gaps are app tokens, not part of the kit."
+    rows={groups.gap}
+    title="Gaps: space between things"
+/>
+
+<TokenGroup
+    axis="spacing"
+    guidance="A control takes its height, inline padding and inner gap from one size: h-control-md px-control-md gap-control-md. Text fields and tab triggers are control-lg, and tag is for the Tag and badge pill. control-label is the inline padding of a Button's label. control-item and control-item-flat are the block padding of a target that is laid out as a list item."
+    rows={groups.size}
+    title="Control sizes"
+/>
+
+<TokenGroup
+    axis="spacing"
+    guidance="The app shell around navigation: header bars, and sidebar links and groups. Only use these for navigation, so we can tune the shell without moving the content."
+    rows={groups.nav}
+    title="Navigation chrome"
+/>
+
+<TokenGroup axis="spacing" guidance="Roles that this page does not group yet. See the description of each one." rows={otherRows} title="Other" />
+
+## Exceptions
+
+<ExceptionCount /> one-off exceptions keep the value that a place had before we had roles. In the token source they are
+`space.exception.<role>--<pattern>`, and the class is `<family>-<role>--<pattern>` (`gap-related--8-12`,
+`py-inset-item--12-24`). The pattern spells out the value: phone and then desktop (`12-16`), or `fixed-<n>` for every
+width. In the Sio preview, an exception follows its role (or its size, for a `control-*` exception) unless the mode
+sets it. Exceptions are legacy, so we don't list them one by one. **New code should take a role.** If a place needs
+another value, reuse an existing exception before you add a new one.
+
+Exceptions per role:
+
+<ExceptionSummary />

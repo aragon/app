@@ -5,7 +5,7 @@
         "$type": "typography",
         "role": {
             "display": {
-                "$description": "The one statement a landing screen leads with; never more than one per screen.",
+                "$description": "Use for the one statement a landing screen leads with. Never use more than one per screen.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -37,7 +37,7 @@
                 }
             },
             "title-page": {
-                "$description": "Names the whole screen the person is on (one per page; the h1).",
+                "$description": "Use for the title that names the whole screen the person is on: one per page, the h1.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -69,7 +69,7 @@
                 }
             },
             "title-section": {
-                "$description": "Names a region of a page that groups several cards, lists or blocks.",
+                "$description": "Use for the title of a region of a page that groups several cards, lists or blocks.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -101,7 +101,7 @@
                 }
             },
             "title-group": {
-                "$description": "Names one self-contained block: a card, a side panel, a dialog, a wizard step's field group.",
+                "$description": "Use for the title of one self-contained block: a card, a side panel, a dialog or the field group of a wizard step.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -133,7 +133,7 @@
                 }
             },
             "title-item": {
-                "$description": "Names one item among peers in a list, table or grid.",
+                "$description": "Use for the name of one item among peers in a list, table or grid.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -165,7 +165,7 @@
                 }
             },
             "body": {
-                "$description": "Running text a person reads in full on a page.",
+                "$description": "Use for running text that a person reads in full on a page.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -197,7 +197,7 @@
                 }
             },
             "body-lg": {
-                "$description": "Lead paragraph under a page title: the large step of body (design token review). Holds the values of body until the rename; body--framework-leading becomes it.",
+                "$description": "Use for the lead paragraph under a page title: the large step of body. Until the rename it has the same values as body, and body--framework-leading will become it.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -229,7 +229,7 @@
                 }
             },
             "body-compact": {
-                "$description": "Running text inside a component that has little room: alert and dialog descriptions, help under a field.",
+                "$description": "Use for running text inside a component that has little room: alert and dialog descriptions, and help text under a field.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -261,7 +261,7 @@
                 }
             },
             "body-sm": {
-                "$description": "Small running text and UI text: the one role that body-compact, supporting, label-option and control-sm become when the type roles are renamed (design token review). Holds the values of body-compact until then; no component uses it yet.",
+                "$description": "Use for small running text and UI text. When the type roles are renamed, body-compact, supporting, label-option and control-sm all become this one role; until then it has the values of body-compact and no component uses it.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -293,7 +293,7 @@
                 }
             },
             "supporting": {
-                "$description": "A short secondary line that qualifies a title or a value.",
+                "$description": "Use for a short secondary line that qualifies a title or a value.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -325,7 +325,7 @@
                 }
             },
             "caption": {
-                "$description": "Small print nobody reads first: footnotes, counters, units, URLs under a link name, legal lines.",
+                "$description": "Use for small print that nobody reads first: footnotes, counters, units, URLs under a link name and legal lines.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -357,7 +357,7 @@
                 }
             },
             "label": {
-                "$description": "Names a field the person fills in (form label, legend).",
+                "$description": "Use for the name of a field the person fills in, like a form label or legend.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -389,7 +389,7 @@
                 }
             },
             "label-option": {
-                "$description": "Names one choice the person can pick (checkbox, radio, switch, toggle).",
+                "$description": "Use for the name of one choice the person can pick: a checkbox, radio, switch or toggle.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -421,7 +421,7 @@
                 }
             },
             "control": {
-                "$description": "Text inside an interactive control of the default size: buttons, tabs, menu and navigation items, typed text. Fixed.",
+                "$description": "Use for text inside an interactive control of the default size: buttons, tabs, menu and navigation items, and typed text. It keeps one size at every width.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -453,7 +453,7 @@
                 }
             },
             "control-sm": {
-                "$description": "The small step of control, for small controls (the step follows the control size, not the width). Fixed.",
+                "$description": "Use for text inside small controls. In Current it keeps one size at every width, because the step follows the control size, not the screen width; Sio grows it on desktop like body-sm.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -485,7 +485,7 @@
                 }
             },
             "stat": {
-                "$description": "A headline figure in a summary, read at a glance and compared with its neighbours.",
+                "$description": "Use for a headline figure in a summary, which people read at a glance and compare with the ones next to it.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -517,7 +517,7 @@
                 }
             },
             "tooltip": {
-                "$description": "A short transient explanation that appears on hover or focus. Fixed.",
+                "$description": "Use for a short explanation that appears on hover or focus. It keeps one size at every width.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
@@ -1770,12 +1770,12 @@
         "modifier": {
             "strong": {
                 "$type": "fontWeight",
-                "$description": "Emphasis on top of any role (600).",
+                "$description": "Use on top of any role to add emphasis (weight 600).",
                 "$value": "{font.weight.semibold}"
             },
             "mono": {
                 "$type": "fontFamily",
-                "$description": "Machine text on top of any role: identifiers, selectors, calldata, code.",
+                "$description": "Use on top of any role for machine text: identifiers, selectors, calldata and code.",
                 "$value": "{font.family.mono}"
             }
         }

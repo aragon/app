@@ -1,0 +1,281 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { useEffect, useState } from 'react';
+import motionCss from '../../utils/motion.css?raw';
+import { chrome, cssVar, DocLink, InUse, ResetRootPreviews, RoleLabel, RowLegend, TokenGroup } from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Motion" />
+
+{/* The motion roles are CSS, not DTCG tokens: `@utility` blocks and `@theme` variables of src/theme/utils/motion.css.
+    The page reads that file as text (the fallback) and the compiled CSS in the browser (the value). */}
+
+export const declarationsOf = (block) =>
+    Object.fromEntries([...(block ?? '').matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.replace(/\s+/g, ' ').trim()]));
+
+export const utilityBlock = (name) => new RegExp(`@utility ${name} \\{([^}]*)`).exec(motionCss)?.[1];
+
+export const themeVars = declarationsOf(/@theme \{([^}]*)\}/.exec(motionCss)?.[1]);
+
+export const sourceOf = (name) => declarationsOf(utilityBlock(name));
+
+{/* `var(--x)` in motion.css, resolved against its own @theme block. */}
+
+export const resolveSource = (value = '') => value.replace(/var\((--[\w-]+)\)/g, (match, name) => themeVars[name] ?? match);
+
+{/* Reads what a class compiles to: a hidden probe with the class. A class no kit component uses is not compiled, and
+    the probe gets nothing; the page then shows motion.css. */}
+
+export const probe = (className) => {
+    const element = document.createElement('div');
+    element.className = className;
+    element.style.position = 'absolute';
+    element.style.visibility = 'hidden';
+    document.body.append(element);
+    const style = getComputedStyle(element);
+    const result = { duration: style.transitionDuration, easing: style.transitionTimingFunction, property: style.transitionProperty };
+    element.remove();
+    return result;
+};
+
+export const formatDuration = (value) => {
+    const seconds = /^([\d.]+)s$/.exec(value ?? '')?.[1];
+    return seconds == null ? value : `${Math.round(Number(seconds) * 1000)}ms`;
+};
+
+export const readUtility = (className) => {
+    const compiled = probe(className);
+    const fromSource = compiled.duration === '0s' && compiled.property === 'all';
+    const source = sourceOf(className);
+    const value = fromSource
+        ? {
+              duration: source['transition-duration'],
+              easing: resolveSource(source['transition-timing-function']),
+              property: source['transition-property'],
+          }
+        : { ...compiled, duration: formatDuration(compiled.duration) };
+    return [
+        { label: 'duration', text: value.duration, fromSource },
+        { label: 'easing', text: value.easing, fromSource },
+        { label: 'property', text: value.property?.replace(/,\s*/g, ', '), fromSource },
+    ];
+};
+
+export const readVariable = (read, name) => {
+    const { value } = read(name);
+    return value ? { text: value } : { text: themeVars[name], fromSource: true };
+};
+
+{/* Previews: the easing curve, and the role played on a dot or a swatch. Reduced motion is honoured as the CSS does. */}
+
+export const namedEasings = { ease: [0.25, 0.1, 0.25, 1], linear: [0, 0, 1, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1] };
+
+export const bezierOf = (easing) => namedEasings[easing] ?? /cubic-bezier\(([^)]+)\)/.exec(easing ?? '')?.[1].split(',').map(Number);
+
+export const EasingCurve = ({ easing }) => {
+    const points = bezierOf(easing);
+    if (!points) {
+        return null;
+    }
+    const [x1, y1, x2, y2] = points;
+    const size = 72;
+    const p = (x, y) => `${x * size} ${size - y * size}`;
+    return (
+        <svg aria-label={`Easing curve ${easing}`} height={size + 8} role="img" style={{ overflow: 'visible', flexShrink: 0 }} viewBox={`-4 -4 ${size + 8} ${size + 8}`} width={size + 8}>
+            <rect fill="none" height={size} stroke={chrome.border} width={size} x="0" y="0" />
+            <path d={`M ${p(0, 0)} L ${p(x1, y1)} M ${p(1, 1)} L ${p(x2, y2)}`} stroke={chrome.subtle} strokeDasharray="2 2" />
+            <path d={`M ${p(0, 0)} C ${p(x1, y1)} ${p(x2, y2)} ${p(1, 1)}`} fill="none" stroke={chrome.accent} strokeWidth="2" />
+        </svg>
+    );
+};
+
+export const useReducedMotion = () => {
+    const [reduced, setReduced] = useState(false);
+    useEffect(() => {
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const update = () => setReduced(query.matches);
+        update();
+        query.addEventListener('change', update);
+        return () => query.removeEventListener('change', update);
+    }, []);
+    return reduced;
+};
+
+export const MotionDemo = ({ kind, duration, easing }) => {
+    const [on, setOn] = useState(false);
+    const reduced = useReducedMotion();
+    const noMotion = kind === 'move' && reduced;
+    const transition = noMotion ? 'none' : `${kind === 'move' ? 'transform' : 'background-color, color, border-color'} ${duration} ${easing}`;
+    return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <EasingCurve easing={easing} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 140 }}>
+                <button
+                    aria-pressed={on}
+                    onClick={() => setOn((value) => !value)}
+                    onMouseEnter={kind === 'colour' ? () => setOn(true) : undefined}
+                    onMouseLeave={kind === 'colour' ? () => setOn(false) : undefined}
+                    style={{
+                        position: 'relative',
+                        width: kind === 'move' ? 182 : undefined,
+                        height: 36,
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        border: `1px solid ${on && kind === 'colour' ? cssVar('--guk-border-accent-default') : chrome.border}`,
+                        background: on && kind === 'colour' ? cssVar('--guk-bg-accent-subtle') : chrome.surface,
+                        color: on && kind === 'colour' ? cssVar('--guk-text-accent-primary') : chrome.text,
+                        transition,
+                        textAlign: 'left',
+                        padding: '0 10px',
+                        fontSize: 13,
+                    }}
+                    type="button"
+                >
+                    {kind === 'move' ? (
+                        <span
+                            style={{
+                                position: 'absolute',
+                                top: 9,
+                                left: 8,
+                                width: 16,
+                                height: 16,
+                                borderRadius: 8,
+                                background: chrome.accent,
+                                transform: on ? 'translateX(140px)' : 'none',
+                                transition,
+                            }}
+                        />
+                    ) : (
+                        'Hover or click me'
+                    )}
+                </button>
+                <RoleLabel>
+                    {noMotion
+                        ? 'Reduced motion is on. transition-motion sets no transition, so the dot jumps.'
+                        : kind === 'move'
+                          ? 'Click to move the dot.'
+                          : 'Hover or click to change the colors.'}
+                </RoleLabel>
+            </div>
+        </div>
+    );
+};
+
+export const utilityRow = ({ className, kind, description }) => {
+    const source = sourceOf(className);
+    return {
+        id: className,
+        names: [className],
+        source: 'src/theme/utils/motion.css',
+        description,
+        values: () => readUtility(className),
+        preview: () => (
+            <MotionDemo duration={source['transition-duration']} easing={resolveSource(source['transition-timing-function'])} kind={kind} />
+        ),
+    };
+};
+
+export const roleRows = [
+    utilityRow({
+        className: 'transition-state',
+        kind: 'colour',
+        description:
+            'Use for a change of state on a control, an item or a link: its colors, border, outline and shadow on hover, press, focus and selection. It is short and plain, so a pointer that moves across a list does not leave a trail.',
+    }),
+    utilityRow({
+        className: 'transition-motion',
+        kind: 'move',
+        description:
+            'Use for a part that moves: a chevron that turns, a switch thumb that slides, a panel that shifts. It only transitions transforms, and it sets no transition when the person asks for reduced motion.',
+    }),
+];
+
+export const variableRows = [
+    {
+        id: 'transition',
+        names: ['transition', 'transition-colors', 'transition-opacity'],
+        variable: '--default-transition-duration',
+        source: 'src/theme/utils/motion.css',
+        description:
+            'Tailwind’s own transition classes take the same duration and easing as transition-state. For a state change, prefer transition-state, so that the right properties transition.',
+        values: ({ read }) => [
+            { label: 'duration', ...readVariable(read, '--default-transition-duration') },
+            { label: 'easing', ...readVariable(read, '--default-transition-timing-function') },
+        ],
+        preview: () => <MotionDemo duration={themeVars['--default-transition-duration']} easing={themeVars['--default-transition-timing-function']} kind="colour" />,
+    },
+    {
+        id: 'ease-out-quad',
+        names: ['ease-out-quad'],
+        variable: '--ease-out-quad',
+        source: 'src/theme/utils/motion.css',
+        description: 'The easing of transition-motion: it starts quickly and settles gently. Use it through transition-motion, not on its own.',
+        values: ({ read }) => [{ label: 'easing', ...readVariable(read, '--ease-out-quad') }],
+        preview: () => <MotionDemo duration="200ms" easing={themeVars['--ease-out-quad']} kind="move" />,
+    },
+];
+
+export const Pairing = () => {
+    const [open, setOpen] = useState(false);
+    const reduced = useReducedMotion();
+    const state = `${sourceOf('transition-state')['transition-duration']} ${resolveSource(sourceOf('transition-state')['transition-timing-function'])}`;
+    const motion = `${sourceOf('transition-motion')['transition-duration']} ${resolveSource(sourceOf('transition-motion')['transition-timing-function'])}`;
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <button
+                aria-expanded={open}
+                onClick={() => setOpen((value) => !value)}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', padding: '10px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 14, color: chrome.text, background: open ? chrome.well : chrome.surface, border: `1px solid ${chrome.border}`, transition: `background-color ${state}` }}
+                type="button"
+            >
+                Voting settings
+                <svg aria-hidden="true" height="16" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: reduced ? 'none' : `transform ${motion}` }} viewBox="0 0 16 16" width="16">
+                    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+            </button>
+            <RoleLabel>header: transition-state · chevron: transition-motion · menu items: none (instant)</RoleLabel>
+        </div>
+    );
+};
+
+<ResetRootPreviews />
+
+# Motion
+
+Motion roles say **what changes**, not how long it takes. A change of color on a control is a _state_, a part that
+moves is _motion_, and anything that people move through with the arrow keys has no transition at all. Pick the class
+by what changes, and the duration and easing come with it. The motion roles are not DTCG tokens. They are `@utility`
+classes and `@theme` variables in `src/theme/utils/motion.css`, and they are the same in every mode. The
+<DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> covers the other families.
+
+## How to read a row
+
+<RowLegend
+    extra={
+        <li>
+            On this page, the source is <code>src/theme/utils/motion.css</code>, and the value is what the browser
+            computes for the class or variable. Each preview draws the easing curve and plays the role. Click the preview
+            (or hover over it, for a state) to see the role. The previews respect <code>prefers-reduced-motion</code>, the same way{' '}
+            <code>transition-motion</code> does.
+        </li>
+    }
+/>
+
+## In use
+
+An accordion header. Its fill changes with `transition-state` and its chevron turns with `transition-motion`. The menu
+items that it opens change state instantly.
+
+<InUse>{() => <Pairing />}</InUse>
+
+## Roles
+
+<TokenGroup
+    guidance="There are three tiers. Instant: menu and dropdown items, tab selection and anything that people move through with the arrow keys take no transition class at all, so the highlight keeps up with the keys. State: the colors, borders and shadows of controls, items and links take transition-state. Motion: transforms take transition-motion."
+    rows={roleRows}
+    title="Transitions"
+/>
+
+<TokenGroup
+    guidance="The theme variables behind the roles. Tailwind's bare transition classes read the defaults, and transition-motion reads the easing."
+    rows={variableRows}
+    title="Defaults and easing"
+/>

@@ -5,7 +5,7 @@
         "$type": "dimension",
         "role": {
             "inset-tight": {
-                "$description": "Padding of a small inline box: a chip that is not a Tag, code, a tooltip, a compact popover menu, an icon wrapper.",
+                "$description": "Use for the padding of a small inline box: a chip that is not a Tag, code, a tooltip, a compact popover menu or an icon wrapper.",
                 "x": {
                     "base": {
                         "$value": {
@@ -36,7 +36,7 @@
                 }
             },
             "inset-item": {
-                "$description": "Padding of one item among peers that steps up on desktop: data list rows, accordion headers and bodies, selectable cards, definition list rows.",
+                "$description": "Use for the padding of one item among peers that grows on desktop: data list rows, accordion headers and bodies, selectable cards and definition list rows.",
                 "x": {
                     "base": {
                         "$value": {
@@ -67,7 +67,7 @@
                 }
             },
             "inset-item-flat": {
-                "$description": "Padding of one item among peers that keeps one size at every width: menu items, list rows inside menus and pickers, compact rows.",
+                "$description": "Use for the padding of one item among peers that keeps one size at every width: menu items, list rows inside menus and pickers, and compact rows.",
                 "x": {
                     "base": {
                         "$value": {
@@ -98,7 +98,7 @@
                 }
             },
             "inset-surface": {
-                "$description": "Padding of a standalone surface that steps up on desktop: card, panel, alert, empty state (a dialog takes inset-dialog).",
+                "$description": "Use for the padding of a standalone surface that grows on desktop: cards, panels, alerts and empty states. A dialog takes inset-dialog.",
                 "x": {
                     "base": {
                         "$value": {
@@ -129,7 +129,7 @@
                 }
             },
             "inset-surface-flat": {
-                "$description": "Padding of a small standalone surface that keeps one size: popovers, menus, compact cards and boxes.",
+                "$description": "Use for the padding of a small standalone surface that keeps one size: popovers, menus, compact cards and boxes.",
                 "x": {
                     "base": {
                         "$value": {
@@ -160,7 +160,7 @@
                 }
             },
             "inset-surface-wide": {
-                "$description": "Padding of a large panel, 24 px at every width: aside cards, settings panels.",
+                "$description": "Use for the padding of a large panel that keeps one size at every width: aside cards and settings panels.",
                 "x": {
                     "base": {
                         "$value": {
@@ -191,7 +191,7 @@
                 }
             },
             "inset-dialog": {
-                "$description": "Transitional: padding of a dialog and its header, body and footer, at the values of inset-surface. It exists only so the spacing previews of the design token review can give dialogs their own step; the step model replaces it with a plain inset step (inset-xl) and removes it in the rename.",
+                "$description": "Use for the padding of a dialog and its header, body and footer. It is temporary: it has the values of inset-surface and only exists so the spacing previews can give dialogs their own step, and the rename replaces it with a plain inset step (inset-xl).",
                 "x": {
                     "base": {
                         "$value": {
@@ -222,7 +222,7 @@
                 }
             },
             "inset-flush": {
-                "$description": "Padding that only spaces siblings: a text line or wrapper with no background, border or click target.",
+                "$description": "Use for padding that only spaces siblings: a text line or wrapper with no background, border or click target.",
                 "x": {
                     "base": {
                         "$value": {
@@ -253,7 +253,7 @@
                 }
             },
             "gap-tight": {
-                "$description": "Between the parts of one element: icon and label, title and subtitle lines, value and unit, items of one inline cluster.",
+                "$description": "Use between the parts of one element: an icon and its label, title and subtitle lines, a value and its unit, and the items of one inline cluster.",
                 "base": {
                     "$value": {
                         "value": 4,
@@ -268,7 +268,7 @@
                 }
             },
             "gap-phrase": {
-                "$description": "Between the inline text fragments of one phrase laid out as flex children: a value and its unit, a count and its noun, a label and its status. Word spacing, not layout.",
+                "$description": "Use between the inline text pieces of one phrase when they are laid out as flex children: a value and its unit, a count and its noun, a label and its status. It is word spacing, not layout.",
                 "base": {
                     "$value": {
                         "value": 4,
@@ -283,7 +283,7 @@
                 }
             },
             "gap-related": {
-                "$description": "Between the parts of one item or field: label and field, avatar and its text block, item header and its lines, a field and its action.",
+                "$description": "Use between the parts of one item or field: a label and its field, an avatar and its text, an item header and its lines, a field and its action.",
                 "base": {
                     "$value": {
                         "value": 12,
@@ -298,7 +298,7 @@
                 }
             },
             "gap-group": {
-                "$description": "Between peers that keep one gap at every width: items of a list, fields of a form, buttons of a group, a card title row and its content.",
+                "$description": "Use between peers that keep one gap at every width: list items, form fields, the buttons of a group, and a card's title row and its content.",
                 "base": {
                     "$value": {
                         "value": 16,
@@ -313,7 +313,7 @@
                 }
             },
             "gap-group-stepped": {
-                "$description": "Between peers that space out on desktop: card grids, page-level lists, form sections inside a page.",
+                "$description": "Use between peers that should space out more on desktop: card grids, page-level lists and form sections inside a page.",
                 "base": {
                     "$value": {
                         "value": 16,
@@ -328,7 +328,7 @@
                 }
             },
             "gap-section": {
-                "$description": "Between the sections of a dialog, an aside or a wizard step (24 px at every width).",
+                "$description": "Use between the sections of a dialog, an aside or a wizard step.",
                 "base": {
                     "$value": {
                         "value": 24,
@@ -343,7 +343,7 @@
                 }
             },
             "gap-section-wide": {
-                "$description": "Between the main sections of a page and its large blocks (40 px at every width).",
+                "$description": "Use between the main sections of a page and its large blocks.",
                 "base": {
                     "$value": {
                         "value": 40,
@@ -358,7 +358,7 @@
                 }
             },
             "inset-nav-item": {
-                "$description": "Navigation chrome: padding of a navigation link, a nav group label, the account and workspace pickers of the sidebar.",
+                "$description": "Use in the navigation for the padding of a navigation link, a nav group label, and the account and workspace pickers in the sidebar.",
                 "x": {
                     "base": {
                         "$value": {
@@ -389,7 +389,7 @@
                 }
             },
             "inset-nav-bar": {
-                "$description": "Navigation chrome: padding of the top and mobile header bars and the mobile nav menu.",
+                "$description": "Use in the navigation for the padding of the top and mobile header bars and the mobile nav menu.",
                 "x": {
                     "base": {
                         "$value": {
@@ -420,7 +420,7 @@
                 }
             },
             "gap-nav-tight": {
-                "$description": "Navigation chrome: between the parts of one nav element (icon and label, the links of one group).",
+                "$description": "Use in the navigation between the parts of one nav element, like an icon and its label or the links of one group.",
                 "base": {
                     "$value": {
                         "value": 4,
@@ -435,7 +435,7 @@
                 }
             },
             "gap-nav-related": {
-                "$description": "Navigation chrome: between the parts of one nav block (header bar items, footer lines, sidebar header rows).",
+                "$description": "Use in the navigation between the parts of one nav block, like header bar items, footer lines and sidebar header rows.",
                 "base": {
                     "$value": {
                         "value": 8,
@@ -450,7 +450,7 @@
                 }
             },
             "gap-nav-group": {
-                "$description": "Navigation chrome: between nav groups and blocks of the sidebar.",
+                "$description": "Use in the navigation between the nav groups and blocks of the sidebar.",
                 "base": {
                     "$value": {
                         "value": 16,
@@ -465,7 +465,7 @@
                 }
             },
             "gap-nav-section": {
-                "$description": "Navigation chrome: between the top-level parts of the sidebar (header, links, footer).",
+                "$description": "Use in the navigation between the top-level parts of the sidebar: the header, the links and the footer.",
                 "base": {
                     "$value": {
                         "value": 24,
@@ -482,7 +482,7 @@
         },
         "size": {
             "control-sm": {
-                "$description": "Small control: Button sm, icon buttons, toggle-group buttons on phone.",
+                "$description": "Use for a small control: the sm Button, icon buttons, and toggle group buttons on phones.",
                 "height": {
                     "base": {
                         "$value": {
@@ -527,7 +527,7 @@
                 }
             },
             "control-md": {
-                "$description": "Default control: Button md, toggle-group buttons from md, icon-only Button.",
+                "$description": "Use for a default control: the md Button, the icon-only Button, and toggle group buttons from md up.",
                 "height": {
                     "base": {
                         "$value": {
@@ -572,7 +572,7 @@
                 }
             },
             "control-lg": {
-                "$description": "Large control and every text field: Button lg, InputContainer, select, tab trigger block padding.",
+                "$description": "Use for a large control and every text field: the lg Button, InputContainer, selects and the block padding of tab triggers.",
                 "height": {
                     "base": {
                         "$value": {
@@ -631,7 +631,7 @@
                 }
             },
             "tag": {
-                "$description": "Tag and badge pill (not a target).",
+                "$description": "Use for Tag and badge pills, which are not click targets.",
                 "height": {
                     "base": {
                         "$value": {
@@ -662,7 +662,7 @@
                 }
             },
             "control-label": {
-                "$description": "Inline padding of the label inside a Button.",
+                "$description": "Use for the inline padding of the label inside a Button.",
                 "x": {
                     "base": {
                         "$value": {
@@ -679,7 +679,7 @@
                 }
             },
             "control-item": {
-                "$description": "Block padding of a target laid out as an item that steps up on desktop: accordion headers, data list action rows, choice cards.",
+                "$description": "Use for the block padding of a click target laid out as an item that grows on desktop: accordion headers, data list action rows and choice cards.",
                 "y": {
                     "base": {
                         "$value": {
@@ -696,7 +696,7 @@
                 }
             },
             "control-item-flat": {
-                "$description": "Block padding of a target laid out as an item that keeps one size: menu items and options.",
+                "$description": "Use for the block padding of a click target laid out as an item that keeps one size: menu items and options.",
                 "y": {
                     "base": {
                         "$value": {
