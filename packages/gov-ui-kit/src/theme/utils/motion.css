@@ -1,5 +1,5 @@
 /*
- * State motion, in three tiers (design token review, 14-motion-and-sidebar.md):
+ * State motion, in three tiers (design token review, APP-1623):
  * - instant: menu and dropdown items, tab selection, anything walked with the arrow keys: no transition at all;
  * - state: colours, borders and shadows of controls, items and links: `transition-state`, 120ms `ease`;
  * - motion: transforms such as a chevron turning or a switch thumb: `transition-motion`, 200ms ease-out-quad.

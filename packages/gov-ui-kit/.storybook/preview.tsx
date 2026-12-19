@@ -63,7 +63,7 @@ const preview: Preview = {
                     'Docs',
                     ['Documentation', 'Installation', 'Changelog'],
                     'Theme',
-                    ['Documentation'],
+                    ['Documentation', 'Tokens', ['Documentation', 'Semantic', ['Overview'], 'Primitive']],
                     'Core',
                     ['Documentation'],
                     'Modules',

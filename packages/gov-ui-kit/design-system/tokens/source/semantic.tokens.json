@@ -1,48 +1,61 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "GovKit semantic tokens (DTCG 2025.10), default theme: the roles components use, as aliases of the primitives. A token with a $description is not in the designer's Figma collection; the description says why it exists.",
+    "$description": "GovKit semantic tokens (DTCG 2025.10), default theme: the roles components use, as aliases of the primitives. Each token's description says what to use it for; a component alias also names the role it follows.",
     "semantic": {
         "$type": "color",
         "bg": {
             "surface": {
                 "primary": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the main surface: cards, dialogs, dropdowns, popovers and list items."
                 },
                 "secondary": {
-                    "$value": "{color.neutral.50}"
+                    "$value": "{color.neutral.50}",
+                    "$description": "Use for a quieter fill inside a surface: skeleton bars, neutral avatar and icon wells, input field addons and code blocks."
                 },
                 "tertiary": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Use for the neutral Tag, the track of the Progress bar and thin divider lines."
                 },
                 "primary-inverse": {
-                    "$value": "{color.neutral.400}"
+                    "$value": "{color.neutral.400}",
+                    "$description": "Use for the fill of the neutral Progress bar and its marker line."
                 },
                 "secondary-inverse": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for the text cursor (caret) in input fields."
                 },
                 "tertiary-inverse": {
-                    "$value": "{color.neutral.800}"
+                    "$value": "{color.neutral.800}",
+                    "$description": "Use for the dark fill of the neutral Tooltip, with text-surface-inverse on top."
                 },
                 "default": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the fill of a neutral control at rest: the tertiary Button, input fields, switches, toggles, checkbox cards and data list items."
                 },
                 "hover": {
-                    "$value": "{color.neutral.50}"
+                    "$value": "{color.neutral.50}",
+                    "$description": "Use for the hover fill of a neutral control: the tertiary Button, dropdown items and navigation links."
                 },
                 "active": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the pressed fill of a neutral control: the tertiary and ghost Button and data list action items."
                 },
                 "selected": {
-                    "$value": "{color.neutral.50}"
+                    "$value": "{color.neutral.50}",
+                    "$description": "Use for the fill of a selected item: the selected dropdown item and the current navigation link."
                 },
                 "disabled": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Use for the fill of a disabled control: Button, input fields, switches, toggles, accordion headers and option cards."
                 },
                 "hover-inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Meant for the hover fill of a control on a dark (inverse) surface. Not used yet."
                 },
                 "disabled-inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Meant for the fill of a disabled control on a dark (inverse) surface. Not used yet."
                 },
                 "transparent": {
                     "$value": {
@@ -54,7 +67,8 @@
                         ],
                         "hex": "#ffffff",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "A fully transparent fill, for a control that needs no background. Not used yet."
                 },
                 "transparent-default": {
                     "$value": {
@@ -66,7 +80,8 @@
                         ],
                         "hex": "#ffffff",
                         "alpha": 0.01
-                    }
+                    },
+                    "$description": "Meant for the resting fill of a see-through item that tints whatever is under it. Not used yet."
                 },
                 "transparent-hover": {
                     "$value": {
@@ -78,7 +93,8 @@
                         ],
                         "hex": "#323f4b",
                         "alpha": 0.04
-                    }
+                    },
+                    "$description": "Use for the hover tint of a see-through item: the secondary data list item and the neutral data list action item."
                 },
                 "transparent-active": {
                     "$value": {
@@ -90,26 +106,28 @@
                         ],
                         "hex": "#323f4b",
                         "alpha": 0.08
-                    }
+                    },
+                    "$description": "Use for the pressed tint of the neutral data list action item."
                 },
                 "transparent-selected": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Meant for the fill of a selected see-through item. Not used yet."
                 },
                 "ghost-hover": {
                     "$value": "{color.neutral.0}",
-                    "$description": "Hover fill of the ghost Button. Stays white: the Figma binding, bg-surface-hover, equals the page background there."
+                    "$description": "Use for the hover fill of the ghost Button. It stays white, because bg-surface-hover is the same color as the page background."
                 },
                 "active-control": {
                     "$value": "{color.neutral.50}",
-                    "$description": "Pressed fill of custom pressables outside Button: dialog close, wallet, navigation and workspace selectors. Component alias of bg-surface-active."
+                    "$description": "Use for the pressed fill of custom pressables that are not a Button: the dialog close button, the wallet button and the navigation and workspace selectors. Follows bg-surface-active."
                 },
                 "tertiary-avatar": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Avatar placeholder and loading disc. Component alias of bg-surface-tertiary."
+                    "$description": "Use for the placeholder and loading disc of an avatar. Follows bg-surface-tertiary."
                 },
                 "hover-lift": {
                     "$value": "{color.neutral.0}",
-                    "$description": "Hover fill that lifts a grey or translucent part to white: data-list action item icon well (hover / focus), chat attachment buttons. Component alias of bg-surface-hover."
+                    "$description": "Use for a hover fill that lifts a gray or see-through part to white: the icon well of a data list action item (on hover or focus) and the chat attachment buttons. Follows bg-surface-hover."
                 },
                 "transparent-active-item": {
                     "$value": {
@@ -122,33 +140,41 @@
                         "hex": "#7b8794",
                         "alpha": 0.08
                     },
-                    "$description": "Pressed tint of the secondary data-list item. Component alias of bg-surface-transparent-active."
+                    "$description": "Use for the pressed tint of the secondary data list item. Follows bg-surface-transparent-active."
                 }
             },
             "accent": {
                 "solid": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for a strong accent fill that carries white text or icons: the primary Progress bar, the DAO avatar fallback and chart fills."
                 },
                 "subtle": {
-                    "$value": "{color.primary.50}"
+                    "$value": "{color.primary.50}",
+                    "$description": "Use for a light accent tint: the primary Tag, the primary AvatarIcon and the primary data list action item."
                 },
                 "default": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the fill of the primary Button."
                 },
                 "hover": {
-                    "$value": "{color.primary.500}"
+                    "$value": "{color.primary.500}",
+                    "$description": "Use for the hover fill of the primary Button."
                 },
                 "active": {
-                    "$value": "{color.primary.800}"
+                    "$value": "{color.primary.800}",
+                    "$description": "Use for the pressed fill of the primary Button."
                 },
                 "default-inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the fill of the secondary Button, which is white with accent text."
                 },
                 "hover-inverse": {
-                    "$value": "{color.primary.50}"
+                    "$value": "{color.primary.50}",
+                    "$description": "Use for the hover fill of the secondary Button."
                 },
                 "active-inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the pressed fill of the secondary Button."
                 },
                 "transparent-default": {
                     "$value": {
@@ -160,7 +186,8 @@
                         ],
                         "hex": "#c4d7ff",
                         "alpha": 0.01
-                    }
+                    },
+                    "$description": "Meant for the resting fill of a see-through accent item. Not used yet."
                 },
                 "transparent-hover": {
                     "$value": {
@@ -172,7 +199,8 @@
                         ],
                         "hex": "#3164fa",
                         "alpha": 0.04
-                    }
+                    },
+                    "$description": "Use for the hover tint of the primary data list action item."
                 },
                 "transparent-active": {
                     "$value": {
@@ -184,704 +212,832 @@
                         ],
                         "hex": "#3164fa",
                         "alpha": 0.08
-                    }
+                    },
+                    "$description": "Use for the pressed tint of the primary data list action item."
                 },
                 "solid-ping": {
                     "$value": "{color.primary.500}",
-                    "$description": "Primary ping dot (ping dots stay on bg-*-solid). Component alias of bg-accent-solid."
+                    "$description": "Use for the primary ping dot (ping dots always take a bg-*-solid color). Follows bg-accent-solid."
                 }
             },
             "body": {
-                "$value": "{color.neutral.50}"
+                "$value": "{color.neutral.50}",
+                "$description": "Use for the page background behind every surface. The gradient-body-to-b fade uses it too."
             },
             "brand": {
                 "solid": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for brand areas that are not actions: the landing and explore page heroes and the explore navigation."
                 },
                 "subtle": {
-                    "$value": "{color.primary.50}"
+                    "$value": "{color.primary.50}",
+                    "$description": "Meant for a light brand tint behind brand content. Not used yet."
                 }
             },
             "success": {
                 "subtle": {
-                    "$value": "{color.success.100}"
+                    "$value": "{color.success.100}",
+                    "$description": "Use for a light success tint behind success content, like the success AvatarIcon."
                 },
                 "secondary": {
-                    "$value": "{color.success.100}"
+                    "$value": "{color.success.100}",
+                    "$description": "Meant for a second success fill on top of the subtle one; today it is the same color. Not used yet."
                 },
                 "solid": {
-                    "$value": "{color.success.500}"
+                    "$value": "{color.success.500}",
+                    "$description": "Use for a strong success fill, like the success ping dot."
                 },
                 "default": {
-                    "$value": "{color.success.100}"
+                    "$value": "{color.success.100}",
+                    "$description": "Use for the fill of the success Button."
                 },
                 "hover": {
-                    "$value": "{color.success.100}"
+                    "$value": "{color.success.100}",
+                    "$description": "Use for the hover fill of the success Button."
                 },
                 "active": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the pressed fill of the success Button."
                 },
                 "subtle-tag": {
                     "$value": "{color.success.200}",
-                    "$description": "Tag fill (success). Component alias of bg-success-subtle."
+                    "$description": "Use for the fill of the success Tag. Follows bg-success-subtle."
                 },
                 "solid-progress": {
                     "$value": "{color.success.400}",
-                    "$description": "Progress success bar. Component alias of bg-success-solid."
+                    "$description": "Use for the bar of the success Progress. Follows bg-success-solid."
                 },
                 "solid-tooltip": {
                     "$value": "{color.success.300}",
-                    "$description": "Status tooltip bubble and arrow (success). Component alias of bg-success-solid."
+                    "$description": "Use for the bubble and arrow of the success Tooltip. Follows bg-success-solid."
                 }
             },
             "warning": {
                 "subtle": {
-                    "$value": "{color.warning.100}"
+                    "$value": "{color.warning.100}",
+                    "$description": "Use for a light warning tint behind warning content: the warning AvatarIcon, a warning input field addon and warning banners."
                 },
                 "secondary": {
-                    "$value": "{color.warning.100}"
+                    "$value": "{color.warning.100}",
+                    "$description": "Meant for a second warning fill on top of the subtle one; today it is the same color. Not used yet."
                 },
                 "solid": {
-                    "$value": "{color.warning.500}"
+                    "$value": "{color.warning.500}",
+                    "$description": "Use for a strong warning fill, like the warning ping dot."
                 },
                 "default": {
-                    "$value": "{color.warning.100}"
+                    "$value": "{color.warning.100}",
+                    "$description": "Use for the fill of the warning Button."
                 },
                 "hover": {
-                    "$value": "{color.warning.100}"
+                    "$value": "{color.warning.100}",
+                    "$description": "Use for the hover fill of the warning Button."
                 },
                 "active": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the pressed fill of the warning Button."
                 },
                 "subtle-tag": {
                     "$value": "{color.warning.200}",
-                    "$description": "Tag fill (warning). Component alias of bg-warning-subtle."
+                    "$description": "Use for the fill of the warning Tag. Follows bg-warning-subtle."
                 },
                 "solid-tooltip": {
                     "$value": "{color.warning.300}",
-                    "$description": "Status tooltip bubble and arrow (warning). Component alias of bg-warning-solid."
+                    "$description": "Use for the bubble and arrow of the warning Tooltip. Follows bg-warning-solid."
                 }
             },
             "critical": {
                 "subtle": {
-                    "$value": "{color.critical.100}"
+                    "$value": "{color.critical.100}",
+                    "$description": "Use for a light critical tint behind critical content: the critical AvatarIcon, a critical input field addon and error notices."
                 },
                 "secondary": {
-                    "$value": "{color.critical.100}"
+                    "$value": "{color.critical.100}",
+                    "$description": "Meant for a second critical fill on top of the subtle one; today it is the same color. Not used yet."
                 },
                 "solid": {
-                    "$value": "{color.critical.500}"
+                    "$value": "{color.critical.500}",
+                    "$description": "Use for a strong critical fill: the critical ping dot and the critical Progress bar."
                 },
                 "default": {
-                    "$value": "{color.critical.100}"
+                    "$value": "{color.critical.100}",
+                    "$description": "Use for the fill of the critical Button."
                 },
                 "hover": {
-                    "$value": "{color.critical.100}"
+                    "$value": "{color.critical.100}",
+                    "$description": "Use for the hover fill of the critical Button."
                 },
                 "active": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the pressed fill of the critical Button."
                 },
                 "subtle-tag": {
                     "$value": "{color.critical.200}",
-                    "$description": "Tag fill (critical). Component alias of bg-critical-subtle."
+                    "$description": "Use for the fill of the critical Tag. Follows bg-critical-subtle."
                 }
             },
             "info": {
                 "subtle": {
-                    "$value": "{color.info.100}"
+                    "$value": "{color.info.100}",
+                    "$description": "Use for a light info tint behind info content, like the info AvatarIcon."
                 },
                 "secondary": {
-                    "$value": "{color.info.100}"
+                    "$value": "{color.info.100}",
+                    "$description": "Meant for a second info fill on top of the subtle one; today it is the same color. Not used yet."
                 },
                 "solid": {
-                    "$value": "{color.info.500}"
+                    "$value": "{color.info.500}",
+                    "$description": "Use for a strong info fill, like the info ping dot."
                 },
                 "subtle-tag": {
                     "$value": "{color.info.200}",
-                    "$description": "Tag fill (info). Component alias of bg-info-subtle."
+                    "$description": "Use for the fill of the info Tag. Follows bg-info-subtle."
                 },
                 "solid-tooltip": {
                     "$value": "{color.info.300}",
-                    "$description": "Status tooltip bubble and arrow (info). Component alias of bg-info-solid."
+                    "$description": "Use for the bubble and arrow of the info Tooltip. Follows bg-info-solid."
                 }
             }
         },
         "border": {
             "surface": {
                 "primary": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Use for a quiet outline: the input field addon, the transaction summary card and nested fields of decoded actions."
                 },
                 "secondary": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Use for the outline of cards, dialogs and dropdowns, and for dividers inside a surface like tab lists and definition list rows."
                 },
                 "default": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Use for the border of a control at rest: input fields, option cards, data list items, toggles, the tertiary Button and the neutral Spinner track."
                 },
                 "hover": {
-                    "$value": "{color.neutral.200}"
+                    "$value": "{color.neutral.200}",
+                    "$description": "Use for the hover border of a control: input fields, option cards, data list items, toggles and the tertiary Button."
                 },
                 "active": {
-                    "$value": "{color.neutral.400}"
+                    "$value": "{color.neutral.400}",
+                    "$description": "Use for the pressed border of the tertiary Button and the accordion item."
                 },
                 "disabled": {
-                    "$value": "{color.neutral.200}"
+                    "$value": "{color.neutral.200}",
+                    "$description": "Use for the border of a disabled control: input fields, option cards, switches and accordion items."
                 },
                 "selected": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the border of a selected control: a checked option card, a checked Switch, a Toggle that is on and the selected tab."
                 },
                 "fill-disabled": {
                     "$value": "{semantic.bg.surface.disabled}",
-                    "$description": "The Button draws a 1px border in its fill colour (Figma has no stroke there). A transparent border is not pixel-identical at the rounded corners, so the border follows the fill token."
+                    "$description": "Use for the border of a disabled Button. The Button draws a 1px border in its fill color, because a transparent border does not look the same at the rounded corners."
                 },
                 "open": {
                     "$value": "{color.neutral.300}",
-                    "$description": "Border of an open dropdown trigger: DropdownContainer passes it to its tertiary or critical Button while the menu is open. The class must sort after border-surface-default to win over the Button's own border (Tailwind orders same-property utilities by name); hover and active variants still win."
+                    "$description": "Use for the border of an open dropdown trigger: DropdownContainer gives it to its tertiary or critical Button while the menu is open. The class has to sort after border-surface-default to win over the Button's own border (Tailwind orders utilities of the same property by name), but hover and active still win."
                 },
                 "active-accordion": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Open accordion item border. Component alias of border-surface-active."
+                    "$description": "Use for the border of an open accordion item. Follows border-surface-active."
                 },
                 "active-card": {
                     "$value": "{color.neutral.300}",
-                    "$description": "Pressed border of pressable cards: data-list item, asset-transfer address panel. Component alias of border-surface-active."
+                    "$description": "Use for the pressed border of pressable cards: the data list item and the address panel of an asset transfer. Follows border-surface-active."
                 },
                 "active-control": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Pressed border of small custom controls: dialog close, navigation menu trigger. Component alias of border-surface-active."
+                    "$description": "Use for the pressed border of small custom controls: the dialog close button and the navigation menu trigger. Follows border-surface-active."
                 },
                 "disabled-card": {
                     "$value": "{color.neutral.300}",
-                    "$description": "Border of a checked + disabled checkbox / radio card. Component alias of border-surface-disabled."
+                    "$description": "Use for the border of a checkbox or radio card that is checked and disabled. Follows border-surface-disabled."
                 },
                 "disabled-toggle": {
                     "$value": "{color.neutral.100}",
-                    "$description": "Border of a disabled toggle: kit Toggle, vote option toggle. Component alias of border-surface-disabled."
+                    "$description": "Use for the border of a disabled toggle: the kit Toggle and the vote option toggle. Follows border-surface-disabled."
                 },
                 "default-switch": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Switch track border. Component alias of border-surface-default."
+                    "$description": "Use for the border of the Switch track. Follows border-surface-default."
                 },
                 "hover-tab": {
                     "$value": "{color.neutral.800}",
-                    "$description": "Hover underline of an underlined tab, drawn as a box-shadow. Component alias of border-surface-hover."
+                    "$description": "Use for the hover underline of an underlined tab, drawn as a box shadow. Follows border-surface-hover."
                 },
                 "selected-tab": {
                     "$value": "{color.primary.400}",
-                    "$description": "Underline of the selected tab, drawn as a box-shadow. Component alias of border-surface-selected."
+                    "$description": "Use for the underline of the selected tab, drawn as a box shadow. Follows border-surface-selected."
                 },
                 "secondary-panel": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Static panel and divider borders: permissions-graph panels and skeleton, docs title rule, chat blockquote. Component alias of border-surface-secondary."
+                    "$description": "Use for the borders of static panels and dividers: the permissions graph panels and their skeleton, the rule under docs titles and chat blockquotes. Follows border-surface-secondary."
                 }
             },
             "accent": {
                 "primary": {
-                    "$value": "{color.primary.300}"
+                    "$value": "{color.primary.300}",
+                    "$description": "Meant for an accent outline on a light surface. Not used yet."
                 },
                 "primary-inverse": {
-                    "$value": "{color.primary.300}"
+                    "$value": "{color.primary.300}",
+                    "$description": "Use for the track of the inverted Spinner, the one inside the primary Button."
                 },
                 "secondary": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the moving part of the primary Spinner, and for strong accent outlines and chart lines."
                 },
                 "secondary-inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the moving part of the inverted Spinner, the one inside the primary Button."
                 },
                 "default": {
-                    "$value": "{color.primary.100}"
+                    "$value": "{color.primary.100}",
+                    "$description": "Use for the border of the secondary Button and the track of the primary Spinner."
                 },
                 "hover": {
-                    "$value": "{color.primary.200}"
+                    "$value": "{color.primary.200}",
+                    "$description": "Use for the hover border of the secondary Button."
                 },
                 "active": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the pressed border of the secondary Button, and for the border of a focused input field or data list filter."
                 },
                 "fill": {
                     "$value": "{semantic.bg.accent.default}",
-                    "$description": "The Button draws a 1px border in its fill colour (Figma has no stroke there). A transparent border is not pixel-identical at the rounded corners, so the border follows the fill token."
+                    "$description": "Use for the border of the primary Button. The Button draws a 1px border in its fill color, because a transparent border does not look the same at the rounded corners."
                 },
                 "fill-hover": {
                     "$value": "{semantic.bg.accent.hover}",
-                    "$description": "The Button draws a 1px border in its fill colour (Figma has no stroke there). A transparent border is not pixel-identical at the rounded corners, so the border follows the fill token."
+                    "$description": "Use for the hover border of the primary Button. The Button draws a 1px border in its fill color, because a transparent border does not look the same at the rounded corners."
                 },
                 "fill-active": {
                     "$value": "{semantic.bg.accent.active}",
-                    "$description": "The Button draws a 1px border in its fill colour (Figma has no stroke there). A transparent border is not pixel-identical at the rounded corners, so the border follows the fill token."
+                    "$description": "Use for the pressed border of the primary Button. The Button draws a 1px border in its fill color, because a transparent border does not look the same at the rounded corners."
                 }
             },
             "success": {
                 "primary": {
-                    "$value": "{color.success.400}"
+                    "$value": "{color.success.400}",
+                    "$description": "Use for the border of the success AlertCard."
                 },
                 "secondary": {
-                    "$value": "{color.success.800}"
+                    "$value": "{color.success.800}",
+                    "$description": "Use for the moving part of the success Spinner."
                 },
                 "default": {
-                    "$value": "{color.success.300}"
+                    "$value": "{color.success.300}",
+                    "$description": "Use for the border of the success Button and the track of the success Spinner."
                 },
                 "hover": {
-                    "$value": "{color.success.500}"
+                    "$value": "{color.success.500}",
+                    "$description": "Use for the hover border of the success Button."
                 },
                 "active": {
-                    "$value": "{color.success.600}"
+                    "$value": "{color.success.600}",
+                    "$description": "Use for the pressed border of the success Button."
                 }
             },
             "warning": {
                 "primary": {
-                    "$value": "{color.warning.400}"
+                    "$value": "{color.warning.400}",
+                    "$description": "Use for the border of the warning AlertCard."
                 },
                 "secondary": {
-                    "$value": "{color.warning.800}"
+                    "$value": "{color.warning.800}",
+                    "$description": "Use for the moving part of the warning Spinner."
                 },
                 "default": {
-                    "$value": "{color.warning.300}"
+                    "$value": "{color.warning.300}",
+                    "$description": "Use for the border of the warning Button and the dashed border of a warning file avatar input."
                 },
                 "hover": {
-                    "$value": "{color.warning.500}"
+                    "$value": "{color.warning.500}",
+                    "$description": "Use for the hover border of the warning Button."
                 },
                 "active": {
-                    "$value": "{color.warning.600}"
+                    "$value": "{color.warning.600}",
+                    "$description": "Use for the pressed border of the warning Button, and for the border of a focused warning input field."
                 },
                 "default-input": {
                     "$value": "{color.warning.500}",
-                    "$description": "Border of a warning input field. Component alias of border-warning-default."
+                    "$description": "Use for the border of a warning input field. Follows border-warning-default."
                 },
                 "hover-input": {
                     "$value": "{color.warning.600}",
-                    "$description": "Hover border of a warning input field. Component alias of border-warning-hover."
+                    "$description": "Use for the hover border of a warning input field. Follows border-warning-hover."
                 },
                 "hover-file-avatar": {
                     "$value": "{color.warning.400}",
-                    "$description": "Hover border of the warning file-avatar drop zone. Component alias of border-warning-hover."
+                    "$description": "Use for the hover border of the warning file avatar drop zone. Follows border-warning-hover."
                 },
                 "active-control": {
                     "$value": "{color.warning.500}",
-                    "$description": "Active border of a status control: focused + hover warning input field. Component alias of border-warning-active."
+                    "$description": "Use for the border of a warning input field that is focused and hovered. Follows border-warning-active."
                 },
                 "primary-input": {
                     "$value": "{color.warning.600}",
-                    "$description": "Input addon border (warning). Component alias of border-warning-primary."
+                    "$description": "Use for the border of a warning input field addon. Follows border-warning-primary."
                 },
                 "primary-spinner": {
                     "$value": "{color.warning.300}",
-                    "$description": "Spinner track (warning). Component alias of border-warning-primary."
+                    "$description": "Use for the track of the warning Spinner. Follows border-warning-primary."
                 }
             },
             "critical": {
                 "primary": {
-                    "$value": "{color.critical.400}"
+                    "$value": "{color.critical.400}",
+                    "$description": "Use for the border of the critical AlertCard, and of a chat attachment with an error."
                 },
                 "secondary": {
-                    "$value": "{color.critical.800}"
+                    "$value": "{color.critical.800}",
+                    "$description": "Use for the moving part of the critical Spinner."
                 },
                 "default": {
-                    "$value": "{color.critical.300}"
+                    "$value": "{color.critical.300}",
+                    "$description": "Use for the border of the critical Button."
                 },
                 "hover": {
-                    "$value": "{color.critical.500}"
+                    "$value": "{color.critical.500}",
+                    "$description": "Use for the hover border of the critical Button."
                 },
                 "active": {
-                    "$value": "{color.critical.600}"
+                    "$value": "{color.critical.600}",
+                    "$description": "Use for the pressed border of the critical Button, and for the border of a focused critical input field."
                 },
                 "default-input": {
                     "$value": "{color.critical.500}",
-                    "$description": "Border of a critical input field and file-avatar drop zone. Component alias of border-critical-default."
+                    "$description": "Use for the border of a critical input field and file avatar drop zone. Follows border-critical-default."
                 },
                 "hover-input": {
                     "$value": "{color.critical.600}",
-                    "$description": "Hover border of a critical input field and file-avatar drop zone. Component alias of border-critical-hover."
+                    "$description": "Use for the hover border of a critical input field and file avatar drop zone. Follows border-critical-hover."
                 },
                 "active-control": {
                     "$value": "{color.critical.500}",
-                    "$description": "Active border of a status control: focused + hover critical input field, pressed vote option (no). Component alias of border-critical-active."
+                    "$description": "Use for the border of a critical input field that is focused and hovered, and of a pressed \"No\" vote option. Follows border-critical-active."
                 },
                 "primary-input": {
                     "$value": "{color.critical.600}",
-                    "$description": "Input addon border (critical). Component alias of border-critical-primary."
+                    "$description": "Use for the border of a critical input field addon. Follows border-critical-primary."
                 },
                 "primary-spinner": {
                     "$value": "{color.critical.300}",
-                    "$description": "Spinner track (critical). Component alias of border-critical-primary."
+                    "$description": "Use for the track of the critical Spinner. Follows border-critical-primary."
                 }
             },
             "info": {
                 "primary": {
-                    "$value": "{color.info.400}"
+                    "$value": "{color.info.400}",
+                    "$description": "Use for the border of the info AlertCard."
                 }
             }
         },
         "text": {
             "surface": {
                 "primary": {
-                    "$value": "{color.neutral.800}"
+                    "$value": "{color.neutral.800}",
+                    "$description": "Use for the main text: body text, titles, values and labels."
                 },
                 "secondary": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for supporting text: descriptions, secondary lines and less important values."
                 },
                 "tertiary": {
-                    "$value": "{color.neutral.400}"
+                    "$value": "{color.neutral.400}",
+                    "$description": "Use for meta text that people read last: captions, timestamps, counts and hints."
                 },
                 "placeholder": {
-                    "$value": "{color.neutral.300}"
+                    "$value": "{color.neutral.300}",
+                    "$description": "Use for the placeholder of an empty input field or text area."
                 },
                 "inverse": {
-                    "$value": "{color.neutral.50}"
+                    "$value": "{color.neutral.50}",
+                    "$description": "Use for text on a dark (inverse) fill, like the neutral Tooltip."
                 },
                 "default": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for the label of a neutral control at rest: the tertiary Button, checkbox and radio labels, dropdown items and toggles."
                 },
                 "hover": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for the hover label of the tertiary Button."
                 },
                 "active": {
-                    "$value": "{color.neutral.800}"
+                    "$value": "{color.neutral.800}",
+                    "$description": "Use for the label of a pressed or current neutral control: the pressed tertiary Button, the selected dropdown item and the active tab."
                 },
                 "selected": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the label of a Toggle that is on."
                 },
                 "disabled": {
-                    "$value": "{color.neutral.300}"
+                    "$value": "{color.neutral.300}",
+                    "$description": "Use for the label of a disabled control: Button, Link, checkbox, radio, switch, toggle, tab and dropdown item."
                 },
                 "hover-label": {
                     "$value": "{color.neutral.800}",
-                    "$description": "Label that darkens on hover or keyboard highlight: dropdown item, checkbox, radio, autocomplete item, chat icon button. Component alias of text-surface-hover."
+                    "$description": "Use for a label that darkens on hover or keyboard highlight: dropdown items, checkboxes, radios, autocomplete items and the chat icon buttons. Follows text-surface-hover."
                 }
             },
             "accent": {
                 "primary": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for accent text that should catch the eye: the primary Tag, counts in the data list filter and the active voting status."
                 },
                 "secondary": {
-                    "$value": "{color.primary.900}"
+                    "$value": "{color.primary.900}",
+                    "$description": "Meant for dark accent text on a light accent tint. Not used yet."
                 },
                 "default": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the label of the secondary and ghost Button."
                 },
                 "hover": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the hover label of the secondary and ghost Button."
                 },
                 "active": {
-                    "$value": "{color.primary.600}"
+                    "$value": "{color.primary.600}",
+                    "$description": "Use for the pressed label of the ghost Button."
                 },
                 "inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for text on an accent or brand fill: the primary Button label and the letters of the DAO avatar fallback."
                 },
                 "inverse-brand": {
                     "$value": "{color.primary.50}",
-                    "$description": "Light-blue text on the brand fill: explore hero subtitle, docs banner links. Component alias of text-accent-inverse."
+                    "$description": "Use for near-white text on the brand fill: the explore hero subtitle and the docs banner links. Follows text-accent-inverse."
                 },
                 "active-secondary-button": {
                     "$value": "{color.primary.400}",
-                    "$description": "Pressed label of the secondary Button. Component alias of text-accent-active."
+                    "$description": "Use for the pressed label of the secondary Button. Follows text-accent-active."
                 }
             },
             "success": {
                 "primary": {
-                    "$value": "{color.success.800}"
+                    "$value": "{color.success.800}",
+                    "$description": "Use for success text: AlertCard and AlertInline messages, the success Tag and positive voting and simulation results."
                 },
                 "secondary": {
-                    "$value": "{color.success.900}"
+                    "$value": "{color.success.900}",
+                    "$description": "Use for the text of the success Tooltip, on its solid success fill."
                 },
                 "default": {
-                    "$value": "{color.success.800}"
+                    "$value": "{color.success.800}",
+                    "$description": "Use for the label of the success Button."
                 },
                 "hover": {
-                    "$value": "{color.success.800}"
+                    "$value": "{color.success.800}",
+                    "$description": "Use for the hover label of the success Button."
                 },
                 "active": {
-                    "$value": "{color.success.800}"
+                    "$value": "{color.success.800}",
+                    "$description": "Use for the pressed label of the success Button."
                 },
                 "primary-title": {
                     "$value": "{color.success.600}",
-                    "$description": "Alert-dialog title (success). Component alias of text-success-primary."
+                    "$description": "Use for the title of a success DialogAlert. Follows text-success-primary."
                 }
             },
             "warning": {
                 "primary": {
-                    "$value": "{color.warning.800}"
+                    "$value": "{color.warning.800}",
+                    "$description": "Use for warning text: AlertCard and AlertInline messages, the warning Tag and address warnings."
                 },
                 "secondary": {
-                    "$value": "{color.warning.900}"
+                    "$value": "{color.warning.900}",
+                    "$description": "Use for the text of the warning Tooltip, on its solid warning fill."
                 },
                 "default": {
-                    "$value": "{color.warning.800}"
+                    "$value": "{color.warning.800}",
+                    "$description": "Use for the label of the warning Button."
                 },
                 "hover": {
-                    "$value": "{color.warning.800}"
+                    "$value": "{color.warning.800}",
+                    "$description": "Use for the hover label of the warning Button."
                 },
                 "active": {
-                    "$value": "{color.warning.800}"
+                    "$value": "{color.warning.800}",
+                    "$description": "Use for the pressed label of the warning Button."
                 },
                 "primary-title": {
                     "$value": "{color.warning.600}",
-                    "$description": "Alert-dialog title (warning). Component alias of text-warning-primary."
+                    "$description": "Use for the title of a warning DialogAlert. Follows text-warning-primary."
                 },
                 "primary-input": {
                     "$value": "{color.warning.600}",
-                    "$description": "Input addon label (warning). Component alias of text-warning-primary."
+                    "$description": "Use for the label of a warning input field addon. Follows text-warning-primary."
                 }
             },
             "critical": {
                 "primary": {
-                    "$value": "{color.critical.800}"
+                    "$value": "{color.critical.800}",
+                    "$description": "Use for critical text: AlertCard and AlertInline messages, the critical Tag and failed or rejected results."
                 },
                 "secondary": {
-                    "$value": "{color.critical.900}"
+                    "$value": "{color.critical.900}",
+                    "$description": "Use for the text of the critical Tooltip, on its solid critical fill."
                 },
                 "default": {
-                    "$value": "{color.critical.800}"
+                    "$value": "{color.critical.800}",
+                    "$description": "Use for the label of the critical Button, and for the to-do count badge in the app navigation."
                 },
                 "hover": {
-                    "$value": "{color.critical.800}"
+                    "$value": "{color.critical.800}",
+                    "$description": "Use for the hover label of the critical Button."
                 },
                 "active": {
-                    "$value": "{color.critical.800}"
+                    "$value": "{color.critical.800}",
+                    "$description": "Use for the pressed label of the critical Button."
                 },
                 "primary-title": {
                     "$value": "{color.critical.600}",
-                    "$description": "Alert-dialog title (critical). Component alias of text-critical-primary."
+                    "$description": "Use for the title of a critical DialogAlert. Follows text-critical-primary."
                 },
                 "primary-input": {
                     "$value": "{color.critical.600}",
-                    "$description": "Input addon label (critical). Component alias of text-critical-primary."
+                    "$description": "Use for the label of a critical input field addon. Follows text-critical-primary."
                 }
             },
             "info": {
                 "primary": {
-                    "$value": "{color.info.800}"
+                    "$value": "{color.info.800}",
+                    "$description": "Use for info text: AlertCard and AlertInline messages, the info Tag and the active proposal status."
                 },
                 "secondary": {
-                    "$value": "{color.info.900}"
+                    "$value": "{color.info.900}",
+                    "$description": "Use for the text of the info Tooltip, on its solid info fill."
                 },
                 "primary-title": {
                     "$value": "{color.info.600}",
-                    "$description": "Alert-dialog title (info). Component alias of text-info-primary."
+                    "$description": "Use for the title of an info DialogAlert. Follows text-info-primary."
                 }
             },
             "link": {
                 "default": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for links in running text: the Link component, links in Markdown and the Collapsible toggle."
                 },
                 "hover": {
-                    "$value": "{color.primary.500}"
+                    "$value": "{color.primary.500}",
+                    "$description": "Use for the hover color of links in running text."
                 },
                 "active": {
-                    "$value": "{color.primary.700}"
+                    "$value": "{color.primary.700}",
+                    "$description": "Use for the pressed color of links in running text."
                 },
                 "secondary-default": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for neutral links: the secondary Link, tabs, navigation links and footer links."
                 },
                 "secondary-hover": {
-                    "$value": "{color.neutral.600}"
+                    "$value": "{color.neutral.600}",
+                    "$description": "Use for the hover color of the secondary Link."
                 },
                 "secondary-active": {
-                    "$value": "{color.neutral.800}"
+                    "$value": "{color.neutral.800}",
+                    "$description": "Use for the pressed color of neutral links: the secondary Link and navigation links."
                 },
                 "hover-action": {
                     "$value": "{color.primary.600}",
-                    "$description": "Hover label of inline text actions styled as links: collapsible toggle, the asset input \"Max\", the Safe app link. Component alias of text-link-hover."
+                    "$description": "Use for the hover label of inline text actions that look like links: the Collapsible toggle, the \"Max\" button of the asset input and the Safe app link. Follows text-link-hover."
                 },
                 "active-action": {
                     "$value": "{color.primary.800}",
-                    "$description": "Pressed label of the collapsible toggle. Component alias of text-link-active."
+                    "$description": "Use for the pressed label of the Collapsible toggle. Follows text-link-active."
                 },
                 "secondary-hover-nav": {
                     "$value": "{color.neutral.800}",
-                    "$description": "Hover label of tabs, navigation and footer links. Component alias of text-link-secondary-hover."
+                    "$description": "Use for the hover label of tabs, navigation links and footer links. Follows text-link-secondary-hover."
                 }
             }
         },
         "icon": {
             "surface": {
                 "primary": {
-                    "$value": "{color.neutral.400}"
+                    "$value": "{color.neutral.400}",
+                    "$description": "Use for neutral icons that should read clearly: the neutral AvatarIcon, input field addon icons and the empty box of a checkbox card."
                 },
                 "secondary": {
-                    "$value": "{color.neutral.300}"
+                    "$value": "{color.neutral.300}",
+                    "$description": "Use for low-emphasis icons: the Switch thumb, the arrow between an address pair and the icons of the network input in the app."
                 },
                 "default": {
-                    "$value": "{color.neutral.300}"
+                    "$value": "{color.neutral.300}",
+                    "$description": "Use for icons in a neutral control at rest: the tertiary Button, an unchecked radio, dropdown items and the clear icon of the data list filter."
                 },
                 "hover": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for the hover icon of the tertiary Button and navigation links."
                 },
                 "active": {
-                    "$value": "{color.neutral.500}"
+                    "$value": "{color.neutral.500}",
+                    "$description": "Use for the pressed icon of the tertiary Button and navigation links."
                 },
                 "disabled": {
-                    "$value": "{color.neutral.300}"
+                    "$value": "{color.neutral.300}",
+                    "$description": "Use for the icon of a disabled control: Button, input fields, checkboxes and radios."
                 },
                 "disabled-accordion": {
                     "$value": "{color.neutral.100}",
-                    "$description": "Disabled accordion chevron. Component alias of icon-surface-disabled."
+                    "$description": "Use for the chevron of a disabled accordion item. Follows icon-surface-disabled."
                 },
                 "primary-item": {
                     "$value": "{color.neutral.500}",
-                    "$description": "Static icon of list items: data-list action item (neutral), Safe pending transaction item, chat attachment. Component alias of icon-surface-primary."
+                    "$description": "Use for the static icon of list items: the neutral data list action item, the Safe pending transaction item and chat attachments. Follows icon-surface-primary."
                 },
                 "default-control": {
                     "$value": "{color.neutral.400}",
-                    "$description": "Default icon of form controls: unchecked checkbox, file-avatar add icon, search icon. Component alias of icon-surface-default."
+                    "$description": "Use for the resting icon of form controls: the unchecked checkbox, the add icon of the file avatar input and the search icon. Follows icon-surface-default."
                 },
                 "hover-control": {
                     "$value": "{color.neutral.600}",
-                    "$description": "Hover icon of the file-avatar input. Component alias of icon-surface-hover."
+                    "$description": "Use for the hover icon of the file avatar input. Follows icon-surface-hover."
                 },
                 "active-control": {
                     "$value": "{color.neutral.600}",
-                    "$description": "Focused / pressed icon of the search input and tabs. Component alias of icon-surface-active."
+                    "$description": "Use for the icon of the search input and tabs when they are focused or pressed. Follows icon-surface-active."
                 },
                 "disabled-control": {
                     "$value": "{color.neutral.200}",
-                    "$description": "Disabled icon of the file-avatar input and tabs, disabled switch thumb. Component alias of icon-surface-disabled."
+                    "$description": "Use for the disabled icon of the file avatar input and tabs, and for the thumb of a disabled Switch. Follows icon-surface-disabled."
                 },
                 "default-tab": {
                     "$value": "{color.neutral.500}",
-                    "$description": "Tab trigger icon. Component alias of icon-surface-default."
+                    "$description": "Use for the icon of a tab trigger. Follows icon-surface-default."
                 },
                 "hover-tab": {
                     "$value": "{color.neutral.300}",
-                    "$description": "Tab trigger icon, hover. Component alias of icon-surface-hover."
+                    "$description": "Use for the hover icon of a tab trigger. Follows icon-surface-hover."
                 },
                 "default-clear": {
                     "$value": "{color.neutral.600}",
-                    "$description": "Clear icon of the search input. Component alias of icon-surface-default."
+                    "$description": "Use for the clear icon of the search input. Follows icon-surface-default."
                 },
                 "default-card": {
                     "$value": "{color.neutral.500}",
-                    "$description": "Checked mark of a disabled checkbox / radio card. Component alias of icon-surface-default."
+                    "$description": "Use for the check mark of a disabled checkbox or radio card. Follows icon-surface-default."
                 },
                 "default-asset-transfer": {
                     "$value": "{color.primary.300}",
-                    "$description": "Asset-transfer link-out icon, hover (Figma binds icon-surface-default in every state). Component alias of icon-surface-default."
+                    "$description": "Use for the hover color of the link-out icon in an asset transfer, which keeps its resting color. Follows icon-surface-default."
                 }
             },
             "accent": {
                 "primary": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for accent icons on a light surface: the primary AvatarIcon, the checked Switch thumb and the accent color of illustrations."
                 },
                 "secondary": {
-                    "$value": "{color.primary.100}"
+                    "$value": "{color.primary.100}",
+                    "$description": "Meant for light accent icons on an accent or dark fill. Not used yet."
                 },
                 "tertiary": {
-                    "$value": "{color.primary.900}"
+                    "$value": "{color.primary.900}",
+                    "$description": "Use for the main color of illustrations."
                 },
                 "default": {
-                    "$value": "{color.primary.300}"
+                    "$value": "{color.primary.300}",
+                    "$description": "Use for the icon of the secondary and ghost Button, and for the Collapsible chevron."
                 },
                 "hover": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the hover icon of the secondary and ghost Button, and of an unchecked checkbox or radio."
                 },
                 "active": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the pressed icon of the secondary and ghost Button."
                 },
                 "selected": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the check mark of a checked checkbox, radio or dropdown item."
                 },
                 "inverse": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for icons on an accent or brand fill: the primary Button icon and the white Aragon logo."
                 },
                 "hover-action": {
                     "$value": "{color.primary.500}",
-                    "$description": "Hover chevron of the collapsible toggle. Component alias of icon-accent-hover."
+                    "$description": "Use for the hover chevron of the Collapsible toggle. Follows icon-accent-hover."
                 },
                 "active-action": {
                     "$value": "{color.primary.700}",
-                    "$description": "Pressed chevron of the collapsible toggle. Component alias of icon-accent-active."
+                    "$description": "Use for the pressed chevron of the Collapsible toggle. Follows icon-accent-active."
                 }
             },
             "success": {
                 "primary": {
-                    "$value": "{color.success.500}"
+                    "$value": "{color.success.500}",
+                    "$description": "Use for the success icon of AlertCard and AlertInline."
                 },
                 "secondary": {
-                    "$value": "{color.success.100}"
+                    "$value": "{color.success.100}",
+                    "$description": "Meant for a light success icon on a solid success fill. Not used yet."
                 },
                 "default": {
-                    "$value": "{color.success.500}"
+                    "$value": "{color.success.500}",
+                    "$description": "Use for the icon of the success Button."
                 },
                 "hover": {
-                    "$value": "{color.success.600}"
+                    "$value": "{color.success.600}",
+                    "$description": "Use for the hover icon of the success Button."
                 },
                 "active": {
-                    "$value": "{color.success.600}"
+                    "$value": "{color.success.600}",
+                    "$description": "Use for the pressed icon of the success Button."
                 },
                 "primary-avatar": {
                     "$value": "{color.success.600}",
-                    "$description": "Status icon of AvatarIcon (success). Component alias of icon-success-primary."
+                    "$description": "Use for the status icon of the success AvatarIcon. Follows icon-success-primary."
                 }
             },
             "warning": {
                 "primary": {
-                    "$value": "{color.warning.500}"
+                    "$value": "{color.warning.500}",
+                    "$description": "Use for warning icons next to text: AlertCard, AlertInline, warning banners and warnings on contract functions."
                 },
                 "secondary": {
-                    "$value": "{color.warning.100}"
+                    "$value": "{color.warning.100}",
+                    "$description": "Meant for a light warning icon on a solid warning fill. Not used yet."
                 },
                 "default": {
-                    "$value": "{color.warning.500}"
+                    "$value": "{color.warning.500}",
+                    "$description": "Use for the icon of the warning Button and the add icon of a warning file avatar input."
                 },
                 "hover": {
-                    "$value": "{color.warning.600}"
+                    "$value": "{color.warning.600}",
+                    "$description": "Use for the hover icon of the warning Button and of a warning file avatar input."
                 },
                 "active": {
-                    "$value": "{color.warning.600}"
+                    "$value": "{color.warning.600}",
+                    "$description": "Use for the pressed icon of the warning Button."
                 },
                 "primary-avatar": {
                     "$value": "{color.warning.600}",
-                    "$description": "Status icon of AvatarIcon (warning). Component alias of icon-warning-primary."
+                    "$description": "Use for the status icon of the warning AvatarIcon. Follows icon-warning-primary."
                 },
                 "primary-input": {
                     "$value": "{color.warning.600}",
-                    "$description": "Input field icon (warning). Component alias of icon-warning-primary."
+                    "$description": "Use for the icon of a warning input field. Follows icon-warning-primary."
                 }
             },
             "critical": {
                 "primary": {
-                    "$value": "{color.critical.500}"
+                    "$value": "{color.critical.500}",
+                    "$description": "Use for critical icons next to text: AlertCard, AlertInline and simulation errors."
                 },
                 "secondary": {
-                    "$value": "{color.critical.100}"
+                    "$value": "{color.critical.100}",
+                    "$description": "Meant for a light critical icon on a solid critical fill. Not used yet."
                 },
                 "default": {
-                    "$value": "{color.critical.500}"
+                    "$value": "{color.critical.500}",
+                    "$description": "Use for the icon of the critical Button and the add icon of a critical file avatar input."
                 },
                 "hover": {
-                    "$value": "{color.critical.600}"
+                    "$value": "{color.critical.600}",
+                    "$description": "Use for the hover icon of the critical Button and of a critical file avatar input."
                 },
                 "active": {
-                    "$value": "{color.critical.600}"
+                    "$value": "{color.critical.600}",
+                    "$description": "Use for the pressed icon of the critical Button."
                 },
                 "primary-avatar": {
                     "$value": "{color.critical.600}",
-                    "$description": "Status icon of AvatarIcon (critical). Component alias of icon-critical-primary."
+                    "$description": "Use for the status icon of the critical AvatarIcon. Follows icon-critical-primary."
                 },
                 "primary-input": {
                     "$value": "{color.critical.600}",
-                    "$description": "Input field icon (critical). Component alias of icon-critical-primary."
+                    "$description": "Use for the icon of a critical input field. Follows icon-critical-primary."
                 }
             },
             "info": {
                 "primary": {
-                    "$value": "{color.info.500}"
+                    "$value": "{color.info.500}",
+                    "$description": "Use for the info icon of AlertCard and AlertInline."
                 },
                 "secondary": {
-                    "$value": "{color.info.100}"
+                    "$value": "{color.info.100}",
+                    "$description": "Meant for a light info icon on a solid info fill. Not used yet."
                 },
                 "primary-avatar": {
                     "$value": "{color.info.600}",
-                    "$description": "Status icon of AvatarIcon (info). Component alias of icon-info-primary."
+                    "$description": "Use for the status icon of the info AvatarIcon. Follows icon-info-primary."
                 }
             },
             "brand": {
                 "primary": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the Aragon logo and mark."
                 },
                 "secondary": {
-                    "$value": "{color.primary.100}"
+                    "$value": "{color.primary.100}",
+                    "$description": "Meant for light brand icons on a brand or dark fill. Not used yet."
                 },
                 "tertiary": {
-                    "$value": "{color.primary.800}"
+                    "$value": "{color.primary.800}",
+                    "$description": "Meant for dark brand icons on a light brand tint. Not used yet."
                 }
             }
         },
@@ -889,83 +1045,83 @@
             "$type": "shadow",
             "raised": {
                 "$value": "{shadow.neutral-sm}",
-                "$description": "A raised surface at rest: data list items, buttons, selectors, form cards."
+                "$description": "Use for a raised surface at rest: data list items, buttons, selectors and form cards."
             },
             "raised-strong": {
                 "$value": "{shadow.neutral}",
-                "$description": "A raised surface lifted further: hover of a raised surface, and the card and transaction summary at rest."
+                "$description": "Use for a raised surface that lifts further: the hover of a raised surface, and cards and the transaction summary at rest."
             },
             "overlay": {
                 "$value": "{shadow.neutral-md}",
-                "$description": "Floats above the page: dialogs, panels, the neutral tooltip."
+                "$description": "Use for anything that floats above the page: dialogs, dropdowns, popovers, tooltips and side panels."
             },
             "modal": {
                 "$value": "{shadow.neutral-2xl}",
-                "$description": "The largest elevation, for a full-attention layer."
+                "$description": "Use for the highest layer, one that needs the person's full attention."
             },
             "raised-accent": {
                 "$value": "{shadow.primary-sm}",
-                "$description": "A raised element in the accent colour at rest (selected, status)."
+                "$description": "Use for a raised accent element at rest, such as a selected item or a status."
             },
             "raised-accent-strong": {
                 "$value": "{shadow.primary}",
-                "$description": "A raised element in the accent colour lifted further."
+                "$description": "Use for a raised accent element that lifts further."
             },
             "overlay-accent": {
                 "$value": "{shadow.primary-md}",
-                "$description": "A floating element in the accent colour: tooltips, the hover of a selected card."
+                "$description": "Use for a floating accent element: tooltips and the hover of a selected card."
             },
             "raised-success": {
                 "$value": "{shadow.success-sm}",
-                "$description": "A raised element in the success colour at rest (selected, status)."
+                "$description": "Use for a raised success element at rest, such as a selected item or a status."
             },
             "raised-success-strong": {
                 "$value": "{shadow.success}",
-                "$description": "A raised element in the success colour lifted further."
+                "$description": "Use for a raised success element that lifts further."
             },
             "overlay-success": {
                 "$value": "{shadow.success-md}",
-                "$description": "A floating element in the success colour: tooltips, the hover of a selected card."
+                "$description": "Use for a floating success element: tooltips and the hover of a selected card."
             },
             "raised-warning": {
                 "$value": "{shadow.warning-sm}",
-                "$description": "A raised element in the warning colour at rest (selected, status)."
+                "$description": "Use for a raised warning element at rest, such as a selected item or a status."
             },
             "raised-warning-strong": {
                 "$value": "{shadow.warning}",
-                "$description": "A raised element in the warning colour lifted further."
+                "$description": "Use for a raised warning element that lifts further."
             },
             "overlay-warning": {
                 "$value": "{shadow.warning-md}",
-                "$description": "A floating element in the warning colour: tooltips, the hover of a selected card."
+                "$description": "Use for a floating warning element: tooltips and the hover of a selected card."
             },
             "raised-critical": {
                 "$value": "{shadow.critical-sm}",
-                "$description": "A raised element in the critical colour at rest (selected, status)."
+                "$description": "Use for a raised critical element at rest, such as a selected item or a status."
             },
             "raised-critical-strong": {
                 "$value": "{shadow.critical}",
-                "$description": "A raised element in the critical colour lifted further."
+                "$description": "Use for a raised critical element that lifts further."
             },
             "overlay-critical": {
                 "$value": "{shadow.critical-md}",
-                "$description": "A floating element in the critical colour: tooltips, the hover of a selected card."
+                "$description": "Use for a floating critical element: tooltips and the hover of a selected card."
             },
             "raised-info": {
                 "$value": "{shadow.info-sm}",
-                "$description": "A raised element in the info colour at rest (selected, status)."
+                "$description": "Use for a raised info element at rest, such as a selected item or a status."
             },
             "raised-info-strong": {
                 "$value": "{shadow.info}",
-                "$description": "A raised element in the info colour lifted further."
+                "$description": "Use for a raised info element that lifts further."
             },
             "overlay-info": {
                 "$value": "{shadow.info-md}",
-                "$description": "A floating element in the info colour: tooltips, the hover of a selected card."
+                "$description": "Use for a floating info element: tooltips and the hover of a selected card."
             },
             "modal-accent": {
                 "$value": "{shadow.primary-2xl}",
-                "$description": "The largest elevation in the accent colour."
+                "$description": "Use for the highest layer in the accent color."
             },
             "surface": {
                 "default": {
@@ -1063,7 +1219,8 @@
         "gradient": {
             "surface": {
                 "primary": {
-                    "$value": "{color.neutral.50}"
+                    "$value": "{color.neutral.50}",
+                    "$description": "Use for the solid end of the fade behind dialog headers and footers (gradient-surface-primary-to-b and -to-t), and for the bottom of the page header in the app."
                 },
                 "primary-transparent": {
                     "$value": {
@@ -1075,10 +1232,12 @@
                         ],
                         "hex": "#f5f7fa",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Use for the clear end of the gradient-surface-primary fades: the same color at 0% opacity."
                 },
                 "secondary": {
-                    "$value": "{color.neutral.0}"
+                    "$value": "{color.neutral.0}",
+                    "$description": "Use for the solid end of the fade over a collapsed Collapsible, and for the top of the page header in the app."
                 },
                 "secondary-transparent": {
                     "$value": {
@@ -1090,7 +1249,8 @@
                         ],
                         "hex": "#ffffff",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Use for the clear end of the Collapsible fade: the same color at 0% opacity."
                 }
             },
             "skeleton": {
@@ -1104,10 +1264,12 @@
                         ],
                         "hex": "#e4e7eb",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Meant for the clear first stop of the moving highlight on loading skeletons. Not used yet."
                 },
                 "middle": {
-                    "$value": "{color.neutral.100}"
+                    "$value": "{color.neutral.100}",
+                    "$description": "Meant for the bright middle of the moving highlight on loading skeletons. Not used yet."
                 },
                 "end": {
                     "$value": {
@@ -1119,12 +1281,14 @@
                         ],
                         "hex": "#e4e7eb",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Meant for the clear last stop of the moving highlight on loading skeletons. Not used yet."
                 }
             },
             "brand": {
                 "primary": {
-                    "$value": "{color.primary.400}"
+                    "$value": "{color.primary.400}",
+                    "$description": "Use for the top of the brand fade behind the explore page navigation."
                 },
                 "primary-transparent": {
                     "$value": {
@@ -1136,10 +1300,12 @@
                         ],
                         "hex": "#3164fa",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Meant for the clear end of the brand fade: the same color at 0% opacity. Not used yet."
                 },
                 "tertiary": {
-                    "$value": "{color.primary.800}"
+                    "$value": "{color.primary.800}",
+                    "$description": "Meant for the dark stop of a brand fade. Not used yet."
                 },
                 "tertiary-transparent": {
                     "$value": {
@@ -1151,7 +1317,8 @@
                         ],
                         "hex": "#002985",
                         "alpha": 0
-                    }
+                    },
+                    "$description": "Meant for the clear end of the dark brand fade: the same color at 0% opacity. Not used yet."
                 }
             }
         },
@@ -1159,25 +1326,25 @@
             "accent": {
                 "focus": {
                     "$value": "{color.primary.200}",
-                    "$description": "Figma binds the Button focus ring to the primitive aragon/400, not to a semantic variable."
+                    "$description": "Use for the keyboard focus ring of most controls, together with the focus-ring class."
                 }
             },
             "success": {
                 "focus": {
                     "$value": "{color.success.200}",
-                    "$description": "Figma binds the Button focus ring to the primitive green/400, not to a semantic variable."
+                    "$description": "Use for the keyboard focus ring of the success Button, together with the focus-ring class."
                 }
             },
             "warning": {
                 "focus": {
                     "$value": "{color.warning.200}",
-                    "$description": "Figma binds the Button focus ring to the primitive orange/400, not to a semantic variable."
+                    "$description": "Use for the keyboard focus ring of the warning Button and a warning file avatar input, together with the focus-ring class."
                 }
             },
             "critical": {
                 "focus": {
                     "$value": "{color.critical.200}",
-                    "$description": "Figma binds the Button focus ring to the primitive red/400, not to a semantic variable."
+                    "$description": "Use for the keyboard focus ring of the critical Button and a critical file avatar input, together with the focus-ring class."
                 }
             }
         },
@@ -1185,35 +1352,35 @@
             "$type": "dimension",
             "surface": {
                 "$value": "{radius.xl}",
-                "$description": "Corners of a surface: cards, data list items, dialogs, dropdowns, popovers, alert cards."
+                "$description": "Use for the corners of a surface: cards, data list items, dialogs, dropdowns, popovers and alert cards."
             },
             "control": {
                 "$value": "{radius.xl}",
-                "$description": "Corners of a control at md and lg size: buttons, input fields, the data list filter."
+                "$description": "Use for the corners of a control at md and lg size: buttons, input fields and the data list filter."
             },
             "control-sm": {
                 "$value": "{radius.lg}",
-                "$description": "Corners of a small control: sm buttons, toggles."
+                "$description": "Use for the corners of a small control: sm buttons and toggles."
             },
             "tooltip": {
                 "$value": "{radius.md}",
-                "$description": "Corners of a tooltip."
+                "$description": "Use for the corners of a tooltip."
             },
             "round": {
                 "$value": "{radius.full}",
-                "$description": "Fully rounded, in every theme: tags, avatars, and the other pills and circles (radio, switch, spinner, progress bar, status dots, skeleton bars, icon circles)."
+                "$description": "Use for fully rounded shapes, in every theme: tags, avatars and the other pills and circles (radio, switch, spinner, progress bar, status dots, skeleton bars, icon circles)."
             },
             "nested-xs": {
                 "$value": "{radius.xl}",
-                "$description": "A child inside a surface with a 4px gap: derive it as surface − 4."
+                "$description": "Use for a child inside a surface with a 4px gap. In Sio it is the surface radius minus 4; in Current it equals the surface radius."
             },
             "nested-sm": {
                 "$value": "{radius.xl}",
-                "$description": "A child inside a surface with an 8px gap (dropdown items, menu rows): derive it as surface − 8."
+                "$description": "Use for a child inside a surface with an 8px gap, like dropdown items and menu rows. In Sio it is the surface radius minus 8; in Current it equals the surface radius."
             },
             "nested-md": {
                 "$value": "{radius.xl}",
-                "$description": "A child inside a surface with a 12px gap: derive it as surface − 12. From a 16px gap on, a child takes its own role."
+                "$description": "Use for a child inside a surface with a 12px gap. In Sio it is the surface radius minus 12; in Current it equals the surface radius. From a 16px gap on, the child takes its own role."
             }
         }
     }
