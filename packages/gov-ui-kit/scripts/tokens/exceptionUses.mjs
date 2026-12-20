@@ -11,8 +11,8 @@
  *                                                                       an entry that is no longer used
  *   node packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs --write   rewrites the list from the source
  *
- * Run `--write` only to drop uses that are gone, or when a file that already used an exception moves. Root `pnpm test`
- * runs `--check`.
+ * Run `--write` to drop uses that are gone, when a file that already used an exception moves, or when a design needs a
+ * value that no role has; the change to the list shows in the review. Root `pnpm test` runs `--check`.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -108,7 +108,7 @@ const main = () => {
     const gone = [...known].filter((pair) => !found.has(pair));
     if (added.length > 0) {
         console.error(
-            `These files use a type or spacing exception that they did not use before. An exception keeps an old Current value in the one place it was made for; new code takes the role instead (gap-related, not gap-related--8-12; type-supporting, not type-supporting--inline-alert):\n  ${added.join('\n  ')}\nIf a file that already used it only moved, run \`node packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs --write\`.`,
+            `These files use a type or spacing exception that they did not use before. An exception keeps an old Current value in the one place it was made for; new code takes the role instead (gap-related, not gap-related--8-12; type-supporting, not type-supporting--inline-alert):\n  ${added.join('\n  ')}\nIf the design needs a value that no role has, or a file that already used it only moved, run \`node packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs --write\`, so the review sees the change to the list.`,
         );
     }
     if (gone.length > 0) {
