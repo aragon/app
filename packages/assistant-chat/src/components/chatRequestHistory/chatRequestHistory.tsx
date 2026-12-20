@@ -32,7 +32,7 @@ export const ChatRequestHistory: React.FC = () => {
         <div className="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-related--fixed-8 overflow-y-auto overscroll-contain p-inset-surface-flat--fixed-16 [&::-webkit-scrollbar]:hidden">
             {requestHistory.map((entry) => (
                 <div
-                    className="flex flex-none items-center gap-related rounded-xl border border-surface-secondary bg-surface-primary px-inset-item-flat py-inset-item-flat shadow-surface-default"
+                    className="flex flex-none items-center gap-related rounded-xl border border-surface-secondary bg-surface-primary px-inset-item-flat py-inset-item-flat shadow-raised-strong"
                     key={entry.identifier}
                 >
                     <Tag label={entry.identifier} variant="primary" />

@@ -697,7 +697,7 @@ const codeStyle: CSSProperties = {
     overflowWrap: 'anywhere',
 };
 
-const CopyName: React.FC<{ text: string; strong?: boolean; struck?: boolean }> = ({ text, strong, struck }) => {
+const CopyName: React.FC<{ text: string; strong?: boolean }> = ({ text, strong }) => {
     const [copied, setCopied] = useState(false);
     const copy = () => {
         void navigator.clipboard?.writeText(text);
@@ -712,7 +712,6 @@ const CopyName: React.FC<{ text: string; strong?: boolean; struck?: boolean }> =
                 fontSize: strong ? 13 : 12,
                 fontWeight: strong ? 600 : 400,
                 color: strong ? chrome.text : chrome.muted,
-                textDecoration: struck ? 'line-through' : undefined,
             }}
             title="Copy"
             type="button"
@@ -735,20 +734,16 @@ export interface ITokenNameProps {
      * The path in the token source (`semantic.bg.surface.primary`).
      */
     source?: string;
-    /**
-     * Strikes the names through (deprecated).
-     */
-    struck?: boolean;
 }
 
 /**
  * A token's names with copy-on-click: the class first, then the CSS variable and the source path.
  */
-export const TokenName: React.FC<ITokenNameProps> = ({ names, variable, source, struck }) => (
+export const TokenName: React.FC<ITokenNameProps> = ({ names, variable, source }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 10 }}>
             {names.map((name, index) => (
-                <CopyName key={name} strong={index === 0} struck={struck} text={name} />
+                <CopyName key={name} strong={index === 0} text={name} />
             ))}
         </div>
         {variable && <CopyName text={variable} />}
@@ -818,14 +813,6 @@ export interface ITokenRow {
      * The primitive it aliases in Current, or its literal.
      */
     alias?: string;
-    /**
-     * What to use instead, for a deprecated token.
-     */
-    replacement?: string;
-    /**
-     * Whether the token is deprecated.
-     */
-    deprecated?: boolean;
     /**
      * Extra lines under the description.
      */
@@ -953,13 +940,7 @@ const TokenRowView: React.FC<{ row: ITokenRow; axis?: TokenAxis }> = ({ row, axi
                     gap: 6,
                 }}
             >
-                <TokenName names={row.names} source={row.source} struck={row.deprecated} variable={row.variable} />
-                {row.deprecated && (
-                    <div style={{ fontSize: 13, lineHeight: 1.4, fontWeight: 600 }}>
-                        Deprecated{row.replacement ? ': use ' : ''}
-                        {row.replacement && <CopyName strong={true} text={row.replacement} />}
-                    </div>
-                )}
+                <TokenName names={row.names} source={row.source} variable={row.variable} />
                 <div
                     style={{
                         fontSize: 13,

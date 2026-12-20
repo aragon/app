@@ -96,16 +96,18 @@ app and the kit needs two changeset files. `pnpm validate:changesets` enforces t
   `biome-ignore lint/plugin/noPrimitiveColors: <reason>` above it says why. A colour class passed through
   `className` that sets a property the component already sets needs the important modifier (`bg-surface-hover!`):
   utilities of one property are emitted in alphabetical order, so source order decides nothing.
-- **Typography roles, not primitive type classes.** Text takes a `type-<role>` class (or a documented
-  `type-<role>--<pattern>` exception) and the modifiers `type-strong`, `type-mono`, `type-numeric`, not `text-sm`,
-  `leading-*`, `font-semibold` or `tracking-*`; `lint:check` fails on those unless a
-  `biome-ignore lint/plugin/noPrimitiveTypography: <reason>` above it says why.
+- **Typography roles, not primitive type classes.** Text takes a `type-<role>` class and the modifiers `type-strong`,
+  `type-mono`, `type-numeric`, not `text-sm`, `leading-*`, `font-semibold` or `tracking-*`; `lint:check` fails on
+  those unless a `biome-ignore lint/plugin/noPrimitiveTypography: <reason>` above it says why.
 - **Spacing roles, not number classes.** Padding, margins, gaps and control heights take a spacing role
-  (`px-inset-item`, `gap-group`, `mt-section`, `h-control-md`) or a documented `<family>-<role>--<pattern>`
-  exception (`gap-related--8-12`), not `p-4` or `md:gap-6`; `lint:check` fails on a number padding, margin, gap or
-  space class unless a `biome-ignore lint/plugin/noPrimitiveSpacing: <reason>` above it says why. One role class holds
-  its `md` step. A raw spacing class beats a role at every width; a role passed through `className` over a role the
-  component sets needs the important modifier (`gap-related!`).
+  (`px-inset-item`, `gap-group`, `mt-section`, `h-control-md`), not `p-4` or `md:gap-6`; `lint:check` fails on a
+  number padding, margin, gap or space class unless a `biome-ignore lint/plugin/noPrimitiveSpacing: <reason>` above
+  it says why. One role class holds its `md` step. A raw spacing class beats a role at every width; a role passed
+  through `className` over a role the component sets needs the important modifier (`gap-related!`).
+- **No new uses of an exception.** A type or spacing exception (`type-supporting--inline-alert`, `gap-related--8-12`)
+  keeps an old Current value in the one place it was made for, and the Sio themes already replace it with its role.
+  New code takes the role; `pnpm test` (`test:exceptions`, from the repo root) fails on an exception in a file that did
+  not use it before. They are removed with Current (APP-1623).
 - **No Tailwind arbitrary values** (`w-[42%]`). Use the token/scale.
 - **No component without a co-located `*.stories.tsx`.** Storybook is the docs source of truth.
 - **Do not build custom dropdown/dialog/tooltip primitives outside the kit.** Reuse the

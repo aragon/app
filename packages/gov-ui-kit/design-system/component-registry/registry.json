@@ -6,10 +6,12 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "18bba7e02ac5a86c94cc27df4b508f3f98c08ee0",
+            "commit": "f25562dde70363f9a8cc42f0795402367ed6c67f",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenDocs.tsx",
+                "packages/gov-ui-kit/AGENTS.md",
+                "packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs",
+                "packages/gov-ui-kit/scripts/tokens/generate.test.mjs",
                 "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.css",
                 "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx"
             ],
@@ -3913,7 +3915,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "9633852ab5d05de1c16cd72f111edc6c569fab4497ba9aed4f9c2a20fe0f4bed"
+                "sha256": "25860630302ace75822f789995fec3d2f93b8caffca529dd2f74722f9c9ee4bf"
             },
             "props": [],
             "stories": [],

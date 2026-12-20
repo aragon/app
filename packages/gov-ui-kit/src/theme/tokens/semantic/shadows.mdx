@@ -17,23 +17,19 @@ import {
 
 <Meta title="Theme/Tokens/Semantic/Shadows" />
 
-{/* Shadow roles in source order. A role named after its job has one segment (`raised-accent`); the deprecated roles
-    are nested by colour and size (`surface.sm`), and their description names the replacement. */}
+{/* Shadow roles in source order, each named after its job (`raised-accent`). */}
 
 export const tones = ['accent', 'success', 'warning', 'critical', 'info'];
 
 export const allShadows = flattenTokens(semanticTokens.semantic.shadow).map((token) => {
     const variable = varOfPath(`semantic.shadow.${token.path}`);
     const name = variable.slice('--'.length);
-    const deprecated = token.path.includes('.');
     return {
         ...token,
         variable,
         className: name,
-        deprecated,
-        replacement: deprecated ? token.description?.match(/use (shadow-[a-z0-9-]+)/)?.[1] : undefined,
         level: name.split('-')[1],
-        tone: deprecated ? undefined : (name.split('-').find((part) => tones.includes(part)) ?? 'neutral'),
+        tone: name.split('-').find((part) => tones.includes(part)) ?? 'neutral',
     };
 });
 
@@ -74,8 +70,6 @@ export const shadowRow = (token) => ({
     source: `semantic.shadow.${token.path}`,
     description: token.description,
     alias: aliasLabelOf(`semantic.shadow.${token.path}`),
-    deprecated: token.deprecated,
-    replacement: token.replacement,
     values: ({ read }) => {
         const { value, fromSource } = read(token.variable);
         // One layer of a stacked shadow per line.
@@ -86,7 +80,7 @@ export const shadowRow = (token) => ({
     footer: ({ mode }) => <ModeAlias axis="theme" mode={mode} path={`semantic.shadow.${token.path}`} />,
 });
 
-export const roles = allShadows.filter(({ deprecated }) => !deprecated);
+export const roles = allShadows;
 
 export const levels = [
     {
@@ -118,8 +112,6 @@ export const levelGroups = [
         rows: roles.filter((token) => !levels.some(({ level }) => level === token.level)).map(shadowRow),
     },
 ];
-
-export const deprecatedRows = allShadows.filter(({ deprecated }) => deprecated).map(shadowRow);
 
 export const Levels = () =>
     levelGroups.map((group) => (
@@ -198,15 +190,3 @@ A page with a raised card and an open dropdown over it, and a modal over its bac
 
 <Levels />
 
-## Deprecated
-
-The first shadow roles were named after their color group and size: surface, accent and the statuses, each in `sm`,
-`default` and `md`, and surface and accent also in `2xl`. They still resolve as aliases of the same primitive as their
-replacement, so nothing breaks. But new code should take the role that is named after the job. This page reads the
-replacement from the description of each token.
-
-<TokenGroup
-    axis="theme"
-    folds={[{ label: 'Deprecated shadow roles', rows: deprecatedRows }]}
-    rows={[]}
-/>
