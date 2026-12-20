@@ -30,7 +30,9 @@ imports `design-system/tokens/app/index.css` from its `layoutRoot.css`; the docs
 
 1. Edit `source/<layer>.tokens.json` (a value), `source/modes/` (a preview value) or `source/<layer>.config.json` (a
    name, the layout).
-2. Run `pnpm tokens:generate` in the kit and review the CSS diff.
+2. Run `pnpm tokens:generate` in the kit and review the CSS diff. The generated CSS carries each token's
+   `$description` as a comment above its variable (a role group's once, above its first part); the preview CSS holds
+   values only. `build.css` drops the comments.
 3. Commit the JSON and the CSS together. A change under `src/` needs a kit changeset.
 
 `pnpm tokens:check` fails when a file on disk is stale and writes nothing. `pnpm test` runs the generator tests
@@ -238,6 +240,9 @@ class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveSpacing: <reaso
   included), every resolved value against the schema of its type; the same for every preview mode.
 - Every token has a CSS name of its own and is placed exactly once; a mode has no token the default theme lacks.
 - Every colour's `hex` agrees with its components.
+- Every token of `semantic`, `typography`, `spacing` and `app.tokens.json` has a `$description` of its own or on its
+  role group (`generate.test.mjs`). Exempt: the primitives, the mode documents and the spacing exceptions whose name
+  spells their value (`gap-related--8-12`, `control-lg--fixed-8`).
 
 ## Representation boundaries
 

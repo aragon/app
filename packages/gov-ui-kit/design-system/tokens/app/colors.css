@@ -4,29 +4,87 @@
  */
 
 @theme {
+    /* Skeleton bars and circles of the app (the kit skeletons take bg-surface-secondary). Component alias of
+       bg-surface-secondary. */
     --guk-bg-surface-secondary-skeleton: var(--color-neutral-200);
+
+    /* Assistant-chat ghost icon button, hover fill. Component alias of bg-surface-hover. */
     --guk-bg-surface-hover-icon-button: var(--color-neutral-100);
+
+    /* Page background of the sidebar layout. Component alias of bg-body. */
     --guk-bg-body-sidebar: var(--color-neutral-25);
+
+    /* Border of a disabled list item: workspace account item, process item. Component alias of
+       border-surface-disabled. */
     --guk-border-surface-disabled-item: var(--color-neutral-100);
+
+    /* Permissions-graph node, hover border. Component alias of border-surface-hover. */
     --guk-border-surface-hover-graph-node: var(--color-primary-300);
+
+    /* Permissions graph: unselected node border, idle edge. Component alias of border-surface-default. */
     --guk-border-surface-default-graph-node: var(--color-neutral-300);
+
+    /* Assistant-chat composer border. Component alias of border-surface-default. */
     --guk-border-surface-default-composer: var(--color-neutral-200);
+
+    /* Gauge voting terminal border while voting. Component alias of border-accent-primary. */
     --guk-border-accent-primary-terminal: var(--color-primary-100);
+
+    /* Primary CTA card border. Component alias of border-accent-primary. */
     --guk-border-accent-primary-cta: var(--color-primary-200);
+
+    /* Active border of a status control: pressed vote option (yes). Component alias of border-success-active. */
     --guk-border-success-active-control: var(--color-success-500);
+
+    /* Border of the failed dispatch-simulation card. Component alias of border-critical-primary. */
     --guk-border-critical-primary-dispatch: var(--color-critical-200);
+
+    /* Border of the assistant chat error box. Component alias of border-critical-primary. */
     --guk-border-critical-primary-chat-error: var(--color-critical-300);
+
+    /* Wizard navigation step label. Component alias of text-surface-default. */
     --guk-text-surface-default-wizard: var(--color-neutral-300);
+
+    /* Faint hint text and list markers: onboarding hint, account and process item meta, chat list markers and
+       composer hint. Component alias of text-surface-tertiary. */
     --guk-text-surface-tertiary-hint: var(--color-neutral-300);
+
+    /* Detail text one step lighter than primary: permissions summary, Safe proposal transaction details, permission
+       chip. Component alias of text-surface-primary. */
     --guk-text-surface-primary-detail: var(--color-neutral-700);
+
+    /* Titles of the permissions-graph detail panels. Component alias of text-surface-primary. */
     --guk-text-surface-primary-panel-title: var(--color-neutral-900);
+
+    /* Selected label kept neutral today: vote option toggle "on", navigation link of the current page. Component
+       alias of text-surface-selected. */
     --guk-text-surface-selected-label: var(--color-neutral-800);
+
+    /* Chat attachment remove button. Component alias of text-surface-default. */
     --guk-text-surface-default-attachment: var(--color-neutral-800);
+
+    /* Assistant-chat ticket card body text. Component alias of text-surface-secondary. */
     --guk-text-surface-secondary-ticket: var(--color-neutral-600);
+
+    /* Critical message text: file-download dialog errors, dispatch simulation detail, chat character counter at its
+       limit. Component alias of text-critical-primary. */
     --guk-text-critical-primary-message: var(--color-critical-600);
+
+    /* Error text of transaction dialogs: dispatch simulation title, Safe transaction errors. Component alias of
+       text-critical-primary. */
     --guk-text-critical-primary-tx-error: var(--color-critical-700);
+
+    /* Chat attachment remove button, hover. Component alias of text-critical-hover. */
     --guk-text-critical-hover-attachment: var(--color-critical-600);
+
+    /* Success status icon of the assistant-chat ticket card. Component alias of icon-success-primary. */
     --guk-icon-success-primary-chat: var(--color-success-600);
+
+    /* Critical status icon of assistant-chat cards (attachment error, ticket failed). Component alias of
+       icon-critical-primary. */
     --guk-icon-critical-primary-chat: var(--color-critical-600);
+
+    /* Icon of the navigation link of the current page. Component alias of icon-accent-selected; the Next v3 sio
+       preview makes it neutral. */
     --guk-icon-surface-selected: var(--color-primary-400);
 }

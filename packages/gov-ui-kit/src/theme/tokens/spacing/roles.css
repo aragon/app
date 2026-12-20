@@ -4,80 +4,143 @@
  */
 
 @theme {
+    /* Use for the padding of a small inline box: a chip that is not a Tag, code, a tooltip, a compact popover menu
+       or an icon wrapper. */
     --guk-space-x-inset-tight: 2px;
     --guk-space-md-x-inset-tight: 2px;
     --guk-space-y-inset-tight: 2px;
     --guk-space-md-y-inset-tight: 2px;
+
+    /* Use for the padding of one item among peers that grows on desktop: data list rows, accordion headers and
+       bodies, selectable cards and definition list rows. */
     --guk-space-x-inset-item: 16px;
     --guk-space-md-x-inset-item: 24px;
     --guk-space-y-inset-item: 12px;
     --guk-space-md-y-inset-item: 20px;
+
+    /* Use for the padding of one item among peers that keeps one size at every width: menu items, list rows inside
+       menus and pickers, and compact rows. */
     --guk-space-x-inset-item-flat: 16px;
     --guk-space-md-x-inset-item-flat: 16px;
     --guk-space-y-inset-item-flat: 12px;
     --guk-space-md-y-inset-item-flat: 12px;
+
+    /* Use for the padding of a standalone surface that grows on desktop: cards, panels, alerts and empty states. A
+       dialog takes inset-dialog. */
     --guk-space-x-inset-surface: 16px;
     --guk-space-md-x-inset-surface: 24px;
     --guk-space-y-inset-surface: 16px;
     --guk-space-md-y-inset-surface: 24px;
+
+    /* Use for the padding of a small standalone surface that keeps one size: popovers, menus, compact cards and
+       boxes. */
     --guk-space-x-inset-surface-flat: 16px;
     --guk-space-md-x-inset-surface-flat: 16px;
     --guk-space-y-inset-surface-flat: 12px;
     --guk-space-md-y-inset-surface-flat: 12px;
+
+    /* Use for the padding of a large panel that keeps one size at every width: aside cards and settings panels. */
     --guk-space-x-inset-surface-wide: 24px;
     --guk-space-md-x-inset-surface-wide: 24px;
     --guk-space-y-inset-surface-wide: 24px;
     --guk-space-md-y-inset-surface-wide: 24px;
+
+    /* Use for the padding of a dialog and its header, body and footer. It is temporary: it has the values of
+       inset-surface and only exists so the spacing previews can give dialogs their own step, and the rename replaces
+       it with a plain inset step (inset-xl). */
     --guk-space-x-inset-dialog: 16px;
     --guk-space-md-x-inset-dialog: 24px;
     --guk-space-y-inset-dialog: 16px;
     --guk-space-md-y-inset-dialog: 24px;
+
+    /* Use for padding that only spaces siblings: a text line or wrapper with no background, border or click target. */
     --guk-space-x-inset-flush: 0px;
     --guk-space-md-x-inset-flush: 0px;
     --guk-space-y-inset-flush: 0px;
     --guk-space-md-y-inset-flush: 0px;
+
+    /* Use between the parts of one element: an icon and its label, title and subtitle lines, a value and its unit,
+       and the items of one inline cluster. */
     --guk-space-gap-tight: 4px;
     --guk-space-md-gap-tight: 4px;
+
+    /* Use between the inline text pieces of one phrase when they are laid out as flex children: a value and its
+       unit, a count and its noun, a label and its status. It is word spacing, not layout. */
     --guk-space-gap-phrase: 4px;
     --guk-space-md-gap-phrase: 4px;
+
+    /* Use between the parts of one item or field: a label and its field, an avatar and its text, an item header and
+       its lines, a field and its action. */
     --guk-space-gap-related: 12px;
     --guk-space-md-gap-related: 12px;
+
+    /* Use between peers that keep one gap at every width: list items, form fields, the buttons of a group, and a
+       card's title row and its content. */
     --guk-space-gap-group: 16px;
     --guk-space-md-gap-group: 16px;
+
+    /* Use between peers that should space out more on desktop: card grids, page-level lists and form sections inside
+       a page. */
     --guk-space-gap-group-stepped: 16px;
     --guk-space-md-gap-group-stepped: 24px;
+
+    /* Use between the sections of a dialog, an aside or a wizard step. */
     --guk-space-gap-section: 24px;
     --guk-space-md-gap-section: 24px;
+
+    /* Use between the main sections of a page and its large blocks. */
     --guk-space-gap-section-wide: 40px;
     --guk-space-md-gap-section-wide: 40px;
+
+    /* Use in the navigation for the padding of a navigation link, a nav group label, and the account and workspace
+       pickers in the sidebar. */
     --guk-space-x-inset-nav-item: 16px;
     --guk-space-md-x-inset-nav-item: 16px;
     --guk-space-y-inset-nav-item: 12px;
     --guk-space-md-y-inset-nav-item: 12px;
+
+    /* Use in the navigation for the padding of the top and mobile header bars and the mobile nav menu. */
     --guk-space-x-inset-nav-bar: 16px;
     --guk-space-md-x-inset-nav-bar: 24px;
     --guk-space-y-inset-nav-bar: 12px;
     --guk-space-md-y-inset-nav-bar: 20px;
+
+    /* Use in the navigation between the parts of one nav element, like an icon and its label or the links of one
+       group. */
     --guk-space-gap-nav-tight: 4px;
     --guk-space-md-gap-nav-tight: 4px;
+
+    /* Use in the navigation between the parts of one nav block, like header bar items, footer lines and sidebar
+       header rows. */
     --guk-space-gap-nav-related: 8px;
     --guk-space-md-gap-nav-related: 8px;
+
+    /* Use in the navigation between the nav groups and blocks of the sidebar. */
     --guk-space-gap-nav-group: 16px;
     --guk-space-md-gap-nav-group: 16px;
+
+    /* Use in the navigation between the top-level parts of the sidebar: the header, the links and the footer. */
     --guk-space-gap-nav-section: 24px;
     --guk-space-md-gap-nav-section: 24px;
+
+    /* Use for a small control: the sm Button, icon buttons, and toggle group buttons on phones. */
     --guk-space-height-control-sm: 32px;
     --guk-space-md-height-control-sm: 32px;
     --guk-space-x-control-sm: 8px;
     --guk-space-md-x-control-sm: 8px;
     --guk-space-gap-control-sm: 2px;
     --guk-space-md-gap-control-sm: 2px;
+
+    /* Use for a default control: the md Button, the icon-only Button, and toggle group buttons from md up. */
     --guk-space-height-control-md: 40px;
     --guk-space-md-height-control-md: 40px;
     --guk-space-x-control-md: 12px;
     --guk-space-md-x-control-md: 12px;
     --guk-space-gap-control-md: 4px;
     --guk-space-md-gap-control-md: 4px;
+
+    /* Use for a large control and every text field: the lg Button, InputContainer, selects and the block padding of
+       tab triggers. */
     --guk-space-height-control-lg: 48px;
     --guk-space-md-height-control-lg: 48px;
     --guk-space-x-control-lg: 16px;
@@ -86,16 +149,26 @@
     --guk-space-md-y-control-lg: 12px;
     --guk-space-gap-control-lg: 4px;
     --guk-space-md-gap-control-lg: 4px;
+
+    /* Use for Tag and badge pills, which are not click targets. */
     --guk-space-height-tag: 20px;
     --guk-space-md-height-tag: 24px;
     --guk-space-x-tag: 6px;
     --guk-space-md-x-tag: 8px;
+
+    /* Use for the inline padding of the label inside a Button. */
     --guk-space-x-control-label: 4px;
     --guk-space-md-x-control-label: 4px;
+
+    /* Use for the block padding of a click target laid out as an item that grows on desktop: accordion headers, data
+       list action rows and choice cards. */
     --guk-space-y-control-item: 12px;
     --guk-space-md-y-control-item: 20px;
+
+    /* Use for the block padding of a click target laid out as an item that keeps one size: menu items and options. */
     --guk-space-y-control-item-flat: 12px;
     --guk-space-md-y-control-item-flat: 12px;
+
     --guk-space-y-control-item--12-16: 12px;
     --guk-space-md-y-control-item--12-16: 16px;
     --guk-space-y-control-lg--fixed-8: 8px;

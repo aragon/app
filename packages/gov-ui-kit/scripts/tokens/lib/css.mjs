@@ -41,8 +41,28 @@ const createNameOf = (cssNames) => {
     };
 };
 
-const indent = (text) => text.replace(/^(?=.)/gm, '    ');
+const INDENT = '    ';
+const indent = (text) => text.replace(/^(?=.)/gm, INDENT);
 const block = ([selector, lines]) => `${selector} {\n${indent(lines.join('\n'))}\n}`;
+
+// The generated files keep the kit's 120 columns; a comment sits inside one block, so it is indented once.
+const COMMENT_WIDTH = 120 - INDENT.length;
+
+// `text` as a CSS comment: `/* text */` on one line when it fits, else wrapped at spaces, its continuation lines
+// aligned with the text of the first.
+const comment = (text) => {
+    assert(!text.includes('*/') && !text.includes('\n'), `A description cannot end a comment or break a line: ${text}`);
+    const lines = [];
+    let line = '/*';
+    for (const word of text.split(' ')) {
+        if (line.length > 2 && line.length + word.length + 1 > COMMENT_WIDTH - ' */'.length) {
+            lines.push(line);
+            line = '  ';
+        }
+        line += ` ${word}`;
+    }
+    return [...lines, `${line} */`];
+};
 
 // Kit-relative path -> generated text. `layers`: layer name -> its config. `documentPaths`: a source file -> the token
 // paths it defines. `modeTokens`: the documents of a mode -> the tokens with those documents merged over `tokens`.
@@ -69,26 +89,54 @@ export const renderCss = ({ tokens, layers, documentPaths, modeTokens }) => {
         const own = documentPaths(`${layer}.tokens.json`);
         variables[layer] = {};
         // A line ending in `;` is CSS; any other line is a token path of the layer's document: that token, or every
-        // token under that group.
-        const renderLine = (line) => {
-            if (line.endsWith(';')) {
-                return [line];
+        // token under that group. A token's description is a comment above it; a description that a role group gives
+        // its parts sits once, above the first of them. Preview files stay values only.
+        const renderLines = (lines) => {
+            let previousOwner;
+            let previousCommented = false;
+            const out = [];
+            for (const line of lines) {
+                if (line.endsWith(';')) {
+                    if (previousCommented) {
+                        out.push('');
+                    }
+                    out.push(line);
+                    previousOwner = undefined;
+                    previousCommented = false;
+                    continue;
+                }
+                const paths = own.filter((path) => path === line || path.startsWith(`${line}.`));
+                assert(paths.length > 0, `${layer}.config.json: no token at or under ${line}`);
+                for (const path of paths) {
+                    const name = varOf(path);
+                    assert(placed.get(name) !== path, `${layer}.config.json: token ${path} is placed twice`);
+                    assert(!placed.has(name), `${path} and ${placed.get(name)} share the CSS name ${name}`);
+                    placed.set(name, path);
+                    variables[layer][name] = path;
+                    const token = tokens.get(path);
+                    // The token, or the role group whose description it shares.
+                    const owner = token.describedBy ?? path;
+                    if (owner !== previousOwner) {
+                        const commented = token.description !== undefined;
+                        // A blank line sets a commented token or role group apart from what comes before and after.
+                        if ((commented || previousCommented) && out.length > 0) {
+                            out.push('');
+                        }
+                        if (commented) {
+                            out.push(...comment(token.description));
+                        }
+                        previousCommented = commented;
+                    }
+                    out.push(declaration(name, token, varOf));
+                    previousOwner = owner;
+                }
             }
-            const paths = own.filter((path) => path === line || path.startsWith(`${line}.`));
-            assert(paths.length > 0, `${layer}.config.json: no token at or under ${line}`);
-            return paths.map((path) => {
-                const name = varOf(path);
-                assert(placed.get(name) !== path, `${layer}.config.json: token ${path} is placed twice`);
-                assert(!placed.has(name), `${path} and ${placed.get(name)} share the CSS name ${name}`);
-                placed.set(name, path);
-                variables[layer][name] = path;
-                return declaration(name, tokens.get(path), varOf);
-            });
+            return out;
         };
         const texts = Object.entries(config.files).map(([file, blocks]) => [
             file,
             Object.entries(blocks)
-                .map(([selector, lines]) => block([selector, lines.flatMap(renderLine)]))
+                .map(([selector, lines]) => block([selector, renderLines(lines)]))
                 .join('\n\n'),
         ]);
         writeDir(config.dir ?? `${THEME_DIR}/${layer}`, texts, [`${layer}.tokens.json`, `${layer}.config.json`]);

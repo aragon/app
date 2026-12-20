@@ -4,241 +4,758 @@
  */
 
 @theme {
+    /* Use for the main surface: cards, dialogs, dropdowns, popovers and list items. */
     --guk-bg-surface-primary: var(--color-neutral-0);
+
+    /* Use for a quieter fill inside a surface: skeleton bars, neutral avatar and icon wells, input field addons and
+       code blocks. */
     --guk-bg-surface-secondary: var(--color-neutral-50);
+
+    /* Use for the neutral Tag, the track of the Progress bar and thin divider lines. */
     --guk-bg-surface-tertiary: var(--color-neutral-100);
+
+    /* Use for the fill of the neutral Progress bar and its marker line. */
     --guk-bg-surface-primary-inverse: var(--color-neutral-400);
+
+    /* Use for the text cursor (caret) in input fields. */
     --guk-bg-surface-secondary-inverse: var(--color-neutral-500);
+
+    /* Use for the dark fill of the neutral Tooltip, with text-surface-inverse on top. */
     --guk-bg-surface-tertiary-inverse: var(--color-neutral-800);
+
+    /* Use for the fill of a neutral control at rest: the tertiary Button, input fields, switches, toggles, checkbox
+       cards and data list items. */
     --guk-bg-surface-default: var(--color-neutral-0);
+
+    /* Use for the hover fill of a neutral control: the tertiary Button, dropdown items and navigation links. */
     --guk-bg-surface-hover: var(--color-neutral-50);
+
+    /* Use for the pressed fill of a neutral control: the tertiary and ghost Button and data list action items. */
     --guk-bg-surface-active: var(--color-neutral-0);
+
+    /* Use for the fill of a selected item: the selected dropdown item and the current navigation link. */
     --guk-bg-surface-selected: var(--color-neutral-50);
+
+    /* Use for the fill of a disabled control: Button, input fields, switches, toggles, accordion headers and option
+       cards. */
     --guk-bg-surface-disabled: var(--color-neutral-100);
+
+    /* Meant for the hover fill of a control on a dark (inverse) surface. Not used yet. */
     --guk-bg-surface-hover-inverse: var(--color-neutral-0);
+
+    /* Meant for the fill of a disabled control on a dark (inverse) surface. Not used yet. */
     --guk-bg-surface-disabled-inverse: var(--color-neutral-0);
+
+    /* A fully transparent fill, for a control that needs no background. Not used yet. */
     --guk-bg-surface-transparent: rgba(255, 255, 255, 0);
+
+    /* Meant for the resting fill of a see-through item that tints whatever is under it. Not used yet. */
     --guk-bg-surface-transparent-default: rgba(255, 255, 255, 0.01);
+
+    /* Use for the hover tint of a see-through item: the secondary data list item and the neutral data list action
+       item. */
     --guk-bg-surface-transparent-hover: rgba(50, 63, 75, 0.04);
+
+    /* Use for the pressed tint of the neutral data list action item. */
     --guk-bg-surface-transparent-active: rgba(50, 63, 75, 0.08);
+
+    /* Meant for the fill of a selected see-through item. Not used yet. */
     --guk-bg-surface-transparent-selected: var(--color-neutral-0);
+
+    /* Use for the hover fill of the ghost Button. It stays white, because bg-surface-hover is the same color as the
+       page background. */
     --guk-bg-surface-ghost-hover: var(--color-neutral-0);
+
+    /* Use for the pressed fill of custom pressables that are not a Button: the dialog close button, the wallet
+       button and the navigation and workspace selectors. Follows bg-surface-active. */
     --guk-bg-surface-active-control: var(--color-neutral-50);
+
+    /* Use for the placeholder and loading disc of an avatar. Follows bg-surface-tertiary. */
     --guk-bg-surface-tertiary-avatar: var(--color-neutral-200);
+
+    /* Use for a hover fill that lifts a gray or see-through part to white: the icon well of a data list action item
+       (on hover or focus) and the chat attachment buttons. Follows bg-surface-hover. */
     --guk-bg-surface-hover-lift: var(--color-neutral-0);
+
+    /* Use for the pressed tint of the secondary data list item. Follows bg-surface-transparent-active. */
     --guk-bg-surface-transparent-active-item: rgba(123, 135, 148, 0.08);
+
+    /* Use for a strong accent fill that carries white text or icons: the primary Progress bar, the DAO avatar
+       fallback and chart fills. */
     --guk-bg-accent-solid: var(--color-primary-400);
+
+    /* Use for a light accent tint: the primary Tag, the primary AvatarIcon and the primary data list action item. */
     --guk-bg-accent-subtle: var(--color-primary-50);
+
+    /* Use for the fill of the primary Button. */
     --guk-bg-accent-default: var(--color-primary-400);
+
+    /* Use for the hover fill of the primary Button. */
     --guk-bg-accent-hover: var(--color-primary-500);
+
+    /* Use for the pressed fill of the primary Button. */
     --guk-bg-accent-active: var(--color-primary-800);
+
+    /* Use for the fill of the secondary Button, which is white with accent text. */
     --guk-bg-accent-default-inverse: var(--color-neutral-0);
+
+    /* Use for the hover fill of the secondary Button. */
     --guk-bg-accent-hover-inverse: var(--color-primary-50);
+
+    /* Use for the pressed fill of the secondary Button. */
     --guk-bg-accent-active-inverse: var(--color-neutral-0);
+
+    /* Meant for the resting fill of a see-through accent item. Not used yet. */
     --guk-bg-accent-transparent-default: rgba(196, 215, 255, 0.01);
+
+    /* Use for the hover tint of the primary data list action item. */
     --guk-bg-accent-transparent-hover: rgba(49, 100, 250, 0.04);
+
+    /* Use for the pressed tint of the primary data list action item. */
     --guk-bg-accent-transparent-active: rgba(49, 100, 250, 0.08);
+
+    /* Use for the primary ping dot (ping dots always take a bg-*-solid color). Follows bg-accent-solid. */
     --guk-bg-accent-solid-ping: var(--color-primary-500);
+
+    /* Use for the page background behind every surface. The gradient-body-to-b fade uses it too. */
     --guk-bg-body: var(--color-neutral-50);
+
+    /* Use for brand areas that are not actions: the landing and explore page heroes and the explore navigation. */
     --guk-bg-brand-solid: var(--color-primary-400);
+
+    /* Meant for a light brand tint behind brand content. Not used yet. */
     --guk-bg-brand-subtle: var(--color-primary-50);
+
+    /* Use for a light success tint behind success content, like the success AvatarIcon. */
     --guk-bg-success-subtle: var(--color-success-100);
+
+    /* Meant for a second success fill on top of the subtle one; today it is the same color. Not used yet. */
     --guk-bg-success-secondary: var(--color-success-100);
+
+    /* Use for a strong success fill, like the success ping dot. */
     --guk-bg-success-solid: var(--color-success-500);
+
+    /* Use for the fill of the success Button. */
     --guk-bg-success-default: var(--color-success-100);
+
+    /* Use for the hover fill of the success Button. */
     --guk-bg-success-hover: var(--color-success-100);
+
+    /* Use for the pressed fill of the success Button. */
     --guk-bg-success-active: var(--color-neutral-0);
+
+    /* Use for the fill of the success Tag. Follows bg-success-subtle. */
     --guk-bg-success-subtle-tag: var(--color-success-200);
+
+    /* Use for the bar of the success Progress. Follows bg-success-solid. */
     --guk-bg-success-solid-progress: var(--color-success-400);
+
+    /* Use for the bubble and arrow of the success Tooltip. Follows bg-success-solid. */
     --guk-bg-success-solid-tooltip: var(--color-success-300);
+
+    /* Use for a light warning tint behind warning content: the warning AvatarIcon, a warning input field addon and
+       warning banners. */
     --guk-bg-warning-subtle: var(--color-warning-100);
+
+    /* Meant for a second warning fill on top of the subtle one; today it is the same color. Not used yet. */
     --guk-bg-warning-secondary: var(--color-warning-100);
+
+    /* Use for a strong warning fill, like the warning ping dot. */
     --guk-bg-warning-solid: var(--color-warning-500);
+
+    /* Use for the fill of the warning Button. */
     --guk-bg-warning-default: var(--color-warning-100);
+
+    /* Use for the hover fill of the warning Button. */
     --guk-bg-warning-hover: var(--color-warning-100);
+
+    /* Use for the pressed fill of the warning Button. */
     --guk-bg-warning-active: var(--color-neutral-0);
+
+    /* Use for the fill of the warning Tag. Follows bg-warning-subtle. */
     --guk-bg-warning-subtle-tag: var(--color-warning-200);
+
+    /* Use for the bubble and arrow of the warning Tooltip. Follows bg-warning-solid. */
     --guk-bg-warning-solid-tooltip: var(--color-warning-300);
+
+    /* Use for a light critical tint behind critical content: the critical AvatarIcon, a critical input field addon
+       and error notices. */
     --guk-bg-critical-subtle: var(--color-critical-100);
+
+    /* Meant for a second critical fill on top of the subtle one; today it is the same color. Not used yet. */
     --guk-bg-critical-secondary: var(--color-critical-100);
+
+    /* Use for a strong critical fill: the critical ping dot and the critical Progress bar. */
     --guk-bg-critical-solid: var(--color-critical-500);
+
+    /* Use for the fill of the critical Button. */
     --guk-bg-critical-default: var(--color-critical-100);
+
+    /* Use for the hover fill of the critical Button. */
     --guk-bg-critical-hover: var(--color-critical-100);
+
+    /* Use for the pressed fill of the critical Button. */
     --guk-bg-critical-active: var(--color-neutral-0);
+
+    /* Use for the fill of the critical Tag. Follows bg-critical-subtle. */
     --guk-bg-critical-subtle-tag: var(--color-critical-200);
+
+    /* Use for a light info tint behind info content, like the info AvatarIcon. */
     --guk-bg-info-subtle: var(--color-info-100);
+
+    /* Meant for a second info fill on top of the subtle one; today it is the same color. Not used yet. */
     --guk-bg-info-secondary: var(--color-info-100);
+
+    /* Use for a strong info fill, like the info ping dot. */
     --guk-bg-info-solid: var(--color-info-500);
+
+    /* Use for the fill of the info Tag. Follows bg-info-subtle. */
     --guk-bg-info-subtle-tag: var(--color-info-200);
+
+    /* Use for the bubble and arrow of the info Tooltip. Follows bg-info-solid. */
     --guk-bg-info-solid-tooltip: var(--color-info-300);
+
+    /* Use for a quiet outline: the input field addon, the transaction summary card and nested fields of decoded
+       actions. */
     --guk-border-surface-primary: var(--color-neutral-100);
+
+    /* Use for the outline of cards, dialogs and dropdowns, and for dividers inside a surface like tab lists and
+       definition list rows. */
     --guk-border-surface-secondary: var(--color-neutral-100);
+
+    /* Use for the border of a control at rest: input fields, option cards, data list items, toggles, the tertiary
+       Button and the neutral Spinner track. */
     --guk-border-surface-default: var(--color-neutral-100);
+
+    /* Use for the hover border of a control: input fields, option cards, data list items, toggles and the tertiary
+       Button. */
     --guk-border-surface-hover: var(--color-neutral-200);
+
+    /* Use for the pressed border of the tertiary Button and the accordion item. */
     --guk-border-surface-active: var(--color-neutral-400);
+
+    /* Use for the border of a disabled control: input fields, option cards, switches and accordion items. */
     --guk-border-surface-disabled: var(--color-neutral-200);
+
+    /* Use for the border of a selected control: a checked option card, a checked Switch, a Toggle that is on and the
+       selected tab. */
     --guk-border-surface-selected: var(--color-primary-400);
+
+    /* Use for the border of a disabled Button. The Button draws a 1px border in its fill color, because a
+       transparent border does not look the same at the rounded corners. */
     --guk-border-surface-fill-disabled: var(--guk-bg-surface-disabled);
+
+    /* Use for the border of an open dropdown trigger: DropdownContainer gives it to its tertiary or critical Button
+       while the menu is open. The class has to sort after border-surface-default to win over the Button's own border
+       (Tailwind orders utilities of the same property by name), but hover and active still win. */
     --guk-border-surface-open: var(--color-neutral-300);
+
+    /* Use for the border of an open accordion item. Follows border-surface-active. */
     --guk-border-surface-active-accordion: var(--color-neutral-200);
+
+    /* Use for the pressed border of pressable cards: the data list item and the address panel of an asset transfer.
+       Follows border-surface-active. */
     --guk-border-surface-active-card: var(--color-neutral-300);
+
+    /* Use for the pressed border of small custom controls: the dialog close button and the navigation menu trigger.
+       Follows border-surface-active. */
     --guk-border-surface-active-control: var(--color-neutral-200);
+
+    /* Use for the border of a checkbox or radio card that is checked and disabled. Follows border-surface-disabled. */
     --guk-border-surface-disabled-card: var(--color-neutral-300);
+
+    /* Use for the border of a disabled toggle: the kit Toggle and the vote option toggle. Follows
+       border-surface-disabled. */
     --guk-border-surface-disabled-toggle: var(--color-neutral-100);
+
+    /* Use for the border of the Switch track. Follows border-surface-default. */
     --guk-border-surface-default-switch: var(--color-neutral-200);
+
+    /* Use for the hover underline of an underlined tab, drawn as a box shadow. Follows border-surface-hover. */
     --guk-border-surface-hover-tab: var(--color-neutral-800);
+
+    /* Use for the underline of the selected tab, drawn as a box shadow. Follows border-surface-selected. */
     --guk-border-surface-selected-tab: var(--color-primary-400);
+
+    /* Use for the borders of static panels and dividers: the permissions graph panels and their skeleton, the rule
+       under docs titles and chat blockquotes. Follows border-surface-secondary. */
     --guk-border-surface-secondary-panel: var(--color-neutral-200);
+
+    /* Meant for an accent outline on a light surface. Not used yet. */
     --guk-border-accent-primary: var(--color-primary-300);
+
+    /* Use for the track of the inverted Spinner, the one inside the primary Button. */
     --guk-border-accent-primary-inverse: var(--color-primary-300);
+
+    /* Use for the moving part of the primary Spinner, and for strong accent outlines and chart lines. */
     --guk-border-accent-secondary: var(--color-primary-400);
+
+    /* Use for the moving part of the inverted Spinner, the one inside the primary Button. */
     --guk-border-accent-secondary-inverse: var(--color-neutral-0);
+
+    /* Use for the border of the secondary Button and the track of the primary Spinner. */
     --guk-border-accent-default: var(--color-primary-100);
+
+    /* Use for the hover border of the secondary Button. */
     --guk-border-accent-hover: var(--color-primary-200);
+
+    /* Use for the pressed border of the secondary Button, and for the border of a focused input field or data list
+       filter. */
     --guk-border-accent-active: var(--color-primary-400);
+
+    /* Use for the border of the primary Button. The Button draws a 1px border in its fill color, because a
+       transparent border does not look the same at the rounded corners. */
     --guk-border-accent-fill: var(--guk-bg-accent-default);
+
+    /* Use for the hover border of the primary Button. The Button draws a 1px border in its fill color, because a
+       transparent border does not look the same at the rounded corners. */
     --guk-border-accent-fill-hover: var(--guk-bg-accent-hover);
+
+    /* Use for the pressed border of the primary Button. The Button draws a 1px border in its fill color, because a
+       transparent border does not look the same at the rounded corners. */
     --guk-border-accent-fill-active: var(--guk-bg-accent-active);
+
+    /* Use for the border of the success AlertCard. */
     --guk-border-success-primary: var(--color-success-400);
+
+    /* Use for the moving part of the success Spinner. */
     --guk-border-success-secondary: var(--color-success-800);
+
+    /* Use for the border of the success Button and the track of the success Spinner. */
     --guk-border-success-default: var(--color-success-300);
+
+    /* Use for the hover border of the success Button. */
     --guk-border-success-hover: var(--color-success-500);
+
+    /* Use for the pressed border of the success Button. */
     --guk-border-success-active: var(--color-success-600);
+
+    /* Use for the border of the warning AlertCard. */
     --guk-border-warning-primary: var(--color-warning-400);
+
+    /* Use for the moving part of the warning Spinner. */
     --guk-border-warning-secondary: var(--color-warning-800);
+
+    /* Use for the border of the warning Button and the dashed border of a warning file avatar input. */
     --guk-border-warning-default: var(--color-warning-300);
+
+    /* Use for the hover border of the warning Button. */
     --guk-border-warning-hover: var(--color-warning-500);
+
+    /* Use for the pressed border of the warning Button, and for the border of a focused warning input field. */
     --guk-border-warning-active: var(--color-warning-600);
+
+    /* Use for the border of a warning input field. Follows border-warning-default. */
     --guk-border-warning-default-input: var(--color-warning-500);
+
+    /* Use for the hover border of a warning input field. Follows border-warning-hover. */
     --guk-border-warning-hover-input: var(--color-warning-600);
+
+    /* Use for the hover border of the warning file avatar drop zone. Follows border-warning-hover. */
     --guk-border-warning-hover-file-avatar: var(--color-warning-400);
+
+    /* Use for the border of a warning input field that is focused and hovered. Follows border-warning-active. */
     --guk-border-warning-active-control: var(--color-warning-500);
+
+    /* Use for the border of a warning input field addon. Follows border-warning-primary. */
     --guk-border-warning-primary-input: var(--color-warning-600);
+
+    /* Use for the track of the warning Spinner. Follows border-warning-primary. */
     --guk-border-warning-primary-spinner: var(--color-warning-300);
+
+    /* Use for the border of the critical AlertCard, and of a chat attachment with an error. */
     --guk-border-critical-primary: var(--color-critical-400);
+
+    /* Use for the moving part of the critical Spinner. */
     --guk-border-critical-secondary: var(--color-critical-800);
+
+    /* Use for the border of the critical Button. */
     --guk-border-critical-default: var(--color-critical-300);
+
+    /* Use for the hover border of the critical Button. */
     --guk-border-critical-hover: var(--color-critical-500);
+
+    /* Use for the pressed border of the critical Button, and for the border of a focused critical input field. */
     --guk-border-critical-active: var(--color-critical-600);
+
+    /* Use for the border of a critical input field and file avatar drop zone. Follows border-critical-default. */
     --guk-border-critical-default-input: var(--color-critical-500);
+
+    /* Use for the hover border of a critical input field and file avatar drop zone. Follows border-critical-hover. */
     --guk-border-critical-hover-input: var(--color-critical-600);
+
+    /* Use for the border of a critical input field that is focused and hovered, and of a pressed "No" vote option.
+       Follows border-critical-active. */
     --guk-border-critical-active-control: var(--color-critical-500);
+
+    /* Use for the border of a critical input field addon. Follows border-critical-primary. */
     --guk-border-critical-primary-input: var(--color-critical-600);
+
+    /* Use for the track of the critical Spinner. Follows border-critical-primary. */
     --guk-border-critical-primary-spinner: var(--color-critical-300);
+
+    /* Use for the border of the info AlertCard. */
     --guk-border-info-primary: var(--color-info-400);
+
+    /* Use for the main text: body text, titles, values and labels. */
     --guk-text-surface-primary: var(--color-neutral-800);
+
+    /* Use for supporting text: descriptions, secondary lines and less important values. */
     --guk-text-surface-secondary: var(--color-neutral-500);
+
+    /* Use for meta text that people read last: captions, timestamps, counts and hints. */
     --guk-text-surface-tertiary: var(--color-neutral-400);
+
+    /* Use for the placeholder of an empty input field or text area. */
     --guk-text-surface-placeholder: var(--color-neutral-300);
+
+    /* Use for text on a dark (inverse) fill, like the neutral Tooltip. */
     --guk-text-surface-inverse: var(--color-neutral-50);
+
+    /* Use for the label of a neutral control at rest: the tertiary Button, checkbox and radio labels, dropdown items
+       and toggles. */
     --guk-text-surface-default: var(--color-neutral-500);
+
+    /* Use for the hover label of the tertiary Button. */
     --guk-text-surface-hover: var(--color-neutral-500);
+
+    /* Use for the label of a pressed or current neutral control: the pressed tertiary Button, the selected dropdown
+       item and the active tab. */
     --guk-text-surface-active: var(--color-neutral-800);
+
+    /* Use for the label of a Toggle that is on. */
     --guk-text-surface-selected: var(--color-primary-400);
+
+    /* Use for the label of a disabled control: Button, Link, checkbox, radio, switch, toggle, tab and dropdown item. */
     --guk-text-surface-disabled: var(--color-neutral-300);
+
+    /* Use for a label that darkens on hover or keyboard highlight: dropdown items, checkboxes, radios, autocomplete
+       items and the chat icon buttons. Follows text-surface-hover. */
     --guk-text-surface-hover-label: var(--color-neutral-800);
+
+    /* Use for accent text that should catch the eye: the primary Tag, counts in the data list filter and the active
+       voting status. */
     --guk-text-accent-primary: var(--color-primary-400);
+
+    /* Meant for dark accent text on a light accent tint. Not used yet. */
     --guk-text-accent-secondary: var(--color-primary-900);
+
+    /* Use for the label of the secondary and ghost Button. */
     --guk-text-accent-default: var(--color-primary-400);
+
+    /* Use for the hover label of the secondary and ghost Button. */
     --guk-text-accent-hover: var(--color-primary-400);
+
+    /* Use for the pressed label of the ghost Button. */
     --guk-text-accent-active: var(--color-primary-600);
+
+    /* Use for text on an accent or brand fill: the primary Button label and the letters of the DAO avatar fallback. */
     --guk-text-accent-inverse: var(--color-neutral-0);
+
+    /* Use for near-white text on the brand fill: the explore hero subtitle and the docs banner links. Follows
+       text-accent-inverse. */
     --guk-text-accent-inverse-brand: var(--color-primary-50);
+
+    /* Use for the pressed label of the secondary Button. Follows text-accent-active. */
     --guk-text-accent-active-secondary-button: var(--color-primary-400);
+
+    /* Use for success text: AlertCard and AlertInline messages, the success Tag and positive voting and simulation
+       results. */
     --guk-text-success-primary: var(--color-success-800);
+
+    /* Use for the text of the success Tooltip, on its solid success fill. */
     --guk-text-success-secondary: var(--color-success-900);
+
+    /* Use for the label of the success Button. */
     --guk-text-success-default: var(--color-success-800);
+
+    /* Use for the hover label of the success Button. */
     --guk-text-success-hover: var(--color-success-800);
+
+    /* Use for the pressed label of the success Button. */
     --guk-text-success-active: var(--color-success-800);
+
+    /* Use for the title of a success DialogAlert. Follows text-success-primary. */
     --guk-text-success-primary-title: var(--color-success-600);
+
+    /* Use for warning text: AlertCard and AlertInline messages, the warning Tag and address warnings. */
     --guk-text-warning-primary: var(--color-warning-800);
+
+    /* Use for the text of the warning Tooltip, on its solid warning fill. */
     --guk-text-warning-secondary: var(--color-warning-900);
+
+    /* Use for the label of the warning Button. */
     --guk-text-warning-default: var(--color-warning-800);
+
+    /* Use for the hover label of the warning Button. */
     --guk-text-warning-hover: var(--color-warning-800);
+
+    /* Use for the pressed label of the warning Button. */
     --guk-text-warning-active: var(--color-warning-800);
+
+    /* Use for the title of a warning DialogAlert. Follows text-warning-primary. */
     --guk-text-warning-primary-title: var(--color-warning-600);
+
+    /* Use for the label of a warning input field addon. Follows text-warning-primary. */
     --guk-text-warning-primary-input: var(--color-warning-600);
+
+    /* Use for critical text: AlertCard and AlertInline messages, the critical Tag and failed or rejected results. */
     --guk-text-critical-primary: var(--color-critical-800);
+
+    /* Use for the text of the critical Tooltip, on its solid critical fill. */
     --guk-text-critical-secondary: var(--color-critical-900);
+
+    /* Use for the label of the critical Button, and for the to-do count badge in the app navigation. */
     --guk-text-critical-default: var(--color-critical-800);
+
+    /* Use for the hover label of the critical Button. */
     --guk-text-critical-hover: var(--color-critical-800);
+
+    /* Use for the pressed label of the critical Button. */
     --guk-text-critical-active: var(--color-critical-800);
+
+    /* Use for the title of a critical DialogAlert. Follows text-critical-primary. */
     --guk-text-critical-primary-title: var(--color-critical-600);
+
+    /* Use for the label of a critical input field addon. Follows text-critical-primary. */
     --guk-text-critical-primary-input: var(--color-critical-600);
+
+    /* Use for info text: AlertCard and AlertInline messages, the info Tag and the active proposal status. */
     --guk-text-info-primary: var(--color-info-800);
+
+    /* Use for the text of the info Tooltip, on its solid info fill. */
     --guk-text-info-secondary: var(--color-info-900);
+
+    /* Use for the title of an info DialogAlert. Follows text-info-primary. */
     --guk-text-info-primary-title: var(--color-info-600);
+
+    /* Use for links in running text: the Link component, links in Markdown and the Collapsible toggle. */
     --guk-text-link-default: var(--color-primary-400);
+
+    /* Use for the hover color of links in running text. */
     --guk-text-link-hover: var(--color-primary-500);
+
+    /* Use for the pressed color of links in running text. */
     --guk-text-link-active: var(--color-primary-700);
+
+    /* Use for neutral links: the secondary Link, tabs, navigation links and footer links. */
     --guk-text-link-secondary-default: var(--color-neutral-500);
+
+    /* Use for the hover color of the secondary Link. */
     --guk-text-link-secondary-hover: var(--color-neutral-600);
+
+    /* Use for the pressed color of neutral links: the secondary Link and navigation links. */
     --guk-text-link-secondary-active: var(--color-neutral-800);
+
+    /* Use for the hover label of inline text actions that look like links: the Collapsible toggle, the "Max" button
+       of the asset input and the Safe app link. Follows text-link-hover. */
     --guk-text-link-hover-action: var(--color-primary-600);
+
+    /* Use for the pressed label of the Collapsible toggle. Follows text-link-active. */
     --guk-text-link-active-action: var(--color-primary-800);
+
+    /* Use for the hover label of tabs, navigation links and footer links. Follows text-link-secondary-hover. */
     --guk-text-link-secondary-hover-nav: var(--color-neutral-800);
+
+    /* Use for neutral icons that should read clearly: the neutral AvatarIcon, input field addon icons and the empty
+       box of a checkbox card. */
     --guk-icon-surface-primary: var(--color-neutral-400);
+
+    /* Use for low-emphasis icons: the Switch thumb, the arrow between an address pair and the icons of the network
+       input in the app. */
     --guk-icon-surface-secondary: var(--color-neutral-300);
+
+    /* Use for icons in a neutral control at rest: the tertiary Button, an unchecked radio, dropdown items and the
+       clear icon of the data list filter. */
     --guk-icon-surface-default: var(--color-neutral-300);
+
+    /* Use for the hover icon of the tertiary Button and navigation links. */
     --guk-icon-surface-hover: var(--color-neutral-500);
+
+    /* Use for the pressed icon of the tertiary Button and navigation links. */
     --guk-icon-surface-active: var(--color-neutral-500);
+
+    /* Use for the icon of a disabled control: Button, input fields, checkboxes and radios. */
     --guk-icon-surface-disabled: var(--color-neutral-300);
+
+    /* Use for the chevron of a disabled accordion item. Follows icon-surface-disabled. */
     --guk-icon-surface-disabled-accordion: var(--color-neutral-100);
+
+    /* Use for the static icon of list items: the neutral data list action item, the Safe pending transaction item
+       and chat attachments. Follows icon-surface-primary. */
     --guk-icon-surface-primary-item: var(--color-neutral-500);
+
+    /* Use for the resting icon of form controls: the unchecked checkbox, the add icon of the file avatar input and
+       the search icon. Follows icon-surface-default. */
     --guk-icon-surface-default-control: var(--color-neutral-400);
+
+    /* Use for the hover icon of the file avatar input. Follows icon-surface-hover. */
     --guk-icon-surface-hover-control: var(--color-neutral-600);
+
+    /* Use for the icon of the search input and tabs when they are focused or pressed. Follows icon-surface-active. */
     --guk-icon-surface-active-control: var(--color-neutral-600);
+
+    /* Use for the disabled icon of the file avatar input and tabs, and for the thumb of a disabled Switch. Follows
+       icon-surface-disabled. */
     --guk-icon-surface-disabled-control: var(--color-neutral-200);
+
+    /* Use for the icon of a tab trigger. Follows icon-surface-default. */
     --guk-icon-surface-default-tab: var(--color-neutral-500);
+
+    /* Use for the hover icon of a tab trigger. Follows icon-surface-hover. */
     --guk-icon-surface-hover-tab: var(--color-neutral-300);
+
+    /* Use for the clear icon of the search input. Follows icon-surface-default. */
     --guk-icon-surface-default-clear: var(--color-neutral-600);
+
+    /* Use for the check mark of a disabled checkbox or radio card. Follows icon-surface-default. */
     --guk-icon-surface-default-card: var(--color-neutral-500);
+
+    /* Use for the hover color of the link-out icon in an asset transfer, which keeps its resting color. Follows
+       icon-surface-default. */
     --guk-icon-surface-default-asset-transfer: var(--color-primary-300);
+
+    /* Use for accent icons on a light surface: the primary AvatarIcon, the checked Switch thumb and the accent color
+       of illustrations. */
     --guk-icon-accent-primary: var(--color-primary-400);
+
+    /* Meant for light accent icons on an accent or dark fill. Not used yet. */
     --guk-icon-accent-secondary: var(--color-primary-100);
+
+    /* Use for the main color of illustrations. */
     --guk-icon-accent-tertiary: var(--color-primary-900);
+
+    /* Use for the icon of the secondary and ghost Button, and for the Collapsible chevron. */
     --guk-icon-accent-default: var(--color-primary-300);
+
+    /* Use for the hover icon of the secondary and ghost Button, and of an unchecked checkbox or radio. */
     --guk-icon-accent-hover: var(--color-primary-400);
+
+    /* Use for the pressed icon of the secondary and ghost Button. */
     --guk-icon-accent-active: var(--color-primary-400);
+
+    /* Use for the check mark of a checked checkbox, radio or dropdown item. */
     --guk-icon-accent-selected: var(--color-primary-400);
+
+    /* Use for icons on an accent or brand fill: the primary Button icon and the white Aragon logo. */
     --guk-icon-accent-inverse: var(--color-neutral-0);
+
+    /* Use for the hover chevron of the Collapsible toggle. Follows icon-accent-hover. */
     --guk-icon-accent-hover-action: var(--color-primary-500);
+
+    /* Use for the pressed chevron of the Collapsible toggle. Follows icon-accent-active. */
     --guk-icon-accent-active-action: var(--color-primary-700);
+
+    /* Use for the success icon of AlertCard and AlertInline. */
     --guk-icon-success-primary: var(--color-success-500);
+
+    /* Meant for a light success icon on a solid success fill. Not used yet. */
     --guk-icon-success-secondary: var(--color-success-100);
+
+    /* Use for the icon of the success Button. */
     --guk-icon-success-default: var(--color-success-500);
+
+    /* Use for the hover icon of the success Button. */
     --guk-icon-success-hover: var(--color-success-600);
+
+    /* Use for the pressed icon of the success Button. */
     --guk-icon-success-active: var(--color-success-600);
+
+    /* Use for the status icon of the success AvatarIcon. Follows icon-success-primary. */
     --guk-icon-success-primary-avatar: var(--color-success-600);
+
+    /* Use for warning icons next to text: AlertCard, AlertInline, warning banners and warnings on contract
+       functions. */
     --guk-icon-warning-primary: var(--color-warning-500);
+
+    /* Meant for a light warning icon on a solid warning fill. Not used yet. */
     --guk-icon-warning-secondary: var(--color-warning-100);
+
+    /* Use for the icon of the warning Button and the add icon of a warning file avatar input. */
     --guk-icon-warning-default: var(--color-warning-500);
+
+    /* Use for the hover icon of the warning Button and of a warning file avatar input. */
     --guk-icon-warning-hover: var(--color-warning-600);
+
+    /* Use for the pressed icon of the warning Button. */
     --guk-icon-warning-active: var(--color-warning-600);
+
+    /* Use for the status icon of the warning AvatarIcon. Follows icon-warning-primary. */
     --guk-icon-warning-primary-avatar: var(--color-warning-600);
+
+    /* Use for the icon of a warning input field. Follows icon-warning-primary. */
     --guk-icon-warning-primary-input: var(--color-warning-600);
+
+    /* Use for critical icons next to text: AlertCard, AlertInline and simulation errors. */
     --guk-icon-critical-primary: var(--color-critical-500);
+
+    /* Meant for a light critical icon on a solid critical fill. Not used yet. */
     --guk-icon-critical-secondary: var(--color-critical-100);
+
+    /* Use for the icon of the critical Button and the add icon of a critical file avatar input. */
     --guk-icon-critical-default: var(--color-critical-500);
+
+    /* Use for the hover icon of the critical Button and of a critical file avatar input. */
     --guk-icon-critical-hover: var(--color-critical-600);
+
+    /* Use for the pressed icon of the critical Button. */
     --guk-icon-critical-active: var(--color-critical-600);
+
+    /* Use for the status icon of the critical AvatarIcon. Follows icon-critical-primary. */
     --guk-icon-critical-primary-avatar: var(--color-critical-600);
+
+    /* Use for the icon of a critical input field. Follows icon-critical-primary. */
     --guk-icon-critical-primary-input: var(--color-critical-600);
+
+    /* Use for the info icon of AlertCard and AlertInline. */
     --guk-icon-info-primary: var(--color-info-500);
+
+    /* Meant for a light info icon on a solid info fill. Not used yet. */
     --guk-icon-info-secondary: var(--color-info-100);
+
+    /* Use for the status icon of the info AvatarIcon. Follows icon-info-primary. */
     --guk-icon-info-primary-avatar: var(--color-info-600);
+
+    /* Use for the Aragon logo and mark. */
     --guk-icon-brand-primary: var(--color-primary-400);
+
+    /* Meant for light brand icons on a brand or dark fill. Not used yet. */
     --guk-icon-brand-secondary: var(--color-primary-100);
+
+    /* Meant for dark brand icons on a light brand tint. Not used yet. */
     --guk-icon-brand-tertiary: var(--color-primary-800);
+
+    /* Use for the solid end of the fade behind dialog headers and footers (gradient-surface-primary-to-b and -to-t),
+       and for the bottom of the page header in the app. */
     --guk-gradient-surface-primary: var(--color-neutral-50);
+
+    /* Use for the clear end of the gradient-surface-primary fades: the same color at 0% opacity. */
     --guk-gradient-surface-primary-transparent: rgba(245, 247, 250, 0);
+
+    /* Use for the solid end of the fade over a collapsed Collapsible, and for the top of the page header in the app. */
     --guk-gradient-surface-secondary: var(--color-neutral-0);
+
+    /* Use for the clear end of the Collapsible fade: the same color at 0% opacity. */
     --guk-gradient-surface-secondary-transparent: rgba(255, 255, 255, 0);
+
+    /* Meant for the clear first stop of the moving highlight on loading skeletons. Not used yet. */
     --guk-gradient-skeleton-start: rgba(228, 231, 235, 0);
+
+    /* Meant for the bright middle of the moving highlight on loading skeletons. Not used yet. */
     --guk-gradient-skeleton-middle: var(--color-neutral-100);
+
+    /* Meant for the clear last stop of the moving highlight on loading skeletons. Not used yet. */
     --guk-gradient-skeleton-end: rgba(228, 231, 235, 0);
+
+    /* Use for the top of the brand fade behind the explore page navigation. */
     --guk-gradient-brand-primary: var(--color-primary-400);
+
+    /* Meant for the clear end of the brand fade: the same color at 0% opacity. Not used yet. */
     --guk-gradient-brand-primary-transparent: rgba(49, 100, 250, 0);
+
+    /* Meant for the dark stop of a brand fade. Not used yet. */
     --guk-gradient-brand-tertiary: var(--color-primary-800);
+
+    /* Meant for the clear end of the dark brand fade: the same color at 0% opacity. Not used yet. */
     --guk-gradient-brand-tertiary-transparent: rgba(0, 41, 133, 0);
 }
