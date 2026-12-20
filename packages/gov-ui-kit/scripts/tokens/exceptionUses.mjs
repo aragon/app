@@ -59,22 +59,44 @@ export const exceptionNames = () => {
 };
 
 /**
+ * What a class or variable ends in when it uses an exception: the exception name (`gap-related--8-12`,
+ * `--guk-space-gap-related--8-12`, `type-supporting--inline-alert`), and for a gap also its name without `gap-`,
+ * because every spacing utility takes a gap (`gap-x-related--8-12`, `mt-related--8-12`, `space-y-related--8-12`).
+ * Longest first, so `px-inset-tight--fixed-8` counts for the inset and not for a gap of the same step.
+ */
+export const exceptionKeys = (names) =>
+    [...names]
+        .flatMap((name) =>
+            name.startsWith('gap-')
+                ? [
+                      [name, name],
+                      [name.slice(4), name],
+                  ]
+                : [[name, name]],
+        )
+        .sort(([a], [b]) => b.length - a.length);
+
+/**
+ * The exception a word uses, or undefined.
+ */
+export const exceptionOf = (word, keys) => keys.find(([key]) => word === key || word.endsWith(`-${key}`))?.[1];
+
+/**
  * Every exception in use, with the files that use it (paths from the repository root), both sorted.
  */
 export const collectUses = (names = exceptionNames()) => {
     const uses = new Map();
+    const keys = exceptionKeys(names);
     for (const root of sourceRoots) {
         for (const path of listFiles(join(repoRoot, root))) {
             const file = relative(repoRoot, path);
             if (skipped.some((pattern) => pattern.test(file))) {
                 continue;
             }
-            // A class (`gap-related--8-12`) or a variable (`--guk-space-gap-related--8-12`) ends in the exception name.
             for (const [word] of readFileSync(path, 'utf8').matchAll(/[\w-]*--[\w-]+/g)) {
-                for (const name of names) {
-                    if (word === name || word.endsWith(`-${name}`)) {
-                        uses.set(name, (uses.get(name) ?? new Set()).add(file));
-                    }
+                const name = exceptionOf(word, keys);
+                if (name != null) {
+                    uses.set(name, (uses.get(name) ?? new Set()).add(file));
                 }
             }
         }
