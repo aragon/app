@@ -21,6 +21,23 @@ export const roleLayerLabels: Record<RoleLayer, string> = {
  */
 export type TokenVariables = Record<string, string>;
 
+/**
+ * The kit's CSS variables, each with the description of its token or role group (`--guk-space-gap-related` → `Use
+ * between the parts of one item or field: …`).
+ */
+export type TokenDescriptions = Record<string, string>;
+
+export interface IRoleLine {
+    /**
+     * The line a person reads: `property: role`.
+     */
+    text: string;
+    /**
+     * What the role is for, undefined when the kit gives no description.
+     */
+    description?: string;
+}
+
 export interface IRoleEntry {
     /**
      * Layer of the role.
@@ -42,6 +59,10 @@ export interface IRoleEntry {
      * Pattern of an exception (`unstepped` for `body--unstepped`), undefined for a role.
      */
     exception?: string;
+    /**
+     * What the role is for, from the kit's token descriptions; undefined for a modifier or a token without one.
+     */
+    description?: string;
     /**
      * Variant prefix of the class (`hover`, `md`, `group-hover`), undefined when the role always applies.
      */

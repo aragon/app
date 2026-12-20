@@ -163,6 +163,26 @@ test("a token's description is a comment above it, a role group's once above its
     }
 });
 
+test('the variable map gives each variable the description its CSS comment carries, every part of a role its own', () => {
+    const map = JSON.parse(generate().get(resolve(kitRoot, 'design-system/tokens/variables.json')));
+    const descriptions = map.$descriptions;
+    assert.match(descriptions['--guk-bg-surface-primary'], /^Use for the main surface: /);
+    // Every part of a typography role carries the role group's description.
+    assert.match(
+        descriptions['--guk-type-font-family-display'],
+        /^Use for the one statement a landing screen leads with/,
+    );
+    assert.equal(descriptions['--guk-type-font-size-display'], descriptions['--guk-type-font-family-display']);
+    // A primitive has no description, so it is left out.
+    assert.equal(descriptions['--radius-lg'], undefined);
+    const variables = new Set(
+        Object.entries(map).flatMap(([key, layer]) => (key.startsWith('$') ? [] : Object.keys(layer))),
+    );
+    for (const name of Object.keys(descriptions)) {
+        assert(variables.has(name), `${name} has a description but no token`);
+    }
+});
+
 // The token paths of the role layers with no `$description` of their own or on a group above them (the document's
 // own does not count). Primitives and the mode documents are values, not roles. A spacing exception's name spells its
 // value (`gap-related--8-12`, `control-lg--fixed-8`), so it needs no description; one whose name does not, does.
