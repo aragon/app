@@ -85,7 +85,7 @@ export const roleGroups = [
         title: 'Reading text',
         test: (role) => role.startsWith('body'),
         guidance:
-            'Running text that people read in full. Use body on a page, and body-compact inside a component that has little room (an alert, a dialog, help text under a field). body-lg and body-sm are new steps from the design token review. Until components move to them, prefer the role that is in use today.',
+            'Running text that people read in full. Use body on a page, and body-compact inside a component that has little room (an alert, a dialog, help text under a field). body-sm is small running text, 2px under body in Sio; the footer uses it. body-lg is not used yet, so prefer the role that is in use today.',
         sample: () =>
             'Members vote on each proposal for seven days. A proposal passes when it reaches the support threshold and the minimum participation.',
     },
