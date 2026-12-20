@@ -58,8 +58,7 @@ export interface ITooltipProps {
 }
 
 const variantToArrowFill: Record<TooltipVariant, string> = {
-    // biome-ignore lint/plugin/noPrimitiveColors: the critical tooltip has no background role
-    critical: 'fill-critical-300',
+    critical: 'fill-(--guk-bg-critical-solid-tooltip)',
     info: 'fill-(--guk-bg-info-solid-tooltip)',
     neutral: 'fill-(--guk-bg-surface-tertiary-inverse)',
     success: 'fill-(--guk-bg-success-solid-tooltip)',
@@ -67,8 +66,7 @@ const variantToArrowFill: Record<TooltipVariant, string> = {
 };
 
 const variantToContentClassName: Record<TooltipVariant, string> = {
-    // biome-ignore lint/plugin/noPrimitiveColors: the critical tooltip has no background role
-    critical: 'bg-critical-300 text-critical-secondary shadow-overlay-critical',
+    critical: 'bg-critical-solid-tooltip text-critical-secondary shadow-overlay-critical',
     info: 'bg-info-solid-tooltip text-info-secondary shadow-overlay-info',
     neutral: 'bg-surface-tertiary-inverse text-surface-inverse shadow-overlay',
     success: 'bg-success-solid-tooltip text-success-secondary shadow-overlay-success',

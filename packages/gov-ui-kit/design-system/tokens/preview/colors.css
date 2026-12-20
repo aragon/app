@@ -111,6 +111,7 @@
     --guk-bg-critical-hover: #5c2323;
     --guk-bg-critical-active: #9f0712;
     --guk-bg-critical-subtle-tag: #5c2323;
+    --guk-bg-critical-solid-tooltip: #c10007;
     --guk-bg-info-subtle: #0a3f4a;
     --guk-bg-info-secondary: #053345;
     --guk-bg-info-solid: #00d3f2;
@@ -450,6 +451,7 @@
     --guk-bg-critical-default: #fef2f2;
     --guk-bg-critical-hover: #ffe2e2;
     --guk-bg-critical-subtle-tag: #ffe2e2;
+    --guk-bg-critical-solid-tooltip: #ffa2a2;
     --guk-bg-info-subtle: #cefafe;
     --guk-bg-info-secondary: #ecfeff;
     --guk-bg-info-solid: #0092b8;

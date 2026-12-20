@@ -134,6 +134,9 @@
             "critical": {
                 "solid": {
                     "$value": "{palette.red.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.red.300}"
                 }
             },
             "info": {
