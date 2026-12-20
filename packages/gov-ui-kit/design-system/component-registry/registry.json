@@ -6,10 +6,11 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "1c09d3db1dc44c7a62d7df7d7f7d2e6058ea0676",
+            "commit": "32dd07f0697b946a0a83d9ae82a6c241570a5092",
             "dirty": [
-                "packages/gov-ui-kit/src/modules/components/wallet/wallet.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css"
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenDocs.tsx",
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenSource.ts",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.mdx"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -22457,7 +22458,7 @@
                     "repository": "kit",
                     "path": "src/core/components/tooltip/tooltip.test.tsx",
                     "line": 1,
-                    "sha256": "1af85f11179b89c233a82e1816366e4911eb7dabd102fb0d06c26827622b23d0"
+                    "sha256": "87abc09d438b0880dc6fc38e7d41f09ff20fe407cacc85ebdad0e20d387582f6"
                 }
             ],
             "docs": [],
@@ -32215,7 +32216,7 @@
                     "repository": "kit",
                     "path": "src/core/components/tooltip/tooltip.test.tsx",
                     "line": 1,
-                    "sha256": "1af85f11179b89c233a82e1816366e4911eb7dabd102fb0d06c26827622b23d0"
+                    "sha256": "87abc09d438b0880dc6fc38e7d41f09ff20fe407cacc85ebdad0e20d387582f6"
                 }
             ],
             "docs": [],
@@ -32335,7 +32336,7 @@
                     "repository": "kit",
                     "path": "src/core/components/tooltip/tooltip.test.tsx",
                     "line": 1,
-                    "sha256": "1af85f11179b89c233a82e1816366e4911eb7dabd102fb0d06c26827622b23d0"
+                    "sha256": "87abc09d438b0880dc6fc38e7d41f09ff20fe407cacc85ebdad0e20d387582f6"
                 }
             ],
             "docs": [],
