@@ -251,8 +251,9 @@ A type or spacing exception keeps an old Current value in the one place it was m
 replace it with its role. So new code takes the role, never an exception. `design-system/tokens/exception-uses.json`
 lists every file that uses one (in the kit, the app, `assistant-chat` and the docs site), and root `pnpm test` runs
 `scripts/tokens/exceptionUses.mjs --check`, which fails on a use the list doesn't have and on a listed use that is gone.
-Run it with `--write` to drop uses that are gone, or when a file that already used an exception moves. The exceptions
-are removed with Current (APP-1623).
+Run it with `--write` to drop uses that are gone, when a file that already used an exception moves, or when a design
+needs a value that no role has; the change to the list shows in the review. The exceptions are removed with Current
+(APP-1623).
 
 ## Representation boundaries
 
