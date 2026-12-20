@@ -214,13 +214,20 @@
     ],
     "gap-group--12-16": [
         "apps/app/src/modules/governance/components/delegationStatsCard/delegationStatsCard.tsx",
+        "apps/app/src/modules/governance/dialogs/executeActionsDialog/executeActionsDialog.tsx",
         "apps/app/src/modules/governance/dialogs/walletConnectActionDialog/walletConnectActionDialogListener.tsx",
+        "apps/app/src/modules/safe/dialogs/safeProposalTransactionDialog/safeProposalTransactionDialog.tsx",
         "apps/app/src/shared/components/policyDataListItem/policyDataListItem.tsx",
         "apps/app/src/shared/components/processDataListItem/processDataListItem.tsx",
+        "apps/app/src/shared/components/transactionDialog/transactionDialogShell.tsx",
         "packages/gov-ui-kit/src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
+        "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogContent/dialogContent.tsx",
         "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx",
+        "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
         "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertFooter/dialogAlertFooter.tsx",
         "packages/gov-ui-kit/src/core/components/forms/checkboxCard/checkboxCard.tsx",
+        "packages/gov-ui-kit/src/core/components/forms/radioCard/radioCard.tsx",
+        "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsRoot/proposalActionsRoot.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx"
     ],
@@ -257,13 +264,23 @@
         "apps/app/src/plugins/capitalDistributorPlugin/dialogs/capitalDistributorClaimDialog/capitalDistributorClaimDialogDetails/capitalDistributorClaimDialogDetails.tsx"
     ],
     "gap-group--fixed-14": [
-        "packages/assistant-chat/src/components/createTicketCard/createTicketCard.tsx"
+        "packages/assistant-chat/src/components/createTicketCard/createTicketCard.tsx",
+        "packages/assistant-chat/src/components/markdownText/markdownText.tsx"
+    ],
+    "gap-group--fixed-20": [
+        "packages/assistant-chat/src/components/markdownText/markdownText.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemSkeleton/voteProposalDataListItemSkeleton.tsx"
     ],
     "gap-group-stepped--12-24": [
+        "apps/app/src/modules/governance/components/delegationStatementCard/delegationStatementCard.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterVotingTerminal/gaugeVoterVotingTerminal.tsx"
     ],
     "gap-group-stepped--16-20": [
         "packages/gov-ui-kit/src/core/components/cards/cardSummary/cardSummary.tsx"
+    ],
+    "gap-group-stepped--16-24": [
+        "packages/gov-ui-kit/src/core/components/accordion/accordionItemHeader/accordionItemHeader.tsx",
+        "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.tsx"
     ],
     "gap-group-stepped--20-24": [
         "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoder.tsx",
@@ -277,6 +294,9 @@
         "apps/app/src/shared/components/page/pageContent/pageContent.tsx",
         "apps/app/src/shared/components/page/pageHeader/pageHeader.tsx"
     ],
+    "gap-nav-group--12-16": [
+        "apps/app/src/modules/application/components/navigations/navigationWizard/navigationWizard.tsx"
+    ],
     "gap-nav-group--fixed-14": [
         "packages/assistant-chat/src/components/chatHeader/chatHeader.tsx"
     ],
@@ -288,6 +308,7 @@
         "apps/docs/src/components/siteFooter.tsx"
     ],
     "gap-nav-related--fixed-12": [
+        "apps/app/src/modules/application/components/footer/footerContent.tsx",
         "apps/app/src/modules/application/components/navigations/navigationDao/navigationDao.tsx",
         "apps/app/src/modules/application/components/navigations/navigationDao/navigationDaoHome.tsx",
         "apps/app/src/modules/application/components/navigations/navigationWizard/navigationWizard.tsx",
@@ -297,13 +318,22 @@
     "gap-nav-section--fixed-32": [
         "apps/docs/src/components/siteHeader.tsx"
     ],
+    "gap-nav-section--fixed-40": [
+        "apps/app/src/shared/components/navigation/navigationLinks/navigationLinks.tsx"
+    ],
     "gap-nav-section--fixed-48": [
         "apps/app/src/modules/explore/components/exploreNav/exploreNav.tsx"
+    ],
+    "gap-nav-tight--fixed-2": [
+        "apps/app/src/modules/application/components/navigations/navigationWizard/navigationWizard.tsx"
     ],
     "gap-nav-tight--fixed-6": [
         "apps/app/src/modules/application/components/footer/footerContent.tsx",
         "apps/app/src/modules/application/components/navigations/navigationDao/navigationDao.tsx",
         "apps/docs/src/components/siteHeader.tsx"
+    ],
+    "gap-phrase--4-6": [
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemStructure/voteProposalDataListItemStructure.tsx"
     ],
     "gap-phrase--fixed-2": [
         "apps/app/src/modules/capitalFlow/dialogs/dispatchDialog/dispatchDialog.tsx",
@@ -313,16 +343,32 @@
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingStatus/proposalVotingStatus.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingStatus/proposalVotingStatusAdvanceable.tsx"
     ],
+    "gap-phrase--fixed-6": [
+        "apps/app/src/modules/workspace/components/workspaceListItemSummary/workspaceListItemSummary.tsx"
+    ],
     "gap-related--12-16": [
         "apps/app/src/modules/workspace/components/workspaceAccountItem/workspaceAccountItem.tsx",
         "apps/app/src/modules/workspace/components/workspaceAccountSelector/workspaceAccountSelector.tsx",
+        "apps/app/src/modules/workspace/components/workspaceListItemSummary/workspaceListItemSummary.tsx",
         "apps/app/src/modules/workspace/components/workspaceSelector/workspaceSelector.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterGaugeList/gaugeVoterGaugeListItemSkeleton.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterGaugeList/gaugeVoterGaugeListItemStructure.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterLockList/gaugeVoterLockListItem.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterVotingTerminal/gaugeVoterVotingTerminal.tsx",
         "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-        "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx"
+        "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/asset/assetTransfer/assetTransfer.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemSkeleton/daoDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/member/memberDataListItem/memberDataListItemSkeleton/memberDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalDataListItem/proposalDataListItemSkeleton/proposalDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/transaction/transactionDataListItem/transactionDataListItemSkeleton/transactionDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/transaction/transactionDataListItem/transactionDataListItemStructure/transactionDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteDataListItem/voteDataListItemSkeleton/voteDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteDataListItem/voteDataListItemStructure/voteDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemSkeleton/voteProposalDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemStructure/voteProposalDataListItemStructure.tsx"
     ],
     "gap-related--12-8": [
         "apps/app/src/actions/capitalDistributor/dialogs/capitalDistributorSelectCampaignDialog/capitalDistributorSelectCampaignDialog.tsx",
@@ -341,45 +387,74 @@
         "apps/app/src/daos/xmaquina/components/xmaquinaPageHeader/xmaquinaPageHeader.tsx",
         "apps/app/src/shared/components/wizards/wizardPage/wizardPageContainer/wizardPageContainerProgress.tsx"
     ],
+    "gap-related--8-10": [
+        "packages/gov-ui-kit/src/modules/components/member/memberDataListItem/memberDataListItemSkeleton/memberDataListItemSkeleton.tsx"
+    ],
     "gap-related--8-12": [
         "apps/app/src/actions/safe/components/safeOwnerActionFields/safeOwnerSelectField.tsx",
+        "apps/app/src/daos/aragonDemo/components/aragonDemoPageHeader/aragonDemoPageHeader.tsx",
+        "apps/app/src/daos/aragonDemoPolicies/components/aragonDemoPoliciesPageHeader/aragonDemoPoliciesPageHeader.tsx",
+        "apps/app/src/modules/createDao/components/createDaoForm/createDaoFormNetwork/createDaoFormNetwork.tsx",
         "apps/app/src/modules/createDao/components/createProcessForm/createProcessFormGovernance/fields/governanceStagesField/governanceStagesField.tsx",
+        "apps/app/src/modules/explore/components/exploreDaos/exploreDaos.tsx",
         "apps/app/src/modules/explore/pages/exploreDaosPage/exploreDaosPageClient.tsx",
         "apps/app/src/modules/finance/components/transactionList/transactionListDefault.tsx",
         "apps/app/src/modules/governance/components/delegationStatementCard/delegationStatementCard.tsx",
         "apps/app/src/modules/governance/dialogs/walletConnectActionDialog/walletConnectActionDialogListener.tsx",
+        "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+        "apps/app/src/modules/workspace/dialogs/workspaceCreateAccountDialog/workspaceCreateAccountDialogNetwork.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/dialogs/gaugeVoterVoteDialog/gaugeVoterVoteDialogFooter/gaugeVoterVoteDialogFooter.tsx",
         "apps/app/src/plugins/lockToVotePlugin/components/lockToVoteSetupMembership/lockToVoteSetupMembership.tsx",
         "apps/app/src/plugins/tokenPlugin/components/tokenSetupMembership/components/tokenSetupMembershipImportToken/tokenSetupMembershipImportToken.tsx",
         "apps/app/src/shared/components/forms/resourcesInput/resourcesInput.tsx",
+        "apps/app/src/shared/components/page/pageHeader/pageHeader.tsx",
         "apps/app/src/shared/components/pluginFilterComponent/pluginFilterComponent.tsx",
         "apps/app/src/shared/components/transactionStatus/transactionStatusContainer/transactionStatusContainer.tsx",
         "apps/app/src/shared/components/transactionStatus/transactionStatusStep/transactionStatusStep.tsx",
+        "packages/gov-ui-kit/src/core/components/accordion/accordionContainer/accordionContainer.tsx",
+        "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx",
         "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.tsx",
         "packages/gov-ui-kit/src/core/components/forms/checkboxGroup/checkboxGroup.tsx",
         "packages/gov-ui-kit/src/core/components/forms/inputContainer/inputContainer.tsx",
+        "packages/gov-ui-kit/src/core/components/forms/radioGroup/radioGroup.tsx",
         "packages/gov-ui-kit/src/core/components/forms/textAreaRichText/textAreaRichTextActions.tsx",
         "packages/gov-ui-kit/src/core/components/toggles/toggleGroup/toggleGroup.tsx",
-        "packages/gov-ui-kit/src/modules/components/action/actionSimulation/actionSimulation.tsx"
+        "packages/gov-ui-kit/src/modules/components/action/actionSimulation/actionSimulation.tsx",
+        "packages/gov-ui-kit/src/modules/components/asset/assetTransfer/assetTransfer.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalDataListItem/proposalDataListItemStatus/proposalDataListItemStatus.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingBodySummaryListItem/proposalVotingBodySummaryListItem.tsx",
+        "packages/gov-ui-kit/src/modules/components/transaction/transactionDetail/transactionDetailRoot/transactionDetailRoot.tsx"
     ],
     "gap-related--8-16": [
-        "apps/app/src/modules/settings/components/permissionsList/permissionsListSkeleton.tsx"
+        "apps/app/src/modules/settings/components/permissionsList/permissionsListSkeleton.tsx",
+        "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.tsx"
     ],
     "gap-related--fixed-10": [
-        "apps/app/src/modules/settings/components/executeSelectorConditionSlot/allowedActionsList.tsx"
+        "apps/app/src/modules/settings/components/executeSelectorConditionSlot/allowedActionsList.tsx",
+        "apps/app/src/modules/workspace/components/workspaceAccountSelect/workspaceAccountSelectStatusAlert.tsx",
+        "packages/assistant-chat/src/components/thread/thread.tsx",
+        "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilterStatus.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemSkeleton/daoDataListItemSkeleton.tsx"
     ],
     "gap-related--fixed-12": [
+        "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
         "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx"
     ],
     "gap-related--fixed-8": [
         "apps/app/src/actions/capitalDistributor/components/capitalDistributorCampaignListItem/capitalDistributorCampaignListItemSkeleton.tsx",
+        "apps/app/src/actions/capitalDistributor/dialogs/capitalDistributorCampaignUploadDialog/capitalDistributorCampaignUploadDialog.tsx",
+        "apps/app/src/actions/capitalDistributor/dialogs/capitalDistributorSelectCampaignDialog/capitalDistributorSelectCampaignDialog.tsx",
         "apps/app/src/actions/core/changeSettings/changeSettingsActionDetails.tsx",
         "apps/app/src/actions/core/permissionManager/components/permissionChangesCreate.tsx",
         "apps/app/src/actions/core/updateMetadata/updateMetadataActionDetails.tsx",
         "apps/app/src/actions/gaugeRegistrar/components/gaugeRegistrarGaugeListItem/gaugeRegistrarGaugeListItemSkeleton.tsx",
+        "apps/app/src/actions/gaugeRegistrar/dialogs/gaugeRegistrarSelectGaugeDialog/gaugeRegistrarSelectGaugeDialog.tsx",
         "apps/app/src/actions/gaugeVoter/components/gaugeVoterGaugeListItem/gaugeVoterGaugeListItemSkeleton.tsx",
+        "apps/app/src/actions/gaugeVoter/dialogs/gaugeVoterSelectGaugeDialog/gaugeVoterSelectGaugeDialog.tsx",
         "apps/app/src/actions/multisig/components/multisigChangeMembersActionDetails/multisigChangeMembersActionDetails.tsx",
         "apps/app/src/daos/alchemix/components/alchemixSubmitVote/alchemixSubmitVote.tsx",
+        "apps/app/src/modules/application/components/navigations/navigationUserMenu/navigationUserMenu.tsx",
         "apps/app/src/modules/application/dialogs/aragonProfileDialog/aragonProfileSocialFieldRow.tsx",
         "apps/app/src/modules/application/dialogs/userDialog/userDialog.tsx",
         "apps/app/src/modules/application/pages/landingPage/landingPage.tsx",
@@ -391,7 +466,11 @@
         "apps/app/src/modules/createDao/components/createProcessForm/createProcessFormProposalCreation/existingConditionCard.tsx",
         "apps/app/src/modules/explore/pages/exploreDaosPage/exploreDaosPageClient.tsx",
         "apps/app/src/modules/finance/dialogs/depositDialog/depositDialog.tsx",
+        "apps/app/src/modules/governance/components/actionComposer/actionComposer/actionComposer.tsx",
+        "apps/app/src/modules/governance/components/delegationStatsCard/delegationStatsCard.tsx",
+        "apps/app/src/modules/governance/components/permissionsDefinitionList/permissionsDefinitionList.tsx",
         "apps/app/src/modules/governance/dialogs/selectPluginDialog/selectPluginDialog.tsx",
+        "apps/app/src/modules/permissions/pages/daoPermissionsPage/daoPermissionsPageClient.tsx",
         "apps/app/src/modules/safe/components/safeTransactionReviewContent/safeTransactionReviewContent.tsx",
         "apps/app/src/modules/settings/components/daoSettingsInfo/daoSettingsInfo.tsx",
         "apps/app/src/modules/settings/components/permissionsGraph/permissionNodeDetailPanel.tsx",
@@ -406,12 +485,14 @@
         "apps/app/src/modules/workspace/pages/workspaceAdminPage/workspaceAdminPageClient.tsx",
         "apps/app/src/modules/workspace/pages/workspaceEntryPage/workspaceGettingStarted.tsx",
         "apps/app/src/plugins/crossChainControllerPlugin/components/crossChainControllerActions/crossChainControllerForwardMessageAction/crossChainControllerForwardMessageAction.tsx",
+        "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterLockForm/gaugeVoterLockFormChart.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/dialogs/gaugeVoterVoteDialog/gaugeVoterVoteDialogContent/gaugeVoterVoteDialogContent.tsx",
         "apps/app/src/plugins/safeMultisigPlugin/components/safeMultisigProposalVotingBreakdown/safeMultisigProposalVotingBreakdown.tsx",
         "apps/app/src/plugins/safeMultisigPlugin/components/safeMultisigSubmitVote/safeMultisigSubmitVote.tsx",
         "apps/app/src/plugins/sppPlugin/components/sppVotingTerminal/components/sppVotingTerminalBodyBreakdownDefault.tsx",
         "apps/app/src/plugins/sppPlugin/components/sppVotingTerminal/components/sppVotingTerminalBodySummaryFooter.tsx",
         "apps/app/src/plugins/tokenPlugin/components/featuredDelegatesList/featuredDelegatesList.tsx",
+        "apps/app/src/plugins/tokenPlugin/components/tokenSetupMembership/tokenSetupMembership.tsx",
         "apps/app/src/shared/components/daoTargetIndicator/daoTargetIndicator.tsx",
         "apps/app/src/shared/components/forms/addressesInput/addressesInputItem/addressesInputItem.tsx",
         "apps/app/src/shared/components/forms/advancedDateInput/advancedDateInput.tsx",
@@ -429,20 +510,36 @@
         "apps/docs/src/app/[[...slug]]/page.tsx",
         "packages/assistant-chat/src/components/attachment/attachment.tsx",
         "packages/assistant-chat/src/components/chatRequestHistory/chatRequestHistory.tsx",
+        "packages/assistant-chat/src/components/markdownText/markdownText.tsx",
         "packages/assistant-chat/src/components/thread/thread.tsx",
         "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
         "packages/gov-ui-kit/src/core/components/dataList/dataListContainer/dataListContainer.tsx",
+        "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
+        "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogHeader/dialogHeader.tsx",
+        "packages/gov-ui-kit/src/core/components/toggles/toggleGroup/toggleGroup.tsx",
         "packages/gov-ui-kit/src/modules/components/action/actionSimulation/actionSimulation.tsx",
         "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.tsx",
+        "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemSkeleton/daoDataListItemSkeleton.tsx",
         "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoderField/proposalActionsDecoderField.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalDataListItem/proposalDataListItemSkeleton/proposalDataListItemSkeleton.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingBodyContent/proposalVotingBodyContent.tsx",
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingStatus/proposalVotingStatus.tsx",
-        "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingStatus/proposalVotingStatusAdvanceable.tsx"
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingStatus/proposalVotingStatusAdvanceable.tsx",
+        "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemSkeleton/smartContractFunctionDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/theme/utils/prose.css"
+    ],
+    "gap-section--24-28": [
+        "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx"
     ],
     "gap-section--24-32": [
         "apps/app/src/modules/application/pages/landingPage/landingPage.tsx",
-        "apps/app/src/modules/settings/components/permissionsList/permissionsListRow.tsx"
+        "apps/app/src/modules/governance/components/proposalVotingTerminal/proposalVotingTerminal.tsx",
+        "apps/app/src/modules/settings/components/permissionsList/permissionsListRow.tsx",
+        "apps/app/src/plugins/sppPlugin/components/sppVotingTerminal/components/sppVotingTerminalBodyContent.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx"
     ],
     "gap-section--fixed-24": [
         "packages/gov-ui-kit/src/modules/components/proposal/proposalVoting/proposalVotingProgress/proposalVotingProgressContainer.tsx"
@@ -455,7 +552,9 @@
         "apps/app/src/modules/explore/pages/exploreDaosPage/exploreDaosPageClient.tsx",
         "apps/app/src/modules/workspace/pages/workspaceEntryPage/workspaceGettingStarted.tsx",
         "apps/app/src/plugins/capitalDistributorPlugin/components/capitalDistributorCampaignList/capitalDistributorCampaignListItemStructure.tsx",
-        "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterVotingTerminal/gaugeVoterVotingTerminal.tsx"
+        "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterVotingTerminal/gaugeVoterVotingTerminal.tsx",
+        "packages/assistant-chat/src/components/thread/thread.tsx",
+        "packages/gov-ui-kit/src/theme/utils/prose.css"
     ],
     "gap-section-stepped--24-48": [
         "apps/app/src/plugins/lockToVotePlugin/components/lockToVoteCreateProposalSettingsForm/lockToVoteCreateProposalSettingsForm.tsx",
@@ -480,9 +579,14 @@
         "apps/app/src/actions/capitalDistributor/components/capitalDistributorCampaignListItem/capitalDistributorCampaignListItem.tsx",
         "apps/app/src/actions/gaugeRegistrar/components/gaugeRegistrarGaugeListItem/gaugeRegistrarGaugeListItem.tsx",
         "apps/app/src/actions/gaugeVoter/components/gaugeVoterGaugeListItem/gaugeVoterGaugeListItem.tsx",
+        "apps/app/src/daos/boundless/components/boundlessPageHeader/boundlessPageHeader.tsx",
+        "apps/app/src/daos/cryptex/components/cryptexPageHeader/cryptexPageHeader.tsx",
         "apps/app/src/plugins/capitalDistributorPlugin/components/capitalDistributorCampaignList/capitalDistributorCampaignListItemSkeleton.tsx",
         "apps/app/src/plugins/capitalDistributorPlugin/components/capitalDistributorCampaignList/capitalDistributorCampaignListItemStructure.tsx",
         "apps/app/src/shared/components/page/pageMain/pageMain.tsx"
+    ],
+    "gap-tight--2-16": [
+        "packages/gov-ui-kit/src/core/components/forms/radioCard/radioCard.tsx"
     ],
     "gap-tight--2-4": [
         "apps/app/src/modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogDistributionBurn/setupStrategyDialogDistributionBurn.tsx",
@@ -491,11 +595,36 @@
         "apps/app/src/modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogDistributionGauge/setupStrategyDialogDistributionGauge.tsx",
         "apps/app/src/modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogDistributionStream/setupStrategyDialogDistributionStream.tsx",
         "apps/app/src/modules/capitalFlow/dialogs/setupStrategyDialog/setupStrategyDialogDistributionUniswap/setupStrategyDialogDistributionUniswap.tsx",
+        "apps/app/src/modules/workspace/components/workspaceAddressRow/workspaceAddressRow.tsx",
+        "apps/app/src/modules/workspace/components/workspaceListItemSummary/workspaceListItemSummary.tsx",
+        "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
+        "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx",
+        "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.tsx",
         "packages/gov-ui-kit/src/core/components/forms/checkboxCard/checkboxCard.tsx",
-        "packages/gov-ui-kit/src/core/components/forms/inputContainer/inputContainer.tsx"
+        "packages/gov-ui-kit/src/core/components/forms/inputContainer/inputContainer.tsx",
+        "packages/gov-ui-kit/src/core/components/forms/radioCard/radioCard.tsx",
+        "packages/gov-ui-kit/src/core/components/link/link/link.tsx",
+        "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
+        "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemStructure/assetDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/member/memberDataListItem/memberDataListItemStructure/memberDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/proposal/proposalDataListItem/proposalDataListItemStructure/proposalDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/transaction/transactionDataListItem/transactionDataListItemStructure/transactionDataListItemStructure.tsx"
     ],
     "gap-tight--4-6": [
-        "apps/app/src/modules/settings/dialogs/updateDaoContractsListDialog/updateDaoContractsCard.tsx"
+        "apps/app/src/modules/settings/dialogs/updateDaoContractsListDialog/updateDaoContractsCard.tsx",
+        "packages/gov-ui-kit/src/core/components/link/link/link.tsx",
+        "packages/gov-ui-kit/src/modules/components/asset/assetDataListItem/assetDataListItemSkeleton/assetDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteDataListItem/voteDataListItemSkeleton/voteDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteDataListItem/voteDataListItemStructure/voteDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemSkeleton/voteProposalDataListItemSkeleton.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemStructure/voteProposalDataListItemStructure.tsx"
+    ],
+    "gap-tight--4-8": [
+        "apps/app/src/shared/components/transactionStatus/transactionStatusContainer/transactionStatusContainer.tsx",
+        "packages/gov-ui-kit/src/core/components/states/emptyState/emptyState.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteDataListItem/voteDataListItemStructure/voteDataListItemStructure.tsx",
+        "packages/gov-ui-kit/src/modules/components/vote/voteProposalDataListItem/voteProposalDataListItemStructure/voteProposalDataListItemStructure.tsx"
     ],
     "gap-tight--fixed-2": [
         "apps/app/src/actions/core/permissionManager/components/permissionIdInput.tsx",
@@ -504,24 +633,43 @@
         "apps/app/src/modules/settings/components/permissionsGraph/permissionGraphNode.tsx",
         "apps/app/src/modules/settings/components/permissionsGraph/permissionStackNode.tsx",
         "apps/app/src/modules/workspace/dialogs/workspaceWelcomeDialog/workspaceWelcomeDialog.tsx",
+        "packages/gov-ui-kit/src/core/components/breadcrumbs/breadcrumbs.tsx",
         "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx"
     ],
     "gap-tight--fixed-6": [
+        "apps/app/src/modules/finance/components/assetInput/assetInputToken.tsx",
         "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/workspaceSelectAccountDialogItem.tsx",
         "apps/app/src/plugins/capitalDistributorPlugin/dialogs/capitalDistributorClaimDialog/capitalDistributorClaimDialogDetails/capitalDistributorClaimDialogDetailsInfo.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/dialogs/gaugeVoterLockOnboardingLockTimeInfoDialog/gaugeVoterLockOnboardingLockTimeInfoDialog.tsx",
+        "packages/assistant-chat/src/components/markdownText/markdownText.tsx",
         "packages/assistant-chat/src/components/thread/thread.tsx",
         "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
         "packages/gov-ui-kit/src/core/components/dataList/dataListContainer/dataListContainerSkeletonLoader.tsx",
         "packages/gov-ui-kit/src/core/components/dropdown/dropdownContainer/dropdownContainer.tsx",
+        "packages/gov-ui-kit/src/modules/components/dao/daoDataListItem/daoDataListItemStructure/daoDataListItemStructure.tsx",
         "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx"
     ],
     "gap-tight--fixed-8": [
         "apps/app/src/actions/capitalDistributor/components/capitalDistributorCreateCampaignActionDetails/capitalDistributorCreateCampaignActionDetails.tsx",
         "apps/app/src/actions/crossChainController/components/crossChainControllerForwardMessageDetails/crossChainControllerForwardMessageDetails.tsx",
+        "apps/app/src/daos/cryptex/dialogs/cryptexMembersFileDownloadDialog/cryptexMembersFileDownloadDialog.tsx",
+        "apps/app/src/daos/gaugeDistributions/dialogs/gaugeDistributionsMembersFileDownloadDialog/gaugeDistributionsMembersFileDownloadDialog.tsx",
+        "apps/app/src/daos/katana/dialogs/capitalDistributorTestMembersFileDownloadDialog/capitalDistributorTestMembersFileDownloadDialog.tsx",
+        "apps/app/src/modules/application/components/footer/footerContent.tsx",
+        "apps/app/src/modules/capitalFlow/dialogs/routerSelectorDialog/routerSelectorDialog.tsx",
+        "apps/app/src/modules/governance/components/permissionsDefinitionList/permissionsDefinitionList.tsx",
+        "apps/app/src/modules/governance/dialogs/selectPluginDialog/selectPluginDialog.tsx",
+        "apps/app/src/modules/governance/dialogs/verifySmartContractDialog/verifySmartContractDialog.tsx",
+        "apps/app/src/modules/governance/dialogs/walletConnectActionDialog/walletConnectActionDialogConnect.tsx",
+        "apps/app/src/modules/governance/pages/daoProposalDetailsPage/daoProposalDetailsPageClient.tsx",
+        "apps/app/src/modules/workspace/dialogs/workspaceWelcomeDialog/workspaceWelcomeDialog.tsx",
         "apps/app/src/plugins/gaugeVoterPlugin/components/gaugeVoterVotingTerminal/gaugeVoterVotingTerminal.tsx",
         "packages/assistant-chat/src/components/createTicketCard/createTicketCard.tsx",
-        "packages/gov-ui-kit/src/core/components/clipboard/clipboard.tsx"
+        "packages/gov-ui-kit/src/core/components/alerts/alertInline/alertInline.tsx",
+        "packages/gov-ui-kit/src/core/components/breadcrumbs/breadcrumbs.tsx",
+        "packages/gov-ui-kit/src/core/components/cards/cardSummary/cardSummary.tsx",
+        "packages/gov-ui-kit/src/core/components/clipboard/clipboard.tsx",
+        "packages/gov-ui-kit/src/core/components/collapsible/collapsible.tsx"
     ],
     "inset-dialog--fixed-12": [
         "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx",
