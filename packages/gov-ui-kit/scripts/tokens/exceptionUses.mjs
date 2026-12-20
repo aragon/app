@@ -66,7 +66,14 @@ export const exceptionNames = () => {
  */
 export const exceptionKeys = (names) =>
     [...names]
-        .flatMap((name) => (name.startsWith('gap-') ? [[name, name], [name.slice(4), name]] : [[name, name]]))
+        .flatMap((name) =>
+            name.startsWith('gap-')
+                ? [
+                      [name, name],
+                      [name.slice(4), name],
+                  ]
+                : [[name, name]],
+        )
         .sort(([a], [b]) => b.length - a.length);
 
 /**
