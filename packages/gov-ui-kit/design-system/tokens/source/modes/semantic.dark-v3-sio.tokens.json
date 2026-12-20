@@ -287,6 +287,9 @@
                         "hex": "#5c2323",
                         "alpha": 1
                     }
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.red.700}"
                 }
             },
             "info": {

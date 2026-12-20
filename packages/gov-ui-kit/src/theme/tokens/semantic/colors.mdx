@@ -94,13 +94,9 @@ export const backdropPathFor = (path) => {
     if (family === 'icon' && group !== 'surface' && role === 'secondary') {
         return `semantic.bg.${group}.solid`;
     }
-    // Status secondary text is the text of its Tooltip. The critical Tooltip has no background role yet, so its
-    // bubble is the primitive it uses (tooltip.tsx).
-    if (family === 'text' && role === 'secondary' && ['success', 'warning', 'info'].includes(group)) {
+    // Status secondary text is the text of its Tooltip.
+    if (family === 'text' && role === 'secondary' && ['success', 'warning', 'critical', 'info'].includes(group)) {
         return `semantic.bg.${group}.solid-tooltip`;
-    }
-    if (family === 'text' && role === 'secondary' && group === 'critical') {
-        return 'color.critical.300';
     }
     if (family === 'text' && group === 'accent' && role === 'secondary') {
         return 'semantic.bg.accent.subtle';

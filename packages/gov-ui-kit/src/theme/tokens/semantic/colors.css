@@ -200,6 +200,9 @@
     /* Use for the fill of the critical Tag. Follows bg-critical-subtle. */
     --guk-bg-critical-subtle-tag: var(--color-critical-200);
 
+    /* Use for the bubble and arrow of the critical Tooltip. Follows bg-critical-solid. */
+    --guk-bg-critical-solid-tooltip: var(--color-critical-300);
+
     /* Use for a light info tint behind info content, like the info AvatarIcon. */
     --guk-bg-info-subtle: var(--color-info-100);
 

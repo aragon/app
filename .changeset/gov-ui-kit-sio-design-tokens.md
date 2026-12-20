@@ -72,3 +72,5 @@ Dialog and DialogAlert take the `shadow-modal` role instead of `shadow-overlay`.
 Document the semantic tokens in Storybook: an overview and one page each for color, typography, spacing, radius, shadows and motion, generated from the token source and showing every theme side by side. Every semantic token now has a "Use for…" description. The docs pages no longer add classes to the published `build.css`; `bg-primary-500`, which only a docs example used, is no longer in it.
 
 The generated token CSS now carries each token's description as a comment above its variable, so you can read what a role is for in the CSS itself. Values and the compiled `build.css` are unchanged.
+
+Add the `bg-critical-solid-tooltip` role, the bubble and arrow of the critical `Tooltip`, like the other status tooltips. It has today's value (`critical-300`), so the tooltip looks the same.

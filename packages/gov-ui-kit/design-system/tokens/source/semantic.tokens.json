@@ -334,6 +334,10 @@
                 "subtle-tag": {
                     "$value": "{color.critical.200}",
                     "$description": "Use for the fill of the critical Tag. Follows bg-critical-subtle."
+                },
+                "solid-tooltip": {
+                    "$value": "{color.critical.300}",
+                    "$description": "Use for the bubble and arrow of the critical Tooltip. Follows bg-critical-solid."
                 }
             },
             "info": {
