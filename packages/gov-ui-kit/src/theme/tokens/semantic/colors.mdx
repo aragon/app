@@ -86,24 +86,37 @@ export const literalText = (value) =>
 
 export const checker = `repeating-conic-gradient(${chrome.border} 0 25%, transparent 0 50%) 0 0 / 10px 10px`;
 
-{/* The fill a text or icon role is previewed on, and checked for contrast on. */}
+{/* The fill a text or icon role is previewed on, and checked for contrast on, as a path in the token source. */}
 
 export const backdropPathFor = (path) => {
     const [family, group, role] = path.split('.');
     // A light status, accent or brand icon is made for the solid fill of its group.
     if (family === 'icon' && group !== 'surface' && role === 'secondary') {
-        return `bg.${group}.solid`;
+        return `semantic.bg.${group}.solid`;
+    }
+    // Status secondary text is the text of its Tooltip. The critical Tooltip has no background role yet, so its
+    // bubble is the primitive it uses (tooltip.tsx).
+    if (family === 'text' && role === 'secondary' && ['success', 'warning', 'info'].includes(group)) {
+        return `semantic.bg.${group}.solid-tooltip`;
+    }
+    if (family === 'text' && role === 'secondary' && group === 'critical') {
+        return 'color.critical.300';
+    }
+    if (family === 'text' && group === 'accent' && role === 'secondary') {
+        return 'semantic.bg.accent.subtle';
     }
     if (!path.includes('inverse')) {
-        return 'bg.surface.primary';
+        return 'semantic.bg.surface.primary';
     }
     if (path.includes('brand')) {
-        return 'bg.brand.solid';
+        return 'semantic.bg.brand.solid';
     }
-    return path.split('.')[1] === 'accent' ? 'bg.accent.solid' : 'bg.surface.tertiary-inverse';
+    return group === 'accent' ? 'semantic.bg.accent.solid' : 'semantic.bg.surface.tertiary-inverse';
 };
 
-export const backdropFor = (path) => e(backdropPathFor(path));
+export const backdropVarFor = (path) => varOfPath(backdropPathFor(path));
+
+export const backdropFor = (path) => cssVar(backdropVarFor(path));
 
 {/* WCAG 2 minimums: 4.5:1 for text (1.4.3) and 3:1 for icons (1.4.11). Disabled controls have no minimum. */}
 
@@ -112,7 +125,7 @@ export const contrastLine = (path, read, foreground) => {
     if (family !== 'text' && family !== 'icon') {
         return [];
     }
-    const ratio = contrastRatio(foreground, read(varOf(backdropPathFor(path))).value);
+    const ratio = contrastRatio(foreground, read(backdropVarFor(path)).value);
     if (ratio == null) {
         return [];
     }

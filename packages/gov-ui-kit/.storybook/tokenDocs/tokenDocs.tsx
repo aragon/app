@@ -435,7 +435,8 @@ export const formatColor = (raw: string) => {
  * A CSS colour as `[r, g, b, alpha]` (channels 0–255, alpha 0–1), through the same canvas as `formatColor`.
  */
 const rgbaOf = (raw: string): [number, number, number, number] | undefined => {
-    if (!raw) {
+    // A value the canvas can't parse would keep the transparent fill below and read as a real colour.
+    if (!(raw && CSS.supports('color', raw))) {
         return undefined;
     }
     colorContext ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -1180,9 +1181,12 @@ export const RoleLabel: React.FC<{ children: ReactNode; style?: CSSProperties }>
  */
 export const ModeAlias: React.FC<{ path: string; axis: TokenAxis; mode?: string }> = ({ path, axis, mode }) => {
     const alias = modeAliasOf(path, axis, mode);
-    return alias ? (
+    if (alias == null) {
+        return null;
+    }
+    return (
         <div style={{ fontFamily: mono, fontSize: 11, color: chrome.muted, overflowWrap: 'anywhere' }}>
-            aliases {alias}
+            {alias.label == null ? 'its own value, no alias' : `aliases ${alias.label}`}
         </div>
-    ) : null;
+    );
 };

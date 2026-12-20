@@ -262,12 +262,18 @@ const modeTokens = (axis: TokenAxis, mode?: string) => {
 };
 
 /**
- * What a token aliases in a preview mode, when the mode points it somewhere else than Current does.
+ * What a token aliases in a preview mode, when the mode points it somewhere else than Current does. A `label` of
+ * undefined means that the mode gives the token a value of its own, where Current aliases a primitive.
  */
-export const modeAliasOf = (path: string, axis: TokenAxis, mode?: string) => {
+export const modeAliasOf = (path: string, axis: TokenAxis, mode?: string): { label?: string } | undefined => {
     if (mode == null) {
         return undefined;
     }
-    const inMode = aliasLabelOf(path, modeTokens(axis, mode));
-    return inMode !== aliasLabelOf(path) ? inMode : undefined;
+    const tokens = modeTokens(axis, mode);
+    const inMode = aliasLabelOf(path, tokens);
+    const inCurrent = aliasLabelOf(path);
+    if (inMode === inCurrent || (inMode == null && tokenAt(tokens, path) == null)) {
+        return undefined;
+    }
+    return { label: inMode };
 };
