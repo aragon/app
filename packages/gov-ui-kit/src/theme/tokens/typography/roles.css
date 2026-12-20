@@ -87,16 +87,16 @@
     --guk-type-md-line-height-body-compact: var(--leading-normal);
     --guk-type-md-letter-spacing-body-compact: 0px;
 
-    /* Use for small running text and UI text. When the type roles are renamed, body-compact, supporting,
-       label-option and control-sm all become this one role; until then it has the values of body-compact and no
-       component uses it. */
+    /* Use for small running text, one step below body: the footer today. In Sio it is 14px at every width. In
+       Current it keeps the footer's 12px from before Sio, since the footer is its only use; when the type roles are
+       renamed, body-compact, supporting, label-option and control-sm become this one role. */
     --guk-type-font-family-body-sm: var(--font-sans);
-    --guk-type-font-size-body-sm: var(--text-sm);
+    --guk-type-font-size-body-sm: var(--text-xs);
     --guk-type-font-weight-body-sm: var(--font-weight-normal);
     --guk-type-letter-spacing-body-sm: 0px;
-    --guk-type-line-height-body-sm: var(--leading-normal);
-    --guk-type-md-font-size-body-sm: var(--text-base);
-    --guk-type-md-line-height-body-sm: var(--leading-normal);
+    --guk-type-line-height-body-sm: var(--leading-default-xs);
+    --guk-type-md-font-size-body-sm: var(--text-xs);
+    --guk-type-md-line-height-body-sm: var(--leading-default-xs);
     --guk-type-md-letter-spacing-body-sm: 0px;
 
     /* Use for a short secondary line that qualifies a title or a value. */
