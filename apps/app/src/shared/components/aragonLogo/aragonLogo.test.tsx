@@ -55,6 +55,11 @@ describe('<AragonLogo /> component', () => {
             render(createTestComponent({ ...groupProps, size: 'xs' }));
             expect(getContainer()).toHaveClass('h-4');
         });
+
+        it('renders the text size relative to the font size around it', () => {
+            render(createTestComponent({ ...groupProps, size: 'text' }));
+            expect(getContainer()).toHaveClass('h-[1.684em]');
+        });
     });
 
     it('applies eagleClassName to the eagle only, not to the wordmark', () => {

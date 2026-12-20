@@ -40,17 +40,17 @@ export const FooterContent: React.FC<IFooterContentProps> = (props) => {
             <Container className="flex flex-col items-center gap-y-tight--fixed-8 text-center type-body-sm text-surface-secondary md:grid md:grid-cols-[1fr_auto_1fr] md:gap-x-group md:text-left">
                 <Link
                     className={classNames(
-                        'group flex items-center gap-nav-tight--fixed-6 text-nowrap md:justify-self-start',
+                        'group flex items-baseline gap-nav-tight--fixed-6 text-nowrap md:justify-self-start',
                         linkClassNames,
                     )}
                     href={ARAGON_WEBSITE_URL}
                     target="_blank"
                 >
                     {t('app.application.footer.governed')}
-                    {/* 24px: the wordmark is 18 of the logo's 40 units, so its capitals match the 16px text. */}
+                    {/* Sized to the text, so the wordmark's capitals and baseline line up with "Powered by" in every theme. */}
                     <AragonLogo
                         eagleClassName="transition-state group-hover:icon-brand-primary"
-                        size="sm"
+                        size="text"
                         variant="inherit"
                     />
                 </Link>
