@@ -80,6 +80,18 @@ const classHintPattern =
 // The debug panel, the inspector and the overlay itself.
 const ignoredSelector = '[data-debug-panel]';
 const breakpoints = ['sm', 'md', 'lg', 'xl', '2xl'];
+// Thresholds of the breakpoint variants in rem, as `layoutRoot/breakpoints.css` defines them (and its test pins).
+const breakpointRems: Record<string, number> = {
+    sm: 40,
+    md: 48,
+    lg: 64,
+    xl: 80,
+    '2xl': 96,
+};
+// A responsive variant: `md`, `max-md`, and the window-only `screen-md` and `screen-max-md`.
+const variantPattern = /^(screen-)?(max-)?(sm|md|lg|xl|2xl)$/;
+// The application column, whose width the breakpoint variants measure inside it.
+const appContainerSelector = '.\\@container\\/app';
 
 // Shade of each step: position on its family's ladder.
 const stepLevels: Record<string, number> = {
@@ -125,7 +137,7 @@ class SpacingOverlayUtils {
             variants.some(
                 (variant) =>
                     !(
-                        breakpoints.includes(variant) &&
+                        variantPattern.test(variant) &&
                         isBreakpointActive(variant)
                     ),
             )
@@ -262,12 +274,30 @@ class SpacingOverlayUtils {
         spacing: ISpacingClass,
         container: ISpacingRect,
         children: ISpacingRect[],
+        gapPx?: Partial<Record<SpacingAxis, number>>,
     ): ISpacingRegion[] => {
         const regions: ISpacingRegion[] = [];
         const hasAxis = (axis: SpacingAxis) => spacing.axes.includes(axis);
-        const push = (rect: ISpacingRect, px: number) => {
+        // A CSS gap is drawn at its own size from the start of the space: the rest (`justify-between`, auto margins,
+        // margins of the children) is free space, not the gap.
+        const push = (
+            rect: ISpacingRect,
+            distance: number,
+            axis: SpacingAxis,
+        ) => {
+            const gap = gapPx?.[axis];
+            const px = gap == null ? distance : Math.min(distance, gap);
             if (px > 0.5) {
-                regions.push({ rect, kind: 'gap', source: spacing.source, px });
+                const sized =
+                    axis === 'column'
+                        ? { ...rect, width: px }
+                        : { ...rect, height: px };
+                regions.push({
+                    rect: sized,
+                    kind: 'gap',
+                    source: spacing.source,
+                    px,
+                });
             }
         };
 
@@ -305,10 +335,17 @@ class SpacingOverlayUtils {
                                 ) - y,
                         },
                         current.x - previousRight,
+                        'column',
                     );
                 }
                 lineBottom = Math.max(lineBottom, currentBottom);
             } else {
+                const previousBottom = previous.y + previous.height;
+                const overlapLeft = Math.max(previous.x, current.x);
+                const overlapRight = Math.min(
+                    previousRight,
+                    current.x + current.width,
+                );
                 if (hasAxis('row') && current.y >= lineBottom - 0.5) {
                     push(
                         {
@@ -318,6 +355,23 @@ class SpacingOverlayUtils {
                             height: current.y - lineBottom,
                         },
                         current.y - lineBottom,
+                        'row',
+                    );
+                } else if (
+                    hasAxis('row') &&
+                    overlapRight - overlapLeft > 0.5 &&
+                    current.y >= previousBottom - 0.5
+                ) {
+                    // Stacked beside an item that spans both rows: the gap runs between the two, not across.
+                    push(
+                        {
+                            x: overlapLeft,
+                            y: previousBottom,
+                            width: overlapRight - overlapLeft,
+                            height: current.y - previousBottom,
+                        },
+                        current.y - previousBottom,
+                        'row',
                     );
                 }
                 lineBottom = currentBottom;
@@ -330,7 +384,7 @@ class SpacingOverlayUtils {
     /**
      * Measures every spacing class of the page (outside the debug panel) that applies now: its regions in viewport
      * coordinates, and per token the number of elements that use it. Where several classes set one side or axis, the
-     * one of the widest active breakpoint wins, then the later one in the class list.
+     * one the stylesheet applies wins (see the weight below).
      */
     scanDocument = (root: ParentNode = document.body): ISpacingScan => {
         const regions: ISpacingRegion[] = [];
@@ -352,12 +406,26 @@ class SpacingOverlayUtils {
                 { spacing: ISpacingClass; weight: number }
             >();
             classNames.forEach((className, order) => {
-                const spacing = this.parseClass(className);
+                const spacing = this.parseClass(className, (variant) =>
+                    this.isBreakpointActive(variant, element),
+                );
                 if (spacing == null) {
                     return;
                 }
 
-                const weight = this.getVariantWeight(className) * 1000 + order;
+                // The stylesheet decides, not the class list: an important class wins, then the widest active
+                // breakpoint, then the class that sets fewer sides or axes (Tailwind emits `p-` before `px-` before
+                // `pl-`, and `gap-` before `gap-x-`); the class order only breaks a tie the stylesheet would also leave.
+                const isImportant = /(^|:)!|!$/.test(className);
+                const reach =
+                    spacing.kind === 'gap'
+                        ? spacing.axes.length
+                        : spacing.sides.length;
+                const weight =
+                    (isImportant ? 100_000 : 0) +
+                    this.getVariantWeight(className) * 1000 +
+                    (4 - reach) * 100 +
+                    order;
                 const slots =
                     spacing.kind === 'gap'
                         ? spacing.axes.map((axis) => `gap:${axis}`)
@@ -430,6 +498,17 @@ class SpacingOverlayUtils {
                               narrowed,
                               this.getContentRect(rect, style),
                               this.getChildRects(element),
+                              spacing.isSpaceBetween
+                                  ? undefined
+                                  : {
+                                        column:
+                                            Number.parseFloat(
+                                                style.columnGap,
+                                            ) || 0,
+                                        row:
+                                            Number.parseFloat(style.rowGap) ||
+                                            0,
+                                    },
                           )
                         : this.getEdgeRegions(narrowed, rect, style);
 
@@ -468,20 +547,30 @@ class SpacingOverlayUtils {
         isModelPreview && source.step != null ? source.step : source.token;
 
     /**
-     * Whether the window is at least as wide as a breakpoint of the kit.
+     * Whether a responsive variant (`md`, `max-md`, `screen-md`, `screen-max-md`) applies to the element now. Like the
+     * app's variants, it measures the application column for an element inside it and the window for anything else
+     * (and always for `screen-`); without an element, the window.
      */
-    isBreakpointActive = (breakpoint: string): boolean => {
-        if (typeof window === 'undefined') {
+    isBreakpointActive = (variant: string, element?: Element): boolean => {
+        const match = variantPattern.exec(variant);
+        if (match == null || typeof window === 'undefined') {
             return false;
         }
 
-        const width = getComputedStyle(document.documentElement)
-            .getPropertyValue(`--breakpoint-${breakpoint}`)
-            .trim();
+        const [, isScreen, isMax, breakpoint] = match;
+        const remPx =
+            Number.parseFloat(
+                getComputedStyle(document.documentElement).fontSize,
+            ) || 16;
+        const threshold = breakpointRems[breakpoint] * remPx;
+        // A container query never applies to its own container, so the column itself measures the window.
+        const container = isScreen
+            ? null
+            : element?.parentElement?.closest(appContainerSelector);
+        const width =
+            container == null ? window.innerWidth : container.clientWidth;
 
-        return (
-            width !== '' && window.matchMedia(`(min-width: ${width})`).matches
-        );
+        return isMax ? width < threshold : width >= threshold;
     };
 
     private readonly sortVisually = (rects: ISpacingRect[]): ISpacingRect[] => {
@@ -511,9 +600,16 @@ class SpacingOverlayUtils {
     };
 
     private readonly getVariantWeight = (className: string): number => {
-        const variant = className.split(':').at(-2);
+        const match = variantPattern.exec(className.split(':').at(-2) ?? '');
+        if (match == null) {
+            return 0;
+        }
 
-        return variant == null ? 0 : breakpoints.indexOf(variant) + 1;
+        // A wider `min` variant wins over a narrower one; a `max` variant wins over every `min` one, the narrower first,
+        // as in the stylesheet.
+        const index = breakpoints.indexOf(match[3]);
+
+        return match[2] == null ? index + 1 : breakpoints.length * 2 - index;
     };
 
     private readonly getContentRect = (

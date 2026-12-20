@@ -1,6 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { createPortal } from 'react-dom';
 import { type IPageMainProps, PageMain } from './pageMain';
+import { usePageMainHeaderSlot } from './pageMainHeaderSlot';
+
+// Renders like the dropdown of `PluginFilterComponent`: into the header slot when there is one, in place otherwise.
+const FilterProbe: React.FC = () => {
+    const slot = usePageMainHeaderSlot();
+    const filter = <span>page-filter</span>;
+
+    if (slot == null) {
+        return filter;
+    }
+
+    return slot.element == null ? null : createPortal(filter, slot.element);
+};
 
 describe('<Page.Main /> component', () => {
     const createTestComponent = (props?: Partial<IPageMainProps>) => {
@@ -66,5 +80,22 @@ describe('<Page.Main /> component', () => {
         expect(
             screen.queryByRole('button', { name: action.label }),
         ).not.toBeInTheDocument();
+    });
+
+    it('puts a filter of the page in the header beside the actions when the page has a title', () => {
+        render(
+            createTestComponent({
+                title: 'Proposals',
+                children: <FilterProbe />,
+            }),
+        );
+        expect(
+            screen.getByText('page-filter').closest('header'),
+        ).not.toBeNull();
+    });
+
+    it('leaves a filter of the page in place when the page has no title', () => {
+        render(createTestComponent({ children: <FilterProbe /> }));
+        expect(screen.getByText('page-filter').closest('header')).toBeNull();
     });
 });

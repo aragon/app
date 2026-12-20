@@ -80,6 +80,50 @@ describe('spacingOverlay utils', () => {
             ).toBeUndefined();
         });
 
+        it('checks a breakpoint against the real thresholds, max and screen variants included', () => {
+            const width = window.innerWidth;
+            window.innerWidth = 1100;
+            expect(spacingOverlayUtils.isBreakpointActive('sm')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('lg')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('xl')).toBe(false);
+            expect(spacingOverlayUtils.isBreakpointActive('2xl')).toBe(false);
+            expect(spacingOverlayUtils.isBreakpointActive('max-xl')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('screen-lg')).toBe(
+                true,
+            );
+            expect(spacingOverlayUtils.isBreakpointActive('hover')).toBe(false);
+            expect(spacingOverlayUtils.parseClass('lg:gap-4')).toBeDefined();
+            expect(
+                spacingOverlayUtils.parseClass('max-md:p-4'),
+            ).toBeUndefined();
+            window.innerWidth = width;
+        });
+
+        it('measures the application column, not the window, for an element inside it', () => {
+            const column = document.createElement('div');
+            column.className = '@container/app';
+            const child = document.createElement('div');
+            column.append(child);
+            document.body.append(column);
+            jest.spyOn(column, 'clientWidth', 'get').mockReturnValue(700);
+            const width = window.innerWidth;
+            window.innerWidth = 1400;
+            expect(spacingOverlayUtils.isBreakpointActive('md', child)).toBe(
+                false,
+            );
+            expect(
+                spacingOverlayUtils.isBreakpointActive('max-md', child),
+            ).toBe(true);
+            expect(
+                spacingOverlayUtils.isBreakpointActive('screen-md', child),
+            ).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('md', column)).toBe(
+                true,
+            );
+            window.innerWidth = width;
+            column.remove();
+        });
+
         it('ignores classes that are not spacing', () => {
             expect(
                 spacingOverlayUtils.parseClass('flex', isMd),
@@ -177,6 +221,35 @@ describe('spacingOverlay utils', () => {
             ]);
         });
 
+        it('draws a gap at its own size, not the free space a justify-between row leaves', () => {
+            const regions = spacingOverlayUtils.getGapRegions(
+                gap,
+                rect(0, 0, 1000, 20),
+                [rect(0, 0, 100, 20), rect(900, 0, 100, 20)],
+                { column: 16, row: 16 },
+            );
+
+            expect(regions).toEqual([
+                expect.objectContaining({ rect: rect(100, 0, 16, 20), px: 16 }),
+            ]);
+        });
+
+        it('draws the row gap between two items stacked beside one that spans both rows', () => {
+            const regions = spacingOverlayUtils.getGapRegions(
+                gap,
+                rect(0, 0, 216, 100),
+                [
+                    rect(0, 0, 100, 100),
+                    rect(116, 0, 100, 40),
+                    rect(116, 56, 100, 44),
+                ],
+            );
+
+            expect(regions.map(({ rect: value }) => value)).toContainEqual(
+                rect(116, 40, 100, 16),
+            );
+        });
+
         it('draws row gaps of a vertical stack, and only the axis the class sets', () => {
             const children = [rect(0, 0, 100, 20), rect(0, 28, 100, 20)];
 
@@ -208,6 +281,29 @@ describe('spacingOverlay utils', () => {
             expect(spacingOverlayUtils.getLabel(source, false)).toEqual(
                 'inset-item',
             );
+        });
+    });
+
+    describe('scanDocument', () => {
+        it('names a side by the class the stylesheet applies, not the later one in the class list', () => {
+            const element = document.createElement('div');
+            element.className = 'px-2 p-4';
+            element.style.padding = '16px 8px';
+            element.getBoundingClientRect = () =>
+                ({ x: 0, y: 0, width: 200, height: 100 }) as DOMRect;
+            document.body.append(element);
+
+            const { regions } = spacingOverlayUtils.scanDocument(document.body);
+            const left = regions.find(
+                ({ rect: value }) => value.x === 0 && value.width === 8,
+            );
+            const top = regions.find(
+                ({ rect: value }) => value.y === 0 && value.height === 16,
+            );
+
+            expect(left?.source.token).toEqual('px-2');
+            expect(top?.source.token).toEqual('p-4');
+            element.remove();
         });
     });
 });
