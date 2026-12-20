@@ -6,8 +6,10 @@ import { tokenPreviewUtils } from '../tokenPreviewUtils';
 import {
     type IElementRoles,
     type IRoleEntry,
+    type IRoleLine,
     type RoleLayer,
     roleLayers,
+    type TokenDescriptions,
     type TokenVariables,
 } from './roleInspectorUtils.api';
 
@@ -93,12 +95,20 @@ const colourFamilies: ColourFamily[] = ['bg', 'text', 'border', 'icon', 'ring'];
 const colourVariable = /^--guk-(bg|text|border|icon|ring)-(.+)$/;
 
 // The kit's layers, then the app's, so the roles a flag offers list the kit's in token order before the app's.
-const { $description: _description, app, ...kitLayers } = tokenVariables;
+const {
+    $description: _description,
+    $descriptions: tokenDescriptions,
+    app,
+    ...kitLayers
+} = tokenVariables;
 const defaultVariables: TokenVariables = Object.assign(
     {},
     ...Object.values(kitLayers),
     app,
 );
+
+// What each variable's role is for, read by the inspector under each role.
+const descriptions: TokenDescriptions = tokenDescriptions;
 
 export interface IFormatLayerOptions {
     /**
@@ -269,7 +279,17 @@ class RoleInspectorUtils {
         roles: IElementRoles,
         layer: RoleLayer,
         options: IFormatLayerOptions = {},
-    ): string[] => {
+    ): string[] =>
+        this.getLayerLines(roles, layer, options).map(({ text }) => text);
+
+    /**
+     * The lines of `formatLayer`, each with what its role is for, so the inspector can say it under the role.
+     */
+    getLayerLines = (
+        roles: IElementRoles,
+        layer: RoleLayer,
+        options: IFormatLayerOptions = {},
+    ): IRoleLine[] => {
         const { stepOf, pxOf } = options;
         const lines = roles[layer].map((entry) => {
             const isSpacing = layer === 'spacing';
@@ -278,17 +298,24 @@ class RoleInspectorUtils {
                 this.formatEntry(entry);
             const px = isSpacing ? pxOf?.(entry) : undefined;
 
-            return `${entry.property}: ${name}${px == null ? '' : ` · ${px}`}`;
+            return {
+                text: `${entry.property}: ${name}${px == null ? '' : ` · ${px}`}`,
+                description: entry.description,
+            };
         });
 
         if (layer !== 'text' || this.hasTypeRole(roles.text)) {
             return lines;
         }
 
-        const inherited =
-            roles.inheritedText == null
-                ? 'type: no role'
-                : `type: ${this.formatEntry(roles.inheritedText.entry)} (inherited)`;
+        const { inheritedText } = roles;
+        const inherited: IRoleLine =
+            inheritedText == null
+                ? { text: 'type: no role' }
+                : {
+                      text: `type: ${this.formatEntry(inheritedText.entry)} (inherited)`,
+                      description: inheritedText.entry.description,
+                  };
 
         return [inherited, ...lines];
     };
@@ -504,13 +531,16 @@ class RoleInspectorUtils {
         }
 
         // Every style sets all five parts of `type-*`; its font size stands for them.
-        return variables[`--guk-type-font-size-${value}`] == null
+        const variable = `--guk-type-font-size-${value}`;
+
+        return variables[variable] == null
             ? undefined
             : {
                   variant,
                   layer: 'text',
                   property: 'type',
                   ...this.withException(value),
+                  description: descriptions[variable],
               };
     };
 
@@ -528,8 +558,9 @@ class RoleInspectorUtils {
 
         const { property, reads } = colourUtilities[prefix];
         const value = name.slice(prefix.length + 1);
+        const variable = `--guk-${reads}-${value}`;
 
-        return variables[`--guk-${reads}-${value}`] == null
+        return variables[variable] == null
             ? undefined
             : {
                   variant,
@@ -537,6 +568,7 @@ class RoleInspectorUtils {
                   property,
                   role: `${reads}-${value}`,
                   baseRole: `${reads}-${value}`,
+                  description: descriptions[variable],
               };
     };
 
@@ -552,18 +584,19 @@ class RoleInspectorUtils {
 
             const { property, reads } = spacingUtilities[prefix];
             const value = name.slice(prefix.length + 1);
-            const paths = reads.map(
-                (dimension) => variables[`--guk-space-${dimension}-${value}`],
+            const names = reads.map(
+                (dimension) => `--guk-space-${dimension}-${value}`,
             );
             // `p-*` sets both axes from one inset; every other utility reads its dimensions in fallback order.
-            const path =
+            const variable =
                 prefix === 'p'
-                    ? paths.every((item) => item != null)
-                        ? paths[0]
+                    ? names.every((item) => variables[item] != null)
+                        ? names[0]
                         : undefined
-                    : paths.find((item) => item != null);
+                    : names.find((item) => variables[item] != null);
+            const path = variable == null ? undefined : variables[variable];
 
-            if (path != null) {
+            if (variable != null && path != null) {
                 // `space.<group>.<token>.…`
                 const token = path.split('.')[2];
 
@@ -572,6 +605,7 @@ class RoleInspectorUtils {
                     layer: 'spacing',
                     property,
                     ...this.withException(token),
+                    description: descriptions[variable],
                 };
             }
         }
