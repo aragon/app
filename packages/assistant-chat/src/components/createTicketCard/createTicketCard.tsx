@@ -22,7 +22,7 @@ import { appendRequestToHistory } from '../../requests';
 // The vertical margins separate the card from the assistant text around it in the same message —
 // the model narrates both into a draft and past a result, so text can sit on either side.
 const cardClassName =
-    'my-related flex w-full flex-col gap-group--fixed-14 rounded-xl border p-inset-surface-wide--fixed-20 first:mt-0 last:mb-0 border-surface-secondary bg-surface-primary shadow-surface-md';
+    'my-related flex w-full flex-col gap-group--fixed-14 rounded-xl border p-inset-surface-wide--fixed-20 first:mt-0 last:mb-0 border-surface-secondary bg-surface-primary shadow-overlay';
 
 // A draft nobody acted on is not an event worth a card: it collapses into a quiet line so the
 // transcript stays readable while still reading honestly.

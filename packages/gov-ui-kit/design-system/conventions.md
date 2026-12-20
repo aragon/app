@@ -54,10 +54,10 @@ build:
 | Family | Utilities |
 |---|---|
 | Colour | Role classes `<family>-<group>-<role>`: families `bg`, `text`, `icon`, `border`; groups `surface`, `accent`, `brand`, `link`, `success`, `warning`, `critical`, `info`. For example `bg-surface-primary`, `text-surface-secondary`, `border-surface-default`, `icon-accent-primary`. Only the roles the kit uses are in `build.css`; check it before relying on one. Palette classes (`bg-neutral-0`) are not the idiom. |
-| Radius | `rounded-none/md/lg/xl/2xl/3xl/full`; `rounded-xl` is the 12px card radius. No `rounded-sm`. |
-| Shadows | `shadow-surface-{sm,default,md}`, `shadow-accent-{sm,default}`, `shadow-{success,warning,critical,info}-{sm,default,md}`, `shadow-none`. No `shadow-sm`. |
-| Type | `text-xs/sm/base/lg/xl/2xl/3xl`, `font-normal/semibold`; headings via `Heading` |
-| Spacing | Common `p-*`/`gap-*` steps; check `build.css` before relying on a less common one (`space-y-2` exists only as `md:space-y-2`). |
+| Radius | Role classes `rounded-<role>`: `rounded-surface` (cards, list items, dialogs, dropdowns), `rounded-control` and `rounded-control-sm` (buttons, inputs, toggles), `rounded-tooltip`, `rounded-round` (tags, avatars, pills), `rounded-nested-sm` (a child 8px inside a surface). Size classes (`rounded-xl`) are not the idiom. |
+| Shadows | By the element's job: `shadow-raised` (a resting card or item), `shadow-raised-strong` (its hover, or a card a step higher), `shadow-overlay` (dropdowns, popovers, tooltips), `shadow-modal` (dialogs). A filled element takes its colour's variant, such as `shadow-raised-accent` or `shadow-overlay-critical`; check `build.css` for the one you need. No `shadow-sm`. |
+| Type | `type-<role>` by the text's job: `type-title-page`, `type-title-section`, `type-title-group`, `type-title-item`, `type-body`, `type-supporting`, `type-caption`, `type-label`, `type-control`; add `type-strong`, `type-mono` or `type-numeric` on top. Headings via `Heading`. Not `text-sm`, `font-semibold` or `leading-*`: the kit's lint rejects them. |
+| Spacing | Roles by job: padding `p-inset-surface`, `px-inset-item`, `px-inset-dialog`, `px-inset-tight`; gaps `gap-tight`, `gap-phrase`, `gap-related`, `gap-group`, `gap-group-stepped`; margins `mt-group`, `mb-group`; heights `h-control-sm/md/lg`. A role steps up on desktop by itself. Not `p-4` or `gap-3`: the kit's lint rejects them. Exceptions such as `gap-related--8-12` exist only where the kit uses them. |
 
 Token custom properties are `--color-*`, `--radius-*` and `--guk-*`; like the classes, a
 variable is in `build.css` only when the kit's source uses it. Icons: `<Icon icon={IconType.PLUS} />`; icons inherit `currentColor`.
@@ -68,14 +68,14 @@ variable is in `build.css` only when the kit's source uses it. Icons: `<Icon ico
 import { Button, Card, Heading, IconType, Progress, Tag } from '@aragon/gov-ui-kit';
 
 const ProposalCard = () => (
-    <Card className="flex w-full flex-col gap-4 p-6">
-        <div className="flex items-center justify-between">
+    <Card className="flex w-full flex-col gap-group p-inset-surface">
+        <div className="flex items-center justify-between gap-related">
             <Heading size="h3">Increase treasury allocation</Heading>
             <Tag label="Active" variant="info" />
         </div>
-        <p className="text-neutral-500">Allocate 50,000 USDC to the grants program for Q3.</p>
+        <p className="type-supporting text-surface-secondary">Allocate 50,000 USDC to the grants program for Q3.</p>
         <Progress value={64} variant="primary" />
-        <div className="flex gap-3">
+        <div className="flex gap-related">
             <Button variant="primary" size="md">Vote now</Button>
             <Button variant="tertiary" size="md" iconRight={IconType.LINK_EXTERNAL}>View details</Button>
         </div>

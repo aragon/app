@@ -6,7 +6,11 @@
 @theme {
     --font-*: initial;
     --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+    /* Machine text (the `type-mono` modifier). Tailwind's default monospace stack, which `font-mono` and code
+       elements render today. */
     --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
+
     --font-weight-normal: 400;
     --font-weight-semibold: 600;
     --text-xs: 0.75rem;
@@ -22,6 +26,10 @@
     --leading-snug: 1.375;
     --leading-normal: 1.5;
     --leading-relaxed: 1.65;
+
+    /* Tailwind's built-in line height of each size (the `--text-<size>--line-height` it applies when no leading
+       class is set), kept explicitly because a typography role or exception renders it today. Only the sizes in use
+       are listed. A ratio extension makes the CSS the exact calc() Tailwind writes. */
     --leading-default-xs: calc(1 / 0.75);
     --leading-default-sm: calc(1.25 / 0.875);
     --leading-default-base: 1.5;

@@ -126,13 +126,88 @@ test('a status shadow primitive has no class name, and each status shadow role a
     const declarations = (layer) =>
         [...files.get(resolve(kitRoot, `src/theme/tokens/${layer}/shadows.css`)).matchAll(/^ {4}(--[\w-]+): (.+);$/gm)]
             .map(([, name, value]) => [name, value])
-            .filter(([name]) => /^--shadow-(?:success|warning|critical|info)(?:-|$)/.test(name));
+            .filter(([name]) => /^--shadow-(?:[a-z]+-)*(?:success|warning|critical|info)(?:-|$)/.test(name));
     assert.deepEqual(declarations('primitives'), []);
     const roles = declarations('semantic');
     assert(roles.length > 0);
     for (const [name, value] of roles) {
         assert.match(value, /^var\(--guk-shadow-[\w-]+\)$/, name);
     }
+});
+
+test("a token's description is a comment above it, a role group's once above its first part", () => {
+    const files = generate();
+    const css = (path) => files.get(resolve(kitRoot, path));
+    assert.match(
+        css('src/theme/tokens/semantic/colors.css'),
+        /@theme \{\n {4}\/\* Use for the main surface: [^\n]* \*\/\n {4}--guk-bg-surface-primary: /,
+    );
+    // A description too long for one line wraps, its continuation aligned with the text.
+    assert.match(css('src/theme/tokens/semantic/colors.css'), /\n {4}\/\* Use [^\n]*\n {7}\S[^\n]* \*\/\n {4}--guk-/);
+    const typography = css('src/theme/tokens/typography/roles.css');
+    const display = 'Use for the one statement a landing screen leads with.';
+    assert.equal(typography.split(display).length, 2);
+    assert.match(typography, /landing screen leads with\.[^\n]* \*\/\n {4}--guk-type-font-family-display: /);
+    // A token without a description stands apart from the commented one before it.
+    assert.match(css('src/theme/tokens/primitives/borderRadius.css'), /--radius-base: 6px;\n\n {4}--radius-lg: 8px;/);
+    for (const [file, text] of files) {
+        if (file.endsWith('.css')) {
+            for (const line of text.split('\n').filter((line) => /^\s*(\/\*|\S.*\*\/$)/.test(line))) {
+                assert(line.length <= 120, `${file}: ${line}`);
+            }
+        }
+    }
+    // Previews hold values only: no comment but the header.
+    for (const name of ['colors', 'typography', 'spacing']) {
+        assert.equal(files.get(previewFile(name)).split('/*').length, 2, name);
+    }
+});
+
+// The token paths of the role layers with no `$description` of their own or on a group above them (the document's
+// own does not count). Primitives and the mode documents are values, not roles. A spacing exception's name spells its
+// value (`gap-related--8-12`, `control-lg--fixed-8`), so it needs no description; one whose name does not, does.
+const ROLE_DOCUMENTS = ['semantic', 'typography', 'spacing', 'app'];
+const SPELLED_SPACING_EXCEPTION = /^space\.exception\.[\w-]+--(?:fixed-\d+|\d+-\d+)(?:\.|$)/;
+const undescribed = (dir) =>
+    ROLE_DOCUMENTS.flatMap((layer) => {
+        const missing = [];
+        const walk = (node, path, described) => {
+            const own = path !== '' && typeof node.$description === 'string' && node.$description.trim() !== '';
+            if (Object.hasOwn(node, '$value')) {
+                if (!(own || described) && !SPELLED_SPACING_EXCEPTION.test(path)) {
+                    missing.push(`${layer}: ${path}`);
+                }
+                return;
+            }
+            for (const [key, child] of Object.entries(node)) {
+                if (!key.startsWith('$')) {
+                    walk(child, path ? `${path}.${key}` : key, own || described);
+                }
+            }
+        };
+        walk(JSON.parse(readFileSync(join(dir, `${layer}.tokens.json`), 'utf8')), '', false);
+        return missing;
+    });
+
+test('every role has a description of its own or on its role group', () => {
+    assert.deepEqual(undescribed(sourceDir), []);
+});
+
+test('a role without a description is reported, a spacing exception that spells its value is not', (context) => {
+    const dir = mutated(context, 'semantic.tokens.json', ({ semantic }) => {
+        delete semantic.bg.surface.primary.$description;
+    });
+    const json = JSON.parse(readFileSync(join(dir, 'spacing.tokens.json'), 'utf8'));
+    delete json.space.role['gap-related'].$description;
+    json.space.exception['gap-related--spelled'] = structuredClone(json.space.exception['gap-related--8-12']);
+    writeFileSync(join(dir, 'spacing.tokens.json'), JSON.stringify(json));
+    assert.deepEqual(undescribed(dir), [
+        'semantic: semantic.bg.surface.primary',
+        'spacing: space.role.gap-related.base',
+        'spacing: space.role.gap-related.md',
+        'spacing: space.exception.gap-related--spelled.base',
+        'spacing: space.exception.gap-related--spelled.md',
+    ]);
 });
 
 test('a changed token makes its file stale', (context) => {
@@ -473,7 +548,7 @@ test('role classes compile once, after their primitive siblings, and keep varian
         'hover:bg-surface-hover',
         'aria-disabled:text-surface-disabled',
         'md:border-x-accent-default',
-        'shadow-success-sm',
+        'shadow-raised-success',
     ]);
     const rule = (selector) => {
         const rules = css.match(
@@ -499,7 +574,7 @@ test('role classes compile once, after their primitive siblings, and keep varian
     assert.equal(rule('.md\\:border-x-accent-default'), 'border-inline-color: var(--guk-border-accent-default); }');
     assert.equal(rule('.probe'), 'background-color: var(--guk-bg-surface-primary); }');
     // A status shadow class reads the primitive's variable, which a preview mode overrides.
-    assert.match(rule('.shadow-success-sm'), /^--tw-shadow: var\(--guk-shadow-success-sm\);/);
+    assert.match(rule('.shadow-raised-success'), /^--tw-shadow: var\(--guk-shadow-success-sm\);/);
     assert(css.indexOf('.bg-neutral-0 {') < css.indexOf('.bg-surface-primary {'));
     assert(css.indexOf('.icon-surface-primary {') < css.indexOf('.text-surface-primary {'));
     assert.match(css, /--guk-bg-surface-primary: var\(--color-neutral-0\);/);

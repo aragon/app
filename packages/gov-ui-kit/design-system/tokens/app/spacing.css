@@ -4,20 +4,31 @@
  */
 
 @theme {
+    /* Page gutters and the page block padding: container, page main and content, page header, footer, top bars. */
     --guk-space-x-inset-page: 16px;
     --guk-space-md-x-inset-page: 24px;
     --guk-space-y-inset-page: 24px;
     --guk-space-md-y-inset-page: 40px;
+
+    /* Between sections that space out on desktop: wizard steps, settings forms, governance setup sections. */
     --guk-space-gap-section-stepped: 24px;
     --guk-space-md-gap-section-stepped: 40px;
+
+    /* Between page columns (main and aside) and the top-level blocks of a landing page. */
     --guk-space-gap-layout: 40px;
     --guk-space-md-gap-layout: 80px;
+
+    /* Navigation chrome: padding of the app shell around the navigation: the sidebar panel, the top and mobile
+       header bars, the mobile nav menu. */
     --guk-space-x-inset-nav: 12px;
     --guk-space-md-x-inset-nav: 12px;
     --guk-space-y-inset-nav: 16px;
     --guk-space-md-y-inset-nav: 16px;
+
+    /* Minimum height of a clickable list row that is not an item with padding (account and workspace selector rows). */
     --guk-space-height-row: 56px;
     --guk-space-md-height-row: 56px;
+
     --guk-space-y-control-item-flat--fixed-8: 8px;
     --guk-space-md-y-control-item-flat--fixed-8: 8px;
     --guk-space-x-control-lg--fixed-20: 20px;

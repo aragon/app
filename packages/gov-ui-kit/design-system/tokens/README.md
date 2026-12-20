@@ -30,7 +30,9 @@ imports `design-system/tokens/app/index.css` from its `layoutRoot.css`; the docs
 
 1. Edit `source/<layer>.tokens.json` (a value), `source/modes/` (a preview value) or `source/<layer>.config.json` (a
    name, the layout).
-2. Run `pnpm tokens:generate` in the kit and review the CSS diff.
+2. Run `pnpm tokens:generate` in the kit and review the CSS diff. The generated CSS carries each token's
+   `$description` as a comment above its variable (a role group's once, above its first part); the preview CSS holds
+   values only. `build.css` drops the comments.
 3. Commit the JSON and the CSS together. A change under `src/` needs a kit changeset.
 
 `pnpm tokens:check` fails when a file on disk is stale and writes nothing. `pnpm test` runs the generator tests
@@ -83,13 +85,13 @@ Components take colours from roles, not from the primitive ramps. Three tiers:
   one. An alias that no kit component uses (only the app or the assistant chat) goes in `app.tokens.json`, so the
   published kit CSS does not carry it.
 
-The variables are `--guk-<family>-<group>-<role>` theme variables; shadows are `--shadow-<group>-<size>` on Tailwind's
-own namespace. Tailwind emits only the variables a class or a `var()` in the scanned source uses.
+The variables are `--guk-<family>-<group>-<role>` theme variables; shadows are `--shadow-<role>` on Tailwind's own
+namespace, named by elevation (`--shadow-raised`, `--shadow-overlay-critical`). Tailwind emits only the variables a
+class or a `var()` in the scanned source uses.
 
 Shadow classes: the neutral and primary primitives keep their Tailwind names, and their classes (`shadow-neutral-sm`)
 inline the default value, so they ignore a preview mode. The status primitives are `--guk-shadow-<status>-<size>`,
-which no utility reads, so `shadow-success-sm` is the class of the `semantic.shadow.success.sm` role and follows the
-mode.
+which no utility reads, so a status shadow class is always a role (`shadow-raised-success`) and follows the mode.
 
 Classes: `src/theme/tokens/colorRoles.css` declares one functional utility per family and property (`bg-*`, `text-*`,
 `icon-*`, `border-*` and its sides, `ring-*`) that reads those variables, so `bg-surface-primary` sets
@@ -166,8 +168,9 @@ variables of the roles in use.
 - **Order**: a role sorts before raw `text-*`, `leading-*`, `font-*` and `tracking-*` classes and the modifiers, so
   those win over it at every width; a raw `text-*` brings its own line height. Between two roles on one element the
   later name in the alphabet wins.
-- **A new role or exception**: add it to `typography.tokens.json` (an exception only the app uses to
-  `app.tokens.json`; a role also to `modes/typography.next.tokens.json`), run `pnpm tokens:generate`, use the class.
+- **A new role**: add it to `typography.tokens.json` (a role only the app uses to `app.tokens.json`; also to
+  `modes/typography.next.tokens.json`), run `pnpm tokens:generate`, use the class. Don't add an exception or a new
+  use of one: see "Exceptions stay where they are" below.
   Reuse a role or an exception with the same bundle before adding one.
 - **Sio**: `modes/typography.next.tokens.json` holds the designer's 15 role bundles and the two faces they use, and
   `modes/typography.next-v3-sio.tokens.json` the changes on top of them;
@@ -216,9 +219,9 @@ Padding, margins, gaps and control heights take a role by its job, not a number.
   Between two roles on one element the later name in the alphabet wins (`gap-related--8-12` over `gap-related`), so a
   caller that overrides the role a kit component sets passes its role with the important modifier (`gap-related!`).
   `generate.test.mjs` pins this order.
-- **A new role, size or exception**: add it to `spacing.tokens.json` (or `app.tokens.json`), run
-  `pnpm tokens:generate`, use the class; a family not yet in `spacingRoles.css` needs its utility there. Reuse a role
-  or an exception with the same value before adding one.
+- **A new role or size**: add it to `spacing.tokens.json` (or `app.tokens.json`), run `pnpm tokens:generate`, use
+  the class; a family not yet in `spacingRoles.css` needs its utility there. Reuse a role with the same value before
+  adding one. Don't add an exception or a new use of one: see "Exceptions stay where they are" below.
 - **Previews**: `modes/spacing.simple-sio-updated.tokens.json` (Sio) holds the values that differ from the default
   theme, every spacing name snapped to the step model of the design review (`$extensions` record the step of each
   dimension). To change a preview value, edit or add it in its mode document (a `base` or `md` a role or size leaves out
@@ -238,6 +241,18 @@ class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveSpacing: <reaso
   included), every resolved value against the schema of its type; the same for every preview mode.
 - Every token has a CSS name of its own and is placed exactly once; a mode has no token the default theme lacks.
 - Every colour's `hex` agrees with its components.
+- Every token of `semantic`, `typography`, `spacing` and `app.tokens.json` has a `$description` of its own or on its
+  role group (`generate.test.mjs`). Exempt: the primitives, the mode documents and the spacing exceptions whose name
+  spells their value (`gap-related--8-12`, `control-lg--fixed-8`).
+
+## Exceptions stay where they are
+
+A type or spacing exception keeps an old Current value in the one place it was made for, and the Sio themes already
+replace it with its role. So new code takes the role, never an exception. `design-system/tokens/exception-uses.json`
+lists every file that uses one (in the kit, the app, `assistant-chat` and the docs site), and root `pnpm test` runs
+`scripts/tokens/exceptionUses.mjs --check`, which fails on a use the list doesn't have and on a listed use that is gone.
+Run it with `--write` to drop uses that are gone, or when a file that already used an exception moves. The exceptions
+are removed with Current (APP-1623).
 
 ## Representation boundaries
 

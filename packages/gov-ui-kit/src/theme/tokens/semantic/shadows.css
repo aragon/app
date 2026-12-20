@@ -4,44 +4,66 @@
  */
 
 @theme {
+    /* Use for a raised surface at rest: data list items, buttons, selectors and form cards. */
     --shadow-raised: var(--shadow-neutral-sm);
+
+    /* Use for a raised surface that lifts further: the hover of a raised surface, and cards and the transaction
+       summary at rest. */
     --shadow-raised-strong: var(--shadow-neutral);
+
+    /* Use for anything that floats above the page without blocking it: dropdowns, popovers, tooltips and side
+       panels. */
     --shadow-overlay: var(--shadow-neutral-md);
+
+    /* Use for a layer over a backdrop that blocks the page until the person is done with it: Dialog and DialogAlert.
+       It has the same value as overlay, because dialogs, dropdowns, popovers and tooltips share one elevation. */
     --shadow-modal: var(--shadow-neutral-md);
+
+    /* Use for a raised accent element at rest, such as a selected item or a status. */
     --shadow-raised-accent: var(--shadow-primary-sm);
+
+    /* Use for a raised accent element that lifts further. */
     --shadow-raised-accent-strong: var(--shadow-primary);
+
+    /* Use for a floating accent element: tooltips and the hover of a selected card. */
     --shadow-overlay-accent: var(--shadow-primary-md);
+
+    /* Use for a raised success element at rest, such as a selected item or a status. */
     --shadow-raised-success: var(--guk-shadow-success-sm);
+
+    /* Use for a raised success element that lifts further. */
     --shadow-raised-success-strong: var(--guk-shadow-success);
+
+    /* Use for a floating success element: tooltips and the hover of a selected card. */
     --shadow-overlay-success: var(--guk-shadow-success-md);
+
+    /* Use for a raised warning element at rest, such as a selected item or a status. */
     --shadow-raised-warning: var(--guk-shadow-warning-sm);
+
+    /* Use for a raised warning element that lifts further. */
     --shadow-raised-warning-strong: var(--guk-shadow-warning);
+
+    /* Use for a floating warning element: tooltips and the hover of a selected card. */
     --shadow-overlay-warning: var(--guk-shadow-warning-md);
+
+    /* Use for a raised critical element at rest, such as a selected item or a status. */
     --shadow-raised-critical: var(--guk-shadow-critical-sm);
+
+    /* Use for a raised critical element that lifts further. */
     --shadow-raised-critical-strong: var(--guk-shadow-critical);
+
+    /* Use for a floating critical element: tooltips and the hover of a selected card. */
     --shadow-overlay-critical: var(--guk-shadow-critical-md);
+
+    /* Use for a raised info element at rest, such as a selected item or a status. */
     --shadow-raised-info: var(--guk-shadow-info-sm);
+
+    /* Use for a raised info element that lifts further. */
     --shadow-raised-info-strong: var(--guk-shadow-info);
+
+    /* Use for a floating info element: tooltips and the hover of a selected card. */
     --shadow-overlay-info: var(--guk-shadow-info-md);
+
+    /* Use for the highest layer in the accent color. */
     --shadow-modal-accent: var(--shadow-primary-2xl);
-    --shadow-surface-default: var(--shadow-neutral);
-    --shadow-surface-sm: var(--shadow-neutral-sm);
-    --shadow-surface-2xl: var(--shadow-neutral-2xl);
-    --shadow-surface-md: var(--shadow-neutral-md);
-    --shadow-accent-default: var(--shadow-primary);
-    --shadow-accent-sm: var(--shadow-primary-sm);
-    --shadow-accent-2xl: var(--shadow-primary-2xl);
-    --shadow-accent-md: var(--shadow-primary-md);
-    --shadow-success-default: var(--guk-shadow-success);
-    --shadow-success-sm: var(--guk-shadow-success-sm);
-    --shadow-success-md: var(--guk-shadow-success-md);
-    --shadow-warning-default: var(--guk-shadow-warning);
-    --shadow-warning-sm: var(--guk-shadow-warning-sm);
-    --shadow-warning-md: var(--guk-shadow-warning-md);
-    --shadow-critical-default: var(--guk-shadow-critical);
-    --shadow-critical-sm: var(--guk-shadow-critical-sm);
-    --shadow-critical-md: var(--guk-shadow-critical-md);
-    --shadow-info-default: var(--guk-shadow-info);
-    --shadow-info-sm: var(--guk-shadow-info-sm);
-    --shadow-info-md: var(--guk-shadow-info-md);
 }

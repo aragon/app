@@ -6,12 +6,25 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "2b9babfa6e22260b279b2b6c7cfa9f697b04c28e",
+            "commit": "503e2af3cbe258cc2de80530b3e4673e107a1b76",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/dialogs/dialog/dialogRoot/dialogRoot.tsx",
-                "packages/gov-ui-kit/src/core/components/dialogs/dialogAlert/dialogAlertRoot/dialogAlertRoot.tsx",
+                "packages/gov-ui-kit/.storybook/tokenDocs/tokenDocs.tsx",
+                "packages/gov-ui-kit/AGENTS.md",
+                "packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs",
+                "packages/gov-ui-kit/scripts/tokens/generate.test.mjs",
+                "packages/gov-ui-kit/scripts/tokens/lib/css.mjs",
+                "packages/gov-ui-kit/scripts/tokens/lib/dtcg.mjs",
+                "packages/gov-ui-kit/src/theme/tokens/primitives/borderRadius.css",
+                "packages/gov-ui-kit/src/theme/tokens/primitives/colors.css",
+                "packages/gov-ui-kit/src/theme/tokens/primitives/spacing.css",
+                "packages/gov-ui-kit/src/theme/tokens/primitives/typography.css",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.css",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/focusRing.css",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css",
                 "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx"
+                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx",
+                "packages/gov-ui-kit/src/theme/tokens/spacing/roles.css",
+                "packages/gov-ui-kit/src/theme/tokens/typography/roles.css"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3913,7 +3926,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "ef40f9267b7a4b613b131fc97af4eadbf40b9d4f75a55486d170b7c732464ef2"
+                "sha256": "9fbd552a520e8c8c83c0bf3be826f1040bac266b74464d2f9fba73a7a7968822"
             },
             "props": [],
             "stories": [],
