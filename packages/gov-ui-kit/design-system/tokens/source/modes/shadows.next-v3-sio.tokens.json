@@ -1,6 +1,5 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "sio (design token review, 17.12.2026): stacked shadows, contact + ambient (the 1px ring joins when the rename phase drops the borders). Neutral sm = raised, default = raised-hover, md = overlay, 2xl = modal; coloured sm/default/md = the same stack in palette.<colour>.700.",
     "shadow": {
         "$type": "shadow",
         "neutral-sm": {
@@ -61,8 +60,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "neutral": {
             "$value": [
@@ -122,8 +120,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "neutral-md": {
             "$value": [
@@ -183,8 +180,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: overlay; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "neutral-2xl": {
             "$value": [
@@ -244,8 +240,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "primary-sm": {
             "$value": [
@@ -305,8 +300,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "primary": {
             "$value": [
@@ -366,8 +360,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "primary-md": {
             "$value": [
@@ -427,8 +420,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "primary-2xl": {
             "$value": [
@@ -488,8 +480,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "success-sm": {
             "$value": [
@@ -549,8 +540,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "success": {
             "$value": [
@@ -610,8 +600,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "success-md": {
             "$value": [
@@ -671,8 +660,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "success-2xl": {
             "$value": [
@@ -732,8 +720,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "warning-sm": {
             "$value": [
@@ -793,8 +780,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "warning": {
             "$value": [
@@ -854,8 +840,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "warning-md": {
             "$value": [
@@ -915,8 +900,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "warning-2xl": {
             "$value": [
@@ -976,8 +960,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "critical-sm": {
             "$value": [
@@ -1037,8 +1020,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "critical": {
             "$value": [
@@ -1098,8 +1080,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "critical-md": {
             "$value": [
@@ -1159,8 +1140,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "critical-2xl": {
             "$value": [
@@ -1220,8 +1200,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "info-sm": {
             "$value": [
@@ -1281,8 +1260,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: raised; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "info": {
             "$value": [
@@ -1342,8 +1320,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "info-md": {
             "$value": [
@@ -1403,8 +1380,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: hover; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         },
         "info-2xl": {
             "$value": [
@@ -1464,8 +1440,7 @@
                         "unit": "px"
                     }
                 }
-            ],
-            "$description": "sio: modal; no ring while components still draw a border (a ring next to the border read as a soft double edge)."
+            ]
         }
     }
 }
