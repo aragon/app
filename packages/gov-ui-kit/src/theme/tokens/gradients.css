@@ -145,7 +145,7 @@
 }
 
 /* A sticky bar over the page (a table header): the page colour, solid for the top 70 %, then an eased fade, so rows
-   scrolling under it disappear without a hard edge. Pair it with a masked backdrop blur (`mask-fade-to-b`). */
+   scrolling under it disappear without a hard edge. Pair it with a backdrop blur masked toward the bottom (`backdrop-blur-sm mask-b-from-60%`). */
 @utility gradient-body-to-b {
     background-image: linear-gradient(
         to bottom,
