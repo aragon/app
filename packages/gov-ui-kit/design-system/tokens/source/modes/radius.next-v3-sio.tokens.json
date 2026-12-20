@@ -12,6 +12,9 @@
             "control-sm": {
                 "$value": "{radius.md}"
             },
+            "control-avatar": {
+                "$value": "{radius.full}"
+            },
             "tooltip": {
                 "$value": "{radius.md}"
             },

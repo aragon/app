@@ -13,6 +13,10 @@
     /* Use for the corners of a small control: sm buttons and toggles. */
     --radius-control-sm: var(--radius-lg);
 
+    /* Use for the corners of a control that shows only an avatar, like the wallet button on mobile. Round in Sio, so
+       it follows the avatar; in Current it equals the control radius. */
+    --radius-control-avatar: var(--radius-xl);
+
     /* Use for the corners of a tooltip. */
     --radius-tooltip: var(--radius-md);
 

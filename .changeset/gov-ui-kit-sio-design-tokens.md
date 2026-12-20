@@ -61,6 +61,8 @@ Tooltips and popovers keep 8px to the window edge (`collisionPadding`), so on a 
 
 Add the 6px radius primitive (`radius.base`); "Next v3 sio" is less rounded (surface 12, control 6, control-sm, tags and tooltip 4, nested 8 / 4 / 0); tags and the wallet button take the control radii instead of a pill.
 
+Add the `control-avatar` radius role for a control that shows only an avatar: the control radius in Current, round in Sio. Below `md` a signed-in `Wallet` shows only its round avatar and takes it, so in Sio the button is round around the avatar instead of a square around a circle; on desktop it stays boxy.
+
 Add the transitional `inset-dialog` spacing role (with `inset-dialog--fixed-12` and `inset-dialog--fixed-8`; removed again when spacing moves to the step model) and the `gap-tight--2-16` exception; `Dialog`, `DialogAlert` and `RadioCard` use them instead of `inset-surface` and raw classes, at today's values. Add the "Sio – Normal" and "Sio – Updated" spacing previews of the design token review.
 
 Tags are fully rounded again, and every fully rounded corner (tags, avatars, radio, switch, spinner, progress bar, status dots, skeletons) takes the new `round` radius role (`rounded-round`, which replaces the unused `pill` role) instead of a primitive class.

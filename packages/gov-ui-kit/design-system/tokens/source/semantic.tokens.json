@@ -1270,6 +1270,10 @@
                 "$value": "{radius.lg}",
                 "$description": "Use for the corners of a small control: sm buttons and toggles."
             },
+            "control-avatar": {
+                "$value": "{radius.xl}",
+                "$description": "Use for the corners of a control that shows only an avatar, like the wallet button on mobile. Round in Sio, so it follows the avatar; in Current it equals the control radius."
+            },
             "tooltip": {
                 "$value": "{radius.md}",
                 "$description": "Use for the corners of a tooltip."

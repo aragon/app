@@ -301,6 +301,7 @@
     --shadow-modal-accent: 0px 12px 24px -8px rgba(0, 0, 0, 0.6), 0px 32px 64px -16px rgba(0, 0, 0, 0.6);
     --radius-control: 6px;
     --radius-control-sm: 4px;
+    --radius-control-avatar: 9999px;
     --radius-nested-xs: 8px;
     --radius-nested-sm: 4px;
     --radius-nested-md: 0px;
@@ -616,6 +617,7 @@
     --shadow-modal-accent: 0px 12px 24px -8px rgba(0, 0, 0, 0.12), 0px 32px 64px -16px rgba(0, 0, 0, 0.18);
     --radius-control: 6px;
     --radius-control-sm: 4px;
+    --radius-control-avatar: 9999px;
     --radius-nested-xs: 8px;
     --radius-nested-sm: 4px;
     --radius-nested-md: 0px;
