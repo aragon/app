@@ -58,17 +58,18 @@ export const Wallet: React.FC<IWalletProps> = (props) => {
         'flex max-w-48 cursor-pointer items-center gap-related rounded-control border border-surface-default bg-surface-default text-surface-default transition-state',
         'ring-accent-focus focus-ring hover:border-surface-hover active:bg-surface-active-control active:text-surface-active disabled:cursor-default',
         { 'px-control-lg py-control-lg--fixed-10': user == null },
-        { 'p-inset-tight--fixed-4 md:pl-control-lg': user != null },
+        // Below md a signed-in wallet shows only the avatar, so its corners follow the avatar where the theme rounds it.
+        { 'p-inset-tight--fixed-4 max-md:rounded-control-avatar md:pl-control-lg': user != null },
         className,
+    );
+    const overlayClassName = classNames(
+        'absolute inset-0 z-0 cursor-pointer rounded-control border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default',
+        { 'max-md:rounded-control-avatar': user != null },
     );
 
     return (
         <div className={classNames(buttonClassName, 'relative')}>
-            <button
-                {...otherProps}
-                aria-labelledby={contentId}
-                className="absolute inset-0 z-0 cursor-pointer rounded-control border-0 bg-transparent p-0 ring-accent-focus focus-ring disabled:cursor-default"
-            />
+            <button {...otherProps} aria-labelledby={contentId} className={overlayClassName} />
             <InteractiveAncestorContext.Provider value={true}>
                 <div
                     className="pointer-events-none relative z-10 flex w-full items-center gap-related [&_[role=button]]:pointer-events-auto [&_a]:pointer-events-auto [&_button]:pointer-events-auto"

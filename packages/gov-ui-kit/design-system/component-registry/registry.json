@@ -6,25 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "503e2af3cbe258cc2de80530b3e4673e107a1b76",
+            "commit": "1c09d3db1dc44c7a62d7df7d7f7d2e6058ea0676",
             "dirty": [
-                "packages/gov-ui-kit/.storybook/tokenDocs/tokenDocs.tsx",
-                "packages/gov-ui-kit/AGENTS.md",
-                "packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs",
-                "packages/gov-ui-kit/scripts/tokens/generate.test.mjs",
-                "packages/gov-ui-kit/scripts/tokens/lib/css.mjs",
-                "packages/gov-ui-kit/scripts/tokens/lib/dtcg.mjs",
-                "packages/gov-ui-kit/src/theme/tokens/primitives/borderRadius.css",
-                "packages/gov-ui-kit/src/theme/tokens/primitives/colors.css",
-                "packages/gov-ui-kit/src/theme/tokens/primitives/spacing.css",
-                "packages/gov-ui-kit/src/theme/tokens/primitives/typography.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/focusRing.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/shadows.mdx",
-                "packages/gov-ui-kit/src/theme/tokens/spacing/roles.css",
-                "packages/gov-ui-kit/src/theme/tokens/typography/roles.css"
+                "packages/gov-ui-kit/src/modules/components/wallet/wallet.tsx",
+                "packages/gov-ui-kit/src/theme/tokens/semantic/radius.css"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3926,7 +3911,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "9fbd552a520e8c8c83c0bf3be826f1040bac266b74464d2f9fba73a7a7968822"
+                "sha256": "19a81caa1069316059adfe7889cfe2b89864e0ebc2257a34f3e150c426f2fed4"
             },
             "props": [],
             "stories": [],
@@ -23534,7 +23519,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
                 "line": 20,
-                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                "sha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
             },
             "props": [],
             "stories": [
@@ -23593,7 +23578,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
                 "line": 11,
-                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                "sha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
             },
             "props": [],
             "stories": [
@@ -35073,14 +35058,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/wallet/wallet.tsx",
                 "line": 41,
-                "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                "sha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/wallet/wallet.tsx",
                     "line": 20,
-                    "sha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                    "sha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
                 }
             ],
             "stories": [
@@ -35168,21 +35153,21 @@
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                        "actualSha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                        "actualSha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/wallet/wallet.tsx",
                         "status": "changed",
                         "expectedSha256": "474b77cf4d6b522a2e057df36759195e7c0885c6306f797dc662bb3428ed75df",
-                        "actualSha256": "bb8430624044ea46f60204127aa28c9f45d5a6093f7b7347d137f9839758fea5"
+                        "actualSha256": "d961f70432e10b53486c1dc5a040ca5b5d3e1990ed587e2d857b79aa931b26a1"
                     },
                     {
                         "repository": "kit",
