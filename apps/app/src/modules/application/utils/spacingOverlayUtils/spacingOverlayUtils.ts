@@ -274,12 +274,30 @@ class SpacingOverlayUtils {
         spacing: ISpacingClass,
         container: ISpacingRect,
         children: ISpacingRect[],
+        gapPx?: Partial<Record<SpacingAxis, number>>,
     ): ISpacingRegion[] => {
         const regions: ISpacingRegion[] = [];
         const hasAxis = (axis: SpacingAxis) => spacing.axes.includes(axis);
-        const push = (rect: ISpacingRect, px: number) => {
+        // A CSS gap is drawn at its own size from the start of the space: the rest (`justify-between`, auto margins,
+        // margins of the children) is free space, not the gap.
+        const push = (
+            rect: ISpacingRect,
+            distance: number,
+            axis: SpacingAxis,
+        ) => {
+            const gap = gapPx?.[axis];
+            const px = gap == null ? distance : Math.min(distance, gap);
             if (px > 0.5) {
-                regions.push({ rect, kind: 'gap', source: spacing.source, px });
+                const sized =
+                    axis === 'column'
+                        ? { ...rect, width: px }
+                        : { ...rect, height: px };
+                regions.push({
+                    rect: sized,
+                    kind: 'gap',
+                    source: spacing.source,
+                    px,
+                });
             }
         };
 
@@ -317,10 +335,17 @@ class SpacingOverlayUtils {
                                 ) - y,
                         },
                         current.x - previousRight,
+                        'column',
                     );
                 }
                 lineBottom = Math.max(lineBottom, currentBottom);
             } else {
+                const previousBottom = previous.y + previous.height;
+                const overlapLeft = Math.max(previous.x, current.x);
+                const overlapRight = Math.min(
+                    previousRight,
+                    current.x + current.width,
+                );
                 if (hasAxis('row') && current.y >= lineBottom - 0.5) {
                     push(
                         {
@@ -330,6 +355,23 @@ class SpacingOverlayUtils {
                             height: current.y - lineBottom,
                         },
                         current.y - lineBottom,
+                        'row',
+                    );
+                } else if (
+                    hasAxis('row') &&
+                    overlapRight - overlapLeft > 0.5 &&
+                    current.y >= previousBottom - 0.5
+                ) {
+                    // Stacked beside an item that spans both rows: the gap runs between the two, not across.
+                    push(
+                        {
+                            x: overlapLeft,
+                            y: previousBottom,
+                            width: overlapRight - overlapLeft,
+                            height: current.y - previousBottom,
+                        },
+                        current.y - previousBottom,
+                        'row',
                     );
                 }
                 lineBottom = currentBottom;
@@ -342,7 +384,7 @@ class SpacingOverlayUtils {
     /**
      * Measures every spacing class of the page (outside the debug panel) that applies now: its regions in viewport
      * coordinates, and per token the number of elements that use it. Where several classes set one side or axis, the
-     * one of the widest active breakpoint wins, then the later one in the class list.
+     * one the stylesheet applies wins (see the weight below).
      */
     scanDocument = (root: ParentNode = document.body): ISpacingScan => {
         const regions: ISpacingRegion[] = [];
@@ -371,7 +413,19 @@ class SpacingOverlayUtils {
                     return;
                 }
 
-                const weight = this.getVariantWeight(className) * 1000 + order;
+                // The stylesheet decides, not the class list: an important class wins, then the widest active
+                // breakpoint, then the class that sets fewer sides or axes (Tailwind emits `p-` before `px-` before
+                // `pl-`, and `gap-` before `gap-x-`); the class order only breaks a tie the stylesheet would also leave.
+                const isImportant = /(^|:)!|!$/.test(className);
+                const reach =
+                    spacing.kind === 'gap'
+                        ? spacing.axes.length
+                        : spacing.sides.length;
+                const weight =
+                    (isImportant ? 100_000 : 0) +
+                    this.getVariantWeight(className) * 1000 +
+                    (4 - reach) * 100 +
+                    order;
                 const slots =
                     spacing.kind === 'gap'
                         ? spacing.axes.map((axis) => `gap:${axis}`)
@@ -444,6 +498,17 @@ class SpacingOverlayUtils {
                               narrowed,
                               this.getContentRect(rect, style),
                               this.getChildRects(element),
+                              spacing.isSpaceBetween
+                                  ? undefined
+                                  : {
+                                        column:
+                                            Number.parseFloat(
+                                                style.columnGap,
+                                            ) || 0,
+                                        row:
+                                            Number.parseFloat(style.rowGap) ||
+                                            0,
+                                    },
                           )
                         : this.getEdgeRegions(narrowed, rect, style);
 

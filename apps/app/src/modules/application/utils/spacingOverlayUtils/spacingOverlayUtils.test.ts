@@ -221,6 +221,35 @@ describe('spacingOverlay utils', () => {
             ]);
         });
 
+        it('draws a gap at its own size, not the free space a justify-between row leaves', () => {
+            const regions = spacingOverlayUtils.getGapRegions(
+                gap,
+                rect(0, 0, 1000, 20),
+                [rect(0, 0, 100, 20), rect(900, 0, 100, 20)],
+                { column: 16, row: 16 },
+            );
+
+            expect(regions).toEqual([
+                expect.objectContaining({ rect: rect(100, 0, 16, 20), px: 16 }),
+            ]);
+        });
+
+        it('draws the row gap between two items stacked beside one that spans both rows', () => {
+            const regions = spacingOverlayUtils.getGapRegions(
+                gap,
+                rect(0, 0, 216, 100),
+                [
+                    rect(0, 0, 100, 100),
+                    rect(116, 0, 100, 40),
+                    rect(116, 56, 100, 44),
+                ],
+            );
+
+            expect(regions.map(({ rect: value }) => value)).toContainEqual(
+                rect(116, 40, 100, 16),
+            );
+        });
+
         it('draws row gaps of a vertical stack, and only the axis the class sets', () => {
             const children = [rect(0, 0, 100, 20), rect(0, 28, 100, 20)];
 
@@ -252,6 +281,29 @@ describe('spacingOverlay utils', () => {
             expect(spacingOverlayUtils.getLabel(source, false)).toEqual(
                 'inset-item',
             );
+        });
+    });
+
+    describe('scanDocument', () => {
+        it('names a side by the class the stylesheet applies, not the later one in the class list', () => {
+            const element = document.createElement('div');
+            element.className = 'px-2 p-4';
+            element.style.padding = '16px 8px';
+            element.getBoundingClientRect = () =>
+                ({ x: 0, y: 0, width: 200, height: 100 }) as DOMRect;
+            document.body.append(element);
+
+            const { regions } = spacingOverlayUtils.scanDocument(document.body);
+            const left = regions.find(
+                ({ rect: value }) => value.x === 0 && value.width === 8,
+            );
+            const top = regions.find(
+                ({ rect: value }) => value.y === 0 && value.height === 16,
+            );
+
+            expect(left?.source.token).toEqual('px-2');
+            expect(top?.source.token).toEqual('p-4');
+            element.remove();
         });
     });
 });

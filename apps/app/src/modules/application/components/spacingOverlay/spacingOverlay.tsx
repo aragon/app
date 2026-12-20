@@ -103,15 +103,26 @@ export const SpacingOverlay: React.FC = () => {
             subtree: true,
             childList: true,
             attributes: true,
-            attributeFilter: ['class', 'style', 'data-spacing', 'open'],
+            // The type and colour previews change sizes too.
+            attributeFilter: [
+                'class',
+                'style',
+                'data-spacing',
+                'data-typography',
+                'data-theme',
+                'open',
+            ],
         });
         window.addEventListener('scroll', schedule, true);
         window.addEventListener('resize', schedule);
+        // A web font that finishes loading changes the size of its text.
+        document.fonts?.addEventListener('loadingdone', schedule);
 
         return () => {
             observer.disconnect();
             window.removeEventListener('scroll', schedule, true);
             window.removeEventListener('resize', schedule);
+            document.fonts?.removeEventListener('loadingdone', schedule);
             if (frame != null) {
                 window.cancelAnimationFrame(frame);
             }
