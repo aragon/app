@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-    "$description": "Dark v3 sio (design token review, 15-dark-v3-sio.md, 17.12.2026): the decisions of Next v3 sio translated to dark, on top of the dark theme (semantic.dark.tokens.json). Neutral navigation, translucent white borders, neutral tab underline. It also carries the contrast fixes of the earlier Dark v2 review (each a step of the designer's palette, picked by rule: WCAG 2.2 contrast on the dark surfaces, text 4.5:1, marks 3:1), folded in here when that preview was retired.",
+    "$description": "Dark v3 sio (design token review, 17.12.2026): the decisions of Next v3 sio translated to dark, on top of the dark theme (semantic.dark.tokens.json). Neutral navigation, translucent white borders, neutral tab underline. It also carries the contrast fixes of the earlier Dark v2 review (each a step of the designer's palette, picked by rule: WCAG 2.2 contrast on the dark surfaces, text 4.5:1, marks 3:1), folded in here when that preview was retired.",
     "semantic": {
         "$type": "color",
         "bg": {
