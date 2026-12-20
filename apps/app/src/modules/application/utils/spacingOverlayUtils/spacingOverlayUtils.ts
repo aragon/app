@@ -80,6 +80,18 @@ const classHintPattern =
 // The debug panel, the inspector and the overlay itself.
 const ignoredSelector = '[data-debug-panel]';
 const breakpoints = ['sm', 'md', 'lg', 'xl', '2xl'];
+// Thresholds of the breakpoint variants in rem, as `layoutRoot/breakpoints.css` defines them (and its test pins).
+const breakpointRems: Record<string, number> = {
+    sm: 40,
+    md: 48,
+    lg: 64,
+    xl: 80,
+    '2xl': 96,
+};
+// A responsive variant: `md`, `max-md`, and the window-only `screen-md` and `screen-max-md`.
+const variantPattern = /^(screen-)?(max-)?(sm|md|lg|xl|2xl)$/;
+// The application column, whose width the breakpoint variants measure inside it.
+const appContainerSelector = '.\\@container\\/app';
 
 // Shade of each step: position on its family's ladder.
 const stepLevels: Record<string, number> = {
@@ -125,7 +137,7 @@ class SpacingOverlayUtils {
             variants.some(
                 (variant) =>
                     !(
-                        breakpoints.includes(variant) &&
+                        variantPattern.test(variant) &&
                         isBreakpointActive(variant)
                     ),
             )
@@ -352,7 +364,9 @@ class SpacingOverlayUtils {
                 { spacing: ISpacingClass; weight: number }
             >();
             classNames.forEach((className, order) => {
-                const spacing = this.parseClass(className);
+                const spacing = this.parseClass(className, (variant) =>
+                    this.isBreakpointActive(variant, element),
+                );
                 if (spacing == null) {
                     return;
                 }
@@ -468,20 +482,30 @@ class SpacingOverlayUtils {
         isModelPreview && source.step != null ? source.step : source.token;
 
     /**
-     * Whether the window is at least as wide as a breakpoint of the kit.
+     * Whether a responsive variant (`md`, `max-md`, `screen-md`, `screen-max-md`) applies to the element now. Like the
+     * app's variants, it measures the application column for an element inside it and the window for anything else
+     * (and always for `screen-`); without an element, the window.
      */
-    isBreakpointActive = (breakpoint: string): boolean => {
-        if (typeof window === 'undefined') {
+    isBreakpointActive = (variant: string, element?: Element): boolean => {
+        const match = variantPattern.exec(variant);
+        if (match == null || typeof window === 'undefined') {
             return false;
         }
 
-        const width = getComputedStyle(document.documentElement)
-            .getPropertyValue(`--breakpoint-${breakpoint}`)
-            .trim();
+        const [, isScreen, isMax, breakpoint] = match;
+        const remPx =
+            Number.parseFloat(
+                getComputedStyle(document.documentElement).fontSize,
+            ) || 16;
+        const threshold = breakpointRems[breakpoint] * remPx;
+        // A container query never applies to its own container, so the column itself measures the window.
+        const container = isScreen
+            ? null
+            : element?.parentElement?.closest(appContainerSelector);
+        const width =
+            container == null ? window.innerWidth : container.clientWidth;
 
-        return (
-            width !== '' && window.matchMedia(`(min-width: ${width})`).matches
-        );
+        return isMax ? width < threshold : width >= threshold;
     };
 
     private readonly sortVisually = (rects: ISpacingRect[]): ISpacingRect[] => {
@@ -511,9 +535,16 @@ class SpacingOverlayUtils {
     };
 
     private readonly getVariantWeight = (className: string): number => {
-        const variant = className.split(':').at(-2);
+        const match = variantPattern.exec(className.split(':').at(-2) ?? '');
+        if (match == null) {
+            return 0;
+        }
 
-        return variant == null ? 0 : breakpoints.indexOf(variant) + 1;
+        // A wider `min` variant wins over a narrower one; a `max` variant wins over every `min` one, the narrower first,
+        // as in the stylesheet.
+        const index = breakpoints.indexOf(match[3]);
+
+        return match[2] == null ? index + 1 : breakpoints.length * 2 - index;
     };
 
     private readonly getContentRect = (

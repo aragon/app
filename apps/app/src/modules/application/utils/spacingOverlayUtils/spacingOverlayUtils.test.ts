@@ -80,6 +80,50 @@ describe('spacingOverlay utils', () => {
             ).toBeUndefined();
         });
 
+        it('checks a breakpoint against the real thresholds, max and screen variants included', () => {
+            const width = window.innerWidth;
+            window.innerWidth = 1100;
+            expect(spacingOverlayUtils.isBreakpointActive('sm')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('lg')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('xl')).toBe(false);
+            expect(spacingOverlayUtils.isBreakpointActive('2xl')).toBe(false);
+            expect(spacingOverlayUtils.isBreakpointActive('max-xl')).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('screen-lg')).toBe(
+                true,
+            );
+            expect(spacingOverlayUtils.isBreakpointActive('hover')).toBe(false);
+            expect(spacingOverlayUtils.parseClass('lg:gap-4')).toBeDefined();
+            expect(
+                spacingOverlayUtils.parseClass('max-md:p-4'),
+            ).toBeUndefined();
+            window.innerWidth = width;
+        });
+
+        it('measures the application column, not the window, for an element inside it', () => {
+            const column = document.createElement('div');
+            column.className = '@container/app';
+            const child = document.createElement('div');
+            column.append(child);
+            document.body.append(column);
+            jest.spyOn(column, 'clientWidth', 'get').mockReturnValue(700);
+            const width = window.innerWidth;
+            window.innerWidth = 1400;
+            expect(spacingOverlayUtils.isBreakpointActive('md', child)).toBe(
+                false,
+            );
+            expect(
+                spacingOverlayUtils.isBreakpointActive('max-md', child),
+            ).toBe(true);
+            expect(
+                spacingOverlayUtils.isBreakpointActive('screen-md', child),
+            ).toBe(true);
+            expect(spacingOverlayUtils.isBreakpointActive('md', column)).toBe(
+                true,
+            );
+            window.innerWidth = width;
+            column.remove();
+        });
+
         it('ignores classes that are not spacing', () => {
             expect(
                 spacingOverlayUtils.parseClass('flex', isMd),
