@@ -89,6 +89,11 @@ export const checker = `repeating-conic-gradient(${chrome.border} 0 25%, transpa
 {/* The fill a text or icon role is previewed on, and checked for contrast on. */}
 
 export const backdropPathFor = (path) => {
+    const [family, group, role] = path.split('.');
+    // A light status, accent or brand icon is made for the solid fill of its group.
+    if (family === 'icon' && group !== 'surface' && role === 'secondary') {
+        return `bg.${group}.solid`;
+    }
     if (!path.includes('inverse')) {
         return 'bg.surface.primary';
     }

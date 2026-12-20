@@ -255,6 +255,21 @@ Run it with `--write` to drop uses that are gone, when a file that already used 
 needs a value that no role has; the change to the list shows in the review. The exceptions are removed with Current
 (APP-1623).
 
+## Removing or renaming a role
+
+A role is a public class and variable of the npm package: `bg-surface-primary` reads `--guk-bg-surface-primary`, and
+consumers use both by name. So keep a role's name stable and change its value instead. Remove or rename a role only in
+a major release:
+
+1. Move every use in the kit, the app, `assistant-chat` and `apps/docs` to the replacement first.
+2. Add a kit changeset that bumps `"@aragon/gov-ui-kit": major` and maps each old name to the new one in a table.
+3. The canvas prototypes load the kit from the design-system artifact built from `main`, so `design/canvas` moves to
+   the new names when the prototypes catch up after the release, not in your PR.
+
+Root `pnpm test` runs `test:removed-tokens` (`scripts/tokens/removedTokens.mjs`): it compares the variables of the
+published layers (primitives, semantic, spacing, typography) at the merge base with `origin/main` with the working
+tree, and fails on a removed one unless a pending changeset bumps the kit as `major`. A rename shows as a removal.
+
 ## Representation boundaries
 
 - `--spacing` is the 4px Tailwind multiplier, not an enumerated spacing scale. The spacing roles are pixel values, not

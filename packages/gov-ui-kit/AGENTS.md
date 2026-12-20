@@ -117,6 +117,7 @@ app and the kit needs two changeset files. `pnpm validate:changesets` enforces t
   `design-system/tokens/README.md`) and run `pnpm tokens:generate`; never edit `src/theme/tokens/*/`
   or `design-system/tokens/{app,preview}/` by hand (`pnpm test` fails on a stale file). Do not edit tokens without CODEOWNERS review
   (`@aragon/app-team`). Tokens are the theming contract.
+- **Removing or renaming a token is a major release.** `pnpm test:removed-tokens` (repo root) enforces it.
 - **Preserve accessibility when composing.** Radix gives primitives their a11y; components in
   `src/modules` must keep labeling, focus order, and keyboard interaction intact, and rely on
   design tokens for contrast.
