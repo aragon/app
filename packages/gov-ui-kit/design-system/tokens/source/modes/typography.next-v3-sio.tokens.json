@@ -273,11 +273,11 @@
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.base}"
+                        "$value": "{font.size.sm}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": 1.5
+                        "$value": 1.428571
                     },
                     "letterSpacing": {
                         "$type": "dimension",

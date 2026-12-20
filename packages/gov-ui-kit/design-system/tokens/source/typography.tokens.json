@@ -261,27 +261,27 @@
                 }
             },
             "body-sm": {
-                "$description": "Use for small running text and UI text. When the type roles are renamed, body-compact, supporting, label-option and control-sm all become this one role; until then it has the values of body-compact and no component uses it.",
+                "$description": "Use for small running text, one step below body: the footer today. In Sio it is 14px at every width. In Current it keeps the footer's 12px from before Sio, since the footer is its only use; when the type roles are renamed, body-compact, supporting, label-option and control-sm become this one role.",
                 "base": {
                     "$value": {
                         "fontFamily": "{font.family.sans}",
-                        "fontSize": "{font.size.sm}",
+                        "fontSize": "{font.size.xs}",
                         "fontWeight": "{font.weight.normal}",
                         "letterSpacing": {
                             "value": 0,
                             "unit": "px"
                         },
-                        "lineHeight": "{font.leading.normal}"
+                        "lineHeight": "{font.leadingDefault.xs}"
                     }
                 },
                 "md": {
                     "fontSize": {
                         "$type": "dimension",
-                        "$value": "{font.size.base}"
+                        "$value": "{font.size.xs}"
                     },
                     "lineHeight": {
                         "$type": "number",
-                        "$value": "{font.leading.normal}"
+                        "$value": "{font.leadingDefault.xs}"
                     },
                     "letterSpacing": {
                         "$type": "dimension",

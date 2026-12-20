@@ -334,7 +334,10 @@
     --guk-type-font-family-body-compact: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-line-height-body-compact: 1.428571;
     --guk-type-font-family-body-sm: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --guk-type-font-size-body-sm: 0.875rem;
     --guk-type-line-height-body-sm: 1.428571;
+    --guk-type-md-font-size-body-sm: 0.875rem;
+    --guk-type-md-line-height-body-sm: 1.428571;
     --guk-type-font-family-supporting: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-line-height-supporting: 1.428571;
     --guk-type-md-line-height-supporting: 1.5;
@@ -396,7 +399,8 @@
     --guk-type-font-family-caption--footnote: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-font-size-caption--footnote: 0.875rem;
     --guk-type-line-height-caption--footnote: 1.428571;
-    --guk-type-md-line-height-caption--footnote: 1.5;
+    --guk-type-md-font-size-caption--footnote: 0.875rem;
+    --guk-type-md-line-height-caption--footnote: 1.428571;
     --guk-type-font-family-control--list-action: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-md-font-size-control--list-action: 1rem;
     --guk-type-font-family-control--stepped-nav: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -423,8 +427,7 @@
     --guk-type-font-family-caption--framework-leading: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-font-size-caption--framework-leading: 0.875rem;
     --guk-type-line-height-caption--framework-leading: 1.428571;
-    --guk-type-md-font-size-caption--framework-leading: 1rem;
-    --guk-type-md-line-height-caption--framework-leading: 1.5;
+    --guk-type-md-line-height-caption--framework-leading: 1.428571;
     --guk-type-font-family-title-item--entity-list: "Inter Variable", "Inter Display", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --guk-type-font-size-title-item--entity-list: 1rem;
     --guk-type-font-weight-title-item--entity-list: 500;
