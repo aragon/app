@@ -3,6 +3,7 @@ import semanticSource from '../../../../design-system/tokens/source/semantic.tok
 import {
     aliasLabelOf,
     chrome,
+    contrastRatio,
     cssVar,
     DocLink,
     descriptionOf,
@@ -16,6 +17,7 @@ import {
     RowLegend,
     TokenFilter,
     TokenGroup,
+    TokenSection,
     varOfPath,
 } from '../../../../.storybook/tokenDocs/tokenDocs';
 
@@ -37,6 +39,10 @@ export const e = (path) => cssVar(varOf(path));
 export const followsOf = (path) => /Follows ([a-z0-9-]+)\.\s*$/.exec(descriptionOf(`semantic.${path}`) ?? '')?.[1];
 
 export const isComponentAlias = (path) => followsOf(path) != null;
+
+{/* A role that no component uses yet says so at the end of its description ("Not used yet."). */}
+
+export const isUnused = (path) => /Not used yet\.\s*$/.test(descriptionOf(`semantic.${path}`) ?? '');
 
 {/* State roles: the hover, pressed, selected and disabled steps of a role. The resting `default` stays open. */}
 
@@ -80,14 +86,36 @@ export const literalText = (value) =>
 
 export const checker = `repeating-conic-gradient(${chrome.border} 0 25%, transparent 0 50%) 0 0 / 10px 10px`;
 
-export const backdropFor = (path) => {
+{/* The fill a text or icon role is previewed on, and checked for contrast on. */}
+
+export const backdropPathFor = (path) => {
     if (!path.includes('inverse')) {
-        return e('bg.surface.primary');
+        return 'bg.surface.primary';
     }
     if (path.includes('brand')) {
-        return e('bg.brand.solid');
+        return 'bg.brand.solid';
     }
-    return path.split('.')[1] === 'accent' ? e('bg.accent.solid') : e('bg.surface.tertiary-inverse');
+    return path.split('.')[1] === 'accent' ? 'bg.accent.solid' : 'bg.surface.tertiary-inverse';
+};
+
+export const backdropFor = (path) => e(backdropPathFor(path));
+
+{/* WCAG 2 minimums: 4.5:1 for text (1.4.3) and 3:1 for icons (1.4.11). Disabled controls have no minimum. */}
+
+export const contrastLine = (path, read, foreground) => {
+    const family = path.split('.')[0];
+    if (family !== 'text' && family !== 'icon') {
+        return [];
+    }
+    const ratio = contrastRatio(foreground, read(varOf(backdropPathFor(path))).value);
+    if (ratio == null) {
+        return [];
+    }
+    const minimum = family === 'text' ? 4.5 : 3;
+    const disabled = path.includes('disabled');
+    const passes = ratio >= minimum;
+    const verdict = disabled ? 'disabled' : passes ? 'passes' : `below ${minimum}`;
+    return [{ label: 'contrast', text: `${ratio.toFixed(1)}:1 ${verdict}`, noCompare: true, warn: !disabled && !passes }];
 };
 
 export const IconGlyph = ({ color, size = 18 }) => (
@@ -145,7 +173,7 @@ export const colorRow = (token) => {
         alias: aliasLabelOf(`semantic.${path}`) ?? literalText(token.value),
         values: ({ read }) => {
             const { value, fromSource } = read(variable);
-            return [{ text: formatColor(value), fromSource }];
+            return [{ text: formatColor(value), fromSource }, ...contrastLine(path, read, value)];
         },
         preview: () => <Preview path={path} />,
         footer: ({ mode }) => <ModeAlias axis="theme" mode={mode} path={`semantic.${path}`} />,
@@ -191,7 +219,8 @@ export const FamilyGroups = ({ family }) => {
         <>
             {[...groups.entries()].map(([group, tokens]) => {
                 const aliases = tokens.filter((row) => isComponentAlias(row.id));
-                const roles = tokens.filter((row) => !isComponentAlias(row.id));
+                const unused = tokens.filter((row) => !isComponentAlias(row.id) && isUnused(row.id));
+                const roles = tokens.filter((row) => !isComponentAlias(row.id) && !isUnused(row.id));
                 const resting = roles.filter((row) => !isStateRole(row.id));
                 // A group made only of states (links) keeps them open.
                 const open = resting.length > 0 ? resting : roles;
@@ -202,6 +231,7 @@ export const FamilyGroups = ({ family }) => {
                         folds={[
                             { label: 'Hover, pressed, selected and disabled states', rows: states },
                             { label: 'Component aliases: a value for one component only, so try to reuse a role above first', rows: aliases },
+                            { label: 'Not used yet: roles that no component uses so far', rows: unused },
                         ]}
                         guidance={familyGuide[`${family}.${group}`] ?? groupGuide[group]}
                         key={group}
@@ -287,6 +317,31 @@ export const glossary = [
     ['State', 'default hover active selected disabled focus', 'The state of an interactive element. Use the states as a set on one element: bg-accent-default hover:bg-accent-hover active:bg-accent-active.'],
 ];
 
+{/* One name taken apart, each part labeled with the row of the glossary it comes from. */}
+
+export const anatomy = [
+    ['bg', 'family'],
+    ['accent', 'group'],
+    ['hover', 'state'],
+];
+
+export const Anatomy = () => (
+    <div className="sb-unstyled" style={{ display: 'flex', alignItems: 'flex-start', margin: '8px 0 16px' }}>
+        {anatomy.map(([part, label], index) => (
+            <div key={part} style={{ display: 'flex', alignItems: 'flex-start' }}>
+                {index > 0 && <span style={{ fontFamily: mono, fontSize: 18, lineHeight: '30px', color: chrome.muted, paddingInline: 2 }}>-</span>}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontFamily: mono, fontSize: 18, lineHeight: '28px', padding: '0 6px', borderBottom: `2px solid ${chrome.accent}`, color: chrome.text }}>{part}</span>
+                    <span style={{ fontSize: 11, color: chrome.muted }}>{label}</span>
+                </div>
+            </div>
+        ))}
+        <span style={{ fontSize: 14, lineHeight: '30px', color: chrome.muted, marginLeft: 16 }}>
+            the fill (bg) of an action (accent) while the pointer is on it (hover)
+        </span>
+    </div>
+);
+
 export const Glossary = () => (
     <table>
         <thead>
@@ -314,14 +369,16 @@ export const Count = () => Object.values(families).reduce((sum, rows) => sum + r
 
 # Colors
 
-Color roles name a **job**, not a color. `bg-surface-primary` means "the fill of a primary surface", whether that is a
-gray or a near-black in a given theme. Pick the family by the property (`bg-`, `text-`, `icon-`, `border-`, `ring-`),
-then the group by what the element is, and then the rank or state. Never use a primitive (`bg-neutral-0`). The roles
-are what change between themes, and `lint:check` flags primitive color classes outside `src/theme`. The
-<DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and modes fit
-together.
+Color roles name a **job**, not a color. `bg-surface-primary` means "the fill of a primary surface", whether that fill
+is a gray or a near-black in a given theme. Pick the family by the property (`bg-`, `text-`, `icon-`, `border-`,
+`ring-`), then the group by what the element is, and then the rank or state. Don't use a primitive such as
+`bg-neutral-0`. The roles are what change between themes, and `lint:check` flags primitive color classes outside
+`src/theme`. The <DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and
+modes fit together.
 
-A role is `<family>-<group>-<role>`:
+A role is `<family>-<group>-<rank or state>`, so you can read a name from left to right:
+
+<Anatomy />
 
 <Glossary />
 
@@ -329,13 +386,23 @@ A role is `<family>-<group>-<role>`:
 
 <RowLegend
     axis="theme"
+    derivedDescriptions={true}
     extra={
-        <li>
-            Each group shows its resting roles. Its hover, pressed, selected and disabled states are folded under it, and
-            so are its <strong>component aliases</strong>. A component alias is a role plus a component suffix, such as{' '}
-            <code>bg-surface-tertiary-avatar</code>, and it follows one role for one component. The filter opens the
-            folded rows.
-        </li>
+        <>
+            <li>
+                <strong>Contrast</strong>: text and icon rows also show their contrast on the fill of their preview, in
+                each mode. That fill is <code>bg-surface-primary</code>, or the solid or dark fill for an{' '}
+                <code>-inverse</code> role. Text needs 4.5:1 and icons need 3:1 (WCAG AA). Disabled roles have no
+                minimum, and neither does an icon that is only decoration or that repeats the text next to it. A
+                pairing on a tinted fill or a hover fill isn't checked here, so check that pairing in the component.
+            </li>
+            <li>
+                Each group shows its resting roles. Its hover, pressed, selected and disabled states are folded under
+                it, and so are its <strong>component aliases</strong> and the roles that no component uses yet. A
+                component alias is a role plus a component suffix, such as <code>bg-surface-tertiary-avatar</code>,
+                and it follows one role for one component.
+            </li>
+        </>
     }
 />
 
@@ -346,7 +413,7 @@ group.
 
 <InUse
     axis="theme"
-    guidance="A card is a primary surface with a default border. Its title is primary text, its body is secondary text and its meta is tertiary text."
+    guidance="A card is a primary surface with a default border. Its title is primary text, its body is secondary text and its meta line is tertiary text."
     title="Card"
     uses={cardUses}
 >
@@ -355,7 +422,7 @@ group.
 
 <InUse
     axis="theme"
-    guidance="A primary action has an accent fill with inverse text. A secondary action has the inverse fill with accent text. A tertiary action uses the neutral surface. Each of them has hover and active roles with the same name."
+    guidance="A primary action has an accent fill with inverse text. A secondary action has the inverse fill with accent text. A tertiary action uses the neutral surface. Each of them also has hover and active roles with the same name."
     title="Buttons"
     uses={buttonUses}
 >
@@ -364,7 +431,7 @@ group.
 
 <InUse
     axis="theme"
-    guidance="A status uses one group for the border, the icon and the title (the classes below are the critical ones), and the body text stays neutral. Tags sit on the subtle tag fill of their status."
+    guidance="A status uses one group for the border, the icon and the title, and the body text stays neutral. The classes below are the critical ones. Tags sit on the subtle tag fill of their status."
     title="Status alerts and tags"
     uses={alertUses}
 >
@@ -373,7 +440,7 @@ group.
 
 <InUse
     axis="theme"
-    guidance="Links in running text take the link roles. A focused field takes the active accent border and the accent focus ring. Empty fields show placeholder text."
+    guidance="Links in running text take the link roles. A focused field takes the active accent border and the accent focus ring. An empty field shows placeholder text."
     title="Text, link and a focused field"
     uses={formUses}
 >
@@ -382,19 +449,34 @@ group.
 
 ## All <Count /> color roles
 
-<TokenFilter placeholder="Filter by class, variable or description, e.g. tooltip, hover, critical" />
+The roles are split by family. Pick one below, or pick All to see every family on one long page. The bar stays at the
+top while you scroll, and the filter looks through every family and opens the folded rows.
 
-Jump to [backgrounds](#backgrounds), [text](#text), [icons](#icons), [borders](#borders),
-[focus rings](#focus-rings) or [gradients](#gradients). Each group shows its resting roles. Its states and component
-aliases are folded under it, and the filter opens them.
+<TokenFilter
+    placeholder="Filter by class, variable or description, e.g. tooltip, hover, critical"
+    sections={[
+        { id: 'bg', label: 'Backgrounds' },
+        { id: 'text', label: 'Text' },
+        { id: 'icon', label: 'Icons' },
+        { id: 'border', label: 'Borders' },
+        { id: 'ring', label: 'Focus rings' },
+        { id: 'gradient', label: 'Gradients' },
+    ]}
+/>
+
+<TokenSection id="bg">
 
 ## Backgrounds
 
 `bg-*` sets `background-color`. The page is `bg-body`, and surfaces sit on it, from primary (cards, dialogs) to
 tertiary (wells, neutral tags). On a `-subtle` fill, use the group's `text-*-primary`. On a `-solid` fill, use inverse
-text and icons. Transparent roles tint whatever is underneath them, which we use for hover and press on lists.
+text and icons. Transparent roles tint whatever is under them, and we use them for hover and press on lists.
 
 <FamilyGroups family="bg" />
+
+</TokenSection>
+
+<TokenSection id="text">
 
 ## Text
 
@@ -403,20 +485,32 @@ and tertiary for meta. Status text (`text-critical-primary`) is for the title of
 
 <FamilyGroups family="text" />
 
+</TokenSection>
+
+<TokenSection id="icon">
+
 ## Icons
 
-`icon-*` sets `color`, and an icon's `currentColor` fill picks it up. Icons are a step lighter than the text beside
+`icon-*` sets `color`, and the icon's `currentColor` fill picks it up. Icons are a step lighter than the text beside
 them (`icon-surface-primary` next to `text-surface-secondary`). A status icon takes the group of its status.
 
 <FamilyGroups family="icon" />
 
+</TokenSection>
+
+<TokenSection id="border">
+
 ## Borders
 
-`border-*` sets `border-color` (also `border-x-*`, `border-y-*`, `border-t-*`, `border-r-*`, `border-b-*`,
-`border-l-*`). Add the width with `border` or `border-2`. Surface borders outline cards, inputs and dividers. Status
+`border-*` sets `border-color`, and so do `border-x-*`, `border-y-*`, `border-t-*`, `border-r-*`, `border-b-*` and
+`border-l-*`. Add the width with `border` or `border-2`. Surface borders outline cards, inputs and dividers. Status
 borders mark a field or a card with that status. The `-fill` roles draw a border in the button's own fill color.
 
 <FamilyGroups family="border" />
+
+</TokenSection>
+
+<TokenSection id="ring">
 
 ## Focus rings
 
@@ -425,11 +519,17 @@ borders mark a field or a card with that status. The `-fill` roles draw a border
 
 <FamilyGroups family="ring" />
 
+</TokenSection>
+
+<TokenSection id="gradient">
+
 ## Gradients
 
 Gradient stops don't have a class of their own. Utilities read them (`gradient-surface-primary-to-b`,
 `gradient-surface-primary-to-t`), or you can pass the variable to a gradient class, for example
 `from-(--guk-gradient-surface-secondary) to-(--guk-gradient-surface-secondary-transparent)`. Each fade pairs a color
-with its `-transparent` stop of the same hue, so the fade does not turn gray.
+with the `-transparent` stop of the same hue, so the fade doesn't turn gray.
 
 <FamilyGroups family="gradient" />
+
+</TokenSection>

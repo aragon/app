@@ -1,7 +1,7 @@
 [
     {
         "attribute": "theme",
-        "title": "Colour theme",
+        "title": "Color theme",
         "icon": "paintbrush",
         "modes": [
             "next-v3-sio",

@@ -7,12 +7,12 @@ import { DocLink } from '../../../.storybook/tokenDocs/tokenDocs';
 
 The design tokens of `@aragon/gov-ui-kit` are defined once, as DTCG JSON in `design-system/tokens/source/`. We
 generate [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/--*) and Tailwind theme variables
-from them. If you are new to the tokens, start with the semantic tokens:
-<DocLink title="Theme/Tokens/Semantic/Overview">Semantic tokens: overview</DocLink>.
+from them. If you are new to the tokens, start with the
+<DocLink title="Theme/Tokens/Semantic/Overview">semantic tokens overview</DocLink>.
 
 ## Categories
 
-- **Semantic**: roles that are named after their job. Components and app code use these:
+- **Semantic**: roles that are named after their job. Components and app code should use these:
   <DocLink title="Theme/Tokens/Semantic/Colors">colors</DocLink>,
   <DocLink title="Theme/Tokens/Semantic/Typography">typography</DocLink>,
   <DocLink title="Theme/Tokens/Semantic/Spacing">spacing</DocLink>,
@@ -37,9 +37,7 @@ If your project uses both `@aragon/gov-ui-kit` and Tailwind CSS, you can use the
 
 ### Standalone usage
 
-If you use `@aragon/gov-ui-kit` as a standalone library, use the CSS custom properties. Tailwind only writes a theme
-variable into `build.css` when a class of the kit reads it. So if no kit component uses a role, that role has no
-variable:
+If you use `@aragon/gov-ui-kit` as a standalone library, use the CSS custom properties:
 
 ```css
 .my-section {
@@ -47,3 +45,6 @@ variable:
     color: var(--guk-text-surface-primary);
 }
 ```
+
+Tailwind only writes a theme variable into `build.css` when one of the kit's classes reads it. So if no kit component
+uses a role, `build.css` doesn't have the variable of that role.

@@ -192,6 +192,7 @@ export const chrome = {
     muted: cssVar('--guk-text-surface-secondary'),
     subtle: cssVar('--guk-text-surface-tertiary'),
     accent: cssVar('--guk-text-accent-primary'),
+    critical: cssVar('--guk-text-critical-primary'),
     border: cssVar('--guk-border-surface-default'),
     surface: cssVar('--guk-bg-surface-primary'),
     well: cssVar('--guk-bg-surface-secondary'),
@@ -265,23 +266,45 @@ export const SourceMarker: React.FC = () => (
     </span>
 );
 
+export interface IRowLegendProps {
+    /**
+     * The axis whose modes are the columns; none for a single value column.
+     */
+    axis?: TokenAxis;
+    /**
+     * More items for the page's own columns.
+     */
+    extra?: ReactNode;
+    /**
+     * Whether the rows name the primitive they alias (default true).
+     */
+    aliases?: boolean;
+    /**
+     * Whether a row can spell out its description from its name (gray), for a role the source has none for.
+     */
+    derivedDescriptions?: boolean;
+}
+
 /**
  * The "how to read a row" legend every page shows above its tables.
  */
-export const RowLegend: React.FC<{ axis?: TokenAxis; extra?: ReactNode }> = ({ axis, extra }) => (
+export const RowLegend: React.FC<IRowLegendProps> = ({ axis, extra, aliases = true, derivedDescriptions }) => (
     <ul>
         <li>
             <strong>Name</strong>: first the class that you write, then the CSS variable and the path in the token
             source. Click any of them to copy it.
         </li>
         <li>
-            <strong>Use for</strong>: the token's description in the source. A description in gray is spelled out from
-            the role's name, because the source doesn't have one yet.
+            <strong>Use for</strong>: the token's description in the source.
+            {derivedDescriptions &&
+                " A description in gray is spelled out from the role's name, because the source doesn't have one yet."}
         </li>
-        <li>
-            <strong>Aliases</strong>: the primitive that the token points to in Current. If a mode points it somewhere
-            else, the column of that mode says so.
-        </li>
+        {aliases && (
+            <li>
+                <strong>Aliases</strong>: the primitive that the token points to in Current. If a mode points it
+                somewhere else, the column of that mode says so.
+            </li>
+        )}
         <li>
             {axis ? (
                 <>
@@ -298,10 +321,12 @@ export const RowLegend: React.FC<{ axis?: TokenAxis; extra?: ReactNode }> = ({ a
             )}
         </li>
         <li>
-            <DiffMarker /> marks a value that differs from Current. <SourceMarker /> marks a value that is not in the
-            compiled CSS. Tailwind only writes a theme variable when a class that it compiles reads it. So the page
-            shows the value from the token source instead, and <code>var(--…)</code> of that variable resolves to
-            nothing in Current. Use the class.
+            <DiffMarker /> marks a value that differs from Current.
+        </li>
+        <li>
+            <SourceMarker /> marks a value that isn't in the compiled CSS. Tailwind only writes a theme variable when
+            one of the classes it compiles reads it. For these values, the page shows what the token source says, and{' '}
+            <code>var(--…)</code> of the variable resolves to nothing in Current. So use the class.
         </li>
         {extra}
     </ul>
@@ -402,16 +427,52 @@ export const formatColor = (raw: string) => {
     if (parsed) {
         return parsed;
     }
+    const rgba = rgbaOf(raw);
+    return rgba ? colorText(rgba.slice(0, 3), rgba[3]) : raw;
+};
+
+/**
+ * A CSS colour as `[r, g, b, alpha]` (channels 0–255, alpha 0–1), through the same canvas as `formatColor`.
+ */
+const rgbaOf = (raw: string): [number, number, number, number] | undefined => {
+    if (!raw) {
+        return undefined;
+    }
     colorContext ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     if (colorContext == null) {
-        return raw;
+        return undefined;
     }
     colorContext.clearRect(0, 0, 1, 1);
     colorContext.fillStyle = '#00000000';
     colorContext.fillStyle = raw;
     colorContext.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = colorContext.getImageData(0, 0, 1, 1).data;
-    return colorText([r, g, b], a / 255);
+    return [r, g, b, a / 255];
+};
+
+const luminance = ([r, g, b]: number[]) => {
+    const [lr, lg, lb] = [r, g, b].map((byte) => {
+        const channel = byte / 255;
+        return channel <= 0.039_28 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+};
+
+/**
+ * The WCAG 2 contrast ratio of a foreground colour on a background colour. A see-through foreground is laid over the
+ * background first; a see-through background over white, the way a page shows it.
+ */
+export const contrastRatio = (foreground: string, background: string) => {
+    const fg = rgbaOf(foreground);
+    const bg = rgbaOf(background);
+    if (fg == null || bg == null) {
+        return undefined;
+    }
+    const over = (top: number[], alpha: number, bottom: number[]) =>
+        top.slice(0, 3).map((channel, index) => channel * alpha + bottom[index] * (1 - alpha));
+    const base = over(bg, bg[3], [255, 255, 255]);
+    const [lighter, darker] = [luminance(over(fg, fg[3], base)), luminance(base)].sort((a, b) => b - a);
+    return (lighter + 0.05) / (darker + 0.05);
 };
 
 export const rootFontSize = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -460,47 +521,164 @@ const matchesFilter = (row: ITokenRow, filter: string) =>
         .toLowerCase()
         .includes(filter);
 
+let sectionId: string | undefined;
+const sectionListeners = new Set<() => void>();
+
+const subscribeSection = (listener: () => void) => {
+    sectionListeners.add(listener);
+    return () => sectionListeners.delete(listener);
+};
+
+const setSection = (id: string) => {
+    sectionId = id;
+    for (const listener of sectionListeners) {
+        listener();
+    }
+};
+
+/**
+ * The section of a long page that is shown, picked in the page's `TokenFilter`; undefined for every section.
+ */
+export const useTokenSection = () => useSyncExternalStore(subscribeSection, () => sectionId);
+
+export interface ITokenSectionOption {
+    /**
+     * The id that `TokenSection` takes.
+     */
+    id: string;
+    /**
+     * The name on the button.
+     */
+    label: string;
+}
+
+const allSections = 'all';
+
+const chipStyle = (pressed: boolean): CSSProperties => ({
+    fontSize: 13,
+    padding: '4px 12px',
+    borderRadius: 999,
+    cursor: 'pointer',
+    border: `1px solid ${pressed ? chrome.text : chrome.border}`,
+    background: pressed ? chrome.text : chrome.surface,
+    color: pressed ? chrome.surface : chrome.text,
+});
+
+export interface ITokenFilterProps {
+    /**
+     * The hint in the empty box.
+     */
+    placeholder?: string;
+    /**
+     * The sections of a long page. With them, the bar also picks the one section the page shows (the first one at
+     * first, or all of them); a filter looks through every section.
+     */
+    sections?: ITokenSectionOption[];
+}
+
 /**
  * A box that narrows every table of the page to the rows whose name, variable, source path or description contains
- * the text. Folded rows that match open up.
+ * the text. Folded rows that match open up. The bar stays at the top of the window while the page scrolls.
  */
-export const TokenFilter: React.FC<{ placeholder?: string }> = ({ placeholder }) => {
+export const TokenFilter: React.FC<ITokenFilterProps> = ({ placeholder, sections }) => {
     const value = useTokenFilter();
-    useEffect(
-        () => () => {
+    const section = useTokenSection();
+    const first = sections?.[0]?.id;
+    useEffect(() => {
+        if (first) {
+            setSection(first);
+        }
+        return () => {
             filterText = '';
-        },
-        [],
-    );
+            sectionId = undefined;
+        };
+    }, [first]);
+    const shown = section ?? allSections;
+    const anchorRef = useRef<HTMLDivElement>(null);
     return (
-        <div className="sb-unstyled" style={{ margin: '16px 0' }}>
-            <input
-                aria-label="Filter tokens"
-                onChange={(event) => {
-                    filterText = event.target.value.trim().toLowerCase();
-                    for (const listener of filterListeners) {
-                        listener();
-                    }
-                }}
-                placeholder={placeholder ?? 'Filter by name or description'}
+        <>
+            <div ref={anchorRef} />
+            <div
+                className="sb-unstyled"
                 style={{
-                    width: '100%',
-                    maxWidth: 480,
-                    boxSizing: 'border-box',
-                    padding: '8px 12px',
-                    fontSize: 14,
-                    border: `1px solid ${chrome.border}`,
-                    borderRadius: 8,
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 3,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 8,
+                    margin: '16px 0',
+                    padding: '10px 0',
                     background: chrome.surface,
-                    color: chrome.text,
+                    borderBottom: `1px solid ${chrome.border}`,
                 }}
-                type="search"
-            />
-            {value && (
-                <span style={{ marginLeft: 12, fontSize: 13, color: chrome.muted }}>Showing the rows that match.</span>
-            )}
-        </div>
+            >
+                <input
+                    aria-label="Filter tokens"
+                    onChange={(event) => {
+                        filterText = event.target.value.trim().toLowerCase();
+                        for (const listener of filterListeners) {
+                            listener();
+                        }
+                    }}
+                    placeholder={placeholder ?? 'Filter by name or description'}
+                    style={{
+                        flex: '1 1 260px',
+                        maxWidth: 420,
+                        boxSizing: 'border-box',
+                        padding: '8px 12px',
+                        fontSize: 14,
+                        border: `1px solid ${chrome.border}`,
+                        borderRadius: 8,
+                        background: chrome.surface,
+                        color: chrome.text,
+                    }}
+                    type="search"
+                />
+                {sections && (
+                    <fieldset style={{ display: 'flex', flexWrap: 'wrap', gap: 6, border: 0, margin: 0, padding: 0 }}>
+                        <legend style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Show</legend>
+                        {[...sections, { id: allSections, label: 'All' }].map((option) => (
+                            <button
+                                aria-pressed={value === '' && shown === option.id}
+                                disabled={value !== ''}
+                                key={option.id}
+                                onClick={() => {
+                                    setSection(option.id);
+                                    // Back to the start of the sections, if the page has scrolled past it.
+                                    const top = (anchorRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+                                    if (window.scrollY > top) {
+                                        window.scrollTo({ top });
+                                    }
+                                }}
+                                style={{ ...chipStyle(value === '' && shown === option.id), opacity: value ? 0.5 : 1 }}
+                                type="button"
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </fieldset>
+                )}
+                {value && (
+                    <span style={{ fontSize: 13, color: chrome.muted }}>
+                        {sections ? 'Showing the rows that match, in every section.' : 'Showing the rows that match.'}
+                    </span>
+                )}
+            </div>
+        </>
     );
+};
+
+/**
+ * A part of a long page that shows only while it is picked in the page's `TokenFilter` (or All is), or while the
+ * filter has text.
+ */
+export const TokenSection: React.FC<{ id: string; children: ReactNode }> = ({ id, children }) => {
+    const filter = useTokenFilter();
+    const section = useTokenSection();
+    const shown = filter !== '' || section == null || section === allSections || section === id;
+    return shown ? <div data-token-section={id}>{children}</div> : null;
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -598,6 +776,10 @@ export interface IValueLine {
      * Whether the line is left out of the comparison with Current.
      */
     noCompare?: boolean;
+    /**
+     * Whether the value is a problem, such as a contrast below the minimum; it shows in the critical colour.
+     */
+    warn?: boolean;
 }
 
 export interface ITokenCellContext extends IAxisMode {
@@ -662,7 +844,8 @@ export interface ITokenRow {
     footer?: (column: IAxisMode) => ReactNode;
 }
 
-const nameColumn = 'minmax(200px, 260px)';
+// The name column takes the room the mode columns don't need, so a description wraps less and a row stays short.
+const nameColumn = 'minmax(220px, 1.3fr)';
 
 const rowGrid = (count: number): CSSProperties => ({
     display: 'grid',
@@ -731,7 +914,12 @@ const TokenCell: React.FC<ITokenCellProps> = ({ row, axis, column, current, onLi
                             style={{ display: 'flex', gap: 8, overflowWrap: 'anywhere' }}
                         >
                             {line.label && <span style={{ color: chrome.muted, flexShrink: 0 }}>{line.label}</span>}
-                            <span style={{ fontWeight: differs ? 700 : 400 }}>
+                            <span
+                                style={{
+                                    fontWeight: differs || line.warn ? 700 : 400,
+                                    color: line.warn ? chrome.critical : undefined,
+                                }}
+                            >
                                 {line.text || '–'}
                                 {line.fromSource && <SourceMarker />}
                                 {differs && <DiffMarker />}

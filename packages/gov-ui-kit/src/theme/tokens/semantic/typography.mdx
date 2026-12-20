@@ -198,7 +198,7 @@ export const modifierRows = [...modifierNames, 'numeric'].map((name) => {
     const variable = `--guk-type-${name}`;
     const description =
         typographyTokens.type.modifier[name]?.$description ??
-        'Use for tabular figures, so digits line up in columns and stats. It has no DTCG type, so it is a line of CSS instead: tabular in Sio, and the parent’s figures in Current.';
+        'Use for tabular figures, so digits line up in columns and stats. It has no DTCG type, so it is plain CSS instead. In Sio it sets tabular figures, and in Current it keeps the figures of the parent.';
     return {
         id: `type-${name}`,
         names: [`type-${name}`],
@@ -317,11 +317,11 @@ together.
     axis="typography"
     extra={
         <li>
-            Values: <strong>base</strong> and <strong>md</strong> are the font size / line height below the md
-            breakpoint and from it. In the app, the breakpoint is a container query on the app column, so the step
-            follows the column, not the window. Then come the letter spacing (when it is not 0), the weight and the
-            first font family. The specimen shows the step that applies at the width of this page. The listed variable
-            is the font size. Each role also has <code>--guk-type-font-family-*</code>, <code>-line-height-*</code>,{' '}
+            Values: <strong>base</strong> is the font size / line height below the md breakpoint, and{' '}
+            <strong>md</strong> is the one from the breakpoint up. In the app, the breakpoint is a container query on
+            the app column, so the step follows the column, not the window. Then come the letter spacing (when it is
+            not 0), the weight and the first font family. The specimen shows the step that applies at the width of
+            this page. The variable under the name is the font size. Each role also has <code>--guk-type-font-family-*</code>, <code>-line-height-*</code>,{' '}
             <code>-font-weight-*</code>, <code>-letter-spacing-*</code>, and an <code>md-</code> variant of the ones
             that step.
         </li>
@@ -337,7 +337,8 @@ and compact text, a list item with its supporting line, and a caption. Each part
 
 ## Roles
 
-The kit has <RoleCount /> roles (`type.role.*`), in <AxisModeNames axis="typography" />.
+The kit has <RoleCount /> roles (`type.role.*`). Each row shows them in <AxisModeNames axis="typography" />, side by
+side.
 
 <RoleGroups />
 
@@ -361,4 +362,4 @@ The kit has <ExceptionCount /> exceptions (`type.exception.*`). Here they are by
 
 <ExceptionSummary />
 
-For example <ExampleException />
+For example, <ExampleException />
