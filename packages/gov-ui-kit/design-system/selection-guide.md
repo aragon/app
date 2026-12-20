@@ -1809,7 +1809,7 @@ Hover/focus tooltip (Radix) with content and variant.
 
 **References**
 
-- `kit:src/core/components/tooltip/tooltip.tsx:78`
+- `kit:src/core/components/tooltip/tooltip.tsx:76`
 - `kit:src/core/components/tooltip/tooltip.stories.tsx:1`
 
 ### TransactionDataListItem.Skeleton

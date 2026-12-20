@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "8ee5fd9d0ac7dd69045accab44316d4d571f60fbf2f57ddbd8baa28ba501ed3b",
+            "sha256": "9784c3551913a6db0cfb827b5be75af9d94ebb250adad30006964b961e91590b",
             "totalRecords": 446,
             "entryCount": 156,
             "uiEntryCount": 149,
@@ -3657,7 +3657,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/tooltip/tooltip.tsx:78",
+                "source": "kit:src/core/components/tooltip/tooltip.tsx:76",
                 "stories": [
                     "kit:src/core/components/tooltip/tooltip.stories.tsx:1"
                 ]

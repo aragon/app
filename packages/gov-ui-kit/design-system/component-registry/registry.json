@@ -6,12 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "314ecb5dea4581624aba0205e83860418493ee48",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/components/tooltip/tooltip.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.css",
-                "packages/gov-ui-kit/src/theme/tokens/semantic/colors.mdx"
-            ],
+            "commit": "2856a329886744bf16ebe975ce8147cb011c3251",
+            "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -3912,7 +3908,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "19a81caa1069316059adfe7889cfe2b89864e0ebc2257a34f3e150c426f2fed4"
+                "sha256": "b4c6e4c3e586e6f667c6c4db74a4880febe8815b05debac682f16f33bf804b82"
             },
             "props": [],
             "stories": [],
