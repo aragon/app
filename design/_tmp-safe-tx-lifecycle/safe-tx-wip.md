@@ -86,13 +86,10 @@ The actions themselves (one item in the list):
 
 Moved out of this section, because they are not about the array or its actions:
 
-- **To approving (built for #22, #23, #24, #25):** Approve and Execute are yellow when any action in the transaction carries a warning. A yellow button always opens a dialog that shows the warning, and that dialog's Sign button is yellow too, so the action keeps one colour across both steps (decided 21 December). The dialog's warning card reads "This transaction has an incomplete action" for #22 and "Runs code from an external contract address" for #23, #24 and #25. No checkbox. The buttons carry the transaction-wide signal, so there is no separate message above the action list; the detail sits on the action. In the app the dialog footer needs a warning variant: the kit's has only primary and critical.
-- **To the transaction (built for #22, #23, #24, #25):** the row header's icon becomes the warning icon, in the dialog's card too. Its tooltip is the dialog card's title: "This transaction has an incomplete action" for #22, "Runs code from an external contract address" for #23, #24 and #25. The flagged action's warning icon has its alert's title as its tooltip: "Action is incomplete" for #22, "Runs code from an external contract address" for the others. Tooltips reuse strings already on screen and add none; in the app the action's tooltip is a change to the kit's action header.
-- **To the transaction (not started):** "Failed" for #42 and #51, and what a rejection cancels for #45 (a rejection has no actions).
-
-Proposed to drop, not confirmed yet:
-
-- #42, #51's "These actions didn't execute.": "Failed" on the transaction covers its actions.
+- [x] **To approving (#22, #23, #24, #25).** Approve and Execute are yellow when any action in the transaction carries a warning. A yellow button always opens a dialog that shows the warning, and that dialog's Sign button is yellow too, so the action keeps one colour across both steps (decided 21 December). The dialog's warning card reads "This transaction has an incomplete action" for #22 and "Runs code from an external contract address" for #23, #24 and #25. No checkbox. The buttons carry the transaction-wide signal, so there is no separate message above the action list; the detail sits on the action. In the app the dialog footer needs a warning variant: the kit's has only primary and critical.
+- [x] **To the transaction (#22, #23, #24, #25).** the row header's icon becomes the warning icon, in the dialog's card too. Its tooltip is the dialog card's title: "This transaction has an incomplete action" for #22, "Runs code from an external contract address" for #23, #24 and #25. The flagged action's warning icon has its alert's title as its tooltip: "Action is incomplete" for #22, "Runs code from an external contract address" for the others. Tooltips reuse strings already on screen and add none; in the app the action's tooltip is a change to the kit's action header.
+- [x] **To the transaction (#42, #51).** the status tag reads "Failed", in red, where the app says "Executed". Nothing inside the row changes.
+- [ ] **To the transaction (#45).** What a rejection cancels (a rejection has no actions). Not started.
 
 **Transaction details (new, collapsed, below the actions)**
 
@@ -111,10 +108,11 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **#24, #25 (and #22): the "I understand…" checkbox that enabled Sign.** Removed: the warning card stays in the dialog, and the sign button is enabled without it.
 - **#24: the extra sentence at execution** ("There's no code at this address yet, so executing now won't do anything."). Dropped: #23, #24 and #25 are one state, with no exception.
 - **#25: the warning as a message next to the actions.** Replaced: it sits on the specific action, as for #22.
+- **#42, #51: "These actions didn't execute." next to the actions.** Dropped: "Failed" on the transaction covers its actions, so nothing inside the row changes.
 
 ## Checklist: every recommendation
 
-DONE: 34 · Not started: 14 · In progress: 3 · Needs a check: 3 · Moved: 1
+DONE: 36 · Not started: 13 · In progress: 2 · Needs a check: 3 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -161,7 +159,7 @@ DONE: 34 · Not started: 14 · In progress: 3 · Needs a check: 3 · Moved: 1
 | #39 | Not started | Ops Safe changed its own owners, so its approval no longer counts |  |
 | #40 | DONE | You declined the execution in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
 | #41 | DONE | Your wallet refused to send the execution | Stepper: short error line on the failed step. |
-| #42 | In progress | Your execution went through, but the transfer failed | Stepper finishes as normal (done). Tag "Failed" and "These actions didn't execute." not designed (S2, S7). |
+| #42 | DONE | Your execution went through, but the transfer failed | Stepper finishes as normal. The row's status tag reads "Failed"; nothing inside the row changes. |
 | #43 | DONE | The Safe raised its requirement before you clicked Execute | Stepper: short error line on the failed step. |
 | #44 | In progress | Another owner proposed a rejection | Reject adds your approval to the queued rejection (done). How competing transactions are shown: exploration open. |
 | #45 | Not started | The rejection is ready to execute |  |
@@ -170,7 +168,7 @@ DONE: 34 · Not started: 14 · In progress: 3 · Needs a check: 3 · Moved: 1
 | #48 | DONE | Another owner sent the execution | Recommendation is "keep as is". |
 | #49 | Not started | Executed |  |
 | #50 | DONE | Executed without the Safe queue and actions come late | Actions show the list's loading state instead of the error. |
-| #51 | Not started | Executed, but the transfer failed |  |
+| #51 | DONE | Executed, but the transfer failed | Same as #42. |
 | #52 | DONE | Replaced by another transaction | Recommendation is "keep as is". |
 | #53 | DONE | Cancelled by a rejection | Recommendation is "keep as is". |
 | #54 | DONE | Deleted from the Safe queue | Recommendation is "keep as is". |
@@ -213,6 +211,7 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 
 ### Row header
 
+- The status tag reads "Failed", in red, when the transaction was executed but its actions failed. The app says "Executed". Nothing inside the row changes. (#42, #51)
 - The icon becomes the warning icon, with a tooltip, when the transaction has an incomplete action or runs code from an external contract address. (#22, #23, #24, #25)
 
 ### Approval card

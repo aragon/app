@@ -674,7 +674,8 @@ class Component extends DCLogic {
       icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
-      statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
+      // #42, #51 (proposed): an execution whose actions failed is tagged "Failed", the kit's own proposal status and colour; nothing else changes
+      statusLabel: t.exec ? (typeof PROPOSED !== 'undefined' && PROPOSED && !t.exec.ok ? 'Failed' : 'Executed') : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? (typeof PROPOSED !== 'undefined' && PROPOSED && !t.exec.ok ? 'critical' : 'success') : 'info',
       // the card reads the transaction from the queue and renders nothing once it is gone: executed, cancelled, or deleted and re-read
       pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && (!PROPOSED || !!this.state.lateFail), actionsLoading: unrecorded && PROPOSED && !this.state.lateFail, totalActions: unrecorded ? (PROPOSED && !this.state.lateFail && window.React ? window.React.createElement('span', { className: 'ws-loading-value' }, window.React.createElement(kit.Spinner, { size: 'md', variant: 'primary' }), 'Loading actions data') : null) : 1, hasSimulation: !rejection,
       progress: (signers.length / n) * 100, threshold: (w.threshold / n) * 100, showStatus: signers.length < w.threshold,

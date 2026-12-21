@@ -81,7 +81,8 @@ const STEPPER = {
   apContractOwner: '#31: the approval is sent as an onchain transaction (the transaction variant), not refused.',
   exWalletReject: '#40: "Rejected by wallet" on the Sign transaction step, with "Resend to wallet".',
   exFailed: '#41: "Rejected by wallet" on the Sign transaction step, with "Resend to wallet".',
-  exInnerFailure: '#42: the stepper finishes as normal. The row still says "Executed": the "Failed" tag is not designed yet.',
+  exInnerFailure: '#42: the stepper finishes as normal. The row\'s status tag reads "Failed", in red, where the app says "Executed". Nothing inside the row changes.',
+  failed: '#51: same as #42. The row\'s status tag reads "Failed", in red, where the app says "Executed". Nothing inside the row changes.',
   exNotReady: '#43: "No longer executable" on the first step.',
   pending: '#47: opens on the Confirm transaction step with a spinner, as the standard dialog waits for a block. After 90 seconds (6 here) the standard warning and "Resend to wallet" appear; clicking it first opens the app\'s "Your previous transaction may still succeed" dialog ("Retry transaction" / "Go back"), as for every onchain transaction.',
   slotRejectionQueued: '#44: Reject transaction adds your approval to the rejection already queued, in the signing dialog titled "Reject transaction".',
@@ -209,6 +210,7 @@ console.log(sits.length, 'frames');
       ['Someone who is not an owner gets "Not eligible to approve" with "Safe ownership: Not an owner of this Safe" and "OK". The sign dialog never opens.', '#32'],
     ]],
     ['Row header', [
+      ['The status tag reads "Failed", in red, when the transaction was executed but its actions failed. The app says "Executed". Nothing inside the row changes.', '#42, #51'],
       ['The icon becomes the warning icon, with a tooltip, when the transaction has an incomplete action or runs code from an external contract address.', '#22, #23, #24, #25'],
     ]],
     ['Approval card', [

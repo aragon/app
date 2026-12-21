@@ -213,8 +213,7 @@ Same design pattern as #30, with this error message in the stepper:
 ### #42 Your execution went through, but the transfer failed — FAILED
 
 - Execute dialog: the stepper finishes as normal.
-- Transaction row: tag "Failed".
-- Next to the actions: "These actions didn’t execute."
+- Transaction row: the status tag reads "Failed", in red. Nothing inside the row changes.
 
 ### #43 The Safe raised its requirement before you clicked Execute — AWAITING_CONFIRMATIONS
 
@@ -266,7 +265,7 @@ Review what an executed transaction shows. Who approved it is gone (no approval 
 
 ### #51 Executed, but the transfer failed — FAILED
 
-Same as #42's row: tag "Failed", and "These actions didn’t execute." next to the actions.
+Same as #42: the status tag reads "Failed", in red. Nothing inside the row changes.
 
 ### #52 Replaced by another transaction — CANCELLED
 

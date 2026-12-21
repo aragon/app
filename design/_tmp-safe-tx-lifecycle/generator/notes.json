@@ -92,7 +92,7 @@
     "differs": "Executed on chain and recorded by the Safe service: 2,500 USDC reached lenaweber.eth with 3 of 3 approvals (kofi-mensah.eth, nadia.eth, lenaweber.eth)."
   },
   "failed": {
-    "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nThe row is tagged \"Executed\", exactly like #49: nothing shows the transfer failed.\n\nRECOMMENDED\nSame as #42's row: tag \"Failed\", and \"These actions didn’t execute.\" next to the actions.",
+    "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nThe row is tagged \"Executed\", exactly like #49: nothing shows the transfer failed.\n\nRECOMMENDED\nSame as #42: the status tag reads \"Failed\", in red. Nothing inside the row changes.",
     "differs": "Executed on chain with 3 of 3 approvals, but the transfer inside failed: no USDC moved, and number 12 is used up."
   },
   "cancelledReplaced": {
@@ -156,7 +156,7 @@
     "differs": "You clicked Execute, and your wallet or its node refused to send the transaction."
   },
   "exInnerFailure": {
-    "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: tag \"Failed\".\n• Next to the actions: \"These actions didn’t execute.\"",
+    "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: the status tag reads \"Failed\", in red. Nothing inside the row changes.",
     "differs": "You executed it and it was mined, but the transfer inside failed; number 12 is used up."
   },
   "exNotReady": {
