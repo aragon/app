@@ -233,7 +233,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     </span>
                 ))}
             </span>
-            {/* The pen edits your name for the address here, or gives it one. */}
+            {/* The pen edits your name for the address here, or gives it one. Tertiary, like the copy and explorer buttons below. */}
             {onEdit != null && (
                 <Button
                     aria-label={texts.editName}
@@ -242,7 +242,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     onClick={handleEdit}
                     size="sm"
                     title={texts.editName}
-                    variant="ghost"
+                    variant="tertiary"
                 />
             )}
         </span>
