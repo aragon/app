@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { exceptionKeys, exceptionOf } from './exceptionUses.mjs';
+import { compareUses, exceptionKeys, exceptionOf, listedUses } from './exceptionUses.mjs';
 import { bumpsKitMajor, declaredVariables } from './removedTokens.mjs';
 
 const keys = exceptionKeys(
@@ -28,6 +28,65 @@ test('a class of an inset exception does not count for the gap of the same step,
     assert.equal(exceptionOf('gap-y-tight--fixed-8', keys), 'gap-tight--fixed-8');
     assert.equal(exceptionOf('gap-related', keys), undefined);
     assert.equal(exceptionOf('gap-related--8-16', keys), undefined);
+});
+
+const used = {
+    'gap-related--8-12': ['apps/app/src/modules/a/statCard.tsx', 'packages/gov-ui-kit/src/core/card.tsx'],
+    'supporting--inline-alert': ['apps/app/src/modules/a/statCard.tsx'],
+};
+const listed = listedUses(used);
+
+test('the list holds the names of the files that use each exception', () => {
+    assert.deepEqual(listed, {
+        'gap-related--8-12': ['card.tsx', 'statCard.tsx'],
+        'supporting--inline-alert': ['statCard.tsx'],
+    });
+    assert.deepEqual(compareUses(listed, used), { added: [], gone: [] });
+});
+
+test('a file that moves to another folder or workspace keeps its uses', () => {
+    const moved = {
+        'gap-related--8-12': ['apps/app/src/shared/b/statCard.tsx', 'packages/gov-ui-kit/src/core/card.tsx'],
+        'supporting--inline-alert': ['apps/app/src/shared/b/statCard.tsx'],
+    };
+    assert.deepEqual(compareUses(listed, moved), { added: [], gone: [] });
+});
+
+test('an exception in a file that did not use it fails, also when another file stops using it', () => {
+    const newUse = {
+        ...used,
+        'supporting--inline-alert': ['apps/app/src/modules/a/statCard.tsx', 'apps/app/src/c/newCard.tsx'],
+    };
+    assert.deepEqual(compareUses(listed, newUse).added, ['supporting--inline-alert  apps/app/src/c/newCard.tsx']);
+    const swapped = {
+        ...used,
+        'gap-related--8-12': ['apps/app/src/c/newCard.tsx', 'packages/gov-ui-kit/src/core/card.tsx'],
+    };
+    assert.deepEqual(compareUses(listed, swapped), {
+        added: ['gap-related--8-12  apps/app/src/c/newCard.tsx'],
+        gone: ['gap-related--8-12  statCard.tsx'],
+    });
+});
+
+test('a renamed or copied file counts as a new one', () => {
+    const renamed = { ...used, 'supporting--inline-alert': ['apps/app/src/modules/a/statCardNew.tsx'] };
+    assert.deepEqual(compareUses(listed, renamed), {
+        added: ['supporting--inline-alert  apps/app/src/modules/a/statCardNew.tsx'],
+        gone: ['supporting--inline-alert  statCard.tsx'],
+    });
+    const copied = {
+        ...used,
+        'supporting--inline-alert': ['apps/app/src/a/statCard.tsx', 'apps/app/src/b/statCard.tsx'],
+    };
+    assert.deepEqual(compareUses(listed, copied).added, [
+        'supporting--inline-alert  apps/app/src/a/statCard.tsx',
+        'supporting--inline-alert  apps/app/src/b/statCard.tsx',
+    ]);
+});
+
+test('a listed use that no file makes any more is gone', () => {
+    const { 'supporting--inline-alert': _, ...dropped } = used;
+    assert.deepEqual(compareUses(listed, dropped), { added: [], gone: ['supporting--inline-alert  statCard.tsx'] });
 });
 
 test('the declared variables of a stylesheet leave out comments and uses', () => {
