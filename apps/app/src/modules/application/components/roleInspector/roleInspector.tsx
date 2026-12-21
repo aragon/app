@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissableLayerBranch } from '@radix-ui/react-dismissable-layer';
 import {
     useEffect,
     useReducer,
@@ -183,8 +184,9 @@ export const RoleInspector: React.FC = () => {
     const inspectedFlag = inspected == null ? undefined : findFlag(inspected);
     const rect = inspected?.getBoundingClientRect();
 
+    // A branch of any open Radix dialog: a click or focus here does not close the dialog.
     return createPortal(
-        <div data-debug-panel="">
+        <DismissableLayerBranch data-debug-panel="">
             {flagElements.map(({ flag, element }) => {
                 const flagRect = element.getBoundingClientRect();
 
@@ -231,7 +233,7 @@ export const RoleInspector: React.FC = () => {
                     roles={roles}
                 />
             )}
-        </div>,
+        </DismissableLayerBranch>,
         document.body,
     );
 };

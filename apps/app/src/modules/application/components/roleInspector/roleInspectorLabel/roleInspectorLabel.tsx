@@ -48,10 +48,11 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
         (layer) => flag?.intendedRoles[layer] != null,
     );
 
+    // pointer-events-auto: an open dialog makes the body ignore the pointer, and the Flag button must still take it.
     return (
         <section
             aria-label="Roles"
-            className="fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-surface-md"
+            className="pointer-events-auto fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-surface-md"
             data-debug-panel=""
             style={{ ...position, width: labelWidth }}
         >
