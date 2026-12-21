@@ -23,7 +23,10 @@ import { ProposalActionType } from '../../../api/governanceService';
 import { smartContractService } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
 import type { IWalletConnectActionDialogParams } from '../../../dialogs/walletConnectActionDialog';
-import { generateProposalAction } from '../../../testUtils';
+import {
+    generateAllowedAction,
+    generateProposalAction,
+} from '../../../testUtils';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import type { IActionComposerProps } from './actionComposer';
 import { ActionComposer } from './actionComposer';
@@ -406,6 +409,68 @@ describe('ActionComposer', () => {
         await openSearch();
         expect(queryEntry(uploadEntry)).not.toBeInTheDocument();
         expect(queryEntry(connectEntry)).not.toBeInTheDocument();
+    });
+
+    // Each authorized transfer is its own item, locked to its own recipient: picking one must add that one, not the
+    // first transfer of the list.
+    it('adds the authorized transfer picked, with its own recipient', async () => {
+        const onAddAction = jest.fn();
+        const firstRecipient = '0x1111111111111111111111111111111111111111';
+        const secondRecipient = '0x2222222222222222222222222222222222222222';
+        const allowedActions = [
+            generateAllowedAction({
+                id: 'allowed-1',
+                selector: null,
+                target: firstRecipient,
+            }),
+            generateAllowedAction({
+                id: 'allowed-2',
+                selector: null,
+                target: secondRecipient,
+            }),
+        ];
+        render(createTestComponent({ allowedActions, onAddAction }));
+
+        await openSearch();
+        const transfers = screen.getAllByRole('option', {
+            name: /nativeItem.Transfer/,
+        });
+        await userEvent.click(transfers[1]);
+
+        expect(onAddAction).toHaveBeenCalledWith([
+            expect.objectContaining({ lockedReceiver: secondRecipient }),
+        ]);
+    });
+
+    // GovKit reads an action's value as a string: a bigint crashes the action list on a native send.
+    it('keeps the value of an imported native send a decimal string', async () => {
+        const nativeSend = generateProposalAction({
+            to: '0x2222222222222222222222222222222222222222',
+            data: '0x',
+            value: '1000000000000000000',
+        });
+        const decodeSpy = jest
+            .spyOn(smartContractService, 'decodeTransactionsLight')
+            .mockResolvedValue([nativeSend]);
+        const onAddAction = jest.fn();
+        const { container } = render(createTestComponent({ onAddAction }));
+
+        const exported = [
+            { to: nativeSend.to, value: nativeSend.value, data: '0x' },
+        ];
+        const file = new File([JSON.stringify(exported)], 'actions.json', {
+            type: 'application/json',
+        });
+        const input =
+            container.querySelector<HTMLInputElement>('input[type="file"]')!;
+        await userEvent.upload(input, file);
+
+        await waitFor(() => expect(onAddAction).toHaveBeenCalled());
+        // Restored before the assertion, so a failure does not leak the spy into the next tests.
+        decodeSpy.mockRestore();
+        expect(onAddAction).toHaveBeenCalledWith([
+            expect.objectContaining({ value: '1000000000000000000' }),
+        ]);
     });
 
     it('offers the actions of the account and adds the one selected', async () => {
