@@ -2,4 +2,4 @@
 "@aragon/gov-ui-kit": patch
 ---
 
-`hover:` classes apply whenever the pointer is over an element, even where the browser reports no hover. Sio surfaces and controls share one 8px radius. `Tooltip` fades in, `Toggle` shows its resting shadow, a selected `Dropdown.Item` keeps its colors on hover, `AddressInput` rows hold still, `AddressInput` and `InputSearch` clear with a circled ×, and `ValueBox` shows its value in `type-body-sm`, so a hash fits its popover on one line.
+`hover:` classes apply whenever the pointer is over an element, even where the browser reports no hover. Sio surfaces and controls share one 8px radius. `Tooltip` fades in, `Toggle` shows its resting shadow, a selected `Dropdown.Item` keeps its colors on hover, `AddressInput` rows hold still, `AddressInput` and `InputSearch` clear with a circled ×, and `ValueBox` shows its value in `type-body-sm`, so a hash fits its popover on one line. Input values read in `text-surface-primary`, gray only when disabled.

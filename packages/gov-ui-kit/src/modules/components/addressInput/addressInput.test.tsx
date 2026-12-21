@@ -539,6 +539,8 @@ describe('<AddressInput /> component', () => {
 
             expect(screen.getByText('Treasury ops')).toBeInTheDocument();
             expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
+            // After its name, the address is the gray second part.
+            expect(screen.getByText(treasury, pickedRowText).closest('.text-surface-secondary')).not.toBeNull();
             expect(screen.getByRole('combobox')).toHaveValue(treasury);
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -574,6 +576,8 @@ describe('<AddressInput /> component', () => {
             render(createTestComponent({ value: treasury }));
             expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
             expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
+            // With no name, the address is the whole value: it takes the field's own color, not the gray of a second part.
+            expect(screen.getByText(treasury, pickedRowText).closest('.text-surface-secondary')).toBeNull();
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: '0x…' })).not.toBeInTheDocument();
             expect(screen.queryByRole('link')).not.toBeInTheDocument();

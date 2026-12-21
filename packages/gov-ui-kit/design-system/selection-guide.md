@@ -1021,7 +1021,7 @@ Shared label/helpText/alert/length chrome for input components; wraps a custom o
 
 **References**
 
-- `kit:src/core/components/forms/inputContainer/inputContainer.tsx:35`
+- `kit:src/core/components/forms/inputContainer/inputContainer.tsx:36`
 - `kit:src/core/components/forms/inputContainer/inputContainer.stories.tsx:1`
 
 ### InputDate

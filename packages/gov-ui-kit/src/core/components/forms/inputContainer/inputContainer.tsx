@@ -24,7 +24,8 @@ const variantToClassNames: Record<InputVariant | 'disabled', string[]> = {
         'focus-within:border-critical-active focus-within:shadow-raised-critical-strong', // Focus state
         'focus-within:hover:border-critical-active-control focus-within:hover:shadow-raised-critical-strong', // Focus + Hover state
     ],
-    disabled: ['border-surface-disabled bg-surface-disabled'],
+    // Gray text: a value that cannot be edited.
+    disabled: ['border-surface-disabled bg-surface-disabled text-surface-secondary'],
 };
 
 /**
@@ -54,7 +55,7 @@ export const InputContainer = forwardRef<HTMLDivElement, IInputContainerProps>((
     const processedVariant = disabled ? 'disabled' : variant;
     const containerClasses = classNames(
         'flex min-h-control-lg w-full flex-row items-center', // Layout
-        'rounded-control border text-surface-secondary transition-state', // Styling
+        'rounded-control border text-surface-primary transition-state', // Styling: a value reads at full strength
         'type-control', // Typography
         variantToClassNames[processedVariant],
         wrapperClassName,

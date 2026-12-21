@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "954502c5a490001d68005103b2d836d90a037fc3375f9f99e511694c836baa0b",
+            "sha256": "9e9eef5880582e4b28a37c1b72237ba19993232b1b5e544ac7f06effc2baa8e7",
             "totalRecords": 459,
             "entryCount": 157,
             "uiEntryCount": 150,
@@ -2054,7 +2054,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/forms/inputContainer/inputContainer.tsx:35",
+                "source": "kit:src/core/components/forms/inputContainer/inputContainer.tsx:36",
                 "stories": [
                     "kit:src/core/components/forms/inputContainer/inputContainer.stories.tsx:1"
                 ]

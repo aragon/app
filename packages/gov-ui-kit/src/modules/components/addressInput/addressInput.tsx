@@ -391,7 +391,12 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                 {isPicked && (
                     <div className="flex min-w-0 flex-row items-center gap-related px-control-md py-inset-tight--fixed-8 type-control">
                         {pickedName != null && <span className="shrink-0 text-surface-primary">{pickedName}</span>}
-                        <span className="min-w-0 text-surface-secondary">
+                        <span
+                            // Gray as the second part after a name, dark when the address is the whole value.
+                            className={classNames('min-w-0', {
+                                'text-surface-secondary': pickedName != null,
+                            })}
+                        >
                             <AddressOutput
                                 address={value}
                                 chainId={picker.chainId}
