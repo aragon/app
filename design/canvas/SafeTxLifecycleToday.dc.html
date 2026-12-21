@@ -826,7 +826,7 @@ class Component extends DCLogic {
     const unread = flagged && this.sit().alert === 'incompleteBatch';
     // #23, #24, #25: one state. The action that runs another contract's code as the Safe is marked the way #22's incomplete action is
     const code = flagged && CODE_ALERTS.includes(this.sit().alert);
-    const named = this.sit().alert === 'unrecognisedDelegateCall';
+    const named = code; // #23, #24 and #25 are one state and show one screen
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['This transaction runs code from an unknown address', 'Action runs code from an unknown address', 'That code can do anything with the Safe, including changing its owners.'];
     return Object.assign({}, voteRows, {
@@ -865,7 +865,7 @@ class Component extends DCLogic {
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       unreadCopy: (unread || code) && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: FLAG[1], decodeWarningDescription: FLAG[2] } } } : undefined,
       unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } }
-        // the delegate call: named when the app can name it (#25: Safe's own SignMessageLib, which is not on the app's list), else the app's header for an action it cannot name (#23, #24)
+        // the delegate call, decoded like any other action (Safe's own SignMessageLib, which is not on the app's list); the same in #23, #24 and #25
         : code ? { type: 'RAW_CALLDATA', from: SAFE, to: named ? '0xd53cd0aB83D845Ac265BE939c57F53AD838012c9' : '0x4c9b1f0e2a7d3b6c5e8f1a2b3c4d5e6f7a8b9c0d', data: '0x85a5affe00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90', value: '0', inputData: named ? { function: 'signMessage', contract: 'SignMessageLib', parameters: [] } : null } : null,
       lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
       execDate: execAt,
