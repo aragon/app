@@ -81,7 +81,6 @@ The array itself (the list as a whole):
 The actions themselves (one item in the list):
 
 - [x] **The part that couldn't be read (#22).** Built in proposed #22 for the case where one more action runs than the app can fully read. It is one more item at the end of the list, built from the app's item for an action it cannot decode. Title: the function's name when the first four bytes of the data were read ("transfer" in the frame), else the app's "Unknown"; always with the warning icon, because the inputs were not read, so it says so while collapsed. Contract: its real name and address, because they were read. Inside: the app's alert for an action it cannot decode, with wording of its own (new, agreed 21 December): "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.", above the raw bytes. The existing wording said the app had trouble displaying fields, which is not what happened. "Total actions" counts it.
-- [ ] **#22, open:** Not drawn: a bundle that will fail outright (a wrong action type), whose only signifier is the "Executable" row reading "Likely to fail" (no extra item, no yellow button); and leftover bytes too short to hold an address (no contract line). Engineering: today the app discards the unread part, so showing it means keeping what was read of the broken action; and an engineer should confirm what Safe's batching contract does with a data length that runs past the end and with leftover bytes.
 - [ ] **An action that runs another contract's code as the Safe (#25, with #23 and #24).** That specific action is marked. There can be more than one in a batch. Wording open: "unknown" is inaccurate, since the test is only "not Safe's batching contract".
 
 Moved out of this section, because they are not about the array or its actions:
@@ -113,7 +112,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 
 ## Checklist: every recommendation
 
-DONE: 30 · Not started: 15 · In progress: 6 · Needs a check: 3 · Moved: 1
+DONE: 31 · Not started: 14 · In progress: 6 · Needs a check: 3 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -140,7 +139,7 @@ DONE: 30 · Not started: 15 · In progress: 6 · Needs a check: 3 · Moved: 1
 | #19 | DONE | The Safe and the Safe queue disagree on its version | Removed with the review dialog. Nothing goes on the page: the app already computes the hashes with the version read on chain. |
 | #20 | Needs a check | Two readings of what it does disagree | Warning gone from the dialog, no place on the page yet. Check with Kay. |
 | #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
-| #22 | Not started | Part of it could not be read | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
+| #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. Needs two kit changes in the app: a tooltip on the action header's icon, a warning style for the dialog footer's button. |
 | #23 | In progress | It delegate-calls an address whose code could not be read | No state of its own anymore; any address other than Safe's batching contract gets #25's warning. Left: #25's page part, and engineering skips the code read for the batching contract. |
 | #24 | In progress | It delegate-calls an address with no code | Merged into #25. Dialog part built. Left: #25's page part. |
 | #25 | In progress | It delegate-calls an unknown contract | Dialog part built. Left, on the page: the warning next to the actions and the yellow Approve button (S7, S4). |
