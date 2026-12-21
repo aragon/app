@@ -554,7 +554,7 @@ describe('<AddressInput /> component', () => {
             await user.type(screen.getByRole('combobox'), 'abc');
 
             const clear = screen.getByRole('button', { name: 'Clear' });
-            expect(within(clear).getByTestId(IconType.CLOSE)).toBeInTheDocument();
+            expect(within(clear).getByTestId(IconType.REMOVE)).toBeInTheDocument();
             expect(clear).not.toHaveTextContent('Clear');
 
             await user.click(clear);
@@ -566,7 +566,7 @@ describe('<AddressInput /> component', () => {
             render(createTestComponent({ value: 'abc' }));
             await user.click(screen.getByRole('textbox'));
             const clear = screen.getByRole('button', { name: 'Clear' });
-            expect(within(clear).getByTestId(IconType.CLOSE)).toBeInTheDocument();
+            expect(within(clear).getByTestId(IconType.REMOVE)).toBeInTheDocument();
             expect(clear).not.toHaveTextContent('Clear');
         });
 

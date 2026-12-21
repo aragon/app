@@ -87,7 +87,7 @@ export interface IAddressInputProps
     showCompleteAddress?: boolean;
 }
 
-// The × that clears a field with the list: a plain icon, no border, the colour of the secondary text.
+// The circled × that clears a field with the list: no border, the color of a clear icon.
 const clearIconClassName =
     'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md icon-surface-default-clear ring-accent-focus focus-ring';
 
@@ -439,25 +439,25 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             {!hideControls && (
                 <div className="mr-control-sm flex flex-row gap-related--fixed-8">
                     {canClearPicked && (
-                        // A plain ×, as in the design: no border, the color of a clear icon, like the clear × of `InputSearch`.
+                        // The circled clear icon, as in `InputSearch`.
                         <button
                             aria-label={copy.addressInput.clear}
                             className={clearIconClassName}
                             onClick={handlePickedClear}
                             type="button"
                         >
-                            <Icon icon={IconType.CLOSE} size="md" />
+                            <Icon icon={IconType.REMOVE} size="md" />
                         </button>
                     )}
                     {value.length > 0 && isFocused && (
-                        // The same × as the picked state.
+                        // The same clear icon as the picked state.
                         <button
                             aria-label={copy.addressInput.clear}
                             className={clearIconClassName}
                             onMouseDown={handleClearClick}
                             type="button"
                         >
-                            <Icon icon={IconType.CLOSE} size="md" />
+                            <Icon icon={IconType.REMOVE} size="md" />
                         </button>
                     )}
                     {value.length === 0 && (
