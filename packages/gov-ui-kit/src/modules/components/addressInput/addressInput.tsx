@@ -89,7 +89,7 @@ export interface IAddressInputProps
 
 // The × that clears a field with the list: a plain icon, no border, the colour of the secondary text.
 const clearIconClassName =
-    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-surface-secondary ring-accent-focus focus-ring hover:text-surface-primary';
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md icon-surface-default-clear ring-accent-focus focus-ring';
 
 /**
  * Usage notes:
@@ -439,7 +439,7 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             {!hideControls && (
                 <div className="mr-control-sm flex flex-row gap-related--fixed-8">
                     {canClearPicked && (
-                        // A plain ×, as in the design: no border, the colour of the secondary text.
+                        // A plain ×, as in the design: no border, the color of a clear icon, like the clear × of `InputSearch`.
                         <button
                             aria-label={copy.addressInput.clear}
                             className={clearIconClassName}
