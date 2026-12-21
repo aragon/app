@@ -300,11 +300,12 @@
     --shadow-raised-info-strong: 0px 1px 3px 0px rgba(0, 0, 0, 0.5), 0px 4px 8px -4px rgba(0, 0, 0, 0.3);
     --shadow-overlay-info: 0px 1px 3px 0px rgba(0, 0, 0, 0.5), 0px 4px 8px -4px rgba(0, 0, 0, 0.3);
     --shadow-modal-accent: 0px 12px 24px -8px rgba(0, 0, 0, 0.6), 0px 32px 64px -16px rgba(0, 0, 0, 0.6);
-    --radius-control: 6px;
-    --radius-control-sm: 4px;
+    --radius-surface: 8px;
+    --radius-control: 8px;
+    --radius-control-sm: 6px;
     --radius-control-avatar: 9999px;
-    --radius-nested-xs: 8px;
-    --radius-nested-sm: 4px;
+    --radius-nested-xs: 4px;
+    --radius-nested-sm: 0px;
     --radius-nested-md: 0px;
 }
 
@@ -617,10 +618,11 @@
     --shadow-raised-info-strong: 0px 1px 2px 0px rgba(0, 117, 149, 0.08), 0px 4px 8px -4px rgba(0, 117, 149, 0.08);
     --shadow-overlay-info: 0px 1px 2px 0px rgba(0, 117, 149, 0.08), 0px 4px 8px -4px rgba(0, 117, 149, 0.08);
     --shadow-modal-accent: 0px 12px 24px -8px rgba(0, 0, 0, 0.12), 0px 32px 64px -16px rgba(0, 0, 0, 0.18);
-    --radius-control: 6px;
-    --radius-control-sm: 4px;
+    --radius-surface: 8px;
+    --radius-control: 8px;
+    --radius-control-sm: 6px;
     --radius-control-avatar: 9999px;
-    --radius-nested-xs: 8px;
-    --radius-nested-sm: 4px;
+    --radius-nested-xs: 4px;
+    --radius-nested-sm: 0px;
     --radius-nested-md: 0px;
 }
