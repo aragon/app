@@ -184,25 +184,49 @@ console.log(sits.length, 'frames');
   const own = ids.filter((id) => STEPPER[id]);
   const rest = ids.filter((id) => !STEPPER[id]).map((id) => '#' + NUM[id]);
   const strip = (s) => { const t = s.replace(/^#\d+: /, ''); return t[0].toUpperCase() + t.slice(1); };
+  const SURF = [
+    ['Sign dialog (replaces "Review Safe transaction")', [
+      ['The "Review Safe transaction" dialog is gone. Create, approve, reject and execute open one dialog built on the app\'s standard transaction dialog.', 'every frame'],
+      ['Signing a message has three steps: Prepare transaction, Sign message, Submit signature. An onchain transaction keeps the standard steps.', 'every frame'],
+      ['The card at the top is the Transactions row header as it is (icon, date line, status tag). A transaction being created shows "Draft" and no date, then its real status once created.', 'every frame'],
+      ['The wallet declines: "Rejected by wallet" on the sign step, with "Resend to wallet".', '#4, #27, #40, #41'],
+      ['A declined network switch: the standard "Switch network" card, then "Rejected by wallet" on the sign step.', '#28'],
+      ['The Safe queue refuses: "Rejected by Safe queue" on Submit signature, with "Retry".', '#7, #30'],
+      ['The Safe cannot be read, or the hash check fails: "Unable to prepare transaction" on the first step, with "Retry".', '#8, #18'],
+      ['The transaction can no longer be executed: "No longer executable" on the first step.', '#43, #55'],
+      ['Another transaction took the number while creating: the number updates with no message and the flow continues.', '#5'],
+      ['No answer from the Safe queue: Submit signature keeps its spinner while the app checks by itself. After a while Close becomes "Continue in background". No error state and no button to re-check.', '#6, #29'],
+      ['An onchain transaction not confirmed in time: the standard warning and "Resend to wallet", which first opens the app\'s "Your previous transaction may still succeed" dialog.', '#47'],
+      ['An owner that is a contract approves with an onchain transaction instead of being refused.', '#31'],
+      ['The inner action fails on chain: the dialog finishes as normal.', '#42'],
+      ['Rejecting when a rejection is already queued: the dialog, titled "Reject transaction", adds your approval to that rejection.', '#44'],
+      ['A warning card above the transaction, and a yellow sign button, when the transaction has an incomplete action or runs code from an unknown address. No checkbox.', '#22, #24, #25'],
+      ['The other review warnings no longer show in the dialog. Their place on the page is not designed yet.', '#19, #20, #21, #23, #26'],
+    ]],
+    ['Eligibility check (new, before any dialog opens)', [
+      ['With no wallet connected, Approve, Reject and New transaction connect a wallet and then check eligibility ("Checking permissions"), as voting on a proposal does. An owner goes on to the dialog.', '#14'],
+      ['Someone who is not an owner gets "Not eligible to approve" with "Safe ownership: Not an owner of this Safe" and "OK". The sign dialog never opens.', '#32'],
+    ]],
+    ['Row header', [
+      ['The icon becomes the warning icon, with a tooltip, when the transaction has an incomplete action.', '#22'],
+    ]],
+    ['Approval card', [
+      ['Approve and Execute are yellow when the transaction has an incomplete action.', '#22'],
+    ]],
+    ['Action array', [
+      ['An action that could only be read in part is one more item at the end of the list: its function name if it was read, else "Unknown"; the warning icon with a tooltip; its contract. Inside, "Action is incomplete" with its sentence, above the raw bytes. "Total actions" counts it.', '#22'],
+      ['Actions that arrive late show the list\'s loading state, and the app checks again every 2 seconds, 10 times. Only then does it show today\'s "could not be loaded" message.', '#50'],
+    ]],
+    ['Executed transaction summary', [
+      ['"Total actions" shows a spinner with "Loading actions data" while the actions are late.', '#50'],
+    ]],
+  ];
   const md = [
     '## What "proposed" changes from the app today',
     '',
-    'Every difference between the canvas pages "app today" and "proposed", for review. Frame numbers are the same on both pages, so each line can be checked by opening the two frames side by side. The same lines are in the blue changelog note under each proposed frame. This section is written by the generator that writes the frames: do not edit it by hand.',
+    'Every difference between the canvas pages "app today" and "proposed" that has been built, by the part of the screen it changes. The frame numbers say where to see it: they are the same on both pages, so the two frames can be opened side by side. This section is written by the generator that writes the frames: do not edit it by hand.',
     '',
-    '### On every frame',
-    '',
-    '- The "Review Safe transaction" dialog is gone. Create, approve, reject and execute open the Safe transaction stepper, built on the app\'s standard transaction dialog. Signing a message has the steps Prepare transaction, Sign message, Submit signature; an onchain transaction keeps the standard steps.',
-    '- The card in that dialog is the Transactions row header as it is (date line and status tag). A transaction being created shows "Draft" and no date, then its real status once created.',
-    '- With no wallet connected, Approve, Reject and New transaction connect a wallet and check eligibility first ("Checking permissions"), as voting on a proposal does.',
-    '',
-    '### Frame by frame',
-    '',
-    '| Frame | Situation | What differs from the app today |',
-    '| --- | --- | --- |',
-    ...own.map((id) => '| #' + NUM[id] + ' | ' + byId[id].title + ' | ' + strip(STEPPER[id]).replace(/\|/g, '/') + ' |'),
-    '',
-    'Frames with only the changes listed under "On every frame": ' + rest.join(', ') + '.',
-    '',
+    ...SURF.flatMap(([title, items]) => ['### ' + title, '', ...items.map(([text, where]) => '- ' + text + ' (' + where + ')'), '']),
     '### What the app does not have today',
     '',
     'What the frames use that a developer has to add, as far as it has been checked: the wording of the dialogs and of #22, #24, #25, #32 and #50 was compared with the app\'s string file. A full pass over every frame is still to do.',
