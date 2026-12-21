@@ -27,9 +27,6 @@ body{margin:0}
       <div class="wizard-step">
         <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" contract="{{contract}}" menu-open="{{menuOpen}}" menu-query="{{menuQuery}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
         <div class="wizard-step__footer">
-          <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{alertTitle}}" variant="critical">{{alertText}}</x-import>
-          </sc-if>
           <sc-if value="{{footerDropdown}}" hint-placeholder-val="{{yes}}">
             <dc-import name="CreateProposalFlowNext" label="Create transaction" has-back="{{no}}" variant="{{nextVariant}}" on-simulate="{{simulate}}" on-skip="{{skipSimulation}}" hint-size="100%,48px"></dc-import>
           </sc-if>
@@ -37,7 +34,7 @@ body{margin:0}
             <div class="wizard-actions">
               <div class="wizard-actions__buttons">
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" class-name="invisible">Back</x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" icon-right="CHEVRON_RIGHT" type="submit" disabled="{{yes}}">Create transaction</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" type="submit" disabled="{{yes}}">Create transaction</x-import>
               </div>
             </div>
           </sc-if>
@@ -187,12 +184,6 @@ class Component extends DCLogic {
     const s = this.state, e = this.errorsFor(s);
     const shown = (key) => s.submitted || !!s.touched[key];
     const showAlert = s.submitted && e.status !== 'valid' && e.status !== 'empty';
-    const alertKey = { required: 'Missing data', invalid: 'Invalid data', 'invalid-required': 'Missing and invalid data' };
-    const alertDesc = {
-      required: 'Some inputs are missing. Fill out all mandatory fields to proceed.',
-      invalid: 'Some values are invalid. Review and fix them to proceed.',
-      'invalid-required': 'Some inputs are missing or invalid. Fix them to proceed.',
-    };
     const actionsView = s.actions.map((a, i) => {
       const known = !!a.accepted && !!KNOWN_ENS[(a.recipient || '').trim().toLowerCase()];
       const er = e.actions[i] || {};
@@ -207,7 +198,7 @@ class Component extends DCLogic {
     return {
       yes: true, no: false, one: 1,
       actionsView, contract: s.contract, menuOpen: s.menuOpen, menuQuery: s.menuQuery, actionCallbacks: this.actionCallbacks,
-      showAlert, alertTitle: alertKey[e.status], alertText: alertDesc[e.status],
+      // No footer alert card any more: the errors show at their fields, only the button turns critical.
       footerDropdown: !empty, footerDisabled: empty, nextVariant: showAlert ? 'critical' : 'primary',
       next: this.next, submitForm: this.submitForm, simulate: this.simulate, skipSimulation: this.skipSimulation, simContinue: this.simContinue,
       simStatus: s.simStatus, simAt: s.simAt, actionCount: s.actions.length,

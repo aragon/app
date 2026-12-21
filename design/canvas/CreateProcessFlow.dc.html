@@ -37,11 +37,10 @@ body{margin:0}
         </div>
         <sc-if value="{{showErrorFooter}}" hint-placeholder-val="{{no}}">
           <div class="wizard-step__errors">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{errorTitle}}" variant="critical">{{errorDescription}}</x-import>
             <div class="wizard-actions">
               <div class="wizard-actions__buttons">
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" on-click="{{back}}" class-name="{{backClass}}">Back</x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="lg" icon-right="CHEVRON_RIGHT" type="submit" on-click="{{next}}">{{nextLabel}}</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="lg" type="submit" dc-props="{{criticalNextProps}}" on-click="{{next}}">{{nextLabel}}</x-import>
               </div>
             </div>
           </div>
@@ -498,9 +497,6 @@ class Component extends DCLogic {
     const errs = this.errorsFor(step);
     const keys = Object.keys(errs);
     const showErr = !!s.sub[step] && keys.length > 0;
-    const required = keys.filter((k) => /mandatory|required|must be added|at least one|Address is required/i.test(String(errs[k])));
-    const status = required.length === keys.length ? 'required' : required.length === 0 ? 'invalid' : 'invalid-required';
-    const E = { required: ['Missing data', 'Some inputs are missing. Fill out all mandatory fields to proceed.'], invalid: ['Invalid data', 'Some values are invalid. Review and fix them to proceed.'], 'invalid-required': ['Missing and invalid data', 'Some inputs are missing or invalid. Fix them to proceed.'] }[status];
     const gatedBlock = step === 2 && s.gov === 'ADVANCED' && !!this.props.advancedGated;
     const txSteps = ['Pin data on IPFS'];
     const processName = s.name || 'Treasury Council';
@@ -508,7 +504,7 @@ class Component extends DCLogic {
       isStep1: step === 1, isStep2: step === 2, isStep3: step === 3, isStep4: step === 4,
       metadataVm: step === 1 ? this.metadataVm() : {}, designerVm: step === 2 ? this.designerVm() : {}, creationVm: step === 3 ? this.creationVm() : {}, permissionsVm: step === 4 ? this.permissionsVm() : {},
       onFormSubmit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); },
-      showErrorFooter: showErr || false, showFooter: !showErr, errorTitle: E[0], errorDescription: E[1], backClass: step > 1 ? '' : 'invisible', nextLabel: step === 4 ? 'Publish process' : 'Next',
+      showErrorFooter: showErr || false, showFooter: !showErr, criticalNextProps: step === 4 ? {} : { iconRight: 'CHEVRON_RIGHT' }, backClass: step > 1 ? '' : 'invisible', nextLabel: step === 4 ? 'Publish process' : 'Next',
       hasBack: step > 1, isLast: step === 4, next: gatedBlock ? noop : this.next, back: this.back,
       bodyDialogVm: this.bodyDialogVm(), stageDialogVm: this.stageDialogVm(),
       tx1Open: !!s.tx1, tx2Open: !!s.tx2, txSteps,

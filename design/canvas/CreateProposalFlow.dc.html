@@ -35,9 +35,6 @@ body{margin:0}
           <dc-import name="CreateProposalFlowSettings" start-mode="{{startMode}}" end-mode="{{endMode}}" start="{{start}}" end="{{end}}" duration="{{duration}}" errors="{{settingsErrors}}" callbacks="{{settingsCallbacks}}" hint-size="100%,800px"></dc-import>
         </sc-if>
         <div class="wizard-step__footer">
-          <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{alertTitle}}" variant="critical">{{alertText}}</x-import>
-          </sc-if>
           <sc-if value="{{footerPlain}}" hint-placeholder-val="{{yes}}">
             <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isLast}}" submit-label="Publish proposal" on-next="{{next}}" on-back="{{back}}" hint-size="100%,48px"></dc-import>
           </sc-if>
@@ -45,7 +42,7 @@ body{margin:0}
             <div class="wizard-actions">
               <div class="wizard-actions__buttons">
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" on-click="{{back}}" class-name="{{backClass}}">Back</x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="lg" icon-right="CHEVRON_RIGHT" type="submit" on-click="{{next}}">{{nextLabel}}</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="lg" type="submit" dc-props="{{criticalNextProps}}" on-click="{{next}}">{{nextLabel}}</x-import>
               </div>
             </div>
           </sc-if>
@@ -239,12 +236,6 @@ class Component extends DCLogic {
     const alertOf = (m) => (m ? { message: m, variant: 'critical' } : undefined);
     const isLast = s.step === 3, hasActions = s.actions.length > 0;
     const showAlert = s.submitted && e.status !== 'valid';
-    const alertKey = { required: 'Missing data', invalid: 'Invalid data', 'invalid-required': 'Missing and invalid data' };
-    const alertDesc = {
-      required: 'Some inputs are missing. Fill out all mandatory fields to proceed.',
-      invalid: 'Some values are invalid. Review and fix them to proceed.',
-      'invalid-required': 'Some inputs are missing or invalid. Fix them to proceed.',
-    };
     const dropdown = s.step === 2 && hasActions;
     const plain = !dropdown && !showAlert;
     const nextNames = { 1: s.addActions ? 'Add actions' : 'Proposal settings', 2: 'Proposal settings', 3: 'Publish proposal' };
@@ -282,7 +273,8 @@ class Component extends DCLogic {
       settingsErrors: { start: shown('start') ? e.start : null, end: shown('end') ? e.end : null },
       settingsCallbacks: this.settingsCallbacks,
       // footer
-      showAlert, alertTitle: alertKey[e.status], alertText: alertDesc[e.status],
+      // No footer alert card any more: the errors show at their fields, only the Next button turns critical (wizardPageStep.tsx).
+      criticalNextProps: isLast ? {} : { iconRight: 'CHEVRON_RIGHT' },
       footerPlain: plain, footerCritical: !dropdown && showAlert, footerDropdown: dropdown,
       nextVariant: showAlert ? 'critical' : 'secondary',
       hasBack: idx > 0, backClass: idx > 0 ? '' : 'invisible', isLast, nextLabel: isLast ? 'Publish proposal' : 'Next',

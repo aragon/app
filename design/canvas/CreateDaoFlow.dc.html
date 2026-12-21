@@ -32,9 +32,6 @@ body{margin:0}
           <dc-import name="CreateDaoFlowMetadata" vm="{{metaVm}}" hint-size="100%,1500px"></dc-import>
         </sc-if>
         <div class="{{footerClass}}">
-          <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{alertTitle}}" variant="critical">{{alertText}}</x-import>
-          </sc-if>
           <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isMetadata}}" submit-label="Publish DAO" on-back="{{back}}" hint-size="100%,48px"></dc-import>
         </div>
       </div>
@@ -54,7 +51,7 @@ body{margin:0}
 // "View DAO" on success -> Dao.dc.html (the app links /dao/<network>/<ens or address>).
 // Validation (messages from en.json app.shared.formField.error / createDao.createDaoForm.metadata.ens.error / wizardPage.step.error):
 // name required "DAO name is mandatory."; ENS (only on Ethereum mainnet) [a-z0-9-] else "ENS subdomain is invalid.";
-// each resource URL required / pattern "Invalid URL format."; footer AlertCard Missing data / Invalid data / Missing and invalid data.
+// each resource URL required / pattern "Invalid URL format."; no footer alert card since APP-1621: the final button turns critical.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -101,10 +98,7 @@ class Component extends DCLogic {
       onRemoveResource: (i) => set({ resources: this.state.resources.filter((_, j) => j !== i) }),
     };
 
-    const alertKey = missing && invalid ? 'invalid-required' : missing ? 'required' : 'invalid';
-    const alertCopy = { required: ['Missing data', 'Some inputs are missing. Fill out all mandatory fields to proceed.'],
-      invalid: ['Invalid data', 'Some values are invalid. Review and fix them to proceed.'],
-      'invalid-required': ['Missing and invalid data', 'Some inputs are missing or invalid. Fix them to proceed.'] }[alertKey];
+    // No footer alert card any more (wizardPageStep.tsx): the errors show at their fields and the final button turns critical.
     const showAlert = s.step === 2 && s.attempted && (missing || invalid);
 
     return {
@@ -113,7 +107,7 @@ class Component extends DCLogic {
       nextStep: s.step === 1 ? 'Describe your DAO' : 'Publish DAO',
       network: s.network, showAll: s.showAll, metaVm,
       pickNetwork: (v) => set({ network: v }), toggleAll: () => set({ showAll: !this.state.showAll }),
-      showAlert, alertTitle: alertCopy[0], alertText: alertCopy[1],
+      showAlert,
       footerClass: 'wizard-step__footer' + (showAlert ? ' flowdao-critical' : ''),
       back: () => set({ step: 1, attempted: false }),
       submit: (e) => {

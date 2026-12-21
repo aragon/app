@@ -37,6 +37,7 @@ body{margin:0}
                   <span class="aa-row__meta"><span class="aa-row__net">{{r.networkName}}</span><span class="aa-row__addr">{{r.short}}</span></span>
                 </div>
                 <div class="aa-row__end">
+                  <sc-if value="{{r.hasTvl}}" hint-placeholder-val="{{no}}"><span class="aa-row__tvl">TVL {{r.tvl}}</span></sc-if>
                   <sc-if value="{{r.hasNote}}" hint-placeholder-val="{{yes}}"><span class="aa-row__note">{{r.note}}</span></sc-if>
                   <x-import component-from-global-scope="GovUiKit.Checkbox" label="" checked="{{r.checked}}" disabled="{{r.locked}}" aria-label="{{r.aria}}"></x-import>
                 </div>
@@ -59,6 +60,7 @@ body{margin:0}
                 <span class="aa-row__meta"><span class="aa-row__net">{{result.networkName}}</span><span class="aa-row__addr">{{result.short}}</span></span>
               </div>
               <div class="aa-row__end">
+                <sc-if value="{{result.hasTvl}}" hint-placeholder-val="{{no}}"><span class="aa-row__tvl">TVL {{result.tvl}}</span></sc-if>
                 <sc-if value="{{result.hasNote}}" hint-placeholder-val="{{no}}"><span class="aa-row__note">{{result.note}}</span></sc-if>
                 <x-import component-from-global-scope="GovUiKit.Checkbox" label="" checked="{{result.checked}}" aria-label="{{result.name}}"></x-import>
               </div>
@@ -100,9 +102,9 @@ const WALLET_ACCOUNTS = [
   { id: 'meridian', name: 'Meridian DAO', networkName: 'Ethereum', short: '0xC8C3…BCde', address: '0xc8c322384903ee8f11f511b71d0504237886bcde', avatar: 'assets/mock/avatar/meridian.svg', role: 'member' },
   { id: 'atlas', name: 'Atlas Grants Council', networkName: 'Ethereum', short: '0x3115…d368', address: '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368', avatar: 'assets/mock/avatar/atlas.svg', role: 'creator' },
   { id: 'northstar', name: 'Northstar Protocol', networkName: 'Ethereum', short: '0xA767…A063', address: '0xa767846912853e30403f3efb946a5250e8e6a063', avatar: 'assets/mock/avatar/northstar.svg', role: 'member' },
-  { id: 'safe', name: 'Northstar Council Safe', networkName: 'Ethereum', short: '0x515f…02e2', address: '0x515fec2e8f6553948b1d57c14c1243a1405c02e2', avatar: SAFE_LOGO, role: 'member' },
+  { id: 'safe', name: 'Northstar Council Safe', networkName: 'Ethereum', short: '0x515f…02e2', address: '0x515fec2e8f6553948b1d57c14c1243a1405c02e2', avatar: SAFE_LOGO, role: 'member', tvl: '$1.2M' },
   { id: 'kestrel', name: 'Kestrel DAO', networkName: 'Base', short: '0x7e1f…9a2b', address: '0x7e1f9a2b44c0d3a85e6b19f2c7d48a3b5e0d9a2b', avatar: undefined, role: 'creator' },
-  { id: 'ops-safe', name: 'Ops Safe', networkName: 'Ethereum', short: '0x218a…130d', address: '0x218a13d397f83eff76af3830062b559dc1d1130d', avatar: SAFE_LOGO, role: 'member' }
+  { id: 'ops-safe', name: 'Ops Safe', networkName: 'Ethereum', short: '0x218a…130d', address: '0x218a13d397f83eff76af3830062b559dc1d1130d', avatar: SAFE_LOGO, role: 'member', tvl: '$84.5K' }
 ];
 class Component extends DCLogic {
   state = { search: '', mode: 'list', lookup: '', creating: false };
@@ -125,7 +127,7 @@ class Component extends DCLogic {
       const locked = inWs.includes(a.id);
       const checked = locked || selected.includes(a.id);
       const note = noteOf(a);
-      return { ...a, badge: this.badge(a.networkName), checked, locked, note, hasNote: !!note, aria: a.name + ', ' + a.networkName + ', ' + a.short,
+      return { ...a, hasTvl: !!a.tvl, badge: this.badge(a.networkName), checked, locked, note, hasNote: !!note, aria: a.name + ', ' + a.networkName + ', ' + a.short,
         cls: 'ap-item' + (locked ? ' ap-item--locked' : checked ? ' ap-item--active' : ''),
         toggle: () => { if (locked) return; if (p.onChange) p.onChange(checked ? selected.filter((x) => x !== a.id) : selected.concat([a.id])); } };
     });
@@ -138,7 +140,7 @@ class Component extends DCLogic {
       else {
         const a = known || { id: 'addr-' + lk.toLowerCase(), name: 'Safe ' + lk.slice(0, 6) + '…' + lk.slice(-4), networkName: 'Ethereum', short: lk.slice(0, 6) + '…' + lk.slice(-4), address: lk.toLowerCase(), avatar: SAFE_LOGO, role: '' };
         const locked = inWs.includes(a.id), sel = selected.includes(a.id);
-        result = { ...a, badge: this.badge(a.networkName), checked: locked || sel, note: locked ? 'In workspace' : sel ? 'Selected' : noteOf(a), hasNote: locked || sel || !!noteOf(a), known: !!known, locked };
+        result = { ...a, hasTvl: !!a.tvl, badge: this.badge(a.networkName), checked: locked || sel, note: locked ? 'In workspace' : sel ? 'Selected' : noteOf(a), hasNote: locked || sel || !!noteOf(a), known: !!known, locked };
       }
     }
     const listedNothing = all.length === 0;

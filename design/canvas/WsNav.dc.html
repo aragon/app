@@ -54,7 +54,7 @@ body{margin:0}
       <button class="ws-selector" type="button" onClick="{{toggleAcct}}">
         <span class="ws-selector__avatar">
           <sc-if value="{{current.isAll}}" hint-placeholder-val="{{true}}">
-            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}"></x-import></sc-if>
             <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
@@ -72,7 +72,7 @@ body{margin:0}
             <a class="ws-menu__item" href="#" aria-current="{{o.selected}}" onClick="{{o.go}}">
               <span class="ws-menu__avatar">
                 <sc-if value="{{o.isAll}}" hint-placeholder-val="{{false}}">
-                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}" small="{{true}}"></x-import></sc-if>
                   <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
                 </sc-if>
                 <sc-if value="{{o.isAccount}}" hint-placeholder-val="{{true}}">
@@ -235,7 +235,7 @@ body{margin:0}
       <button class="ws-selector" type="button" onClick="{{toggleAcct}}">
         <span class="ws-selector__avatar">
           <sc-if value="{{current.isAll}}" hint-placeholder-val="{{true}}">
-            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}"></x-import></sc-if>
             <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
@@ -253,7 +253,7 @@ body{margin:0}
             <a class="ws-menu__item" href="#" aria-current="{{o.selected}}" onClick="{{o.go}}">
               <span class="ws-menu__avatar">
                 <sc-if value="{{o.isAll}}" hint-placeholder-val="{{false}}">
-                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}" small="{{true}}"></x-import></sc-if>
                   <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
                 </sc-if>
                 <sc-if value="{{o.isAccount}}" hint-placeholder-val="{{true}}">
@@ -312,6 +312,18 @@ body{margin:0}
 // The navigation dialog has no "Explore all DAOs" link (hideExplore). Menu rows carry the account's chain badge (kit Avatar `badge`).
 // "Add account" calls onAddAccount() (the shell opens Add accounts; disconnected, onConnect()). extraAccounts: accounts added in the session,
 // listed after the workspace's four (their pages are not built, so picking one only closes the menu).
+// All accounts' avatar (workspaceAccountSelector.tsx renderAllAccountsAvatar): the first account top left, the second bottom right with a ring,
+// and from three accounts on a "+N" count in the second place. Props: avatars (DaoAvatar elements), small (24px, the menu) | false (32px, the trigger).
+window.WsAllAvatar = (props) => {
+  const h = React.createElement, list = props.avatars || [], small = !!props.small;
+  if (list.length === 0) return null;
+  if (list.length === 1) return h('span', { 'aria-hidden': true, className: 'flex shrink-0', style: { display: 'flex', flexShrink: 0 } }, React.cloneElement(list[0], { size: small ? 'sm' : 'md' }));
+  const extra = list.length - 1;
+  return h('span', { 'aria-hidden': true, className: 'ws-all-avatar' + (small ? ' ws-all-avatar--sm' : '') },
+    h('span', { className: 'ws-all-avatar__slot ws-all-avatar__slot--first' }, list[0]),
+    h('span', { className: 'ws-all-avatar__slot ws-all-avatar__slot--second' + (extra > 1 ? ' ws-all-avatar__slot--count' : '') },
+      extra > 1 ? h('span', { className: 'ws-all-avatar__count' }, '+' + extra) : list[1]));
+};
 class Component extends DCLogic {
   state = { userMenu: false, navOpen: false, menu: '', addWs: '', extraWs: [] };
   render0 = 0;
@@ -345,7 +357,7 @@ class Component extends DCLogic {
     };
     const target = (id, section) => (id === 'all' ? 'all:' + section : 'account:' + id + ':' + section);
     const closeAll = () => this.setState({ menu: '', navOpen: false });
-    // All accounts: the trigger shows the accounts' avatars stacked (kit AvatarStack) and no second line.
+    // All accounts: the trigger shows the accounts' avatars composed in the space of one avatar (WsAllAvatar, as the app's renderAllAccountsAvatar) and no second line.
     const current = scope === 'all'
       ? { name: 'All accounts', avatar: undefined, meta: '', isAll: true, isAccount: false }
       : (() => { const a = accounts.find((x) => x.id === scope) || accounts[0]; return { name: a.name, avatar: a.avatar, meta: a.address, isAll: false, isAccount: true }; })();

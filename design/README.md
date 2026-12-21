@@ -156,6 +156,15 @@ on a canvas", says what to do when a canvas's copy falls behind.
   rows with "Edit name" and the address book rows, and the name dialog (`workspaceAliasDialog`); the kit's
   `AddressPair` (the sender and recipient of a transfer, which replaced the two bordered From/To cards), which the
   canvases get only with the next design sync.
+- **Not drawn after the 21 December catch-up (listed, not built):** the delete-workspace flow (the "Delete workspace"
+  row of the workspace admin page and its export and confirm dialogs); the renewed action composer of the Add actions
+  steps (an always-visible "Add action" zone that opens the search, dashed while a file is dragged, the file drop and
+  its messages, "Add action" text, the wallet-connect and upload entries in the search, "Transfer to this address", the
+  "{name} added" notice) and the actions footer (More menu and a "Simulate actions" button left of Next, replacing the
+  Next dropdown with "Skip simulation"); "Create proposal" started from Send or New transaction on a DAO (the wizard
+  opens on the actions step, and "New transaction" lets a wallet without execute permission pick a DAO and go on as a
+  proposal); scroll-to-first-error on a failed submit; the Sio colour, typography and spacing themes, which OCC
+  (new.app.aragon.org) turns on by default and which need a design sync first.
 - **Workspace Assets: Send and Receive** open the Safe transaction flow without the transfer preset (the app opens it
   with a Transfer action added), and Receive on one account opens the Deposit dialog, as in the app.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in

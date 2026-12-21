@@ -21,7 +21,7 @@ body{margin:0}
 <div class="wizard-step__content">
   <div class="wizard-step__header">
     <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Add actions</x-import>
-    <p class="wizard-step__description">Add the actions the Safe executes. They run in the order listed on this page, batched into one Safe transaction when there is more than one.</p>
+    <p class="wizard-step__description">Add actions to the transaction that can be executed only once enough owners approve it. They will execute in the order listed on this page.</p>
   </div>
   <div class="actions-editor">
     <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
@@ -76,7 +76,7 @@ body{margin:0}
           <!-- No "Only show allowed actions" switch: a Safe has no allowlist, and the app shows it only with one. -->
           <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
             <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{moreTrigger}}" constrain-content-width="{{no}}">
-              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download as JSON</x-import>
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{noop}}">Download actions as JSON</x-import>
               <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{removeAll}}">Remove all actions</x-import>
             </x-import>
           </sc-if>
@@ -118,9 +118,11 @@ const TransferForm = (() => {
     const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
     const assetBtn = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: err.asset ? 'critical' : 'tertiary', disabled: !!a.locked, onClick: a.locked ? undefined : () => cb.openAsset && cb.openAsset(i), onMouseDown: (e) => e.preventDefault() },
       asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, copy: false, label: asset.symbol }))) : 'Select');
-    const amount = h(K.InputContainer, { id: 'amountInput', label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', alert: err.amount ? { message: err.amount, variant: 'critical' } : undefined, variant: err.amount ? 'critical' : 'default' },
+    // No token picked yet (and the token is the user's to pick): the amount waits, its help text says so in place of its error, a click opens the token list.
+    const waiting = !asset && !a.locked;
+    const amount = h(K.InputContainer, { id: 'amountInput', label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', helpText: waiting ? 'Select the token to transfer' : undefined, alert: err.amount && !waiting ? { message: err.amount, variant: 'critical' } : undefined, variant: err.amount && !waiting ? 'critical' : 'default' },
       assetBtn,
-      h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input', disabled: !asset, placeholder: '0', type: 'number', value: a.amount ?? '', onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
+      h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input' + (waiting ? ' cursor-pointer' : ''), disabled: !asset && !!a.locked, readOnly: waiting, tabIndex: waiting ? -1 : undefined, placeholder: '0', type: 'number', value: waiting ? '' : (a.amount ?? ''), onMouseDown: waiting ? (e) => e.preventDefault() : undefined, onClick: waiting ? () => cb.openAsset && cb.openAsset(i) : undefined, onChange: (e) => cb.amount && cb.amount(i, e.target.value), onBlur: () => cb.blur && cb.blur(i, 'amount') }),
       h('p', null, fiat));
     const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-tight', onClick: (e) => { e.preventDefault(); cb.max && cb.max(i); } }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     const addr = a.recipientAddress;
@@ -135,7 +137,8 @@ const TransferForm = (() => {
       : h(K.AddressInput, { chainId: 1, helpText: 'The address to transfer assets to.', label: 'Recipient', placeholder: 'ENS or 0x…', value: a.recipient ?? '', autoFocus: !!a.recipientEdit,
           onChange: (v) => cb.recipient && cb.recipient(i, v ?? ''), onAccept: (v) => cb.accept && cb.accept(i, v), onBlur: () => cb.blur && cb.blur(i, 'recipient'),
           alert: err.recipient ? { message: err.recipient, variant: 'critical' } : undefined, variant: err.recipient ? 'critical' : 'default' });
-    return h('div', { className: 'transfer-form' + (asset ? '' : ' transfer-form--no-asset') }, h('div', { className: 'flex flex-col gap-y-related' }, amount, max), recipient);
+    // The recipient first, then what is sent (transferAssetForm.tsx).
+    return h('div', { className: 'transfer-form transfer-form--no-asset' }, recipient, h('div', { className: 'flex flex-col gap-y-related' }, amount, max));
   };
 })();
 // Outside a DAO the composer offers "Add contract address" (alwaysVisible), "Transfer" from the Safe (APP-1521: getNativeActionItems with

@@ -75,7 +75,7 @@ class Component extends DCLogic {
     const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
     return {
       yes: true, netBadge,
-      description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for.',
+      description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for. For a DAO, it is created as a proposal.',
       accounts: ACCOUNTS.map((a0) => ({ ...a0, eligible: receive || a0.eligible })).map((a) => ({
         ...a,
         disabled: !a.eligible,
