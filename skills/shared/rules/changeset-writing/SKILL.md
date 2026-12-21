@@ -18,6 +18,7 @@ Some entries that work well:
 - App: "The wallet modal closes once the wallet is connected, also when the connection did not come from the modal itself, such as the wallet reconnecting after a page load."
 - App: "Every Connect button opens the wallet modal directly, without the Aragon connect-wallet dialog before it."
 - App, fix: "Fix the crash on pages of a DAO whose metadata has no name, and show its short address where its name would be and the default description where it has none."
+- App, team tool: "Add a role inspector to the debug panel that shows an element's color, text and spacing roles on hover and lets designers flag the role it should have."
 - Kit: "`AddressInput` calls the latest `onAccept` it was given, not the one of its first render."
 - Kit, major: "`ProposalActions.Item` no longer watches the form: inside a form, pass the live `action`, as `useWatch` on the actions field gives. `readOnly` is removed, so drop it where you pass it."
 
@@ -36,13 +37,3 @@ Some entries that work well:
 - **Leave out implementation and review history.** File names, storage formats, internal refactors, "address review comments", the pixel values of a design pass, and anything that was added and then undone in the same PR don't help someone reading the changelog. That belongs in the PR description.
 - **Don't duplicate an entry.** Before you add a changeset, check `.changeset/` for an unreleased one about the same change, because two near-identical changesets print twice in the changelog. If CI still needs a new file (the kit's "Check GovKit changeset" doesn't count an edited one), only describe what this PR adds.
 - **For a tool only the team sees**, like a debug panel feature, write one sentence about what it is and who it's for. Don't walk through its UI.
-
-## Before and after
-
-Before, it walks through the UI:
-
-> The debug panel's "Design system" group gets a "Show roles" switch for designers, with the list of flags right below it: while it is on, the hovered element is outlined and a small label lists its colour, text and spacing roles (inherited text roles and exceptions marked). Flag in the label (or Alt-click) notes the role the element should have; flagged elements of the page get a "Flagged" marker, …
-
-After:
-
-> Add a role inspector to the debug panel for designers: with "Show roles" on, hovering an element shows its color, text and spacing roles, and a designer can flag the role it should have and export the flags as Markdown or JSON. It only loads when the switch is on, so users who don't have the debug panel never receive it.
