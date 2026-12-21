@@ -329,7 +329,12 @@ const dimValues = (w, t) => {
 class Component extends DCLogic {
   state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false, gate: null, gateKind: 'approve' };
   componentDidMount() { this.reset(); }
-  componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
+  componentDidUpdate(prev) {
+    if (prev.situation !== this.props.situation) this.reset();
+    // #22: the warning icon in the incomplete action's header says why on hover. The kit's header has no tooltip of its own,
+    // so the prototype sets the browser's; in the app this is a change to the kit's action header
+    if (PROPOSED && this.sit().alert === 'incompleteBatch') setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = 'Some of this action’s data is missing'; el.appendChild(t); } }), 300);
+  }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
   reset = () => {
     // late actions: the app's own rule (getActionsRefetchInterval), every 2 s, 10 times, then the existing error
@@ -641,7 +646,7 @@ class Component extends DCLogic {
     const unread = PROPOSED && this.sit().alert === 'incompleteBatch' && t.id === this.sit().focus && !rejection;
     return Object.assign({}, voteRows, {
       id: t.id,
-      icon: rejection ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : 'neutral',
+      icon: rejection ? 'CLOSE' : unread ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
@@ -670,7 +675,7 @@ class Component extends DCLogic {
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
-      hasUnread: unread, actionsCount: unread ? 2 : 1, warning: unread,
+      hasUnread: unread, actionsCount: unread ? 2 : 1, warning: unread, iconTooltip: unread ? 'This transaction has an incomplete action' : '',
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       unreadCopy: unread && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: 'Action is incomplete', decodeWarningDescription: 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.' } } } : undefined,
       unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } } : null,
@@ -688,7 +693,7 @@ class Component extends DCLogic {
     let row = { description: t.kind === 'rejection' ? 'Onchain rejection' : '', statusLabel: 'Draft', statusVariant: 'neutral',
       // once created it is the row it becomes: its date, and the status its creator's approval gives it
       created: { description: (t.kind === 'rejection' ? 'Onchain rejection, ' : '') + window.GovUiKit.formatterUtils.formatDate(Date.now(), { format: window.GovUiKit.DateFormat.YEAR_MONTH_DAY_TIME }), statusLabel: this.world().threshold <= 1 ? 'Executable' : 'Active', statusVariant: 'info' } };
-    if (!draft) { const r = this.appRow(this.world(), t); row = { description: r.description, statusLabel: r.statusLabel, statusVariant: r.statusVariant }; }
+    if (!draft) { const r = this.appRow(this.world(), t); row = { description: r.description, statusLabel: r.statusLabel, statusVariant: r.statusVariant, ...(r.warning ? { icon: r.icon, iconVariant: r.iconVariant, iconTooltip: r.iconTooltip } : {}) }; }
     return { row, nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
 

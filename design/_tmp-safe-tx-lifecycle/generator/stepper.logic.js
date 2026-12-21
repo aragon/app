@@ -44,7 +44,12 @@ const COPY = {
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
-const CODE = ['codelessDelegateCall', 'unrecognisedDelegateCall'];
+const CODE = ['codelessDelegateCall', 'unrecognisedDelegateCall', 'incompleteBatch'];
+// the warning card of each: its title, and the checkbox that enables the sign button
+const WARN = {
+  incompleteBatch: ['This transaction has an incomplete action', 'I understand this has an incomplete action'],
+};
+const WARN_CODE = ['This transaction runs code from an unknown address', 'I understand this runs code from an unknown address'];
 const IDLE = { acked: false, prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
 class Component extends DCLogic {
   state = Object.assign({}, IDLE);
@@ -186,7 +191,8 @@ class Component extends DCLogic {
     // #24, #25: a delegate call to an address that is not Safe's batching contract. The warning sits where the standard dialog puts its
     // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
     const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
-    const codeText = 'That code can do anything with the Safe, including changing its owners.' + (p.alert === 'codelessDelegateCall' && onchain ? " There's no code at this address yet, so executing now won't do anything." : '');
+    const [codeTitle, codeAck] = WARN[p.alert] || WARN_CODE;
+    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'That code can do anything with the Safe, including changing its owners.' + (p.alert === 'codelessDelegateCall' && onchain ? " There's no code at this address yet, so executing now won't do anything." : '');
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
@@ -217,12 +223,12 @@ class Component extends DCLogic {
       title: copy.title, description: copy.description,
       rows, primary,
       secondary: s.bg && !s.done ? { label: 'Continue in background', onClick: this.background } : { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
-      codeWarning, codeText, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
+      codeWarning, codeText, codeTitle, codeAck, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
       switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
       confirmWarning: onchain && s.confirm === 'warning',
       // the card is the Transactions row's header: icon, Safe name, number, the row's second line and its status tag (tx.row)
       card: Object.assign({ icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce },
-        ((r) => ({ description: r.description || '', hasDescription: !!r.description, statusLabel: r.statusLabel || '', statusVariant: r.statusVariant || 'neutral', hasTag: !!r.statusLabel }))((s.done && this.creates() && t.row && t.row.created) || t.row || { description: isRej ? 'Onchain rejection' : '' })),
+        ((r) => ({ ...(r.icon ? { icon: r.icon, iconVariant: r.iconVariant, iconTooltip: r.iconTooltip || '' } : {}), description: r.description || '', hasDescription: !!r.description, statusLabel: r.statusLabel || '', statusVariant: r.statusVariant || 'neutral', hasTag: !!r.statusLabel }))((s.done && this.creates() && t.row && t.row.created) || t.row || { description: isRej ? 'Onchain rejection' : '' })),
       explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
       // as the standard dialog: resending after the confirmation timed out first asks, in the app's RetryTransactionAlertDialog
       retryOpen: !!s.retry, retryChange: (o) => { if (!o) this.setState({ retry: false }); },

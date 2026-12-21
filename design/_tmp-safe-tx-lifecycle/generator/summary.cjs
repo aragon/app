@@ -23,6 +23,7 @@ class Component extends DCLogic {
     const p = this.props;
     return {
       icon: p.icon || 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: p.iconVariant || 'neutral', title: p.title || '', tooltip: p.tooltip || '',
+      iconTooltip: p.iconTooltip || '', hasIconTip: !!p.iconTooltip, noIconTip: !p.iconTooltip,
       hasTooltip: !!p.tooltip, noTooltip: !p.tooltip, identifier: p.identifier || '', hasIdentifier: !!p.identifier,
       description: p.description || '', hasDescription: !!p.description, tagLabel: p.tagLabel || '', tagVariant: p.tagVariant || 'neutral', hasTag: !!p.tagLabel,
       yes: true, no: false, mdSize: { md: 'md' },
@@ -50,7 +51,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import ${K}GukModulesProvider">
-<div class="ws-summary"><x-import ${K}AvatarIcon" icon="{{icon}}" variant="{{iconVariant}}" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><sc-if value="{{hasTooltip}}" hint-placeholder-val="{{no}}"><span class="ws-tip"><x-import ${K}Tooltip" content="{{tooltip}}">{{title}}</x-import></span></sc-if><sc-if value="{{noTooltip}}" hint-placeholder-val="{{yes}}"><span>{{title}}</span></sc-if><sc-if value="{{hasIdentifier}}" hint-placeholder-val="{{yes}}"><span class="ws-summary__identifier">{{identifier}}</span></sc-if></div><sc-if value="{{hasDescription}}" hint-placeholder-val="{{yes}}"><p class="ws-summary__description">{{description}}</p></sc-if></div><sc-if value="{{hasTag}}" hint-placeholder-val="{{yes}}"><x-import ${K}Tag" label="{{tagLabel}}" variant="{{tagVariant}}" class-name="shrink-0"></x-import></sc-if></div>
+<div class="ws-summary"><sc-if value="{{noIconTip}}" hint-placeholder-val="{{yes}}"><x-import ${K}AvatarIcon" icon="{{icon}}" variant="{{iconVariant}}" responsive-size="{{mdSize}}"></x-import></sc-if><sc-if value="{{hasIconTip}}" hint-placeholder-val="{{no}}"><x-import ${K}Tooltip" content="{{iconTooltip}}"><x-import ${K}AvatarIcon" icon="{{icon}}" variant="{{iconVariant}}" responsive-size="{{mdSize}}"></x-import></x-import></sc-if><div class="ws-summary__text"><div class="ws-summary__title"><sc-if value="{{hasTooltip}}" hint-placeholder-val="{{no}}"><span class="ws-tip"><x-import ${K}Tooltip" content="{{tooltip}}">{{title}}</x-import></span></sc-if><sc-if value="{{noTooltip}}" hint-placeholder-val="{{yes}}"><span>{{title}}</span></sc-if><sc-if value="{{hasIdentifier}}" hint-placeholder-val="{{yes}}"><span class="ws-summary__identifier">{{identifier}}</span></sc-if></div><sc-if value="{{hasDescription}}" hint-placeholder-val="{{yes}}"><p class="ws-summary__description">{{description}}</p></sc-if></div><sc-if value="{{hasTag}}" hint-placeholder-val="{{yes}}"><x-import ${K}Tag" label="{{tagLabel}}" variant="{{tagVariant}}" class-name="shrink-0"></x-import></sc-if></div>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props)}'>

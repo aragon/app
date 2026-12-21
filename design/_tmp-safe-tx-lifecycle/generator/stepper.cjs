@@ -52,15 +52,15 @@ body{margin:0}
         <x-import ${K}AlertCard" message="Transaction not yet confirmed" variant="warning">Check the transaction in your wallet. If it is still pending, you can speed it up or cancel it. If it failed, you can send it to your wallet to try again.</x-import>
       </sc-if>
       <sc-if value="{{codeWarning}}" hint-placeholder-val="{{no}}">
-        <x-import ${K}AlertCard" message="This transaction runs code from an unknown address" variant="warning">
+        <x-import ${K}AlertCard" message="{{codeTitle}}" variant="warning">
           <div class="sts-ack">
             <span>{{codeText}}</span>
-            <x-import ${K}Checkbox" label="I understand this runs code from an unknown address" checked="{{acked}}" on-checked-change="{{ack}}"></x-import>
+            <x-import ${K}Checkbox" label="{{codeAck}}" checked="{{acked}}" on-checked-change="{{ack}}"></x-import>
           </div>
         </x-import>
       </sc-if>
       <div class="sts-card">
-        <div class="ws-sum-host"><dc-import name="WsListItemSummary" icon="{{card.icon}}" icon-variant="{{card.iconVariant}}" title="Northstar Council Safe" identifier="{{card.identifier}}" description="{{card.description}}" tag-label="{{card.statusLabel}}" tag-variant="{{card.statusVariant}}" hint-size="100%,48px"></dc-import></div>
+        <div class="ws-sum-host"><dc-import name="WsListItemSummary" icon="{{card.icon}}" icon-variant="{{card.iconVariant}}" icon-tooltip="{{card.iconTooltip}}" title="Northstar Council Safe" identifier="{{card.identifier}}" description="{{card.description}}" tag-label="{{card.statusLabel}}" tag-variant="{{card.statusVariant}}" hint-size="100%,48px"></dc-import></div>
       </div>
       <ul class="tx-steps">
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">

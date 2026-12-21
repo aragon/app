@@ -111,7 +111,10 @@ Check with Kay if this is needed.
 - Inside it: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.", above the raw bytes.
 - Total actions counts it.
 - Approve and Execute: yellow warning style instead of blue.
-- No message above the actions and none in the dialog.
+- Sign dialog: a warning card, "This transaction has an incomplete action", with a checkbox, "I understand this has an incomplete action", that enables Sign. Same pattern as #25.
+- Row header: the warning icon in place of the transaction icon.
+- Both warning icons say why on hover.
+- No message above the actions.
 - Engineering: raise or remove the four-level limit, so a well-formed bundle is never reported as malformed.
 
 ### #23 It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS
