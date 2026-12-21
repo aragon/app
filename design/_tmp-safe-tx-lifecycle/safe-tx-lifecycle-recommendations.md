@@ -107,7 +107,9 @@ Check with Kay if this is needed.
 
 ### #22 Part of it could not be read — AWAITING_CONFIRMATIONS
 
-- Below the readable actions, one item for the rest, shown as the app shows an action it can't decode, with its raw bytes.
+- Below the readable actions, one item for the rest: its function name if the first four bytes of its data were read, else "Unknown"; the warning icon; its contract's name and address.
+- Inside it: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.", above the raw bytes.
+- Total actions counts it.
 - Approve and Execute: yellow warning style instead of blue.
 - No message above the actions and none in the dialog.
 - Engineering: raise or remove the four-level limit, so a well-formed bundle is never reported as malformed.

@@ -848,6 +848,8 @@ class Component extends DCLogic {
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread, actionsCount: unread ? 2 : 1, warning: unread,
+      // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
+      unreadCopy: unread && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: 'Action is incomplete', decodeWarningDescription: 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.' } } } : undefined,
       unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } } : null,
       lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
       execDate: execAt,
