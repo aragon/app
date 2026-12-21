@@ -9,6 +9,48 @@ type Listener = () => void;
 
 const noFlags: IRoleFlag[] = [];
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    value != null && typeof value === 'object' && !Array.isArray(value);
+
+const isStringArray = (value: unknown): value is string[] =>
+    Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+/**
+ * Checks a stored entry has what the panel and the export read: an entry saved by hand, or before a change to
+ * `IRoleFlag`, is dropped instead of breaking the page.
+ */
+const isRoleFlag = (value: unknown): value is IRoleFlag => {
+    if (!isRecord(value)) {
+        return false;
+    }
+
+    const { currentRoles, intendedRoles, previewModes } = value;
+    const stringKeys = [
+        'id',
+        'createdAt',
+        'url',
+        'pathname',
+        'cssPath',
+        'text',
+        'note',
+    ] as const;
+
+    return (
+        stringKeys.every((key) => typeof value[key] === 'string') &&
+        isStringArray(value.classList) &&
+        typeof value.viewportWidth === 'number' &&
+        isRecord(previewModes) &&
+        isRecord(currentRoles) &&
+        roleLayers.every((layer) => isStringArray(currentRoles[layer])) &&
+        isRecord(intendedRoles) &&
+        roleLayers.every(
+            (layer) =>
+                intendedRoles[layer] == null ||
+                typeof intendedRoles[layer] === 'string',
+        )
+    );
+};
+
 /**
  * The role flags of the debug panel's role inspector: kept in memory, read from this browser's localStorage when the
  * first subscriber arrives and written through on every change. Another tab's change reaches it through the `storage`
@@ -149,7 +191,7 @@ class RoleFlagUtils {
             const raw = window.localStorage.getItem(this.storageKey);
             const parsed: unknown = raw == null ? noFlags : JSON.parse(raw);
 
-            return Array.isArray(parsed) ? (parsed as IRoleFlag[]) : noFlags;
+            return Array.isArray(parsed) ? parsed.filter(isRoleFlag) : noFlags;
         } catch {
             // Storage blocked or not JSON.
             return noFlags;

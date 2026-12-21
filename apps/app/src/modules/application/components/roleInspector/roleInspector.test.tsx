@@ -1,3 +1,4 @@
+import { Dialog } from '@aragon/gov-ui-kit';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as NextNavigation from 'next/navigation';
@@ -123,6 +124,40 @@ describe('<RoleInspector /> component', () => {
         expect(
             screen.queryByRole('form', { name: 'Flag this element' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('takes the pointer, focus and Escape over an open dialog, and leaves it open', async () => {
+        const onOpenChange = jest.fn();
+        render(
+            <>
+                <Dialog.Root onOpenChange={onOpenChange} open={true}>
+                    <button className="type-body--unstepped" type="button">
+                        Vote
+                    </button>
+                </Dialog.Root>
+                <RoleInspector />
+            </>,
+        );
+        // The dialog makes the body ignore the pointer; jsdom does not load the class that gives it back to the form.
+        const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Vote' }), {
+            altKey: true,
+        });
+        const note = screen.getByLabelText('Note');
+        fireEvent.pointerDown(note);
+        await user.click(note);
+        await user.type(note, 'Smaller');
+
+        expect(note).toHaveFocus();
+        expect(note).toHaveValue('Smaller');
+
+        await user.keyboard('{Escape}');
+
+        expect(
+            screen.queryByRole('form', { name: 'Flag this element' }),
+        ).not.toBeInTheDocument();
+        expect(onOpenChange).not.toHaveBeenCalled();
     });
 
     it('marks the flagged elements of the current page only', () => {
