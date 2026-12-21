@@ -6,9 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "0ef027ad0578d3ffc4c984b9d46e1b85133f6b7d",
+            "commit": "101fb1ee4ebef7000a7ae98b7d84293fcc7feee5",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.test.tsx",
                 "packages/gov-ui-kit/src/core/components/dataList/dataListFilter/dataListFilter.tsx"
             ],
             "sourceVersion": "4.1.0",
@@ -3963,7 +3962,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "de95a9b235f7114dbed967054ab554027f1392d27a6097cf37e1c4c1fd9dc58f"
+                "sha256": "fa11d624c30f5c3f97bcc98071900f7228e7653b0b5063a59f3c2ea56d5ef919"
             },
             "props": [],
             "stories": [],
@@ -6597,14 +6596,14 @@
                         "repository": "kit",
                         "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                         "line": 62,
-                        "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                        "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                             "line": 27,
-                            "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                            "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
                         }
                     ],
                     "stories": [
@@ -7116,14 +7115,14 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                 "line": 62,
-                "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                     "line": 27,
-                    "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                    "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
                 }
             ],
             "stories": [
@@ -7184,7 +7183,7 @@
                         "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                         "status": "changed",
                         "expectedSha256": "2888d99d1913faa6c81bfe6cb22837fb519f911a12c634abc27044ea05225653",
-                        "actualSha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                        "actualSha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
                     }
                 ],
                 "review": {
@@ -14631,7 +14630,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                 "line": 27,
-                "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
             },
             "props": [],
             "stories": [
@@ -14702,7 +14701,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListFilter/dataListFilter.tsx",
                 "line": 12,
-                "sha256": "464fc1b9ca08d59f85bd4357d101ccfab09ace49b94fc64b04416f4150288749"
+                "sha256": "810ed9397af46cbf5cae9aa11e59b96222a4575d3816ecc384d0ae417d0f62e4"
             },
             "props": [],
             "stories": [

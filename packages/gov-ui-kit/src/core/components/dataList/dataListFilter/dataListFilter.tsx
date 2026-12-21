@@ -137,7 +137,7 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                 )}
                 <input
                     className={classNames(
-                        'size-full search-cancel-hidden truncate bg-transparent pl-control-md caret-(--guk-text-surface-secondary) outline-hidden',
+                        'size-full search-cancel-hidden truncate bg-transparent pl-control-md caret-(--guk-bg-surface-secondary-inverse) outline-hidden',
                         'placeholder:type-control placeholder:text-surface-placeholder',
                     )}
                     onBlur={handleInputBlur}
