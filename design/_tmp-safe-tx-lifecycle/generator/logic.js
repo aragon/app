@@ -327,6 +327,7 @@ const dimValues = (w, t) => {
     wallet, page: t.stale ? 'stale: loaded before the last change' : 'up to date',
   };
 };
+const CODE_ALERTS = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall'];
 class Component extends DCLogic {
   state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false, gate: null, gateKind: 'approve' };
   componentDidMount() { this.reset(); }
@@ -334,7 +335,7 @@ class Component extends DCLogic {
     if (prev.situation !== this.props.situation) this.reset();
     // #22: the warning icon in the incomplete action's header says why on hover. The kit's header has no tooltip of its own,
     // so the prototype sets the browser's; in the app this is a change to the kit's action header
-    if (PROPOSED && this.sit().alert === 'incompleteBatch') setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = 'Action is incomplete'; el.appendChild(t); } }), 300);
+    if (PROPOSED && (this.sit().alert === 'incompleteBatch' || CODE_ALERTS.includes(this.sit().alert))) setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = this.sit().alert === 'incompleteBatch' ? 'Action is incomplete' : 'Action runs code from an unknown address'; el.appendChild(t); } }), 300);
   }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
   reset = () => {
@@ -351,7 +352,7 @@ class Component extends DCLogic {
     // PROPOSED (#32): with no wallet connected, the frame opens on what the button does first: connect, then the eligibility check
     const gated = PROPOSED && !!st && !w.you.connected;
     // PROPOSED: these warnings left the dialog, so their frames open on the row, where what differs is
-    const onRow = PROPOSED && ['versionMismatch', 'decoderDisagreement', 'hashUnverifiable', 'incompleteBatch', 'delegateTargetUnresolved', 'gasRefund'].includes(s.alert);
+    const onRow = PROPOSED && ['versionMismatch', 'decoderDisagreement', 'hashUnverifiable', 'incompleteBatch', 'delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall', 'gasRefund'].includes(s.alert);
     this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st && !gated && !onRow, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
       ...(st ? { signId: st.id, signMode } : {}), signAsReject: false, gate: null, lateFail: false }, gated ? () => this.guard(signMode, st.id, () => this.setState({ signOpen: true })) : undefined);
   };
@@ -644,10 +645,16 @@ class Component extends DCLogic {
     // so the row has no nonce (workspaceTransactionListItem buildExecutionDisplay), no action count, and the actions read
     // answers 404 (safeExecutionDetails → transactionExecutionActions loadError)
     const unrecorded = !!t.exec && !t.exec.viaService;
-    const unread = PROPOSED && this.sit().alert === 'incompleteBatch' && t.id === this.sit().focus && !rejection;
+    const flagged = PROPOSED && t.id === this.sit().focus && !rejection;
+    const unread = flagged && this.sit().alert === 'incompleteBatch';
+    // #23, #24, #25: one state. The action that runs another contract's code as the Safe is marked the way #22's incomplete action is
+    const code = flagged && CODE_ALERTS.includes(this.sit().alert);
+    const named = this.sit().alert === 'unrecognisedDelegateCall';
+    const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
+      : ['This transaction runs code from an unknown address', 'Action runs code from an unknown address', 'That code can do anything with the Safe, including changing its owners.'];
     return Object.assign({}, voteRows, {
       id: t.id,
-      icon: rejection ? 'CLOSE' : unread ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread ? 'warning' : 'neutral',
+      icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
@@ -676,10 +683,13 @@ class Component extends DCLogic {
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
-      hasUnread: unread, actionsCount: unread ? 2 : 1, warning: unread, iconTooltip: unread ? 'This transaction has an incomplete action' : '',
+      hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code, iconTooltip: unread || code ? FLAG[0] : '',
+      flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
-      unreadCopy: unread && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: 'Action is incomplete', decodeWarningDescription: 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.' } } } : undefined,
-      unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } } : null,
+      unreadCopy: (unread || code) && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: FLAG[1], decodeWarningDescription: FLAG[2] } } } : undefined,
+      unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } }
+        // the delegate call: named when the app can name it (#25: Safe's own SignMessageLib, which is not on the app's list), else the app's header for an action it cannot name (#23, #24)
+        : code ? { type: 'RAW_CALLDATA', from: SAFE, to: named ? '0xd53cd0aB83D845Ac265BE939c57F53AD838012c9' : '0x4c9b1f0e2a7d3b6c5e8f1a2b3c4d5e6f7a8b9c0d', data: '0x85a5affe00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90', value: '0', inputData: named ? { function: 'signMessage', contract: 'SignMessageLib', parameters: [] } : null } : null,
       lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
       execDate: execAt,
       execBy: t.exec ? { address: ADDR[t.exec.by] || ADDR.kofi } : {},

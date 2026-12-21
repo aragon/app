@@ -44,7 +44,7 @@ const COPY = {
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
-const CODE = ['codelessDelegateCall', 'unrecognisedDelegateCall', 'incompleteBatch'];
+const CODE = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall', 'incompleteBatch'];
 // the warning card of each: its title, and the checkbox that enables the sign button
 const WARN = {
   incompleteBatch: ['This transaction has an incomplete action', 'I understand this has an incomplete action'],
@@ -192,7 +192,7 @@ class Component extends DCLogic {
     // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
     const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
     const [codeTitle, codeAck] = WARN[p.alert] || WARN_CODE;
-    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'That code can do anything with the Safe, including changing its owners.' + (p.alert === 'codelessDelegateCall' && onchain ? " There's no code at this address yet, so executing now won't do anything." : '');
+    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'That code can do anything with the Safe, including changing its owners.';
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
