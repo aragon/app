@@ -1288,15 +1288,15 @@
             },
             "nested-xs": {
                 "$value": "{radius.xl}",
-                "$description": "Use for a child inside a surface with a 4px gap. In Sio it is the surface radius minus 4; in Current it equals the surface radius."
+                "$description": "Use for a child inside a surface with a 4px gap. In Sio it is the surface radius minus 4, and never less than 4px; in Current it equals the surface radius."
             },
             "nested-sm": {
                 "$value": "{radius.xl}",
-                "$description": "Use for a child inside a surface with an 8px gap, like dropdown items and menu rows. In Sio it is the surface radius minus 8; in Current it equals the surface radius."
+                "$description": "Use for a child inside a surface with an 8px gap, like dropdown items and menu rows. In Sio it is the surface radius minus 8, and never less than 4px, so the items do not turn square; in Current it equals the surface radius."
             },
             "nested-md": {
                 "$value": "{radius.xl}",
-                "$description": "Use for a child inside a surface with a 12px gap. In Sio it is the surface radius minus 12; in Current it equals the surface radius. From a 16px gap on, the child takes its own role."
+                "$description": "Use for a child inside a surface with a 12px gap. In Sio it is the surface radius minus 12, and never less than 4px; in Current it equals the surface radius. From a 16px gap on, the child takes its own role."
             }
         }
     }
