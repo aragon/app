@@ -146,7 +146,7 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
                     <Content
                         className={classNames(
                             variantToContentClassName[variant],
-                            'z-50 box-border flex min-h-6 max-w-[min(20rem,var(--radix-tooltip-content-available-width))] items-center rounded-tooltip px-inset-tight--fixed-8 py-inset-tight--fixed-6 type-tooltip text-pretty wrap-break-word whitespace-normal',
+                            'z-50 box-border flex min-h-6 max-w-[min(20rem,var(--radix-tooltip-content-available-width))] animate-pop-in items-center rounded-tooltip px-inset-tight--fixed-8 py-inset-tight--fixed-6 type-tooltip text-pretty wrap-break-word whitespace-normal',
                             className,
                         )}
                         // Keeps 8px to the window edge, so a tooltip or popover never touches it but may reach past

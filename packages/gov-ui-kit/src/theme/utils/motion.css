@@ -2,7 +2,8 @@
  * State motion, in three tiers (design token review, APP-1623):
  * - instant: menu and dropdown items, tab selection, anything walked with the arrow keys: no transition at all;
  * - state: colours, borders and shadows of controls, items and links: `transition-state`, 120ms `ease`;
- * - motion: transforms such as a chevron turning or a switch thumb: `transition-motion`, 200ms ease-out-quad.
+ * - motion: transforms such as a chevron turning or a switch thumb: `transition-motion`, 200ms ease-out-quad; a tooltip
+ *   or popover appearing: `animate-pop-in`, the same 200ms, a fade and a 4px move away from its trigger.
  * A bare `transition` / `transition-colors` / `transition-opacity` takes the same 120ms `ease` default.
  */
 @theme {
@@ -26,5 +27,41 @@
 
     @media (prefers-reduced-motion: reduce) {
         transition-property: none;
+    }
+}
+
+/* Radix sets `data-side` on tooltip and popover content: the content comes from its trigger's side. With reduced motion
+   it only fades. */
+@utility animate-pop-in {
+    --pop-in-x: 0;
+    --pop-in-y: 0;
+    animation: pop-in 200ms var(--ease-out-quad) both;
+
+    &[data-side="top"] {
+        --pop-in-y: 4px;
+    }
+    &[data-side="bottom"] {
+        --pop-in-y: -4px;
+    }
+    &[data-side="left"] {
+        --pop-in-x: 4px;
+    }
+    &[data-side="right"] {
+        --pop-in-x: -4px;
+    }
+
+    /* As specific as the side rules above, and after them, so it wins. */
+    @media (prefers-reduced-motion: reduce) {
+        &[data-side] {
+            --pop-in-x: 0;
+            --pop-in-y: 0;
+        }
+    }
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        translate: var(--pop-in-x) var(--pop-in-y);
     }
 }
