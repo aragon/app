@@ -145,7 +145,7 @@ DONE: 31 · Not started: 14 · In progress: 6 · Needs a check: 3 · Moved: 1
 | #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
 | #23 | In progress | It delegate-calls an address whose code could not be read | One state with #24 and #25. Built: the marked action, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. Wording ("unknown") still open. |
 | #24 | In progress | It delegate-calls an address with no code | One state with #23 and #25, with no exception. Built, as #23. |
-| #25 | In progress | It delegate-calls an unknown contract | Built, as #23. Wording ("unknown") still open. |
+| #25 | In progress | It delegate-calls a contract other than Safe's batching contracts | Built, as #23. Wording ("unknown") still open. |
 | #26 | Not started | It pays a gas refund out of the Safe | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
 | #27 | DONE | You declined the approval in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
 | #28 | DONE | You declined the switch to the Safe's network | Stepper: standard "Switch network" card. |

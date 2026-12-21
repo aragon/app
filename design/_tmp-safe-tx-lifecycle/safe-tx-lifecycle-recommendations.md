@@ -126,7 +126,7 @@ Same as #25: one state.
 
 Same as #25: one state. Nothing is blocked and nothing differs.
 
-### #25 It delegate-calls an unknown contract — AWAITING_CONFIRMATIONS
+### #25 It delegate-calls a contract other than Safe's batching contracts — AWAITING_CONFIRMATIONS
 
 One state for #23, #24 and #25: any action that runs code from an address that isn't Safe's batching contract, whether the address has code, has none, or its code couldn't be read. Marked the way #22 is.
 - The action: the warning icon, with the tooltip "Action runs code from an unknown address". Inside it, an alert with that title and "That code can do anything with the Safe, including changing its owners."
