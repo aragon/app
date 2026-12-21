@@ -509,6 +509,8 @@ class Component extends DCLogic {
   componentDidUpdate(prev) { if (prev.situation !== this.props.situation) this.reset(); }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
   reset = () => {
+    // late actions: the app's own rule (getActionsRefetchInterval), every 2 s, 10 times, then the existing error
+    clearTimeout(this._late); if (PROPOSED) this._late = setTimeout(() => this.setState({ lateFail: true }), 20000);
     const s = this.sit();
     const w = s.build();
     // a draft exists in the app only as the filled-in Create Safe transaction dialog, so its frames open on it
@@ -520,7 +522,7 @@ class Component extends DCLogic {
     // PROPOSED (#32): with no wallet connected, the frame opens on what the button does first: connect, then the eligibility check
     const gated = PROPOSED && !!st && !w.you.connected;
     this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st && !gated, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
-      ...(st ? { signId: st.id, signMode } : {}), signAsReject: false, gate: null }, gated ? () => this.guard(signMode, st.id, () => this.setState({ signOpen: true })) : undefined);
+      ...(st ? { signId: st.id, signMode } : {}), signAsReject: false, gate: null, lateFail: false }, gated ? () => this.guard(signMode, st.id, () => this.setState({ signOpen: true })) : undefined);
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
   tx(w, id) { return w.txs.find((x) => x.id === id); }
@@ -818,7 +820,7 @@ class Component extends DCLogic {
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
       // the card reads the transaction from the queue and renders nothing once it is gone: executed, cancelled, or deleted and re-read
-      pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && !PROPOSED, actionsLoading: unrecorded && PROPOSED, totalActions: unrecorded ? (PROPOSED && window.React ? window.React.createElement('span', { className: 'ws-loading-value' }, window.React.createElement(kit.Spinner, { size: 'md', variant: 'primary' }), 'Loading actions data') : null) : 1, hasSimulation: !rejection,
+      pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && (!PROPOSED || !!this.state.lateFail), actionsLoading: unrecorded && PROPOSED && !this.state.lateFail, totalActions: unrecorded ? (PROPOSED && !this.state.lateFail && window.React ? window.React.createElement('span', { className: 'ws-loading-value' }, window.React.createElement(kit.Spinner, { size: 'md', variant: 'primary' }), 'Loading actions data') : null) : 1, hasSimulation: !rejection,
       progress: (signers.length / n) * 100, threshold: (w.threshold / n) * 100, showStatus: signers.length < w.threshold,
       progressDescription: { value: signers.length, text: 'of ' + n + ' members' },
       tab: t.id === this.sit().focus ? this.sit().tab || 'BREAKDOWN' : 'BREAKDOWN',
