@@ -521,7 +521,9 @@ class Component extends DCLogic {
     if (s.afterOpen) s.afterOpen(w);
     // PROPOSED (#32): with no wallet connected, the frame opens on what the button does first: connect, then the eligibility check
     const gated = PROPOSED && !!st && !w.you.connected;
-    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st && !gated, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
+    // PROPOSED: these warnings left the dialog, so their frames open on the row, where what differs is
+    const onRow = PROPOSED && ['versionMismatch', 'decoderDisagreement', 'hashUnverifiable', 'incompleteBatch', 'delegateTargetUnresolved', 'gasRefund'].includes(s.alert);
+    this.setState({ sid: s.id, w, sel: s.focus, signOpen: !!st && !gated && !onRow, createOpen: s.dialog === 'create', wizard: !!t, createdOk: false, autoRun: !!s.run, ...(t ? { createKind: 'draft', createNonce: t.nonce, createId: t.id } : {}),
       ...(st ? { signId: st.id, signMode } : {}), signAsReject: false, gate: null, lateFail: false }, gated ? () => this.guard(signMode, st.id, () => this.setState({ signOpen: true })) : undefined);
   };
   world() { return this.state.w && this.state.sid === this.sit().id ? this.state.w : this.sit().build(); }
