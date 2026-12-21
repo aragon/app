@@ -6,6 +6,10 @@
 @import "tailwindcss";
 @import "./breakpoints.css";
 
+/* Hover classes apply whenever the pointer is over the element. Tailwind v4 also asks the device whether it can hover
+   (`@media (hover: hover)`), and some Windows machines used with a mouse answer no, which hid every hover there. */
+@custom-variant hover (&:hover);
+
 /* Class names of the workspace packages the app renders: the kit ships as a bundle, the chat as source. */
 @source "../../../../../../node_modules/@aragon/gov-ui-kit/dist";
 @source "../../../../../../node_modules/@aragon/assistant-chat/src";

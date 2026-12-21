@@ -4,3 +4,7 @@
 /* The semantic token docs spell out every role in their prose and code, and must not add a class to the published CSS.
    Only their `.mdx` pages are left out: the generated CSS beside them still marks the primitives it reads as used. */
 @source not "./src/theme/tokens/semantic/*.mdx";
+
+/* Hover classes apply whenever the pointer is over the element. Tailwind v4 also asks the device whether it can hover
+   (`@media (hover: hover)`), and some Windows machines used with a mouse answer no, which hid every hover there. */
+@custom-variant hover (&:hover);
