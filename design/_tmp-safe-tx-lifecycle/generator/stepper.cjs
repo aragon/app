@@ -55,7 +55,6 @@ body{margin:0}
         <x-import ${K}AlertCard" message="{{codeTitle}}" variant="warning">
           <div class="sts-ack">
             <span>{{codeText}}</span>
-            <x-import ${K}Checkbox" label="{{codeAck}}" checked="{{acked}}" on-checked-change="{{ack}}"></x-import>
           </div>
         </x-import>
       </sc-if>

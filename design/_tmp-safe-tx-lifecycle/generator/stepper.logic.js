@@ -31,7 +31,7 @@
 //   notReady, pendingExecution, pendingResult, nonceUsed, conflict), alert (hashMismatch and the two delegate-call warnings are read: the hash is still checked
 //   before anything is signed; every other review warning belongs on the page now and shows nothing here),
 //   onCancel(), onDone(), onApplied(kind), onCreated({ nonceShift }), onConnect().
-//   - alert codelessDelegateCall | unrecognisedDelegateCall (#24, #25): an orange card with the warning and a checkbox that enables
+//   - alert codelessDelegateCall | unrecognisedDelegateCall (#24, #25): an orange card with the warning (no checkbox:
 //     the sign button; on execute to an address with no code it adds that executing now does nothing.
 // Not drawn yet (open in the design): an offer to execute after
 // creating on a Safe that needs one approval. The "Not eligible" gate that stops a non-owner before this dialog opens is SafePermissionCheckDialog.
@@ -208,7 +208,7 @@ class Component extends DCLogic {
     if (s.done) primary = { label: 'Done', onClick: this.done };
     else if (s.prepare === 'pending') primary = { label: copy.submit, isLoading: true };
     else if (s.prepare === 'error') primary = { label: 'Retry', iconLeft: 'RELOAD', onClick: () => this.start() };
-    else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign, disabled: codeWarning && !s.acked };
+    else if (s.sign === 'idle') primary = { label: onchain ? 'Sign transaction' : 'Sign message', onClick: this.sign, disabled: false };
     else if (s.sign === 'pending') primary = { label: 'Awaiting signature', isLoading: true };
     else if (s.sign === 'error') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: this.sign };
     else if (s.confirm === 'warning') primary = { label: 'Resend to wallet', iconLeft: 'RELOAD', onClick: () => this.setState({ retry: true }) };
