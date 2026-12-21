@@ -23,7 +23,7 @@ These entries are good examples of changesets that are the right length and word
 
 ## What to write
 
-- One changeset per package per PR. A PR that changes both the app and the kit needs one for each. A side effect of the same change stays in the same sentence.
+- One changeset per release scope (`.github/release-scopes.yml`) per PR. A PR that changes both the app and the kit needs one for each. A side effect of the same change stays in the same sentence.
 - Changesets should contain one to three sentences in one line, around 10-40 words depending on scope, and at most 60 for a kit `major`.
 - End with a period and use US spelling.
 - Use `patch` for a fix or a small improvement, `minor` for a feature, and `major` for a breaking kit change.
@@ -31,3 +31,4 @@ These entries are good examples of changesets that are the right length and word
   - If the reason or who is affected isn't obvious from the change, add it: "based on user feedback", "for DAOs that upgraded from 1.3 to 1.4".
 - **Kit:** start with the component or export in backticks and say what a developer using the package will notice. A `major` names each removed or changed export and what replaces it. Small additions that ship with it can go at the end as "New: `x`, `y`."
 - Before you add a changeset, check `.changeset/` for an unreleased one about the same change, because two similar changesets print as two entries. If CI still needs a new file (the kit's "Check GovKit changeset" doesn't count an edited one), describe only what this PR adds.
+- Don't edit a changeset that an open `Release …` PR has already consumed. The release branch deletes it, so the edit conflicts when that PR merges and can ship the entry twice.
