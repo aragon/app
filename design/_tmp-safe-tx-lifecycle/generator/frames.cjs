@@ -184,19 +184,17 @@ console.log(sits.length, 'frames');
   const rest = ids.filter((id) => !STEPPER[id]).map((id) => '#' + NUM[id]);
   const strip = (s) => { const t = s.replace(/^#\d+: /, ''); return t[0].toUpperCase() + t.slice(1); };
   const md = [
-    '# Safe transaction life cycle: what "proposed" changes',
+    '## What "proposed" changes from the app today',
     '',
-    'Every difference between the two canvas pages "Safe transaction life cycle — app today" and "Safe transaction life cycle — proposed", for review. Frame numbers are the same on both pages, so each line can be checked by opening the two frames side by side. The same lines are in the blue changelog note under each proposed frame.',
+    'Every difference between the canvas pages "app today" and "proposed", for review. Frame numbers are the same on both pages, so each line can be checked by opening the two frames side by side. The same lines are in the blue changelog note under each proposed frame. This section is written by the generator that writes the frames: do not edit it by hand.',
     '',
-    'This file is written by the generator that writes the frames, so it changes together with them.',
-    '',
-    '## On every frame',
+    '### On every frame',
     '',
     '- The "Review Safe transaction" dialog is gone. Create, approve, reject and execute open the Safe transaction stepper, built on the app\'s standard transaction dialog. Signing a message has the steps Prepare transaction, Sign message, Submit signature; an onchain transaction keeps the standard steps.',
     '- The card in that dialog is the Transactions row header as it is (date line and status tag). A transaction being created shows "Draft" and no date, then its real status once created.',
     '- With no wallet connected, Approve, Reject and New transaction connect a wallet and check eligibility first ("Checking permissions"), as voting on a proposal does.',
     '',
-    '## Frame by frame',
+    '### Frame by frame',
     '',
     '| Frame | Situation | What differs from the app today |',
     '| --- | --- | --- |',
@@ -204,12 +202,17 @@ console.log(sits.length, 'frames');
     '',
     'Frames with only the changes listed under "On every frame": ' + rest.join(', ') + '.',
     '',
-    '## Canvas parts',
+    '### Canvas parts',
     '',
     '- New: `SafeTxStepperDialog` (the stepper), `SafePermissionCheckDialog` (the eligibility check), `WsListItemSummary` (the row header, shared by the row and the stepper\'s card).',
     '- Changed: `SafeTxLifecycle` (the proposed page mounts it).',
     '- Frozen copy of the app today: `SafeTxLifecycleToday` and the `SafeLc*` frames. Not to be edited by hand; they catch up from the app.',
     '',
   ].join('\n');
-  fs.writeFileSync('/home/user/app/design/safe-tx-lifecycle-changes.md', md);
+  const wp = '/tmp/claude-0/s/977602602720/scratchpad/safe-tx-wip.md';
+  const B = '<!-- changes:start -->', E = '<!-- changes:end -->';
+  let w = fs.readFileSync(wp, 'utf8');
+  const block = B + '\n' + md + E;
+  w = w.includes(B) ? w.slice(0, w.indexOf(B)) + block + w.slice(w.indexOf(E) + E.length) : w.replace(/\s*$/, '\n\n' + block + '\n');
+  fs.writeFileSync(wp, w);
 }
