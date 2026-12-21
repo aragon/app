@@ -305,8 +305,8 @@
     --radius-control-sm: 6px;
     --radius-control-avatar: 9999px;
     --radius-nested-xs: 4px;
-    --radius-nested-sm: 0px;
-    --radius-nested-md: 0px;
+    --radius-nested-sm: 4px;
+    --radius-nested-md: 4px;
 }
 
 :root[data-theme="next-v3-sio"], [data-theme="next-v3-sio"] {
@@ -623,6 +623,6 @@
     --radius-control-sm: 6px;
     --radius-control-avatar: 9999px;
     --radius-nested-xs: 4px;
-    --radius-nested-sm: 0px;
-    --radius-nested-md: 0px;
+    --radius-nested-sm: 4px;
+    --radius-nested-md: 4px;
 }

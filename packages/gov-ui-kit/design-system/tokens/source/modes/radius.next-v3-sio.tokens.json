@@ -22,16 +22,10 @@
                 "$value": "{radius.md}"
             },
             "nested-sm": {
-                "$value": {
-                    "value": 0,
-                    "unit": "px"
-                }
+                "$value": "{radius.md}"
             },
             "nested-md": {
-                "$value": {
-                    "value": 0,
-                    "unit": "px"
-                }
+                "$value": "{radius.md}"
             }
         }
     }
